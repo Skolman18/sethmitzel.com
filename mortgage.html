@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
@@ -24,6 +25,7 @@
   </div>
 </header>
 
+
 <main>
   <section class="hero">
     <div class="wrap">
@@ -32,6 +34,7 @@
       <p class="lede">Your monthly payment, broken down — principal and interest, taxes, insurance, PMI, and HOA. Nothing is saved; it all runs in your browser.</p>
     </div>
   </section>
+
 
   <section class="projects">
     <div class="wrap calc">
@@ -54,6 +57,7 @@
         <input id="hoa" type="number" min="0" step="1" value="0">
       </div>
 
+
       <div class="panel" aria-live="polite">
         <p class="section-note" style="margin:0">Total monthly payment</p>
         <p class="total" id="total">$0</p>
@@ -63,57 +67,3 @@
           <tr><td>Property tax</td><td id="tax-mo">$0</td></tr>
           <tr><td>Homeowners insurance</td><td id="ins-mo">$0</td></tr>
           <tr><td>PMI</td><td id="pmi-mo">$0</td></tr>
-          <tr><td>HOA</td><td id="hoa-mo">$0</td></tr>
-        </table>
-        <table class="breakdown">
-          <tr><td>Total interest over the life of the loan</td><td id="interest">$0</td></tr>
-          <tr><td>Total paid (principal + interest)</td><td id="paid">$0</td></tr>
-        </table>
-        <p class="section-note">Defaults are filled in as an example — change any number to match your own loan.</p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <p>© 2026 Seth Mitzel</p>
-  </div>
-</footer>
-
-<script>
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var fmt = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
-  function calc() {
-    var price = parseFloat($('price').value) || 0;
-    var down = parseFloat($('down').value) || 0;
-    var rate = parseFloat($('rate').value) || 0;
-    var term = parseFloat($('term').value) || 0;
-    var tax = parseFloat($('tax').value) || 0;
-    var ins = parseFloat($('ins').value) || 0;
-    var pmi = parseFloat($('pmi').value) || 0;
-    var hoa = parseFloat($('hoa').value) || 0;
-    var loan = Math.max(price - down, 0);
-    var months = term * 12;
-    var r = rate / 100 / 12;
-    var pi = months > 0 ? (r > 0 ? loan * r / (1 - Math.pow(1 + r, -months)) : loan / months) : 0;
-    var taxMo = tax / 12, insMo = ins / 12;
-    var total = pi + taxMo + insMo + pmi + hoa;
-    $('down-pct-hint').textContent = price > 0 ? '(' + (down / price * 100).toFixed(1) + '% of price)' : '';
-    $('loan').textContent = fmt(loan);
-    $('pi').textContent = fmt(pi) + '/mo';
-    $('tax-mo').textContent = fmt(taxMo) + '/mo';
-    $('ins-mo').textContent = fmt(insMo) + '/mo';
-    $('pmi-mo').textContent = fmt(pmi) + '/mo';
-    $('hoa-mo').textContent = fmt(hoa) + '/mo';
-    $('total').textContent = fmt(total) + '/mo';
-    $('interest').textContent = fmt(pi * months - loan);
-    $('paid').textContent = fmt(pi * months);
-  }
-  document.querySelectorAll('input').forEach(function (el) { el.addEventListener('input', calc); });
-  calc();
-})();
-</script>
-</body>
-</html>
