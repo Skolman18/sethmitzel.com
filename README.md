@@ -11,7 +11,7 @@ Static site, hosted free on GitHub Pages from `main`.
 
 ## Links
 - Sales Tax Calculator: https://sales-tax-ledger.lovable.app
-- YouTube: the nav links to a YouTube search for "Mitzel Sound & Music" — swap in the direct channel URL in `index.html`, `mortgage.html`, and `blog.html` when you have it.
+- YouTube: https://www.youtube.com/@sethmitzelextras (SethMitzelExtras — his extras/random videos channel).
 - `projects.js` is no longer used — the home-page cards are now written directly in `index.html`, so they're easy to edit by hand.
 
 ## Editing
