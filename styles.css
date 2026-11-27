@@ -7,7 +7,7 @@
   --blue: #2c5cc5;       /* the accent: links, hover, the payment total */
   --mist: #f2f5fb;       /* pale blue-white: inputs */
   --rule: #d6ddeb;       /* lines between rows */
-  --slate: #464f6b;      /* secondary text */
+  --slate: #343d5c;      /* secondary text — dark enough to read easily */
   --display: "DM Serif Display", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -18,7 +18,8 @@ body {
   background: var(--white);
   color: var(--navy);
   font-family: var(--sans);
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
+  font-weight: 500;
   line-height: 1.65;
   min-height: 100vh;
   display: flex; flex-direction: column;
@@ -44,11 +45,11 @@ a { color: var(--blue); }
 .brand b span { font-style: italic; color: var(--blue); }
 .site-header nav { display: flex; gap: 4px 26px; flex-wrap: wrap; }
 .site-header nav a {
-  font-size: .98rem; font-weight: 500; color: var(--slate); text-decoration: none;
+  font-size: 1.05rem; font-weight: 600; color: var(--slate); text-decoration: none;
   padding: 4px 0; border-bottom: 1.5px solid transparent;
 }
 .site-header nav a:hover { color: var(--navy); }
-.site-header nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
+.site-header nav a.active { color: var(--navy); border-bottom: 2px solid var(--blue); }
 
 /* ---- Page intro (top of every page) ---- */
 .intro { padding: clamp(56px, 8vw, 104px) 0 clamp(36px, 5vw, 56px); }
@@ -57,8 +58,8 @@ a { color: var(--blue); }
   font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -0.01em;
   margin: 0; max-width: 14ch;
 }
-.intro .lede { font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.5; color: var(--slate); max-width: 38ch; margin: 22px 0 0; }
-.back { font-size: .98rem; color: var(--slate); text-decoration: none; display: inline-block; margin-bottom: 26px; }
+.intro .lede { font-size: clamp(1.2rem, 1.8vw, 1.4rem); font-weight: 500; line-height: 1.5; color: var(--slate); max-width: 38ch; margin: 22px 0 0; }
+.back { font-size: 1.05rem; font-weight: 600; color: var(--slate); text-decoration: none; display: inline-block; margin-bottom: 26px; }
 .back:hover { color: var(--blue); }
 
 /* Home intro: a quiet italic line, so the index below gets the weight */
@@ -83,17 +84,17 @@ a { color: var(--blue); }
   transition: color .15s ease, transform .25s ease;
 }
 .index .about { color: var(--slate); max-width: 40ch; }
-.index .about small { display: block; margin-top: 4px; font-size: .88rem; color: var(--slate); }
+.index .about small { display: block; margin-top: 6px; font-size: .95rem; font-weight: 600; color: var(--blue); }
 .index a:hover .name, .index a:focus-visible .name { color: var(--blue); transform: translateX(10px); }
 .index a:hover .about { color: var(--navy); }
 .index a:focus-visible { outline-offset: -2px; }
 /* the slot saved for the next tool: light italic, clearly not a link */
-.index .soon .name { font-style: italic; color: #a9b3c9; }
+.index .soon .name { font-style: italic; color: #6b7798; }
 
 /* ---- Blog ---- */
 .posts { padding-bottom: clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
 .post { padding: 40px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 40px; }
-.post time { color: var(--slate); font-size: .95rem; padding-top: 12px; }
+.post time { color: var(--slate); font-size: 1.05rem; font-weight: 600; padding-top: 12px; }
 .post h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 16px; }
 .post .body { max-width: 64ch; }
 .post p { margin: 0 0 1em; line-height: 1.75; }
@@ -121,8 +122,8 @@ a { color: var(--blue); }
 .note { color: var(--slate); font-size: .95rem; }
 
 /* ---- Footer ---- */
-footer { background: var(--navy); color: #c3cbe0; }
-footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 32px; font-size: .95rem; }
+footer { background: var(--navy); color: #e6eaf4; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 32px; font-size: 1.05rem; font-weight: 500; }
 footer p { margin: 0; }
 footer a { color: var(--white); }
 
