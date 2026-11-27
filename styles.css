@@ -40,8 +40,12 @@ a { color: var(--blue); }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
 .brand img { height: 54px; width: auto; display: block; }
-.brand b { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: .01em; }
-.brand b span { color: var(--slate); font-weight: 400; }
+/* Wordmark: set like the monogram — heavy Bodoni, thick stems, hairline serifs */
+.brand b {
+  font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1;
+  letter-spacing: -0.005em; font-optical-sizing: none; font-variation-settings: "opsz" 96;
+}
+.brand b span { font-weight: 500; font-style: italic; color: var(--blue); }
 .site-header nav { display: flex; gap: 4px 26px; flex-wrap: wrap; }
 .site-header nav a {
   font-size: .98rem; font-weight: 500; color: var(--slate); text-decoration: none;
@@ -135,6 +139,7 @@ footer a { color: var(--white); }
   .post time { padding-top: 0; }
   .calc { grid-template-columns: 1fr; }
   .brand img { height: 44px; }
+  .brand b { font-size: 1.55rem; }
 }
 @media (max-width: 340px) {
   .inputs { grid-template-columns: 1fr; }
