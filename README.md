@@ -4,18 +4,20 @@ Seth Mitzel's central hub — everything Seth Mitzel, all in one place.
 Static site, hosted free on GitHub Pages from `main`.
 
 ## Pages
-- `index.html` — home. Top nav (Home / Sales Tax / Mortgage / Blog / YouTube) and three hover cards: Sales Tax Calculator, Mortgage Calculator, and a "coming soon" third box.
+- `index.html` — home. Top nav (Home / Sales Tax / Mortgage / Blog / YouTube) and a big-type index: Sales tax, Mortgage, a "Next tool" spot saved for the next build, Blog, and YouTube. To add a tool, copy an `<li>` block in the list.
 - `mortgage.html` — mortgage calculator (runs in the browser, nothing saved).
 - `blog.html` — blog. To add a post, copy a `<article class="post">` block in `blog.html`, newest first.
-- `styles.css` — the black / silver / space theme (Orbitron + Rajdhani fonts, starfield background).
+- `styles.css` — navy, blue, and white theme. Navy matches the SCM monogram. Fonts are Bodoni Moda (headlines) and Instrument Sans (reading text).
+- `favicon.png` — the SCM monogram (browser tab icon). `monogram.png` is a trimmed copy used in the header.
+- `CNAME` — custom domain: sethmitzel.com.
 
 ## Links
 - Sales Tax Calculator: https://sales-tax-ledger.lovable.app
 - YouTube: https://www.youtube.com/@sethmitzelextras (SethMitzelExtras — his extras/random videos channel).
-- `projects.js` is no longer used — the home-page cards are now written directly in `index.html`, so they're easy to edit by hand.
+- `projects.js` is no longer used — the home-page list is written directly in `index.html`, so it's easy to edit by hand.
 
 ## Editing
-Change the cards, nav, or text by editing the HTML files directly and pushing to `main`. Bump the `?v=` number on the `styles.css` link when you change the theme, so visitors' browsers pick up the new version instead of a cached one.
+Change the list, nav, or text by editing the HTML files directly and pushing to `main`. Bump the `?v=` number on the `styles.css` link when you change the theme, so visitors' browsers pick up the new version instead of a cached one.
 
 ## Custom domain (not bought yet)
 Cheapest: Spaceship, $9.48 first year, then $10.68/year. Point it at GitHub Pages and turn on Enforce HTTPS.

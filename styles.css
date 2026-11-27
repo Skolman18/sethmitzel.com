@@ -1,160 +1,144 @@
-/* Seth Mitzel hub — black / silver / space theme.
-   Palette: black, charcoal, silver, white. Fonts: Archivo Black (heavy, blocky display) + Archivo (body). */
+/* SethMitzel.com — navy, blue, and white.
+   Navy is taken straight from the SCM monogram (#121e53).
+   Fonts: Bodoni Moda (headlines — high-contrast like the monogram) + Instrument Sans (reading text, clean and easy to read). */
 :root {
-  --bg: #05060a;
-  --bg2: #0a0c13;
-  --surface: #12141c;
-  --surface2: #1a1d28;
-  --text: #f2f4f8;
-  --muted: #9aa3b2;
-  --silver: #c7ccd6;
-  --accent: #ffffff;
-  --border: #262a36;
-  --glow: rgba(199, 204, 214, 0.35);
+  --white: #ffffff;
+  --navy: #121e53;       /* monogram navy: headlines, main text */
+  --blue: #2c5cc5;       /* the accent: links, hover, the payment total */
+  --mist: #f2f5fb;       /* pale blue-white: inputs */
+  --rule: #d6ddeb;       /* lines between rows */
+  --slate: #56617f;      /* secondary text */
+  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 1.1rem;
-  color: var(--text);
-  line-height: 1.6;
-  background:
-    radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 32% 68%, #dfe4ee 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 55% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 71% 38%, #c7ccd6 50%, transparent 51%),
-    radial-gradient(1px 1px at 86% 74%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 94% 18%, #e8ecf3 50%, transparent 51%),
-    radial-gradient(1px 1px at 44% 88%, #fff 50%, transparent 51%),
-    radial-gradient(ellipse 80% 50% at 50% -10%, #1c2233 0%, transparent 70%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
-  background-attachment: fixed;
+  background: var(--white);
+  color: var(--navy);
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.65;
   min-height: 100vh;
+  display: flex; flex-direction: column;
+  -webkit-font-smoothing: antialiased;
 }
-a { color: var(--silver); }
-.wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+main { flex: 1; }
+a { color: var(--blue); }
+::selection { background: var(--navy); color: var(--white); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 
-/* ---- Top nav bar ---- */
-.site-header {
-  background: rgba(5, 6, 10, 0.92);
-  border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 10;
-  backdrop-filter: blur(6px);
+/* ---- Top nav ---- */
+.site-header { border-bottom: 1px solid var(--rule); background: var(--white); }
+/* thin navy band across the very top, like the edge of good stationery */
+.site-header::before { content: ""; display: block; height: 4px; background: var(--navy); }
+.site-header .wrap {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px 32px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px;
 }
-.site-header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 60px; gap: 16px; flex-wrap: wrap; }
-.brand {
-  font-family: "Archivo Black", "Archivo", sans-serif;
-  font-weight: 900; font-size: .95rem; letter-spacing: .02em;
-  color: var(--text); text-decoration: none; text-transform: uppercase; white-space: nowrap;
-}
-.brand span { color: var(--muted); }
-.site-header nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
+.brand img { height: 54px; width: auto; display: block; }
+.brand b { font-family: var(--display); font-weight: 600; font-size: 1.3rem; letter-spacing: .01em; }
+.brand b span { color: var(--slate); font-weight: 400; }
+.site-header nav { display: flex; gap: 4px 26px; flex-wrap: wrap; }
 .site-header nav a {
-  font-family: "Archivo Black", "Archivo", sans-serif;
-  font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 6px;
+  font-size: .98rem; font-weight: 500; color: var(--slate); text-decoration: none;
+  padding: 4px 0; border-bottom: 1.5px solid transparent;
 }
-.site-header nav a:hover, .site-header nav a.active { color: #fff; background: var(--surface2); }
+.site-header nav a:hover { color: var(--navy); }
+.site-header nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
 
-/* ---- Hero ---- */
-.hero { padding: 64px 0 24px; text-align: center; }
-.eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: .28em; font-size: .85rem; font-weight: 600; margin: 0 0 10px; }
-h1 {
-  font-family: "Archivo Black", "Archivo", sans-serif;
-  font-size: 3.4rem; line-height: 1.05; margin: 0 0 14px;
-  letter-spacing: .01em; text-transform: uppercase;
-  background: linear-gradient(180deg, #ffffff 30%, #9aa3b2 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.lede { font-size: 1.25rem; color: var(--muted); max-width: 640px; margin: 0 auto; }
+/* Big Bodoni text: hold the optical size mid-range so thin strokes stay visible */
+.intro h1, .index .name, .post h2, .total { font-optical-sizing: none; font-variation-settings: "opsz" 36; }
 
-/* ---- Cards ---- */
-.projects { padding: 40px 0 56px; }
-h2 {
-  font-family: "Archivo Black", "Archivo", sans-serif;
-  font-size: 1.4rem; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px;
+/* ---- Page intro (top of every page) ---- */
+.intro { padding: clamp(56px, 8vw, 104px) 0 clamp(36px, 5vw, 56px); }
+.intro h1 {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -0.02em;
+  margin: 0; max-width: 14ch;
 }
-.section-note { color: var(--muted); margin: 0 0 24px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-top: 8px; }
-.card {
-  background: linear-gradient(180deg, var(--surface2) 0%, var(--surface) 100%);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  overflow: hidden;
-  /* the hover shadow — cards float above the page */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65), 0 2px 0 rgba(255, 255, 255, 0.04) inset;
-  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-}
-.card:hover, .card:focus-within {
-  transform: translateY(-6px);
-  border-color: #4a5062;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(232, 236, 243, 0.12), 0 0 32px var(--glow);
-}
-.card-link { display: block; text-decoration: none; color: var(--text); height: 100%; }
-.card-body { padding: 20px; }
-.card-link h3 {
-  font-family: "Archivo Black", "Archivo", sans-serif;
-  margin: 0 0 6px; font-size: 1.1rem; letter-spacing: .04em;
-}
-.card-link p { color: var(--muted); margin: 0 0 16px; }
-.visit { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; color: #fff; }
-.tag {
-  display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  padding: 3px 10px; border-radius: 999px; background: #262a36; color: var(--silver); margin-bottom: 12px;
+.intro .lede { font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.5; color: var(--slate); max-width: 38ch; margin: 22px 0 0; }
+.back { font-size: .98rem; color: var(--slate); text-decoration: none; display: inline-block; margin-bottom: 26px; }
+.back:hover { color: var(--blue); }
+
+/* Home intro: a quiet italic line, so the index below gets the weight */
+.intro.home h1 {
+  font-style: italic; font-weight: 400;
+  font-size: clamp(1.9rem, 4vw, 3.1rem); line-height: 1.2; letter-spacing: -0.01em; max-width: 22ch;
 }
 
-/* Mini preview window inside each card — a small look at the tool's home page */
-.preview {
-  background: #05060a; border-bottom: 1px solid var(--border);
-  padding: 16px; min-height: 150px;
-  font-family: "Archivo", sans-serif;
+/* ---- Home index: each item is one big row ---- */
+.index { list-style: none; margin: 0 0 clamp(64px, 9vw, 120px); padding: 0; border-top: 1px solid var(--navy); }
+.index li { border-bottom: 1px solid var(--rule); }
+.index li:last-child { border-bottom-color: var(--navy); }
+.index a, .index .soon {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center; gap: 6px 40px;
+  padding: clamp(18px, 2.6vw, 30px) 0;
+  text-decoration: none; color: var(--navy);
 }
-.preview-bar { display: flex; gap: 6px; margin-bottom: 12px; }
-.preview-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c3140; display: block; }
-.preview-bar i:first-child { background: #4a5062; }
-.preview-title { font-family: "Archivo Black", sans-serif; font-size: .72rem; letter-spacing: .1em; color: #fff; text-transform: uppercase; margin-bottom: 10px; }
-.preview-line { height: 8px; border-radius: 4px; background: #1e2230; margin-bottom: 8px; }
-.preview-line.short { width: 62%; }
-.preview-line.mid { width: 82%; }
-.preview-line.accent { background: #3a4152; }
-.preview-big { font-family: "Archivo Black", sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff; margin: 4px 0 2px; }
-.preview-sub { color: var(--muted); font-size: .95rem; }
-.preview-chip { display: inline-block; background: #1a1d28; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: .8rem; color: var(--silver); margin: 6px 6px 0 0; }
-.preview-empty {
-  border: 2px dashed #3a4152; border-radius: 10px; min-height: 118px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--muted); font-family: "Archivo Black", sans-serif; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
+.index .name {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(2.9rem, 7vw, 5.75rem); line-height: 1.02; letter-spacing: -0.025em;
+  transition: color .15s ease, transform .25s ease;
 }
-.card.coming-soon { opacity: 0.85; }
-
-/* ---- Footer ---- */
-footer { border-top: 1px solid var(--border); padding: 24px 0 32px; color: var(--muted); }
-footer p { margin: 4px 0; }
-footer a { color: var(--silver); }
+.index .about { color: var(--slate); max-width: 40ch; }
+.index .about small { display: block; margin-top: 4px; font-size: .88rem; color: var(--slate); }
+.index a:hover .name, .index a:focus-visible .name { color: var(--blue); transform: translateX(10px); }
+.index a:hover .about { color: var(--navy); }
+.index a:focus-visible { outline-offset: -2px; }
+/* the slot saved for the next tool: light italic, clearly not a link */
+.index .soon .name { font-style: italic; font-weight: 400; color: #a9b3c9; }
 
 /* ---- Blog ---- */
-.post { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-.post h3 { font-family: "Archivo Black", sans-serif; margin: 0 0 4px; letter-spacing: .04em; }
-.post time { color: var(--muted); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
-.post p { color: var(--muted); }
-.post p:first-of-type { color: var(--text); }
+.posts { padding-bottom: clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
+.post { padding: 40px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 40px; }
+.post time { color: var(--slate); font-size: .95rem; padding-top: 12px; }
+.post h2 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; }
+.post .body { max-width: 64ch; }
+.post p { margin: 0 0 1em; line-height: 1.75; }
 
-/* ---- Calculator page (mortgage.html) ---- */
-.calc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-.panel label { display: block; font-weight: 600; margin: 14px 0 4px; }
-.panel label:first-child { margin-top: 0; }
-.panel input { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; background: #05060a; color: var(--text); }
-.panel .hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
-.total { font-family: "Archivo Black", sans-serif; font-size: 2rem; font-weight: 900; margin: 4px 0 0; color: #fff; }
-.breakdown { width: 100%; border-collapse: collapse; margin-top: 16px; }
-.breakdown td { padding: 8px 0; border-bottom: 1px solid var(--border); }
-.breakdown td:last-child { text-align: right; font-weight: 600; }
-.breakdown tr:last-child td { border-bottom: none; }
+/* ---- Mortgage calculator ---- */
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: start; padding: 40px 0 clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.field label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+.field .hint { color: var(--slate); font-weight: 400; }
+.field input {
+  width: 100%; padding: 12px 14px; font-family: var(--sans); font-size: 1.1rem; font-variant-numeric: tabular-nums;
+  background: var(--mist); color: var(--navy); border: 1px solid var(--rule); border-radius: 6px;
+}
+.field input:focus { outline: none; background: var(--white); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(44, 92, 197, .15); }
+.result .label { color: var(--slate); margin: 0; font-size: .95rem; }
+.total {
+  font-family: var(--display); font-weight: 500; font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(3.2rem, 7vw, 5.75rem); line-height: 1; letter-spacing: -0.025em;
+  color: var(--blue); margin: 4px 0 28px;
+}
+.breakdown { width: 100%; border-collapse: collapse; margin-bottom: 28px; font-variant-numeric: tabular-nums; }
+.breakdown td { padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.breakdown td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 16px; }
+.breakdown tr:first-child td { border-top: 1px solid var(--rule); }
+.note { color: var(--slate); font-size: .95rem; }
 
-@media (max-width: 700px) {
-  h1 { font-size: 2.2rem; }
-  .hero { padding: 48px 0 20px; }
+/* ---- Footer ---- */
+footer { background: var(--navy); color: #c3cbe0; }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 32px; font-size: .95rem; }
+footer p { margin: 0; }
+footer a { color: var(--white); }
+
+@media (max-width: 760px) {
+  .index a, .index .soon { grid-template-columns: 1fr; }
+  .post { grid-template-columns: 1fr; }
+  .post time { padding-top: 0; }
   .calc { grid-template-columns: 1fr; }
+  .brand img { height: 44px; }
+}
+@media (max-width: 340px) {
+  .inputs { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

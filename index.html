@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seth Mitzel — Everything Seth Mitzel</title>
-<meta name="description" content="Everything Seth Mitzel, all in one place: tools, writing, and video.">
+<title>Seth Mitzel</title>
+<meta name="description" content="Tools, writing, and video from Seth Mitzel, all in one place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="./">SethMitzel<span>.com</span></a>
-    <nav>
-      <a href="./" class="active">Home</a>
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./" class="active" aria-current="page">Home</a>
       <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
       <a href="./mortgage.html">Mortgage</a>
       <a href="./blog.html">Blog</a>
@@ -25,46 +25,55 @@
   </div>
 </header>
 
-
 <main>
-  <section class="hero">
+  <section class="intro home">
     <div class="wrap">
-      <h1>Seth Mitzel</h1>
-      <p class="lede">Tools, writing, and video — all in one place.</p>
+      <h1>Tools I've built, things I'm writing, and the occasional video.</h1>
     </div>
   </section>
 
+  <div class="wrap">
+    <!-- To add a tool: copy an <li> block. Replace the "Next tool" row when the next one is ready. -->
+    <ul class="index">
+      <li>
+        <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">
+          <span class="name">Sales tax</span>
+          <span class="about">North Dakota sales and use tax audit tool, with calculators, rate lookup, and audit workpapers.<small>Opens in a new tab</small></span>
+        </a>
+      </li>
+      <li>
+        <a href="./mortgage.html">
+          <span class="name">Mortgage</span>
+          <span class="about">Work out a monthly payment: principal and interest, taxes, insurance, PMI, and HOA.</span>
+        </a>
+      </li>
+      <li>
+        <div class="soon">
+          <span class="name">Next tool</span>
+          <span class="about">This spot is saved for whatever I build next.</span>
+        </div>
+      </li>
+      <li>
+        <a href="./blog.html">
+          <span class="name">Blog</span>
+          <span class="about">What I'm learning and building, written down.</span>
+        </a>
+      </li>
+      <li>
+        <a href="https://www.youtube.com/@sethmitzelextras" target="_blank" rel="noopener">
+          <span class="name">YouTube</span>
+          <span class="about">Extras and random videos.<small>Opens in a new tab</small></span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</main>
 
-  <section class="projects">
-    <div class="wrap">
-      <h2>My Tools &amp; Sites</h2>
-      <p class="section-note">Click a box to open it.</p>
-      <div class="grid">
-
-
-        <article class="card">
-          <a class="card-link" href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">
-            <div class="preview">
-              <div class="preview-bar"><i></i><i></i><i></i></div>
-              <div class="preview-title">Sales &amp; Use Tax Audit Tool</div>
-              <div class="preview-line accent"></div>
-              <div class="preview-line short"></div>
-              <span class="preview-chip">Use Tax Test</span>
-              <span class="preview-chip">Wrong Location</span>
-              <span class="preview-chip">LOT Refund</span>
-            </div>
-            <div class="card-body">
-              <span class="tag">Live</span>
-              <h3>Sales Tax Calculator</h3>
-              <p>North Dakota sales and use tax audit tool — calculators, rate lookup, and audit workpapers.</p>
-              <span class="visit">Open →</span>
-            </div>
-          </a>
-        </article>
-
-
-        <article class="card">
-          <a class="card-link" href="./mortgage.html">
-            <div class="preview">
-              <div class="preview-bar"><i></i><i></i><i></i></div>
-              <div class="preview-title">Mortgage Calculator</div>
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+</body>
+</html>

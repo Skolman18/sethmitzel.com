@@ -7,63 +7,105 @@
 <meta name="description" content="Work out your monthly mortgage payment: principal and interest, property tax, homeowners insurance, PMI, and HOA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="./">SethMitzel<span>.com</span></a>
-    <nav>
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
       <a href="./">Home</a>
       <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
-      <a href="./mortgage.html" class="active">Mortgage</a>
+      <a href="./mortgage.html" class="active" aria-current="page">Mortgage</a>
       <a href="./blog.html">Blog</a>
       <a href="https://www.youtube.com/@sethmitzelextras" target="_blank" rel="noopener">YouTube</a>
     </nav>
   </div>
 </header>
 
-
 <main>
-  <section class="hero">
+  <section class="intro">
     <div class="wrap">
-      <p class="eyebrow"><a href="./">← Back to all projects</a></p>
-      <h1>Mortgage Calculator</h1>
-      <p class="lede">Your monthly payment, broken down — principal and interest, taxes, insurance, PMI, and HOA. Nothing is saved; it all runs in your browser.</p>
+      <a class="back" href="./">← Home</a>
+      <h1>Mortgage calculator</h1>
+      <p class="lede">Your monthly payment, broken down. Nothing is saved; it all runs in your browser.</p>
     </div>
   </section>
 
+  <div class="wrap"><div class="calc">
+    <form class="inputs" onsubmit="return false">
+        <div class="field"><label for="price">Home price <span class="hint"></span></label><input id="price" type="number" inputmode="decimal" min="0" step="1000" value="364900"></div>
+        <div class="field"><label for="down">Down payment <span class="hint" id="down-pct-hint"></span></label><input id="down" type="number" inputmode="decimal" min="0" step="1000" value="18245"></div>
+        <div class="field"><label for="rate">Interest rate <span class="hint">(%)</span></label><input id="rate" type="number" inputmode="decimal" min="0" step="0.01" value="6.625"></div>
+        <div class="field"><label for="term">Loan term <span class="hint">(years)</span></label><input id="term" type="number" inputmode="decimal" min="0" step="1" value="30"></div>
+        <div class="field"><label for="tax">Property tax <span class="hint">(per year)</span></label><input id="tax" type="number" inputmode="decimal" min="0" step="100" value="3600"></div>
+        <div class="field"><label for="ins">Insurance <span class="hint">(per year)</span></label><input id="ins" type="number" inputmode="decimal" min="0" step="100" value="1800"></div>
+        <div class="field"><label for="pmi">PMI <span class="hint">(per month)</span></label><input id="pmi" type="number" inputmode="decimal" min="0" step="1" value="55"></div>
+        <div class="field"><label for="hoa">HOA <span class="hint">(per month)</span></label><input id="hoa" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
+    </form>
 
-  <section class="projects">
-    <div class="wrap calc">
-      <div class="panel">
-        <label for="price">Home price</label>
-        <input id="price" type="number" min="0" step="1000" value="364900">
-        <label for="down">Down payment <span class="hint" id="down-pct-hint"></span></label>
-        <input id="down" type="number" min="0" step="1000" value="18245">
-        <label for="rate">Interest rate <span class="hint">(annual %)</span></label>
-        <input id="rate" type="number" min="0" step="0.01" value="6.625">
-        <label for="term">Loan term <span class="hint">(years)</span></label>
-        <input id="term" type="number" min="1" step="1" value="30">
-        <label for="tax">Property tax <span class="hint">(per year)</span></label>
-        <input id="tax" type="number" min="0" step="100" value="3600">
-        <label for="ins">Homeowners insurance <span class="hint">(per year)</span></label>
-        <input id="ins" type="number" min="0" step="100" value="1800">
-        <label for="pmi">PMI <span class="hint">(per month)</span></label>
-        <input id="pmi" type="number" min="0" step="1" value="55">
-        <label for="hoa">HOA <span class="hint">(per month)</span></label>
-        <input id="hoa" type="number" min="0" step="1" value="0">
-      </div>
+    <div class="result" aria-live="polite">
+      <p class="label">Total monthly payment</p>
+      <p class="total" id="total">$0</p>
+      <table class="breakdown">
+        <tr><td>Loan amount</td><td id="loan">$0</td></tr>
+        <tr><td>Principal &amp; interest</td><td id="pi">$0</td></tr>
+        <tr><td>Property tax</td><td id="tax-mo">$0</td></tr>
+        <tr><td>Homeowners insurance</td><td id="ins-mo">$0</td></tr>
+        <tr><td>PMI</td><td id="pmi-mo">$0</td></tr>
+        <tr><td>HOA</td><td id="hoa-mo">$0</td></tr>
+      </table>
+      <table class="breakdown">
+        <tr><td>Total interest over the life of the loan</td><td id="interest">$0</td></tr>
+        <tr><td>Total paid (principal + interest)</td><td id="paid">$0</td></tr>
+      </table>
+      <p class="note">The numbers filled in are just an example. Change any of them to match your own loan.</p>
+    </div>
+  </div></div>
+</main>
 
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
 
-      <div class="panel" aria-live="polite">
-        <p class="section-note" style="margin:0">Total monthly payment</p>
-        <p class="total" id="total">$0</p>
-        <table class="breakdown">
-          <tr><td>Loan amount</td><td id="loan">$0</td></tr>
-          <tr><td>Principal &amp; interest</td><td id="pi">$0</td></tr>
-          <tr><td>Property tax</td><td id="tax-mo">$0</td></tr>
-          <tr><td>Homeowners insurance</td><td id="ins-mo">$0</td></tr>
-          <tr><td>PMI</td><td id="pmi-mo">$0</td></tr>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  function calc() {
+    var price = parseFloat($('price').value) || 0;
+    var down = parseFloat($('down').value) || 0;
+    var rate = parseFloat($('rate').value) || 0;
+    var term = parseFloat($('term').value) || 0;
+    var tax = parseFloat($('tax').value) || 0;
+    var ins = parseFloat($('ins').value) || 0;
+    var pmi = parseFloat($('pmi').value) || 0;
+    var hoa = parseFloat($('hoa').value) || 0;
+    var loan = Math.max(price - down, 0);
+    var months = term * 12;
+    var r = rate / 100 / 12;
+    var pi = months > 0 ? (r > 0 ? loan * r / (1 - Math.pow(1 + r, -months)) : loan / months) : 0;
+    var taxMo = tax / 12, insMo = ins / 12;
+    var total = pi + taxMo + insMo + pmi + hoa;
+    $('down-pct-hint').textContent = price > 0 ? '(' + (down / price * 100).toFixed(1) + '%)' : '';
+    $('loan').textContent = fmt(loan);
+    $('pi').textContent = fmt(pi) + '/mo';
+    $('tax-mo').textContent = fmt(taxMo) + '/mo';
+    $('ins-mo').textContent = fmt(insMo) + '/mo';
+    $('pmi-mo').textContent = fmt(pmi) + '/mo';
+    $('hoa-mo').textContent = fmt(hoa) + '/mo';
+    $('total').textContent = fmt(total);
+    $('interest').textContent = fmt(pi * months - loan);
+    $('paid').textContent = fmt(pi * months);
+  }
+  document.querySelectorAll('input').forEach(function (el) { el.addEventListener('input', calc); });
+  calc();
+})();
+</script>
+</body>
+</html>
