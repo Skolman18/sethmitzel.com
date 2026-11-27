@@ -5,30 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mortgage Calculator — Seth Mitzel</title>
 <meta name="description" content="Work out your monthly mortgage payment: principal and interest, property tax, homeowners insurance, PMI, and HOA.">
-<link rel="stylesheet" href="styles.css">
-<style>
-  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
-  label { display: block; font-weight: 600; margin: 14px 0 4px; }
-  label:first-child { margin-top: 0; }
-  input { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); }
-  .hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
-  .total { font-size: 2.25rem; font-weight: 700; margin: 4px 0 0; }
-  .breakdown { width: 100%; border-collapse: collapse; margin-top: 16px; }
-  .breakdown td { padding: 8px 0; border-bottom: 1px solid var(--border); }
-  .breakdown td:last-child { text-align: right; font-weight: 600; }
-  .breakdown tr:last-child td { border-bottom: none; }
-  @media (max-width: 700px) { .calc { grid-template-columns: 1fr; } }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="./">Seth Mitzel</a>
+    <a class="brand" href="./">Seth <span>Mitzel</span></a>
     <nav>
-      <a href="./#projects">Projects</a>
-      <a href="./#about">About</a>
-      <a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a>
+      <a href="./">Home</a>
+      <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
+      <a href="./mortgage.html" class="active">Mortgage</a>
+      <a href="./blog.html">Blog</a>
+      <a href="https://www.youtube.com/results?search_query=Mitzel+Sound+%26+Music" target="_blank" rel="noopener">YouTube</a>
     </nav>
   </div>
 </header>

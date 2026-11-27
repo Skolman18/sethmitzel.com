@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seth Mitzel — Projects</title>
-<meta name="description" content="Seth Mitzel — Sales Tax Auditor in Bismarck, North Dakota. A central hub for everything I have built: finance tools, charity, sports, and more.">
-<link rel="stylesheet" href="styles.css">
+<title>Seth Mitzel — Everything Seth Mitzel</title>
+<meta name="description" content="Everything Seth Mitzel, all in one place: finance tools, writing, and video. Sales Tax Auditor in Bismarck, North Dakota.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="#">Seth Mitzel</a>
+    <a class="brand" href="./">Seth <span>Mitzel</span></a>
     <nav>
-      <a href="#projects">Projects</a>
-      <a href="#about">About</a>
-      <a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a>
+      <a href="./" class="active">Home</a>
+      <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
+      <a href="./mortgage.html">Mortgage</a>
+      <a href="./blog.html">Blog</a>
+      <a href="https://www.youtube.com/results?search_query=Mitzel+Sound+%26+Music" target="_blank" rel="noopener">YouTube</a>
     </nav>
   </div>
 </header>
@@ -24,28 +29,85 @@
     <div class="wrap">
       <p class="eyebrow">Bismarck, North Dakota</p>
       <h1>Seth Mitzel</h1>
-      <p class="lede">Sales Tax Auditor, State of North Dakota. Finance, building, and long-term thinking — one place for everything I’ve made.</p>
-      <div class="actions">
-        <a class="btn primary" href="#projects">See my projects</a>
-        <a class="btn" href="#about">About me</a>
+      <p class="lede">Everything Seth Mitzel, all in one place — the tools I've built, the things I write, and my videos.</p>
+      <div class="scorebug" aria-label="Seth Mitzel, Bismarck North Dakota, established 2026">
+        <span class="sb-left">Seth Mitzel</span>
+        <span class="sb-mid">Bismarck, ND</span>
+        <span class="sb-right">Est. 2026</span>
       </div>
     </div>
   </section>
 
-  <section id="projects" class="projects">
+  <section class="projects">
     <div class="wrap">
-      <h2>Projects</h2>
-      <p class="section-note">Click a card to visit the live project. Links are all in one place — <code>projects.js</code> — so adding a new one is a one-line change.</p>
-      <div id="project-grid" class="grid" aria-live="polite"></div>
-      <p id="project-empty" class="section-note" hidden>No projects listed yet.</p>
+      <h2>My Tools &amp; Sites</h2>
+      <p class="section-note">Click a box to open it.</p>
+      <div class="grid">
+
+        <article class="card">
+          <a class="card-link" href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">
+            <div class="preview">
+              <div class="preview-bar"><i></i><i></i><i></i></div>
+              <div class="preview-title">Sales &amp; Use Tax Audit Tool</div>
+              <div class="preview-line accent"></div>
+              <div class="preview-line short"></div>
+              <span class="preview-chip">Use Tax Test</span>
+              <span class="preview-chip">Wrong Location</span>
+              <span class="preview-chip">LOT Refund</span>
+            </div>
+            <div class="card-body">
+              <span class="tag">Live</span>
+              <h3>Sales Tax Calculator</h3>
+              <p>North Dakota sales and use tax audit tool — calculators, rate lookup, and audit workpapers.</p>
+              <span class="visit">Open →</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="card">
+          <a class="card-link" href="./mortgage.html">
+            <div class="preview">
+              <div class="preview-bar"><i></i><i></i><i></i></div>
+              <div class="preview-title">Mortgage Calculator</div>
+              <div class="preview-big">$2,219.67<span class="preview-sub"> /mo</span></div>
+              <div class="preview-sub">Principal &amp; interest · 30 yr · 6.625%</div>
+              <span class="preview-chip">Taxes</span>
+              <span class="preview-chip">Insurance</span>
+              <span class="preview-chip">PMI</span>
+            </div>
+            <div class="card-body">
+              <span class="tag">Live</span>
+              <h3>Mortgage Calculator</h3>
+              <p>Work out your monthly payment — principal and interest, taxes, insurance, PMI, and HOA.</p>
+              <span class="visit">Open →</span>
+            </div>
+          </a>
+        </article>
+
+        <article class="card coming-soon">
+          <div class="card-link">
+            <div class="preview">
+              <div class="preview-bar"><i></i><i></i><i></i></div>
+              <div class="preview-empty">Next tool — coming soon</div>
+            </div>
+            <div class="card-body">
+              <span class="tag">Coming soon</span>
+              <h3>What's next?</h3>
+              <p>The third box is saved for whatever I build next. When it's ready, it goes right here.</p>
+              <span class="visit">Stay tuned</span>
+            </div>
+          </div>
+        </article>
+
+      </div>
     </div>
   </section>
 
-  <section id="about" class="about">
+  <section class="about">
     <div class="wrap">
       <h2>About</h2>
-      <p>I have a BS in Finance from Dickinson State University. I used to be a banker, and I’m now a Sales Tax Auditor for the North Dakota Office of State Tax Commissioner. On the side I build finance and sports tools — steady, useful things, built to last.</p>
-      <p>My bet is simple: outprepare everyone, stick to the process, and don’t chase shiny objects.</p>
+      <p><strong>Sales Tax Auditor, North Dakota Office of State Tax Commissioner.</strong> BS in Finance from Dickinson State University. Former banker. On the side I build finance and sports tools — steady, useful things, built to last.</p>
+      <p>My bet is simple: outprepare everyone, stick to the process, and don't chase shiny objects.</p>
     </div>
   </section>
 </main>
@@ -56,38 +118,5 @@
     <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub — Skolman18</a></p>
   </div>
 </footer>
-
-<script src="projects.js?v=2"></script>
-<script>
-(function () {
-  var grid = document.getElementById('project-grid');
-  var empty = document.getElementById('project-empty');
-  if (!window.PROJECTS || !window.PROJECTS.length) { empty.hidden = false; return; }
-  window.PROJECTS.forEach(function (p) {
-    var card = document.createElement('article');
-    card.className = 'card';
-    var link = document.createElement('a');
-    link.className = 'card-link';
-    link.href = p.url || '#';
-    if (p.url && p.url !== '#') { link.target = '_blank'; link.rel = 'noopener'; }
-    var tag = document.createElement('span');
-    tag.className = 'tag tag-' + (p.status || 'live').toLowerCase().replace(/[^a-z]+/g, '-');
-    tag.textContent = p.status || 'Live';
-    var title = document.createElement('h3');
-    title.textContent = p.name;
-    var desc = document.createElement('p');
-    desc.textContent = p.description;
-    var visit = document.createElement('span');
-    visit.className = 'visit';
-    visit.textContent = (p.url && p.url !== '#') ? 'Visit →' : 'Link coming soon';
-    link.appendChild(tag);
-    link.appendChild(title);
-    link.appendChild(desc);
-    link.appendChild(visit);
-    card.appendChild(link);
-    grid.appendChild(card);
-  });
-})();
-</script>
 </body>
 </html>
