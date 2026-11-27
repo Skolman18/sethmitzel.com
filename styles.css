@@ -69,19 +69,6 @@ h1 {
 }
 .lede { font-size: 1.25rem; color: var(--muted); max-width: 640px; margin: 0 auto; }
 
-/* Scorebug-style strip — a nod to the Prime Video score bug */
-.scorebug {
-  display: flex; align-items: stretch; justify-content: center;
-  margin: 32px auto 0; max-width: 640px;
-  font-family: "Orbitron", "Rajdhani", sans-serif;
-  font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
-}
-.scorebug span { padding: 10px 18px; display: flex; align-items: center; }
-.scorebug .sb-left { background: #1a1d28; color: #fff; }
-.scorebug .sb-mid { background: #e8ecf3; color: #05060a; }
-.scorebug .sb-right { background: #262a36; color: var(--silver); }
-
 /* ---- Cards ---- */
 .projects { padding: 40px 0 56px; }
 h2 {
@@ -141,10 +128,7 @@ h2 {
 }
 .card.coming-soon { opacity: 0.85; }
 
-/* ---- About / footer ---- */
-.about { padding: 24px 0 64px; border-top: 1px solid var(--border); }
-.about p { max-width: 680px; color: var(--muted); }
-.about p strong { color: var(--text); }
+/* ---- Footer ---- */
 footer { border-top: 1px solid var(--border); padding: 24px 0 32px; color: var(--muted); }
 footer p { margin: 4px 0; }
 footer a { color: var(--silver); }
@@ -173,6 +157,4 @@ footer a { color: var(--silver); }
   h1 { font-size: 2.2rem; }
   .hero { padding: 48px 0 20px; }
   .calc { grid-template-columns: 1fr; }
-  .scorebug { font-size: .68rem; }
-  .scorebug span { padding: 8px 10px; }
 }
