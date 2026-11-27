@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seth Mitzel — Projects</title>
+<meta name="description" content="Seth Mitzel — Sales Tax Auditor in Bismarck, North Dakota. A central hub for everything I have built: finance tools, charity, sports, and more.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#">Seth Mitzel</a>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Bismarck, North Dakota</p>
+      <h1>Seth Mitzel</h1>
+      <p class="lede">Sales Tax Auditor, State of North Dakota. Finance, building, and long-term thinking — one place for everything I’ve made.</p>
+      <div class="actions">
+        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn" href="#about">About me</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <p class="section-note">Click a card to visit the live project. Links are all in one place — <code>projects.js</code> — so adding a new one is a one-line change.</p>
+      <div id="project-grid" class="grid" aria-live="polite"></div>
+      <p id="project-empty" class="section-note" hidden>No projects listed yet.</p>
+    </div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="wrap">
+      <h2>About</h2>
+      <p>I have a BS in Finance from Dickinson State University. I used to be a banker, and I’m now a Sales Tax Auditor for the North Dakota Office of State Tax Commissioner. On the side I build finance and sports tools — steady, useful things, built to last.</p>
+      <p>My bet is simple: outprepare everyone, stick to the process, and don’t chase shiny objects.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel — Bismarck, North Dakota</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub — Skolman18</a></p>
+  </div>
+</footer>
+
+<script src="projects.js"></script>
+<script>
+(function () {
+  var grid = document.getElementById('project-grid');
+  var empty = document.getElementById('project-empty');
+  if (!window.PROJECTS || !window.PROJECTS.length) { empty.hidden = false; return; }
+  window.PROJECTS.forEach(function (p) {
+    var card = document.createElement('article');
+    card.className = 'card';
+    var link = document.createElement('a');
+    link.className = 'card-link';
+    link.href = p.url || '#';
+    if (p.url && p.url !== '#') { link.target = '_blank'; link.rel = 'noopener'; }
+    var tag = document.createElement('span');
+    tag.className = 'tag tag-' + (p.status || 'live').toLowerCase().replace(/[^a-z]+/g, '-');
+    tag.textContent = p.status || 'Live';
+    var title = document.createElement('h3');
+    title.textContent = p.name;
+    var desc = document.createElement('p');
+    desc.textContent = p.description;
+    var visit = document.createElement('span');
+    visit.className = 'visit';
+    visit.textContent = (p.url && p.url !== '#') ? 'Visit →' : 'Link coming soon';
+    link.appendChild(tag);
+    link.appendChild(title);
+    link.appendChild(desc);
+    link.appendChild(visit);
+    card.appendChild(link);
+    grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>
