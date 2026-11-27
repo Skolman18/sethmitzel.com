@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortgage Calculator — Seth Mitzel</title>
+<meta name="description" content="Work out your monthly mortgage payment: principal and interest, property tax, homeowners insurance, PMI, and HOA.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  label:first-child { margin-top: 0; }
+  input { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--text); }
+  .hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
+  .total { font-size: 2.25rem; font-weight: 700; margin: 4px 0 0; }
+  .breakdown { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .breakdown td { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .breakdown td:last-child { text-align: right; font-weight: 600; }
+  .breakdown tr:last-child td { border-bottom: none; }
+  @media (max-width: 700px) { .calc { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">Seth Mitzel</a>
+    <nav>
+      <a href="./#projects">Projects</a>
+      <a href="./#about">About</a>
+      <a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow"><a href="./">← Back to all projects</a></p>
+      <h1>Mortgage Calculator</h1>
+      <p class="lede">Your monthly payment, broken down — principal and interest, taxes, insurance, PMI, and HOA. Nothing is saved; it all runs in your browser.</p>
+    </div>
+  </section>
+
+  <section class="projects">
+    <div class="wrap calc">
+      <div class="panel">
+        <label for="price">Home price</label>
+        <input id="price" type="number" min="0" step="1000" value="364900">
+        <label for="down">Down payment <span class="hint" id="down-pct-hint"></span></label>
+        <input id="down" type="number" min="0" step="1000" value="18245">
+        <label for="rate">Interest rate <span class="hint">(annual %)</span></label>
+        <input id="rate" type="number" min="0" step="0.01" value="6.625">
+        <label for="term">Loan term <span class="hint">(years)</span></label>
+        <input id="term" type="number" min="1" step="1" value="30">
+        <label for="tax">Property tax <span class="hint">(per year)</span></label>
+        <input id="tax" type="number" min="0" step="100" value="3600">
+        <label for="ins">Homeowners insurance <span class="hint">(per year)</span></label>
+        <input id="ins" type="number" min="0" step="100" value="1800">
+        <label for="pmi">PMI <span class="hint">(per month)</span></label>
+        <input id="pmi" type="number" min="0" step="1" value="55">
+        <label for="hoa">HOA <span class="hint">(per month)</span></label>
+        <input id="hoa" type="number" min="0" step="1" value="0">
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <p class="section-note" style="margin:0">Total monthly payment</p>
+        <p class="total" id="total">$0</p>
+        <table class="breakdown">
+          <tr><td>Loan amount</td><td id="loan">$0</td></tr>
+          <tr><td>Principal &amp; interest</td><td id="pi">$0</td></tr>
+          <tr><td>Property tax</td><td id="tax-mo">$0</td></tr>
+          <tr><td>Homeowners insurance</td><td id="ins-mo">$0</td></tr>
+          <tr><td>PMI</td><td id="pmi-mo">$0</td></tr>
+          <tr><td>HOA</td><td id="hoa-mo">$0</td></tr>
+        </table>
+        <table class="breakdown">
+          <tr><td>Total interest over the life of the loan</td><td id="interest">$0</td></tr>
+          <tr><td>Total paid (principal + interest)</td><td id="paid">$0</td></tr>
+        </table>
+        <p class="section-note">Defaults are filled in as an example — change any number to match your own loan.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel — Bismarck, North Dakota</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+  function calc() {
+    var price = parseFloat($('price').value) || 0;
+    var down = parseFloat($('down').value) || 0;
+    var rate = parseFloat($('rate').value) || 0;
+    var term = parseFloat($('term').value) || 0;
+    var tax = parseFloat($('tax').value) || 0;
+    var ins = parseFloat($('ins').value) || 0;
+    var pmi = parseFloat($('pmi').value) || 0;
+    var hoa = parseFloat($('hoa').value) || 0;
+    var loan = Math.max(price - down, 0);
+    var months = term * 12;
+    var r = rate / 100 / 12;
+    var pi = months > 0 ? (r > 0 ? loan * r / (1 - Math.pow(1 + r, -months)) : loan / months) : 0;
+    var taxMo = tax / 12, insMo = ins / 12;
+    var total = pi + taxMo + insMo + pmi + hoa;
+    $('down-pct-hint').textContent = price > 0 ? '(' + (down / price * 100).toFixed(1) + '% of price)' : '';
+    $('loan').textContent = fmt(loan);
+    $('pi').textContent = fmt(pi) + '/mo';
+    $('tax-mo').textContent = fmt(taxMo) + '/mo';
+    $('ins-mo').textContent = fmt(insMo) + '/mo';
+    $('pmi-mo').textContent = fmt(pmi) + '/mo';
+    $('hoa-mo').textContent = fmt(hoa) + '/mo';
+    $('total').textContent = fmt(total) + '/mo';
+    $('interest').textContent = fmt(pi * months - loan);
+    $('paid').textContent = fmt(pi * months);
+  }
+  document.querySelectorAll('input').forEach(function (el) { el.addEventListener('input', calc); });
+  calc();
+})();
+</script>
+</body>
+</html>
