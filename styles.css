@@ -108,7 +108,7 @@ h2 {
 .preview {
   background: #05060a; border-bottom: 1px solid var(--border);
   padding: 16px; min-height: 150px;
-  font-family: "Rajdhani", sans-serif;
+  font-family: "Archivo", sans-serif;
 }
 .preview-bar { display: flex; gap: 6px; margin-bottom: 12px; }
 .preview-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c3140; display: block; }
