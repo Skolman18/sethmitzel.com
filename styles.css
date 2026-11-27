@@ -142,59 +142,43 @@ footer a { color: var(--white); }
   * { transition: none !important; }
 }
 
-/* ---- Preview cards (home) ---- */
+/* ---- Preview cards (home): Plaque ---- */
 .projects { padding: clamp(8px, 2vw, 20px) 0 clamp(64px, 9vw, 120px); }
 .section-note { color: var(--slate); margin: 0 0 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
 .card {
-  background: var(--white);
-  border: 1px solid var(--rule);
-  border-radius: 16px;
+  background: var(--navy);
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 6px 20px rgba(18, 30, 83, .08);
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  box-shadow: 0 6px 18px rgba(18, 30, 83, .25);
+  transition: transform .22s ease, box-shadow .22s ease;
 }
 .card:hover, .card:focus-within {
-  transform: translateY(-6px) scale(1.02);
-  border-color: var(--blue);
-  box-shadow: 0 20px 40px rgba(18, 30, 83, .16);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 18px 34px rgba(18, 30, 83, .35);
 }
-.card-link { display: block; text-decoration: none; color: var(--navy); height: 100%; }
-.card-body { padding: 20px; }
+.card-link { display: block; text-decoration: none; color: #fff; height: 100%; }
+.card-body { padding: 16px 20px 20px; }
+.kicker { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8fb0ff; margin-bottom: 8px; }
 .card-link h3 {
   font-family: var(--display); font-weight: 400;
   font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.01em;
-  margin: 0 0 6px;
+  margin: 0 0 6px; color: #fff;
 }
-.card-link p { color: var(--slate); margin: 0 0 16px; font-size: 1.05rem; }
-.visit { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: var(--blue); }
+.card-link p { color: #c3cbe4; margin: 0 0 16px; font-size: 1.05rem; }
+.visit { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #fff; }
 .tag {
   display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  padding: 3px 10px; border-radius: 999px; background: var(--mist); color: var(--blue); margin-bottom: 12px;
+  padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; margin-bottom: 12px;
 }
-/* Mini preview window inside each card — a small look at the destination */
-.preview {
-  background: var(--navy); border-bottom: 1px solid var(--rule);
-  padding: 16px; min-height: 150px; color: #fff;
-}
-.preview-bar { display: flex; gap: 6px; margin-bottom: 12px; }
-.preview-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .35); display: block; }
-.preview-bar i:first-child { background: rgba(255, 255, 255, .65); }
-.preview-title { font-weight: 700; font-size: .78rem; letter-spacing: .1em; color: #fff; text-transform: uppercase; margin-bottom: 10px; }
-.preview-line { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); margin-bottom: 8px; }
-.preview-line.short { width: 62%; }
-.preview-line.mid { width: 82%; }
-.preview-line.accent { background: rgba(255, 255, 255, .38); }
-.preview-big { font-family: var(--display); font-weight: 400; font-size: 1.9rem; color: #fff; margin: 4px 0 2px; }
-.preview-big .preview-sub { font-family: var(--sans); font-size: 1rem; }
-.preview-sub { color: #c3cbe4; font-size: .95rem; }
-.preview-chip {
-  display: inline-block; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .25);
-  border-radius: 6px; padding: 3px 8px; font-size: .8rem; color: #e6eaf4; margin: 6px 6px 0 0;
-}
+/* The white plate: a real screenshot of the destination */
+.preview { background: #fff; margin: 12px 12px 0; border-radius: 8px; overflow: hidden; }
+.preview img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: top; }
+/* Wordmark plate: used when a destination has no live screenshot yet (site paused) */
+.preview-wordmark { display: flex; align-items: center; justify-content: center; min-height: 150px; }
+.preview-wordmark span { font-family: var(--display); font-size: 1.9rem; color: var(--navy); }
 .preview-empty {
-  border: 2px dashed rgba(255, 255, 255, .4); border-radius: 10px; min-height: 118px;
+  background: #fff; border: 2px dashed #b9c2d8; border-radius: 8px; margin: 12px 12px 0; min-height: 150px;
   display: flex; align-items: center; justify-content: center;
-  color: #c3cbe4; font-weight: 700; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
+  color: var(--navy); font-weight: 700; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
 }
-.card.coming-soon { opacity: 0.85; }
