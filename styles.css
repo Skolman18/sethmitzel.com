@@ -1,5 +1,5 @@
 /* Seth Mitzel hub — black / silver / space theme.
-   Palette: black, charcoal, silver, white. Spacey fonts: Orbitron (display) + Rajdhani (body). */
+   Palette: black, charcoal, silver, white. Fonts: Archivo Black (heavy, blocky display) + Archivo (body). */
 :root {
   --bg: #05060a;
   --bg2: #0a0c13;
@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  font-family: "Rajdhani", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 1.1rem;
   color: var(--text);
   line-height: 1.6;
@@ -44,14 +44,14 @@ a { color: var(--silver); }
 }
 .site-header .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 60px; gap: 16px; flex-wrap: wrap; }
 .brand {
-  font-family: "Orbitron", "Rajdhani", sans-serif;
-  font-weight: 900; font-size: 1rem; letter-spacing: .18em;
+  font-family: "Archivo Black", "Archivo", sans-serif;
+  font-weight: 900; font-size: .95rem; letter-spacing: .02em;
   color: var(--text); text-decoration: none; text-transform: uppercase; white-space: nowrap;
 }
 .brand span { color: var(--muted); }
 .site-header nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .site-header nav a {
-  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-family: "Archivo Black", "Archivo", sans-serif;
   font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
   color: var(--muted); text-decoration: none; padding: 8px 12px; border-radius: 6px;
 }
@@ -61,9 +61,9 @@ a { color: var(--silver); }
 .hero { padding: 64px 0 24px; text-align: center; }
 .eyebrow { color: var(--muted); text-transform: uppercase; letter-spacing: .28em; font-size: .85rem; font-weight: 600; margin: 0 0 10px; }
 h1 {
-  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-family: "Archivo Black", "Archivo", sans-serif;
   font-size: 3.4rem; line-height: 1.05; margin: 0 0 14px;
-  letter-spacing: .06em; text-transform: uppercase;
+  letter-spacing: .01em; text-transform: uppercase;
   background: linear-gradient(180deg, #ffffff 30%, #9aa3b2 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
@@ -72,7 +72,7 @@ h1 {
 /* ---- Cards ---- */
 .projects { padding: 40px 0 56px; }
 h2 {
-  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-family: "Archivo Black", "Archivo", sans-serif;
   font-size: 1.4rem; letter-spacing: .14em; text-transform: uppercase; margin: 0 0 8px;
 }
 .section-note { color: var(--muted); margin: 0 0 24px; }
@@ -94,7 +94,7 @@ h2 {
 .card-link { display: block; text-decoration: none; color: var(--text); height: 100%; }
 .card-body { padding: 20px; }
 .card-link h3 {
-  font-family: "Orbitron", "Rajdhani", sans-serif;
+  font-family: "Archivo Black", "Archivo", sans-serif;
   margin: 0 0 6px; font-size: 1.1rem; letter-spacing: .04em;
 }
 .card-link p { color: var(--muted); margin: 0 0 16px; }
@@ -113,18 +113,18 @@ h2 {
 .preview-bar { display: flex; gap: 6px; margin-bottom: 12px; }
 .preview-bar i { width: 9px; height: 9px; border-radius: 50%; background: #2c3140; display: block; }
 .preview-bar i:first-child { background: #4a5062; }
-.preview-title { font-family: "Orbitron", sans-serif; font-size: .72rem; letter-spacing: .1em; color: #fff; text-transform: uppercase; margin-bottom: 10px; }
+.preview-title { font-family: "Archivo Black", sans-serif; font-size: .72rem; letter-spacing: .1em; color: #fff; text-transform: uppercase; margin-bottom: 10px; }
 .preview-line { height: 8px; border-radius: 4px; background: #1e2230; margin-bottom: 8px; }
 .preview-line.short { width: 62%; }
 .preview-line.mid { width: 82%; }
 .preview-line.accent { background: #3a4152; }
-.preview-big { font-family: "Orbitron", sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff; margin: 4px 0 2px; }
+.preview-big { font-family: "Archivo Black", sans-serif; font-size: 1.5rem; font-weight: 900; color: #fff; margin: 4px 0 2px; }
 .preview-sub { color: var(--muted); font-size: .95rem; }
 .preview-chip { display: inline-block; background: #1a1d28; border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: .8rem; color: var(--silver); margin: 6px 6px 0 0; }
 .preview-empty {
   border: 2px dashed #3a4152; border-radius: 10px; min-height: 118px;
   display: flex; align-items: center; justify-content: center;
-  color: var(--muted); font-family: "Orbitron", sans-serif; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
+  color: var(--muted); font-family: "Archivo Black", sans-serif; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
 }
 .card.coming-soon { opacity: 0.85; }
 
@@ -135,7 +135,7 @@ footer a { color: var(--silver); }
 
 /* ---- Blog ---- */
 .post { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-.post h3 { font-family: "Orbitron", sans-serif; margin: 0 0 4px; letter-spacing: .04em; }
+.post h3 { font-family: "Archivo Black", sans-serif; margin: 0 0 4px; letter-spacing: .04em; }
 .post time { color: var(--muted); font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; }
 .post p { color: var(--muted); }
 .post p:first-of-type { color: var(--text); }
@@ -147,7 +147,7 @@ footer a { color: var(--silver); }
 .panel label:first-child { margin-top: 0; }
 .panel input { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; background: #05060a; color: var(--text); }
 .panel .hint { color: var(--muted); font-size: .9rem; font-weight: 400; }
-.total { font-family: "Orbitron", sans-serif; font-size: 2rem; font-weight: 900; margin: 4px 0 0; color: #fff; }
+.total { font-family: "Archivo Black", sans-serif; font-size: 2rem; font-weight: 900; margin: 4px 0 0; color: #fff; }
 .breakdown { width: 100%; border-collapse: collapse; margin-top: 16px; }
 .breakdown td { padding: 8px 0; border-bottom: 1px solid var(--border); }
 .breakdown td:last-child { text-align: right; font-weight: 600; }
