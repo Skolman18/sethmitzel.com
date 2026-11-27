@@ -1,14 +1,14 @@
 /* SethMitzel.com — navy, blue, and white.
    Navy is taken straight from the SCM monogram (#121e53).
-   Fonts: Bodoni Moda (headlines — high-contrast like the monogram) + Instrument Sans (reading text, clean and easy to read). */
+   Fonts: DM Serif Display (headlines + logo — bold, readable serif in the spirit of the monogram) + Instrument Sans (reading text, clean and easy to read). */
 :root {
   --white: #ffffff;
   --navy: #121e53;       /* monogram navy: headlines, main text */
   --blue: #2c5cc5;       /* the accent: links, hover, the payment total */
   --mist: #f2f5fb;       /* pale blue-white: inputs */
   --rule: #d6ddeb;       /* lines between rows */
-  --slate: #56617f;      /* secondary text */
-  --display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --slate: #464f6b;      /* secondary text */
+  --display: "DM Serif Display", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -40,12 +40,8 @@ a { color: var(--blue); }
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
 .brand img { height: 54px; width: auto; display: block; }
-/* Wordmark: set like the monogram — heavy Bodoni, thick stems, hairline serifs */
-.brand b {
-  font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: 1;
-  letter-spacing: -0.005em; font-optical-sizing: none; font-variation-settings: "opsz" 96;
-}
-.brand b span { font-weight: 500; font-style: italic; color: var(--blue); }
+.brand b { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; letter-spacing: 0; }
+.brand b span { font-style: italic; color: var(--blue); }
 .site-header nav { display: flex; gap: 4px 26px; flex-wrap: wrap; }
 .site-header nav a {
   font-size: .98rem; font-weight: 500; color: var(--slate); text-decoration: none;
@@ -54,14 +50,11 @@ a { color: var(--blue); }
 .site-header nav a:hover { color: var(--navy); }
 .site-header nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
 
-/* Big Bodoni text: hold the optical size mid-range so thin strokes stay visible */
-.intro h1, .index .name, .post h2, .total { font-optical-sizing: none; font-variation-settings: "opsz" 36; }
-
 /* ---- Page intro (top of every page) ---- */
 .intro { padding: clamp(56px, 8vw, 104px) 0 clamp(36px, 5vw, 56px); }
 .intro h1 {
-  font-family: var(--display); font-weight: 500;
-  font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -0.02em;
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -0.01em;
   margin: 0; max-width: 14ch;
 }
 .intro .lede { font-size: clamp(1.15rem, 1.8vw, 1.35rem); line-height: 1.5; color: var(--slate); max-width: 38ch; margin: 22px 0 0; }
@@ -70,7 +63,7 @@ a { color: var(--blue); }
 
 /* Home intro: a quiet italic line, so the index below gets the weight */
 .intro.home h1 {
-  font-style: italic; font-weight: 400;
+  font-weight: 400;
   font-size: clamp(1.9rem, 4vw, 3.1rem); line-height: 1.2; letter-spacing: -0.01em; max-width: 22ch;
 }
 
@@ -85,8 +78,8 @@ a { color: var(--blue); }
   text-decoration: none; color: var(--navy);
 }
 .index .name {
-  font-family: var(--display); font-weight: 500;
-  font-size: clamp(2.9rem, 7vw, 5.75rem); line-height: 1.02; letter-spacing: -0.025em;
+  font-family: var(--display); font-weight: 400;
+  font-size: clamp(2.9rem, 7vw, 5.75rem); line-height: 1.02; letter-spacing: -0.015em;
   transition: color .15s ease, transform .25s ease;
 }
 .index .about { color: var(--slate); max-width: 40ch; }
@@ -95,13 +88,13 @@ a { color: var(--blue); }
 .index a:hover .about { color: var(--navy); }
 .index a:focus-visible { outline-offset: -2px; }
 /* the slot saved for the next tool: light italic, clearly not a link */
-.index .soon .name { font-style: italic; font-weight: 400; color: #a9b3c9; }
+.index .soon .name { font-style: italic; color: #a9b3c9; }
 
 /* ---- Blog ---- */
 .posts { padding-bottom: clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
 .post { padding: 40px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 40px; }
 .post time { color: var(--slate); font-size: .95rem; padding-top: 12px; }
-.post h2 { font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 16px; }
+.post h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 16px; }
 .post .body { max-width: 64ch; }
 .post p { margin: 0 0 1em; line-height: 1.75; }
 
@@ -117,8 +110,8 @@ a { color: var(--blue); }
 .field input:focus { outline: none; background: var(--white); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(44, 92, 197, .15); }
 .result .label { color: var(--slate); margin: 0; font-size: .95rem; }
 .total {
-  font-family: var(--display); font-weight: 500; font-variant-numeric: lining-nums tabular-nums;
-  font-size: clamp(3.2rem, 7vw, 5.75rem); line-height: 1; letter-spacing: -0.025em;
+  font-family: var(--display); font-weight: 400; font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(3.2rem, 7vw, 5.75rem); line-height: 1; letter-spacing: -0.015em;
   color: var(--blue); margin: 4px 0 28px;
 }
 .breakdown { width: 100%; border-collapse: collapse; margin-bottom: 28px; font-variant-numeric: tabular-nums; }
