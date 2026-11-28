@@ -187,7 +187,11 @@ footer a { color: var(--white); }
   color: var(--slate); opacity: .6; transition: opacity .2s, transform .2s;
 }
 .scroll-cue:hover { opacity: 1; transform: translateX(-50%) translateY(3px); }
-@media (max-width: 760px) { .name-hero { min-height: calc(100vh - 176px); min-height: calc(100svh - 176px); } }
+@media (max-width: 760px) {
+  /* phones: no full-screen hero — the name sits under the menu and the cards follow right after */
+  .name-hero { min-height: 0; padding: 44px 20px 8px; }
+  .scroll-cue { display: none; }
+}
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
