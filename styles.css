@@ -97,6 +97,11 @@ a { color: var(--blue); }
 .post time { color: var(--slate); font-size: 1.05rem; font-weight: 600; padding-top: 12px; }
 .post h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 16px; }
 .post .body { max-width: 64ch; }
+.post-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.post-video-link { margin: 0 0 24px !important; font-size: .95rem; font-weight: 600; }
+.post-video-link a { color: var(--blue); text-decoration: none; }
+.post-video-link a:hover { text-decoration: underline; }
+.post-video { position: relative; display: block; aspect-ratio: 16 / 9; margin: 4px 0 8px; border-radius: 10px; overflow: hidden; background: var(--navy); box-shadow: 0 6px 18px rgba(18, 30, 83, .18); }
 .post p { margin: 0 0 1em; line-height: 1.75; }
 
 /* ---- Mortgage calculator ---- */
@@ -141,6 +146,54 @@ footer a { color: var(--white); }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* ---- Home name hero: "Seth C. Mitzel" in the monogram's typeface ----
+   Bodoni Moda is the high-contrast Didone style of the SCM monogram (thin hairlines,
+   heavy stems, ball terminals). */
+.name-hero {
+  min-height: calc(100vh - 96px); min-height: calc(100svh - 96px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 48px 20px; position: relative;
+}
+.name-hero h1 {
+  font-family: "Bodoni Moda", var(--display); font-weight: 600;
+  /* small optical size = sturdier hairlines, so the name stays readable at this size */
+  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+  font-size: clamp(3rem, 10vw, 8.5rem); line-height: 1.05; letter-spacing: 0.01em;
+  color: var(--navy); margin: 0;
+}
+/* About page */
+.about-page { padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); text-align: center; }
+.about-page h1 {
+  font-family: "Bodoni Moda", var(--display); font-weight: 600;
+  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+  font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.05; color: var(--navy); margin: 0 0 24px;
+}
+.about-page h1 { margin-bottom: clamp(36px, 5vw, 64px); }
+.about-row {
+  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px);
+  align-items: center; max-width: 920px; margin: 0 auto clamp(48px, 7vw, 88px); text-align: left;
+}
+.about-row.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
+.about-row.flip .about-photo { order: 2; }
+.about-row p { font-size: 1.25rem; line-height: 1.7; color: var(--slate); margin: 0; }
+.about-photo {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--white), 0 0 0 4px var(--navy), 0 14px 34px rgba(18, 30, 83, .22);
+}
+@media (max-width: 700px) {
+  .about-row, .about-row.flip { grid-template-columns: 1fr; gap: 22px; }
+  .about-row.flip .about-photo { order: 0; }
+  .about-photo { max-width: 280px; margin: 0 auto; }
+}
+.scroll-cue {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  color: var(--slate); opacity: .6; transition: opacity .2s, transform .2s;
+}
+.scroll-cue:hover { opacity: 1; transform: translateX(-50%) translateY(3px); }
+@media (max-width: 760px) { .name-hero { min-height: calc(100vh - 176px); min-height: calc(100svh - 176px); } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ---- Preview cards (home): Plaque ---- */
 .projects { padding: clamp(32px, 5vw, 56px) 0 clamp(64px, 9vw, 120px); }
