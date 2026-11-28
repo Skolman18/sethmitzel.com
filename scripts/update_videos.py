@@ -25,6 +25,7 @@ def iso(d):  # "20261127" -> "2026-11-27"
 def from_ytdlp(ch):
     out = subprocess.run(
         ["yt-dlp", "--flat-playlist", "--dump-json", "--no-warnings",
+         "--extractor-args", "youtubetab:approximate_date",
          f"https://www.youtube.com/@{ch['handle']}/videos"],
         capture_output=True, text=True, timeout=600,
     )
@@ -35,8 +36,14 @@ def from_ytdlp(ch):
         except ValueError:
             continue
         if d.get("id") and len(d["id"]) == 11:
+            # The channel list only gives rough dates ("3 months ago"), so
+            # these are marked approximate and never replace an exact date.
+            date = iso(d.get("upload_date") or "")
+            if not date and d.get("timestamp"):
+                import datetime
+                date = datetime.datetime.utcfromtimestamp(d["timestamp"]).strftime("%Y-%m-%d")
             vids.append({"id": d["id"], "title": d.get("title") or "",
-                         "published": iso(d.get("upload_date") or "")})
+                         "published": date, "approx": True})
     return vids
 
 
@@ -64,6 +71,8 @@ def fill_dates(ids):
             + [f"https://www.youtube.com/watch?v={v}" for v in batch],
             capture_output=True, text=True, timeout=900,
         )
+        if out.stderr:
+            print(out.stderr[:500])
         for line in out.stdout.splitlines():
             parts = line.split()
             if len(parts) == 2 and iso(parts[1]):
@@ -87,20 +96,28 @@ def main():
                 if not v.get("id"):
                     continue
                 old = by_id.get(v["id"], {})
+                old_exact = old.get("published") and not old.get("approx")
+                if old_exact or not v["published"]:
+                    published, approx = old.get("published", ""), old.get("approx", False)
+                else:
+                    published, approx = v["published"], v.get("approx", False)
                 by_id[v["id"]] = {
                     "id": v["id"],
                     "title": v["title"] or old.get("title", ""),
-                    "published": v["published"] or old.get("published", ""),
+                    "published": published,
                     "channel": ch["handle"],
                 }
+                if approx:
+                    by_id[v["id"]]["approx"] = True
 
-    missing = [v for v in by_id if not by_id[v]["published"]]
+    missing = [v for v in by_id if not by_id[v]["published"] or by_id[v].get("approx")]
     if missing:
         try:
             found = fill_dates(missing)
             print(f"looked up dates for {len(found)} of {len(missing)} videos")
             for vid, d in found.items():
                 by_id[vid]["published"] = d
+                by_id[vid].pop("approx", None)
         except Exception as e:
             print(f"date lookup failed: {e}")
 
