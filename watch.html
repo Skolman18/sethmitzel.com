@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <header class="site-header">
@@ -66,17 +66,158 @@
 
   player.appendChild(thumb(id));
   player.addEventListener('click', function () {
+    startPlayer();
+  }, { once: true });
+
+  // Minimal custom player (YouTube IFrame API, YouTube's own controls hidden):
+  // on hover just a clean bar across the bottom — play/pause, back/forward
+  // 10 seconds, progress bar. Nothing at the top, no YouTube buttons.
+  // Falls back to YouTube's own player if the API can't load.
+  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, barTimer = null;
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  function showBar() {
+    if (!bar) return;
+    bar.classList.add('show');
+    clearTimeout(barTimer);
+    barTimer = setTimeout(function () {
+      if (yt && yt.getPlayerState && yt.getPlayerState() === 1) bar.classList.remove('show');
+    }, 3000);
+  }
+
+  function tick() {
+    if (!yt || !yt.getCurrentTime || !yt.getDuration) return;
+    var d = yt.getDuration() || 0, c = yt.getCurrentTime() || 0;
+    if (fill) fill.style.width = (d ? Math.min(100, (c / d) * 100) : 0) + '%';
+    if (timeEl) timeEl.textContent = fmt(c) + ' / ' + fmt(d);
+  }
+
+  function togglePlay() {
+    if (!yt || !yt.getPlayerState) return;
+    if (yt.getPlayerState() === 1) yt.pauseVideo(); else yt.playVideo();
+    showBar();
+  }
+
+  function skip(sec) {
+    if (!yt || !yt.getCurrentTime || !yt.getDuration) return;
+    var d = yt.getDuration() || 0, c = yt.getCurrentTime() || 0;
+    yt.seekTo(Math.max(0, Math.min(d, c + sec)), true);
+    tick(); showBar();
+  }
+
+  function toggleFullscreen() {
+    if (!box) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (box.requestFullscreen) box.requestFullscreen();
+  }
+
+  function onState(e) {
+    if (!box) return;
+    if (e.data === 1) { // playing
+      box.classList.remove('paused');
+      if (playBtn) { playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause'); }
+      showBar();
+    } else { // paused / ended / buffering — show the bar + big play button
+      box.classList.add('paused');
+      if (playBtn) { playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play'); }
+      if (bar) bar.classList.add('show');
+    }
+    tick();
+  }
+
+  function wireBox() {
+    playBtn = box.querySelector('.pb-play');
+    bar = box.querySelector('.player-bar');
+    fill = box.querySelector('.pb-fill');
+    timeEl = box.querySelector('.pb-time');
+    var track = box.querySelector('.pb-track');
+    bar.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.classList.contains('pb-play')) togglePlay();
+      else if (btn.dataset.skip) skip(parseInt(btn.dataset.skip, 10));
+      else if (btn.hasAttribute('data-full')) toggleFullscreen();
+    });
+    track.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!yt || !yt.getDuration) return;
+      var r = track.getBoundingClientRect();
+      var frac = (e.clientX - r.left) / r.width;
+      yt.seekTo(Math.max(0, Math.min(1, frac)) * (yt.getDuration() || 0), true);
+      tick(); showBar();
+    });
+    // Clicking the video itself toggles play/pause (the iframe swallows clicks,
+    // so a transparent catcher above it takes them instead).
+    box.querySelector('.pb-catcher').addEventListener('click', function () { togglePlay(); });
+    box.querySelector('.pb-bigplay').addEventListener('click', function () { togglePlay(); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-10); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); skip(10); }
+      else if (e.key === 'f') { toggleFullscreen(); }
+    });
+    setInterval(tick, 250);
+  }
+
+  function fallbackEmbed() {
+    if (!box) return;
     var iframe = document.createElement('iframe');
     iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
     iframe.title = document.getElementById('title').textContent || 'YouTube video';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.allowFullscreen = true;
-    var box = document.createElement('div');
+    box.innerHTML = '';
     box.className = 'watch-player playing';
     box.appendChild(iframe);
+  }
+
+  function createYTPlayer() {
+    yt = new YT.Player('yt-holder', {
+      videoId: id,
+      playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+      events: {
+        onReady: function (e) { e.target.playVideo(); },
+        onStateChange: onState,
+        onError: function () { fallbackEmbed(); }
+      }
+    });
+  }
+
+  function startPlayer() {
+    box = document.createElement('div');
+    box.className = 'watch-player playing paused';
+    box.tabIndex = 0;
+    box.innerHTML =
+      '<div id="yt-holder"></div>' +
+      '<div class="pb-catcher" aria-hidden="true"></div>' +
+      '<button class="pb-bigplay" type="button" aria-label="Play">▶</button>' +
+      '<div class="player-bar">' +
+        '<button class="pb-btn pb-play" type="button" aria-label="Play">▶</button>' +
+        '<button class="pb-btn" type="button" data-skip="-10" aria-label="Back 10 seconds">−10s</button>' +
+        '<button class="pb-btn" type="button" data-skip="10" aria-label="Forward 10 seconds">+10s</button>' +
+        '<div class="pb-track" role="slider" aria-label="Seek"><div class="pb-fill"></div></div>' +
+        '<span class="pb-time">0:00 / 0:00</span>' +
+        '<button class="pb-btn pb-full" type="button" data-full aria-label="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
+      '</div>';
     player.replaceWith(box);
-  }, { once: true });
+    wireBox();
+    if (window.YT && window.YT.Player) { createYTPlayer(); return; }
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    var fallbackTimer = setTimeout(function () { if (!yt) fallbackEmbed(); }, 6000);
+    window.onYouTubeIframeAPIReady = function () {
+      clearTimeout(fallbackTimer);
+      if (!yt) createYTPlayer();
+    };
+    tag.onerror = function () { clearTimeout(fallbackTimer); fallbackEmbed(); };
+    document.head.appendChild(tag);
+  }
 
   fetch('videos.json', { cache: 'no-cache' })
     .then(function (r) { return r.json(); })

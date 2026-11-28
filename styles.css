@@ -227,6 +227,46 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 .watch-player:hover img { filter: brightness(1.06); }
 .watch-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .watch-player.playing { cursor: auto; }
+/* Play icon on the thumbnail before the video starts. */
+.watch-player:not(.playing)::after {
+  content: '▶'; position: absolute; inset: 0; margin: auto; width: 68px; height: 68px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; font-size: 26px; z-index: 2;
+  pointer-events: none;
+}
+/* ---- Minimal custom player bar: just play/pause, ±10s, progress. ---- */
+.player-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  display: flex; align-items: center; gap: 2px;
+  padding: 10px 10px 8px;
+  background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0));
+  opacity: 0; transition: opacity .25s ease;
+}
+.watch-player.playing:hover .player-bar,
+.watch-player.playing .player-bar.show,
+.watch-player.playing.paused .player-bar { opacity: 1; }
+.pb-btn {
+  background: none; border: 0; color: #fff; font-family: inherit;
+  font-size: 15px; font-weight: 600; padding: 6px 8px; cursor: pointer;
+  border-radius: 6px; line-height: 1; white-space: nowrap;
+}
+.pb-btn:hover { background: rgba(255,255,255,.15); }
+.pb-btn svg { display: block; }
+.pb-track {
+  flex: 1; height: 5px; background: rgba(255,255,255,.35); border-radius: 3px;
+  cursor: pointer; position: relative; margin: 0 8px; min-width: 40px;
+}
+.pb-track:hover { height: 7px; }
+.pb-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; border-radius: 3px; }
+.pb-time { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Transparent click-catcher over the video (the iframe swallows clicks). */
+.pb-catcher { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.pb-bigplay {
+  position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; z-index: 3;
+  border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff;
+  font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center;
+}
+.watch-player.playing.paused .pb-bigplay { display: flex; }
 .watch-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; margin: 22px 0 4px; }
 .watch-meta { color: var(--slate); margin: 0 0 48px; }
 .more-title { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 0 0 20px; padding-top: 28px; border-top: 1px solid var(--rule); }
