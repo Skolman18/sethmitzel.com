@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=17">
+<link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
 <header class="site-header">
@@ -70,22 +70,25 @@
   }, { once: true });
 
   // Minimal custom player (YouTube IFrame API, YouTube's own controls hidden):
-  // on hover just a clean bar across the bottom — play/pause and a progress
-  // bar. Nothing at the top, no YouTube buttons. ±10s skip lives on the
-  // keyboard only (arrow keys, + / -), not on screen. A black veil briefly
-  // masks YouTube's own title/controls flash after a click, then fades away
-  // to the clean frame. Falls back to YouTube's own player if the API
-  // can't load.
-  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, veil = null, barTimer = null, veilTimer = null;
+  // on hover just a clean bar across the bottom — play/pause, a progress bar,
+  // captions toggle, time, fullscreen. Nothing at the top, no YouTube buttons.
+  // ±10s skip lives on the keyboard only (arrow keys, + / -), not on screen.
+  // Captions start OFF (YouTube remembers the on/off setting otherwise) and
+  // the CC button in the bar toggles them. A black veil briefly masks
+  // YouTube's own title/controls after a click, then fades to the clean frame.
+  // Falls back to YouTube's own player if the API can't load.
+  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, veil = null, ccBtn = null, ccOn = false, barTimer = null, veilTimer = null;
 
   // Veil: a black cover over the video that masks YouTube's own title/controls,
   // which show for a few seconds after every play/resume/seek — then fades
-  // away to the clean frame. Total cover is ~5s after each action.
+  // away to the clean frame. It snaps to black instantly (no fade-in, or
+  // YouTube's UI shows through during the fade) and clears ~5s after each action.
   function showVeil() {
     if (!veil) return;
     clearTimeout(veilTimer);
-    veil.style.transition = 'opacity .2s ease';
+    veil.style.transition = 'none';
     veil.style.opacity = '1';
+    void veil.offsetWidth;
     veilTimer = setTimeout(function () {
       veil.style.transition = 'opacity 4.5s ease';
       veil.style.opacity = '0';
@@ -111,6 +114,33 @@
     var d = yt.getDuration() || 0, c = yt.getCurrentTime() || 0;
     if (fill) fill.style.width = (d ? Math.min(100, (c / d) * 100) : 0) + '%';
     if (timeEl) timeEl.textContent = fmt(c) + ' / ' + fmt(d);
+  }
+
+  function updateCCBtn() {
+    if (!ccBtn) return;
+    ccBtn.classList.toggle('cc-on', ccOn);
+    ccBtn.setAttribute('aria-label', ccOn ? 'Turn captions off' : 'Turn captions on');
+    ccBtn.setAttribute('aria-pressed', ccOn ? 'true' : 'false');
+  }
+
+  function toggleCC() {
+    if (!yt) return;
+    if (ccOn) {
+      yt.unloadModule('captions');
+      ccOn = false;
+    } else {
+      yt.loadModule('captions');
+      var tracks = [];
+      try { tracks = yt.getOption('captions', 'tracklist') || []; } catch (err) {}
+      var track = null;
+      for (var i = 0; i < tracks.length; i++) {
+        if (tracks[i].languageCode === 'en') { track = tracks[i]; break; }
+      }
+      try { yt.setOption('captions', 'track', track || { languageCode: 'en' }); } catch (err) {}
+      ccOn = true;
+    }
+    updateCCBtn();
+    showBar();
   }
 
   function togglePlay() {
@@ -156,12 +186,14 @@
     fill = box.querySelector('.pb-fill');
     timeEl = box.querySelector('.pb-time');
     veil = box.querySelector('.pb-veil');
+    ccBtn = box.querySelector('.pb-cc');
     var track = box.querySelector('.pb-track');
     bar.addEventListener('click', function (e) {
       e.stopPropagation();
       var btn = e.target.closest('button');
       if (!btn) return;
       if (btn.classList.contains('pb-play')) togglePlay();
+      else if (btn.hasAttribute('data-cc')) toggleCC();
       else if (btn.hasAttribute('data-full')) toggleFullscreen();
     });
     track.addEventListener('click', function (e) {
@@ -189,7 +221,7 @@
   function fallbackEmbed() {
     if (!box) return;
     var iframe = document.createElement('iframe');
-    iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+    iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&cc_load_policy=0';
     iframe.title = document.getElementById('title').textContent || 'YouTube video';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -202,9 +234,9 @@
   function createYTPlayer() {
     yt = new YT.Player('yt-holder', {
       videoId: id,
-      playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3 },
+      playerVars: { autoplay: 1, controls: 0, modestbranding: 1, rel: 0, playsinline: 1, iv_load_policy: 3, cc_load_policy: 0 },
       events: {
-        onReady: function (e) { e.target.playVideo(); },
+        onReady: function (e) { e.target.unloadModule('captions'); e.target.playVideo(); },
         onStateChange: onState,
         onError: function () { fallbackEmbed(); }
       }
@@ -224,6 +256,7 @@
         '<button class="pb-btn pb-play" type="button" aria-label="Play">▶</button>' +
         '<div class="pb-track" role="slider" aria-label="Seek"><div class="pb-fill"></div></div>' +
         '<span class="pb-time">0:00 / 0:00</span>' +
+        '<button class="pb-btn pb-cc" type="button" data-cc aria-label="Turn captions on" aria-pressed="false">CC</button>' +
         '<button class="pb-btn pb-full" type="button" data-full aria-label="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
       '</div>';
     player.replaceWith(box);
