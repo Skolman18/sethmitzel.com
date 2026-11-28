@@ -142,6 +142,30 @@ footer a { color: var(--white); }
   * { transition: none !important; }
 }
 
+/* ---- Home name hero: "Seth C. Mitzel" in the monogram's typeface ----
+   Bodoni Moda is the high-contrast Didone style of the SCM monogram (thin hairlines,
+   heavy stems, ball terminals). */
+.name-hero {
+  min-height: calc(100vh - 96px); min-height: calc(100svh - 96px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 48px 20px; position: relative;
+}
+.name-hero h1 {
+  font-family: "Bodoni Moda", var(--display); font-weight: 600;
+  /* small optical size = sturdier hairlines, so the name stays readable at this size */
+  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+  font-size: clamp(3rem, 10vw, 8.5rem); line-height: 1.05; letter-spacing: 0.01em;
+  color: var(--navy); margin: 0;
+}
+.scroll-cue {
+  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+  color: var(--slate); opacity: .6; transition: opacity .2s, transform .2s;
+}
+.scroll-cue:hover { opacity: 1; transform: translateX(-50%) translateY(3px); }
+@media (max-width: 760px) { .name-hero { min-height: calc(100vh - 176px); min-height: calc(100svh - 176px); } }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
 /* ---- Preview cards (home): Plaque ---- */
 .projects { padding: clamp(32px, 5vw, 56px) 0 clamp(64px, 9vw, 120px); }
 .section-note { color: var(--slate); margin: 0 0 24px; }
