@@ -162,6 +162,16 @@ footer a { color: var(--white); }
   border-radius: 14px; margin: 0 0 clamp(24px, 3.5vw, 40px);
   box-shadow: 0 0 0 1px var(--white), 0 0 0 4px var(--navy), 0 14px 34px rgba(18, 30, 83, .22);
 }
+/* About page */
+.about-page { padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); text-align: center; }
+.about-page .portrait { margin: 0 auto clamp(28px, 4vw, 44px); }
+.about-page h1 {
+  font-family: "Bodoni Moda", var(--display); font-weight: 600;
+  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+  font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.05; color: var(--navy); margin: 0 0 24px;
+}
+.about-text { max-width: 60ch; margin: 0 auto; text-align: left; }
+.about-text p { font-size: 1.2rem; line-height: 1.65; color: var(--slate); margin: 0 0 1.1em; }
 .scroll-cue {
   position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
   color: var(--slate); opacity: .6; transition: opacity .2s, transform .2s;
