@@ -1,6 +1,8 @@
-/* SethMitzel.com — navy, blue, and white.
+/* SethMitzel.com — engraved letterhead: navy ink on white paper.
    Navy is taken straight from the SCM monogram (#121e53).
-   Fonts: DM Serif Display (headlines + logo — bold, readable serif in the spirit of the monogram) + Instrument Sans (reading text, clean and easy to read). */
+   One serif everywhere: Bodoni Moda, the Didone style of the monogram itself
+   (set at a small optical size so hairlines stay sturdy and readable).
+   Instrument Sans for reading text. Crisp hairlines, tight corners, no shadows. */
 :root {
   --white: #ffffff;
   --navy: #121e53;       /* monogram navy: headlines, main text */
@@ -8,7 +10,8 @@
   --mist: #f2f5fb;       /* pale blue-white: inputs */
   --rule: #d6ddeb;       /* lines between rows */
   --slate: #343d5c;      /* secondary text — dark enough to read easily */
-  --display: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --display: "Bodoni Moda", "Didot", Georgia, serif;
+  --quiet: #6b7593;      /* tertiary text: dates, small notes */
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
@@ -28,34 +31,37 @@ body {
 main { flex: 1; }
 a { color: var(--blue); }
 ::selection { background: var(--navy); color: var(--white); }
+.brand b, h1, h2, h3, .total, .watch-title, .more-title, .preview-wordmark span, .tool-shot-word span {
+  font-family: var(--display); font-weight: 600;
+  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+}
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 2px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 
 /* ---- Top nav ---- */
 .site-header { border-bottom: 1px solid var(--rule); background: var(--white); }
 /* thin navy band across the very top, like the edge of good stationery */
-.site-header::before { content: ""; display: block; height: 4px; background: var(--navy); }
+.site-header::before { content: ""; display: block; height: 3px; background: var(--navy); }
 .site-header .wrap {
   display: flex; justify-content: space-between; align-items: center;
-  gap: 12px 32px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px;
+  gap: 12px 32px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px;
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
-.brand img { height: 54px; width: auto; display: block; }
-.brand b { font-family: var(--display); font-weight: 400; font-size: 1.9rem; line-height: 1; letter-spacing: 0; }
-.brand b span { font-style: italic; color: var(--blue); }
-.site-header nav { display: flex; gap: 4px 26px; flex-wrap: wrap; }
+.brand img { height: 42px; width: auto; display: block; }
+.brand b { font-size: 1.55rem; line-height: 1; letter-spacing: .005em; }
+.brand b span { font-weight: 400; color: var(--quiet); }
+.site-header nav { display: flex; gap: 4px 30px; flex-wrap: wrap; }
 .site-header nav a {
-  font-size: 1.05rem; font-weight: 600; color: var(--slate); text-decoration: none;
-  padding: 4px 0; border-bottom: 1.5px solid transparent;
+  font-size: 1rem; font-weight: 500; color: var(--slate); text-decoration: none;
+  padding: 4px 0; border-bottom: 1px solid transparent;
 }
-.site-header nav a:hover { color: var(--navy); }
-.site-header nav a.active { color: var(--navy); border-bottom: 2px solid var(--blue); }
+.site-header nav a:hover { color: var(--navy); border-bottom-color: var(--rule); }
+.site-header nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
 
 /* ---- Page intro (top of every page) ---- */
 .intro { padding: clamp(56px, 8vw, 104px) 0 clamp(36px, 5vw, 56px); }
 .intro h1 {
-  font-family: var(--display); font-weight: 400;
-  font-size: clamp(3rem, 8vw, 6.5rem); line-height: 1; letter-spacing: -0.01em;
+  font-size: clamp(2.8rem, 7vw, 5rem); line-height: 1.02; letter-spacing: 0;
   margin: 0; max-width: 14ch;
 }
 .intro .lede { font-size: clamp(1.2rem, 1.8vw, 1.4rem); font-weight: 500; line-height: 1.5; color: var(--slate); max-width: 38ch; margin: 22px 0 0; }
@@ -79,7 +85,6 @@ a { color: var(--blue); }
   text-decoration: none; color: var(--navy);
 }
 .index .name {
-  font-family: var(--display); font-weight: 400;
   font-size: clamp(2.9rem, 7vw, 5.75rem); line-height: 1.02; letter-spacing: -0.015em;
   transition: color .15s ease, transform .25s ease;
 }
@@ -93,9 +98,10 @@ a { color: var(--blue); }
 
 /* ---- Blog ---- */
 .posts { padding-bottom: clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
+.post time { font-variant-numeric: tabular-nums; }
 .post { padding: 40px 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 8px 40px; }
 .post time { color: var(--slate); font-size: 1.05rem; font-weight: 600; padding-top: 12px; }
-.post h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 16px; }
+.post h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); line-height: 1.1; margin: 0 0 16px; }
 .post .body { max-width: 64ch; }
 .post-player { margin: 4px 0 24px; }
 /* Blog video: no black letterbox bars. The YouTube frame is made taller than the
@@ -117,7 +123,7 @@ a { color: var(--blue); }
 .field input:focus { outline: none; background: var(--white); border-color: var(--blue); box-shadow: 0 0 0 3px rgba(44, 92, 197, .15); }
 .result .label { color: var(--slate); margin: 0; font-size: .95rem; }
 .total {
-  font-family: var(--display); font-weight: 400; font-variant-numeric: lining-nums tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   font-size: clamp(3.2rem, 7vw, 5.75rem); line-height: 1; letter-spacing: -0.015em;
   color: var(--blue); margin: 4px 0 28px;
 }
@@ -148,21 +154,6 @@ footer a { color: var(--white); }
   * { transition: none !important; }
 }
 
-/* ---- Home name hero: "Seth C. Mitzel" in the monogram's typeface ----
-   Bodoni Moda is the high-contrast Didone style of the SCM monogram (thin hairlines,
-   heavy stems, ball terminals). */
-.name-hero {
-  min-height: calc(100vh - 96px); min-height: calc(100svh - 96px);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 48px 20px; position: relative;
-}
-.name-hero h1 {
-  font-family: "Bodoni Moda", var(--display); font-weight: 600;
-  /* small optical size = sturdier hairlines, so the name stays readable at this size */
-  font-optical-sizing: none; font-variation-settings: "opsz" 18;
-  font-size: clamp(3rem, 10vw, 8.5rem); line-height: 1.05; letter-spacing: 0.01em;
-  color: var(--navy); margin: 0;
-}
 /* About page */
 .about-page { padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); text-align: center; }
 .about-page h1 {
@@ -177,72 +168,80 @@ footer a { color: var(--white); }
 }
 .about-row.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); }
 .about-row.flip .about-photo { order: 2; }
-.about-row p { font-size: 1.25rem; line-height: 1.7; color: var(--slate); margin: 0; }
+.about-row p { font-size: 1.2rem; line-height: 1.7; color: var(--slate); margin: 0; max-width: 46ch; }
 .about-photo {
-  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px;
-  box-shadow: 0 0 0 1px var(--white), 0 0 0 4px var(--navy), 0 14px 34px rgba(18, 30, 83, .22);
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px;
+  border: 1px solid var(--rule);
 }
 @media (max-width: 700px) {
   .about-row, .about-row.flip { grid-template-columns: 1fr; gap: 22px; }
   .about-row.flip .about-photo { order: 0; }
   .about-photo { max-width: 280px; margin: 0 auto; }
 }
-.scroll-cue {
-  position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-  color: var(--slate); opacity: .6; transition: opacity .2s, transform .2s;
-}
-.scroll-cue:hover { opacity: 1; transform: translateX(-50%) translateY(3px); }
-@media (max-width: 760px) {
-  /* phones: no full-screen hero — the name sits under the menu and the cards follow right after */
-  .name-hero { min-height: 0; padding: 44px 20px 8px; }
-  .scroll-cue { display: none; }
-}
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* ---- Preview cards (home): Plaque ---- */
-.projects { padding: clamp(32px, 5vw, 56px) 0 clamp(64px, 9vw, 120px); }
-.section-note { color: var(--slate); margin: 0 0 24px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
-.card {
-  background: var(--navy);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 6px 18px rgba(18, 30, 83, .25);
-  transition: transform .22s ease, box-shadow .22s ease;
+/* ---- Home: the note ----
+   The top of the home page is set like engraved banknote / check paper:
+   a guilloche border band, a woven rosette seal holding the SCM monogram,
+   and microprint along the inner frame. Everything else on the site stays quiet. */
+.note { margin: clamp(28px, 4vw, 48px) 0 clamp(56px, 8vw, 96px); border: 1px solid var(--navy); padding: 5px; }
+.note-frame {
+  padding: 22px; border: 1px solid var(--navy);
+  background:
+    url(band-h.svg) left top / 96px 22px repeat-x,
+    url(band-h.svg) left bottom / 96px 22px repeat-x,
+    url(band-v.svg) left top / 22px 96px repeat-y,
+    url(band-v.svg) right top / 22px 96px repeat-y;
 }
-.card:hover, .card:focus-within {
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 18px 34px rgba(18, 30, 83, .35);
+.note-inner {
+  position: relative; border: 1px solid var(--navy); background: var(--white);
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+  gap: clamp(28px, 5vw, 72px); padding: clamp(40px, 5.5vw, 72px) clamp(28px, 5.5vw, 80px);
 }
-.card-link { display: block; text-decoration: none; color: #fff; height: 100%; }
-.card-body { padding: 16px 20px 20px; }
-.kicker { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #8fb0ff; margin-bottom: 8px; }
-.card-link h3 {
-  font-family: var(--display); font-weight: 400;
-  font-size: 1.5rem; line-height: 1.1; letter-spacing: -0.01em;
-  margin: 0 0 6px; color: #fff;
+.microprint {
+  position: absolute; left: 12px; right: 12px; margin: 0; overflow: hidden; white-space: nowrap;
+  font-family: var(--sans); font-size: 6px; line-height: 1; letter-spacing: .14em; font-weight: 600;
+  color: var(--navy); opacity: .5; user-select: none;
 }
-.card-link p { color: #c3cbe4; margin: 0 0 16px; font-size: 1.05rem; }
-.visit { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; color: #fff; }
-.tag {
-  display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-  padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: #fff; margin-bottom: 12px;
+.microprint-top { top: 7px; }
+.microprint-bottom { bottom: 7px; }
+.seal { position: relative; width: clamp(190px, 24vw, 280px); aspect-ratio: 1; }
+.seal-rosette { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seal-mark { position: absolute; left: 50%; top: 50%; height: 36%; width: auto; transform: translate(-50%, -50%); }
+.note-text h1 { font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1; letter-spacing: .005em; margin: 0; color: var(--navy); }
+.note-text p { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--navy); max-width: 30ch; color: var(--slate); font-size: clamp(1.05rem, 1.5vw, 1.2rem); }
+@media (max-width: 760px) {
+  .note-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 26px; padding: 40px 16px 36px; }
+  .seal { width: 176px; }
+  .note-text p { margin-left: auto; margin-right: auto; }
 }
-/* The white plate: a real screenshot of the destination */
-.preview { background: #fff; margin: 12px 12px 0; border-radius: 8px; overflow: hidden; }
-.preview img { display: block; width: 100%; height: 150px; object-fit: cover; object-position: top; }
-/* Wordmark plate: used when a destination has no live screenshot yet (site paused) */
-.preview-wordmark { display: flex; align-items: center; justify-content: center; min-height: 150px; }
-.preview-icon { display: flex; align-items: center; justify-content: center; min-height: 150px; background: #FF0000; }
-.preview-icon svg { display: block; }
+
+.section-title { font-size: clamp(1.7rem, 2.6vw, 2.1rem); line-height: 1.1; margin: 0; color: var(--navy); }
+.tools .section-title { padding-bottom: 14px; border-bottom: 1px solid var(--navy); margin-bottom: clamp(24px, 3.5vw, 36px); }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 56px) clamp(24px, 4vw, 44px); }
+.tool { display: block; text-decoration: none; color: var(--navy); }
+.tool-shot { aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; background: var(--mist); transition: border-color .2s ease; }
+.tool-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .35s ease; }
+.tool-shot-word { display: flex; align-items: center; justify-content: center; }
+.tool-shot-word span { font-size: clamp(1.8rem, 3.4vw, 2.6rem); color: var(--navy); }
+.tool h3 { font-size: clamp(1.4rem, 2.2vw, 1.7rem); line-height: 1.15; margin: 18px 0 6px; }
+.tool p { margin: 0; color: var(--slate); max-width: 46ch; }
+.tool .status { font-family: var(--sans); font-size: .85rem; font-weight: 500; color: var(--quiet); margin-left: 6px; vertical-align: .2em; }
+.tool:hover .tool-shot, .tool:focus-visible .tool-shot { border-color: var(--navy); }
+.tool:hover .tool-shot img, .tool:focus-visible .tool-shot img { transform: scale(1.015); }
+.tool:hover h3, .tool:focus-visible h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.tool:focus-visible { outline-offset: 8px; }
+
+.elsewhere { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 44px); margin: clamp(64px, 9vw, 104px) 0 clamp(72px, 10vw, 128px); }
+.elsewhere-item { display: block; text-decoration: none; color: var(--navy); border-top: 1px solid var(--navy); padding-top: 18px; }
+.elsewhere-item p { margin: 8px 0 0; color: var(--slate); }
+.elsewhere-item:hover .section-title, .elsewhere-item:focus-visible .section-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+@media (max-width: 700px) {
+  .tool-grid, .elsewhere { grid-template-columns: 1fr; }
+  .elsewhere { gap: 36px; }
+}
 .pb-btn.cc-on { background: rgba(255,255,255,.9); color: #000; }
-.preview-wordmark span { font-family: var(--display); font-size: 1.9rem; color: var(--navy); }
-.preview-empty {
-  background: #fff; border: 2px dashed #b9c2d8; border-radius: 8px; margin: 12px 12px 0; min-height: 150px;
-  display: flex; align-items: center; justify-content: center;
-  color: var(--navy); font-weight: 700; letter-spacing: .14em; font-size: .85rem; text-transform: uppercase;
-}
 
 /* ---- YouTube page: videos play right on the site, four to a row ---- */
 .videos-page { padding: clamp(32px, 5vw, 56px) 0 clamp(64px, 9vw, 120px); }
@@ -254,7 +253,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 1000px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 760px)  { .video-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 480px)  { .video-grid { grid-template-columns: 1fr; } }
-.video-frame { position: relative; aspect-ratio: 16 / 9; background: var(--navy); border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(18, 30, 83, .18); }
+.video-frame { position: relative; aspect-ratio: 16 / 9; background: var(--navy); border-radius: 4px; overflow: hidden; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video h3 { font-family: var(--sans); font-weight: 600; font-size: 1rem; line-height: 1.35; margin: 10px 0 2px; color: var(--navy); }
 .video time { font-size: .9rem; color: var(--slate); }
@@ -262,9 +261,9 @@ html { scroll-behavior: smooth; }
 .more-wrap { text-align: center; margin-top: 40px; }
 .more {
   font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer;
-  background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 12px 28px;
+  background: var(--white); color: var(--navy); border: 1px solid var(--navy); border-radius: 4px; padding: 12px 28px;
 }
-.more:hover { background: var(--blue); }
+.more:hover { background: var(--navy); color: var(--white); }
 .channel-links { display: flex; gap: 20px; flex-wrap: wrap; }
 /* thumbnail-only cards: a button that turns into the player on click */
 button.video-frame { display: block; width: 100%; padding: 0; border: 0; cursor: pointer; font: inherit; }
@@ -282,7 +281,7 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 .back:hover { text-decoration: underline; }
 .watch-player {
   position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; cursor: pointer;
-  background: #000; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(18, 30, 83, .25);
+  background: #000; border-radius: 4px; overflow: hidden;
 }
 .watch-player img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .2s ease; }
 .watch-player:hover img { filter: brightness(1.06); }
@@ -340,6 +339,6 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
   font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center;
 }
 .watch-player.playing.paused .pb-bigplay { display: flex; }
-.watch-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; margin: 22px 0 4px; }
+.watch-title { font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; margin: 22px 0 4px; }
 .watch-meta { color: var(--slate); margin: 0 0 48px; }
-.more-title { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 0 0 20px; padding-top: 28px; border-top: 1px solid var(--rule); }
+.more-title { font-size: 1.6rem; margin: 0 0 20px; padding-top: 28px; border-top: 1px solid var(--rule); }
