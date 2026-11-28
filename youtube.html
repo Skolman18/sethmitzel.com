@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube — Seth Mitzel</title>
+<meta name="description" content="Watch Seth Mitzel's YouTube videos right here.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=13">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./">Home</a>
+      <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
+      <a href="https://mortgage-mastery--sethmitzel.replit.app" target="_blank" rel="noopener">Mortgage</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html" class="active" aria-current="page">YouTube</a>
+      <a href="https://easytogive.online" target="_blank" rel="noopener">EasyToGive</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="videos-page">
+      <div class="videos-head">
+        <p class="section-note">Press play on any video to watch it right here.</p>
+        <a class="channel-link" href="https://www.youtube.com/@sethmitzelextras?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube →</a>
+      </div>
+      <div class="video-grid" id="videos"></div>
+      <p class="videos-empty" id="empty" hidden>Videos are loading in. In the meantime, <a href="https://www.youtube.com/@sethmitzelextras" target="_blank" rel="noopener">see the channel on YouTube</a>.</p>
+      <div class="more-wrap"><button class="more" id="more" hidden>Show more videos</button></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+// The video list lives in videos.json. A GitHub Action refreshes it every
+// 6 hours from the channel, so new uploads show up here on their own.
+(function () {
+  var PAGE = 12; // 3 rows of 4
+  var grid = document.getElementById('videos');
+  var more = document.getElementById('more');
+  var empty = document.getElementById('empty');
+  var list = [], shown = 0;
+
+  function card(v) {
+    var el = document.createElement('article');
+    el.className = 'video';
+    var frame = document.createElement('div');
+    frame.className = 'video-frame';
+    var iframe = document.createElement('iframe');
+    // Standard YouTube embed: plays on this page and counts as a view on YouTube.
+    iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?rel=0&modestbranding=1';
+    iframe.title = v.title || 'YouTube video';
+    iframe.loading = 'lazy';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    frame.appendChild(iframe);
+    el.appendChild(frame);
+    var h = document.createElement('h3');
+    h.textContent = v.title || '';
+    el.appendChild(h);
+    if (v.published) {
+      var t = document.createElement('time');
+      t.dateTime = v.published;
+      t.textContent = new Date(v.published + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      el.appendChild(t);
+    }
+    return el;
+  }
+
+  function showNext() {
+    list.slice(shown, shown + PAGE).forEach(function (v) { grid.appendChild(card(v)); });
+    shown = Math.min(shown + PAGE, list.length);
+    more.hidden = shown >= list.length;
+  }
+
+  more.addEventListener('click', showNext);
+
+  fetch('videos.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      list = (data || []).filter(function (v) { return v && v.id; });
+      if (!list.length) { empty.hidden = false; return; }
+      showNext();
+    })
+    .catch(function () { empty.hidden = false; });
+})();
+</script>
+</body>
+</html>
