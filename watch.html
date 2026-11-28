@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
 <header class="site-header">
@@ -74,27 +74,34 @@
   // captions toggle, time, fullscreen. Nothing at the top, no YouTube buttons.
   // ±10s skip lives on the keyboard only (arrow keys, + / -), not on screen.
   // Captions start OFF (YouTube remembers the on/off setting otherwise) and
-  // the CC button in the bar toggles them. A black veil briefly masks
-  // YouTube's own title/controls after a click, then fades to the clean frame.
-  // Falls back to YouTube's own player if the API can't load.
-  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, veil = null, ccBtn = null, ccOn = false, barTimer = null, veilTimer = null;
+  // the CC button in the bar toggles them. YouTube's own title/controls show
+  // for ~3s after every play/resume/seek and no overlay reliably covers them,
+  // so the player instead hides the video itself (iframe opacity 0) until the
+  // controls have auto-hidden, then fades it in — a still poster frame covers
+  // the first few seconds at start. Falls back to YouTube's own player if the
+  // API can't load.
+  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, ccBtn = null, ccOn = false, barTimer = null, maskTimer = null, poster = null, posterDone = false;
 
-  // Veil: a black cover over the video that masks YouTube's own title/controls,
-  // which show for a few seconds after every play/resume/seek — then fades
-  // away to the clean frame. It snaps to black instantly (no fade-in, or
-  // YouTube's UI shows through during the fade) and STAYS opaque ~3s — the
-  // UI is still up while the veil thins, so an early fade lets it peek
-  // through — then fades out over 2s.
-  function showVeil() {
-    if (!veil) return;
-    clearTimeout(veilTimer);
-    veil.style.transition = 'none';
-    veil.style.opacity = '1';
-    void veil.offsetWidth;
-    veilTimer = setTimeout(function () {
-      veil.style.transition = 'opacity 2s ease';
-      veil.style.opacity = '0';
-    }, 3000);
+  // Mask: hide the video itself while YouTube's own title/controls are up
+  // (they show for ~3s after every play/resume/seek), then fade it back in.
+  // Hiding the iframe (opacity 0) is reliable where a black overlay over it
+  // was not — the controls sit on top of overlays. Holds 4s so the controls
+  // have auto-hidden before the picture returns.
+  function maskPlayer() {
+    if (!box) return;
+    clearTimeout(maskTimer);
+    box.classList.add('masked');
+    maskTimer = setTimeout(function () {
+      box.classList.remove('masked');
+      if (poster && !posterDone) {
+        posterDone = true;
+        poster.style.opacity = '0';
+        setTimeout(function () {
+          if (poster && poster.parentNode) poster.parentNode.removeChild(poster);
+          poster = null;
+        }, 600);
+      }
+    }, 4000);
   }
 
   function fmt(s) {
@@ -158,7 +165,7 @@
     if (!yt || !yt.getCurrentTime || !yt.getDuration) return;
     var d = yt.getDuration() || 0, c = yt.getCurrentTime() || 0;
     yt.seekTo(Math.max(0, Math.min(d, c + sec)), true);
-    showVeil(); // seeking brings YouTube's UI back too
+    maskPlayer(); // seeking brings YouTube's UI back too
     tick(); showBar();
   }
 
@@ -170,17 +177,17 @@
 
   function onState(e) {
     if (!box) return;
-    if (e.data === 1) { // playing — keep the veil up: YouTube's own
+    if (e.data === 1) { // playing — keep the video masked: YouTube's own
       // title/controls show for a few seconds after every play/resume
       box.classList.remove('paused');
       if (playBtn) { playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause'); }
-      showVeil();
+      maskPlayer();
       showBar();
     } else { // paused / ended / buffering — show the bar + big play button
       box.classList.add('paused');
       if (playBtn) { playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play'); }
       if (bar) bar.classList.add('show');
-      if (e.data === 2 || e.data === 0) showVeil(); // paused / ended: mask YouTube's flash
+      if (e.data === 2 || e.data === 0) maskPlayer(); // paused / ended: mask YouTube's flash
     }
     tick();
   }
@@ -190,7 +197,6 @@
     bar = box.querySelector('.player-bar');
     fill = box.querySelector('.pb-fill');
     timeEl = box.querySelector('.pb-time');
-    veil = box.querySelector('.pb-veil');
     ccBtn = box.querySelector('.pb-cc');
     var track = box.querySelector('.pb-track');
     bar.addEventListener('click', function (e) {
@@ -211,14 +217,22 @@
       var r = track.getBoundingClientRect();
       var frac = (e.clientX - r.left) / r.width;
       yt.seekTo(Math.max(0, Math.min(1, frac)) * (yt.getDuration() || 0), true);
-      showVeil(); // seeking brings YouTube's UI back too
+      maskPlayer(); // seeking brings YouTube's UI back too
       tick(); showBar();
     });
     // Clicking the video itself toggles play/pause (the iframe swallows clicks,
     // so a transparent catcher above it takes them instead).
     box.querySelector('.pb-catcher').addEventListener('click', function () { box.focus({ preventScroll: true }); togglePlay(); });
     box.querySelector('.pb-bigplay').addEventListener('click', function () { box.focus({ preventScroll: true }); togglePlay(); });
-    box.addEventListener('keydown', function (e) {
+    // Keyboard: listen on the document, not just the player box — focus can
+    // sit on the box, on a bar button, or on the page body after a click, and
+    // the keys must work in all of those. Ignore keys when focus is on
+    // something else on the page (e.g. a link in More videos) so Space still
+    // activates that instead of toggling play.
+    document.addEventListener('keydown', function (e) {
+      if (!box || !document.contains(box)) return;
+      var t = document.activeElement;
+      if (t && t !== document.body && !box.contains(t)) return;
       if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
       else if (e.key === 'ArrowLeft' || e.key === '-') { e.preventDefault(); skip(-10); }
       else if (e.key === 'ArrowRight' || e.key === '+' || e.key === '=') { e.preventDefault(); skip(10); }
@@ -237,6 +251,7 @@
     iframe.allowFullscreen = true;
     box.innerHTML = '';
     box.className = 'watch-player playing';
+    box.classList.remove('masked'); clearTimeout(maskTimer); // the fallback has YouTube's own controls; don't hide it
     box.appendChild(iframe);
   }
 
@@ -259,7 +274,6 @@
     box.innerHTML =
       '<div id="yt-holder"></div>' +
       '<div class="pb-catcher" aria-hidden="true"></div>' +
-      '<div class="pb-veil" aria-hidden="true"></div>' +
       '<button class="pb-bigplay" type="button" aria-label="Play">▶</button>' +
       '<div class="player-bar">' +
         '<button class="pb-btn pb-play" type="button" aria-label="Play">▶</button>' +
@@ -270,7 +284,14 @@
       '</div>';
     player.replaceWith(box);
     wireBox();
-    showVeil(); // cover the load flash while the player starts up
+    // Still poster frame while the video starts (the iframe is masked until
+    // YouTube's controls have auto-hidden); it crossfades to the live video.
+    poster = thumb(id);
+    poster.className = 'pb-poster';
+    poster.style.opacity = '1';
+    box.appendChild(poster);
+    maskPlayer(); // cover the load flash while the player starts up
+    box.focus({ preventScroll: true }); // keys work from the first press
     if (window.YT && window.YT.Player) { createYTPlayer(); return; }
     var tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';

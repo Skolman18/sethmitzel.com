@@ -228,7 +228,12 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 }
 .watch-player img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: filter .2s ease; }
 .watch-player:hover img { filter: brightness(1.06); }
-.watch-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.watch-player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; transition: opacity .5s ease; }
+/* Masked: the video itself is hidden while YouTube's own controls are up. */
+.watch-player.masked iframe { opacity: 0; }
+.watch-player:focus { outline: none; }
+/* Still poster frame shown while the video starts up (fades to the live video). */
+.pb-poster { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity .5s ease; }
 .watch-player.playing { cursor: auto; }
 /* Play icon on the thumbnail before the video starts. */
 .watch-player:not(.playing)::after {
@@ -264,8 +269,6 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 .pb-time { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Transparent click-catcher over the video (the iframe swallows clicks). */
 .pb-catcher { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
-/* Black veil that briefly masks YouTube's own flash after a click, then fades. */
-.pb-veil { position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
 .pb-bigplay {
   position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; z-index: 4;
   border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff;
