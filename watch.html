@@ -82,7 +82,9 @@
   // Veil: a black cover over the video that masks YouTube's own title/controls,
   // which show for a few seconds after every play/resume/seek — then fades
   // away to the clean frame. It snaps to black instantly (no fade-in, or
-  // YouTube's UI shows through during the fade) and clears ~5s after each action.
+  // YouTube's UI shows through during the fade) and STAYS opaque ~3s — the
+  // UI is still up while the veil thins, so an early fade lets it peek
+  // through — then fades out over 2s.
   function showVeil() {
     if (!veil) return;
     clearTimeout(veilTimer);
@@ -90,9 +92,9 @@
     veil.style.opacity = '1';
     void veil.offsetWidth;
     veilTimer = setTimeout(function () {
-      veil.style.transition = 'opacity 4.5s ease';
+      veil.style.transition = 'opacity 2s ease';
       veil.style.opacity = '0';
-    }, 700);
+    }, 3000);
   }
 
   function fmt(s) {
@@ -146,6 +148,9 @@
   function togglePlay() {
     if (!yt || !yt.getPlayerState) return;
     if (yt.getPlayerState() === 1) yt.pauseVideo(); else yt.playVideo();
+    // Keep focus on the player box: the big play button hides while playing,
+    // which would drop focus to the page and break the arrow-key seeks.
+    if (box) box.focus({ preventScroll: true });
     showBar();
   }
 
@@ -195,6 +200,10 @@
       if (btn.classList.contains('pb-play')) togglePlay();
       else if (btn.hasAttribute('data-cc')) toggleCC();
       else if (btn.hasAttribute('data-full')) toggleFullscreen();
+      // Focus stays on the player box so arrow keys / space keep working
+      // after clicking a bar button (a focused button would also double-fire
+      // on Space: once from the key handler, once from the button itself).
+      box.focus({ preventScroll: true });
     });
     track.addEventListener('click', function (e) {
       e.stopPropagation();
