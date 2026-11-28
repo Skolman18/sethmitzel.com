@@ -98,6 +98,11 @@ a { color: var(--blue); }
 .post h2 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 2.9rem); line-height: 1.05; letter-spacing: -0.01em; margin: 0 0 16px; }
 .post .body { max-width: 64ch; }
 .post-player { margin: 4px 0 24px; }
+/* Blog video: no black letterbox bars. The YouTube frame is made taller than the
+   box instead, so the video fills the box and YouTube's own title, channel and
+   logo (which sit at the frame's top/bottom edges) fall outside the visible area. */
+.post-player .pb-mask-top, .post-player .pb-mask-bottom { display: none !important; }
+.post-player iframe[id^="yt-holder"] { top: -25%; height: 150%; }
 .post p { margin: 0 0 1em; line-height: 1.75; }
 
 /* ---- Mortgage calculator ---- */
