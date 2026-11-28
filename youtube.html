@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
 <header class="site-header">
@@ -32,7 +32,7 @@
   <div class="wrap">
     <section class="videos-page">
       <div class="videos-head">
-        <p class="section-note">Press play on any video to watch it right here.</p>
+        <p class="section-note">Click any video to watch it right here.</p>
         <span class="channel-links"><a class="channel-link" href="https://www.youtube.com/@mitzelboys?sub_confirmation=1" target="_blank" rel="noopener">@MitzelBoys →</a><a class="channel-link" href="https://www.youtube.com/@sethmitzelextras?sub_confirmation=1" target="_blank" rel="noopener">@SethMitzelExtras →</a></span>
       </div>
       <div class="video-grid" id="videos"></div>
@@ -62,17 +62,30 @@
   function card(v) {
     var el = document.createElement('article');
     el.className = 'video';
-    var frame = document.createElement('div');
+    // Clean thumbnail only (no YouTube title bar or red button). Clicking it
+    // swaps in the real YouTube player, so the play still counts on YouTube.
+    var frame = document.createElement('button');
     frame.className = 'video-frame';
-    var iframe = document.createElement('iframe');
-    // Standard YouTube embed: plays on this page and counts as a view on YouTube.
-    iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?rel=0&modestbranding=1';
-    iframe.title = v.title || 'YouTube video';
-    iframe.loading = 'lazy';
-    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.allowFullscreen = true;
-    frame.appendChild(iframe);
+    frame.type = 'button';
+    frame.setAttribute('aria-label', 'Play ' + (v.title || 'video'));
+    var img = document.createElement('img');
+    img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/maxresdefault.jpg';
+    img.alt = '';
+    img.loading = 'lazy';
+    img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; };
+    frame.appendChild(img);
+    frame.addEventListener('click', function () {
+      var iframe = document.createElement('iframe');
+      iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&modestbranding=1';
+      iframe.title = v.title || 'YouTube video';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allowFullscreen = true;
+      var box = document.createElement('div');
+      box.className = 'video-frame playing';
+      box.appendChild(iframe);
+      frame.replaceWith(box);
+    }, { once: true });
     el.appendChild(frame);
     var h = document.createElement('h3');
     h.textContent = v.title || '';
