@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
 <header class="site-header">
@@ -70,10 +70,32 @@
   }, { once: true });
 
   // Minimal custom player (YouTube IFrame API, YouTube's own controls hidden):
-  // on hover just a clean bar across the bottom — play/pause, back/forward
-  // 10 seconds, progress bar. Nothing at the top, no YouTube buttons.
-  // Falls back to YouTube's own player if the API can't load.
-  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, barTimer = null;
+  // on hover just a clean bar across the bottom — play/pause and a progress
+  // bar. Nothing at the top, no YouTube buttons. ±10s skip lives on the
+  // keyboard only (arrow keys, + / -), not on screen. A black veil briefly
+  // masks YouTube's own title/controls flash after a click, then fades away
+  // to the clean frame. Falls back to YouTube's own player if the API
+  // can't load.
+  var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, veil = null, barTimer = null, veilTimer = null;
+
+  // Veil: a black cover over the video that briefly masks YouTube's own
+  // title/controls flash after a click, then fades away to the clean frame.
+  function showVeil() {
+    if (!veil) return;
+    clearTimeout(veilTimer);
+    veil.style.transition = 'opacity .2s ease';
+    veil.style.opacity = '1';
+    veilTimer = setTimeout(function () {
+      veil.style.transition = 'opacity 3.5s ease';
+      veil.style.opacity = '0';
+    }, 700);
+  }
+  function hideVeilFast() {
+    if (!veil) return;
+    clearTimeout(veilTimer);
+    veil.style.transition = 'opacity .3s ease';
+    veil.style.opacity = '0';
+  }
 
   function fmt(s) {
     s = Math.max(0, Math.floor(s || 0));
@@ -120,11 +142,13 @@
     if (e.data === 1) { // playing
       box.classList.remove('paused');
       if (playBtn) { playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause'); }
+      hideVeilFast();
       showBar();
     } else { // paused / ended / buffering — show the bar + big play button
       box.classList.add('paused');
       if (playBtn) { playBtn.textContent = '▶'; playBtn.setAttribute('aria-label', 'Play'); }
       if (bar) bar.classList.add('show');
+      if (e.data === 2 || e.data === 0) showVeil(); // paused / ended: mask YouTube's flash
     }
     tick();
   }
@@ -134,13 +158,13 @@
     bar = box.querySelector('.player-bar');
     fill = box.querySelector('.pb-fill');
     timeEl = box.querySelector('.pb-time');
+    veil = box.querySelector('.pb-veil');
     var track = box.querySelector('.pb-track');
     bar.addEventListener('click', function (e) {
       e.stopPropagation();
       var btn = e.target.closest('button');
       if (!btn) return;
       if (btn.classList.contains('pb-play')) togglePlay();
-      else if (btn.dataset.skip) skip(parseInt(btn.dataset.skip, 10));
       else if (btn.hasAttribute('data-full')) toggleFullscreen();
     });
     track.addEventListener('click', function (e) {
@@ -153,12 +177,12 @@
     });
     // Clicking the video itself toggles play/pause (the iframe swallows clicks,
     // so a transparent catcher above it takes them instead).
-    box.querySelector('.pb-catcher').addEventListener('click', function () { togglePlay(); });
-    box.querySelector('.pb-bigplay').addEventListener('click', function () { togglePlay(); });
+    box.querySelector('.pb-catcher').addEventListener('click', function () { box.focus({ preventScroll: true }); togglePlay(); });
+    box.querySelector('.pb-bigplay').addEventListener('click', function () { box.focus({ preventScroll: true }); togglePlay(); });
     box.addEventListener('keydown', function (e) {
       if (e.key === ' ' || e.key === 'k') { e.preventDefault(); togglePlay(); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-10); }
-      else if (e.key === 'ArrowRight') { e.preventDefault(); skip(10); }
+      else if (e.key === 'ArrowLeft' || e.key === '-') { e.preventDefault(); skip(-10); }
+      else if (e.key === 'ArrowRight' || e.key === '+' || e.key === '=') { e.preventDefault(); skip(10); }
       else if (e.key === 'f') { toggleFullscreen(); }
     });
     setInterval(tick, 250);
@@ -196,17 +220,17 @@
     box.innerHTML =
       '<div id="yt-holder"></div>' +
       '<div class="pb-catcher" aria-hidden="true"></div>' +
+      '<div class="pb-veil" aria-hidden="true"></div>' +
       '<button class="pb-bigplay" type="button" aria-label="Play">▶</button>' +
       '<div class="player-bar">' +
         '<button class="pb-btn pb-play" type="button" aria-label="Play">▶</button>' +
-        '<button class="pb-btn" type="button" data-skip="-10" aria-label="Back 10 seconds">−10s</button>' +
-        '<button class="pb-btn" type="button" data-skip="10" aria-label="Forward 10 seconds">+10s</button>' +
         '<div class="pb-track" role="slider" aria-label="Seek"><div class="pb-fill"></div></div>' +
         '<span class="pb-time">0:00 / 0:00</span>' +
         '<button class="pb-btn pb-full" type="button" data-full aria-label="Fullscreen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' +
       '</div>';
     player.replaceWith(box);
     wireBox();
+    showVeil(); // cover the load flash while the player starts up
     if (window.YT && window.YT.Player) { createYTPlayer(); return; }
     var tag = document.createElement('script');
     tag.src = 'https://www.youtube.com/iframe_api';

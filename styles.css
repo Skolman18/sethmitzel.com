@@ -236,7 +236,7 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 }
 /* ---- Minimal custom player bar: just play/pause, ±10s, progress. ---- */
 .player-bar {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 3;
   display: flex; align-items: center; gap: 2px;
   padding: 10px 10px 8px;
   background: linear-gradient(to top, rgba(0,0,0,.65), rgba(0,0,0,0));
@@ -261,8 +261,10 @@ a.video-frame:hover img, a.video-frame:focus-visible img { transform: scale(1.04
 .pb-time { color: #fff; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* Transparent click-catcher over the video (the iframe swallows clicks). */
 .pb-catcher { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+/* Black veil that briefly masks YouTube's own flash after a click, then fades. */
+.pb-veil { position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
 .pb-bigplay {
-  position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; z-index: 3;
+  position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; z-index: 4;
   border: 0; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff;
   font-size: 26px; cursor: pointer; display: none; align-items: center; justify-content: center;
 }
