@@ -204,3 +204,4 @@ footer a { color: var(--white); }
   background: var(--navy); color: #fff; border: 0; border-radius: 999px; padding: 12px 28px;
 }
 .more:hover { background: var(--blue); }
+.channel-links { display: flex; gap: 20px; flex-wrap: wrap; }

@@ -33,7 +33,7 @@
     <section class="videos-page">
       <div class="videos-head">
         <p class="section-note">Press play on any video to watch it right here.</p>
-        <a class="channel-link" href="https://www.youtube.com/@sethmitzelextras?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube →</a>
+        <span class="channel-links"><a class="channel-link" href="https://www.youtube.com/@mitzelboys?sub_confirmation=1" target="_blank" rel="noopener">@MitzelBoys →</a><a class="channel-link" href="https://www.youtube.com/@sethmitzelextras?sub_confirmation=1" target="_blank" rel="noopener">@SethMitzelExtras →</a></span>
       </div>
       <div class="video-grid" id="videos"></div>
       <p class="videos-empty" id="empty" hidden>Videos are loading in. In the meantime, <a href="https://www.youtube.com/@sethmitzelextras" target="_blank" rel="noopener">see the channel on YouTube</a>.</p>
@@ -98,6 +98,7 @@
     .then(function (r) { return r.json(); })
     .then(function (data) {
       list = (data || []).filter(function (v) { return v && v.id; });
+      list.sort(function (a, b) { return (b.published || '').localeCompare(a.published || ''); });
       if (!list.length) { empty.hidden = false; return; }
       showNext();
     })
