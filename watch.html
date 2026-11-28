@@ -78,23 +78,18 @@
   // can't load.
   var box = null, yt = null, bar = null, fill = null, timeEl = null, playBtn = null, veil = null, barTimer = null, veilTimer = null;
 
-  // Veil: a black cover over the video that briefly masks YouTube's own
-  // title/controls flash after a click, then fades away to the clean frame.
+  // Veil: a black cover over the video that masks YouTube's own title/controls,
+  // which show for a few seconds after every play/resume/seek — then fades
+  // away to the clean frame. Total cover is ~5s after each action.
   function showVeil() {
     if (!veil) return;
     clearTimeout(veilTimer);
     veil.style.transition = 'opacity .2s ease';
     veil.style.opacity = '1';
     veilTimer = setTimeout(function () {
-      veil.style.transition = 'opacity 3.5s ease';
+      veil.style.transition = 'opacity 4.5s ease';
       veil.style.opacity = '0';
     }, 700);
-  }
-  function hideVeilFast() {
-    if (!veil) return;
-    clearTimeout(veilTimer);
-    veil.style.transition = 'opacity .3s ease';
-    veil.style.opacity = '0';
   }
 
   function fmt(s) {
@@ -128,6 +123,7 @@
     if (!yt || !yt.getCurrentTime || !yt.getDuration) return;
     var d = yt.getDuration() || 0, c = yt.getCurrentTime() || 0;
     yt.seekTo(Math.max(0, Math.min(d, c + sec)), true);
+    showVeil(); // seeking brings YouTube's UI back too
     tick(); showBar();
   }
 
@@ -139,10 +135,11 @@
 
   function onState(e) {
     if (!box) return;
-    if (e.data === 1) { // playing
+    if (e.data === 1) { // playing — keep the veil up: YouTube's own
+      // title/controls show for a few seconds after every play/resume
       box.classList.remove('paused');
       if (playBtn) { playBtn.textContent = '❚❚'; playBtn.setAttribute('aria-label', 'Pause'); }
-      hideVeilFast();
+      showVeil();
       showBar();
     } else { // paused / ended / buffering — show the bar + big play button
       box.classList.add('paused');
@@ -173,6 +170,7 @@
       var r = track.getBoundingClientRect();
       var frac = (e.clientX - r.left) / r.width;
       yt.seekTo(Math.max(0, Math.min(1, frac)) * (yt.getDuration() || 0), true);
+      showVeil(); // seeking brings YouTube's UI back too
       tick(); showBar();
     });
     // Clicking the video itself toggles play/pause (the iframe swallows clicks,
