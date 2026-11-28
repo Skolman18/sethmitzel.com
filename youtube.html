@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=14">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <header class="site-header">
@@ -59,36 +59,28 @@
   var empty = document.getElementById('empty');
   var list = [], shown = 0;
 
+  function thumb(id) {
+    var img = document.createElement('img');
+    img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/maxresdefault.jpg';
+    img.alt = ''; img.loading = 'lazy';
+    img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg'; };
+    return img;
+  }
+
   function card(v) {
     var el = document.createElement('article');
     el.className = 'video';
-    // Clean thumbnail only (no YouTube title bar or red button). Clicking it
-    // swaps in the real YouTube player, so the play still counts on YouTube.
-    var frame = document.createElement('button');
+    // Clean thumbnail only. Clicking opens the video's own watch page on this site.
+    var frame = document.createElement('a');
     frame.className = 'video-frame';
-    frame.type = 'button';
-    frame.setAttribute('aria-label', 'Play ' + (v.title || 'video'));
-    var img = document.createElement('img');
-    img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/maxresdefault.jpg';
-    img.alt = '';
-    img.loading = 'lazy';
-    img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg'; };
-    frame.appendChild(img);
-    frame.addEventListener('click', function () {
-      var iframe = document.createElement('iframe');
-      iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(v.id) + '?autoplay=1&rel=0&modestbranding=1';
-      iframe.title = v.title || 'YouTube video';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      iframe.allowFullscreen = true;
-      var box = document.createElement('div');
-      box.className = 'video-frame playing';
-      box.appendChild(iframe);
-      frame.replaceWith(box);
-    }, { once: true });
+    frame.href = 'watch.html?v=' + encodeURIComponent(v.id);
+    frame.setAttribute('aria-label', 'Watch ' + (v.title || 'video'));
+    frame.appendChild(thumb(v.id));
     el.appendChild(frame);
     var h = document.createElement('h3');
-    h.textContent = v.title || '';
+    var ha = document.createElement('a');
+    ha.href = frame.href; ha.textContent = v.title || '';
+    h.appendChild(ha);
     el.appendChild(h);
     if (v.published && !v.approx) {
       var t = document.createElement('time');

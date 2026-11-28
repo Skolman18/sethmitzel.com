@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch — Seth Mitzel</title>
+<meta name="description" content="Watch Seth Mitzel's YouTube videos right here.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=15">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./">Home</a>
+      <a href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">Sales Tax</a>
+      <a href="https://mortgage-mastery--sethmitzel.replit.app" target="_blank" rel="noopener">Mortgage</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html" class="active" aria-current="page">YouTube</a>
+      <a href="https://easytogive.online" target="_blank" rel="noopener">EasyToGive</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="watch">
+      <a class="back" href="./youtube.html">← All videos</a>
+      <button class="watch-player" id="player" type="button" aria-label="Play video"></button>
+      <h1 class="watch-title" id="title"></h1>
+      <p class="watch-meta" id="meta"></p>
+      <h2 class="more-title">More videos</h2>
+      <div class="video-grid" id="more"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+// Plays one video on this site in YouTube's own player, so the view counts on YouTube.
+// Shows a clean thumbnail until the viewer clicks, then starts the video.
+(function () {
+  var id = new URLSearchParams(location.search).get('v') || '';
+  if (!/^[A-Za-z0-9_-]{11}$/.test(id)) { location.replace('./youtube.html'); return; }
+  var player = document.getElementById('player');
+
+  function thumb(vid, lazy) {
+    var img = document.createElement('img');
+    img.src = 'https://i.ytimg.com/vi/' + vid + '/maxresdefault.jpg';
+    img.alt = ''; if (lazy) img.loading = 'lazy';
+    img.onerror = function () { img.onerror = null; img.src = 'https://i.ytimg.com/vi/' + vid + '/hqdefault.jpg'; };
+    return img;
+  }
+
+  player.appendChild(thumb(id));
+  player.addEventListener('click', function () {
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1';
+    iframe.title = document.getElementById('title').textContent || 'YouTube video';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    var box = document.createElement('div');
+    box.className = 'watch-player playing';
+    box.appendChild(iframe);
+    player.replaceWith(box);
+  }, { once: true });
+
+  fetch('videos.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (list) {
+      list = (list || []).filter(function (v) { return v && v.id; })
+        .sort(function (a, b) { return (b.published || '').localeCompare(a.published || ''); });
+      var i = list.findIndex(function (v) { return v.id === id; });
+      var v = list[i] || {};
+      if (v.title) {
+        document.getElementById('title').textContent = v.title;
+        document.title = v.title + ' — Seth Mitzel';
+        player.setAttribute('aria-label', 'Play ' + v.title);
+      }
+      if (v.published && !v.approx) {
+        document.getElementById('meta').textContent = new Date(v.published + 'T12:00:00')
+          .toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      }
+      // the next 8 videos after this one (wraps around to the newest)
+      var grid = document.getElementById('more');
+      var others = list.slice(i + 1).concat(list.slice(0, Math.max(i, 0))).filter(function (x) { return x.id !== id; }).slice(0, 8);
+      others.forEach(function (o) {
+        var el = document.createElement('article'); el.className = 'video';
+        var a = document.createElement('a'); a.className = 'video-frame';
+        a.href = 'watch.html?v=' + encodeURIComponent(o.id);
+        a.setAttribute('aria-label', 'Watch ' + (o.title || 'video'));
+        a.appendChild(thumb(encodeURIComponent(o.id), true));
+        el.appendChild(a);
+        var h = document.createElement('h3'); var ha = document.createElement('a');
+        ha.href = a.href; ha.textContent = o.title || ''; h.appendChild(ha); el.appendChild(h);
+        grid.appendChild(el);
+      });
+    })
+    .catch(function () {});
+})();
+</script>
+</body>
+</html>
