@@ -1,8 +1,8 @@
-/* SethMitzel.com — engraved letterhead: navy ink on white paper.
+/* SethMitzel.com — soft, airy pages with one big centered serif headline.
    Navy is taken straight from the SCM monogram (#121e53).
-   One serif everywhere: Bodoni Moda, the Didone style of the monogram itself
-   (set at a small optical size so hairlines stay sturdy and readable).
-   Instrument Sans for reading text. Crisp hairlines, tight corners, no shadows. */
+   Source Serif 4 for headlines (regular weight, large, calm), Instrument Sans
+   for reading text, JetBrains Mono for the small badge number.
+   Soft light-gray backgrounds, rounded corners, gentle shadows. */
 :root {
   --white: #ffffff;
   --navy: #121e53;       /* monogram navy: headlines, main text */
@@ -10,7 +10,9 @@
   --mist: #f2f5fb;       /* pale blue-white: inputs */
   --rule: #d6ddeb;       /* lines between rows */
   --slate: #343d5c;      /* secondary text — dark enough to read easily */
-  --display: "Bodoni Moda", "Didot", Georgia, serif;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --paper: #f4f5f7;      /* soft light gray behind the hero */
   --quiet: #6b7593;      /* tertiary text: dates, small notes */
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -32,31 +34,31 @@ main { flex: 1; }
 a { color: var(--blue); }
 ::selection { background: var(--navy); color: var(--white); }
 .brand b, h1, h2, h3, .total, .watch-title, .more-title, .preview-wordmark span, .tool-shot-word span {
-  font-family: var(--display); font-weight: 600;
-  font-optical-sizing: none; font-variation-settings: "opsz" 18;
+  font-family: var(--display); font-weight: 500; font-optical-sizing: auto;
 }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 2px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
 
 /* ---- Top nav ---- */
-.site-header { border-bottom: 1px solid var(--rule); background: var(--white); }
-/* thin navy band across the very top, like the edge of good stationery */
-.site-header::before { content: ""; display: block; height: 3px; background: var(--navy); }
+.site-header { background: var(--white); border-bottom: 1px solid #e7e9ee; }
 .site-header .wrap {
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px 32px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px;
 }
-.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
-.brand img { height: 42px; width: auto; display: block; }
-.brand b { font-size: 1.55rem; line-height: 1; letter-spacing: .005em; }
-.brand b span { font-weight: 400; color: var(--quiet); }
-.site-header nav { display: flex; gap: 4px 30px; flex-wrap: wrap; }
-.site-header nav a {
-  font-size: 1rem; font-weight: 500; color: var(--slate); text-decoration: none;
-  padding: 4px 0; border-bottom: 1px solid transparent;
+.brand {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy);
+  background: var(--paper); border-radius: 999px; padding: 7px 16px 7px 12px;
 }
-.site-header nav a:hover { color: var(--navy); border-bottom-color: var(--rule); }
-.site-header nav a.active { color: var(--navy); border-bottom-color: var(--navy); }
+.brand img { height: 30px; width: auto; display: block; }
+.brand b { font-size: 1.3rem; font-weight: 500; line-height: 1; }
+.brand b span { font-weight: 400; color: var(--quiet); }
+.site-header nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.site-header nav a {
+  font-size: .98rem; font-weight: 500; color: var(--slate); text-decoration: none;
+  padding: 8px 14px; border: 1px solid transparent; border-radius: 10px;
+}
+.site-header nav a:hover { color: var(--navy); background: var(--paper); }
+.site-header nav a.active { color: var(--navy); border-color: #cfd4de; background: var(--white); box-shadow: 0 1px 2px rgba(18, 30, 83, .06); }
 
 /* ---- Page intro (top of every page) ---- */
 .intro { padding: clamp(56px, 8vw, 104px) 0 clamp(36px, 5vw, 56px); }
@@ -144,8 +146,9 @@ footer a { color: var(--white); }
   .post { grid-template-columns: 1fr; }
   .post time { padding-top: 0; }
   .calc { grid-template-columns: 1fr; }
-  .brand img { height: 44px; }
-  .brand b { font-size: 1.55rem; }
+  .brand img { height: 28px; }
+  .brand b { font-size: 1.2rem; }
+  .site-header nav { gap: 2px; margin-left: -14px; }
 }
 @media (max-width: 340px) {
   .inputs { grid-template-columns: 1fr; }
@@ -157,8 +160,6 @@ footer a { color: var(--white); }
 /* About page */
 .about-page { padding: clamp(48px, 7vw, 96px) 0 clamp(64px, 9vw, 120px); text-align: center; }
 .about-page h1 {
-  font-family: "Bodoni Moda", var(--display); font-weight: 600;
-  font-optical-sizing: none; font-variation-settings: "opsz" 18;
   font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.05; color: var(--navy); margin: 0 0 24px;
 }
 .about-page h1 { margin-bottom: clamp(36px, 5vw, 64px); }
@@ -181,47 +182,38 @@ footer a { color: var(--white); }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* ---- Home: the note ----
-   The top of the home page is set like engraved banknote / check paper:
-   a guilloche border band, a woven rosette seal holding the SCM monogram,
-   and microprint along the inner frame. Everything else on the site stays quiet. */
-.note { margin: clamp(28px, 4vw, 48px) 0 clamp(56px, 8vw, 96px); border: 1px solid var(--navy); padding: 5px; }
-.note-frame {
-  padding: 22px; border: 1px solid var(--navy);
-  background:
-    url(band-h.svg) left top / 96px 22px repeat-x,
-    url(band-h.svg) left bottom / 96px 22px repeat-x,
-    url(band-v.svg) left top / 22px 96px repeat-y,
-    url(band-v.svg) right top / 22px 96px repeat-y;
+/* ---- Home: hero ----
+   Big centered serif name on soft light gray, a small badge above it, a short line
+   under it, a dark search bar, and a few soft shapes floating around the edges. */
+.hero {
+  position: relative; overflow: hidden; text-align: center;
+  background: radial-gradient(120% 90% at 50% 35%, #ffffff 0%, var(--paper) 55%, #e9ebef 100%);
+  padding: clamp(40px, 6vw, 76px) 20px clamp(40px, 6vw, 72px);
+  margin-bottom: clamp(32px, 5vw, 56px);
 }
-.note-inner {
-  position: relative; border: 1px solid var(--navy); background: var(--white);
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
-  gap: clamp(28px, 5vw, 72px); padding: clamp(40px, 5.5vw, 72px) clamp(28px, 5.5vw, 80px);
+.hero-inner { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; }
+.hero h1 {
+  font-family: var(--display); font-weight: 400; font-optical-sizing: auto;
+  font-size: clamp(3.4rem, 10.5vw, 9.6rem); line-height: 1; letter-spacing: -.025em;
+  color: #1a2340; margin: 0; white-space: nowrap;
 }
-.microprint {
-  position: absolute; left: 12px; right: 12px; margin: 0; overflow: hidden; white-space: nowrap;
-  font-family: var(--sans); font-size: 6px; line-height: 1; letter-spacing: .14em; font-weight: 600;
-  color: var(--navy); opacity: .5; user-select: none;
+.hero h1 em { font-style: italic; letter-spacing: -.01em; }
+.hero-fade {
+  background: linear-gradient(100deg, #1a2340 0%, #3d5a8a 45%, #93a9c9 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.microprint-top { top: 7px; }
-.microprint-bottom { bottom: 7px; }
-.seal { position: relative; width: clamp(190px, 24vw, 280px); aspect-ratio: 1; }
-.seal-rosette { position: absolute; inset: 0; width: 100%; height: 100%; }
-.seal-mark { position: absolute; left: 50%; top: 50%; height: 36%; width: auto; transform: translate(-50%, -50%); }
-.note-text h1 { font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1; letter-spacing: .005em; margin: 0; color: var(--navy); }
-.note-text p { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--navy); max-width: 30ch; color: var(--slate); font-size: clamp(1.05rem, 1.5vw, 1.2rem); }
+.hero-sub { max-width: 44ch; margin: clamp(18px, 2.4vw, 28px) auto 0; color: var(--slate); font-size: clamp(1rem, 1.4vw, 1.15rem); line-height: 1.55; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
 @media (max-width: 760px) {
-  .note-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 26px; padding: 40px 16px 36px; }
-  .seal { width: 176px; }
-  .note-text p { margin-left: auto; margin-right: auto; }
+  .hero h1 { font-size: 13.2vw; letter-spacing: -.03em; }
 }
 
 .section-title { font-size: clamp(1.7rem, 2.6vw, 2.1rem); line-height: 1.1; margin: 0; color: var(--navy); }
 .tools .section-title { padding-bottom: 14px; border-bottom: 1px solid var(--navy); margin-bottom: clamp(24px, 3.5vw, 36px); }
-.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 56px) clamp(24px, 4vw, 44px); }
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 3.5vw, 40px) clamp(24px, 4vw, 44px); }
 .tool { display: block; text-decoration: none; color: var(--navy); }
-.tool-shot { aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; background: var(--mist); transition: border-color .2s ease; }
+.tool-shot { aspect-ratio: 16 / 9; border: 1px solid #e3e6ec; border-radius: 14px; overflow: hidden; background: var(--mist); transition: border-color .2s ease; }
 .tool-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .35s ease; }
 .tool-shot-word { display: flex; align-items: center; justify-content: center; }
 .tool-shot-word span { font-size: clamp(1.8rem, 3.4vw, 2.6rem); color: var(--navy); }
@@ -233,7 +225,7 @@ html { scroll-behavior: smooth; }
 .tool:hover h3, .tool:focus-visible h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .tool:focus-visible { outline-offset: 8px; }
 
-.elsewhere { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 44px); margin: clamp(64px, 9vw, 104px) 0 clamp(72px, 10vw, 128px); }
+.elsewhere { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 44px); margin: clamp(44px, 6vw, 64px) 0 clamp(48px, 7vw, 80px); }
 .elsewhere-item { display: block; text-decoration: none; color: var(--navy); border-top: 1px solid var(--navy); padding-top: 18px; }
 .elsewhere-item p { margin: 8px 0 0; color: var(--slate); }
 .elsewhere-item:hover .section-title, .elsewhere-item:focus-visible .section-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
