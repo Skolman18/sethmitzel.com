@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=50">
+<link rel="stylesheet" href="styles.css?v=51">
 </head>
 <body>
 <header class="site-header">
@@ -30,26 +30,9 @@
 
 <main>
   <section class="hero" aria-labelledby="hero-name">
-    <div class="floaters" aria-hidden="true">
-      <span class="fl fl-coin"></span><span class="fl fl-square"></span><span class="fl fl-pill"></span>
-      <span class="fl fl-dot"></span><span class="fl fl-oval"></span>
-    </div>
     <div class="hero-inner">
-      <p class="hero-badge"><span>4 tools</span> Built from scratch</p>
       <h1 id="hero-name">Seth <em>C.</em> <span class="hero-fade">Mitzel</span></h1>
       <p class="hero-sub">Calculators for sales tax and mortgages, a football draft board, and what I'm writing and filming along the way.</p>
-      <form class="hero-search" role="search" id="site-search">
-        <label class="sr-only" for="q">Search the site</label>
-        <div class="hs-field">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="q" name="q" type="search" list="site-pages" placeholder="Search the site" autocomplete="off">
-        </div>
-        <button type="submit">Browse</button>
-        <datalist id="site-pages">
-          <option value="Sales Tax Calculator"><option value="Mortgage Calculator"><option value="Sports Book">
-          <option value="EasyToGive"><option value="Blog"><option value="YouTube"><option value="About">
-        </datalist>
-      </form>
     </div>
   </section>
 
@@ -100,29 +83,5 @@
     <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
   </div>
 </footer>
-<script>
-// Hero search: jump to the page that matches what was typed; otherwise show the tools.
-(function () {
-  var pages = [
-    { url: 'https://sales-tax-ledger.lovable.app', words: 'sales tax calculator audit use tax rate lookup workpapers north dakota ledger' },
-    { url: './mortgage.html', words: 'mortgage calculator payment home loan house interest pmi hoa' },
-    { url: './sports-book/', words: 'sports book nfl draft big board college football top 25' },
-    { url: 'https://easytogive.online', words: 'easytogive easy to give donate nonprofit charity' },
-    { url: './blog.html', words: 'blog posts writing articles' },
-    { url: './youtube.html', words: 'youtube videos video watch' },
-    { url: './about.html', words: 'about seth me' }
-  ];
-  var form = document.getElementById('site-search');
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var q = document.getElementById('q').value.toLowerCase().trim();
-    var hit = q && pages.find(function (p) {
-      return q.split(/\s+/).every(function (w) { return p.words.indexOf(w) !== -1; });
-    });
-    if (hit) { location.href = hit.url; }
-    else { document.getElementById('tools').scrollIntoView({ behavior: 'smooth' }); }
-  });
-})();
-</script>
 </body>
 </html>
