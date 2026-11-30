@@ -45,10 +45,7 @@ a { color: var(--blue); }
   display: flex; justify-content: space-between; align-items: center;
   gap: 12px 32px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 16px;
 }
-.brand {
-  display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy);
-  background: var(--paper); border-radius: 999px; padding: 7px 16px 7px 12px;
-}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
 .brand img { height: 30px; width: auto; display: block; }
 .brand b { font-size: 1.3rem; font-weight: 500; line-height: 1; }
 .brand b span { font-weight: 400; color: var(--quiet); }
