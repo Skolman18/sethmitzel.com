@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Brick Breaker — Seth Mitzel</title>
+<meta name="description" content="Launch the ball, keep it in play with your paddle, and break every brick.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=57">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="bb">
+  <div class="wrap">
+    <div class="bb-head">
+      <h1>Brick Breaker</h1>
+      <p>Launch the ball, keep it in play with your paddle, and break every brick. Each level gets a little faster.</p>
+    </div>
+
+    <div class="bb-stats" aria-live="polite">
+      <div><span>Score</span><strong id="bb-score">0</strong></div>
+      <div><span>Level</span><strong id="bb-level">1</strong></div>
+      <div><span>Lives</span><strong id="bb-lives">3</strong></div>
+      <div><span>Best</span><strong id="bb-best">0</strong></div>
+    </div>
+
+    <div class="bb-stage">
+      <canvas id="bb" width="600" height="720" tabindex="0" aria-label="Brick Breaker game. Move with the mouse, your finger, or the arrow keys. Press Space or tap to launch the ball."></canvas>
+    </div>
+
+    <div class="bb-controls">
+      <button type="button" id="bb-pause">Pause</button>
+      <button type="button" id="bb-restart">New game</button>
+    </div>
+    <p class="bb-how">Move with your mouse, your finger, or the arrow keys. Tap or press Space to launch. Where the ball hits the paddle decides where it goes: hit it near an edge to send it sideways.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var canvas = document.getElementById('bb'), ctx = canvas.getContext('2d');
+  var W = 600, H = 720;
+  var NAVY = '#121e53', RED = '#c8313e', WHITE = '#ffffff', SKY = '#9db4dc';
+  var ROWS = 6, COLS = 10, BW = 52, BH = 22, GAP = 6, TOP = 90;
+  var LEFT = (W - (COLS * BW + (COLS - 1) * GAP)) / 2;
+  var PW = 104, PH = 14, PY = H - 46, R = 8;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var best = 0; try { best = +localStorage.getItem('bb-best') || 0; } catch (e) {}
+  $('bb-best').textContent = best;
+
+  var s; // game state
+  function newGame() {
+    s = { score: 0, level: 1, lives: 3, paddle: W / 2 - PW / 2, keys: {}, paused: false, over: false, won: false };
+    buildLevel(); resetBall(); hud();
+  }
+  function buildLevel() {
+    s.bricks = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      var hits = s.level >= 3 && r < 2 ? 2 : 1; // top rows take two hits from level 3
+      s.bricks.push({ x: LEFT + c * (BW + GAP), y: TOP + r * (BH + GAP), hits: hits, row: r, alive: true });
+    }
+  }
+  function speed() { return 3.8 * Math.pow(1.08, s.level - 1); }
+  function resetBall() { s.ball = { x: s.paddle + PW / 2, y: PY - R - 1, vx: 0, vy: 0, stuck: true }; }
+  function launch() {
+    if (s.over) { newGame(); return; }
+    if (!s.ball.stuck || s.paused) return;
+    var a = (-90 + (Math.random() * 40 - 20)) * Math.PI / 180, v = speed();
+    s.ball.vx = Math.cos(a) * v; s.ball.vy = Math.sin(a) * v; s.ball.stuck = false;
+  }
+  function hud() {
+    $('bb-score').textContent = s.score; $('bb-level').textContent = s.level; $('bb-lives').textContent = s.lives;
+    if (s.score > best) { best = s.score; $('bb-best').textContent = best; try { localStorage.setItem('bb-best', best); } catch (e) {} }
+  }
+
+  // ---- input ----
+  function toLocal(clientX) { var r = canvas.getBoundingClientRect(); return (clientX - r.left) * W / r.width; }
+  function movePaddleTo(x) { s.paddle = Math.max(0, Math.min(W - PW, x - PW / 2)); }
+  canvas.addEventListener('pointermove', function (e) { movePaddleTo(toLocal(e.clientX)); });
+  canvas.addEventListener('pointerdown', function (e) { canvas.focus(); movePaddleTo(toLocal(e.clientX)); launch(); });
+  canvas.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', 'a', 'd', 'A', 'D', ' ', 'p', 'P'].indexOf(e.key) > -1) e.preventDefault();
+    s.keys[e.key.toLowerCase()] = true;
+    if (e.key === ' ') launch();
+    if (e.key === 'p' || e.key === 'P') togglePause();
+  });
+  canvas.addEventListener('keyup', function (e) { s.keys[e.key.toLowerCase()] = false; });
+  function togglePause() { if (s.over) return; s.paused = !s.paused; $('bb-pause').textContent = s.paused ? 'Resume' : 'Pause'; }
+  $('bb-pause').addEventListener('click', togglePause);
+  $('bb-restart').addEventListener('click', function () { newGame(); $('bb-pause').textContent = 'Pause'; canvas.focus(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden && !s.paused && !s.over && !s.ball.stuck) togglePause(); });
+
+  // ---- physics ----
+  function step() {
+    var k = s.keys;
+    if (k.arrowleft || k.a) s.paddle = Math.max(0, s.paddle - 6);
+    if (k.arrowright || k.d) s.paddle = Math.min(W - PW, s.paddle + 6);
+    var b = s.ball;
+    if (b.stuck) { b.x = s.paddle + PW / 2; b.y = PY - R - 1; return; }
+    var n = Math.ceil(Math.max(Math.abs(b.vx), Math.abs(b.vy)) / 3); // sub-steps so the ball never skips a brick
+    for (var i = 0; i < n; i++) {
+      b.x += b.vx / n; b.y += b.vy / n;
+      if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx); }
+      if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx); }
+      if (b.y < R) { b.y = R; b.vy = Math.abs(b.vy); }
+      // paddle
+      if (b.vy > 0 && b.y + R >= PY && b.y + R <= PY + PH + 6 && b.x >= s.paddle - R && b.x <= s.paddle + PW + R) {
+        var hit = (b.x - (s.paddle + PW / 2)) / (PW / 2);  // -1 left edge .. 1 right edge
+        hit = Math.max(-1, Math.min(1, hit));
+        var ang = (-90 + hit * 62) * Math.PI / 180, v = speed();
+        b.vx = Math.cos(ang) * v; b.vy = Math.sin(ang) * v; b.y = PY - R - 0.5;
+      }
+      // bricks
+      for (var j = 0; j < s.bricks.length; j++) {
+        var br = s.bricks[j]; if (!br.alive) continue;
+        var cx = Math.max(br.x, Math.min(b.x, br.x + BW)), cy = Math.max(br.y, Math.min(b.y, br.y + BH));
+        var dx = b.x - cx, dy = b.y - cy;
+        if (dx * dx + dy * dy <= R * R) {
+          if (Math.abs(dx) > Math.abs(dy)) b.vx = dx > 0 ? Math.abs(b.vx) : -Math.abs(b.vx);
+          else b.vy = dy > 0 ? Math.abs(b.vy) : -Math.abs(b.vy);
+          br.hits--; if (br.hits <= 0) { br.alive = false; s.score += 10 * s.level + (ROWS - br.row); } else s.score += 2;
+          hud(); break;
+        }
+      }
+      if (b.y > H + R) {
+        s.lives--; hud();
+        if (s.lives <= 0) { s.over = true; s.won = false; } else resetBall();
+        return;
+      }
+    }
+    if (s.bricks.every(function (x) { return !x.alive; })) {
+      s.level++; s.lives = Math.min(s.lives + 1, 5); buildLevel(); resetBall(); hud();
+    }
+  }
+
+  // ---- drawing ----
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function draw() {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16245f'); g.addColorStop(1, NAVY);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    s.bricks.forEach(function (br) {
+      if (!br.alive) return;
+      var col = br.row % 2 ? WHITE : RED;
+      ctx.fillStyle = col; rr(br.x, br.y, BW, BH, 5); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(br.x + 4, br.y + 3, BW - 8, 3);
+      if (br.hits > 1) { ctx.strokeStyle = SKY; ctx.lineWidth = 2.5; rr(br.x + 1.5, br.y + 1.5, BW - 3, BH - 3, 4); ctx.stroke(); }
+    });
+    // paddle
+    ctx.fillStyle = WHITE; rr(s.paddle, PY, PW, PH, 7); ctx.fill();
+    ctx.fillStyle = SKY; ctx.fillRect(s.paddle + PW / 2 - 12, PY + 5, 24, 4);
+    // ball
+    ctx.beginPath(); ctx.arc(s.ball.x, s.ball.y, R, 0, Math.PI * 2); ctx.fillStyle = WHITE; ctx.fill();
+    // messages
+    ctx.textAlign = 'center'; ctx.fillStyle = WHITE;
+    if (s.over) banner('Game over', 'Score ' + s.score + '. Tap or press Space to play again.');
+    else if (s.paused) banner('Paused', 'Press P or tap Resume to keep going.');
+    else if (s.ball.stuck) { ctx.font = '600 18px "Instrument Sans", system-ui, sans-serif'; ctx.globalAlpha = .85; ctx.fillText(s.level > 1 && s.score > 0 && s.bricks.every(function (b) { return b.alive; }) ? 'Level ' + s.level + '. Tap or press Space to launch' : 'Tap or press Space to launch', W / 2, PY - 60); ctx.globalAlpha = 1; }
+  }
+  function banner(title, sub) {
+    ctx.fillStyle = 'rgba(10,16,48,.72)'; ctx.fillRect(0, H / 2 - 80, W, 150);
+    ctx.fillStyle = WHITE; ctx.font = '500 46px "Source Serif 4", Georgia, serif'; ctx.fillText(title, W / 2, H / 2 - 12);
+    ctx.font = '500 18px "Instrument Sans", system-ui, sans-serif'; ctx.fillText(sub, W / 2, H / 2 + 32);
+  }
+
+  // fixed-rate loop so the game runs the same speed on every screen
+  var acc = 0, last = 0, STEP = 1000 / 120;
+  function frame(t) {
+    if (!last) last = t;
+    acc += Math.min(t - last, 100); last = t;
+    while (acc >= STEP) { if (!s.paused && !s.over) step(); acc -= STEP; }
+    draw(); requestAnimationFrame(frame);
+  }
+  newGame();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
