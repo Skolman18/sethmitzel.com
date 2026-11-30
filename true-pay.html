@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>True Pay Calculator — Seth Mitzel</title>
+<meta name="description" content="See what your job is really worth per year and per hour once insurance, retirement, time off, and employer taxes are counted.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=54">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="tp">
+  <div class="wrap">
+    <section class="tp-intro">
+      <h1>True Pay Calculator</h1>
+      <p>Your paycheck is only part of what a job pays you. Put in your pay, then what your employer covers, and see what you really make per year and per hour.</p>
+    </section>
+
+    <form class="tp-form" id="tp" novalidate>
+      <!-- 1. Pay -->
+      <fieldset class="tp-card">
+        <legend>Your pay</legend>
+        <div class="tp-toggle" role="radiogroup" aria-label="How you're paid">
+          <label><input type="radio" name="paytype" value="salary" checked> Salary</label>
+          <label><input type="radio" name="paytype" value="hourly"> Hourly</label>
+        </div>
+        <div class="tp-row" data-show="salary">
+          <label class="tp-field"><span>Yearly salary</span>
+            <span class="tp-input tp-money"><input id="salary" inputmode="decimal" placeholder="60,000"></span></label>
+        </div>
+        <div class="tp-row" data-show="hourly" hidden>
+          <label class="tp-field"><span>Hourly rate</span>
+            <span class="tp-input tp-money"><input id="rate" inputmode="decimal" placeholder="25.00"></span></label>
+          <label class="tp-field"><span>Hours per week</span>
+            <span class="tp-input"><input id="hours" inputmode="decimal" value="40"></span>
+            <small>Hours over 40 count as overtime at 1.5×.</small></label>
+        </div>
+      </fieldset>
+
+      <!-- 2. Insurance -->
+      <fieldset class="tp-card">
+        <legend>Insurance your employer pays for</legend>
+        <p class="tp-help">Enter only your employer's share, per month. Not sure? Check your benefits summary: it's the total premium minus what comes out of your check.</p>
+        <div class="tp-row tp-row-2">
+          <label class="tp-field"><span>Health</span><span class="tp-input tp-money tp-mo"><input id="health" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Dental</span><span class="tp-input tp-money tp-mo"><input id="dental" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Vision</span><span class="tp-input tp-money tp-mo"><input id="vision" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Life and disability</span><span class="tp-input tp-money tp-mo"><input id="life" inputmode="decimal" placeholder="0"></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 3. Retirement -->
+      <fieldset class="tp-card">
+        <legend>Retirement</legend>
+        <h3 class="tp-sub">401(k), 403(b), or 457 match</h3>
+        <div class="tp-row tp-row-3">
+          <label class="tp-field"><span>You put in</span><span class="tp-input tp-pct"><input id="k-you" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Employer matches</span><span class="tp-input tp-pct"><input id="k-match" inputmode="decimal" placeholder="100"></span><small>of what you put in</small></label>
+          <label class="tp-field"><span>Up to</span><span class="tp-input tp-pct"><input id="k-cap" inputmode="decimal" placeholder="0"></span><small>of your pay</small></label>
+        </div>
+        <h3 class="tp-sub">Pension or other employer contribution</h3>
+        <div class="tp-toggle tp-toggle-sm" role="radiogroup" aria-label="How to enter the pension">
+          <label><input type="radio" name="pentype" value="pct" checked> % of pay</label>
+          <label><input type="radio" name="pentype" value="amt"> $ per year</label>
+        </div>
+        <div class="tp-row">
+          <label class="tp-field" data-pen="pct"><span>Employer puts in</span><span class="tp-input tp-pct"><input id="pen-pct" inputmode="decimal" placeholder="0"></span><small>of your pay each year</small></label>
+          <label class="tp-field" data-pen="amt" hidden><span>Employer puts in</span><span class="tp-input tp-money tp-yr"><input id="pen-amt" inputmode="decimal" placeholder="0"></span></label>
+        </div>
+      </fieldset>
+
+      <!-- 4. Time off -->
+      <fieldset class="tp-card">
+        <legend>Paid time off</legend>
+        <div class="tp-row tp-row-3">
+          <label class="tp-field"><span>Vacation days</span><span class="tp-input"><input id="vac" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Paid holidays</span><span class="tp-input"><input id="hol" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>Sick days</span><span class="tp-input"><input id="sick" inputmode="decimal" placeholder="0"></span></label>
+        </div>
+        <p class="tp-help">Your pay already covers these days, so they're shown below but not added again. They tell you how much of your pay is for days you don't work.</p>
+      </fieldset>
+
+      <!-- 5. Extras -->
+      <fieldset class="tp-card">
+        <legend>Extras, per year</legend>
+        <div class="tp-row tp-row-3">
+          <label class="tp-field"><span>Bonus</span><span class="tp-input tp-money"><input id="bonus" inputmode="decimal" placeholder="0"></span></label>
+          <label class="tp-field"><span>HSA or HRA money</span><span class="tp-input tp-money"><input id="hsa" inputmode="decimal" placeholder="0"></span><small>from your employer</small></label>
+          <label class="tp-field"><span>Other perks</span><span class="tp-input tp-money"><input id="perks" inputmode="decimal" placeholder="0"></span><small>phone, tuition, gym, car, meals</small></label>
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="tp-results" aria-live="polite">
+      <div class="tp-totals">
+        <div><span>True pay per year</span><strong id="out-year">$0</strong></div>
+        <div><span>True pay per hour</span><strong id="out-hour">$0.00</strong></div>
+      </div>
+      <p class="tp-lift" id="out-lift">Start with your pay.</p>
+
+      <table class="tp-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Per year</th><th scope="col">Per hour</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pay<small id="d-pay">Salary or hourly wages, plus overtime</small></th><td id="y-pay">$0</td><td id="h-pay">$0.00</td></tr>
+          <tr><th scope="row">Insurance<small>Health, dental, vision, life and disability</small></th><td id="y-ins">$0</td><td id="h-ins">$0.00</td></tr>
+          <tr><th scope="row">Retirement<small>401(k) match plus pension or other employer contribution</small></th><td id="y-ret">$0</td><td id="h-ret">$0.00</td></tr>
+          <tr><th scope="row">Employer taxes<small>Social Security, Medicare, and federal unemployment your employer pays on your wages</small></th><td id="y-tax">$0</td><td id="h-tax">$0.00</td></tr>
+          <tr><th scope="row">Extras<small>Bonus, HSA or HRA money, other perks</small></th><td id="y-ext">$0</td><td id="h-ext">$0.00</td></tr>
+          <tr class="tp-total"><th scope="row">Total</th><td id="y-tot">$0</td><td id="h-tot">$0.00</td></tr>
+          <tr class="tp-info"><th scope="row">Paid time off<small id="d-pto">Already part of your pay, not added to the total</small></th><td id="y-pto">$0</td><td>&nbsp;</td></tr>
+        </tbody>
+      </table>
+      <p class="tp-note">Per hour is the yearly amount divided by 2,080 hours (40 hours a week for 52 weeks). Employer taxes use 2026 rates: 6.2% Social Security on wages up to $184,500, 1.45% Medicare on all wages, and $42 federal unemployment. State unemployment varies by employer and isn't included. This is an estimate, not tax or financial advice.</p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var HOURS = 2080, SS_RATE = 0.062, SS_BASE = 184500, MED_RATE = 0.0145, FUTA = 42;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('tp');
+  function num(id) {
+    var v = parseFloat(String($(id).value).replace(/[^0-9.\-]/g, ''));
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function radio(name) { return form.querySelector('input[name="' + name + '"]:checked').value; }
+  var usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  var usd2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function set(id, txt) { $(id).textContent = txt; }
+
+  function calc() {
+    var payType = radio('paytype'), penType = radio('pentype');
+    form.querySelectorAll('[data-show]').forEach(function (el) { el.hidden = el.getAttribute('data-show') !== payType; });
+    form.querySelectorAll('[data-pen]').forEach(function (el) { el.hidden = el.getAttribute('data-pen') !== penType; });
+
+    // Pay
+    var pay, baseHourly, payNote;
+    if (payType === 'salary') {
+      pay = num('salary'); baseHourly = pay / HOURS; payNote = 'Yearly salary';
+    } else {
+      var rate = num('rate'), hrs = $('hours').value === '' ? 40 : num('hours');
+      var reg = Math.min(hrs, 40), ot = Math.max(hrs - 40, 0);
+      pay = (reg * rate + ot * rate * 1.5) * 52; baseHourly = rate;
+      payNote = ot > 0 ? 'Hourly wages for ' + hrs + ' hrs a week, including ' + ot + ' hrs of overtime' : 'Hourly wages for ' + hrs + ' hrs a week';
+    }
+    set('d-pay', payNote);
+
+    // Insurance (monthly -> yearly)
+    var ins = (num('health') + num('dental') + num('vision') + num('life')) * 12;
+
+    // Retirement
+    var match = pay * Math.min(num('k-you'), num('k-cap')) / 100 * ($('k-match').value === '' ? 100 : num('k-match')) / 100;
+    var pension = penType === 'pct' ? pay * num('pen-pct') / 100 : num('pen-amt');
+    var ret = match + pension;
+
+    // Extras
+    var bonus = num('bonus'), ext = bonus + num('hsa') + num('perks');
+
+    // Employer taxes on wages (pay + bonus)
+    var wages = pay + bonus;
+    var tax = wages > 0 ? Math.min(wages, SS_BASE) * SS_RATE + wages * MED_RATE + Math.min(FUTA, wages * 0.006) : 0;
+
+    var total = pay + ins + ret + tax + ext;
+
+    // Paid time off (already inside pay)
+    var days = num('vac') + num('hol') + num('sick');
+    var pto = days * 8 * baseHourly;
+    set('d-pto', days > 0 ? days + ' days a year, already part of your pay, not added to the total' : 'Already part of your pay, not added to the total');
+
+    [['pay', pay], ['ins', ins], ['ret', ret], ['tax', tax], ['ext', ext], ['tot', total]].forEach(function (r) {
+      set('y-' + r[0], usd0.format(r[1])); set('h-' + r[0], usd2.format(r[1] / HOURS));
+    });
+    set('y-pto', usd0.format(pto));
+    set('out-year', usd0.format(total));
+    set('out-hour', usd2.format(total / HOURS));
+    set('out-lift', pay > 0
+      ? 'Benefits, taxes your employer covers, and extras add ' + usd0.format(total - pay) + ' a year on top of your pay. That\'s ' + Math.round((total - pay) / pay * 100) + '% more than your pay alone, or ' + usd2.format((total - pay) / HOURS) + ' more for every hour.'
+      : 'Start with your pay.');
+  }
+  form.addEventListener('input', calc);
+  form.addEventListener('change', calc);
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  calc();
+})();
+</script>
+</body>
+</html>
