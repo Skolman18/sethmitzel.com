@@ -263,8 +263,8 @@ pivot:{gen:()=>{const st=P().st;const r=IK.map(k=>[k,fitOf(st,k)]).sort((a,b)=>a
  {a:`Double down on ${ISS[w1].n}`,h:"Conviction plays well with your base.",fx:{enth:6,don:-3,n:[0,2],sal:{[w1]:-.2}},g:"Voters respect the conviction.",b:"You're painted as out of touch."},
  {a:`Change the subject to ${ISS[best].n}`,h:"Fight on your best ground.",fx:{sal:{[best]:.5},n:[.2,1]},g:"The conversation shifts your way.",b:"Reporters keep asking about the other issues."},
  {a:"Stand firm on everything",h:"Steady. Donors like consistency.",fx:{don:3,n:[0,1]},g:"Consistency becomes your brand.",b:"Your numbers keep sagging."}]}}},
-whitepaper:{gen:()=>{const st=P().st;const ks=IK.slice().sort(()=>Math.random()-.5).slice(0,5);
- return {t:"Release a detailed policy plan",s:"Your policy shop has five plans ready. Releasing one makes that issue bigger in the race. Pick one where voters agree with you.",o:ks.map(k=>{const f=fitOf(st,k);return {a:`${ISS[k].n}: ${ISS[k].o[st[k]]}`,h:`National fit: ${f>.12?"strong":f>.02?"decent":f>-.02?"neutral":"poor"}. Costs $2M.`,cost:2,fx:{sal:{[k]:.6},don:3,n:[f*4,1.2]},g:"Policy experts praise the plan, and the issue heats up.",b:"Critics shred the numbers in the plan."}})}}},
+whitepaper:{gen:()=>{const st=P().st;const ks=IK.slice().sort(()=>Math.random()-.5).slice(0,4);
+ return {t:"Release a detailed policy plan",s:"Your policy shop has four plans ready. Releasing one makes that issue bigger in the race. Pick one where voters agree with you.",o:ks.map(k=>{const f=fitOf(st,k);return {a:`${ISS[k].n}: ${ISS[k].o[st[k]]}`,h:`National fit: ${f>.12?"strong":f>.02?"decent":f>-.02?"neutral":"poor"}. Costs $2M.`,cost:2,fx:{sal:{[k]:.6},don:3,n:[f*4,1.2]},g:"Policy experts praise the plan, and the issue heats up.",b:"Critics shred the numbers in the plan."}}).concat([{a:"Hold the plans for now",h:"Save the money. No change.",fx:{n:[0,.4]},g:"You keep your powder dry.",b:"Reporters ask where your plans are."}])}}},
 donorrevolt:{t:"Donor revolt",s:"After a rough stretch, your top bundlers threaten to sit out unless you change course.",o:[
  {a:"Private calls to reassure them",h:"Calm the money people.",fx:{don:[8,6]},g:"Most of them stay on board.",b:"Several bundlers walk anyway."},
  {a:"Shake up strategy the way they want",h:"Money back, base annoyed.",fx:{don:12,enth:-6,c:4},g:"The checks resume.",b:"Grassroots supporters call you a sellout."},
@@ -456,7 +456,10 @@ function newGame(){
   S={round:0,phase:"event",me:setup.player,trump:null,taff:0,cash:0,used:[],log:[],results:[],lastOutcome:null,ended:null,queue:[],
      org:40,enth:50,don:50,heat:0,burn:3,ledger:null,world:null,sig:null,sal:Object.fromEntries(IK.map(k=>[k,1])),
      c:field.map(c=>({id:c.id,name:c.name,role:c.role,home:c.home,lane:c.lane||LANE[c.id]||"Conservative",st:c.id===setup.player?{...setup.platform}:{...LANE_ST[c.lane||LANE[c.id]||"Conservative"]},nat:+c.poll||0.5,mods:{...c.mods},del:0,wins:0,active:true,local:{}}))};
-  const me=P(); S.cash=Math.round(15+me.nat*0.6);
+  const me=P();
+  // long shots get a small launch bump so they start in the conversation
+  if(me.nat<5)me.nat=me.nat+ (5-me.nat)*.7;
+  S.cash=Math.round(15+me.nat*0.6);
   S.org=clamp(35+me.nat*0.5,30,60); S.don=clamp(40+me.nat*0.6,40,70);
   S.ev=pickEvent(); news(`Campaign season opens. ${me.name} enters a field of ${S.c.length}.`);
   save(); render();
@@ -481,17 +484,21 @@ function pickEvent(){
 function fill(t){const r=rival(),w=weak();return t.replace(/\{rival\}/g,r?r.name:"your rival").replace(/\{weak\}/g,w?w.name:"a rival").replace(/\{needed\}/g,NEEDED.toLocaleString())}
 
 /* ---------- choosing ---------- */
+// Underdog edge: if you're behind the front-runner, good breaks count for more and bad ones for less.
+const UNDER=()=>{const r=rival();return !!(r&&r.nat>P().nat)};
+const boost=v=>UNDER()?(v>0?v*UNDERDOG_UP:v*UNDERDOG_DOWN):v;
+const UNDERDOG_UP=1.6, UNDERDOG_DOWN=.65, SCRUTINY=1.3;
 const METERS=["org","enth","don"];
 function choose(i){
   const o=S.ev.o[i], fx=o.fx, me=P(), r=rival(), w=weak();
   if(o.cost)S.cash-=o.cost;
   const d={}; let good=true, score=0;
-  if(fx.n){d.n=roll(fx.n);if(fx.lead&&r&&me.nat>=r.nat)d.n+=fx.lead;me.nat=Math.max(.5,me.nat+d.n);score+=d.n}
+  if(fx.n){d.n=boost(roll(fx.n));if(fx.lead&&r&&me.nat>=r.nat)d.n+=fx.lead;me.nat=Math.max(.5,me.nat+d.n);score+=d.n}
   if(fx.r&&r){d.r=roll(fx.r);r.nat=Math.max(.5,r.nat+d.r);score-=d.r*.5}
-  const codes=(ROUNDS[S.round].codes||[]);
+  const codes=(ROUNDS[S.round]?.codes||[]);
   const addLocal=(code,v)=>{me.local[code]=(me.local[code]||0)+v};
-  if(fx.l&&codes.length){const v=roll(fx.l);codes.forEach(c=>addLocal(c,v));d.l=v;score+=v*.6}
-  if(fx.loc){let tot=0,k=0;for(const[code,v]of Object.entries(fx.loc)){const x=roll(v);addLocal(code,x);tot+=x;k++}d.l=(d.l||0)+tot/k;score+=tot/k*.6}
+  if(fx.l&&codes.length){const v=boost(roll(fx.l));codes.forEach(c=>addLocal(c,v));d.l=v;score+=v*.6}
+  if(fx.loc){let tot=0,k=0;for(const[code,v]of Object.entries(fx.loc)){const x=boost(roll(v));addLocal(code,x);tot+=x;k++}d.l=(d.l||0)+tot/k;score+=tot/k*.6}
   if(fx.home){const x=roll(fx.home);addLocal(me.home,x);d.home=x;score+=x*.4}
   if(fx.orgplay&&codes.length){const v=(S.org-50)/8+gauss();codes.forEach(c=>addLocal(c,v));d.l=(d.l||0)+v;score+=v}
   if(fx.reg){for(const[k,v]of Object.entries(fx.reg))me.mods[k]=(me.mods[k]||0)+v;d.reg=fx.reg}
@@ -550,6 +557,9 @@ function runRound(){
   IK.forEach(k=>S.sal[k]=1+(S.sal[k]-1)*.8);
   // AI drift + news
   act().forEach(c=>{if(c.id!==S.me)c.nat=Math.max(.5,c.nat+gauss()*1.1)});
+  // front-runner scrutiny: the leading rival takes more fire from the press and the field
+  const fr=act().filter(c=>c.id!==S.me).sort((a,b)=>b.nat-a.nat)[0];
+  if(fr&&fr.nat>me.nat&&fr.nat>15)fr.nat=Math.max(.5,fr.nat-SCRUTINY*(.6+Math.random()*.8));
   const ai=act().filter(c=>c.id!==S.me);
   if(ai.length&&Math.random()<.8){const x=pick(ai),g=Math.random()<.5,dv=1.5+Math.random()*2;
     x.nat=Math.max(.5,x.nat+(g?dv:-dv));news(pick(g?NEWS_GOOD:NEWS_BAD).replace("{x}",x.name))}
@@ -585,6 +595,7 @@ function runRound(){
     for(const k in del)S.c.find(c=>c.id===k).del+=del[k];
     res.push({st,sh,del,win});
   }
+  S.hist=S.hist||[];res.forEach(r=>S.hist.push({name:r.st.name,del:r.st.del,win:r.win}));
   const won={};res.forEach(r=>won[r.win]=(won[r.win]||0)+r.st.del);
   for(const k in won){const c=S.c.find(x=>x.id===k);c.nat+=Math.min(3,.6+won[k]/120)}
   const myW=res.filter(r=>r.win===S.me).length;
@@ -619,7 +630,7 @@ function afterRound(res){
     });
   }
   const cl=S.c.find(c=>c.del>=NEEDED);
-  if(cl)S.ended={type:cl.id===S.me?"win":"lose",who:cl.name,when:R.label};
+  if(cl)S.ended={type:cl.id===S.me?"win":"lose",who:cl.name,whoId:cl.id,when:R.label,date:(contestsFor(S.round)[0]||{}).date};
   S.phase="results"; save(); render();
 }
 function trumpCheck(){
@@ -648,7 +659,7 @@ function resolveConvention(){
   let p=myRank<=1?me.del/sumTop:me.del/sumTop*.5;
   p=clamp(p+(S.convMod||0)+(S.trump===S.me?.08:0)+(S.org-50)/500,.02,.95);
   const win=Math.random()<p, other=top.find(c=>c.id!==S.me);
-  S.ended={type:win?"win":"lose",who:win?me.name:other.name,when:"the convention floor",conv:true,p};
+  S.ended={type:win?"win":"lose",who:win?me.name:other.name,whoId:win?me.id:other.id,when:"the convention floor",conv:true,p};
   news(win?`${me.name} wins the nomination on the convention floor.`:`${other.name} wins the nomination on the convention floor.`);
   S.phase="results";S.results=[];save();render();
 }
@@ -764,14 +775,55 @@ function barHTML(c,v,max,label,need){
   const w=clamp(v/max*100,0,100);
   return `<div class="bar ${c.id===S.me?"mine":""} ${c.active?"":"out"}"><span class="nm">${esc(c.name)}</span><span class="track"><span class="fill" style="width:${w}%"></span>${need?`<span class="needline" style="left:${NEEDED/max*100}%"></span>`:""}</span><span class="v">${label}</span></div>`;
 }
+function lastName(n){const p=n.replace(/,?\s+(Jr\.|Sr\.|II|III|IV)$/,"").split(" ");return p[p.length-1]}
+function listJoin(a){return a.length<2?a.join(""):a.length===2?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1]}
+function frontPage(){
+  const e=S.ended, W=S.c.find(c=>c.id===e.whoId)||S.c.find(c=>c.name===e.who), me=P(), L=lastName(W.name);
+  const others=S.c.filter(c=>c.id!==W.id).sort((a,b)=>b.del-a.del), second=others[0];
+  const myWins=(S.hist||[]).filter(h=>h.win===W.id).sort((a,b)=>b.del-a.del).map(h=>h.name);
+  const big=myWins.slice(0,3);
+  const dropped=S.c.filter(c=>!c.active).length;
+  let d=e.date?new Date(e.date+"T12:00:00"):new Date("2028-07-15T12:00:00"); if(e.date)d.setDate(d.getDate()+1);
+  const dateTxt=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  const onDay=e.date?new Date(e.date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric"}):"";
+  const head=e.conv?`${W.name} Wins Republican Nomination on Convention Floor`:`${W.name} Clinches Republican Nomination`;
+  const deck=e.conv?`No candidate reached ${NEEDED.toLocaleString()} delegates in the primaries. ${L} prevails after a contested floor fight.`
+    :`${L} passes the ${NEEDED.toLocaleString()}-delegate mark after ${W.wins} contest victories${second?(second.del>W.del*.6?`, ending a long fight with ${lastName(second.name)}`:`, well ahead of ${lastName(second.name)}`):""}.`;
+  const p1=e.conv
+    ?`${W.name} won the Republican presidential nomination on the floor of the party's national convention, ending a primary season in which no candidate reached the ${NEEDED.toLocaleString()} delegates needed to clinch. ${L} entered the convention with ${W.del.toLocaleString()} delegates${big.length?` and victories in ${listJoin(big)}`:""}.`
+    :`${W.name} clinched the Republican presidential nomination on ${onDay}, when the ${e.when} results pushed the campaign past the ${NEEDED.toLocaleString()} delegates needed. ${L} has now won ${W.wins} contests${big.length?`, with the biggest prizes coming in ${listJoin(big)}`:""}, and holds ${W.del.toLocaleString()} delegates.`;
+  const p2=second?`${second.name} finished second with ${second.del.toLocaleString()} delegates ${second.wins?`and ${second.wins} ${second.wins===1?"win":"wins"}`:"without winning a contest"}${second.active?", staying in the race to the end":", after suspending the campaign earlier in the year"}. The field opened with ${S.c.length} candidates${dropped?`, and ${dropped} dropped out along the way`:""}.`:"";
+  const p3=S.trump===W.id?`President Trump, who had said for months that he would let the voters decide, endorsed ${L} late in the race, calling it "time to unite."`
+    :S.trump?`${L} won despite President Trump's late endorsement of ${S.c.find(c=>c.id===S.trump).name}.`
+    :`President Trump never endorsed a candidate, saying throughout the race that he would let the voters decide.`;
+  const p4=W.id===S.me
+    ?`The campaign ended the primaries with ${S.cash<0?`debts of $${Math.abs(Math.round(S.cash))} million`:`$${Math.round(S.cash)} million in the bank`}${S.sig?`, after making ${S.sig==="tech"?"Big Tech and AI":ISS[S.sig].n.replace("&","and").toLowerCase()} the center of its message`:""}. ${L} now turns to the general election in November.`
+    :second&&second.id===me.id?`${L} now turns to the general election in November.`
+    :`Among those who fell short was ${me.name}, who won ${me.wins} ${me.wins===1?"contest":"contests"} and ${me.del.toLocaleString()} delegates. ${L} now turns to the general election in November.`;
+  return `<article class="paper stamp" aria-label="Newspaper front page">
+    <div class="paper-top"><span>Late Edition</span><span>${esc(dateTxt)}</span><span>$4.00</span></div>
+    <div class="paper-mast">The American Ledger</div>
+    <div class="paper-rule"><span>Vol. CLXXVII</span><span>“All the Delegates Fit to Count”</span><span>No. 61,216</span></div>
+    <h2 class="paper-head">${esc(head)}</h2>
+    <p class="paper-deck">${esc(deck)}</p>
+    <div class="paper-body">
+      <p class="paper-by">By THE CAMPAIGN DESK</p>
+      <p><span class="paper-dl">WASHINGTON —</span> ${esc(p1)}</p>
+      ${p2?`<p>${esc(p2)}</p>`:""}
+      <p>${esc(p3)}</p>
+      <p>${esc(p4)}</p>
+    </div>
+  </article>`;
+}
 function endHTML(){
   const e=S.ended, me=P(), won=e.type==="win";
   const standings=S.c.slice().sort((a,b)=>b.del-a.del);
-  return `<div class="eyebrow">${won?"Projected nominee":"Campaign over"}</div>
-   <div class="big" style="color:${won?"var(--red)":"var(--ink)"}">${won?"You win the nomination":esc(e.who)+" wins"}</div>
-   <p class="lede">${won?`${esc(me.name)} is the 2028 Republican nominee, clinching at ${esc(e.when)} with ${me.del.toLocaleString()} delegates.`:`${esc(e.who)} clinched at ${esc(e.when)}. ${esc(me.name)} finished with ${me.del.toLocaleString()} delegates and ${me.wins} contest wins.`}${e.conv?` Your odds on the floor were about ${Math.round(e.p*100)}%.`:""}</p>
+  return `<div class="eyebrow">${won?"You won the nomination":"Campaign over"}</div>
+   ${frontPage()}
+   <h3 style="margin-top:22px">Final standings</h3>
    <div class="tblwrap"><table><thead><tr><th>Candidate</th><th class="num">Delegates</th><th class="num">Wins</th><th>Status</th></tr></thead><tbody>
    ${standings.map(c=>`<tr class="${c.id===S.me?"me":""}"><td>${esc(c.name)}</td><td class="num">${c.del.toLocaleString()}</td><td class="num">${c.wins}</td><td>${c.active?"Finished":"Dropped out"}</td></tr>`).join("")}</tbody></table></div>
+   ${e.conv?`<p class="muted" style="margin-top:8px">Your odds on the convention floor were about ${Math.round(e.p*100)}%.</p>`:""}
    <div class="row" style="margin-top:16px"><button class="btn" id="again">Play again, same field</button></div>`;
 }
 
