@@ -181,40 +181,23 @@ footer a { color: var(--white); }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* ---- Home: the note ----
-   The top of the home page is set like engraved banknote / check paper:
-   a guilloche border band, a woven rosette seal holding the SCM monogram,
-   and microprint along the inner frame. Everything else on the site stays quiet. */
-.note { margin: clamp(28px, 4vw, 48px) 0 clamp(56px, 8vw, 96px); border: 1px solid var(--navy); padding: 5px; }
-.note-frame {
-  padding: 22px; border: 1px solid var(--navy);
-  background:
-    url(band-h.svg) left top / 96px 22px repeat-x,
-    url(band-h.svg) left bottom / 96px 22px repeat-x,
-    url(band-v.svg) left top / 22px 96px repeat-y,
-    url(band-v.svg) right top / 22px 96px repeat-y;
+/* ---- Home: masthead ----
+   A solid navy band, full width, with the name set large in white Bodoni.
+   The monogram sits above it in white; one hairline separates the name from the line under it. */
+.masthead { background: var(--navy); color: var(--white); margin-bottom: clamp(56px, 8vw, 96px); }
+.masthead-inner { padding-top: clamp(48px, 7vw, 96px); padding-bottom: clamp(44px, 6vw, 80px); }
+.masthead-mark { display: block; height: clamp(52px, 5.5vw, 72px); width: auto; margin-bottom: clamp(28px, 4vw, 44px); }
+.masthead h1 {
+  font-size: clamp(3.2rem, 9.2vw, 8.4rem); line-height: .95; letter-spacing: -.005em;
+  color: var(--white); margin: 0; white-space: nowrap;
 }
-.note-inner {
-  position: relative; border: 1px solid var(--navy); background: var(--white);
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
-  gap: clamp(28px, 5vw, 72px); padding: clamp(40px, 5.5vw, 72px) clamp(28px, 5.5vw, 80px);
+.masthead p {
+  margin: clamp(26px, 3.5vw, 40px) 0 0; padding-top: clamp(18px, 2.4vw, 24px);
+  border-top: 1px solid rgba(255, 255, 255, .35);
+  color: rgba(255, 255, 255, .82); font-size: clamp(1.05rem, 1.5vw, 1.25rem);
 }
-.microprint {
-  position: absolute; left: 12px; right: 12px; margin: 0; overflow: hidden; white-space: nowrap;
-  font-family: var(--sans); font-size: 6px; line-height: 1; letter-spacing: .14em; font-weight: 600;
-  color: var(--navy); opacity: .5; user-select: none;
-}
-.microprint-top { top: 7px; }
-.microprint-bottom { bottom: 7px; }
-.seal { position: relative; width: clamp(190px, 24vw, 280px); aspect-ratio: 1; }
-.seal-rosette { position: absolute; inset: 0; width: 100%; height: 100%; }
-.seal-mark { position: absolute; left: 50%; top: 50%; height: 36%; width: auto; transform: translate(-50%, -50%); }
-.note-text h1 { font-size: clamp(2.6rem, 6.2vw, 5.4rem); line-height: 1; letter-spacing: .005em; margin: 0; color: var(--navy); }
-.note-text p { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--navy); max-width: 30ch; color: var(--slate); font-size: clamp(1.05rem, 1.5vw, 1.2rem); }
 @media (max-width: 760px) {
-  .note-inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 26px; padding: 40px 16px 36px; }
-  .seal { width: 176px; }
-  .note-text p { margin-left: auto; margin-right: auto; }
+  .masthead h1 { white-space: normal; font-size: clamp(3.2rem, 17vw, 4.6rem); }
 }
 
 .section-title { font-size: clamp(1.7rem, 2.6vw, 2.1rem); line-height: 1.1; margin: 0; color: var(--navy); }
