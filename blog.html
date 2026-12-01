@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=59">
+<link rel="stylesheet" href="styles.css?v=60">
 </head>
 <body>
 <header class="site-header">
@@ -30,20 +30,22 @@
 
 <main class="wiki">
   <div class="wrap wiki-wrap">
+    <nav class="wiki-toc" aria-labelledby="toc-title">
+      <h2 id="toc-title">Contents</h2>
+      <!-- To add a post: add a link here, then copy a <section class="wiki-section"> block below, newest first. -->
+      <ol>
+        <li><a href="#top">(Top)</a></li>
+        <li><a href="#let-ai-give-us-our-time-back">Let AI Give Us Our Time Back</a></li>
+        <li><a href="#welcome">Welcome</a></li>
+        <li><a href="#see-also">See also</a></li>
+      </ol>
+    </nav>
+
+    <article class="wiki-article" id="top">
     <h1 class="wiki-title">Blog</h1>
     <p class="wiki-from">From SethMitzel.com, the writing of Seth Mitzel</p>
 
     <p class="wiki-lead"><b>Seth Mitzel's blog</b> is a collection of short posts on finance, building things, and long-term thinking. It started in November 2026 alongside the tools on this site, and some posts come with a video version from the <a href="./youtube.html">YouTube page</a>. Posts are listed newest first.</p>
-
-    <!-- To add a post: add a line to the contents list, then copy a <section class="wiki-section"> block below, newest first. -->
-    <nav class="wiki-toc" aria-labelledby="toc-title">
-      <h2 id="toc-title">Contents</h2>
-      <ol>
-        <li><a href="#let-ai-give-us-our-time-back"><span class="toc-n">1</span> Let AI Give Us Our Time Back</a></li>
-        <li><a href="#welcome"><span class="toc-n">2</span> Welcome</a></li>
-        <li><a href="#see-also"><span class="toc-n">3</span> See also</a></li>
-      </ol>
-    </nav>
 
     <section class="wiki-section" id="let-ai-give-us-our-time-back">
       <h2>Let AI Give Us Our Time Back</h2>
@@ -81,6 +83,7 @@
         <li><a href="./about.html">About</a>: who Seth Mitzel is</li>
       </ul>
     </section>
+    </article>
   </div>
 </main>
 
@@ -91,5 +94,21 @@
   </div>
 </footer>
 <script src="player.js?v=1"></script>
+<script>
+/* Highlight the section you're reading in the Contents list. */
+(function () {
+  var links = document.querySelectorAll('.wiki-toc a');
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var targets = Array.prototype.map.call(links, function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  function update() {
+    var current = targets[0];
+    targets.forEach(function (t) { if (t.getBoundingClientRect().top < 140) current = t; });
+    links.forEach(function (a) { a.classList.toggle('active', map[current.id] === a); });
+  }
+  addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>
 </body>
 </html>
