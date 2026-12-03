@@ -29,6 +29,19 @@ security decides what anyone can do.
   confirmed email matches `admin_email` in the private `private.config` table. That table
   is not reachable through the API.
 
+## Looking back at a poll you answered
+
+A poll you already answered can be opened again from its card ("View your
+answers") or its link. It shows the questions with your answers highlighted
+and the options disabled — there is no submit button and a second vote is
+rejected by the database, so a vote can't be changed.
+
+Your answers are kept in your own browser (localStorage) when you vote, so
+the highlights show on that computer right away. To see them on a different
+computer, run `voter-answers.sql` in the Supabase SQL Editor once — it adds
+a `my_answers` function that returns only your own answers for a poll, and
+nothing else about anyone's responses.
+
 ## Sharing a poll (per-poll preview)
 
 Each open poll has a share page, `polls/share/<poll-id>.html`, whose Open

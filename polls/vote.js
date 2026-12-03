@@ -7,6 +7,7 @@
   const KEY_PROFILE = 'sm-polls-profile';
   const KEY_VOTER = 'sm-polls-voter';
   const KEY_VOTED = 'sm-polls-voted';
+  const KEY_ANSWERS = 'sm-polls-my-answers';
 
   function load(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -34,6 +35,21 @@
   let polls = [];
 
   function markVoted(id) { voted.add(id); save(KEY_VOTED, [...voted]); }
+
+  // Your own answers, kept in this browser so you can look back at a poll
+  // you already answered. The database copy (my_answers) is the fallback
+  // for another computer; if neither has them, the questions still show,
+  // just without your answers highlighted.
+  let myAnswers = load(KEY_ANSWERS, {});
+  function saveAnswers(id, a) { myAnswers[id] = a; save(KEY_ANSWERS, myAnswers); }
+  async function fetchMyAnswers(p) {
+    if (myAnswers[p.id]) return myAnswers[p.id];
+    try {
+      const { data, error } = await client.rpc('my_answers', { p_poll_id: p.id, p_voter_id: voterId });
+      if (!error && data && data.answers) { saveAnswers(p.id, data.answers); return data.answers; }
+    } catch (e) { /* function not installed yet — show questions without highlights */ }
+    return null;
+  }
 
   // ---------- Sharing ----------
   // A poll link is its share page, polls/share/<id>.html. That page's
@@ -145,11 +161,12 @@
       const n = (p.questions || []).length;
       const isDone = voted.has(p.id);
       return `<li class="pl-poll${isDone ? ' is-done' : ''}">
-        <div class="pl-poll-shot"><h3>${esc(p.title)}</h3></div>
+        <div class="pl-poll-shot"><p class="pl-poll-eyebrow">Poll · ${n} question${n === 1 ? '' : 's'}</p><h3>${esc(p.title)}</h3></div>
         <div class="pl-poll-body">
           ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-          <small>${n} question${n === 1 ? '' : 's'}</small>
-          ${isDone ? '<span class="pl-badge">Answered</span>' : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
+          ${isDone
+            ? `<span class="pl-badge">Answered</span><a class="pl-btn pl-btn-quiet" href="#poll=${p.id}">View your answers</a>`
+            : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
           <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share</button>
         </div>
       </li>`;
@@ -214,10 +231,43 @@
         return;
       }
       markVoted(p.id);
+      saveAnswers(p.id, a);
       history.replaceState(null, '', location.pathname + location.search);
       showList(`Thanks! Your answers to "${p.title}" are in.`);
       focusTop();
     });
+    focusTop();
+  }
+
+  // ---------- A poll already answered: look, don't touch ----------
+  // Shows the questions with your answers highlighted. The options are
+  // disabled and there is no submit button, so a vote can't be changed —
+  // the database would reject a second vote anyway.
+  async function showPollReadOnly(p) {
+    const qs = p.questions || [];
+    const mine = await fetchMyAnswers(p);
+    app.innerHTML = `
+      <a class="back" href="#">← All polls</a>
+      <section class="pl-card pl-take" aria-label="Your answers">
+        <h2>${esc(p.title)}</h2>
+        ${p.description ? `<p class="pl-desc">${esc(p.description)}</p>` : ''}
+        <p class="pl-ok" role="status">You answered this poll${mine ? ' — your answers are highlighted below' : ''}. You can't change your vote.</p>
+        ${qs.map((q, i) => `
+          <fieldset class="pl-q">
+            <legend><span>${i + 1}.</span> ${esc(q.text)}</legend>
+            <div class="pl-opts">
+              ${(q.options || []).map(o => {
+                const isMine = mine && mine[q.id] === o.id;
+                return `<label class="pl-opt${isMine ? ' is-mine' : ''}"><input type="radio" name="${esc(q.id)}" value="${esc(o.id)}" disabled${isMine ? ' checked' : ''}> <span>${esc(o.label)}</span>${isMine ? '<span class="pl-mine">Your answer</span>' : ''}</label>`;
+              }).join('')}
+            </div>
+          </fieldset>`).join('')}
+      </section>
+      <div class="pl-share-row">
+        <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share this poll</button>
+        <a class="pl-btn pl-btn-quiet" href="${esc(xShareUrl(p))}" target="_blank" rel="noopener">Post on X</a>
+        <a class="pl-btn pl-btn-quiet" href="${esc(fbShareUrl(p))}" target="_blank" rel="noopener">Share on Facebook</a>
+      </div>`;
     focusTop();
   }
 
@@ -247,7 +297,7 @@
     if (id) {
       const p = polls.find(x => x.id === id);
       if (!p) { history.replaceState(null, '', location.pathname); showList('That poll is closed or no longer available.'); return; }
-      if (voted.has(id)) { history.replaceState(null, '', location.pathname); showList('You have already answered that poll.'); return; }
+      if (voted.has(id)) { showPollReadOnly(p); return; }
       showPoll(p);
       return;
     }
