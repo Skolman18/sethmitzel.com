@@ -36,9 +36,11 @@
   function markVoted(id) { voted.add(id); save(KEY_VOTED, [...voted]); }
 
   // ---------- Sharing ----------
-  // A poll link opens that exact poll in a browser (#poll=<id>). On a phone
-  // this uses the native share sheet; on a computer it copies the link.
-  function pollUrl(p) { return location.origin + location.pathname + '#poll=' + p.id; }
+  // A poll link is its share page, polls/share/<id>.html. That page's
+  // preview tags ARE the poll (title + description), so X/Facebook show
+  // the poll itself, not the generic Polls page. A browser opening the
+  // link is sent straight to the real poll by that page's JavaScript.
+  function pollUrl(p) { return location.origin + '/polls/share/' + p.id + '.html'; }
   async function sharePoll(p, btn) {
     const url = pollUrl(p);
     const text = 'Poll: ' + p.title + ' — Seth Mitzel';

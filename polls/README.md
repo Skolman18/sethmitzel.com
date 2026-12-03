@@ -29,6 +29,25 @@ security decides what anyone can do.
   confirmed email matches `admin_email` in the private `private.config` table. That table
   is not reachable through the API.
 
+## Sharing a poll (per-poll preview)
+
+Each open poll has a share page, `polls/share/<poll-id>.html`, whose Open
+Graph / Twitter tags are that poll — its title and description — so pasting
+its link into X, Facebook or a text shows the poll itself, not the generic
+Polls page. A browser opening the link is redirected by JavaScript to the
+real poll (`polls/#poll=<id>`); a social crawler that doesn't run JavaScript
+stays on the share page and reads its tags. The preview image is still the
+generic Polls image (`shot-polls.png`); the title and text are per-poll.
+
+The Share buttons, X/Facebook links and copied links all point at the share
+page, not at the `#poll=` link directly.
+
+New poll? Make its share page before (or right after) opening it:
+`python3 polls/generate-share-page.py <poll-id> "<title>" "<description>"`,
+then push the new file in `polls/share/` to main. Without that file, sharing
+the poll falls back to the generic Polls preview — the link still works, it
+just won't show the poll's own title.
+
 ## Manager sign-in (only the owner gets in)
 
 Voters need no account and no email to vote — that has not changed. The manager is
