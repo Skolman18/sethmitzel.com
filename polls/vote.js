@@ -103,24 +103,26 @@
   function showList(note) {
     const open = polls.filter(p => !voted.has(p.id));
     const done = polls.filter(p => voted.has(p.id));
+    // Cards like the home page tools: a cover on top, then the title text
+    // below it, with the button at the bottom of the card.
     const card = p => {
       const n = (p.questions || []).length;
       const isDone = voted.has(p.id);
       return `<li class="pl-poll${isDone ? ' is-done' : ''}">
-        <div>
-          <h3>${esc(p.title)}</h3>
+        <div class="pl-poll-shot"><h3>${esc(p.title)}</h3></div>
+        <div class="pl-poll-body">
           ${p.description ? `<p>${esc(p.description)}</p>` : ''}
           <small>${n} question${n === 1 ? '' : 's'}</small>
+          ${isDone ? '<span class="pl-badge">Answered</span>' : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
         </div>
-        ${isDone ? '<span class="pl-badge">Answered</span>' : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
       </li>`;
     };
     app.innerHTML = `
       ${note ? `<p class="pl-ok" role="status">${esc(note)}</p>` : ''}
       <h2 class="pl-h2">Open polls</h2>
-      ${open.length ? `<ul class="pl-list">${open.map(card).join('')}</ul>`
+      ${open.length ? `<ul class="pl-list pl-voter-list">${open.map(card).join('')}</ul>`
         : `<p class="pl-empty">${done.length ? "You've answered every open poll. Thanks! Check back for new ones." : 'No polls are open right now. Check back soon.'}</p>`}
-      ${done.length ? `<h2 class="pl-h2 pl-h2-quiet">Already answered</h2><ul class="pl-list">${done.map(card).join('')}</ul>` : ''}`;
+      ${done.length ? `<h2 class="pl-h2 pl-h2-quiet">Already answered</h2><ul class="pl-list pl-voter-list">${done.map(card).join('')}</ul>` : ''}`;
   }
 
   // ---------- One poll ----------

@@ -71,6 +71,27 @@
 .pl-poll.is-done h3 { color: var(--slate); }
 .pl-badge { flex: none; font-size: .9rem; font-weight: 600; color: #1c5e3a; background: #eef8f2; border: 1px solid #c4e5d1; padding: 6px 12px; border-radius: 99px; }
 
+/* ---- Voter: poll cards, like the home page tool cards ---- */
+.pl-voter-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 32px); }
+.pl-voter-list .pl-poll {
+  flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden;
+  transition: border-color .2s ease;
+}
+.pl-voter-list .pl-poll:hover { border-color: var(--navy); }
+.pl-poll-shot {
+  aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center;
+  padding: 20px 22px; background: var(--navy); text-align: center;
+}
+.pl-poll-shot h3 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); line-height: 1.2; margin: 0; color: var(--white); }
+.pl-poll-body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 18px 22px 22px; }
+.pl-poll-body p { margin: 0; }
+.pl-poll-body small { margin-top: 0; }
+.pl-poll-body .pl-btn, .pl-poll-body .pl-badge { margin-top: auto; }
+.pl-poll-body .pl-btn { width: 100%; }
+.pl-poll-body .pl-badge { align-self: flex-start; }
+.pl-voter-list .pl-poll.is-done .pl-poll-shot { background: var(--paper); }
+.pl-voter-list .pl-poll.is-done .pl-poll-shot h3 { color: var(--slate); }
+
 /* ---- Voter: taking a poll ---- */
 .pl-take h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); margin-bottom: 8px; }
 .pl-desc { margin: 0 0 8px; color: var(--slate); }
@@ -179,6 +200,7 @@
 .pl-auth input[name="code"] { font-size: 1.4rem; letter-spacing: .35em; text-align: center; }
 
 @media (max-width: 760px) {
+  .pl-voter-list { grid-template-columns: 1fr; }
   .pl-poll { flex-direction: column; align-items: stretch; }
   .pl-poll .pl-btn, .pl-poll .pl-actions .pl-btn { width: 100%; }
   .pl-poll .pl-actions { display: grid; grid-template-columns: 1fr 1fr; }
