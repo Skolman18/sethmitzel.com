@@ -35,6 +35,40 @@
 
   function markVoted(id) { voted.add(id); save(KEY_VOTED, [...voted]); }
 
+  // ---------- Sharing ----------
+  // A poll link opens that exact poll in a browser (#poll=<id>). On a phone
+  // this uses the native share sheet; on a computer it copies the link.
+  function pollUrl(p) { return location.origin + location.pathname + '#poll=' + p.id; }
+  async function sharePoll(p, btn) {
+    const url = pollUrl(p);
+    const text = 'Poll: ' + p.title + ' — Seth Mitzel';
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Polls — Seth Mitzel', text, url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) { window.prompt('Copy this poll link:', url); return; }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = 'Link copied'; btn.disabled = true;
+      setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2000);
+    }
+  }
+  function xShareUrl(p) {
+    return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.title + ' — Seth Mitzel Polls') + '&url=' + encodeURIComponent(pollUrl(p));
+  }
+  function fbShareUrl(p) {
+    return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pollUrl(p));
+  }
+  // One delegated listener, so Share buttons work in the list, on a poll
+  // page, and in lists re-rendered after voting.
+  app.addEventListener('click', e => {
+    const b = e.target.closest('[data-share]');
+    if (!b) return;
+    const p = polls.find(x => x.id === b.dataset.share);
+    if (p) sharePoll(p, b);
+  });
+
   function pollFromHash() {
     const m = location.hash.match(/poll=([0-9a-f-]{36})/i);
     return m ? m[1] : null;
@@ -114,6 +148,7 @@
           ${p.description ? `<p>${esc(p.description)}</p>` : ''}
           <small>${n} question${n === 1 ? '' : 's'}</small>
           ${isDone ? '<span class="pl-badge">Answered</span>' : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
+          <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share</button>
         </div>
       </li>`;
     };
@@ -143,7 +178,12 @@
         <p class="pl-error" role="alert" hidden></p>
         <button class="pl-btn" type="submit" disabled>Submit my answers</button>
         <p class="pl-fine">You can answer each poll once. Once you submit, your answers can't be changed.</p>
-      </form>`;
+      </form>
+      <div class="pl-share-row">
+        <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share this poll</button>
+        <a class="pl-btn pl-btn-quiet" href="${esc(xShareUrl(p))}" target="_blank" rel="noopener">Post on X</a>
+        <a class="pl-btn pl-btn-quiet" href="${esc(fbShareUrl(p))}" target="_blank" rel="noopener">Share on Facebook</a>
+      </div>`;
     const form = app.querySelector('form');
     const btn = form.querySelector('button[type=submit]');
     const errEl = form.querySelector('.pl-error');

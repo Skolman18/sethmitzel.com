@@ -92,6 +92,10 @@
 .pl-voter-list .pl-poll.is-done .pl-poll-shot { background: var(--paper); }
 .pl-voter-list .pl-poll.is-done .pl-poll-shot h3 { color: var(--slate); }
 
+/* ---- Sharing ---- */
+.pl-share-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.pl-share-row .pl-btn { flex: 1 1 160px; }
+
 /* ---- Voter: taking a poll ---- */
 .pl-take h2 { font-size: clamp(1.7rem, 3.4vw, 2.2rem); margin-bottom: 8px; }
 .pl-desc { margin: 0 0 8px; color: var(--slate); }
