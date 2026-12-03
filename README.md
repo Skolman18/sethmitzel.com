@@ -6,6 +6,7 @@ Static site, hosted free on GitHub Pages from `main`.
 ## Pages
 - `index.html` — home. Top nav (Home / Sales Tax / Mortgage / Blog / YouTube) and a big-type index: Sales tax, Mortgage, a "Next tool" spot saved for the next build, Blog, and YouTube. To add a tool, copy an `<li>` block in the list.
 - `mortgage.html` — just a redirect to the Mortgage Calculator app (Mortgage Mastery on Replit), so old links still work.
+- `polls/` — election polls. Voters answer five quick questions once, then vote once in each open poll. `polls/manage.html` is the sign-in-only manager page (make and edit polls, results, Excel export, social graphics). Backed by the Supabase project `sethmitzel-polls`; see `polls/README.md`.
 - `blog.html` — blog. To add a post, copy a `<article class="post">` block in `blog.html`, newest first.
 - `styles.css` — navy, blue, and white theme. Navy matches the SCM monogram. Fonts are DM Serif Display (headlines and logo) and Instrument Sans (reading text).
 - `favicon.png` — the SCM monogram (browser tab icon). `monogram.png` is a trimmed copy used in the header.

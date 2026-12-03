@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Polls — Seth Mitzel</title>
+<meta name="description" content="Take a short election poll. A few quick questions about you, then the polls that are open now.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../styles.css?v=58">
+<link rel="stylesheet" href="polls.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="../#tools">Tools</a>
+      <a href="../blog.html">Blog</a>
+      <a href="../youtube.html">YouTube</a>
+      <a href="../about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pl">
+  <div class="wrap pl-narrow">
+    <section class="pl-intro">
+      <h1>Polls</h1>
+      <p>Share where you stand on the election. Your answers are anonymous: no names, no email, no account.</p>
+    </section>
+    <div id="app" aria-live="polite"><p class="pl-loading">Loading…</p></div>
+    <noscript><p class="pl-error">This page needs JavaScript turned on to take polls.</p></noscript>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+    <p><a href="https://github.com/Skolman18" target="_blank" rel="noopener">GitHub</a></p>
+  </div>
+</footer>
+<script src="vendor/supabase.js?v=2.120.0"></script>
+<script src="common.js?v=1"></script>
+<script src="vote.js?v=1"></script>
+</body>
+</html>
