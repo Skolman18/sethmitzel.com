@@ -86,6 +86,134 @@
   }
 
   // ---------- auth ----------
+  // Security model: the manager signs in with a password AND a 6-digit code
+  // from an authenticator app (TOTP). The dashboard is only shown at AAL2
+  // (both factors verified). The database enforces the same rule, so the
+  // page check alone is not the only gate — see mfa-enforcement.sql.
+  // Sign-in attempts are logged (email + outcome) to security_events, which
+  // only the manager can read, so a stranger trying the door leaves a trace.
+  async function logAttempt(email, event) {
+    try { await client.rpc('log_auth_attempt', { p_email: email || '', p_event: event }); } catch (e) { /* log table not installed yet */ }
+  }
+  async function adminExists() {
+    try {
+      const { data, error } = await client.rpc('admin_exists');
+      if (error) return null; // migration not applied yet — don't hide signup
+      return data === true;
+    } catch (e) { return null; }
+  }
+  async function currentAal() {
+    try {
+      const { data, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (error || !data) return null;
+      return data.currentLevel || data.currentAuthenticatorAssuranceLevel || null;
+    } catch (e) { return null; }
+  }
+
+  function showMfaVerify(note) {
+    signoutLink.hidden = false;
+    app.innerHTML = `
+      <section class="pl-card pl-auth">
+        <h1>Enter your code</h1>
+        <p class="pl-fine">Open your authenticator app and enter the 6-digit code for SethMitzel Polls.</p>
+        ${note || ''}
+        <form novalidate>
+          <label class="pl-field"><span>Authenticator code</span><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <p class="pl-error" role="alert" hidden></p>
+          <button class="pl-btn" type="submit">Verify and sign in</button>
+        </form>
+        <p class="pl-fine">Lost your authenticator app? You can remove the factor in Supabase (Auth &gt; Users &gt; your account &gt; MFA factors), then sign in again and set up a new one. No one else can do that step for you.</p>
+        <p class="pl-auth-links"><button type="button" class="pl-link" id="mfa-signout">Sign out</button></p>
+      </section>`;
+    document.getElementById('mfa-signout').addEventListener('click', signOut);
+    const form = app.querySelector('form');
+    const err = form.querySelector('.pl-error');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.hidden = true;
+      const code = form.code.value.trim();
+      if (!/^[0-9]{6}$/.test(code)) { err.textContent = 'Enter the 6-digit code from your authenticator app.'; err.hidden = false; return; }
+      const btn = form.querySelector('button'); btn.disabled = true;
+      let factorId = null;
+      try {
+        const { data } = await client.auth.mfa.listFactors();
+        const verified = data && data.totp ? data.totp.filter(f => f.status === 'verified') : [];
+        if (verified.length) factorId = verified[0].id;
+      } catch (e) { /* fall through to the error below */ }
+      if (!factorId) { btn.disabled = false; err.textContent = 'No authenticator is set up on this account yet. Sign out and sign in again to set one up.'; err.hidden = false; return; }
+      const res = await client.auth.mfa.challengeAndVerify({ factorId, code });
+      btn.disabled = false;
+      if (res.error) { await logAttempt('', 'mfa_failed'); err.textContent = 'That code did not work. Check the time on your phone and try the current code.'; err.hidden = false; return; }
+      afterSignIn();
+    });
+  }
+
+  async function showMfaEnroll(note) {
+    signoutLink.hidden = false;
+    app.innerHTML = '<p class="pl-loading">Setting up your authenticator…</p>';
+    const res = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Authenticator app' });
+    if (res.error || !res.data || !res.data.totp) {
+      app.innerHTML = `<section class="pl-card pl-auth"><h1>Authenticator setup failed</h1>
+        <p class="pl-error">${esc(errorText(res.error) || 'Could not start authenticator setup.')}</p>
+        <p class="pl-fine">This usually means multi-factor auth is not turned on yet in Supabase: Dashboard &gt; Authentication &gt; Multi-Factor Authentication &gt; turn on TOTP, then reload this page and sign in again.</p>
+        <p class="pl-auth-links"><button type="button" class="pl-link" id="mfa-signout">Sign out</button></p></section>`;
+      document.getElementById('mfa-signout').addEventListener('click', signOut);
+      return;
+    }
+    const factorId = res.data.id;
+    const qr = res.data.totp.qr_code;
+    const secret = res.data.totp.secret;
+    app.innerHTML = `
+      <section class="pl-card pl-auth">
+        <h1>Set up your authenticator</h1>
+        <p class="pl-fine">This is a one-time setup. From now on, signing in needs your password <em>and</em> a code from this app — a password alone will never open the manager again.</p>
+        ${note || ''}
+        <ol class="pl-fine" style="margin: 14px 0 0; padding-left: 20px;">
+          <li>Open your authenticator app (Google Authenticator, 1Password, Authy) and scan the code below.</li>
+          <li>Enter the 6-digit code it shows to finish setup.</li>
+        </ol>
+        ${qr ? `<p style="text-align:center; margin: 18px 0 6px;"><img class="pl-qr" src="${esc(qr)}" alt="QR code to add SethMitzel Polls to your authenticator app" width="200" height="200"></p>` : ''}
+        <p class="pl-fine">Can't scan? Enter this secret by hand:</p>
+        <p class="pl-secret">${esc(secret)}</p>
+        <form novalidate>
+          <label class="pl-field"><span>6-digit code from your app</span><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <p class="pl-error" role="alert" hidden></p>
+          <button class="pl-btn" type="submit">Verify and finish setup</button>
+        </form>
+        <p class="pl-fine">Keep the authenticator entry safe — if you lose the phone with it, remove the factor in Supabase (Auth &gt; Users &gt; your account &gt; MFA factors) and set it up again. The code expires in a few minutes; if it does, sign out and sign in again for a fresh one.</p>
+        <p class="pl-auth-links"><button type="button" class="pl-link" id="mfa-signout">Sign out</button></p>
+      </section>`;
+    document.getElementById('mfa-signout').addEventListener('click', signOut);
+    const form = app.querySelector('form');
+    const err = form.querySelector('.pl-error');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.hidden = true;
+      const code = form.code.value.trim();
+      if (!/^[0-9]{6}$/.test(code)) { err.textContent = 'Enter the 6-digit code from your authenticator app.'; err.hidden = false; return; }
+      const btn = form.querySelector('button'); btn.disabled = true;
+      const verify = await client.auth.mfa.challengeAndVerify({ factorId, code });
+      btn.disabled = false;
+      if (verify.error) { await logAttempt('', 'mfa_failed'); err.textContent = 'That code did not work. Try the current code from your app.'; err.hidden = false; return; }
+      afterSignIn();
+    });
+  }
+
+  // After a password sign-in, decide whether the manager still needs a
+  // second factor. If a verified authenticator exists, ask for its code;
+  // if none exists yet, force setup before the dashboard is ever shown.
+  async function gateMfa() {
+    const aal = await currentAal();
+    if (aal === 'aal2') return afterSignIn();
+    let verified = [];
+    try {
+      const { data } = await client.auth.mfa.listFactors();
+      verified = data && data.totp ? data.totp.filter(f => f.status === 'verified') : [];
+    } catch (e) { /* treat as no factor */ }
+    if (verified.length) showMfaVerify();
+    else showMfaEnroll();
+  }
+
   function showSignIn(note, mode) {
     mode = mode || 'signin';
     signoutLink.hidden = true;
@@ -93,20 +221,33 @@
     app.innerHTML = `
       <section class="pl-card pl-auth">
         <h1>${titles[mode]}</h1>
-        ${mode === 'signup' ? '<p class="pl-fine">Only the manager email can run polls. Use that address, then confirm it from the email you get.</p>' : ''}
+        ${mode === 'signup' ? '<p class="pl-fine">Only the manager email can run polls. Use that address, then confirm it from the email you get. After that you will set up an authenticator app — a password alone never opens the manager.</p>' : ''}
         ${mode === 'reset' ? '<p class="pl-fine">We will email you a link to set a new password.</p>' : ''}
+        ${mode === 'signin' ? '<p class="pl-fine">Signing in needs your password and a 6-digit code from your authenticator app.</p>' : ''}
         ${note || ''}
         <form novalidate>
           ${mode !== 'newpass' ? `<label class="pl-field"><span>Email</span><input type="email" name="email" autocomplete="email" required></label>` : ''}
-          ${mode !== 'reset' ? `<label class="pl-field"><span>Password</span><input type="password" name="password" autocomplete="${mode === 'signin' ? 'current-password' : 'new-password'}" minlength="8" required>${mode !== 'signin' ? '<small>At least 8 characters.</small>' : ''}</label>` : ''}
+          ${mode !== 'reset' ? `<label class="pl-field"><span>Password</span><input type="password" name="password" autocomplete="${mode === 'signin' ? 'current-password' : 'new-password'}" minlength="${mode === 'signin' ? '1' : '16'}" required>${mode !== 'signin' ? '<small>At least 16 characters.</small>' : ''}</label>` : ''}
           <p class="pl-error" role="alert" hidden></p>
           <button class="pl-btn" type="submit">${{ signin: 'Sign in', signup: 'Create account', reset: 'Send reset link', newpass: 'Save new password' }[mode]}</button>
         </form>
         <p class="pl-auth-links">
-          ${mode === 'signin' ? '<button type="button" class="pl-link" data-mode="reset">Forgot password?</button><button type="button" class="pl-link" data-mode="signup">First time? Create the manager account</button>' : ''}
+          ${mode === 'signin' ? '<button type="button" class="pl-link" data-mode="reset">Forgot password?</button><button type="button" class="pl-link" data-mode="signup" id="setup-link">First time? Create the manager account</button>' : ''}
           ${mode === 'signup' || mode === 'reset' ? '<button type="button" class="pl-link" data-mode="signin">Back to sign in</button>' : ''}
         </p>
       </section>`;
+    // Once a manager account exists, there is no public way to create
+    // another one: hide the setup link. (If the migration that provides
+    // admin_exists() is not applied yet, the link stays — first-time setup
+    // must not lock the owner out.)
+    if (mode === 'signin') {
+      adminExists().then(exists => {
+        if (exists === true) {
+          const link = document.getElementById('setup-link');
+          if (link) link.remove();
+        }
+      });
+    }
     app.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => showSignIn('', b.dataset.mode)));
     const form = app.querySelector('form');
     const err = form.querySelector('.pl-error');
@@ -116,7 +257,7 @@
       const email = form.email ? form.email.value.trim() : '';
       const password = form.password ? form.password.value : '';
       if (form.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Enter a valid email address.'; err.hidden = false; return; }
-      if (form.password && mode !== 'signin' && password.length < 8) { err.textContent = 'Use at least 8 characters.'; err.hidden = false; return; }
+      if (form.password && mode !== 'signin' && password.length < 16) { err.textContent = 'Use at least 16 characters.'; err.hidden = false; return; }
       const btn = form.querySelector('button'); btn.disabled = true;
       const redirect = location.origin + location.pathname;
       let res;
@@ -125,18 +266,28 @@
       else if (mode === 'reset') res = await client.auth.resetPasswordForEmail(email, { redirectTo: redirect });
       else res = await client.auth.updateUser({ password });
       btn.disabled = false;
-      if (res.error) { err.textContent = errorText(res.error); err.hidden = false; return; }
+      if (res.error) {
+        if (mode === 'signin') await logAttempt(email, 'signin_failed');
+        if (mode === 'signup') await logAttempt(email, 'signup_failed');
+        err.textContent = errorText(res.error); err.hidden = false; return;
+      }
       if (mode === 'signup') {
-        if (res.data.session) return afterSignIn();
+        await logAttempt(email, 'signup');
+        if (res.data.session) return gateMfa();
         return showSignIn(msg('Check your email and click the confirmation link, then sign in here.', 'ok'), 'signin');
       }
-      if (mode === 'reset') return showSignIn(msg('If that email has an account, a reset link is on its way.', 'ok'), 'signin');
+      if (mode === 'reset') { await logAttempt(email, 'password_reset_requested'); return showSignIn(msg('If that email has an account, a reset link is on its way.', 'ok'), 'signin'); }
       if (mode === 'newpass') recovering = false;
-      afterSignIn();
+      gateMfa();
     });
   }
 
   async function afterSignIn() {
+    // Never open the dashboard on a password alone. If the second factor
+    // has not been verified in this session, send the manager to the MFA
+    // gate instead — gateMfa() calls back here once the code checks out.
+    const aal = await currentAal();
+    if (aal !== 'aal2') return gateMfa();
     const { data, error } = await client.rpc('claim_admin');
     isAdmin = !error && data === true;
     signoutLink.hidden = false;
@@ -182,7 +333,28 @@
           </div>
         </li>`).join('')}</ul>`
         : '<p class="pl-empty">No polls yet. Make your first one.</p>'}
-      <p class="pl-fine">Voters take polls at <a href="./" target="_blank" rel="noopener">${esc(location.origin + location.pathname.replace(/manage\.html$/, ''))}</a>. Only polls set to Open show up there.</p>`;
+      <p class="pl-fine">Voters take polls at <a href="./" target="_blank" rel="noopener">${esc(location.origin + location.pathname.replace(/manage\.html$/, ''))}</a>. Only polls set to Open show up there.</p>
+      <section class="pl-card" id="security"><h2>Sign-in activity</h2><p class="pl-fine">Loading…</p></section>
+      <p class="pl-fine"><button type="button" class="pl-link" id="signout-others">Sign out everywhere else</button> — ends this account's sessions on other devices. This one stays signed in.</p>`;
+    // Sign-in activity: who tried to get in, and when. Only the manager
+    // (AAL2) can read this table. If the migration is not applied yet the
+    // section quietly disappears instead of breaking the dashboard.
+    try {
+      const { data, error } = await client.from('security_events')
+        .select('created_at,event_type,email').order('created_at', { ascending: false }).limit(20);
+      const box = document.getElementById('security');
+      if (box && !error && data) {
+        box.innerHTML = `<h2>Sign-in activity</h2>` + (data.length
+          ? `<ul class="pl-list">${data.map(r => `<li class="pl-poll"><div><strong>${esc(r.event_type.replace(/_/g, ' '))}</strong>${r.email ? ` · ${esc(r.email)}` : ''}</div><small>${new Date(r.created_at).toLocaleString()}</small></li>`).join('')}</ul><p class="pl-fine">Only you can see this. A failed sign-in or a signup attempt from an email you don't recognise is someone trying the door.</p>`
+          : '<p class="pl-fine">No sign-in attempts recorded yet.</p>');
+      } else if (box) box.remove();
+    } catch (e) { const box = document.getElementById('security'); if (box) box.remove(); }
+    const soOthers = document.getElementById('signout-others');
+    if (soOthers) soOthers.addEventListener('click', async () => {
+      soOthers.disabled = true;
+      await client.auth.signOut({ scope: 'others' });
+      soOthers.textContent = 'Signed out everywhere else.';
+    });
   }
 
   // ---------- editor ----------
