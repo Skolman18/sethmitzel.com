@@ -7,6 +7,7 @@
   const KEY_PROFILE = 'sm-polls-profile';
   const KEY_VOTER = 'sm-polls-voter';
   const KEY_VOTED = 'sm-polls-voted';
+  const KEY_ANSWERS = 'sm-polls-my-answers';
 
   function load(key, fallback) {
     try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
@@ -40,11 +41,84 @@
   let polls = [];
   function markVoted(id) { voted.add(id); save(KEY_VOTED, [...voted]); }
 
+  // Your own answers, kept in this browser so you can look back at a poll
+  // you already answered. The database copy (my_answers) is the fallback
+  // for another computer; if neither has them, the questions still show,
+  // just without your answers highlighted. Stored as { answers, write_ins }.
+  let myAnswers = load(KEY_ANSWERS, {});
+  function saveAnswers(id, a) { myAnswers[id] = a; save(KEY_ANSWERS, myAnswers); }
+  async function fetchMyAnswers(p) {
+    const local = myAnswers[p.id];
+    if (local) return local.answers ? local : { answers: local, write_ins: {} };
+    try {
+      const { data, error } = await client.rpc('my_answers', { p_poll_id: p.id, p_voter_id: voterId });
+      if (!error && data && data.answers) {
+        const a = { answers: data.answers, write_ins: data.write_ins || {} };
+        saveAnswers(p.id, a);
+        return a;
+      }
+    } catch (e) { /* function not installed yet: show questions without highlights */ }
+    return null;
+  }
+
   function pollFromHash() {
     const m = location.hash.match(/poll=([0-9a-f-]{36})/i);
     return m ? m[1] : null;
   }
-  function pollUrl(id) { return `${location.origin}${location.pathname}#poll=${id}`; }
+
+  // ---------- Sharing ----------
+  // A poll's link is its share page, polls/share/<id>.html, whose preview
+  // tags are that poll (title + description), so X/Facebook show the poll
+  // itself. A browser opening it is sent straight to the poll. If a poll has
+  // no share page yet, the plain #poll= link is used instead, so a shared
+  // link never leads to a missing page.
+  const directUrl = id => `${location.origin}${location.pathname}#poll=${id}`;
+  const sharePage = id => `${location.origin}${location.pathname.replace(/[^/]*$/, '')}share/${id}.html`;
+  let sharePages = null; // ids listed in share/index.json
+  async function pollUrl(id) {
+    if (!sharePages) {
+      try { const r = await fetch(sharePage('index').replace(/index\.html$/, 'index.json'), { cache: 'no-cache' }); sharePages = r.ok ? await r.json() : []; }
+      catch (e) { sharePages = []; }
+    }
+    return Array.isArray(sharePages) && sharePages.includes(id) ? sharePage(id) : directUrl(id);
+  }
+  async function sharePoll(p, btn) {
+    const url = await pollUrl(p.id);
+    if (navigator.share) {
+      try { await navigator.share({ title: p.title, text: `Take this poll: ${p.title}`, url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); }
+    catch (e) { window.prompt('Copy this poll link:', url); return; }
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = 'Link copied'; btn.disabled = true;
+      setTimeout(() => { btn.textContent = old; btn.disabled = false; }, 2000);
+    }
+  }
+  // X and Facebook buttons get their link once the share URL is known
+  function shareRow(p) {
+    return `<div class="pl-share-row" data-sharerow="${esc(p.id)}">
+      <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share this poll</button>
+      <a class="pl-btn pl-btn-quiet" data-x href="#" target="_blank" rel="noopener">Post on X</a>
+      <a class="pl-btn pl-btn-quiet" data-fb href="#" target="_blank" rel="noopener">Share on Facebook</a>
+    </div>`;
+  }
+  async function fillShareRow(p) {
+    const url = await pollUrl(p.id);
+    const row = app.querySelector(`[data-sharerow="${CSS.escape(p.id)}"]`);
+    if (!row) return;
+    row.querySelector('[data-x]').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(p.title + ' — Seth Mitzel Polls') + '&url=' + encodeURIComponent(url);
+    row.querySelector('[data-fb]').href = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url);
+  }
+  // One listener, so Share buttons work in the list, on a poll page, and in
+  // lists re-rendered after voting.
+  app.addEventListener('click', e => {
+    const b = e.target.closest('[data-share]');
+    if (!b) return;
+    const p = polls.find(x => x.id === b.dataset.share);
+    if (p) sharePoll(p, b);
+  });
 
   const fmtClose = d => new Date(d).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -157,37 +231,29 @@
   function showList(note, sharePoll) {
     const open = polls.filter(p => !voted.has(p.id));
     const done = polls.filter(p => voted.has(p.id));
+    // Cards like the home page tools: a cover on top, then the text below
+    // it, with the buttons at the bottom of the card.
     const card = p => {
       const n = (p.questions || []).length;
       const isDone = voted.has(p.id);
       return `<li class="pl-poll${isDone ? ' is-done' : ''}">
-        <div>
-          <h3>${esc(p.title)}</h3>
+        <div class="pl-poll-shot"><p class="pl-poll-eyebrow">Poll · ${n} question${n === 1 ? '' : 's'}</p><h3>${esc(p.title)}</h3></div>
+        <div class="pl-poll-body">
           ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-          <small>${n} question${n === 1 ? '' : 's'}${p.closes_at ? ` · closes ${esc(fmtClose(p.closes_at))}` : ''}</small>
+          ${p.closes_at ? `<small>Closes ${esc(fmtClose(p.closes_at))}</small>` : ''}
+          ${isDone
+            ? `<span class="pl-badge">Answered</span><a class="pl-btn pl-btn-quiet" href="#poll=${p.id}">View your answers</a>`
+            : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
+          <button type="button" class="pl-btn pl-btn-quiet" data-share="${esc(p.id)}">Share</button>
         </div>
-        ${isDone ? `<div class="pl-actions"><span class="pl-badge">Answered</span><button type="button" class="pl-btn pl-btn-quiet pl-btn-sm" data-share="${p.id}">Share</button></div>`
-          : `<a class="pl-btn" href="#poll=${p.id}">Take poll</a>`}
       </li>`;
     };
     app.innerHTML = `
       ${note ? `<div class="pl-ok pl-thanks" role="status"><p>${esc(note)}</p>${sharePoll ? `<button type="button" class="pl-btn" data-share="${sharePoll.id}">Share this poll</button>` : ''}</div>` : ''}
       <h2 class="pl-h2">Open polls</h2>
-      ${open.length ? `<ul class="pl-list">${open.map(card).join('')}</ul>`
+      ${open.length ? `<ul class="pl-list pl-voter-list">${open.map(card).join('')}</ul>`
         : `<p class="pl-empty">${done.length ? "You've answered every open poll. Thanks! Check back for new ones." : 'No polls are open right now. Check back soon.'}</p>`}
-      ${done.length ? `<h2 class="pl-h2 pl-h2-quiet">Already answered</h2><ul class="pl-list">${done.map(card).join('')}</ul>` : ''}`;
-    app.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', () => sharePollLink(polls.find(p => p.id === b.dataset.share), b)));
-  }
-
-  async function sharePollLink(p, btn) {
-    if (!p) return;
-    const url = pollUrl(p.id);
-    if (navigator.share) {
-      try { await navigator.share({ title: p.title, text: `Take this poll: ${p.title}`, url }); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    try { await navigator.clipboard.writeText(url); btn.textContent = 'Link copied'; }
-    catch (e) { prompt('Copy this link:', url); }
+      ${done.length ? `<h2 class="pl-h2 pl-h2-quiet">Already answered</h2><ul class="pl-list pl-voter-list">${done.map(card).join('')}</ul>` : ''}`;
   }
 
   // ---------- Bot check ----------
@@ -258,7 +324,9 @@
         <p class="pl-error" role="alert" hidden></p>
         <button class="pl-btn" type="submit" disabled>Submit my answers</button>
         <p class="pl-fine">You can answer each poll once. Once you submit, your answers can't be changed.</p>
-      </form>`;
+      </form>
+      ${shareRow(p)}`;
+    fillShareRow(p);
     const form = app.querySelector('form');
     const btn = form.querySelector('button[type=submit]');
     const errEl = form.querySelector('.pl-error');
@@ -342,10 +410,43 @@
         return;
       }
       markVoted(p.id);
+      saveAnswers(p.id, { answers, write_ins: writeIns });
       history.replaceState(null, '', location.pathname + location.search);
       showList(`Thanks! Your answers to "${p.title}" are in. Know someone who'd want to weigh in?`, p);
       focusTop();
     });
+    focusTop();
+  }
+
+  // ---------- A poll already answered: look, don't touch ----------
+  // Shows the questions with your answers marked. The options are disabled
+  // and there is no submit button; the database rejects a second vote anyway.
+  async function showPollReadOnly(p) {
+    const qs = p.questions || [];
+    app.innerHTML = '<p class="pl-loading">Loading your answers…</p>';
+    const mine = await fetchMyAnswers(p);
+    const block = (q, i) => {
+      const a = mine && mine.answers ? mine.answers[q.id] : null;
+      const picked = a == null ? [] : [].concat(a);
+      const w = mine && mine.write_ins ? mine.write_ins[q.id] : '';
+      const input = q.type === 'multi' ? 'checkbox' : 'radio';
+      const opts = (q.options || []).map(o => {
+        const isMine = picked.includes(o.id);
+        const label = (window.Polls.choiceLabel(q, o)) + (isMine && o.write_in && w ? `: ${w}` : '');
+        return `<label class="pl-opt${isMine ? ' is-mine' : ''}"><input type="${input}" name="${esc(q.id)}" value="${esc(o.id)}" disabled${isMine ? ' checked' : ''}> <span>${esc(label)}</span>${isMine ? '<span class="pl-mine">Your answer</span>' : ''}</label>`;
+      }).join('');
+      return `<fieldset class="pl-q"><legend><span>${i + 1}.</span> ${esc(q.text)}</legend><div class="pl-opts">${opts}</div></fieldset>`;
+    };
+    app.innerHTML = `
+      <a class="back" href="#">← All polls</a>
+      <section class="pl-card pl-take" aria-label="Your answers">
+        <h2>${esc(p.title)}</h2>
+        ${p.description ? `<p class="pl-desc">${esc(p.description)}</p>` : ''}
+        <p class="pl-ok" role="status">You answered this poll${mine ? '. Your answers are marked below' : ''}. You can't change your vote.</p>
+        ${qs.map(block).join('')}
+      </section>
+      ${shareRow(p)}`;
+    fillShareRow(p);
     focusTop();
   }
 
@@ -375,7 +476,7 @@
     if (id) {
       const p = polls.find(x => x.id === id);
       if (!p) { history.replaceState(null, '', location.pathname); showList('That poll is closed or no longer available.'); return; }
-      if (voted.has(id)) { history.replaceState(null, '', location.pathname); showList('You have already answered that poll.'); return; }
+      if (voted.has(id)) { showPollReadOnly(p); return; }
       showPoll(p);
       return;
     }
