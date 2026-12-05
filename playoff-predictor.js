@@ -52,12 +52,30 @@
   const ROUND_NAME = { w: 'Wild Card', d: 'Divisional', c: 'Conference', s: 'Super Bowl' };
 
   // ---------- State ----------
-  let G = [];          // regular-season games, in a fixed order
-  let POST = [];       // real postseason games, once they exist
-  let picks = {};      // game index -> 'a' | 'h' | 't'
-  let ppicks = {};     // "round|A-B" -> winner abbr
-  const view = { week: 1, conf: 'AFC', bottom: 'div' };
+  // Each season keeps its own games and picks; the globals below point at the season on screen.
+  const SEAS = {
+    2026: { G: [], POST: [], picks: {}, ppicks: {}, sig: {} },
+    2027: { G: [], POST: [], picks: {}, ppicks: {}, sig: {}, raw: null, key: '' },
+  };
+  let cur = 2026;
+  let G = SEAS[2026].G, POST = SEAS[2026].POST, picks = SEAS[2026].picks, ppicks = SEAS[2026].ppicks;
+  const sync = () => { SEAS[cur].picks = picks; SEAS[cur].ppicks = ppicks; };
+  function use(season) {
+    sync();
+    cur = season;
+    ({ G, POST, picks, ppicks } = SEAS[season]);
+  }
+  function withSeason(season, fn) {
+    const back = cur;
+    if (back === season) return fn();
+    use(season);
+    try { return fn(); } finally { use(back); }
+  }
+  const view = { week: 1, conf: 'AFC', bottom: 'div', week26: 1, week27: 1 };
   const STORE = 'pp-nfl-2026';
+  const SB_NAME = { 2026: 'Super Bowl LXI', 2027: 'Super Bowl LXII' };
+  const DIV_CODE = { 'AFC East': 'AE', 'AFC North': 'AN', 'AFC South': 'AS', 'AFC West': 'AW', 'NFC East': 'NE', 'NFC North': 'NN', 'NFC South': 'NS', 'NFC West': 'NW' };
+  const KIND = { div: 'Division game', conf: 'Conference rotation', inter: 'Interconference rotation', place: 'Same-place game', x17: '17th game' };
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -319,7 +337,7 @@
   }
 
   // ---------- Persistence + sharing ----------
-  function encode() {
+  function encodeSeason() {
     let s = '';
     const chars = G.map(g => isFinal(g) ? '.' : (picks[g.i] || '.'));
     for (let i = 0; i < chars.length;) {
@@ -331,12 +349,25 @@
       const [r, pair] = k.split('|'); const [x, y] = pair.split('-');
       return r + w + '.' + (w === x ? y : x);
     }).join(',');
-    return 'p=' + s + (po ? '&po=' + po : '');
+    return [s, po];
+  }
+  function encode() {
+    const [a, b] = withSeason(2026, encodeSeason);
+    let out = 'p=' + a + (b ? '&po=' + b : '');
+    if (SEAS[2027].G.length) {
+      const [c, d] = withSeason(2027, encodeSeason);
+      if (/[aht]/.test(c) || d) out += '&q=' + c + (d ? '&qo=' + d : '') + '&qs=' + SEAS[2027].key;
+    }
+    return out;
   }
   function decode(str) {
     const q = new URLSearchParams(str);
-    const p = q.get('p');
-    if (!p) return false;
+    if (!q.get('p')) return false;
+    withSeason(2026, () => decodeSeason(q.get('p'), q.get('po')));
+    SEAS[2027].pending = q.get('q') ? { p: q.get('q'), po: q.get('qo'), key: q.get('qs') } : null;
+    return true;
+  }
+  function decodeSeason(p, po) {
     picks = {};
     let i = 0;
     for (const m of p.matchAll(/([.aht])(\d*)/g)) {
@@ -344,29 +375,78 @@
       for (let k = 0; k < n; k++, i++) if (m[1] !== '.' && G[i] && !isFinal(G[i])) picks[i] = m[1];
     }
     ppicks = {};
-    const po = q.get('po');
     if (po) po.split(',').forEach(t => {
       const m = t.match(/^([wdcs])([A-Z]+)\.([A-Z]+)$/);
       if (m && T[m[2]] && T[m[3]]) ppicks[pairKey(m[1], m[2], m[3])] = m[2];
     });
-    return true;
+    sync();
   }
   function save() {
-    try { localStorage.setItem(STORE, encode()); } catch (e) { /* storage off */ }
+    sync();
+    const s27 = SEAS[2027];
+    if (s27.G.length) {
+      s27.sig = {};
+      for (const i in s27.picks) if (s27.G[i]) s27.sig[i] = s27.G[i].away + '@' + s27.G[i].home;
+    }
+    try {
+      const [a, b] = withSeason(2026, encodeSeason);
+      localStorage.setItem(STORE, 'p=' + a + (b ? '&po=' + b : ''));
+      localStorage.setItem(STORE + '-27', JSON.stringify({ picks: s27.picks, sig: s27.sig, ppicks: s27.ppicks }));
+    } catch (e) { /* storage off */ }
   }
   function load() {
+    try {
+      const v27 = JSON.parse(localStorage.getItem(STORE + '-27') || 'null');
+      if (v27) Object.assign(SEAS[2027], { picks: v27.picks || {}, sig: v27.sig || {}, ppicks: v27.ppicks || {} });
+    } catch (e) { /* storage off */ }
     if (location.hash.length > 3 && decode(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname);
-      save();
       return;
     }
     try { const v = localStorage.getItem(STORE); if (v) decode(v); } catch (e) { /* storage off */ }
   }
 
+  // ---------- 2027: built from the 2026 final standings ----------
+  const done2026 = () => withSeason(2026, () => G.length && !G.some(g => !result(g)));
+  function ensure2027() {
+    const s27 = SEAS[2027];
+    if (!s27.raw || !done2026()) { s27.G = []; s27.key = ''; if (cur === 2027) G = s27.G; return false; }
+    const st = withSeason(2026, standings);
+    const key = Object.keys(DIV_CODE).map(k => st.div[k].join('.')).join('|');
+    if (key === s27.key && s27.G.length) return true;
+    const slot = {};
+    for (const k in DIV_CODE) st.div[k].forEach((a, n) => { slot[DIV_CODE[k] + (n + 1)] = a; });
+    const pct = a => st.S[a].pct;
+    const games = s27.raw.games.map((x, i) => {
+      const A = slot[x.a], B = slot[x.b];
+      let home = A, away = B;
+      if (x.k === 'div' && x.leg) { home = B; away = A; }
+      if (x.k === 'conf' || x.k === 'inter') { home = s27.raw.venue[[A, B].sort().join('-')]; away = home === A ? B : A; }
+      return { i, week: x.w, home, away, as: null, hs: null, spread: null, kind: x.k, edge: (pct(home) - pct(away)) * 14 + 1.5 };
+    });
+    const np = {};
+    games.forEach(g => { if (s27.picks[g.i] && s27.sig[g.i] === g.away + '@' + g.home) np[g.i] = s27.picks[g.i]; });
+    s27.G = games; s27.picks = np; s27.key = key;
+    if (s27.pending) {
+      if (s27.pending.key === key) withSeason(2027, () => decodeSeason(s27.pending.p, s27.pending.po));
+      s27.pending = null;
+    }
+    if (cur === 2027) ({ G, POST, picks, ppicks } = s27);
+    return true;
+  }
+  function switchSeason(season) {
+    if (season === cur) return;
+    view['week' + String(cur).slice(2)] = view.week;
+    use(season);
+    view.week = view['week' + String(season).slice(2)];
+  }
+
   // ---------- Small render helpers ----------
+  const ESPN = { LA: 'lar', WAS: 'wsh' };
+  const logo = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
   const badge = (a, cls = '') => a
-    ? `<span class="pp-badge ${cls}" style="--bg:${T[a].bg};--ink:${T[a].ink}">${a}</span>`
-    : `<span class="pp-badge pp-badge-tbd ${cls}">?</span>`;
+    ? `<span class="pp-badge logo ${cls}" style="--bg:${T[a].bg};--ink:${T[a].ink}"><img src="${logo(a)}" alt="" loading="lazy" onerror="this.parentNode.classList.remove('logo');this.remove()"><i>${a}</i></span>`
+    : `<span class="pp-badge pp-badge-tbd ${cls}"><i>?</i></span>`;
   const fmtTime = t => {
     if (!t) return '';
     let [h, m] = t.split(':').map(Number);
@@ -388,16 +468,19 @@
   const unpicked = () => G.filter(g => !result(g));
 
   let toastTimer;
-  function toast(msg) {
+  function toast(msg, undo) {
     const t = $('#pp-toast');
-    t.textContent = msg;
+    t.innerHTML = esc(msg) + (undo ? ` <button data-act="undo-update">${undo}</button>` : '');
     t.classList.add('show');
+    t.classList.toggle('has-btn', !!undo);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => t.classList.remove('show', 'has-btn'), undo ? 9000 : 2400);
   }
 
   // ---------- Render: week strip ----------
   function renderWeeks() {
+    const ready = SEAS[2027].G.length > 0;
+    $('#pp-seasons').innerHTML = [2026, 2027].map(y => `<button data-season="${y}" class="${cur === y ? 'on' : ''}" role="tab" aria-selected="${cur === y}">${y}${y === 2027 && !ready ? ' <span class="pp-lock" aria-label="locked">🔒</span>' : ''}</button>`).join('');
     let h = '';
     for (let w = 1; w <= 18; w++) {
       const gs = weekGames(w);
@@ -434,15 +517,19 @@
     const done = gs.filter(g => result(g)).length;
     const finals = gs.filter(isFinal).length;
     const first = gs[0], last = gs[gs.length - 1];
+    const playing = new Set(gs.flatMap(g => [g.home, g.away]));
+    const byes = ABBRS.filter(a => !playing.has(a));
+    const when = first.date ? `${fmtDate(first.date)} – ${fmtDate(last.date)} · ` : (w === 18 ? 'All division games · ' : '');
     let h = `<div class="pp-week-head">
-      <div><h2>Week ${w}</h2><p>${fmtDate(first.date)} – ${fmtDate(last.date)} · ${done} of ${gs.length} decided${finals ? ` · ${finals} final` : ''}</p></div>
+      <div><h2>${cur} · Week ${w}</h2><p>${when}${done} of ${gs.length} decided${finals ? ` · ${finals} final` : ''}</p></div>
       <div class="pp-week-btns">
         <button class="pp-btn" data-act="fav-week" ${done === gs.length ? 'disabled' : ''}>Pick favorites</button>
         <button class="pp-btn pp-btn-quiet" data-act="clear-week" ${done === finals ? 'disabled' : ''}>Clear week</button>
-      </div></div>`;
+      </div></div>
+      ${byes.length ? `<p class="pp-byes"><span>Bye</span>${byes.map(a => `${badge(a, 'xs')}<b>${a}</b>`).join('')}</p>` : ''}`;
     let lastDate = '';
     for (const g of gs) {
-      if (g.date !== lastDate) {
+      if (g.date && g.date !== lastDate) {
         h += `<h3 class="pp-day">${fmtDate(g.date, true)}</h3>`;
         lastDate = g.date;
       }
@@ -455,12 +542,12 @@
           <button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" aria-pressed="${r === 't'}">Tie</button>`}
         </div>
         ${teamBtn(g, 'h', st, r)}
-        <div class="pp-meta"><span>${fin ? 'Final' : fmtTime(g.time)}${g.site === 'Neutral' ? ' · Neutral site' : ''}</span>${g.spread != null ? `<span>${spreadStr(g)}</span>` : ''}</div>
+        <div class="pp-meta"><span>${fin ? 'Final' : g.kind ? KIND[g.kind] : fmtTime(g.time)}${g.site === 'Neutral' ? ' · Neutral site' : ''}</span>${g.spread != null ? `<span>${spreadStr(g)}</span>` : ''}</div>
       </div>`;
     }
     h += `<div class="pp-pager">
       ${w > 1 ? `<button class="pp-btn pp-btn-quiet" data-week="${w - 1}">← Week ${w - 1}</button>` : '<span></span>'}
-      ${w < 18 ? `<button class="pp-btn" data-week="${w + 1}">Week ${w + 1} →</button>` : `<button class="pp-btn" data-week="po">On to the playoffs →</button>`}
+      ${w < 18 ? `<button class="pp-btn" data-week="${w + 1}">Week ${w + 1} →</button>` : `<button class="pp-btn" data-week="po">On to the ${cur} playoffs →</button>`}
     </div>`;
     $('#pp-main').innerHTML = h;
   }
@@ -523,11 +610,12 @@
     };
     const A = confCols('AFC'), N = confCols('NFC');
     const champ = b.sb.winner;
-    const sb = col('pp-sb', 'Super Bowl LXI', `${matchCard(b.sb, b)}
+    const sb = col('pp-sb', SB_NAME[cur], `${matchCard(b.sb, b)}
       <div class="pp-champ${champ ? ' on' : ''}">${champ ? `${badge(champ)}<span><small>Champion</small><b>${esc(T[champ].city)} ${esc(T[champ].name)}</b></span>` : '<span><small>Champion</small><b>Pick the bracket</b></span>'}</div>`);
     $('#pp-main').innerHTML = `<div class="pp-week-head">
-      <div><h2>Playoffs</h2><p>${left ? `Seeds use the current standings. ${left} regular-season game${left === 1 ? '' : 's'} still not picked.` : 'Regular season is fully decided. Click a team to send it on.'}</p></div>
+      <div><h2>${cur} Playoffs</h2><p>${left ? `Seeds use the current standings. ${left} regular-season game${left === 1 ? '' : 's'} still not picked.` : 'Regular season is fully decided. Click a team to send it on.'}</p></div>
       <div class="pp-week-btns">
+        ${cur === 2026 && !left ? '<button class="pp-btn pp-btn-go" data-season="2027">Start the 2027 season →</button>' : ''}
         <button class="pp-btn" data-act="po-chalk">Pick higher seeds</button>
         <button class="pp-btn pp-btn-quiet" data-act="po-clear" ${Object.keys(ppicks).length ? '' : 'disabled'}>Clear bracket</button>
       </div></div>
@@ -569,14 +657,35 @@
         <thead><tr><th>Pick</th><th>Team</th><th>Record</th><th>SOS</th><th>Status</th></tr></thead><tbody>
         ${part.map(r => { const s = st.S[r.a]; return `<tr class="${r.pick === 19 ? 'pp-cut-top' : ''}"><td class="pp-num pp-pick">${r.pick}</td>${teamCell(r.a, true)}<td>${recStr(s.rec)}</td><td>${pctStr(s.sos)}</td><td class="pp-status${r.playoff ? ' po' : ''}">${r.label}</td></tr>`; }).join('')}
         </tbody></table></div></div>`).join('')}</div>
-        <p class="pp-note">2027 NFL Draft, first round. Picks 1–18 go to non-playoff teams, worst record first; ties go to the team with the easier strength of schedule, then division or conference tiebreakers. Picks 19–32 go to playoff teams by the round they're knocked out. Trades and forfeited picks aren't shown.</p>`;
+        <p class="pp-note">${cur + 1} NFL Draft, first round. Picks 1–18 go to non-playoff teams, worst record first; ties go to the team with the easier strength of schedule, then division or conference tiebreakers. Picks 19–32 go to playoff teams by the round they're knocked out. Trades and forfeited picks aren't shown.</p>`;
     }
     $('#pp-bottom-body').innerHTML = h;
   }
 
+  function renderLocked() {
+    const left = withSeason(2026, () => unpicked().length);
+    document.querySelector('.pp').classList.add('locked');
+    document.querySelector('.pp-layout').classList.add('po');
+    $('#pp-main').innerHTML = `<div class="pp-lockcard">
+      <h2>Finish 2026 to unlock 2027</h2>
+      <p>The 2027 matchups depend on where every team finishes in 2026: three games on each schedule are against teams that finished in the same spot. ${left} regular-season game${left === 1 ? '' : 's'} in 2026 still need a pick.</p>
+      <p>Every team's 2027 opponents follow the NFL formula. The week-by-week order is made up, since the real schedule isn't out yet, but Week 18 is all division games just like the real thing.</p>
+      <div class="pp-week-btns">
+        <button class="pp-btn" data-act="fill26-fav">Fill 2026 with favorites</button>
+        <button class="pp-btn" data-act="fill26-sim">Simulate rest of 2026</button>
+        <button class="pp-btn pp-btn-quiet" data-season="2026">Back to 2026</button>
+      </div></div>`;
+    $('#pp-tabs').innerHTML = '';
+    $('#pp-bottom-body').innerHTML = '';
+  }
+
   function render() {
-    const st = standings();
+    sync();
+    ensure2027();
     renderWeeks();
+    if (cur === 2027 && !SEAS[2027].G.length) { renderLocked(); save(); return; }
+    document.querySelector('.pp').classList.remove('locked');
+    const st = standings();
     const po = view.week === 'po';
     document.querySelector('.pp-layout').classList.toggle('po', po);
     if (po) renderPlayoffs(st); else { renderWeek(st); renderSide(st); }
@@ -585,20 +694,101 @@
   }
 
   // ---------- Actions ----------
-  const favorite = g => g.spread == null || g.spread === 0 ? 'h' : g.spread > 0 ? 'h' : 'a';
+  const line = g => g.spread != null ? g.spread : g.edge != null ? g.edge : 0;
+  const favorite = g => line(g) >= 0 ? 'h' : 'a';
   const sim = g => {
-    const s = g.spread == null ? 0 : g.spread;
+    const s = line(g);
     return Math.random() < 1 / (1 + Math.exp(-0.16 * s)) ? 'h' : 'a';
   };
   let resetArmed = null;
+
+  // ---------- Update: pull the latest real scores ----------
+  const FEED = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv';
+  function parseCsv(txt) {
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt[i];
+      if (q) {
+        if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    const head = rows.shift();
+    const ix = n => head.indexOf(n);
+    const num = v => v === '' || v == null ? null : +v;
+    return rows.filter(r => r[ix('season')] === '2026').map(r => ({
+      id: r[ix('game_id')], type: r[ix('game_type')], week: +r[ix('week')], date: r[ix('gameday')],
+      day: (r[ix('weekday')] || '').slice(0, 3), time: r[ix('gametime')], away: r[ix('away_team')], home: r[ix('home_team')],
+      as: num(r[ix('away_score')]), hs: num(r[ix('home_score')]), spread: num(r[ix('spread_line')]), site: r[ix('location')],
+    }));
+  }
+  async function update(btn) {
+    btn.disabled = true; btn.textContent = 'Updating…';
+    let games = null;
+    try {
+      const r = await fetch(FEED, { cache: 'no-store' });
+      if (!r.ok) throw new Error();
+      games = parseCsv(await r.text());
+      if (games.filter(g => g.type === 'REG').length !== 272) games = null;
+    } catch (e) { games = null; }
+    if (!games) {
+      try { games = (await fetch('nfl-2026.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json())).games; } catch (e) { games = null; }
+    }
+    btn.disabled = false; btn.textContent = 'Update';
+    if (!games) { toast('Couldn’t reach the scores feed. Try again in a minute.'); return; }
+    const s26 = SEAS[2026];
+    if (cur !== 2026) switchSeason(2026);
+    sync();
+    backup = { picks: { ...s26.picks }, ppicks: { ...s26.ppicks } };
+    const hadPicks = Object.keys(backup.picks).length + Object.keys(backup.ppicks).length > 0;
+    const byId = {};
+    games.forEach(g => { byId[g.id] = g; });
+    let fresh = 0;
+    s26.G.forEach(g => {
+      const n = byId[g.id];
+      if (!n) return;
+      if (!isFinal(g) && n.as != null && n.hs != null) fresh++;
+      Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, date: n.date, time: n.time, day: n.day });
+    });
+    // Back to real life: only real results count, as of today
+    s26.picks = {}; s26.ppicks = {};
+    s26.POST = games.filter(g => g.type !== 'REG');
+    ({ G, POST, picks, ppicks } = s26);
+    const open = s26.G.find(g => !isFinal(g));
+    view.week = open ? open.week : 'po';
+    showUpdated();
+    render();
+    const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    toast(`Standings now match real results as of ${today}${fresh ? ` (${fresh} new final${fresh === 1 ? '' : 's'})` : ''}.`, hadPicks ? 'Undo' : null);
+  }
+  let backup = null;
+  function undoUpdate() {
+    if (!backup) return;
+    const s26 = SEAS[2026];
+    s26.picks = backup.picks; s26.ppicks = backup.ppicks;
+    Object.keys(s26.picks).forEach(i => { if (isFinal(s26.G[i])) delete s26.picks[i]; });
+    backup = null;
+    if (cur === 2026) ({ picks, ppicks } = s26);
+    render();
+    toast('Your picks are back');
+  }
+  function showUpdated() {
+    const lastFinal = [...SEAS[2026].G].sort((a, b) => a.date < b.date ? -1 : 1).reverse().find(isFinal);
+    $('#pp-updated').textContent = lastFinal ? `Real scores through ${fmtDate(lastFinal.date, true)}.` : '';
+  }
 
   function act(name, btn) {
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
       case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) picks[g.i] = favorite(g); }); break;
       case 'clear-week': open(weekGames(view.week)).forEach(g => delete picks[g.i]); break;
-      case 'fav-all': unpicked().forEach(g => { picks[g.i] = favorite(g); }); toast('Every open game now goes to the Vegas favorite'); break;
-      case 'sim': unpicked().forEach(g => { picks[g.i] = sim(g); }); toast('Simulated the rest using the betting lines'); break;
+      case 'fav-all': unpicked().forEach(g => { picks[g.i] = favorite(g); }); toast(cur === 2026 ? 'Every open game now goes to the Vegas favorite' : 'Every open game now goes to the favorite (2026 record plus home field)'); break;
+      case 'sim': unpicked().forEach(g => { picks[g.i] = sim(g); }); toast(cur === 2026 ? 'Simulated the rest using the betting lines' : 'Simulated the rest using 2026 records and home field'); break;
+      case 'fill26-fav': withSeason(2026, () => unpicked().forEach(g => { picks[g.i] = favorite(g); })); view.week = 1; toast('2026 filled in. The 2027 schedule is ready'); break;
+      case 'fill26-sim': withSeason(2026, () => unpicked().forEach(g => { picks[g.i] = sim(g); })); view.week = 1; toast('2026 simulated. The 2027 schedule is ready'); break;
       case 'reset':
         if (resetArmed !== btn) {
           resetArmed = btn; btn.textContent = 'Click again to reset'; btn.classList.add('warn');
@@ -606,7 +796,9 @@
           return;
         }
         resetArmed = null; btn.textContent = 'Reset all'; btn.classList.remove('warn');
-        picks = {}; ppicks = {}; toast('All picks cleared'); break;
+        picks = {}; ppicks = {}; sync(); toast(`All ${cur} picks cleared`); break;
+      case 'update': update(btn); return;
+      case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
       case 'share': {
         const url = location.origin + location.pathname + '#' + encode();
         const done = () => toast('Link copied — anyone who opens it sees your picks');
@@ -628,6 +820,7 @@
       }
       case 'po-clear': ppicks = {}; break;
     }
+    sync();
     render();
   }
 
@@ -635,6 +828,12 @@
     document.addEventListener('click', e => {
       const el = e.target.closest('button');
       if (!el || el.disabled || !el.closest('.pp')) return;
+      if (el.dataset.season) {
+        switchSeason(+el.dataset.season);
+        render();
+        document.querySelector('.pp-weeks-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (el.dataset.week) {
         view.week = el.dataset.week === 'po' ? 'po' : +el.dataset.week;
         render();
@@ -663,19 +862,22 @@
   // ---------- Start ----------
   async function start() {
     try {
-      const res = await fetch('nfl-2026.json?v=' + Math.floor(Date.now() / 600000));
-      const data = await res.json();
-      G = data.games.filter(g => g.type === 'REG').map((g, i) => ({ ...g, i }));
-      POST = data.games.filter(g => g.type !== 'REG');
+      const v = Math.floor(Date.now() / 600000);
+      const [data, d27] = await Promise.all([
+        fetch('nfl-2026.json?v=' + v).then(r => r.json()),
+        fetch('nfl-2027.json?v=1').then(r => r.json()).catch(() => null),
+      ]);
+      SEAS[2026].G = G = data.games.filter(g => g.type === 'REG').map((g, i) => ({ ...g, i }));
+      SEAS[2026].POST = POST = data.games.filter(g => g.type !== 'REG');
+      SEAS[2027].raw = d27;
     } catch (e) {
       $('#pp-main').innerHTML = '<p class="pp-note">Couldn’t load the schedule. Refresh the page to try again.</p>';
       return;
     }
     load();
     const open = G.find(g => !isFinal(g));
-    view.week = open ? open.week : 'po';
-    const lastFinal = [...G].reverse().find(isFinal);
-    $('#pp-updated').textContent = lastFinal ? `Real scores through ${fmtDate(lastFinal.date, true)}.` : '';
+    view.week = view.week26 = open ? open.week : 'po';
+    showUpdated();
     bind();
     render();
   }

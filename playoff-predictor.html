@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=58">
-<link rel="stylesheet" href="playoff-predictor.css?v=1">
+<link rel="stylesheet" href="playoff-predictor.css?v=2">
 </head>
 <body>
 <header class="site-header">
@@ -33,15 +33,16 @@
   <div class="wrap">
     <section class="pp-intro">
       <h1>NFL Playoff Predictor</h1>
-      <p>Pick every game of the 2026 season, Week 1 through the Super Bowl. Standings, playoff seeds, tiebreakers, and the draft order update with every click. <span id="pp-updated"></span></p>
+      <p>Pick every game of the 2026 season, Week 1 through the Super Bowl, then carry it into 2027. Standings, playoff seeds, tiebreakers, and the draft order update with every click. <span id="pp-updated"></span></p>
     </section>
 
     <div class="pp-weeks-wrap">
-      <span class="pp-weeks-label">Week</span>
+      <div class="pp-seg pp-seasons" id="pp-seasons" role="tablist" aria-label="Season"></div>
       <div class="pp-weeks" id="pp-weeks" role="tablist" aria-label="Weeks"></div>
     </div>
 
     <div class="pp-actions">
+      <button class="pp-btn pp-btn-go" data-act="update" title="Reset to the real scores and standings as of today">Update</button>
       <button class="pp-btn" data-act="fav-all">Fill rest with favorites</button>
       <button class="pp-btn" data-act="sim">Simulate the rest</button>
       <button class="pp-btn" data-act="share">Share my picks</button>
@@ -68,6 +69,6 @@
     <p>© 2026 Seth Mitzel</p>
   </div>
 </footer>
-<script src="playoff-predictor.js?v=1"></script>
+<script src="playoff-predictor.js?v=2"></script>
 </body>
 </html>

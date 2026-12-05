@@ -238,6 +238,29 @@ button.pp-bt:hover:not(:disabled) { background: var(--mist); }
   .pp-home .pp-rec { text-align: right; }
   .pp-team.pp-home { flex-direction: row-reverse; }
   .pp-score { font-size: 1.1rem; }
-  .pp-weeks-label { display: none; }
+  .pp-seasons button { padding: 8px 10px; }
   .pp-btn { padding: 9px 11px; font-size: .86rem; }
 }
+
+/* Logos (fall back to the colored badge if a logo can't load) */
+.pp-badge { position: relative; overflow: hidden; }
+.pp-badge i { font-style: normal; }
+.pp-badge img { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+.pp-badge.logo { background: transparent; }
+.pp-badge.logo i { visibility: hidden; }
+
+/* Season switch, Update, byes, 2027 lock */
+.pp-seasons { flex: 0 0 auto; }
+.pp-seasons button { padding: 10px 14px; font-size: .95rem; }
+.pp-lock { font-size: .75rem; }
+.pp-btn-go { background: var(--blue); border-color: var(--blue); }
+.pp-btn-go:hover:not(:disabled) { background: var(--navy); border-color: var(--navy); }
+.pp-byes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 10px 0 0; font-size: .85rem; color: var(--slate); }
+.pp-byes > span { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--quiet); margin-right: 2px; }
+.pp-byes b { font-weight: 600; margin-right: 6px; }
+.pp-lockcard { border: 1px solid #e3e6ec; border-radius: 16px; background: var(--paper); padding: clamp(20px, 3vw, 32px); max-width: 760px; }
+.pp-lockcard h2 { font-size: 1.8rem; margin: 0 0 10px; }
+.pp-lockcard p { color: var(--slate); margin: 0 0 12px; line-height: 1.55; }
+.pp.locked .pp-actions, .pp.locked .pp-weeks, .pp.locked .pp-bottom { display: none; }
+.pp-toast.has-btn { pointer-events: auto; display: flex; align-items: center; gap: 12px; }
+.pp-toast button { font: 700 .9rem/1 var(--sans); color: var(--navy); background: var(--white); border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
