@@ -54,16 +54,16 @@
   // ---------- State ----------
   // Each season keeps its own games and picks; the globals below point at the season on screen.
   const SEAS = {
-    2026: { G: [], POST: [], picks: {}, ppicks: {}, sig: {} },
-    2027: { G: [], POST: [], picks: {}, ppicks: {}, sig: {}, raw: null, key: '' },
+    2026: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {} },
+    2027: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, raw: null, key: '' },
   };
   let cur = 2026;
-  let G = SEAS[2026].G, POST = SEAS[2026].POST, picks = SEAS[2026].picks, ppicks = SEAS[2026].ppicks;
-  const sync = () => { SEAS[cur].picks = picks; SEAS[cur].ppicks = ppicks; };
+  let G = SEAS[2026].G, POST = SEAS[2026].POST, picks = SEAS[2026].picks, ppicks = SEAS[2026].ppicks, scores = SEAS[2026].scores;
+  const sync = () => { SEAS[cur].picks = picks; SEAS[cur].ppicks = ppicks; SEAS[cur].scores = scores; };
   function use(season) {
     sync();
     cur = season;
-    ({ G, POST, picks, ppicks } = SEAS[season]);
+    ({ G, POST, picks, ppicks, scores } = SEAS[season]);
   }
   function withSeason(season, fn) {
     const back = cur;
@@ -105,6 +105,7 @@
       const r = result(g);
       if (!r) continue;
       const fin = isFinal(g);
+      const us = !fin && scores[g.i] && scores[g.i][0] != null && scores[g.i][1] != null ? scores[g.i] : null;
       const hr = r === 'h' ? 1 : r === 'a' ? 0 : 0.5;
       const add = (team, opp, score, pf, pa) => {
         S[team].games.push({
@@ -113,8 +114,9 @@
         });
         S[team].pf += pf; S[team].pa += pa;
       };
-      add(g.home, g.away, hr, fin ? g.hs : 0, fin ? g.as : 0);
-      add(g.away, g.home, 1 - hr, fin ? g.as : 0, fin ? g.hs : 0);
+      const hp = fin ? g.hs : us ? us[1] : 0, ap = fin ? g.as : us ? us[0] : 0;
+      add(g.home, g.away, hr, hp, ap);
+      add(g.away, g.home, 1 - hr, ap, hp);
     }
     for (const a of ABBRS) {
       const s = S[a];
@@ -349,26 +351,34 @@
       const [r, pair] = k.split('|'); const [x, y] = pair.split('-');
       return r + w + '.' + (w === x ? y : x);
     }).join(',');
-    return [s, po];
+    const sc = Object.entries(scores).filter(([i, v]) => G[i] && !isFinal(G[i]) && v && (v[0] != null || v[1] != null))
+      .map(([i, v]) => `${i}.${v[0] == null ? '' : v[0]}.${v[1] == null ? '' : v[1]}`).join(',');
+    return [s, po, sc];
   }
   function encode() {
-    const [a, b] = withSeason(2026, encodeSeason);
-    let out = 'p=' + a + (b ? '&po=' + b : '');
+    const [a, b, sc] = withSeason(2026, encodeSeason);
+    let out = 'p=' + a + (b ? '&po=' + b : '') + (sc ? '&sc=' + sc : '');
     if (SEAS[2027].G.length) {
-      const [c, d] = withSeason(2027, encodeSeason);
-      if (/[aht]/.test(c) || d) out += '&q=' + c + (d ? '&qo=' + d : '') + '&qs=' + SEAS[2027].key;
+      const [c, d, qc] = withSeason(2027, encodeSeason);
+      if (/[aht]/.test(c) || d || qc) out += '&q=' + c + (d ? '&qo=' + d : '') + (qc ? '&qc=' + qc : '') + '&qs=' + SEAS[2027].key;
     }
     return out;
   }
   function decode(str) {
     const q = new URLSearchParams(str);
     if (!q.get('p')) return false;
-    withSeason(2026, () => decodeSeason(q.get('p'), q.get('po')));
-    SEAS[2027].pending = q.get('q') ? { p: q.get('q'), po: q.get('qo'), key: q.get('qs') } : null;
+    withSeason(2026, () => decodeSeason(q.get('p'), q.get('po'), q.get('sc')));
+    SEAS[2027].pending = q.get('q') ? { p: q.get('q'), po: q.get('qo'), sc: q.get('qc'), key: q.get('qs') } : null;
     return true;
   }
-  function decodeSeason(p, po) {
+  function decodeSeason(p, po, sc) {
     picks = {};
+    scores = {};
+    if (sc) sc.split(',').forEach(t => {
+      const [i, x, y] = t.split('.');
+      const n = v => v === '' || v == null || isNaN(+v) ? null : Math.max(0, Math.min(199, Math.round(+v)));
+      if (G[+i] && !isFinal(G[+i])) scores[+i] = [n(x), n(y)];
+    });
     let i = 0;
     for (const m of p.matchAll(/([.aht])(\d*)/g)) {
       const n = m[2] ? +m[2] : 1;
@@ -386,18 +396,18 @@
     const s27 = SEAS[2027];
     if (s27.G.length) {
       s27.sig = {};
-      for (const i in s27.picks) if (s27.G[i]) s27.sig[i] = s27.G[i].away + '@' + s27.G[i].home;
+      for (const i of new Set([...Object.keys(s27.picks), ...Object.keys(s27.scores)])) if (s27.G[i]) s27.sig[i] = s27.G[i].away + '@' + s27.G[i].home;
     }
     try {
-      const [a, b] = withSeason(2026, encodeSeason);
-      localStorage.setItem(STORE, 'p=' + a + (b ? '&po=' + b : ''));
-      localStorage.setItem(STORE + '-27', JSON.stringify({ picks: s27.picks, sig: s27.sig, ppicks: s27.ppicks }));
+      const [a, b, sc] = withSeason(2026, encodeSeason);
+      localStorage.setItem(STORE, 'p=' + a + (b ? '&po=' + b : '') + (sc ? '&sc=' + sc : ''));
+      localStorage.setItem(STORE + '-27', JSON.stringify({ picks: s27.picks, sig: s27.sig, ppicks: s27.ppicks, scores: s27.scores }));
     } catch (e) { /* storage off */ }
   }
   function load() {
     try {
       const v27 = JSON.parse(localStorage.getItem(STORE + '-27') || 'null');
-      if (v27) Object.assign(SEAS[2027], { picks: v27.picks || {}, sig: v27.sig || {}, ppicks: v27.ppicks || {} });
+      if (v27) Object.assign(SEAS[2027], { picks: v27.picks || {}, sig: v27.sig || {}, ppicks: v27.ppicks || {}, scores: v27.scores || {} });
     } catch (e) { /* storage off */ }
     if (location.hash.length > 3 && decode(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname);
@@ -424,14 +434,18 @@
       if (x.k === 'conf' || x.k === 'inter') { home = s27.raw.venue[[A, B].sort().join('-')]; away = home === A ? B : A; }
       return { i, week: x.w, home, away, as: null, hs: null, spread: null, kind: x.k, edge: (pct(home) - pct(away)) * 14 + 1.5 };
     });
-    const np = {};
-    games.forEach(g => { if (s27.picks[g.i] && s27.sig[g.i] === g.away + '@' + g.home) np[g.i] = s27.picks[g.i]; });
-    s27.G = games; s27.picks = np; s27.key = key;
+    const np = {}, ns = {};
+    games.forEach(g => {
+      if (s27.sig[g.i] !== g.away + '@' + g.home) return;
+      if (s27.picks[g.i]) np[g.i] = s27.picks[g.i];
+      if (s27.scores[g.i]) ns[g.i] = s27.scores[g.i];
+    });
+    s27.G = games; s27.picks = np; s27.scores = ns; s27.key = key;
     if (s27.pending) {
-      if (s27.pending.key === key) withSeason(2027, () => decodeSeason(s27.pending.p, s27.pending.po));
+      if (s27.pending.key === key) withSeason(2027, () => decodeSeason(s27.pending.p, s27.pending.po, s27.pending.sc));
       s27.pending = null;
     }
-    if (cur === 2027) ({ G, POST, picks, ppicks } = s27);
+    if (cur === 2027) ({ G, POST, picks, ppicks, scores } = s27);
     return true;
   }
   function switchSeason(season) {
@@ -500,15 +514,23 @@
     const a = side === 'h' ? g.home : g.away;
     const fin = isFinal(g);
     const won = r === side, lost = r && r !== side && r !== 't', tie = r === 't';
-    const score = fin ? (side === 'h' ? g.hs : g.as) : '';
     const rec = st.S[a].rec;
     return `<button class="pp-team pp-${side === 'h' ? 'home' : 'away'}${won ? ' win' : ''}${lost ? ' lose' : ''}${tie ? ' tie' : ''}" style="--tc:${T[a].bg}"
-      data-g="${g.i}" data-pick="${side}" ${fin ? 'disabled' : ''} aria-pressed="${won}" aria-label="${T[a].city} ${T[a].name}${won ? ', picked to win' : ''}">
-      ${badge(a)}
-      <span class="pp-tn"><span class="pp-city">${esc(T[a].city)}</span><b>${esc(T[a].name)}</b></span>
-      <span class="pp-rec">${recStr(rec)}</span>
-      ${fin ? `<span class="pp-score">${score}</span>` : ''}
+      data-g="${g.i}" data-pick="${side}" tabindex="-1" ${fin ? 'disabled' : ''} aria-pressed="${won}" aria-label="${T[a].city} ${T[a].name}${won ? ', picked to win' : ''}" title="${esc(T[a].city + ' ' + T[a].name)}">
+      ${badge(a, 'sm')}
+      <span class="pp-tn"><b class="${T[a].name.length > 8 ? 'long' : ''}">${esc(T[a].name)}</b><span class="pp-rec">${recStr(rec)}</span></span>
     </button>`;
+  }
+  function scoreBox(g, side) {
+    const k = side === 'a' ? 0 : 1;
+    if (isFinal(g)) {
+      const v = side === 'a' ? g.as : g.hs, o = side === 'a' ? g.hs : g.as;
+      return `<span class="pp-sc final${v > o ? ' hi' : ''}">${v}</span>`;
+    }
+    const v = scores[g.i] ? scores[g.i][k] : null;
+    const team = side === 'a' ? g.away : g.home;
+    return `<input class="pp-sc" type="number" inputmode="numeric" min="0" max="199" placeholder="–" value="${v == null ? '' : v}"
+      data-sk="${g.i}-${side}" aria-label="${esc(T[team].name)} score">`;
   }
 
   function renderWeek(st) {
@@ -535,14 +557,16 @@
       }
       const r = result(g);
       const fin = isFinal(g);
+      const info = fin ? (r === 't' ? 'Final · Tie' : 'Final') : g.kind ? KIND[g.kind].replace(' rotation', '').replace(' game', '') : fmtTime(g.time).replace(' ET', '');
       h += `<div class="pp-game${fin ? ' final' : ''}${r ? ' decided' : ''}">
         ${teamBtn(g, 'a', st, r)}
+        ${scoreBox(g, 'a')}
         <div class="pp-mid">
-          ${fin ? `<span class="pp-final">${r === 't' ? 'Tie' : 'Final'}</span>` : `<span class="pp-at">@</span>
-          <button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" aria-pressed="${r === 't'}">Tie</button>`}
+          <span class="pp-info">${info}${g.site === 'Neutral' ? ' · N' : ''}</span>
+          <span class="pp-row2">${g.spread != null ? `<span class="pp-line">${spreadStr(g)}</span>` : ''}${fin ? '' : `<button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" tabindex="-1" aria-pressed="${r === 't'}">Tie</button>`}</span>
         </div>
+        ${scoreBox(g, 'h')}
         ${teamBtn(g, 'h', st, r)}
-        <div class="pp-meta"><span>${fin ? 'Final' : g.kind ? KIND[g.kind] : fmtTime(g.time)}${g.site === 'Neutral' ? ' · Neutral site' : ''}</span>${g.spread != null ? `<span>${spreadStr(g)}</span>` : ''}</div>
       </div>`;
     }
     h += `<div class="pp-pager">
@@ -554,27 +578,25 @@
 
   // ---------- Render: playoff picture sidebar ----------
   function renderSide(st) {
-    const c = view.conf;
-    const seeds = st.seeds[c];
-    const hunt = st.order[c].slice(7, 11);
     const row = (a, n, tag) => {
       const s = st.S[a];
-      return `<li class="pp-seed${n === 1 ? ' bye' : ''}">
-        <span class="pp-sn">${n}</span>${badge(a, 'sm')}
-        <span class="pp-sname"><b>${esc(T[a].name)}</b><small>${tag}</small></span>
+      return `<li class="pp-seed${n === 1 ? ' bye' : ''}${n > 7 ? ' out' : ''}" title="${esc(T[a].city + ' ' + T[a].name)} · ${tag}">
+        <span class="pp-sn">${n}</span>${badge(a, 'xs')}
+        <span class="pp-sname"><b>${esc(T[a].name)}</b></span>
+        <span class="pp-stag">${n === 1 ? 'Bye' : n <= 4 ? 'Div' : n <= 7 ? 'WC' : ''}</span>
         <span class="pp-srec">${recStr(s.rec)}</span></li>`;
     };
-    const log = st.logs[c].filter(l => [...seeds, ...hunt].includes(l.team));
+    const conf = c => {
+      const seeds = st.seeds[c], hunt = st.order[c].slice(7, 11);
+      return `<div class="pp-conf"><h3>${c}</h3>
+        <ol class="pp-seeds">${seeds.map((a, i) => row(a, i + 1, i < 4 ? T[a].div + ' winner' : 'Wild card')).join('')}</ol>
+        <p class="pp-hunt-title">In the hunt</p>
+        <ol class="pp-seeds pp-hunt">${hunt.map((a, i) => row(a, i + 8, T[a].div)).join('')}</ol></div>`;
+    };
+    const log = CONFS.flatMap(c => st.logs[c].filter(l => [...st.order[c].slice(0, 11)].includes(l.team)));
     $('#pp-side').innerHTML = `<div class="pp-card">
-      <div class="pp-side-head"><h2>Playoff picture</h2>
-        <div class="pp-seg" role="tablist">${CONFS.map(x => `<button data-conf="${x}" class="${x === c ? 'on' : ''}" role="tab" aria-selected="${x === c}">${x}</button>`).join('')}</div></div>
-      <ol class="pp-seeds">
-        ${seeds.map((a, i) => row(a, i + 1, i === 0 ? T[a].div + ' winner · bye' : i < 4 ? T[a].div + ' winner' : 'Wild card')).join('')}
-      </ol>
-      <p class="pp-hunt-title">In the hunt</p>
-      <ol class="pp-seeds pp-hunt" start="8">
-        ${hunt.map((a, i) => row(a, i + 8, T[a].div)).join('')}
-      </ol>
+      <div class="pp-side-head"><h2>Playoff picture</h2></div>
+      <div class="pp-confs">${conf('AFC')}${conf('NFC')}</div>
       ${log.length ? `<details class="pp-why"><summary>How ties were broken (${log.length})</summary><ul>
         ${log.map(l => `<li><b>${l.team}</b> ${l.mode === 'div' ? 'wins the division tie with' : 'ranks ahead of'} ${l.over.join(', ')} on <em>${esc(l.why)}</em></li>`).join('')}
       </ul></details>` : ''}
@@ -640,7 +662,7 @@
           ${st.div[c + ' ' + d].map(a => { const s = st.S[a]; return `<tr>${teamCell(a)}<td>${s.rec.w}</td><td>${s.rec.l}</td><td>${s.rec.t}</td><td>${pctStr(s.pct)}</td><td>${recStr(s.divRec)}</td><td>${recStr(s.confRec)}</td><td>${s.pf}</td><td>${s.pa}</td></tr>`; }).join('')}
           </tbody></table></div></div>`;
       }
-      h += '</div><p class="pp-note">Points for and against count real final scores only. Superscript numbers are current playoff seeds.</p>';
+      h += '</div><p class="pp-note">Points for and against count real final scores plus any scores you type in. Superscript numbers are current playoff seeds.</p>';
     } else if (view.bottom === 'conf') {
       h = '<div class="pp-confgrid">';
       for (const c of CONFS) {
@@ -742,7 +764,7 @@
     const s26 = SEAS[2026];
     if (cur !== 2026) switchSeason(2026);
     sync();
-    backup = { picks: { ...s26.picks }, ppicks: { ...s26.ppicks } };
+    backup = { picks: { ...s26.picks }, ppicks: { ...s26.ppicks }, scores: { ...s26.scores } };
     const hadPicks = Object.keys(backup.picks).length + Object.keys(backup.ppicks).length > 0;
     const byId = {};
     games.forEach(g => { byId[g.id] = g; });
@@ -754,9 +776,9 @@
       Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, date: n.date, time: n.time, day: n.day });
     });
     // Back to real life: only real results count, as of today
-    s26.picks = {}; s26.ppicks = {};
+    s26.picks = {}; s26.ppicks = {}; s26.scores = {};
     s26.POST = games.filter(g => g.type !== 'REG');
-    ({ G, POST, picks, ppicks } = s26);
+    ({ G, POST, picks, ppicks, scores } = s26);
     const open = s26.G.find(g => !isFinal(g));
     view.week = open ? open.week : 'po';
     showUpdated();
@@ -768,10 +790,11 @@
   function undoUpdate() {
     if (!backup) return;
     const s26 = SEAS[2026];
-    s26.picks = backup.picks; s26.ppicks = backup.ppicks;
+    s26.picks = backup.picks; s26.ppicks = backup.ppicks; s26.scores = backup.scores;
     Object.keys(s26.picks).forEach(i => { if (isFinal(s26.G[i])) delete s26.picks[i]; });
+    Object.keys(s26.scores).forEach(i => { if (isFinal(s26.G[i])) delete s26.scores[i]; });
     backup = null;
-    if (cur === 2026) ({ picks, ppicks } = s26);
+    if (cur === 2026) ({ picks, ppicks, scores } = s26);
     render();
     toast('Your picks are back');
   }
@@ -784,7 +807,7 @@
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
       case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) picks[g.i] = favorite(g); }); break;
-      case 'clear-week': open(weekGames(view.week)).forEach(g => delete picks[g.i]); break;
+      case 'clear-week': open(weekGames(view.week)).forEach(g => { delete picks[g.i]; delete scores[g.i]; }); break;
       case 'fav-all': unpicked().forEach(g => { picks[g.i] = favorite(g); }); toast(cur === 2026 ? 'Every open game now goes to the Vegas favorite' : 'Every open game now goes to the favorite (2026 record plus home field)'); break;
       case 'sim': unpicked().forEach(g => { picks[g.i] = sim(g); }); toast(cur === 2026 ? 'Simulated the rest using the betting lines' : 'Simulated the rest using 2026 records and home field'); break;
       case 'fill26-fav': withSeason(2026, () => unpicked().forEach(g => { picks[g.i] = favorite(g); })); view.week = 1; toast('2026 filled in. The 2027 schedule is ready'); break;
@@ -796,7 +819,7 @@
           return;
         }
         resetArmed = null; btn.textContent = 'Reset all'; btn.classList.remove('warn');
-        picks = {}; ppicks = {}; sync(); toast(`All ${cur} picks cleared`); break;
+        picks = {}; ppicks = {}; scores = {}; sync(); toast(`All ${cur} picks cleared`); break;
       case 'update': update(btn); return;
       case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
       case 'share': {
@@ -825,6 +848,27 @@
   }
 
   function bind() {
+    document.addEventListener('change', e => {
+      const el = e.target;
+      if (!el.dataset || !el.dataset.sk) return;
+      const [i, side] = el.dataset.sk.split('-');
+      const g = G[+i];
+      if (!g || isFinal(g)) return;
+      const v = el.value === '' ? null : Math.max(0, Math.min(199, Math.round(+el.value)));
+      const sc = scores[i] ? [...scores[i]] : [null, null];
+      sc[side === 'a' ? 0 : 1] = isNaN(v) ? null : v;
+      if (sc[0] == null && sc[1] == null) delete scores[i]; else scores[i] = sc;
+      if (sc[0] != null && sc[1] != null) picks[i] = sc[1] > sc[0] ? 'h' : sc[0] > sc[1] ? 'a' : 't';
+      // re-render after focus moves, then put the cursor back where it went
+      setTimeout(() => {
+        const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.sk : null;
+        render();
+        if (f) { const n = document.querySelector(`[data-sk="${f}"]`); if (n) { n.focus(); n.select && n.select(); } }
+      }, 0);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.dataset && e.target.dataset.sk) e.target.blur();
+    });
     document.addEventListener('click', e => {
       const el = e.target.closest('button');
       if (!el || el.disabled || !el.closest('.pp')) return;
@@ -844,6 +888,11 @@
         const i = +el.dataset.g;
         picks[i] = picks[i] === el.dataset.pick ? undefined : el.dataset.pick;
         if (!picks[i]) delete picks[i];
+        const sc = scores[i];
+        if (sc && sc[0] != null && sc[1] != null) {
+          const fromScore = sc[1] > sc[0] ? 'h' : sc[0] > sc[1] ? 'a' : 't';
+          if (picks[i] !== fromScore) delete scores[i];
+        }
         render();
         return;
       }
