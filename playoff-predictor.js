@@ -894,7 +894,16 @@
     const plays = opp.car + opp.cmp + opp.sacked;
     const tk = split(Math.round(plays * (1.05 + 0.25 * rng())), d.map(p => A[p].tkl * (0.5 + rng())));
     d.forEach((p, i) => { row(p)[SI.tkl] = tk[i]; });
-    for (let k = 0; k < opp.sacked; k++) row(pickOne(rng, d, d.map(p => (A[p].dsk || 0) + (PS.players[p][2] === 'DB' ? 0.01 : 0.06))))[SI.dsk]++;
+    const sw = d.map(p => (A[p].dsk || 0) + (PS.players[p][2] === 'DB' ? 0.01 : 0.06));
+    for (let k = 0; k < opp.sacked; k++) {
+      const a1 = pickOne(rng, d, sw);
+      if (rng() < 0.18 && d.length > 1) {          // a shared sack: half each
+        let a2 = a1;
+        for (let n = 0; n < 6 && a2 === a1; n++) a2 = pickOne(rng, d, sw);
+        if (a2 !== a1) { row(a1)[SI.dsk] += 0.5; row(a2)[SI.dsk] += 0.5; continue; }
+      }
+      row(a1)[SI.dsk]++;
+    }
     for (let k = 0; k < opp.ints; k++) row(pickOne(rng, d, d.map(p => (A[p].dint || 0) + (PS.players[p][2] === 'DB' ? 0.05 : 0.005))))[SI.dint]++;
     const pds = opp.ints + poisson(rng, 3.5);
     for (let k = 0; k < pds; k++) row(pickOne(rng, d, d.map(p => (A[p].pd || 0) + (PS.players[p][2] === 'DB' ? 0.1 : 0.01))))[SI.pd]++;
@@ -938,6 +947,68 @@
     return { real: false, edited: Object.keys(ed).length > 0, teams };
   }
 
+
+  // Box score edits stay consistent: passing = receiving, a defense's sacks/INTs = the other QB's.
+  function editBox(gi, p, k, v) {
+    const g = SEAS[2026].G[gi];
+    const box = SEAS[2026].box;
+    const set = (pl, key, val) => {
+      box[gi] = box[gi] || {};
+      box[gi][pl] = box[gi][pl] || {};
+      box[gi][pl][key] = val;
+    };
+    set(p, k, v);
+    const b = boxFor(g);
+    if (!b || b.real) return;
+    const t = b.teams[g.home].has(p) ? g.home : g.away, o = t === g.home ? g.away : g.home;
+    const mine = b.teams[t], theirs = b.teams[o];
+    const qbOf = m => { let best = null; m.forEach((x, pl) => { if (best == null || x[SI.att] > m.get(best)[SI.att]) best = pl; }); return best != null && m.get(best)[SI.att] > 0 ? best : null; };
+    const sum = (m, key, only) => { let n = 0; m.forEach((x, pl) => { if (!only || only(pl)) n += x[key]; }); return n; };
+    const receivers = m => [...m.keys()].filter(pl => m.get(pl)[SI.tgt] > 0 || m.get(pl)[SI.rec] > 0);
+    const defenders = m => [...m.keys()].filter(pl => isDef(pl) || m.get(pl)[SI.tkl] > 0);
+    const spread = (m, players, key, total, weightKey) => {   // split a team total over players, keeping their shares
+      if (!players.length) return;
+      let w = players.map(pl => Math.max(0, m.get(pl)[key]));
+      if (!w.some(x => x > 0)) w = players.map(pl => Math.max(0.1, m.get(pl)[weightKey]));
+      if (total < 0) { const pos = split(-total, w); players.forEach((pl, i) => set(pl, key, -pos[i])); return; }
+      const parts = split(Math.round(total), w);
+      players.forEach((pl, i) => set(pl, key, parts[i]));
+    };
+    const qb = qbOf(mine), oqb = qbOf(theirs);
+    const R = { [SI.rec]: SI.cmp, [SI.wy]: SI.py, [SI.wtd]: SI.ptd };
+    const Q = { [SI.cmp]: SI.rec, [SI.py]: SI.wy, [SI.ptd]: SI.wtd };
+    if (R[k] != null && qb != null) {
+      // a receiver changed: the QB's line follows
+      set(qb, R[k], sum(mine, k, pl => receivers(mine).includes(pl)));
+      if (k === SI.rec) {
+        if (mine.get(p)[SI.tgt] < v) set(p, SI.tgt, v);
+        const cmp = box[gi][qb][SI.cmp];
+        if (mine.get(qb)[SI.att] < cmp) set(qb, SI.att, cmp);
+      }
+    } else if (Q[k] != null && p === qb) {
+      // the QB's line changed: spread the difference over his receivers
+      const rec = receivers(mine);
+      spread(mine, rec, Q[k], v, SI.tgt);
+      if (k === SI.cmp) {
+        rec.forEach(pl => { const r = box[gi] && box[gi][pl] && box[gi][pl][SI.rec] != null ? box[gi][pl][SI.rec] : mine.get(pl)[SI.rec]; if (mine.get(pl)[SI.tgt] < r) set(pl, SI.tgt, r); });
+        if (mine.get(qb)[SI.att] < v) set(qb, SI.att, v);
+      }
+    } else if (k === SI.att && p === qb && v < mine.get(qb)[SI.cmp]) {
+      set(qb, SI.cmp, v);
+      spread(mine, receivers(mine), SI.rec, v, SI.tgt);
+    } else if (k === SI.tgt && v < mine.get(p)[SI.rec]) {
+      set(p, SI.tgt, mine.get(p)[SI.rec]);
+    } else if (k === SI.dsk && oqb != null) {
+      set(oqb, SI.sk, sum(mine, SI.dsk, pl => defenders(mine).includes(pl)));
+    } else if (k === SI.dint && oqb != null) {
+      set(oqb, SI.int, sum(mine, SI.dint, pl => defenders(mine).includes(pl)));
+    } else if (k === SI.sk && p === qb) {
+      spread(theirs, defenders(theirs), SI.dsk, v, SI.tkl);
+    } else if (k === SI.int && p === qb) {
+      spread(theirs, defenders(theirs), SI.dint, v, SI.pd);
+    }
+  }
+
   function renderBox(g) {
     if (!PS) return '<div class="pp-box"><p class="pp-note">Loading player stats…</p></div>';
     const b = boxFor(g);
@@ -945,7 +1016,9 @@
     const cell = (p, v, k) => {
       const x = v[SI[k]];
       if (b.real) return `<td>${x}</td>`;
-      return `<td><input class="pp-bx" type="number" inputmode="numeric" min="0" value="${x}" data-bx="${g.i}.${p}.${SI[k]}" aria-label="${esc(PS.players[p][0])} ${k}"></td>`;
+      const half = k === 'tkl' || k === 'dsk';
+      const neg = k === 'py' || k === 'ry' || k === 'wy';
+      return `<td><input class="pp-bx" type="number" inputmode="decimal" ${neg ? '' : 'min="0"'} step="${half ? '0.5' : '1'}" value="${x}" data-bx="${g.i}.${p}.${SI[k]}" aria-label="${esc(PS.players[p][0])} ${k}"></td>`;
     };
     const name = p => `<td class="pp-pn"><b>${esc(PS.players[p][0])}</b><small>${esc(PS.players[p][1] || '')}</small></td>`;
     const sect = (rows, title, cols, keys, has, sortK) => {
@@ -964,7 +1037,7 @@
       </div>`;
     };
     return `<div class="pp-box">
-      <div class="pp-box-head"><span>${b.real ? 'Box score · real stats' : 'Projected box score · matches your score · click any number to change it'}</span>
+      <div class="pp-box-head"><span>${b.real ? 'Box score · real stats' : 'Projected box score · click any number to change it · passing and receiving, sacks and interceptions stay matched'}</span>
         ${!b.real && b.edited ? `<button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="box-reset" data-g="${g.i}">Undo my edits</button>` : ''}</div>
       <div class="pp-box-teams">${team(g.away)}${team(g.home)}</div></div>`;
   }
@@ -1354,11 +1427,11 @@
       if (el.dataset && el.dataset.act === 'lead-picks') { view.leadPicks = el.checked; render(); return; }
       if (el.dataset && el.dataset.bx) {
         const [gi, p, k] = el.dataset.bx.split('.').map(Number);
-        const v = el.value === '' ? 0 : Math.max(0, Math.round(+el.value * 10) / 10);
-        const box = SEAS[2026].box;
-        box[gi] = box[gi] || {};
-        box[gi][p] = box[gi][p] || {};
-        box[gi][p][k] = isNaN(v) ? 0 : v;
+        let v = el.value === '' ? 0 : +el.value;
+        if (isNaN(v)) v = 0;
+        v = (k === SI.tkl || k === SI.dsk) ? Math.round(v * 2) / 2 : Math.round(v);
+        if (![SI.py, SI.ry, SI.wy].includes(k)) v = Math.max(0, v);
+        editBox(gi, p, k, v);
         setTimeout(() => {
           const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.bx : null;
           render();
