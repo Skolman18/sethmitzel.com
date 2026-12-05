@@ -420,3 +420,136 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 .pp-legend-proj { flex-basis: 100%; margin-top: 2px; }
 .pp-game { grid-template-columns: minmax(0, 1fr) 46px 108px 46px minmax(0, 1fr) 26px; }
 @media (max-width: 560px) { .pp-game { grid-template-columns: minmax(0, 1fr) 38px 62px 38px minmax(0, 1fr) 22px; } }
+
+/* =====================================================================
+   iPhone / small-screen layout. Everything below only applies at 640px
+   wide or less, so the desktop version is untouched.
+   ===================================================================== */
+@media (max-width: 640px) {
+  body { font-size: 1rem; }
+  .pp .wrap { padding: 0 12px; }
+
+  /* compact site header: one short row */
+  .site-header .wrap { padding: 8px 12px; gap: 4px 10px; flex-wrap: nowrap; }
+  .site-header .brand img { height: 22px; }
+  .site-header .brand b { font-size: 1rem; }
+  .site-header nav { gap: 0; flex-wrap: nowrap; }
+  .site-header nav a { font-size: .78rem; padding: 5px 6px; }
+
+  /* title: short, with just the "real scores through" line */
+  .pp { padding: 14px 0 40px; }
+  .pp-intro { margin-bottom: 10px; }
+  .pp-intro h1 { font-size: 1.55rem; }
+  .pp-intro p { font-size: 0; margin-top: 4px; line-height: 1.3; }
+  .pp-intro p #pp-updated { font-size: .78rem; }
+
+  /* week bar: small, sticky, swipeable */
+  .pp-weeks-wrap { gap: 6px; padding: 6px 0; margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
+  .pp-seasons button { padding: 6px 8px; font-size: .78rem; }
+  .pp-weeks { gap: 4px; scrollbar-width: none; }
+  .pp-weeks::-webkit-scrollbar { display: none; }
+  .pp-wk { min-width: 32px; height: 34px; padding: 0 5px; font-size: .82rem; gap: 4px; }
+  .pp-wk-bar { width: 16px; height: 2px; }
+  .pp-wk-po { padding: 0 10px; font-size: .86rem; }
+
+  /* action buttons: one swipeable row of small buttons */
+  .pp-actions { flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 8px -12px 10px; padding: 0 12px 2px; scrollbar-width: none; }
+  .pp-actions::-webkit-scrollbar { display: none; }
+  .pp-actions .pp-btn { padding: 7px 10px; font-size: .76rem; flex: 0 0 auto; }
+  .pp-btn-acct { margin-left: 0; }
+  .pp-acct { padding: 10px; margin: 0 0 12px; }
+  .pp-acct-form input, .pp-acct-save input { min-width: 0; width: 100%; font-size: 16px; } /* 16px stops iPhone from zooming in */
+  .pp-acct-form label { flex: 1 1 140px; }
+
+  /* week heading */
+  .pp-layout { gap: 14px; }
+  .pp-week-head { align-items: center; gap: 6px 10px; }
+  .pp-week-head h2 { font-size: 1.3rem; }
+  .pp-week-head p { font-size: .74rem; margin-top: 2px; }
+  .pp-week-btns { gap: 6px; }
+  .pp-week-btns .pp-btn { padding: 6px 9px; font-size: .74rem; }
+  .pp-byes { font-size: .72rem; gap: 4px 5px; margin-top: 6px; }
+  .pp-byes b { margin-right: 3px; }
+  .pp-day { font-size: .66rem; margin: 10px 0 4px; }
+
+  /* game rows */
+  .pp-game { grid-template-columns: minmax(0, 1fr) 34px 58px 34px minmax(0, 1fr) 20px; min-height: 42px; margin-bottom: 4px; }
+  .pp-team { padding: 4px 5px; gap: 5px; }
+  .pp-team .pp-badge.sm { width: 22px; height: 22px; }
+  .pp-tn b { font-size: .76rem; }
+  .pp-tn b.long { font-size: .64rem; }
+  .pp-tn .pp-rec { font-size: .62rem; }
+  .pp-sc { width: 30px; height: 26px; font-size: 16px; }      /* 16px stops iPhone from zooming in */
+  .pp-sc.final { font-size: .9rem; }
+  .pp-mid { padding: 2px 1px; gap: 1px; }
+  .pp-info { font-size: .58rem; }
+  .pp-line { display: inline; font-size: .56rem; }
+  .pp-row2 { flex-direction: column; gap: 1px; }
+  .pp-tie { padding: 1px 4px; font-size: .52rem; }
+  .pp-boxbtn { font-size: .7rem; }
+  .pp-pager .pp-btn { padding: 7px 10px; font-size: .78rem; }
+
+  /* box score */
+  .pp-box { padding: 8px 6px 10px; }
+  .pp-box-head { font-size: .6rem; }
+  .pp-box-team h4 { font-size: .76rem; }
+  .pp-bt-tbl { font-size: .68rem; }
+  .pp-bt-tbl th { font-size: .54rem; padding: 3px 3px; }
+  .pp-bt-tbl td { padding: 1px 3px; }
+  .pp-pn small { display: none; }
+  .pp-bx { width: 34px; height: 22px; font-size: 16px; transform: scale(.72); transform-origin: right center; margin-left: -8px; }
+
+  /* playoff picture */
+  .pp-card { padding: 10px; }
+  .pp-side-head h2 { font-size: 1.05rem; }
+  .pp-confs { gap: 8px; }
+  .pp-conf h3 { font-size: .66rem; padding: 4px 6px; }
+  .pp-seed { gap: 4px; padding: 3px 0; }
+  .pp-sn { width: 12px; font-size: .7rem; }
+  .pp-seed .pp-badge.xs { width: 18px; height: 18px; font-size: .46rem; }
+  .pp-sname b { font-size: .74rem; }
+  .pp-sname b.long { font-size: .62rem; }
+  .pp-stag { display: none; }
+  .pp-srec { font-size: .68rem; }
+  .pp-mk { width: 13px; height: 13px; font-size: .56rem; margin-left: 3px; }
+  .pp-hunt-title { font-size: .58rem; margin-top: 6px; padding-top: 6px; }
+  .pp-legend { font-size: .62rem; }
+  .pp-why { font-size: .76rem; }
+
+  /* bracket: swipe sideways through the rounds instead of one long column */
+  .pp-bracket { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 8px; padding: 10px; margin: 10px -12px 0; }
+  .pp-bracket > .pp-col { flex: 0 0 150px; order: 0 !important; scroll-snap-align: start; }
+  .pp-bracket > .pp-sb { flex-basis: 170px; max-width: none; grid-column: auto; }
+  .pp-col h3 { font-size: .6rem; }
+  .pp-bt { padding: 5px 6px; gap: 5px; }
+  .pp-bname { font-size: .76rem; }
+  .pp-bname.long { font-size: .66rem; }
+  .pp-champ { padding: 8px; }
+  .pp-champ b { font-size: .9rem; }
+
+  /* bottom tabs + tables */
+  .pp-bottom { margin-top: 24px; padding-top: 10px; }
+  .pp-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-bottom: 10px; }
+  .pp-tabs::-webkit-scrollbar { display: none; }
+  .pp-tabs button { font-size: .8rem; padding: 9px 9px 10px; white-space: nowrap; flex: 0 0 auto; }
+  .pp-divgrid, .pp-confgrid { gap: 10px; }
+  .pp-tblcard { padding: 8px 8px 4px; }
+  .pp-tblcard h3 { font-size: .95rem; margin-bottom: 4px; }
+  .pp-tbl { font-size: .72rem; }
+  .pp-tbl th { font-size: .56rem; padding: 4px 3px; }
+  .pp-tbl td { padding: 5px 3px; }
+  .pp-tcell { gap: 5px; }
+  .pp-leadgrid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pp-lead li { font-size: .7rem; gap: 4px; padding: 3px 0; }
+  .pp-lead .pp-badge.xs { width: 16px; height: 16px; font-size: .42rem; }
+  .pp-lname small { font-size: .58rem; }
+  .pp-lval { font-size: .8rem; }
+  .pp-lead-top { gap: 6px; margin-bottom: 8px; }
+  .pp-check { font-size: .8rem; }
+  .pp-note { font-size: .74rem; }
+  .pp-foot { margin-top: 16px; }
+  .pp-toast { bottom: 14px; font-size: .82rem; padding: 10px 14px; }
+  .pp-lockcard { padding: 14px; }
+  .pp-lockcard h2 { font-size: 1.3rem; }
+  .pp-lockcard p { font-size: .86rem; }
+}
