@@ -724,6 +724,36 @@
   };
   let resetArmed = null;
 
+  // ---------- Realistic scores: drawn from real NFL finals (2010–2025) ----------
+  let HIST = null;
+  function makeScore(g, side) {
+    const total = g.total || 44;
+    if (side === 't') {
+      const ties = HIST && HIST.ties.length ? HIST.ties : [[20, 2], [27, 2], [17, 1]];
+      const s = pickWeighted(ties.map(([v, n]) => [v, n * Math.exp(-((2 * v - total) ** 2) / 200)]));
+      return [s, s];
+    }
+    // the picked winner's expected margin, from the betting line (home spread is + when home is favored)
+    const ln = line(g);
+    const ws = side === 'h' ? ln : -ln;
+    const em = Math.max(3, ws);
+    const wins = HIST ? HIST.wins : [[23, 20, 9], [27, 24, 8], [20, 17, 7], [27, 20, 6], [24, 17, 5], [24, 10, 4], [31, 24, 4], [23, 17, 4], [30, 27, 4], [27, 17, 4], [17, 14, 3], [34, 20, 2]];
+    const [w, l] = pickWeighted(wins.map(([w, l, n]) => [[w, l], n * Math.exp(-((w - l - em) ** 2) / 200 - ((w + l - total) ** 2) / 200)]));
+    return side === 'h' ? [l, w] : [w, l];
+  }
+  function pickWeighted(list) {
+    let sum = 0;
+    for (const x of list) sum += x[1];
+    let r = Math.random() * sum;
+    for (const x of list) { r -= x[1]; if (r <= 0) return x[0]; }
+    return list[list.length - 1][0];
+  }
+  // set a pick and give it a believable score
+  function setPick(i, side) {
+    picks[i] = side;
+    scores[i] = makeScore(G[i], side);
+  }
+
   // ---------- Update: pull the latest real scores ----------
   const FEED = 'https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv';
   function parseCsv(txt) {
@@ -744,7 +774,7 @@
     return rows.filter(r => r[ix('season')] === '2026').map(r => ({
       id: r[ix('game_id')], type: r[ix('game_type')], week: +r[ix('week')], date: r[ix('gameday')],
       day: (r[ix('weekday')] || '').slice(0, 3), time: r[ix('gametime')], away: r[ix('away_team')], home: r[ix('home_team')],
-      as: num(r[ix('away_score')]), hs: num(r[ix('home_score')]), spread: num(r[ix('spread_line')]), site: r[ix('location')],
+      as: num(r[ix('away_score')]), hs: num(r[ix('home_score')]), spread: num(r[ix('spread_line')]), total: num(r[ix('total_line')]), site: r[ix('location')],
     }));
   }
   async function update(btn) {
@@ -773,7 +803,7 @@
       const n = byId[g.id];
       if (!n) return;
       if (!isFinal(g) && n.as != null && n.hs != null) fresh++;
-      Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, date: n.date, time: n.time, day: n.day });
+      Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, total: n.total, date: n.date, time: n.time, day: n.day });
     });
     // Back to real life: only real results count, as of today
     s26.picks = {}; s26.ppicks = {}; s26.scores = {};
@@ -806,12 +836,12 @@
   function act(name, btn) {
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
-      case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) picks[g.i] = favorite(g); }); break;
+      case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) setPick(g.i, favorite(g)); }); break;
       case 'clear-week': open(weekGames(view.week)).forEach(g => { delete picks[g.i]; delete scores[g.i]; }); break;
-      case 'fav-all': unpicked().forEach(g => { picks[g.i] = favorite(g); }); toast(cur === 2026 ? 'Every open game now goes to the Vegas favorite' : 'Every open game now goes to the favorite (2026 record plus home field)'); break;
-      case 'sim': unpicked().forEach(g => { picks[g.i] = sim(g); }); toast(cur === 2026 ? 'Simulated the rest using the betting lines' : 'Simulated the rest using 2026 records and home field'); break;
-      case 'fill26-fav': withSeason(2026, () => unpicked().forEach(g => { picks[g.i] = favorite(g); })); view.week = 1; toast('2026 filled in. The 2027 schedule is ready'); break;
-      case 'fill26-sim': withSeason(2026, () => unpicked().forEach(g => { picks[g.i] = sim(g); })); view.week = 1; toast('2026 simulated. The 2027 schedule is ready'); break;
+      case 'fav-all': unpicked().forEach(g => setPick(g.i, favorite(g))); toast(cur === 2026 ? 'Every open game now goes to the Vegas favorite' : 'Every open game now goes to the favorite (2026 record plus home field)'); break;
+      case 'sim': unpicked().forEach(g => setPick(g.i, sim(g))); toast(cur === 2026 ? 'Simulated the rest using the betting lines' : 'Simulated the rest using 2026 records and home field'); break;
+      case 'fill26-fav': withSeason(2026, () => unpicked().forEach(g => setPick(g.i, favorite(g)))); view.week = 1; toast('2026 filled in. The 2027 schedule is ready'); break;
+      case 'fill26-sim': withSeason(2026, () => unpicked().forEach(g => setPick(g.i, sim(g)))); view.week = 1; toast('2026 simulated. The 2027 schedule is ready'); break;
       case 'reset':
         if (resetArmed !== btn) {
           resetArmed = btn; btn.textContent = 'Click again to reset'; btn.classList.add('warn');
@@ -886,13 +916,8 @@
       }
       if (el.dataset.pick) {
         const i = +el.dataset.g;
-        picks[i] = picks[i] === el.dataset.pick ? undefined : el.dataset.pick;
-        if (!picks[i]) delete picks[i];
-        const sc = scores[i];
-        if (sc && sc[0] != null && sc[1] != null) {
-          const fromScore = sc[1] > sc[0] ? 'h' : sc[0] > sc[1] ? 'a' : 't';
-          if (picks[i] !== fromScore) delete scores[i];
-        }
+        if (picks[i] === el.dataset.pick) { delete picks[i]; delete scores[i]; }
+        else setPick(i, el.dataset.pick);
         render();
         return;
       }
@@ -915,6 +940,7 @@
       const [data, d27] = await Promise.all([
         fetch('nfl-2026.json?v=' + v).then(r => r.json()),
         fetch('nfl-2027.json?v=1').then(r => r.json()).catch(() => null),
+        fetch('nfl-scores.json?v=1').then(r => r.json()).then(h => { HIST = h; }).catch(() => null),
       ]);
       SEAS[2026].G = G = data.games.filter(g => g.type === 'REG').map((g, i) => ({ ...g, i }));
       SEAS[2026].POST = POST = data.games.filter(g => g.type !== 'REG');

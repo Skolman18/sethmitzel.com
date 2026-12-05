@@ -38,6 +38,7 @@ def main():
             "as": num(r["away_score"]),
             "hs": num(r["home_score"]),
             "spread": num(r["spread_line"]),  # + means home team favored
+            "total": num(r["total_line"]),    # over/under
             "site": r["location"],            # Home or Neutral
         })
     games.sort(key=lambda g: (g["week"], g["date"], g["time"], g["id"]))
