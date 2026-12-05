@@ -54,7 +54,7 @@
   // ---------- State ----------
   // Each season keeps its own games and picks; the globals below point at the season on screen.
   const SEAS = {
-    2026: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {} },
+    2026: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, box: {} },
     2027: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, raw: null, key: '' },
   };
   let cur = 2026;
@@ -71,7 +71,7 @@
     use(season);
     try { return fn(); } finally { use(back); }
   }
-  const view = { week: 1, conf: 'AFC', bottom: 'div', week26: 1, week27: 1 };
+  const view = { week: 1, conf: 'AFC', bottom: 'div', week26: 1, week27: 1, open: new Set(), leadPicks: true };
   const STORE = 'pp-nfl-2026';
   const SB_NAME = { 2026: 'Super Bowl LXI', 2027: 'Super Bowl LXII' };
   const DIV_CODE = { 'AFC East': 'AE', 'AFC North': 'AN', 'AFC South': 'AS', 'AFC West': 'AW', 'NFC East': 'NE', 'NFC North': 'NN', 'NFC South': 'NS', 'NFC West': 'NW' };
@@ -402,6 +402,7 @@
       const [a, b, sc] = withSeason(2026, encodeSeason);
       localStorage.setItem(STORE, 'p=' + a + (b ? '&po=' + b : '') + (sc ? '&sc=' + sc : ''));
       localStorage.setItem(STORE + '-27', JSON.stringify({ picks: s27.picks, sig: s27.sig, ppicks: s27.ppicks, scores: s27.scores }));
+      localStorage.setItem(STORE + '-box', JSON.stringify(SEAS[2026].box));
     } catch (e) { /* storage off */ }
   }
   function load() {
@@ -409,6 +410,7 @@
       const v27 = JSON.parse(localStorage.getItem(STORE + '-27') || 'null');
       if (v27) Object.assign(SEAS[2027], { picks: v27.picks || {}, sig: v27.sig || {}, ppicks: v27.ppicks || {}, scores: v27.scores || {} });
     } catch (e) { /* storage off */ }
+    try { SEAS[2026].box = JSON.parse(localStorage.getItem(STORE + '-box') || '{}') || {}; } catch (e) { /* storage off */ }
     if (location.hash.length > 3 && decode(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname);
       return;
@@ -567,6 +569,8 @@
         </div>
         ${scoreBox(g, 'h')}
         ${teamBtn(g, 'h', st, r)}
+        ${cur === 2026 ? `<button class="pp-boxbtn${view.open.has(g.i) ? ' on' : ''}" data-box="${g.i}" aria-expanded="${view.open.has(g.i)}" title="Box score">▾</button>` : '<span></span>'}
+        ${cur === 2026 && view.open.has(g.i) ? renderBox(g) : ''}
       </div>`;
     }
     h += `<div class="pp-pager">
@@ -582,7 +586,7 @@
       const s = st.S[a];
       return `<li class="pp-seed${n === 1 ? ' bye' : ''}${n > 7 ? ' out' : ''}" title="${esc(T[a].city + ' ' + T[a].name)} · ${tag}">
         <span class="pp-sn">${n}</span>${badge(a, 'xs')}
-        <span class="pp-sname"><b>${esc(T[a].name)}</b></span>
+        <span class="pp-sname"><b class="${T[a].name.length > 8 ? 'long' : ''}">${esc(T[a].name)}</b></span>
         <span class="pp-stag">${n === 1 ? 'Bye' : n <= 4 ? 'Div' : n <= 7 ? 'WC' : ''}</span>
         <span class="pp-srec">${recStr(s.rec)}</span></li>`;
     };
@@ -647,6 +651,8 @@
   // ---------- Render: bottom tabs ----------
   function renderBottom(st) {
     const tabs = [['div', 'Division standings'], ['conf', 'Conference standings'], ['draft', 'Draft order']];
+    if (cur === 2026) tabs.push(['lead', 'League leaders']);
+    if (view.bottom === 'lead' && cur !== 2026) view.bottom = 'div';
     $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-bottom="${k}" class="${view.bottom === k ? 'on' : ''}" role="tab" aria-selected="${view.bottom === k}">${n}</button>`).join('');
     const seedTag = a => {
       const c = T[a].conf, n = st.seeds[c].indexOf(a) + 1;
@@ -654,7 +660,9 @@
     };
     const teamCell = (a, long) => `<td class="pp-tcell">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}<b>${esc(T[a].name)}</b></span>${seedTag(a)}</td>`;
     let h = '';
-    if (view.bottom === 'div') {
+    if (view.bottom === 'lead') {
+      h = renderLeaders();
+    } else if (view.bottom === 'div') {
       h = '<div class="pp-divgrid">';
       for (const c of CONFS) for (const d of DIVS) {
         h += `<div class="pp-tblcard"><h3>${c} ${d}</h3><div class="pp-scroll"><table class="pp-tbl">
@@ -713,6 +721,232 @@
     if (po) renderPlayoffs(st); else { renderWeek(st); renderSide(st); }
     renderBottom(st);
     save();
+  }
+
+
+  // ---------- Box scores + league leaders (2026 only) ----------
+  // Stat order matches scripts/update_nfl_stats.py
+  const SK = ['cmp', 'att', 'py', 'ptd', 'int', 'sk', 'car', 'ry', 'rtd', 'rec', 'tgt', 'wy', 'wtd', 'tkl', 'dsk', 'dint', 'pd'];
+  const SI = Object.fromEntries(SK.map((k, i) => [k, i]));
+  const NS = SK.length;
+  let PS = null;                 // { players: [[name, pos, group]], games: { gameId: [[pidx, team, ...vals]] } }
+  let PROF = null, ROLE = null, TAVG = null;
+  const projCache = new Map();
+  const vals = row => { const v = row.slice(2).map(Number); while (v.length < NS) v.push(0); return v; };
+  const isDef = p => ['DL', 'LB', 'DB'].includes(PS.players[p][2]);
+
+  function buildProfiles() {
+    PROF = {}; ROLE = {}; TAVG = {};
+    const teamGames = {};
+    for (const [gid, rows] of Object.entries(PS.games)) {
+      const wk = +gid.split('_')[1];
+      const teams = new Set();
+      for (const row of rows) {
+        const [p, t] = row; const v = vals(row);
+        const pr = PROF[p] || (PROF[p] = { g: 0, sum: Array(NS).fill(0), team: t, last: 0, rows: {} });
+        pr.g++; v.forEach((x, i) => { pr.sum[i] += x; });
+        if (wk >= pr.last) { pr.last = wk; pr.team = t; }
+        pr.rows[gid] = v;
+        teams.add(t);
+        const ta = TAVG[t] || (TAVG[t] = { sum: Array(NS).fill(0), g: new Set() });
+        v.forEach((x, i) => { ta.sum[i] += x; }); ta.g.add(gid);
+      }
+      teams.forEach(t => (teamGames[t] = teamGames[t] || []).push([wk, gid]));
+    }
+    for (const t in TAVG) { const n = TAVG[t].g.size || 1; TAVG[t] = Object.fromEntries(SK.map((k, i) => [k, TAVG[t].sum[i] / n])); }
+    const avg = p => Object.fromEntries(SK.map((k, i) => [k, PROF[p].sum[i] / PROF[p].g]));
+    for (const t of ABBRS) {
+      const recent = (teamGames[t] || []).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
+      const cand = [...new Set(recent.flatMap(gid => PS.games[gid].filter(r => r[1] === t).map(r => r[0])))].filter(p => PROF[p].team === t);
+      const A = Object.fromEntries(cand.map(p => [p, avg(p)]));
+      const last = recent[0];
+      const lastAtt = p => (PROF[p].rows[last] || [])[SI.att] || 0;
+      const qbs = cand.filter(p => A[p].att >= 5).sort((a, b) => lastAtt(b) - lastAtt(a) || A[b].att - A[a].att);
+      const qb = qbs[0];
+      const rushers = cand.filter(p => A[p].car >= 1.5).sort((a, b) => A[b].car - A[a].car).slice(0, 4);
+      const recv = cand.filter(p => A[p].tgt >= 1 && !(p === qb)).sort((a, b) => A[b].tgt - A[a].tgt).slice(0, 7);
+      const def = cand.filter(p => isDef(p) && A[p].tkl >= 1).sort((a, b) => A[b].tkl - A[a].tkl).slice(0, 13);
+      ROLE[t] = { qb, rushers, recv, def, A };
+    }
+  }
+
+  function rngFor(str) {
+    let h = 1779033703 ^ str.length;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    return () => { h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  }
+  const poisson = (rng, l) => { let k = 0, p = 1; const L = Math.exp(-Math.max(0, l)); do { k++; p *= rng(); } while (p > L); return k - 1; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function split(total, weights) {            // whole numbers that add up to total
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    const raw = weights.map(w => total * w / sum);
+    const out = raw.map(Math.floor);
+    let left = total - out.reduce((a, b) => a + b, 0);
+    raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left > 0) { out[i]++; left--; } });
+    return out;
+  }
+  function pickOne(rng, items, weights) {
+    const sum = weights.reduce((a, b) => a + b, 0); let r = rng() * sum;
+    for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  function offense(rng, t, pts, won) {
+    const R = ROLE[t], A = R.A, ta = TAVG[t] || {};
+    const out = new Map();
+    const row = p => { if (!out.has(p)) out.set(p, Array(NS).fill(0)); return out.get(p); };
+    // touchdowns that fit the score
+    let tds = pts < 6 ? 0 : Math.max(1, Math.round((pts - 3) / 7));
+    while (tds * 6 > pts) tds--;
+    const share = (ta.ptd + ta.rtd) > 0 ? ta.ptd / (ta.ptd + ta.rtd) : 0.6;
+    let ptd = 0, rtd = 0;
+    for (let k = 0; k < tds; k++) { if (rng() < share) ptd++; else rtd++; }
+    // passing
+    const qa = R.qb != null ? A[R.qb] : { att: 32, cmp: 21, py: 220, int: 0.8, sk: 2.4, car: 3 };
+    const att = clamp(Math.round(qa.att * (0.85 + 0.3 * rng()) + (won ? -3 : 3)), 14, 58);
+    const cpct = qa.att ? qa.cmp / qa.att : 0.64;
+    const cmp = clamp(Math.round(att * (cpct + (rng() - 0.5) * 0.14)), 6, att);
+    const ypc = qa.cmp ? qa.py / qa.cmp : 10.5;
+    const py = clamp(Math.round(cmp * ypc * (0.85 + 0.3 * rng()) + (pts - 21) * 2.5), 50, 480);
+    const ints = poisson(rng, (qa.int || 0.7) * (won ? 0.6 : 1.4));
+    const sacked = poisson(rng, qa.sk || 2.3);
+    if (R.qb != null) { const q = row(R.qb); q[SI.cmp] = cmp; q[SI.att] = att; q[SI.py] = py; q[SI.ptd] = ptd; q[SI.int] = ints; q[SI.sk] = sacked; }
+    // rushing
+    const rushers = R.rushers.length ? R.rushers : [];
+    const teamRy = clamp(Math.round((ta.ry || 110) * (0.7 + 0.6 * rng()) + (won ? 18 : -18)), 20, 280);
+    const teamCar = clamp(Math.round(teamRy / Math.max(3.2, (ta.ry || 110) / Math.max(1, ta.car || 26))), 10, 45);
+    if (rushers.length) {
+      const cw = rushers.map(p => A[p].car * (0.6 + 0.8 * rng()));
+      const cars = split(teamCar, cw);
+      const yw = rushers.map((p, i) => cars[i] * (A[p].car ? A[p].ry / A[p].car : 4.2) * (0.5 + rng()));
+      const yds = split(teamRy, yw);
+      rushers.forEach((p, i) => { const r = row(p); r[SI.car] = cars[i]; r[SI.ry] = yds[i]; });
+      for (let k = 0; k < rtd; k++) row(pickOne(rng, rushers, rushers.map((p, i) => cars[i] + 0.5)))[SI.rtd]++;
+    }
+    // receiving adds up to the passing line
+    const rec = R.recv;
+    if (rec.length) {
+      const tw = rec.map(p => A[p].tgt * (0.5 + rng()));
+      const recs = split(cmp, tw);
+      const tg = recs.map((c, i) => c + split(att - cmp, tw)[i]);
+      const yw = rec.map((p, i) => recs[i] * (A[p].rec ? A[p].wy / A[p].rec : 10) * (0.5 + rng()));
+      const yds = split(py, yw);
+      rec.forEach((p, i) => { const r = row(p); r[SI.rec] = recs[i]; r[SI.tgt] = tg[i]; r[SI.wy] = yds[i]; });
+      for (let k = 0; k < ptd; k++) row(pickOne(rng, rec, yds.map(y => y + 5)))[SI.wtd]++;
+    }
+    return { out, att, cmp, car: teamCar, sacked, ints };
+  }
+
+  function defense(rng, t, opp, out) {
+    const R = ROLE[t], A = R.A, d = R.def;
+    if (!d.length) return;
+    const row = p => { if (!out.has(p)) out.set(p, Array(NS).fill(0)); return out.get(p); };
+    const plays = opp.car + opp.cmp + opp.sacked;
+    const tk = split(Math.round(plays * (1.05 + 0.25 * rng())), d.map(p => A[p].tkl * (0.5 + rng())));
+    d.forEach((p, i) => { row(p)[SI.tkl] = tk[i]; });
+    for (let k = 0; k < opp.sacked; k++) row(pickOne(rng, d, d.map(p => (A[p].dsk || 0) + (PS.players[p][2] === 'DB' ? 0.01 : 0.06))))[SI.dsk]++;
+    for (let k = 0; k < opp.ints; k++) row(pickOne(rng, d, d.map(p => (A[p].dint || 0) + (PS.players[p][2] === 'DB' ? 0.05 : 0.005))))[SI.dint]++;
+    const pds = opp.ints + poisson(rng, 3.5);
+    for (let k = 0; k < pds; k++) row(pickOne(rng, d, d.map(p => (A[p].pd || 0) + (PS.players[p][2] === 'DB' ? 0.1 : 0.01))))[SI.pd]++;
+  }
+
+  // Box score for a game: real stats if it's been played, otherwise a projection that fits your pick
+  function boxFor(g) {
+    if (!PS) return null;
+    if (isFinal(g)) {
+      const rows = PS.games[g.id];
+      if (!rows) return null;
+      const b = { real: true, teams: { [g.away]: new Map(), [g.home]: new Map() } };
+      rows.forEach(r => { if (b.teams[r[1]]) b.teams[r[1]].set(r[0], vals(r)); });
+      return b;
+    }
+    const s26 = SEAS[2026];
+    const r = s26.picks[g.i];
+    if (!r) return null;
+    let sc = s26.scores[g.i];
+    if (!sc || sc[0] == null || sc[1] == null) sc = r === 'h' ? [17, 24] : r === 'a' ? [24, 17] : [20, 20];
+    const key = g.i + '|' + sc[0] + '|' + sc[1];
+    let base = projCache.get(key);
+    if (!base) {
+      const rng = rngFor(g.id + key);
+      const hw = sc[1] > sc[0], aw = sc[0] > sc[1];
+      const ho = offense(rng, g.home, sc[1], hw), ao = offense(rng, g.away, sc[0], aw);
+      defense(rng, g.home, ao, ho.out);
+      defense(rng, g.away, ho, ao.out);
+      base = { [g.home]: ho.out, [g.away]: ao.out };
+      projCache.set(key, base);
+    }
+    const ed = s26.box[g.i] || {};
+    const teams = {};
+    for (const t of [g.away, g.home]) {
+      teams[t] = new Map();
+      base[t].forEach((v, p) => {
+        const e = ed[p];
+        teams[t].set(p, e ? v.map((x, i) => (e[i] != null ? e[i] : x)) : v);
+      });
+    }
+    return { real: false, edited: Object.keys(ed).length > 0, teams };
+  }
+
+  function renderBox(g) {
+    if (!PS) return '<div class="pp-box"><p class="pp-note">Loading player stats…</p></div>';
+    const b = boxFor(g);
+    if (!b) return `<div class="pp-box"><p class="pp-box-empty">${isFinal(g) ? 'No box score for this game yet.' : 'Pick a winner or type in a score, and a box score fills in here that you can edit.'}</p></div>`;
+    const cell = (p, v, k) => {
+      const x = v[SI[k]];
+      if (b.real) return `<td>${x}</td>`;
+      return `<td><input class="pp-bx" type="number" inputmode="numeric" min="0" value="${x}" data-bx="${g.i}.${p}.${SI[k]}" aria-label="${esc(PS.players[p][0])} ${k}"></td>`;
+    };
+    const name = p => `<td class="pp-pn"><b>${esc(PS.players[p][0])}</b><small>${esc(PS.players[p][1] || '')}</small></td>`;
+    const sect = (rows, title, cols, keys, has, sortK) => {
+      const list = [...rows].filter(([, v]) => has(v)).sort((a, b2) => b2[1][SI[sortK]] - a[1][SI[sortK]]);
+      if (!list.length) return '';
+      return `<table class="pp-bt-tbl"><thead><tr><th>${title}</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
+        ${list.map(([p, v]) => `<tr>${name(p)}${keys.map(k => cell(p, v, k)).join('')}</tr>`).join('')}</tbody></table>`;
+    };
+    const team = t => {
+      const rows = b.teams[t];
+      return `<div class="pp-box-team"><h4>${badge(t, 'xs')} ${esc(T[t].city)} ${esc(T[t].name)}</h4>
+        ${sect(rows, 'Passing', ['CMP', 'ATT', 'YDS', 'TD', 'INT', 'SCK'], ['cmp', 'att', 'py', 'ptd', 'int', 'sk'], v => v[SI.att] > 0, 'att')}
+        ${sect(rows, 'Rushing', ['CAR', 'YDS', 'TD'], ['car', 'ry', 'rtd'], v => v[SI.car] > 0, 'car')}
+        ${sect(rows, 'Receiving', ['REC', 'TGT', 'YDS', 'TD'], ['rec', 'tgt', 'wy', 'wtd'], v => v[SI.rec] > 0 || v[SI.tgt] > 0, 'wy')}
+        ${sect(rows, 'Defense', ['TKL', 'SACK', 'INT', 'PD'], ['tkl', 'dsk', 'dint', 'pd'], v => v[SI.tkl] + v[SI.dsk] + v[SI.dint] + v[SI.pd] > 0, 'tkl')}
+      </div>`;
+    };
+    return `<div class="pp-box">
+      <div class="pp-box-head"><span>${b.real ? 'Box score · real stats' : 'Projected box score · matches your score · click any number to change it'}</span>
+        ${!b.real && b.edited ? `<button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="box-reset" data-g="${g.i}">Undo my edits</button>` : ''}</div>
+      <div class="pp-box-teams">${team(g.away)}${team(g.home)}</div></div>`;
+  }
+
+  // Season totals: real games plus (optionally) your picked games
+  function leaders(withPicks) {
+    const tot = new Map();
+    for (const g of SEAS[2026].G) {
+      if (!isFinal(g) && !(withPicks && SEAS[2026].picks[g.i])) continue;
+      const b = boxFor(g);
+      if (!b) continue;
+      for (const t in b.teams) b.teams[t].forEach((v, p) => {
+        const cur0 = tot.get(p) || { v: Array(NS).fill(0), team: t };
+        v.forEach((x, i) => { cur0.v[i] += x; });
+        cur0.team = PROF && PROF[p] ? PROF[p].team : t;
+        tot.set(p, cur0);
+      });
+    }
+    return tot;
+  }
+  function renderLeaders() {
+    if (!PS) return '<p class="pp-note">Loading player stats…</p>';
+    const tot = leaders(view.leadPicks);
+    const cats = [['py', 'Passing yards'], ['ptd', 'Passing TDs'], ['ry', 'Rushing yards'], ['rtd', 'Rushing TDs'], ['wy', 'Receiving yards'],
+      ['rec', 'Receptions'], ['wtd', 'Receiving TDs'], ['dsk', 'Sacks'], ['tkl', 'Tackles'], ['dint', 'Interceptions']];
+    const fmt = x => Number.isInteger(x) ? x.toLocaleString() : x.toFixed(1);
+    return `<div class="pp-lead-top"><label class="pp-check"><input type="checkbox" data-act="lead-picks" ${view.leadPicks ? 'checked' : ''}> Include my picked games</label>
+      <span class="pp-note">${view.leadPicks ? 'Real stats plus the box scores from games you picked.' : 'Real games only.'}</span></div>
+      <div class="pp-leadgrid">${cats.map(([k, label]) => {
+        const top = [...tot.entries()].filter(([, o]) => o.v[SI[k]] > 0).sort((a, b) => b[1].v[SI[k]] - a[1].v[SI[k]]).slice(0, 10);
+        return `<div class="pp-tblcard pp-lead"><h3>${label}</h3><ol>${top.map(([p, o], i) => `<li><span class="pp-num">${i + 1}</span>${badge(o.team, 'xs')}<span class="pp-lname"><b>${esc(PS.players[p][0])}</b><small>${o.team} · ${esc(PS.players[p][1] || '')}</small></span><span class="pp-lval">${fmt(o.v[SI[k]])}</span></li>`).join('')}</ol></div>`;
+      }).join('')}</div>`;
   }
 
   // ---------- Actions ----------
@@ -794,7 +1028,7 @@
     const s26 = SEAS[2026];
     if (cur !== 2026) switchSeason(2026);
     sync();
-    backup = { picks: { ...s26.picks }, ppicks: { ...s26.ppicks }, scores: { ...s26.scores } };
+    backup = { picks: { ...s26.picks }, ppicks: { ...s26.ppicks }, scores: { ...s26.scores }, box: { ...s26.box } };
     const hadPicks = Object.keys(backup.picks).length + Object.keys(backup.ppicks).length > 0;
     const byId = {};
     games.forEach(g => { byId[g.id] = g; });
@@ -806,13 +1040,14 @@
       Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, total: n.total, date: n.date, time: n.time, day: n.day });
     });
     // Back to real life: only real results count, as of today
-    s26.picks = {}; s26.ppicks = {}; s26.scores = {};
+    s26.picks = {}; s26.ppicks = {}; s26.scores = {}; s26.box = {};
     s26.POST = games.filter(g => g.type !== 'REG');
     ({ G, POST, picks, ppicks, scores } = s26);
     const open = s26.G.find(g => !isFinal(g));
     view.week = open ? open.week : 'po';
     showUpdated();
     render();
+    loadStats('t=' + Date.now());
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     toast(`Standings now match real results as of ${today}${fresh ? ` (${fresh} new final${fresh === 1 ? '' : 's'})` : ''}.`, hadPicks ? 'Undo' : null);
   }
@@ -820,13 +1055,17 @@
   function undoUpdate() {
     if (!backup) return;
     const s26 = SEAS[2026];
-    s26.picks = backup.picks; s26.ppicks = backup.ppicks; s26.scores = backup.scores;
+    s26.picks = backup.picks; s26.ppicks = backup.ppicks; s26.scores = backup.scores; s26.box = backup.box || {};
     Object.keys(s26.picks).forEach(i => { if (isFinal(s26.G[i])) delete s26.picks[i]; });
     Object.keys(s26.scores).forEach(i => { if (isFinal(s26.G[i])) delete s26.scores[i]; });
     backup = null;
     if (cur === 2026) ({ picks, ppicks, scores } = s26);
     render();
     toast('Your picks are back');
+  }
+  function loadStats(q) {
+    return fetch('nfl-2026-stats.json?' + q, { cache: q.startsWith('t=') ? 'no-store' : 'default' }).then(r => r.json())
+      .then(d => { PS = d; projCache.clear(); buildProfiles(); render(); }).catch(() => { /* stats are optional */ });
   }
   function showUpdated() {
     const lastFinal = [...SEAS[2026].G].sort((a, b) => a.date < b.date ? -1 : 1).reverse().find(isFinal);
@@ -849,7 +1088,7 @@
           return;
         }
         resetArmed = null; btn.textContent = 'Reset all'; btn.classList.remove('warn');
-        picks = {}; ppicks = {}; scores = {}; sync(); toast(`All ${cur} picks cleared`); break;
+        picks = {}; ppicks = {}; scores = {}; if (cur === 2026) SEAS[2026].box = {}; sync(); toast(`All ${cur} picks cleared`); break;
       case 'update': update(btn); return;
       case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
       case 'share': {
@@ -872,14 +1111,36 @@
         break;
       }
       case 'po-clear': ppicks = {}; break;
+      case 'box-reset': delete SEAS[2026].box[btn.dataset.g]; break;
     }
     sync();
     render();
   }
 
   function bind() {
+    document.addEventListener('dblclick', e => {
+      const row = e.target.closest('.pp-game');
+      if (!row || cur !== 2026 || e.target.closest('button, input, .pp-box')) return;
+      const btn = row.querySelector('.pp-boxbtn');
+      if (btn) btn.click();
+    });
     document.addEventListener('change', e => {
       const el = e.target;
+      if (el.dataset && el.dataset.act === 'lead-picks') { view.leadPicks = el.checked; render(); return; }
+      if (el.dataset && el.dataset.bx) {
+        const [gi, p, k] = el.dataset.bx.split('.').map(Number);
+        const v = el.value === '' ? 0 : Math.max(0, Math.round(+el.value * 10) / 10);
+        const box = SEAS[2026].box;
+        box[gi] = box[gi] || {};
+        box[gi][p] = box[gi][p] || {};
+        box[gi][p][k] = isNaN(v) ? 0 : v;
+        setTimeout(() => {
+          const f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.bx : null;
+          render();
+          if (f) { const n = document.querySelector(`[data-bx="${f}"]`); if (n) { n.focus(); n.select && n.select(); } }
+        }, 0);
+        return;
+      }
       if (!el.dataset || !el.dataset.sk) return;
       const [i, side] = el.dataset.sk.split('-');
       const g = G[+i];
@@ -897,11 +1158,17 @@
       }, 0);
     });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && e.target.dataset && e.target.dataset.sk) e.target.blur();
+      if (e.key === 'Enter' && e.target.dataset && (e.target.dataset.sk || e.target.dataset.bx)) e.target.blur();
     });
     document.addEventListener('click', e => {
       const el = e.target.closest('button');
       if (!el || el.disabled || !el.closest('.pp')) return;
+      if (el.dataset.box != null) {
+        const i = +el.dataset.box;
+        if (view.open.has(i)) view.open.delete(i); else view.open.add(i);
+        render();
+        return;
+      }
       if (el.dataset.season) {
         switchSeason(+el.dataset.season);
         render();
@@ -955,6 +1222,7 @@
     showUpdated();
     bind();
     render();
+    loadStats('v=' + Math.floor(Date.now() / 600000));
   }
   start();
 })();

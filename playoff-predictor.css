@@ -336,3 +336,48 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
   .pp-tn b.long { font-size: .68rem; letter-spacing: -.01em; }
   .pp-tn b { overflow: visible; text-overflow: clip; }
 }
+
+/* ---- Box scores ---- */
+.pp-game { grid-template-columns: minmax(0, 1fr) 46px 96px 46px minmax(0, 1fr) 26px; }
+.pp-boxbtn { align-self: stretch; border: 0; border-left: 1px solid #eef0f4; background: #fbfcfd; color: var(--quiet); font-size: .8rem; cursor: pointer; padding: 0; }
+.pp-boxbtn:hover { color: var(--blue); background: var(--mist); }
+.pp-boxbtn.on { color: var(--white); background: var(--navy); }
+.pp-box { grid-column: 1 / -1; border-top: 1px solid #d6dbe4; background: #fbfcfd; padding: 10px 12px 12px; }
+.pp-box-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .74rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-bottom: 8px; }
+.pp-btn-sm { padding: 6px 10px; font-size: .78rem; text-transform: none; letter-spacing: 0; }
+.pp-box-empty { margin: 0; font-size: .88rem; color: var(--slate); }
+.pp-box-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pp-box-team { min-width: 0; overflow-x: auto; }
+.pp-box-team h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 700 .86rem/1.2 var(--sans); color: var(--navy); }
+.pp-bt-tbl { width: 100%; border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; margin-bottom: 8px; background: var(--white); border: 1px solid #e3e6ec; }
+.pp-bt-tbl th { font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--white); background: var(--slate); padding: 4px 5px; text-align: right; white-space: nowrap; }
+.pp-bt-tbl th:first-child { text-align: left; }
+.pp-bt-tbl td { padding: 2px 5px; text-align: right; border-top: 1px solid #f0f2f6; color: var(--slate); white-space: nowrap; }
+.pp-pn { text-align: left !important; }
+.pp-pn b { font-weight: 600; color: var(--navy); }
+.pp-pn small { margin-left: 4px; font-size: .64rem; color: var(--quiet); }
+.pp-bx { width: 42px; height: 22px; text-align: right; font: 500 .78rem/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--navy);
+  border: 1px solid transparent; background: transparent; padding: 0 3px; -moz-appearance: textfield; appearance: textfield; }
+.pp-bx::-webkit-outer-spin-button, .pp-bx::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pp-bx:hover { border-color: #cfd5df; background: var(--mist); }
+.pp-bx:focus { outline: 2px solid var(--blue); outline-offset: 0; background: var(--white); }
+
+/* ---- League leaders ---- */
+.pp-lead-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.pp-lead-top .pp-note { margin: 0; }
+.pp-check { display: inline-flex; align-items: center; gap: 8px; font-size: .92rem; font-weight: 600; color: var(--navy); cursor: pointer; }
+.pp-check input { width: 16px; height: 16px; accent-color: var(--navy); }
+.pp-leadgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.pp-lead ol { list-style: none; margin: 0; padding: 0; }
+.pp-lead li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #f0f2f6; font-size: .86rem; }
+.pp-lead li:last-child { border-bottom: 0; }
+.pp-lead li:first-child .pp-lval { color: var(--blue); }
+.pp-lname { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.15; }
+.pp-lname b { font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.pp-lname small { font-size: .7rem; color: var(--quiet); }
+.pp-lval { font: 600 1rem/1 var(--display); color: var(--navy); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) { .pp-box-teams { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .pp-game { grid-template-columns: minmax(0, 1fr) 38px 62px 38px minmax(0, 1fr) 22px; } }
+.pp-sname b { overflow: visible; text-overflow: clip; }
+.pp-sname b.long { font-size: .74rem; letter-spacing: -.01em; }
