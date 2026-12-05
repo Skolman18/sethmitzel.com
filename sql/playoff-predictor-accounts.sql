@@ -1,0 +1,10 @@
+-- Applied to Supabase project sethmitzel-polls (yrkwfjhmlueelbqxveqo) on 2026-12-05 as migrations
+-- "playoff_predictor_accounts" and "playoff_predictor_login_attempts_fix".
+-- Username + password accounts (bcrypt via pgcrypto) and saved scenarios for the NFL Playoff Predictor.
+-- Tables live in the private `pp` schema (not exposed by the API, RLS on with no policies).
+-- The page only calls these functions: pp_signup, pp_login, pp_logout, pp_list, pp_get, pp_save, pp_delete.
+-- Sessions are random 32-byte tokens; only their SHA-256 hash is stored. Sessions last 120 days.
+-- Sign-in is locked for 15 minutes after 8 wrong passwords for a username. No password reset:
+-- to reset a friend's password, run in the SQL editor:
+--   update pp.accounts set pass_hash = extensions.crypt('NEW PASSWORD', extensions.gen_salt('bf', 10)) where username = 'their_name';
+-- See the migration history in Supabase for the full function bodies.

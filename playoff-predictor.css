@@ -381,3 +381,38 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 @media (max-width: 560px) { .pp-game { grid-template-columns: minmax(0, 1fr) 38px 62px 38px minmax(0, 1fr) 22px; } }
 .pp-sname b { overflow: visible; text-overflow: clip; }
 .pp-sname b.long { font-size: .74rem; letter-spacing: -.01em; }
+
+/* ---- Clinched / eliminated marks ---- */
+.pp-mk { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-left: 5px; font: 700 .62rem/1 var(--sans); color: var(--white); vertical-align: middle; flex: 0 0 auto; }
+.pp-mk-z { background: var(--navy); }
+.pp-mk-y { background: #1f8a4c; }
+.pp-mk-x { background: var(--blue); }
+.pp-mk-e { background: #9aa3b8; }
+.pp-sname { flex-direction: row !important; align-items: center; }
+.pp-seed.elim, .pp-tcell.elim { opacity: .55; }
+.pp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 10px 0 0; font-size: .7rem; color: var(--quiet); }
+.pp-legend .pp-mk { margin: 0 0 0 4px; }
+.pp-legend .pp-mk:first-child { margin-left: 0; }
+
+/* ---- Account + saved scenarios ---- */
+.pp-btn-acct { margin-left: auto; background: var(--white); color: var(--navy); border-color: var(--navy); }
+.pp-btn-acct.on, .pp-btn-acct:hover:not(:disabled) { background: var(--navy); color: var(--white); }
+.pp-acct { border: 1px solid #d6dbe4; background: var(--paper); padding: 16px; margin: -8px 0 20px; }
+.pp-acct-in { max-width: 760px; }
+.pp-acct-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 12px 0 6px; }
+.pp-acct-form label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--quiet); }
+.pp-acct-form input, .pp-acct-save input { font: 500 1rem/1 var(--sans); color: var(--navy); padding: 9px 10px; border: 1px solid #cfd5df; background: var(--white); min-width: 200px; }
+.pp-acct-form input:focus, .pp-acct-save input:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+.pp-acct-msg { margin: 6px 0; font-size: .9rem; font-weight: 600; color: #b42318; }
+.pp-acct-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .92rem; color: var(--slate); }
+.pp-acct-save { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.pp-acct-save input { flex: 1; min-width: 220px; }
+.pp-saves { list-style: none; margin: 0; padding: 0; border: 1px solid #d6dbe4; background: var(--white); }
+.pp-saves li { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid #eef0f4; }
+.pp-saves li:first-child { border-top: 0; }
+.pp-saves li.cur { background: var(--mist); }
+.pp-save-name { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.pp-save-name b { font-weight: 650; color: var(--navy); overflow-wrap: anywhere; }
+.pp-save-name small { font-size: .74rem; color: var(--quiet); }
+.pp-del.warn { background: #b42318; border-color: #b42318; color: #fff; }
+@media (max-width: 560px) { .pp-btn-acct { margin-left: 0; } .pp-saves li { flex-wrap: wrap; } }

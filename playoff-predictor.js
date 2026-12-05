@@ -252,8 +252,56 @@
       seeds[c] = [...top, ...rest.slice(0, 3)];
       order[c] = [...top, ...rest];
     }
-    return { S, rank, div, seeds, order, logs };
+    return { S, rank, div, seeds, order, logs, mark: marks(S, seeds) };
   }
+
+  // Clinched / eliminated. A mark only shows when it's certain no matter how the
+  // undecided games go (we assume the worst case for the team), so a mark is never wrong;
+  // at worst it shows up a week later than the NFL's official one.
+  //   z = clinched the #1 seed (bye + home field), y = clinched division, x = clinched a playoff spot, e = eliminated
+  function marks(S, seeds) {
+    const left = {};
+    ABBRS.forEach(a => { left[a] = 0; });
+    G.forEach(g => { if (!result(g)) { left[g.home]++; left[g.away]++; } });
+    const total = a => S[a].rec.n + left[a];
+    const lo = a => (S[a].rec.w + S[a].rec.t / 2) / (total(a) || 1);
+    const hi = a => (S[a].rec.w + S[a].rec.t / 2 + left[a]) / (total(a) || 1);
+    const out = {};
+    const done = G.length && !G.some(g => !result(g));
+    for (const c of CONFS) {
+      const conf = ABBRS.filter(a => T[a].conf === c);
+      if (done) {                                   // season over: the seeds are the answer
+        conf.forEach(a => {
+          const n = seeds[c].indexOf(a) + 1;
+          out[a] = n === 1 ? 'z' : n >= 2 && n <= 4 ? 'y' : n ? 'x' : 'e';
+        });
+        continue;
+      }
+      for (const a of conf) {
+        const others = conf.filter(b => b !== a);
+        // clinching: every team that could still finish level with or ahead of us
+        const threats = others.filter(b => hi(b) >= lo(a) - EPS);
+        const divThreat = threats.some(b => T[b].dv === T[a].dv);
+        const divs = new Set(threats.map(b => T[b].dv));
+        let m = '';
+        if (!divThreat) m = threats.length === 0 ? 'z' : 'y';
+        else if (threats.length - divs.size <= 2) m = 'x';
+        if (!m) {
+          // elimination: teams that are sure to finish ahead of us even if we win out
+          const ahead = others.filter(b => lo(b) > hi(a) + EPS);
+          const blockedDiv = ahead.some(b => T[b].dv === T[a].dv);
+          const byDiv = {};
+          ahead.forEach(b => { byDiv[T[b].dv] = (byDiv[T[b].dv] || 0) + 1; });
+          const wildcardsTaken = Object.values(byDiv).reduce((n, k) => n + Math.max(0, k - 1), 0);
+          if (blockedDiv && wildcardsTaken >= 3) m = 'e';
+        }
+        out[a] = m;
+      }
+    }
+    return out;
+  }
+  const MARK = { z: 'Clinched #1 seed', y: 'Clinched division', x: 'Clinched playoff spot', e: 'Eliminated' };
+  const markTag = (st, a) => st.mark && st.mark[a] ? `<span class="pp-mk pp-mk-${st.mark[a]}" title="${MARK[st.mark[a]]}">${st.mark[a]}</span>` : '';
 
   // ---------- Playoffs ----------
   const pairKey = (r, x, y) => r + '|' + [x, y].sort().join('-');
@@ -393,6 +441,7 @@
   }
   function save() {
     sync();
+    autoSave();
     const s27 = SEAS[2027];
     if (s27.G.length) {
       s27.sig = {};
@@ -584,9 +633,9 @@
   function renderSide(st) {
     const row = (a, n, tag) => {
       const s = st.S[a];
-      return `<li class="pp-seed${n === 1 ? ' bye' : ''}${n > 7 ? ' out' : ''}" title="${esc(T[a].city + ' ' + T[a].name)} · ${tag}">
+      return `<li class="pp-seed${n === 1 ? ' bye' : ''}${n > 7 ? ' out' : ''}${st.mark[a] === 'e' ? ' elim' : ''}" title="${esc(T[a].city + ' ' + T[a].name)} · ${tag}${st.mark[a] ? ' · ' + MARK[st.mark[a]] : ''}">
         <span class="pp-sn">${n}</span>${badge(a, 'xs')}
-        <span class="pp-sname"><b class="${T[a].name.length > 8 ? 'long' : ''}">${esc(T[a].name)}</b></span>
+        <span class="pp-sname"><b class="${T[a].name.length > 8 ? 'long' : ''}">${esc(T[a].name)}</b>${markTag(st, a)}</span>
         <span class="pp-stag">${n === 1 ? 'Bye' : n <= 4 ? 'Div' : n <= 7 ? 'WC' : ''}</span>
         <span class="pp-srec">${recStr(s.rec)}</span></li>`;
     };
@@ -601,6 +650,7 @@
     $('#pp-side').innerHTML = `<div class="pp-card">
       <div class="pp-side-head"><h2>Playoff picture</h2></div>
       <div class="pp-confs">${conf('AFC')}${conf('NFC')}</div>
+      <p class="pp-legend"><span class="pp-mk pp-mk-z">z</span>#1 seed <span class="pp-mk pp-mk-y">y</span>Division <span class="pp-mk pp-mk-x">x</span>Playoff spot <span class="pp-mk pp-mk-e">e</span>Eliminated</p>
       ${log.length ? `<details class="pp-why"><summary>How ties were broken (${log.length})</summary><ul>
         ${log.map(l => `<li><b>${l.team}</b> ${l.mode === 'div' ? 'wins the division tie with' : 'ranks ahead of'} ${l.over.join(', ')} on <em>${esc(l.why)}</em></li>`).join('')}
       </ul></details>` : ''}
@@ -658,7 +708,7 @@
       const c = T[a].conf, n = st.seeds[c].indexOf(a) + 1;
       return n ? `<sup class="pp-tag${n <= 4 ? ' div' : ''}">${n}</sup>` : '';
     };
-    const teamCell = (a, long) => `<td class="pp-tcell">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}<b>${esc(T[a].name)}</b></span>${seedTag(a)}</td>`;
+    const teamCell = (a, long) => `<td class="pp-tcell${st.mark[a] === 'e' ? ' elim' : ''}">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}<b>${esc(T[a].name)}</b></span>${markTag(st, a)}${seedTag(a)}</td>`;
     let h = '';
     if (view.bottom === 'lead') {
       h = renderLeaders();
@@ -670,7 +720,7 @@
           ${st.div[c + ' ' + d].map(a => { const s = st.S[a]; return `<tr>${teamCell(a)}<td>${s.rec.w}</td><td>${s.rec.l}</td><td>${s.rec.t}</td><td>${pctStr(s.pct)}</td><td>${recStr(s.divRec)}</td><td>${recStr(s.confRec)}</td><td>${s.pf}</td><td>${s.pa}</td></tr>`; }).join('')}
           </tbody></table></div></div>`;
       }
-      h += '</div><p class="pp-note">Points for and against count real final scores plus any scores you type in. Superscript numbers are current playoff seeds.</p>';
+      h += '</div><p class="pp-note">Points for and against count real final scores plus any scores you type in. Superscript numbers are current playoff seeds. Letters: z clinched #1 seed, y clinched division, x clinched playoff spot, e eliminated. They follow your picks and only show when they are certain.</p>';
     } else if (view.bottom === 'conf') {
       h = '<div class="pp-confgrid">';
       for (const c of CONFS) {
@@ -949,6 +999,180 @@
       }).join('')}</div>`;
   }
 
+
+  // ---------- Accounts + saved scenarios (stored in Supabase) ----------
+  const API = 'https://yrkwfjhmlueelbqxveqo.supabase.co/rest/v1/rpc/';
+  const API_KEY = 'sb_publishable_Jx1K4mdzIDw4Wn8odLGXLw_caAsZb3f';   // public key; the database decides what it can do
+  const acct = { token: null, user: null, open: false, mode: 'in', list: null, busy: false, msg: '', current: null };
+  try { acct.token = localStorage.getItem('pp-token'); acct.user = localStorage.getItem('pp-user'); } catch (e) { /* storage off */ }
+  async function rpc(fn, args) {
+    const r = await fetch(API + fn, {
+      method: 'POST',
+      headers: { apikey: API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    const txt = await r.text();
+    const body = txt ? JSON.parse(txt) : null;
+    if (!r.ok) {
+      const msg = body && body.message ? body.message : 'Something went wrong. Try again.';
+      if (/Signed out/.test(msg)) signedOut();
+      throw new Error(msg);
+    }
+    if (body && body.error) throw new Error(body.error);
+    return body;
+  }
+  function signedOut() {
+    acct.token = null; acct.user = null; acct.list = null;
+    try { localStorage.removeItem('pp-token'); localStorage.removeItem('pp-user'); } catch (e) { /* storage off */ }
+  }
+  function snapshot() {
+    sync();
+    return { v: 1, enc: encode(), box: SEAS[2026].box, season: cur, week: view.week };
+  }
+  function applySnapshot(d) {
+    if (!d || !d.enc) throw new Error('That save is empty.');
+    Object.assign(SEAS[2027], { picks: {}, scores: {}, ppicks: {}, sig: {}, key: '' });
+    use(2026);
+    decode(d.enc);
+    SEAS[2026].box = d.box || {};
+    ({ G, POST, picks, ppicks, scores } = SEAS[2026]);
+    ensure2027();
+    if (d.season === 2027 && SEAS[2027].G.length) use(2027);
+    view.week = d.week || 1;
+    view.open.clear();
+  }
+  let autoTimer = null, lastAuto = '';
+  function autoSave() {
+    if (!acct.token) return;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      const snap = snapshot();
+      const key = JSON.stringify(snap);
+      if (key === lastAuto) return;
+      lastAuto = key;
+      rpc('pp_save', { p_token: acct.token, p_id: null, p_name: 'auto', p_data: snap, p_auto: true }).catch(() => { lastAuto = ''; });
+    }, 4000);
+  }
+  async function refreshList() {
+    if (!acct.token) return;
+    try { acct.list = await rpc('pp_list', { p_token: acct.token }); } catch (e) { acct.msg = e.message; }
+    renderAcct();
+  }
+  const fmtWhen = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  function renderAcct() {
+    const btn = $('#pp-acct-btn'), box = $('#pp-acct');
+    btn.textContent = acct.user ? `${acct.user} · Saved scenarios` : 'Sign in to save';
+    btn.setAttribute('aria-expanded', acct.open);
+    btn.classList.toggle('on', acct.open);
+    box.hidden = !acct.open;
+    if (!acct.open) return;
+    const msg = acct.msg ? `<p class="pp-acct-msg">${esc(acct.msg)}</p>` : '';
+    if (!acct.token) {
+      const up = acct.mode === 'up';
+      box.innerHTML = `<div class="pp-acct-in">
+        <div class="pp-seg">${[['in', 'Sign in'], ['up', 'Create account']].map(([k, n]) => `<button data-acct-mode="${k}" class="${acct.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <form class="pp-acct-form" data-acct-form="${acct.mode}">
+          <label><span>Username</span><input name="u" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocapitalize="none" spellcheck="false"></label>
+          <label><span>Password</span><input name="p" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="8"></label>
+          <button class="pp-btn" type="submit" ${acct.busy ? 'disabled' : ''}>${acct.busy ? 'One sec…' : up ? 'Create account' : 'Sign in'}</button>
+        </form>
+        ${msg}
+        <p class="pp-note">${up ? 'No email needed. Pick a username (letters, numbers, underscores) and a password of 8+ characters. There is no password reset, so keep it somewhere safe.' : 'Signed in, your work saves to your account as you go, and you can save named scenarios to come back to on any device.'}</p>
+      </div>`;
+      return;
+    }
+    const list = acct.list;
+    box.innerHTML = `<div class="pp-acct-in">
+      <div class="pp-acct-top"><span>Signed in as <b>${esc(acct.user)}</b>. Your current work auto-saves.</span><button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="acct-out">Sign out</button></div>
+      <form class="pp-acct-save" data-acct-form="save">
+        <input name="n" maxlength="60" placeholder="Name this scenario, e.g. Bills collapse" required>
+        <button class="pp-btn" type="submit" ${acct.busy ? 'disabled' : ''}>Save as new</button>
+      </form>
+      ${msg}
+      ${list == null ? '<p class="pp-note">Loading your saves…</p>' : list.length ? `<ul class="pp-saves">${list.map(x => `<li class="${acct.current === x.id ? 'cur' : ''}">
+        <span class="pp-save-name"><b>${esc(x.name)}</b><small>${x.auto ? 'Saved automatically · ' : ''}${fmtWhen(x.updated)}</small></span>
+        <button class="pp-btn pp-btn-sm" data-acct-load="${x.id}">Load</button>
+        ${x.auto ? '' : `<button class="pp-btn pp-btn-quiet pp-btn-sm" data-acct-over="${x.id}" data-name="${esc(x.name)}" title="Replace this save with what's on screen now">Update</button>
+        <button class="pp-btn pp-btn-quiet pp-btn-sm pp-del" data-acct-del="${x.id}">Delete</button>`}</li>`).join('')}</ul>` : '<p class="pp-note">No saved scenarios yet.</p>'}
+    </div>`;
+  }
+  async function acctAction(fn) {
+    acct.busy = true; acct.msg = ''; renderAcct();
+    try { await fn(); } catch (e) { acct.msg = e.message; }
+    acct.busy = false; renderAcct();
+  }
+  function bindAcct() {
+    document.addEventListener('submit', e => {
+      const f = e.target.closest('[data-acct-form]');
+      if (!f) return;
+      e.preventDefault();
+      const kind = f.dataset.acctForm;
+      if (kind === 'save') {
+        const name = f.n.value.trim();
+        if (!name) return;
+        acctAction(async () => {
+          acct.current = await rpc('pp_save', { p_token: acct.token, p_id: null, p_name: name, p_data: snapshot(), p_auto: false });
+          await refreshList();
+          toast(`Saved “${name}”`);
+        });
+        return;
+      }
+      const u = f.u.value.trim(), pw = f.p.value;
+      acctAction(async () => {
+        const r = await rpc(kind === 'up' ? 'pp_signup' : 'pp_login', { p_username: u, p_password: pw });
+        acct.token = r.token; acct.user = r.username;
+        try { localStorage.setItem('pp-token', r.token); localStorage.setItem('pp-user', r.username); } catch (er) { /* storage off */ }
+        lastAuto = '';
+        await refreshList();
+        autoSave();
+        toast(kind === 'up' ? `Welcome, ${r.username}. Your work now saves to your account.` : `Signed in as ${r.username}`);
+      });
+    });
+    document.addEventListener('click', e => {
+      const el = e.target.closest('button');
+      if (!el || !el.closest('.pp')) return;
+      if (el.dataset.act === 'acct') { acct.open = !acct.open; acct.msg = ''; renderAcct(); if (acct.open && acct.token && acct.list == null) refreshList(); return; }
+      if (el.dataset.acctMode) { acct.mode = el.dataset.acctMode; acct.msg = ''; renderAcct(); return; }
+      if (el.dataset.act === 'acct-out') {
+        const tok = acct.token;
+        signedOut(); renderAcct();
+        rpc('pp_logout', { p_token: tok }).catch(() => {});
+        toast('Signed out. Your picks stay on this device.');
+        return;
+      }
+      if (el.dataset.acctLoad) {
+        const id = el.dataset.acctLoad;
+        acctAction(async () => {
+          const r = await rpc('pp_get', { p_token: acct.token, p_id: id });
+          applySnapshot(r.data);
+          acct.current = id;
+          render();
+          toast(`Loaded “${r.name}”`);
+        });
+        return;
+      }
+      if (el.dataset.acctOver) {
+        const id = el.dataset.acctOver, name = el.dataset.name;
+        acctAction(async () => {
+          await rpc('pp_save', { p_token: acct.token, p_id: id, p_name: name, p_data: snapshot(), p_auto: false });
+          acct.current = id;
+          await refreshList();
+          toast(`Updated “${name}”`);
+        });
+        return;
+      }
+      if (el.dataset.acctDel) {
+        if (el.dataset.armed !== '1') {
+          el.dataset.armed = '1'; el.textContent = 'Sure?'; el.classList.add('warn');
+          setTimeout(() => { if (el.isConnected) { el.dataset.armed = ''; el.textContent = 'Delete'; el.classList.remove('warn'); } }, 3000);
+          return;
+        }
+        const id = el.dataset.acctDel;
+        acctAction(async () => { await rpc('pp_delete', { p_token: acct.token, p_id: id }); await refreshList(); toast('Deleted'); });
+      }
+    });
+  }
+
   // ---------- Actions ----------
   const line = g => g.spread != null ? g.spread : g.edge != null ? g.edge : 0;
   const favorite = g => line(g) >= 0 ? 'h' : 'a';
@@ -1073,6 +1297,7 @@
   }
 
   function act(name, btn) {
+    if (name.startsWith('acct')) return;          // handled by the account panel
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
       case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) setPick(g.i, favorite(g)); }); break;
@@ -1221,8 +1446,11 @@
     view.week = view.week26 = open ? open.week : 'po';
     showUpdated();
     bind();
+    bindAcct();
+    renderAcct();
     render();
     loadStats('v=' + Math.floor(Date.now() / 600000));
   }
+  if (/pptest/.test(location.search)) window.__pp = { standings, result, get G() { return G; }, get picks() { return picks; }, set picks(v) { picks = v; }, sync, render };
   start();
 })();

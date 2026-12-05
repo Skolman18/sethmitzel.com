@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=58">
-<link rel="stylesheet" href="playoff-predictor.css?v=7">
+<link rel="stylesheet" href="playoff-predictor.css?v=8">
 </head>
 <body>
 <header class="site-header">
@@ -47,7 +47,9 @@
       <button class="pp-btn" data-act="sim">Simulate the rest</button>
       <button class="pp-btn" data-act="share">Share my picks</button>
       <button class="pp-btn pp-btn-quiet" data-act="reset">Reset all</button>
+      <button class="pp-btn pp-btn-acct" id="pp-acct-btn" data-act="acct" aria-expanded="false">Sign in to save</button>
     </div>
+    <div class="pp-acct" id="pp-acct" hidden></div>
 
     <div class="pp-layout">
       <section class="pp-main" id="pp-main" aria-live="polite"><p class="pp-note">Loading the schedule…</p></section>
@@ -69,6 +71,6 @@
     <p>© 2026 Seth Mitzel</p>
   </div>
 </footer>
-<script src="playoff-predictor.js?v=8"></script>
+<script src="playoff-predictor.js?v=9"></script>
 </body>
 </html>
