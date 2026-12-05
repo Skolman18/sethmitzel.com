@@ -524,10 +524,10 @@
     return dt.toLocaleDateString('en-US', long ? { weekday: 'long', month: 'long', day: 'numeric' } : { month: 'short', day: 'numeric' });
   };
   const spreadStr = g => {
-    if (g.spread == null) return '';
-    if (g.spread === 0) return 'Pick ’em';
-    const fav = g.spread > 0 ? g.home : g.away;
-    return `${fav} −${Math.abs(g.spread)}`;
+    const v = g.spread != null ? g.spread : g.pspread;
+    if (v == null) return '';
+    const txt = v === 0 ? 'Pick ’em' : `${v > 0 ? g.home : g.away} −${Math.abs(v)}`;
+    return g.spread == null ? `<i class="pp-proj" title="Projected line: the real line isn't out yet and shows here once books post it">~${txt}</i>` : txt;
   };
   const weekGames = w => G.filter(g => g.week === w);
   const unpicked = () => G.filter(g => !result(g));
@@ -614,7 +614,7 @@
         ${scoreBox(g, 'a')}
         <div class="pp-mid">
           <span class="pp-info">${info}${g.site === 'Neutral' ? ' · N' : ''}</span>
-          <span class="pp-row2">${g.spread != null ? `<span class="pp-line">${spreadStr(g)}</span>` : ''}${fin ? '' : `<button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" tabindex="-1" aria-pressed="${r === 't'}">Tie</button>`}</span>
+          <span class="pp-row2">${g.spread != null || g.pspread != null ? `<span class="pp-line">${spreadStr(g)}</span>` : ''}${fin ? '' : `<button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" tabindex="-1" aria-pressed="${r === 't'}">Tie</button>`}</span>
         </div>
         ${scoreBox(g, 'h')}
         ${teamBtn(g, 'h', st, r)}
@@ -650,7 +650,7 @@
     $('#pp-side').innerHTML = `<div class="pp-card">
       <div class="pp-side-head"><h2>Playoff picture</h2></div>
       <div class="pp-confs">${conf('AFC')}${conf('NFC')}</div>
-      <p class="pp-legend"><span class="pp-mk pp-mk-z">z</span>#1 seed <span class="pp-mk pp-mk-y">y</span>Division <span class="pp-mk pp-mk-x">x</span>Playoff spot <span class="pp-mk pp-mk-e">e</span>Eliminated</p>
+      <p class="pp-legend"><span class="pp-mk pp-mk-z">z</span>#1 seed <span class="pp-mk pp-mk-y">y</span>Division <span class="pp-mk pp-mk-x">x</span>Playoff spot <span class="pp-mk pp-mk-e">e</span>Eliminated <span class="pp-legend-proj"><i class="pp-proj">~KC −3</i> projected line (real one not out yet)</span></p>
       ${log.length ? `<details class="pp-why"><summary>How ties were broken (${log.length})</summary><ul>
         ${log.map(l => `<li><b>${l.team}</b> ${l.mode === 'div' ? 'wins the division tie with' : 'ranks ahead of'} ${l.over.join(', ')} on <em>${esc(l.why)}</em></li>`).join('')}
       </ul></details>` : ''}
@@ -1247,7 +1247,7 @@
   }
 
   // ---------- Actions ----------
-  const line = g => g.spread != null ? g.spread : g.edge != null ? g.edge : 0;
+  const line = g => g.spread != null ? g.spread : g.pspread != null ? g.pspread : g.edge != null ? g.edge : 0;
   const favorite = g => line(g) >= 0 ? 'h' : 'a';
   const sim = g => {
     const s = line(g);
@@ -1258,7 +1258,7 @@
   // ---------- Realistic scores: drawn from real NFL finals (2010–2025) ----------
   let HIST = null;
   function makeScore(g, side) {
-    const total = g.total || 44;
+    const total = g.total || g.ptotal || 44;
     if (side === 't') {
       const ties = HIST && HIST.ties.length ? HIST.ties : [[20, 2], [27, 2], [17, 1]];
       const s = pickWeighted(ties.map(([v, n]) => [v, n * Math.exp(-((2 * v - total) ** 2) / 200)]));

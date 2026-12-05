@@ -416,3 +416,7 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 .pp-save-name small { font-size: .74rem; color: var(--quiet); }
 .pp-del.warn { background: #b42318; border-color: #b42318; color: #fff; }
 @media (max-width: 560px) { .pp-btn-acct { margin-left: 0; } .pp-saves li { flex-wrap: wrap; } }
+.pp-proj { font-style: italic; color: #8a93a8; }
+.pp-legend-proj { flex-basis: 100%; margin-top: 2px; }
+.pp-game { grid-template-columns: minmax(0, 1fr) 46px 108px 46px minmax(0, 1fr) 26px; }
+@media (max-width: 560px) { .pp-game { grid-template-columns: minmax(0, 1fr) 38px 62px 38px minmax(0, 1fr) 22px; } }
