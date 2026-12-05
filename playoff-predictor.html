@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>NFL Playoff Predictor — Seth Mitzel</title>
+<meta name="description" content="Pick every 2026 NFL game from Week 1 through the Super Bowl and watch the standings, seeds, tiebreakers, and draft order update.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=58">
+<link rel="stylesheet" href="playoff-predictor.css?v=1">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="monogram.png" alt="" width="139" height="200"><b>SethMitzel<span>.com</span></b></a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pp">
+  <div class="wrap">
+    <section class="pp-intro">
+      <h1>NFL Playoff Predictor</h1>
+      <p>Pick every game of the 2026 season, Week 1 through the Super Bowl. Standings, playoff seeds, tiebreakers, and the draft order update with every click. <span id="pp-updated"></span></p>
+    </section>
+
+    <div class="pp-weeks-wrap">
+      <span class="pp-weeks-label">Week</span>
+      <div class="pp-weeks" id="pp-weeks" role="tablist" aria-label="Weeks"></div>
+    </div>
+
+    <div class="pp-actions">
+      <button class="pp-btn" data-act="fav-all">Fill rest with favorites</button>
+      <button class="pp-btn" data-act="sim">Simulate the rest</button>
+      <button class="pp-btn" data-act="share">Share my picks</button>
+      <button class="pp-btn pp-btn-quiet" data-act="reset">Reset all</button>
+    </div>
+
+    <div class="pp-layout">
+      <section class="pp-main" id="pp-main" aria-live="polite"><p class="pp-note">Loading the schedule…</p></section>
+      <aside class="pp-side" id="pp-side"></aside>
+    </div>
+
+    <section class="pp-bottom" aria-label="Standings and draft order">
+      <div class="pp-tabs" id="pp-tabs" role="tablist"></div>
+      <div id="pp-bottom-body"></div>
+    </section>
+
+    <p class="pp-note pp-foot">Tiebreakers follow the NFL's official steps (head-to-head, division, common games, conference, strength of victory and schedule, net points, then a coin toss), skipping the points-ranking steps. Your picks save on this device. Schedule and scores: nflverse.</p>
+  </div>
+  <div class="pp-toast" id="pp-toast" role="status"></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Seth Mitzel</p>
+  </div>
+</footer>
+<script src="playoff-predictor.js?v=1"></script>
+</body>
+</html>
