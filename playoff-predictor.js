@@ -905,6 +905,14 @@
     } else {
       for (const p in PROF) (TEAMP[PROF[p].team] = TEAMP[PROF[p].team] || []).push(+p);
     }
+    // player ratings (scripts/update_player_ratings.py): overall 50-99 plus expected per-game stats from 3 seasons
+    RT = {};
+    if (RATE) {
+      for (const [id, r] of Object.entries(RATE.players)) { const p = ID2P[id]; if (p != null) RT[p] = { ovr: r[0], grp: r[1], e: r[2] }; }
+      const qbs = Object.values(RT).filter(r => r.grp === 'QB' && r.e[1] >= 15);
+      const avg = f => qbs.reduce((n, r) => n + f(r.e), 0) / Math.max(1, qbs.length);
+      QBLG = { cmp: avg(e => e[0] / e[1]), ypa: avg(e => e[2] / e[1]), int: avg(e => e[4] / e[1]) };
+    }
     roleCache.clear();
     for (const k in recentCache) delete recentCache[k];
   }
@@ -964,7 +972,10 @@
     const lg = { QB: { att: 32, cmp: 21, py: 225, int: 0.8, sk: 2.4, car: 3, ry: 14 }, RB: { car: 8, ry: 34, tgt: 2, rec: 1.5, wy: 11 }, WR: { tgt: 3, rec: 2, wy: 25 }, TE: { tgt: 2.5, rec: 1.8, wy: 18 } };
     for (const p of pool) {
       const pr = PROF[p];
-      A[p] = pr && pr.g ? Object.fromEntries(SK.map((k, i) => [k, pr.sum[i] / pr.g])) : Object.fromEntries(SK.map(k => [k, 0]));
+      // how good and how involved a player is: his rating's expected per-game numbers (3 seasons, regressed),
+      // falling back to this season's averages
+      A[p] = RT[p] ? Object.fromEntries(SK.map((k, i) => [k, RT[p].e[i]]))
+        : pr && pr.g ? Object.fromEntries(SK.map((k, i) => [k, pr.sum[i] / pr.g])) : Object.fromEntries(SK.map(k => [k, 0]));
     }
     const grp = p => PS.players[p][2], pos = p => PS.players[p][1];
     const dr = p => (RSP[p] ? RSP[p].drank : 9);
@@ -973,7 +984,7 @@
     const qbs = pool.filter(p => pos(p) === 'QB' || grp(p) === 'QB').sort((a, b) => dr(a) - dr(b) || A[b].att - A[a].att);
     const qb = qbs[0];
     const starterQB = (TEAMP[t] || []).filter(p => pos(p) === 'QB').sort((a, b) => dr(a) - dr(b))[0];
-    if (qb != null && !(PROF[qb] && PROF[qb].g && A[qb].att >= 5)) Object.assign(A[qb], lg.QB);   // backup pressed into a start
+    if (qb != null && !(A[qb].att >= 5)) Object.assign(A[qb], RT[qb] ? { att: lg.QB.att, cmp: lg.QB.att * RT[qb].e[0] / Math.max(1, RT[qb].e[1]) || lg.QB.cmp } : lg.QB);   // backup pressed into a start
     // current roles from the depth chart (two-deep on defense); players without a depth spot need recent snaps
     const recent = recentFor(t);
     const inRole = (p, lim) => (RSP[p] && RSP[p].dpos ? dr(p) <= lim : recent.has(p));
@@ -991,7 +1002,7 @@
     // Each player's share of the team, pulled toward what's normal for his depth rank over the last 20 years.
     const ta = TAVG[t] || {};
     const W = {};
-    const K = { tgt: 6, car: 6, tkl: 6, dsk: 8, dint: 12, pd: 8 };
+    const K = RATE ? { tgt: 3, car: 3, tkl: 3, dsk: 4, dint: 6, pd: 4 } : { tgt: 6, car: 6, tkl: 6, dsk: 8, dint: 12, pd: 8 };
     for (const k of Object.keys(K)) {
       const pl = k === 'tgt' ? recv : k === 'car' ? rushers : def;
       const tot = ta[k] || 0;
@@ -999,12 +1010,17 @@
       W[k] = {};
       ranked.forEach(([p, sh], i) => {
         const prior = SHARES && SHARES[k] ? (SHARES[k][i] != null ? SHARES[k][i] : SHARES[k][SHARES[k].length - 1] * 0.5) : sh;
-        const n = PROF[p] ? PROF[p].g : 0;
+        const n = RT[p] ? 12 : PROF[p] ? PROF[p].g : 0;     // ratings are already regressed, so trust them like a full sample
         W[k][p] = Math.max(0.002, (n * sh + K[k] * prior) / (n + K[k]));
       });
     }
     const E = {};
     for (const p of new Set([...recv, ...rushers])) {
+      if (RT[p]) {
+        const e = RT[p].e;
+        E[p] = { ypr: e[9] > 0.05 ? e[11] / e[9] : 9, ypc: e[6] > 0.05 ? e[7] / e[6] : 4.3, cr: e[10] > 0.05 ? e[9] / e[10] : 0.65 };
+        continue;
+      }
       const sm = PROF[p] ? PROF[p].sum : Array(NS).fill(0);
       const ypr0 = pos(p) === 'RB' ? 7.8 : pos(p) === 'TE' ? 10.6 : 12.6;
       const ypc0 = pos(p) === 'QB' ? 5.6 : 4.3;
@@ -1031,8 +1047,15 @@
     for (const p of TEAMP[t] || []) {
       const r = RSP[p];
       if (!r) continue;
-      const base = r.drank === 1 ? VAL[r.dpos] : (r.dpos === 'WR' && r.drank === 2 ? 0.5 : 0);
-      if (base && !avail(p, w)) v += base;
+      let base = r.drank === 1 ? VAL[r.dpos] : (r.dpos === 'WR' && r.drank === 2 ? 0.5 : 0);
+      if (!base || avail(p, w)) continue;
+      // better players are worth more; for a QB it's the drop-off to whoever replaces him
+      if (r.dpos === 'QB' && RT[p]) {
+        const sub = (TEAMP[t] || []).filter(q => q !== p && PS.players[q][1] === 'QB' && avail(q, w)).sort((a, b) => (RSP[a] ? RSP[a].drank : 9) - (RSP[b] ? RSP[b].drank : 9))[0];
+        const subO = sub != null && RT[sub] ? RT[sub].ovr : 55;
+        base = clamp(1.5 + (RT[p].ovr - subO) * 0.15, 1, 9);
+      } else if (RT[p]) base *= clamp((RT[p].ovr - 55) / 30, 0.3, 1.5);
+      v += base;
     }
     return v;
   }
@@ -1068,10 +1091,10 @@
 
   // Real team box scores (2024–2026) to build projections from; see scripts/build_box_templates.py
   // Row: [pts, opp, att, cmp, py, ptd, int, sacked, car, ry, rtd, tackles by other defense, PD by other defense]
-  let TPL = null, LEAGUE = null, SHARES = null, RS = null;
+  let TPL = null, LEAGUE = null, SHARES = null, RS = null, RATE = null, RT = {}, QBLG = null;
   // Calibrated against 20 seasons (2006–2025) of real games: how often 300-yard passers, 100-yard rushers and
   // receivers, 2-sack and 10-tackle games happen, and how spread out real scores are around the betting line.
-  const TUNE = { tgtNoise: 5, ydNoise: 3.5, tklNoise: 12, tgtPow: 1, carPow: 1.3, tklPow: 1.3, skPow: 1.3, intPow: 1.3, mSig: 3000, tSig: 4000 };
+  const TUNE = { tgtNoise: 5, ydNoise: 3.5, tklNoise: 22, tgtPow: 1.05, carPow: 1.4, tklPow: 1.38, skPow: 1.7, intPow: 2, mSig: 3000, tSig: 4000 };
   const gamma = (rng, k) => { let x = 0; for (let i = 0; i < k; i++) x -= Math.log(1 - rng()); return x / k; };   // mean-1 noise
   function pickTemplate(rng, pts, opp) {
     const won = Math.sign(pts - opp);
@@ -1096,10 +1119,15 @@
     const tp = TPL ? pickTemplate(rng, pts, oppPts) : [pts, oppPts, 33, 21, 225, 1, 1, 2, 27, 115, 1, 63, 5];
     // team totals from a real game, nudged toward how this team actually plays
     const att = Math.max(10, Math.round(tp[2] * teamFactor(t, 'att')));
-    const cmp = clamp(Math.round(att * (tp[3] / Math.max(1, tp[2])) * clamp(Math.pow(((TAVG[t] || {}).cmp / Math.max(1, (TAVG[t] || {}).att)) / (LEAGUE.cmp / LEAGUE.att) || 1, 0.6), 0.9, 1.1)), 4, att);
-    const ypc = tp[4] / Math.max(1, tp[3]);
-    const py = Math.round(cmp * ypc * teamFactor(t, 'ypc') * (R.backupQB ? 0.9 : 1));
-    const ptd = tp[5], ints = tp[6] + (R.backupQB && rng() < 0.3 ? 1 : 0), sacked = tp[7];
+    // the quarterback drives the passing game: his rating sets completion rate, yards per attempt and interceptions
+    const qe = R.qb != null && RT[R.qb] && QBLG ? RT[R.qb].e : null;
+    const qCmp = qe && qe[1] > 0 ? clamp(Math.pow((qe[0] / qe[1]) / QBLG.cmp, 0.9), 0.85, 1.12) : clamp(Math.pow(((TAVG[t] || {}).cmp / Math.max(1, (TAVG[t] || {}).att)) / (LEAGUE.cmp / LEAGUE.att) || 1, 0.6), 0.9, 1.1);
+    const qYpa = qe && qe[1] > 0 ? clamp(Math.pow((qe[2] / qe[1]) / QBLG.ypa, 0.9), 0.78, 1.2) : teamFactor(t, 'ypc') * (R.backupQB ? 0.9 : 1);
+    const cmp = clamp(Math.round(att * (tp[3] / Math.max(1, tp[2])) * qCmp), 4, att);
+    const py = Math.round(att * (tp[4] / Math.max(1, tp[2])) * qYpa);
+    const qInt = qe && qe[1] > 0 ? (qe[4] / qe[1]) / QBLG.int : 1;
+    const ptd = tp[5], sacked = tp[7];
+    const ints = Math.max(0, tp[6] + (qInt > 1.25 && rng() < Math.min(0.6, (qInt - 1) * 0.5) ? 1 : 0) - (qInt < 0.75 && tp[6] > 0 && rng() < (1 - qInt) * 0.6 ? 1 : 0));
     const car = Math.max(8, Math.round(tp[8] * teamFactor(t, 'car')));
     const ry = Math.round(tp[9] * (car / Math.max(1, tp[8])) * teamFactor(t, 'ypr'));
     const rtd = tp[10];
@@ -1265,7 +1293,7 @@
       const neg = k === 'py' || k === 'ry' || k === 'wy';
       return `<td><input class="pp-bx" type="number" inputmode="decimal" ${neg ? '' : 'min="0"'} step="${half ? '0.5' : '1'}" value="${x}" data-bx="${g.i}.${p}.${SI[k]}" aria-label="${esc(PS.players[p][0])} ${k}"></td>`;
     };
-    const name = p => `<td class="pp-pn"><b>${esc(PS.players[p][0])}</b><small>${esc(PS.players[p][1] || '')}</small></td>`;
+    const name = p => `<td class="pp-pn">${RT[p] ? `<span class="pp-ovr${RT[p].ovr >= 90 ? ' elite' : RT[p].ovr >= 80 ? ' good' : ''}" title="Player rating (50-99), from his last three seasons">${RT[p].ovr}</span>` : ''}<b>${esc(PS.players[p][0])}</b><small>${esc(PS.players[p][1] || '')}</small></td>`;
     const sect = (rows, title, cols, keys, has, sortK) => {
       const list = [...rows].filter(([, v]) => has(v)).sort((a, b2) => b2[1][SI[sortK]] - a[1][SI[sortK]]);
       if (!list.length) return '';
@@ -1886,8 +1914,9 @@
           fetch('nfl-box-history.json?v=1').then(r => r.json()).catch(() => null),
           fetch('nfl-box-templates.json?' + q).then(r => r.json()).catch(() => null),
           fetch('nfl-2026-roster.json?' + q).then(r => r.json()).catch(() => null),
-        ]).then(([h, t, ro]) => {
-          RS = ro;
+          fetch('nfl-player-ratings.json?' + q).then(r => r.json()).catch(() => null),
+        ]).then(([h, t, ro, ra]) => {
+          RS = ro; RATE = ra;
           TPL = [...(h ? h.rows.map(r => r.slice(0, 13)) : []), ...(t ? t.rows : [])];
           if (!TPL.length) TPL = null;
           SHARES = h ? h.shares : null;
