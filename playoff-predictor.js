@@ -823,7 +823,37 @@
       const rushers = cand.filter(p => A[p].car >= 1.5).sort((a, b) => A[b].car - A[a].car).slice(0, 4);
       const recv = cand.filter(p => A[p].tgt >= 0.7 && !(p === qb)).sort((a, b) => A[b].tgt - A[a].tgt).slice(0, 8);
       const def = cand.filter(p => A[p].tkl >= 0.3 && (isDef(p) || A[p].tkl >= 0.5)).sort((a, b) => A[b].tkl - A[a].tkl).slice(0, 21);
-      ROLE[t] = { qb, rushers, recv, def, A };
+      // Each player's share of the team, pulled toward what's normal for his depth rank over the last 20 years.
+      // More games played = more of his own number kept, so a hot 3-game start doesn't become a record pace.
+      const ta = TAVG[t] || {};
+      const W = {};
+      const K = { tgt: 6, car: 6, tkl: 6, dsk: 8, dint: 12, pd: 8 };
+      for (const k of Object.keys(K)) {
+        const pool = k === 'tgt' ? recv : k === 'car' ? rushers : def;
+        const tot = ta[k] || 0;
+        const ranked = pool.map(p => [p, tot > 0 ? A[p][k] / tot : 0]).sort((a, b) => b[1] - a[1]);
+        W[k] = {};
+        ranked.forEach(([p, sh], i) => {
+          const prior = SHARES && SHARES[k] ? (SHARES[k][i] != null ? SHARES[k][i] : SHARES[k][SHARES[k].length - 1] * 0.5) : sh;
+          const n = PROF[p].g;
+          W[k][p] = Math.max(0.002, (n * sh + K[k] * prior) / (n + K[k]));
+        });
+      }
+      // efficiency pulled toward position norms the same way (yards per catch, yards per carry, catch rate)
+      const E = {};
+      const pos = p => PS.players[p][1];
+      for (const p of new Set([...recv, ...rushers])) {
+        const sm = PROF[p].sum;
+        const ypr0 = pos(p) === 'RB' ? 7.8 : pos(p) === 'TE' ? 10.6 : 12.6;
+        const ypc0 = pos(p) === 'QB' ? 5.6 : 4.3;
+        const cr0 = pos(p) === 'RB' ? 0.78 : pos(p) === 'TE' ? 0.7 : 0.63;
+        E[p] = {
+          ypr: (sm[SI.wy] + 25 * ypr0) / (sm[SI.rec] + 25),
+          ypc: (sm[SI.ry] + 60 * ypc0) / (sm[SI.car] + 60),
+          cr: (sm[SI.rec] + 30 * cr0) / (sm[SI.tgt] + 30),
+        };
+      }
+      ROLE[t] = { qb, rushers, recv, def, A, W, E };
     }
   }
 
@@ -850,7 +880,10 @@
 
   // Real team box scores (2024–2026) to build projections from; see scripts/build_box_templates.py
   // Row: [pts, opp, att, cmp, py, ptd, int, sacked, car, ry, rtd, tackles by other defense, PD by other defense]
-  let TPL = null, LEAGUE = null;
+  let TPL = null, LEAGUE = null, SHARES = null;
+  // Calibrated against 20 seasons (2006–2025) of real games: how often 300-yard passers, 100-yard rushers and
+  // receivers, 2-sack and 10-tackle games happen, and how spread out real scores are around the betting line.
+  const TUNE = { tgtNoise: 5, ydNoise: 4.5, tklNoise: 12, tgtPow: 1, carPow: 1.25, tklPow: 1.2, skPow: 1.3, intPow: 1.3, mSig: 3000, tSig: 4000 };
   const gamma = (rng, k) => { let x = 0; for (let i = 0; i < k; i++) x -= Math.log(1 - rng()); return x / k; };   // mean-1 noise
   function pickTemplate(rng, pts, opp) {
     const won = Math.sign(pts - opp);
@@ -886,8 +919,8 @@
     // rushing: the QB's scrambles count too
     const rushers = [...new Set([...(R.qb != null && A[R.qb].car > 0.5 ? [R.qb] : []), ...R.rushers])];
     if (rushers.length) {
-      const cars = split(car, rushers.map(p => Math.max(0.3, A[p].car) * (p === R.qb ? 1.25 : 1) * gamma(rng, 4)));
-      const yw = rushers.map((p, i) => cars[i] * Math.max(1, A[p].car ? A[p].ry / A[p].car : 4.2) * gamma(rng, 2));
+      const cars = split(car, rushers.map(p => Math.pow(R.W.car[p] != null ? R.W.car[p] : Math.max(0.02, A[p].car / 30), TUNE.carPow) * (p === R.qb ? 1.25 : 1) * gamma(rng, 4)));
+      const yw = rushers.map((p, i) => cars[i] * (R.E[p] ? R.E[p].ypc : 4.3) * gamma(rng, 2));
       const yds = ry >= 0 ? split(ry, yw) : split(-ry, yw).map(x => -x);
       rushers.forEach((p, i) => { if (cars[i] > 0) { const r = row(p); r[SI.car] = cars[i]; r[SI.ry] = yds[i]; } });
       const live = rushers.filter((p, i) => cars[i] > 0);
@@ -896,11 +929,11 @@
     // receiving adds up to the passing line; the top target usually gets a big share, like real games
     const rec = R.recv;
     if (rec.length) {
-      const tw = rec.map(p => Math.max(0.2, A[p].tgt) * gamma(rng, 4));
+      const tw = rec.map(p => Math.pow(R.W.tgt[p], TUNE.tgtPow) * gamma(rng, TUNE.tgtNoise));
       const tgts = split(Math.max(cmp, Math.round(att * 0.95)), tw);
-      const recs = split(cmp, tgts.map((x, i) => x * (A[rec[i]].tgt ? clamp(A[rec[i]].rec / A[rec[i]].tgt, 0.45, 0.9) : 0.65) + 0.001));
+      const recs = split(cmp, tgts.map((x, i) => x * clamp(R.E[rec[i]].cr, 0.45, 0.9) + 0.001));
       recs.forEach((r2, i) => { if (tgts[i] < r2) tgts[i] = r2; });
-      const yw = rec.map((p, i) => recs[i] * Math.max(3, A[p].rec ? A[p].wy / A[p].rec : 10) * gamma(rng, 4));
+      const yw = rec.map((p, i) => recs[i] * R.E[p].ypr * gamma(rng, TUNE.ydNoise));
       const yds = split(py, yw);
       rec.forEach((p, i) => { if (tgts[i] > 0) { const r = row(p); r[SI.rec] = recs[i]; r[SI.tgt] = tgts[i]; r[SI.wy] = yds[i]; } });
       const catchers = rec.filter((p, i) => recs[i] > 0);
@@ -914,9 +947,9 @@
     if (!d.length) return;
     const row = p => { if (!out.has(p)) out.set(p, Array(NS).fill(0)); return out.get(p); };
     // tackles: the real total from the template, spread over ~20 players like a real game (starters plus special teams)
-    const tk = split(opp.tkl, d.map(p => Math.pow(A[p].tkl, 1.05) * gamma(rng, 4)));
+    const tk = split(opp.tkl, d.map(p => Math.pow(R.W.tkl[p] || 0.002, TUNE.tklPow) * gamma(rng, TUNE.tklNoise)));
     d.forEach((p, i) => { if (tk[i] > 0) row(p)[SI.tkl] = tk[i]; });
-    const sw = d.map(p => (A[p].dsk || 0) + (PS.players[p][2] === 'DB' ? 0.01 : 0.05));
+    const sw = d.map(p => Math.pow((R.W.dsk[p] || 0) + (PS.players[p][2] === 'DB' ? 0.005 : 0.02), TUNE.skPow));
     for (let k = 0; k < opp.sacked; k++) {
       const a1 = pickOne(rng, d, sw);
       if (rng() < 0.11 && d.length > 1) {          // a shared sack: half each
@@ -926,9 +959,10 @@
       }
       row(a1)[SI.dsk]++;
     }
-    for (let k = 0; k < opp.ints; k++) row(pickOne(rng, d, d.map(p => (A[p].dint || 0) + (PS.players[p][2] === 'DB' ? 0.05 : 0.005))))[SI.dint]++;
+    const iw = d.map(p => Math.pow((R.W.dint[p] || 0) + (PS.players[p][2] === 'DB' ? 0.04 : 0.004), TUNE.intPow));
+    for (let k = 0; k < opp.ints; k++) row(pickOne(rng, d, iw))[SI.dint]++;
     const pds = Math.max(opp.ints, opp.pd);
-    for (let k = 0; k < pds; k++) row(pickOne(rng, d, d.map(p => (A[p].pd || 0) + (PS.players[p][2] === 'DB' ? 0.1 : 0.01))))[SI.pd]++;
+    for (let k = 0; k < pds; k++) row(pickOne(rng, d, d.map(p => (R.W.pd[p] || 0) + (PS.players[p][2] === 'DB' ? 0.03 : 0.003))))[SI.pd]++;
   }
 
   // Box score for a game: real stats if it's been played, otherwise a projection that fits your pick
@@ -1292,7 +1326,7 @@
     const ws = side === 'h' ? ln : -ln;
     const em = Math.max(3, ws);
     const wins = HIST ? HIST.wins : [[23, 20, 9], [27, 24, 8], [20, 17, 7], [27, 20, 6], [24, 17, 5], [24, 10, 4], [31, 24, 4], [23, 17, 4], [30, 27, 4], [27, 17, 4], [17, 14, 3], [34, 20, 2]];
-    const [w, l] = pickWeighted(wins.map(([w, l, n]) => [[w, l], n * Math.exp(-((w - l - em) ** 2) / 200 - ((w + l - total) ** 2) / 200)]));
+    const [w, l] = pickWeighted(wins.map(([w, l, n]) => [[w, l], n * Math.exp(-((w - l - em) ** 2) / TUNE.mSig - ((w + l - total) ** 2) / TUNE.tSig)]));
     return side === 'h' ? [l, w] : [w, l];
   }
   function pickWeighted(list) {
@@ -1385,7 +1419,17 @@
   }
   function loadStats(q) {
     return fetch('nfl-2026-stats.json?' + q, { cache: q.startsWith('t=') ? 'no-store' : 'default' }).then(r => r.json())
-      .then(d => { PS = d; return fetch('nfl-box-templates.json?' + q).then(r => r.json()).then(t => { TPL = t.rows; }).catch(() => { TPL = null; }); })
+      .then(d => {
+        PS = d;
+        return Promise.all([
+          fetch('nfl-box-history.json?v=1').then(r => r.json()).catch(() => null),
+          fetch('nfl-box-templates.json?' + q).then(r => r.json()).catch(() => null),
+        ]).then(([h, t]) => {
+          TPL = [...(h ? h.rows.map(r => r.slice(0, 13)) : []), ...(t ? t.rows : [])];
+          if (!TPL.length) TPL = null;
+          SHARES = h ? h.shares : null;
+        });
+      })
       .then(() => { if (!PS) return; projCache.clear(); buildProfiles(); render(); }).catch(() => { /* stats are optional */ });
   }
   function showUpdated() {
@@ -1548,6 +1592,6 @@
     render();
     loadStats('v=' + Math.floor(Date.now() / 600000));
   }
-  if (/pptest/.test(location.search)) window.__pp = { standings, result, project, SK, get PS() { return PS; }, get G26() { return SEAS[2026].G; }, get G() { return G; }, get picks() { return picks; }, set picks(v) { picks = v; }, sync, render };
+  if (/pptest/.test(location.search)) window.__pp = { standings, result, project, SK, leaders, boxFor, makeScore, setPick, TUNE, clearCache: () => projCache.clear(), get scores() { return scores; }, get PS() { return PS; }, get G26() { return SEAS[2026].G; }, get G() { return G; }, get picks() { return picks; }, set picks(v) { picks = v; }, sync, render };
   start();
 })();

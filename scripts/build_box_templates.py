@@ -1,4 +1,4 @@
-"""Build nfl-box-templates.json: real team box-score totals from every 2024-2026 regular-season game.
+"""Build nfl-box-templates.json: real team box-score totals from every 2026 regular-season game so far.
 The Playoff Predictor builds a projected box score by picking a real game where a team scored about the
 same as the score you picked, so team totals (and how they move with the score) come from real games.
 Row: [points, opp points, att, cmp, pass yds, pass td, int, sacked, carries, rush yds, rush td,
@@ -9,7 +9,7 @@ from collections import defaultdict
 REL = "https://github.com/nflverse/nflverse-data/releases/download/stats_player/stats_player_week_{}.csv"
 GAMES = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
 OUT = pathlib.Path(__file__).resolve().parent.parent / "nfl-box-templates.json"
-YEARS = (2024, 2025, 2026)
+YEARS = (2026,)   # past seasons are in nfl-box-history.json (scripts/build_box_history.py)
 
 
 def get(url):
