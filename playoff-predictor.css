@@ -593,3 +593,9 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
   .pp-share-menu { margin: 0 0 10px; }
   .pp-real { font-size: .52rem; }
 }
+
+.pp-img-size { align-self: flex-start; }
+.pp-img-card img.story { max-height: 64vh; }
+.pp-img-tip { margin: 0; font-size: .8rem; color: var(--quiet); line-height: 1.4; }
+.pp-img-btns .pp-btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+.pp-img-card img { width: auto; max-width: 100%; align-self: center; }

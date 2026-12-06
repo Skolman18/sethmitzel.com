@@ -1649,20 +1649,70 @@
       else { x.fillStyle = SLATE; x.font = sans(500, 24); x.fillText('Champion not picked yet', 530, sY + 58); }
     }
     x.fillStyle = QUIET; x.font = sans(600, 22); x.fillText('NFL Playoff Predictor · sethmitzel.com', 50, H - 40);
-    imgName = `${yearOf()}-${kind === 'bracket' ? 'playoff-bracket' : 'playoff-picture'}.png`;
-    imgBlob = await new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } });
-    if (!imgBlob) {                    // a logo server without image permissions blocks export; redraw with badges
+    imgKind = kind;
+    imgCanvas = cv;
+    const ok = await buildBlob();
+    if (!ok) {                         // a logo server without image permissions blocks export; redraw with badges
       Object.keys(logos).forEach(k => { logos[k] = null; });
       for (const k in logoCache) logoCache[k] = Promise.resolve(null);
       return makeImage(kind);
     }
+    showImage();
+  }
+  let imgCanvas = null, imgKind = 'picture', imgSize = 'post';
+  // Story size (9:16) for Instagram and Snapchat stories: the same graphic on a tall navy card
+  async function buildBlob() {
+    let cv = imgCanvas;
+    if (imgSize === 'story') {
+      const st2 = document.createElement('canvas');
+      st2.width = 1080; st2.height = 1920;
+      const x = st2.getContext('2d');
+      x.fillStyle = '#14234f'; x.fillRect(0, 0, 1080, 1920);
+      x.drawImage(imgCanvas, 40, 285, 1000, 1250);
+      x.fillStyle = '#c9d2ea'; x.font = '600 34px "Instrument Sans", Helvetica, Arial, sans-serif'; x.textAlign = 'center';
+      x.fillText('My NFL playoff picks', 540, 200);
+      x.font = '600 30px "Instrument Sans", Helvetica, Arial, sans-serif'; x.fillStyle = '#8fa0cf';
+      x.fillText('sethmitzel.com', 540, 1650);
+      cv = st2;
+    }
+    imgName = `${yearOf()}-${imgKind === 'bracket' ? 'playoff-bracket' : 'playoff-picture'}${imgSize === 'story' ? '-story' : ''}.png`;
+    imgBlob = await new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } });
+    return !!imgBlob;
+  }
+  function showImage() {
     const url = URL.createObjectURL(imgBlob);
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([imgBlob], imgName, { type: 'image/png' })] }));
+    const canCopy = !!(navigator.clipboard && window.ClipboardItem);
     const m = $('#pp-img');
-    m.innerHTML = `<div class="pp-img-card"><img src="${url}" alt="Shareable image of your ${kind === 'bracket' ? 'bracket' : 'playoff picture'}">
-      <div class="pp-img-btns"><button class="pp-btn" data-act="img-share">Share</button>
-      <a class="pp-btn pp-btn-quiet" href="${url}" download="${imgName}">Save image</a>
-      <button class="pp-btn pp-btn-quiet" data-act="img-close">Close</button></div></div>`;
+    m.innerHTML = `<div class="pp-img-card" role="dialog" aria-label="Share image">
+      <div class="pp-seg pp-img-size">${[['post', 'Post 4:5'], ['story', 'Story 9:16']].map(([k, n]) => `<button data-img-size="${k}" class="${imgSize === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <img src="${url}" alt="Your ${imgKind === 'bracket' ? 'bracket' : 'playoff picture'}" class="${imgSize}">
+      <div class="pp-img-btns">
+        ${canShare ? '<button class="pp-btn pp-btn-go" data-act="img-share">Share…</button>' : ''}
+        ${canCopy ? '<button class="pp-btn" data-act="img-copy">Copy image</button>' : ''}
+        <button class="pp-btn${canShare ? ' pp-btn-quiet' : ''}" data-act="img-save">Save image</button>
+        <button class="pp-btn pp-btn-quiet" data-act="img-close">Close</button>
+      </div>
+      <p class="pp-img-tip">${canShare ? 'Share… opens Messages, Snapchat, Instagram, X, Facebook and the rest of your apps. ' : ''}Tip: on a phone you can also press and hold the picture to save it to Photos or copy it.</p>
+    </div>`;
     m.hidden = false;
+  }
+  async function copyImage() {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': imgBlob })]);
+      toast('Image copied. Paste it into a text, DM or post.');
+    } catch (e) { toast('Your browser blocked copying. Press and hold the picture, or use Save image.'); }
+  }
+  async function saveImage() {
+    const file = new File([imgBlob], imgName, { type: 'image/png' });
+    const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // iPhone: the share sheet's "Save Image" puts it in Photos (a download would land in Files instead)
+    if (iOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); } catch (e) { /* closed */ }
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(imgBlob); a.download = imgName; document.body.appendChild(a); a.click(); a.remove();
+    toast('Image saved to your downloads.');
   }
   async function shareImage() {
     if (!imgBlob) return;
@@ -1855,6 +1905,8 @@
     if (name === 'share-picture' || name === 'share-bracket') { acct.shareOpen = false; renderShareMenu(); makeImage(name === 'share-bracket' ? 'bracket' : 'picture'); return; }
     if (name === 'img-close') { $('#pp-img').hidden = true; return; }
     if (name === 'img-share') { shareImage(); return; }
+    if (name === 'img-copy') { copyImage(); return; }
+    if (name === 'img-save') { saveImage(); return; }
     if (name === 'replay-pick' || name === 'replay-close') { acct.replayOpen = name === 'replay-pick' ? !acct.replayOpen : false; renderReplayPicker(); return; }
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
@@ -1910,6 +1962,7 @@
   }
 
   function bind() {
+    document.addEventListener('click', e => { if (e.target.id === 'pp-img') e.target.hidden = true; });
     document.addEventListener('dblclick', e => {
       const row = e.target.closest('.pp-game');
       if (!row || cur !== 2026 || e.target.closest('button, input, .pp-box')) return;
@@ -1955,6 +2008,11 @@
     document.addEventListener('click', e => {
       const el = e.target.closest('button');
       if (!el || el.disabled || !el.closest('.pp')) return;
+      if (el.dataset.imgSize) {
+        imgSize = el.dataset.imgSize;
+        buildBlob().then(showImage);
+        return;
+      }
       if (el.dataset.box != null) {
         const i = +el.dataset.box;
         if (view.open.has(i)) view.open.delete(i); else view.open.add(i);
