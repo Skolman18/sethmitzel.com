@@ -56,6 +56,7 @@
   const SEAS = {
     2026: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, box: {} },
     2027: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, raw: null, key: '' },
+    R: { G: [], POST: [], picks: {}, ppicks: {}, scores: {}, sig: {}, year: null, start: 1, cities: {} },   // replay of a past season
   };
   let cur = 2026;
   let G = SEAS[2026].G, POST = SEAS[2026].POST, picks = SEAS[2026].picks, ppicks = SEAS[2026].ppicks, scores = SEAS[2026].scores;
@@ -73,7 +74,11 @@
   }
   const view = { week: 1, conf: 'AFC', bottom: 'div', week26: 1, week27: 1, open: new Set(), leadPicks: true };
   const STORE = 'pp-nfl-2026';
-  const SB_NAME = { 2026: 'Super Bowl LXI', 2027: 'Super Bowl LXII' };
+  const yearOf = () => (cur === 'R' ? SEAS.R.year : cur);
+  const roman = n => [[50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
+  const sbName = () => 'Super Bowl ' + roman(yearOf() - 1965);
+  const wildCards = () => (yearOf() >= 2020 ? 3 : 2);              // 7-team playoffs since 2020, 6 before
+  const maxWeek = () => G.reduce((m, g) => Math.max(m, g.week), 0) || 18;
   const DIV_CODE = { 'AFC East': 'AE', 'AFC North': 'AN', 'AFC South': 'AS', 'AFC West': 'AW', 'NFC East': 'NE', 'NFC North': 'NN', 'NFC South': 'NS', 'NFC West': 'NW' };
   const KIND = { div: 'Division game', conf: 'Conference rotation', inter: 'Interconference rotation', place: 'Same-place game', x17: '17th game' };
 
@@ -249,7 +254,7 @@
       const winners = DIVS.map(d => div[c + ' ' + d][0]);
       const top = rank(winners, 'wc', logs[c]);
       const rest = rank(ABBRS.filter(a => T[a].conf === c && !winners.includes(a)), 'wc', logs[c]);
-      seeds[c] = [...top, ...rest.slice(0, 3)];
+      seeds[c] = [...top, ...rest.slice(0, wildCards())];
       order[c] = [...top, ...rest];
     }
     return { S, rank, div, seeds, order, logs, mark: marks(S, seeds) };
@@ -285,7 +290,7 @@
         const divs = new Set(threats.map(b => T[b].dv));
         let m = '';
         if (!divThreat) m = threats.length === 0 ? 'z' : 'y';
-        else if (threats.length - divs.size <= 2) m = 'x';
+        else if (threats.length - divs.size <= wildCards() - 1) m = 'x';
         if (!m) {
           // elimination: teams that are sure to finish ahead of us even if we win out
           const ahead = others.filter(b => lo(b) > hi(a) + EPS);
@@ -293,7 +298,7 @@
           const byDiv = {};
           ahead.forEach(b => { byDiv[T[b].dv] = (byDiv[T[b].dv] || 0) + 1; });
           const wildcardsTaken = Object.values(byDiv).reduce((n, k) => n + Math.max(0, k - 1), 0);
-          if (blockedDiv && wildcardsTaken >= 3) m = 'e';
+          if (blockedDiv && wildcardsTaken >= wildCards()) m = 'e';
         }
         out[a] = m;
       }
@@ -326,20 +331,21 @@
     for (const c of CONFS) {
       const s = st.seeds[c];
       const seedOf = a => s.indexOf(a) + 1;
-      const wc = [[2, 7], [3, 6], [4, 5]].map(([h, a]) => mk('w', c, s[h - 1], s[a - 1]));
+      const byes = wildCards() === 3 ? [s[0]] : [s[0], s[1]];
+      const wc = (wildCards() === 3 ? [[2, 7], [3, 6], [4, 5]] : [[3, 6], [4, 5]]).map(([h, a]) => mk('w', c, s[h - 1], s[a - 1]));
       let dv;
       if (wc.every(g => g.winner)) {
-        const rem = [s[0], ...wc.map(g => g.winner)].sort((x, y) => seedOf(x) - seedOf(y));
+        const rem = [...byes, ...wc.map(g => g.winner)].sort((x, y) => seedOf(x) - seedOf(y));
         dv = [mk('d', c, rem[0], rem[3]), mk('d', c, rem[1], rem[2])];
       } else {
-        dv = [mk('d', c, s[0], null), mk('d', c, null, null)];
+        dv = byes.length === 2 ? [mk('d', c, s[0], null), mk('d', c, s[1], null)] : [mk('d', c, s[0], null), mk('d', c, null, null)];
       }
       let cg;
       if (dv.every(g => g.winner)) {
         const rem = dv.map(g => g.winner).sort((x, y) => seedOf(x) - seedOf(y));
         cg = mk('c', c, rem[0], rem[1]);
       } else cg = mk('c', c, null, null);
-      out[c] = { wc, dv, cg, seedOf };
+      out[c] = { wc, dv, cg, seedOf, byes };
     }
     out.sb = mk('s', null, out.AFC.cg.winner, out.NFC.cg.winner);
     return out;
@@ -358,7 +364,7 @@
         [g.home, g.away].forEach(a => alive(a, 1.5, 'In Wild Card round'));
         if (g.loser) alive(g.loser, 1, 'Lost in Wild Card');
       });
-      alive(st.seeds[c][0], 2.5, 'In Divisional round');
+      br[c].byes.forEach(a => alive(a, 2.5, 'In Divisional round'));
       b.wc.forEach(g => { if (g.winner) alive(g.winner, 2.5, 'In Divisional round'); });
       b.dv.forEach(g => { if (g.loser) alive(g.loser, 2, 'Lost in Divisional'); });
       b.dv.forEach(g => { if (g.winner) alive(g.winner, 3.5, 'In Conference title game'); });
@@ -504,8 +510,56 @@
   function switchSeason(season) {
     if (season === cur) return;
     view['week' + String(cur).slice(2)] = view.week;
+    if (cur === 'R') setCities(false);
     use(season);
-    view.week = view['week' + String(season).slice(2)];
+    if (season === 'R') setCities(true);
+    view.week = view['week' + String(season).slice(2)] || 1;
+  }
+  // relocated teams show the city they played in that year (San Diego, St. Louis, Oakland)
+  const HOME_CITY = {};
+  function setCities(on) {
+    for (const a in SEAS.R.cities) {
+      if (!(a in HOME_CITY)) HOME_CITY[a] = T[a].city;
+      T[a].city = on ? SEAS.R.cities[a] : HOME_CITY[a];
+    }
+  }
+
+  // ---------- Replay a past season ----------
+  async function loadReplay(year, start) {
+    const d = await fetch(`nfl-history/${year}.json?v=1`).then(r => r.json());
+    const R = SEAS.R;
+    if (cur === 'R') setCities(false);
+    R.year = year; R.start = start; R.cities = d.cities || {};
+    R.G = d.games.filter(g => g.type === 'REG').map((g, i) => {
+      const x = { ...g, i, ras: g.as, rhs: g.hs };
+      if (g.week >= start) { x.as = null; x.hs = null; }          // games from the jump-in week on are yours to pick
+      return x;
+    });
+    R.POST = start > 18 ? d.games.filter(g => g.type !== 'REG') : [];
+    R.realPost = d.games.filter(g => g.type !== 'REG');
+    R.picks = {}; R.ppicks = {}; R.scores = {};
+    view.weekR = Math.min(start, R.G.reduce((m, g) => Math.max(m, g.week), 0));
+    if (cur !== 'R') { view['week' + String(cur).slice(2)] = view.week; }
+    use('R');
+    setCities(true);
+    view.week = view.weekR;
+    acct.replayOpen = false;
+    render();
+    toast(`Replaying ${year}${start > 1 ? ` from Week ${start}` : ''}. Real results show after you pick each game.`);
+  }
+  function renderReplayPicker() {
+    const box = $('#pp-replay');
+    if (!acct.replayOpen) { box.hidden = true; return; }
+    box.hidden = false;
+    const years = []; for (let y = 2025; y >= 2006; y--) years.push(y);
+    box.innerHTML = `<form class="pp-replay-form" data-replay-form>
+      <span class="pp-replay-title">Replay a past season</span>
+      <label><span>Season</span><select name="y">${years.map(y => `<option value="${y}"${SEAS.R.year === y ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
+      <label><span>Jump in at</span><select name="w">${Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join('')}</select></label>
+      <button class="pp-btn pp-btn-sm" type="submit">Load season</button>
+      <button class="pp-btn pp-btn-quiet pp-btn-sm" type="button" data-act="replay-close">Cancel</button>
+      <small>Weeks before the one you jump in at keep their real results.</small>
+    </form>`;
   }
 
   // ---------- Small render helpers ----------
@@ -547,9 +601,11 @@
   // ---------- Render: week strip ----------
   function renderWeeks() {
     const ready = SEAS[2027].G.length > 0;
-    $('#pp-seasons').innerHTML = [2026, 2027].map(y => `<button data-season="${y}" class="${cur === y ? 'on' : ''}" role="tab" aria-selected="${cur === y}">${y}${y === 2027 && !ready ? ' <span class="pp-lock" aria-label="locked">🔒</span>' : ''}</button>`).join('');
+    $('#pp-seasons').innerHTML = [2026, 2027].map(y => `<button data-season="${y}" class="${cur === y ? 'on' : ''}" role="tab" aria-selected="${cur === y}">${y}${y === 2027 && !ready ? ' <span class="pp-lock" aria-label="locked">🔒</span>' : ''}</button>`).join('')
+      + (cur === 'R' ? `<button class="on pp-replay-on" data-act="replay-pick" title="Replaying ${SEAS.R.year}. Click to pick another season.">${SEAS.R.year} ⟲</button>`
+        : `<button class="pp-replay-btn" data-act="replay-pick" title="Replay a past season (2006–2025)" aria-label="Replay a past season">⟲</button>`);
     let h = '';
-    for (let w = 1; w <= 18; w++) {
+    for (let w = 1; w <= maxWeek(); w++) {
       const gs = weekGames(w);
       const done = gs.filter(g => result(g)).length;
       const pct = gs.length ? Math.round(100 * done / gs.length) : 0;
@@ -596,7 +652,7 @@
     const byes = ABBRS.filter(a => !playing.has(a));
     const when = first.date ? `${fmtDate(first.date)} – ${fmtDate(last.date)} · ` : (w === 18 ? 'All division games · ' : '');
     let h = `<div class="pp-week-head">
-      <div><h2>${cur} · Week ${w}</h2><p>${when}${done} of ${gs.length} decided${finals ? ` · ${finals} final` : ''}</p></div>
+      <div><h2>${yearOf()} · Week ${w}</h2><p>${when}${done} of ${gs.length} decided${finals ? ` · ${finals} final` : ''}${cur === 'R' ? replayTally() : ''}</p></div>
       <div class="pp-week-btns">
         <button class="pp-btn" data-act="fav-week" ${done === gs.length ? 'disabled' : ''}>Pick favorites</button>
         <button class="pp-btn pp-btn-quiet" data-act="clear-week" ${done === finals ? 'disabled' : ''}>Clear week</button>
@@ -615,7 +671,7 @@
         ${teamBtn(g, 'a', st, r)}
         ${scoreBox(g, 'a')}
         <div class="pp-mid">
-          <span class="pp-info">${info}${g.site === 'Neutral' ? ' · N' : ''}</span>
+          <span class="pp-info">${cur === 'R' && r && g.ras != null && !fin ? realLine(g, r) : info + (g.site === 'Neutral' ? ' · N' : '')}</span>
           <span class="pp-row2">${g.spread != null || g.pspread != null ? `<span class="pp-line">${spreadStr(g)}</span>` : ''}${fin ? '' : `<button class="pp-tie${r === 't' ? ' on' : ''}" data-g="${g.i}" data-pick="t" tabindex="-1" aria-pressed="${r === 't'}">Tie</button>`}</span>
         </div>
         ${scoreBox(g, 'h')}
@@ -626,9 +682,22 @@
     }
     h += `<div class="pp-pager">
       ${w > 1 ? `<button class="pp-btn pp-btn-quiet" data-week="${w - 1}">← Week ${w - 1}</button>` : '<span></span>'}
-      ${w < 18 ? `<button class="pp-btn" data-week="${w + 1}">Week ${w + 1} →</button>` : `<button class="pp-btn" data-week="po">On to the ${cur} playoffs →</button>`}
+      ${w < maxWeek() ? `<button class="pp-btn" data-week="${w + 1}">Week ${w + 1} →</button>` : `<button class="pp-btn" data-week="po">On to the ${yearOf()} playoffs →</button>`}
     </div>`;
     $('#pp-main').innerHTML = h;
+  }
+
+  // After you pick a replayed game, show what really happened
+  function realLine(g, r) {
+    const real = g.rhs > g.ras ? 'h' : g.ras > g.rhs ? 'a' : 't';
+    const w = real === 'h' ? g.home : real === 'a' ? g.away : 'Tie';
+    const sc = `${Math.max(g.ras, g.rhs)}-${Math.min(g.ras, g.rhs)}`;
+    return `<span class="pp-real ${real === r ? 'hit' : 'miss'}" title="What really happened">${real === r ? '✓' : '✗'} ${w} ${sc}</span>`;
+  }
+  function replayTally() {
+    const done = G.filter(g => g.ras != null && g.week >= SEAS.R.start && picks[g.i]);
+    const hit = done.filter(g => (g.rhs > g.ras ? 'h' : g.ras > g.rhs ? 'a' : 't') === picks[g.i]).length;
+    return done.length ? ` · You matched reality on ${hit} of ${done.length}` : '';
   }
 
   // ---------- Render: playoff picture sidebar ----------
@@ -679,7 +748,7 @@
     const col = (cls, title, inner) => `<div class="pp-col ${cls}"><h3>${title}</h3><div class="pp-col-body">${inner}</div></div>`;
     const confCols = c => {
       const x = b[c];
-      const bye = `<div class="pp-match pp-bye"><span class="pp-mlabel">Bye</span><div class="pp-bt"><span class="pp-bseed">1</span>${badge(st.seeds[c][0], 'sm')}<span class="pp-bname">${esc(T[st.seeds[c][0]].name)}</span></div></div>`;
+      const bye = x.byes.map((a, i) => `<div class="pp-match pp-bye"><span class="pp-mlabel">Bye</span><div class="pp-bt"><span class="pp-bseed">${i + 1}</span>${badge(a, 'sm')}<span class="pp-bname">${esc(T[a].name)}</span></div></div>`).join('');
       return {
         wc: col(`pp-${c.toLowerCase()}-wc`, `${c} Wild Card`, bye + x.wc.map(g => matchCard(g, b)).join('')),
         dv: col(`pp-${c.toLowerCase()}-dv`, `${c} Divisional`, x.dv.map(g => matchCard(g, b)).join('')),
@@ -688,10 +757,10 @@
     };
     const A = confCols('AFC'), N = confCols('NFC');
     const champ = b.sb.winner;
-    const sb = col('pp-sb', SB_NAME[cur], `${matchCard(b.sb, b)}
+    const sb = col('pp-sb', sbName(), `${matchCard(b.sb, b)}
       <div class="pp-champ${champ ? ' on' : ''}">${champ ? `${badge(champ)}<span><small>Champion</small><b>${esc(T[champ].city)} ${esc(T[champ].name)}</b></span>` : '<span><small>Champion</small><b>Pick the bracket</b></span>'}</div>`);
     $('#pp-main').innerHTML = `<div class="pp-week-head">
-      <div><h2>${cur} Playoffs</h2><p>${left ? `Seeds use the current standings. ${left} regular-season game${left === 1 ? '' : 's'} still not picked.` : 'Regular season is fully decided. Click a team to send it on.'}</p></div>
+      <div><h2>${yearOf()} Playoffs</h2><p>${left ? `Seeds use the current standings. ${left} regular-season game${left === 1 ? '' : 's'} still not picked.` : 'Regular season is fully decided. Click a team to send it on.'}</p></div>
       <div class="pp-week-btns">
         ${cur === 2026 && !left ? '<button class="pp-btn pp-btn-go" data-season="2027">Start the 2027 season →</button>' : ''}
         <button class="pp-btn" data-act="po-chalk">Pick higher seeds</button>
@@ -741,7 +810,7 @@
         <thead><tr><th>Pick</th><th>Team</th><th>Record</th><th>SOS</th><th>Status</th></tr></thead><tbody>
         ${part.map(r => { const s = st.S[r.a]; return `<tr class="${r.pick === 19 ? 'pp-cut-top' : ''}"><td class="pp-num pp-pick">${r.pick}</td>${teamCell(r.a, true)}<td>${recStr(s.rec)}</td><td>${pctStr(s.sos)}</td><td class="pp-status${r.playoff ? ' po' : ''}">${r.label}</td></tr>`; }).join('')}
         </tbody></table></div></div>`).join('')}</div>
-        <p class="pp-note">${cur + 1} NFL Draft, first round. Picks 1–18 go to non-playoff teams, worst record first; ties go to the team with the easier strength of schedule, then division or conference tiebreakers. Picks 19–32 go to playoff teams by the round they're knocked out. Trades and forfeited picks aren't shown.</p>`;
+        <p class="pp-note">${yearOf() + 1} NFL Draft, first round. Picks 1–${32 - 2 * (wildCards() + 4)} go to non-playoff teams, worst record first; ties go to the team with the easier strength of schedule, then division or conference tiebreakers. Picks ${33 - 2 * (wildCards() + 4)}–32 go to playoff teams by the round they're knocked out. Trades and forfeited picks aren't shown.</p>`;
     }
     $('#pp-bottom-body').innerHTML = h;
   }
@@ -1392,6 +1461,8 @@
   }
   function bindAcct() {
     document.addEventListener('submit', e => {
+      const rf = e.target.closest('[data-replay-form]');
+      if (rf) { e.preventDefault(); loadReplay(+rf.y.value, +rf.w.value).catch(() => toast('Couldn’t load that season. Try again.')); return; }
       const f = e.target.closest('[data-acct-form]');
       if (!f) return;
       e.preventDefault();
@@ -1460,6 +1531,148 @@
         acctAction(async () => { await rpc('pp_delete', { p_token: acct.token, p_id: id }); await refreshList(); toast('Deleted'); });
       }
     });
+  }
+
+
+  // ---------- Shareable images ----------
+  function renderShareMenu() {
+    const m = $('#pp-share');
+    m.hidden = !acct.shareOpen;
+    if (!acct.shareOpen) return;
+    m.innerHTML = `<button class="pp-btn pp-btn-sm" data-act="share-picture">Image: playoff picture</button>
+      <button class="pp-btn pp-btn-sm" data-act="share-bracket">Image: bracket</button>
+      <button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="share-link">Copy link to my picks</button>`;
+  }
+  const logoCache = {};
+  function loadLogo(a) {
+    if (logoCache[a]) return logoCache[a];
+    return (logoCache[a] = new Promise(res => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      const done = ok => res(ok ? im : null);
+      const t = setTimeout(() => done(false), 3000);
+      im.onload = () => { clearTimeout(t); done(true); };
+      im.onerror = () => { clearTimeout(t); done(false); };
+      im.src = logo(a);
+    }));
+  }
+  let imgBlob = null, imgName = '';
+  async function makeImage(kind) {
+    const st = standings();
+    const b = bracket(st);
+    const teams = [...new Set([...CONFS.flatMap(c => st.order[c].slice(0, 10))])];
+    const logos = {};
+    await Promise.all(teams.map(async a => { logos[a] = await loadLogo(a); }));
+    try { await document.fonts.ready; } catch (e) { /* fine */ }
+    const W = 1080, H = 1350, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    const NAVY = '#14234f', BLUE = '#2f5bd3', SLATE = '#4a5875', QUIET = '#8a93a8', PAPER = '#f3f5f9';
+    const serif = s2 => `500 ${s2}px "Source Serif 4", Georgia, serif`, sans = (w, s2) => `${w} ${s2}px "Instrument Sans", Helvetica, Arial, sans-serif`;
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = NAVY; x.fillRect(0, 0, W, 190);
+    x.fillStyle = '#fff'; x.font = serif(64); x.textBaseline = 'alphabetic';
+    x.fillText(kind === 'bracket' ? `${yearOf()} Playoff Bracket` : `${yearOf()} Playoff Picture`, 60, 105);
+    x.font = sans(500, 28); x.fillStyle = '#c9d2ea';
+    const left = G.filter(g => !result(g)).length;
+    x.fillText(cur === 'R' ? `Replaying the ${yearOf()} season · my picks` : left ? `My picks so far · ${left} regular-season games still open` : 'My picks · full season', 60, 152);
+    const team = (a, X, Y, size, opts = {}) => {
+      if (!a) { x.fillStyle = '#e5e8ef'; x.fillRect(X, Y, size, size); x.fillStyle = QUIET; x.font = sans(700, size * 0.4); x.textAlign = 'center'; x.fillText('?', X + size / 2, Y + size * 0.68); x.textAlign = 'left'; return; }
+      if (logos[a] || opts.logo) x.drawImage(logos[a] || opts.logo, X, Y, size, size);
+      else {
+        x.fillStyle = T[a].bg; x.fillRect(X, Y, size, size);
+        x.fillStyle = T[a].ink; x.font = sans(700, size * 0.34); x.textAlign = 'center'; x.fillText(a, X + size / 2, Y + size * 0.62); x.textAlign = 'left';
+      }
+    };
+    const fit = (txt, maxW, font) => { x.font = font; let t = txt; while (t.length > 3 && x.measureText(t).width > maxW) t = t.slice(0, -2) + '…'; return t; };
+    if (kind === 'picture') {
+      CONFS.forEach((c, ci) => {
+        const X0 = 50 + ci * 500, Y0 = 240, CW = 480;
+        x.fillStyle = NAVY; x.fillRect(X0, Y0, CW, 56);
+        x.fillStyle = '#fff'; x.font = sans(700, 26); x.fillText(c, X0 + 18, Y0 + 37);
+        const rows = st.order[c].slice(0, st.seeds[c].length + 2);
+        rows.forEach((a, i) => {
+          const inP = i < st.seeds[c].length;
+          const Y = Y0 + 70 + i * 82 + (inP ? 0 : 30);
+          if (i === st.seeds[c].length) { x.fillStyle = QUIET; x.font = sans(700, 20); x.fillText('IN THE HUNT', X0 + 4, Y - 14); }
+          x.globalAlpha = inP ? 1 : 0.6;
+          x.fillStyle = QUIET; x.font = serif(30); x.textAlign = 'right'; x.fillText(String(i + 1), X0 + 36, Y + 44); x.textAlign = 'left';
+          team(a, X0 + 50, Y + 8, 52);
+          x.fillStyle = NAVY; x.font = sans(650, 32); x.fillText(fit(T[a].name, 230, sans(650, 32)), X0 + 118, Y + 40);
+          x.fillStyle = QUIET; x.font = sans(500, 20);
+          x.fillText(i === 0 ? 'Division winner · bye' : i < 4 ? (i === 1 && wildCards() === 2 ? 'Division winner · bye' : 'Division winner') : inP ? 'Wild card' : '', X0 + 118, Y + 66);
+          x.fillStyle = SLATE; x.font = sans(600, 30); x.textAlign = 'right'; x.fillText(recStr(st.S[a].rec), X0 + CW - 14, Y + 44); x.textAlign = 'left';
+          const m = st.mark[a];
+          if (m) { x.fillStyle = { z: NAVY, y: '#1f8a4c', x: BLUE, e: '#9aa3b8' }[m]; x.fillRect(X0 + CW - 140, Y + 22, 28, 28); x.fillStyle = '#fff'; x.font = sans(700, 20); x.textAlign = 'center'; x.fillText(m, X0 + CW - 126, Y + 43); x.textAlign = 'left'; }
+          x.globalAlpha = 1;
+          if (inP) { x.fillStyle = '#eef0f4'; x.fillRect(X0, Y + 78, CW, 2); }
+        });
+      });
+      const champ = b.sb.winner;
+      x.fillStyle = PAPER; x.fillRect(50, 1130, 980, 110);
+      if (champ) { team(champ, 74, 1148, 74); x.fillStyle = QUIET; x.font = sans(700, 20); x.fillText(sbName().toUpperCase() + ' CHAMPION', 170, 1180); x.fillStyle = NAVY; x.font = serif(40); x.fillText(`${T[champ].city} ${T[champ].name}`, 170, 1222); }
+      else { x.fillStyle = SLATE; x.font = sans(500, 26); x.fillText('Letters: z #1 seed · y division · x playoff spot · e eliminated', 74, 1195); }
+    } else {
+      // bracket: AFC on top, NFC below, Super Bowl at the bottom
+      const box = (g, X, Y, w2) => {
+        x.fillStyle = '#fff'; x.fillRect(X, Y, w2, 96); x.strokeStyle = '#d6dbe4'; x.lineWidth = 2; x.strokeRect(X, Y, w2, 96);
+        [g.away, g.home].forEach((a, k) => {
+          const Y2 = Y + k * 48;
+          const won = a && g.winner === a, lost = a && g.winner && !won;
+          x.globalAlpha = lost ? 0.4 : 1;
+          if (won) { x.fillStyle = a ? T[a].bg : NAVY; x.fillRect(X, Y2, 6, 48); }
+          const sd = a ? (b.AFC.seedOf(a) || b.NFC.seedOf(a)) : '';
+          x.fillStyle = QUIET; x.font = serif(22); x.fillText(String(sd || ''), X + 14, Y2 + 32);
+          team(a, X + 40, Y2 + 8, 32);
+          x.fillStyle = NAVY; x.font = sans(won ? 700 : 600, 24); x.fillText(a ? fit(T[a].name, w2 - 96, sans(won ? 700 : 600, 24)) : 'TBD', X + 82, Y2 + 33);
+          x.globalAlpha = 1;
+        });
+        x.fillStyle = '#eef0f4'; x.fillRect(X + 2, Y + 47, w2 - 4, 2);
+      };
+      CONFS.forEach((c, ci) => {
+        const Y0 = 230 + ci * 430;
+        x.fillStyle = NAVY; x.font = sans(700, 24); x.fillText(c, 50, Y0 + 8);
+        const cols = [['WILD CARD', b[c].wc], ['DIVISIONAL', b[c].dv], ['CHAMPIONSHIP', [b[c].cg]]];
+        cols.forEach(([label, gs], k) => {
+          const X = 50 + k * 335, cw2 = 310;
+          x.fillStyle = QUIET; x.font = sans(700, 18); x.fillText(label, X, Y0 + 44);
+          const n = gs.length, slot = 330 / n;
+          gs.forEach((g, i) => box(g, X, Y0 + 60 + i * slot + (slot - 96) / 2, cw2));
+        });
+      });
+      const sY = 1110;
+      x.fillStyle = QUIET; x.font = sans(700, 18); x.fillText(sbName().toUpperCase(), 50, sY - 12);
+      box(b.sb, 50, sY, 420);
+      const champ = b.sb.winner;
+      x.fillStyle = champ ? NAVY : PAPER; x.fillRect(500, sY, 530, 96);
+      if (champ) { team(champ, 520, sY + 14, 68); x.fillStyle = '#c9d2ea'; x.font = sans(700, 18); x.fillText('CHAMPION', 606, sY + 38); x.fillStyle = '#fff'; x.font = serif(34); x.fillText(fit(`${T[champ].city} ${T[champ].name}`, 400, serif(34)), 606, sY + 76); }
+      else { x.fillStyle = SLATE; x.font = sans(500, 24); x.fillText('Champion not picked yet', 530, sY + 58); }
+    }
+    x.fillStyle = QUIET; x.font = sans(600, 22); x.fillText('NFL Playoff Predictor · sethmitzel.com', 50, H - 40);
+    imgName = `${yearOf()}-${kind === 'bracket' ? 'playoff-bracket' : 'playoff-picture'}.png`;
+    imgBlob = await new Promise(res => { try { cv.toBlob(res, 'image/png'); } catch (e) { res(null); } });
+    if (!imgBlob) {                    // a logo server without image permissions blocks export; redraw with badges
+      Object.keys(logos).forEach(k => { logos[k] = null; });
+      for (const k in logoCache) logoCache[k] = Promise.resolve(null);
+      return makeImage(kind);
+    }
+    const url = URL.createObjectURL(imgBlob);
+    const m = $('#pp-img');
+    m.innerHTML = `<div class="pp-img-card"><img src="${url}" alt="Shareable image of your ${kind === 'bracket' ? 'bracket' : 'playoff picture'}">
+      <div class="pp-img-btns"><button class="pp-btn" data-act="img-share">Share</button>
+      <a class="pp-btn pp-btn-quiet" href="${url}" download="${imgName}">Save image</a>
+      <button class="pp-btn pp-btn-quiet" data-act="img-close">Close</button></div></div>`;
+    m.hidden = false;
+  }
+  async function shareImage() {
+    if (!imgBlob) return;
+    const file = new File([imgBlob], imgName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: imgName.replace('.png', '').replace(/-/g, ' ') }); } catch (e) { /* closed */ }
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(imgBlob); a.download = imgName; document.body.appendChild(a); a.click(); a.remove();
+      toast('Saved the image. Text or post it from your downloads.');
+    }
   }
 
   // ---------- Actions ----------
@@ -1639,6 +1852,10 @@
 
   function act(name, btn) {
     if (name.startsWith('acct')) return;          // handled by the account panel
+    if (name === 'share-picture' || name === 'share-bracket') { acct.shareOpen = false; renderShareMenu(); makeImage(name === 'share-bracket' ? 'bracket' : 'picture'); return; }
+    if (name === 'img-close') { $('#pp-img').hidden = true; return; }
+    if (name === 'img-share') { shareImage(); return; }
+    if (name === 'replay-pick' || name === 'replay-close') { acct.replayOpen = name === 'replay-pick' ? !acct.replayOpen : false; renderReplayPicker(); return; }
     const open = list => list.filter(g => !isFinal(g));
     switch (name) {
       case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) setPick(g.i, favorite(g)); }); break;
@@ -1658,10 +1875,15 @@
           return;
         }
         resetArmed = null; btn.textContent = 'Reset all'; btn.classList.remove('warn');
-        picks = {}; ppicks = {}; scores = {}; if (cur === 2026) { SEAS[2026].box = {}; resetHealth(); } sync(); toast(`All ${cur} picks cleared`); break;
+        picks = {}; ppicks = {}; scores = {}; if (cur === 2026) { SEAS[2026].box = {}; resetHealth(); } sync(); toast(`All ${yearOf()} picks cleared`); break;
       case 'update': update(btn); return;
+      case 'replay-pick': acct.replayOpen = !acct.replayOpen; renderReplayPicker(); return;
+      case 'replay-close': acct.replayOpen = false; renderReplayPicker(); return;
       case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
-      case 'share': {
+      case 'share': acct.shareOpen = !acct.shareOpen; renderShareMenu(); return;
+      case 'share-link': {
+        acct.shareOpen = false; renderShareMenu();
+        if (cur === 'R') { toast('Links share your 2026 and 2027 picks. For a replayed season, share an image instead.'); return; }
         const url = location.origin + location.pathname + '#' + encode();
         const done = () => toast('Link copied — anyone who opens it sees your picks');
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => prompt('Copy this link:', url));

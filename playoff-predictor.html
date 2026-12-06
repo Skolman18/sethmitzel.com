@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=58">
-<link rel="stylesheet" href="playoff-predictor.css?v=12">
+<link rel="stylesheet" href="playoff-predictor.css?v=13">
 </head>
 <body>
 <header class="site-header">
@@ -45,10 +45,12 @@
       <button class="pp-btn pp-btn-go" data-act="update" title="Reset to the real scores, standings, rosters and injury report as of today">Update</button>
       <button class="pp-btn" data-act="fav-all">Fill rest with favorites</button>
       <button class="pp-btn" data-act="sim">Simulate the rest</button>
-      <button class="pp-btn" data-act="share">Share my picks</button>
+      <button class="pp-btn" data-act="share" aria-haspopup="true">Share</button>
       <button class="pp-btn pp-btn-quiet" data-act="reset">Reset all</button>
       <button class="pp-btn pp-btn-acct" id="pp-acct-btn" data-act="acct" aria-expanded="false">Sign in to save</button>
     </div>
+    <div class="pp-share-menu" id="pp-share" hidden></div>
+    <div class="pp-replay" id="pp-replay" hidden></div>
     <div class="pp-acct" id="pp-acct" hidden></div>
 
     <div class="pp-layout">
@@ -64,6 +66,7 @@
     <p class="pp-note pp-foot">Tiebreakers follow the NFL's official steps (head-to-head, division, common games, conference, strength of victory and schedule, net points, then a coin toss), skipping the points-ranking steps. Your picks save on this device. Schedule and scores: nflverse.</p>
   </div>
   <div class="pp-toast" id="pp-toast" role="status"></div>
+  <div class="pp-img" id="pp-img" hidden></div>
 </main>
 
 <footer>
@@ -71,6 +74,6 @@
     <p>© 2026 Seth Mitzel</p>
   </div>
 </footer>
-<script src="playoff-predictor.js?v=17"></script>
+<script src="playoff-predictor.js?v=18"></script>
 </body>
 </html>

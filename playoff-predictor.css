@@ -563,3 +563,33 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 .pp-inj th { text-align: left; }
 .pp-simhurt td { background: #fff5f4; }
 @media (max-width: 640px) { .pp-out { font-size: .68rem; } .pp-out small { font-size: .62rem; } }
+
+/* ---- Replay a past season ---- */
+.pp-seasons .pp-replay-btn { font-size: 1rem; padding: 10px 11px; color: var(--quiet); }
+.pp-seasons .pp-replay-btn:hover { color: var(--navy); }
+.pp-seasons .pp-replay-on { white-space: nowrap; }
+.pp-replay { border: 1px solid #d6dbe4; background: var(--paper); padding: 12px 14px; margin: -8px 0 18px; }
+.pp-replay-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+.pp-replay-title { font-family: var(--display); font-size: 1.15rem; color: var(--navy); align-self: center; margin-right: 6px; }
+.pp-replay-form label { display: flex; flex-direction: column; gap: 4px; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); }
+.pp-replay-form select { font: 600 .95rem/1 var(--sans); color: var(--navy); padding: 7px 8px; border: 1px solid #cfd5df; background: var(--white); }
+.pp-replay-form small { flex-basis: 100%; font-size: .78rem; color: var(--quiet); }
+.pp-real { font-size: .66rem; font-weight: 700; white-space: nowrap; }
+.pp-real.hit { color: #1f8a4c; }
+.pp-real.miss { color: #b42318; }
+
+/* ---- Share menu + image preview ---- */
+.pp-share-menu { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 16px; padding: 10px; border: 1px solid #d6dbe4; background: var(--paper); }
+.pp-img { position: fixed; inset: 0; z-index: 30; background: rgba(15, 25, 60, .72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pp-img[hidden] { display: none; }
+.pp-img-card { background: var(--white); padding: 14px; max-width: 520px; width: 100%; max-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.pp-img-card img { width: 100%; height: auto; max-height: 72vh; object-fit: contain; border: 1px solid #d6dbe4; }
+.pp-img-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.pp-img-btns a.pp-btn { text-decoration: none; display: inline-flex; align-items: center; }
+@media (max-width: 640px) {
+  .pp-seasons .pp-replay-btn { padding: 6px 8px; font-size: .85rem; }
+  .pp-replay { margin: 0 0 10px; padding: 10px; }
+  .pp-replay-form select { font-size: 16px; }
+  .pp-share-menu { margin: 0 0 10px; }
+  .pp-real { font-size: .52rem; }
+}
