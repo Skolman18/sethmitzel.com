@@ -605,3 +605,19 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 .pp-ovr.good { background: #dbe5fb; color: var(--navy); }
 .pp-ovr.elite { background: var(--navy); color: var(--white); }
 @media (max-width: 640px) { .pp-ovr { min-width: 18px; font-size: .56rem; margin-right: 3px; } }
+
+/* team stats */
+.pp-ts-top { align-items: center; }
+.pp-ts-pick { display: inline-flex; align-items: center; gap: 8px; }
+.pp-ts-pick select { font: 600 1rem/1 var(--sans); color: var(--navy); padding: 8px 10px; border: 1px solid #cfd5df; background: var(--white); }
+.pp-ts-rec { font-size: .92rem; font-weight: 600; color: var(--slate); }
+.pp-ts-note { margin: 0 0 10px; }
+.pp-ts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pp-ts td, .pp-ts th { text-align: right; }
+.pp-ts th:first-child, .pp-ts td:first-child { text-align: left; }
+.pp-ts .pp-pn small { margin-left: 4px; }
+.pp-ts-total td { font-weight: 700; color: var(--navy) !important; border-top: 2px solid var(--navy) !important; background: var(--mist); }
+.pp-tlink { border: 0; background: none; padding: 0; font: inherit; font-weight: 650; color: var(--navy); cursor: pointer; text-decoration: underline; text-decoration-color: #cfd5df; text-underline-offset: 3px; }
+.pp-tlink:hover { color: var(--blue); text-decoration-color: var(--blue); }
+@media (max-width: 960px) { .pp-ts-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .pp-ts-pick select { font-size: 16px; padding: 6px 8px; } .pp-ts-rec { font-size: .78rem; } }

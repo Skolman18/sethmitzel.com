@@ -772,16 +772,18 @@
   // ---------- Render: bottom tabs ----------
   function renderBottom(st) {
     const tabs = [['div', 'Division standings'], ['conf', 'Conference standings'], ['draft', 'Draft order']];
-    if (cur === 2026) tabs.push(['lead', 'League leaders'], ['inj', 'Injuries']);
-    if ((view.bottom === 'lead' || view.bottom === 'inj') && cur !== 2026) view.bottom = 'div';
+    if (cur === 2026) tabs.push(['team', 'Team stats'], ['lead', 'League leaders'], ['inj', 'Injuries']);
+    if (['lead', 'inj', 'team'].includes(view.bottom) && cur !== 2026) view.bottom = 'div';
     $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-bottom="${k}" class="${view.bottom === k ? 'on' : ''}" role="tab" aria-selected="${view.bottom === k}">${n}</button>`).join('');
     const seedTag = a => {
       const c = T[a].conf, n = st.seeds[c].indexOf(a) + 1;
       return n ? `<sup class="pp-tag${n <= 4 ? ' div' : ''}">${n}</sup>` : '';
     };
-    const teamCell = (a, long) => `<td class="pp-tcell${st.mark[a] === 'e' ? ' elim' : ''}">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}<b>${esc(T[a].name)}</b></span>${markTag(st, a)}${seedTag(a)}</td>`;
+    const teamCell = (a, long) => `<td class="pp-tcell${st.mark[a] === 'e' ? ' elim' : ''}">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}${cur === 2026 && PS ? `<button class="pp-tlink" data-team-stats="${a}" title="See ${esc(T[a].name)} player stats">${esc(T[a].name)}</button>` : `<b>${esc(T[a].name)}</b>`}</span>${markTag(st, a)}${seedTag(a)}</td>`;
     let h = '';
-    if (view.bottom === 'inj') {
+    if (view.bottom === 'team') {
+      h = renderTeamStats(st);
+    } else if (view.bottom === 'inj') {
       h = renderInjuries();
     } else if (view.bottom === 'lead') {
       h = renderLeaders();
@@ -1369,6 +1371,71 @@
     }
     return tot;
   }
+  // Every player's totals for one team (a traded player's stats stay with the team he got them for)
+  function teamTotals(team, withPicks) {
+    const tot = new Map();
+    let games = 0;
+    for (const g of SEAS[2026].G) {
+      if (g.home !== team && g.away !== team) continue;
+      if (!isFinal(g) && !(withPicks && SEAS[2026].picks[g.i])) continue;
+      const b = boxFor(g);
+      if (!b || !b.teams[team]) continue;
+      games++;
+      b.teams[team].forEach((v, p) => {
+        const o = tot.get(p) || { v: Array(NS).fill(0), gp: { pass: 0, rush: 0, rec: 0, def: 0 } };
+        v.forEach((x, i) => { o.v[i] += x; });
+        if (v[SI.att] > 0) o.gp.pass++;
+        if (v[SI.car] > 0) o.gp.rush++;
+        if (v[SI.rec] > 0 || v[SI.tgt] > 0) o.gp.rec++;
+        if (v[SI.tkl] + v[SI.dsk] + v[SI.dint] + v[SI.pd] > 0) o.gp.def++;
+        tot.set(p, o);
+      });
+    }
+    return { tot, games };
+  }
+  function renderTeamStats(st) {
+    if (!PS) return '<p class="pp-note">Loading player stats…</p>';
+    const t = view.teamSel = view.teamSel && T[view.teamSel] ? view.teamSel : st.seeds.AFC[0];
+    const { tot, games } = teamTotals(t, view.leadPicks);
+    const rows = [...tot.entries()];
+    const f1 = x => (Number.isInteger(x) ? x : x.toFixed(1));
+    const ratio = (a, b2, d = 1) => (b2 > 0 ? (a / b2).toFixed(d) : '–');
+    const who = p => `<td class="pp-pn">${RT[p] ? `<span class="pp-ovr${RT[p].ovr >= 90 ? ' elite' : RT[p].ovr >= 80 ? ' good' : ''}">${RT[p].ovr}</span>` : ''}<b>${esc(PS.players[p][0])}</b><small>${esc(PS.players[p][1] || '')}</small></td>`;
+    const table = (title, cols, has, sortK, cells, totalCells, gk) => {
+      const list = rows.filter(([, o]) => has(o.v)).sort((a, b) => b[1].v[SI[sortK]] - a[1].v[SI[sortK]]);
+      if (!list.length) return '';
+      const sum = Array(NS).fill(0);
+      list.forEach(([, o]) => o.v.forEach((x, i) => { sum[i] += x; }));
+      return `<div class="pp-tblcard"><h3>${title}</h3><div class="pp-scroll"><table class="pp-tbl pp-ts">
+        <thead><tr><th>Player</th><th>GP</th>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>
+        ${list.map(([p, o]) => `<tr>${who(p)}<td>${o.gp[gk]}</td>${cells(o.v).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}
+        <tr class="pp-ts-total"><td class="pp-pn"><b>Team</b></td><td>${games}</td>${totalCells(sum).map(c => `<td>${c}</td>`).join('')}</tr>
+        </tbody></table></div></div>`;
+    };
+    const opts = DIVS.flatMap(d => CONFS.map(c => [c, d])).sort().map(([c, d]) => `<optgroup label="${c} ${d}">${ABBRS.filter(a => T[a].conf === c && T[a].div === d).map(a => `<option value="${a}"${a === t ? ' selected' : ''}>${esc(T[a].city)} ${esc(T[a].name)}</option>`).join('')}</optgroup>`).join('');
+    const s0 = st.S[t];
+    return `<div class="pp-lead-top pp-ts-top">
+        <label class="pp-ts-pick">${badge(t, 'sm')}<select data-team-sel aria-label="Team">${opts}</select></label>
+        <span class="pp-ts-rec">${recStr(s0.rec)} · ${T[t].conf} ${T[t].div}${st.seeds[T[t].conf].includes(t) ? ` · #${st.seeds[T[t].conf].indexOf(t) + 1} seed` : ''}</span>
+        <label class="pp-check"><input type="checkbox" data-act="lead-picks" ${view.leadPicks ? 'checked' : ''}> Include my picked games</label>
+      </div>
+      <p class="pp-note pp-ts-note">${view.leadPicks ? `${games} game${games === 1 ? '' : 's'}: real stats plus box scores from your picks.` : `${games} real game${games === 1 ? '' : 's'} so far.`} GP is games with a stat in that section.</p>
+      <div class="pp-ts-grid">
+      ${table('Passing', ['CMP', 'ATT', 'PCT', 'YDS', 'Y/A', 'TD', 'INT', 'SCK'], v => v[SI.att] > 0, 'py',
+        v => [v[SI.cmp], v[SI.att], ratio(v[SI.cmp] * 100, v[SI.att]), v[SI.py].toLocaleString(), ratio(v[SI.py], v[SI.att]), v[SI.ptd], v[SI.int], v[SI.sk]],
+        v => [v[SI.cmp], v[SI.att], ratio(v[SI.cmp] * 100, v[SI.att]), v[SI.py].toLocaleString(), ratio(v[SI.py], v[SI.att]), v[SI.ptd], v[SI.int], v[SI.sk]], 'pass')}
+      ${table('Rushing', ['CAR', 'YDS', 'AVG', 'TD'], v => v[SI.car] > 0, 'ry',
+        v => [v[SI.car], v[SI.ry].toLocaleString(), ratio(v[SI.ry], v[SI.car]), v[SI.rtd]],
+        v => [v[SI.car], v[SI.ry].toLocaleString(), ratio(v[SI.ry], v[SI.car]), v[SI.rtd]], 'rush')}
+      ${table('Receiving', ['REC', 'TGT', 'YDS', 'AVG', 'TD'], v => v[SI.rec] > 0 || v[SI.tgt] > 0, 'wy',
+        v => [v[SI.rec], v[SI.tgt], v[SI.wy].toLocaleString(), ratio(v[SI.wy], v[SI.rec]), v[SI.wtd]],
+        v => [v[SI.rec], v[SI.tgt], v[SI.wy].toLocaleString(), ratio(v[SI.wy], v[SI.rec]), v[SI.wtd]], 'rec')}
+      ${table('Defense', ['TKL', 'SACK', 'INT', 'PD'], v => v[SI.tkl] + v[SI.dsk] + v[SI.dint] + v[SI.pd] > 0, 'tkl',
+        v => [f1(v[SI.tkl]), f1(v[SI.dsk]), v[SI.dint], v[SI.pd]],
+        v => [f1(v[SI.tkl]), f1(v[SI.dsk]), v[SI.dint], v[SI.pd]], 'def')}
+      </div>`;
+  }
+
   function renderLeaders() {
     if (!PS) return '<p class="pp-note">Loading player stats…</p>';
     const tot = leaders(view.leadPicks);
@@ -2001,6 +2068,7 @@
     document.addEventListener('change', e => {
       const el = e.target;
       if (el.dataset && el.dataset.act === 'lead-picks') { view.leadPicks = el.checked; render(); return; }
+      if (el.dataset && el.dataset.teamSel != null) { view.teamSel = el.value; render(); return; }
       if (el.dataset && el.dataset.bx) {
         const [gi, p, k] = el.dataset.bx.split('.').map(Number);
         let v = el.value === '' ? 0 : +el.value;
@@ -2040,6 +2108,11 @@
       if (el.dataset.imgSize) {
         imgSize = el.dataset.imgSize;
         buildBlob().then(showImage);
+        return;
+      }
+      if (el.dataset.teamStats) {
+        view.teamSel = el.dataset.teamStats; view.bottom = 'team'; render();
+        const tabs = document.querySelector('.pp-tabs'); if (tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       if (el.dataset.box != null) {
