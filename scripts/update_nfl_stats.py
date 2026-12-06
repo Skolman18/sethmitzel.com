@@ -35,7 +35,7 @@ def main():
         pid = r["player_id"]
         if pid not in pidx:
             pidx[pid] = len(players)
-            players.append([r["player_display_name"] or r["player_name"], r["position"] or r["position_group"], r["position_group"]])
+            players.append([r["player_display_name"] or r["player_name"], r["position"] or r["position_group"], r["position_group"], pid])
         while vals and vals[-1] == 0:
             vals.pop()
         games.setdefault(r["game_id"], []).append([pidx[pid], r["team"]] + vals)

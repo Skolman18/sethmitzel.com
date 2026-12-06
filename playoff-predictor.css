@@ -553,3 +553,13 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
   .pp-lockcard h2 { font-size: 1.3rem; }
   .pp-lockcard p { font-size: .86rem; }
 }
+
+/* ---- Injuries ---- */
+.pp-out { margin: 0 0 6px; font-size: .78rem; color: var(--slate); line-height: 1.4; }
+.pp-out b { color: #b42318; font-weight: 700; }
+.pp-out small { color: var(--quiet); font-size: .72rem; }
+.pp-inj-note { margin: 0 0 10px; }
+.pp-inj td { text-align: left; }
+.pp-inj th { text-align: left; }
+.pp-simhurt td { background: #fff5f4; }
+@media (max-width: 640px) { .pp-out { font-size: .68rem; } .pp-out small { font-size: .62rem; } }

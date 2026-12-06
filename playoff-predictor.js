@@ -452,6 +452,7 @@
       localStorage.setItem(STORE, 'p=' + a + (b ? '&po=' + b : '') + (sc ? '&sc=' + sc : ''));
       localStorage.setItem(STORE + '-27', JSON.stringify({ picks: s27.picks, sig: s27.sig, ppicks: s27.ppicks, scores: s27.scores }));
       localStorage.setItem(STORE + '-box', JSON.stringify(SEAS[2026].box));
+      localStorage.setItem(STORE + '-health', JSON.stringify(health()));
     } catch (e) { /* storage off */ }
   }
   function load() {
@@ -460,6 +461,7 @@
       if (v27) Object.assign(SEAS[2027], { picks: v27.picks || {}, sig: v27.sig || {}, ppicks: v27.ppicks || {}, scores: v27.scores || {} });
     } catch (e) { /* storage off */ }
     try { SEAS[2026].box = JSON.parse(localStorage.getItem(STORE + '-box') || '{}') || {}; } catch (e) { /* storage off */ }
+    try { const h = JSON.parse(localStorage.getItem(STORE + '-health') || 'null'); if (h) SEAS[2026].health = h; } catch (e) { /* storage off */ }
     if (location.hash.length > 3 && decode(location.hash.slice(1))) {
       history.replaceState(null, '', location.pathname);
       return;
@@ -701,8 +703,8 @@
   // ---------- Render: bottom tabs ----------
   function renderBottom(st) {
     const tabs = [['div', 'Division standings'], ['conf', 'Conference standings'], ['draft', 'Draft order']];
-    if (cur === 2026) tabs.push(['lead', 'League leaders']);
-    if (view.bottom === 'lead' && cur !== 2026) view.bottom = 'div';
+    if (cur === 2026) tabs.push(['lead', 'League leaders'], ['inj', 'Injuries']);
+    if ((view.bottom === 'lead' || view.bottom === 'inj') && cur !== 2026) view.bottom = 'div';
     $('#pp-tabs').innerHTML = tabs.map(([k, n]) => `<button data-bottom="${k}" class="${view.bottom === k ? 'on' : ''}" role="tab" aria-selected="${view.bottom === k}">${n}</button>`).join('');
     const seedTag = a => {
       const c = T[a].conf, n = st.seeds[c].indexOf(a) + 1;
@@ -710,7 +712,9 @@
     };
     const teamCell = (a, long) => `<td class="pp-tcell${st.mark[a] === 'e' ? ' elim' : ''}">${badge(a, 'xs')}<span>${long ? esc(T[a].city) + ' ' : ''}<b>${esc(T[a].name)}</b></span>${markTag(st, a)}${seedTag(a)}</td>`;
     let h = '';
-    if (view.bottom === 'lead') {
+    if (view.bottom === 'inj') {
+      h = renderInjuries();
+    } else if (view.bottom === 'lead') {
       h = renderLeaders();
     } else if (view.bottom === 'div') {
       h = '<div class="pp-divgrid">';
@@ -811,50 +815,165 @@
     }
     const teams = Object.values(TAVG);
     LEAGUE = Object.fromEntries(['att', 'cmp', 'car', 'ypc', 'ypr'].map(k => [k, teams.reduce((n, x) => n + x[k], 0) / teams.length]));
-    const avg = p => Object.fromEntries(SK.map((k, i) => [k, PROF[p].sum[i] / PROF[p].g]));
-    for (const t of ABBRS) {
-      const recent = (teamGames[t] || []).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
-      const cand = [...new Set(recent.flatMap(gid => PS.games[gid].filter(r => r[1] === t).map(r => r[0])))].filter(p => PROF[p].team === t);
-      const A = Object.fromEntries(cand.map(p => [p, avg(p)]));
-      const last = recent[0];
-      const lastAtt = p => (PROF[p].rows[last] || [])[SI.att] || 0;
-      const qbs = cand.filter(p => A[p].att >= 5).sort((a, b) => lastAtt(b) - lastAtt(a) || A[b].att - A[a].att);
-      const qb = qbs[0];
-      const rushers = cand.filter(p => A[p].car >= 1.5).sort((a, b) => A[b].car - A[a].car).slice(0, 4);
-      const recv = cand.filter(p => A[p].tgt >= 0.7 && !(p === qb)).sort((a, b) => A[b].tgt - A[a].tgt).slice(0, 8);
-      const def = cand.filter(p => A[p].tkl >= 0.3 && (isDef(p) || A[p].tkl >= 0.5)).sort((a, b) => A[b].tkl - A[a].tkl).slice(0, 21);
-      // Each player's share of the team, pulled toward what's normal for his depth rank over the last 20 years.
-      // More games played = more of his own number kept, so a hot 3-game start doesn't become a record pace.
-      const ta = TAVG[t] || {};
-      const W = {};
-      const K = { tgt: 6, car: 6, tkl: 6, dsk: 8, dint: 12, pd: 8 };
-      for (const k of Object.keys(K)) {
-        const pool = k === 'tgt' ? recv : k === 'car' ? rushers : def;
-        const tot = ta[k] || 0;
-        const ranked = pool.map(p => [p, tot > 0 ? A[p][k] / tot : 0]).sort((a, b) => b[1] - a[1]);
-        W[k] = {};
-        ranked.forEach(([p, sh], i) => {
-          const prior = SHARES && SHARES[k] ? (SHARES[k][i] != null ? SHARES[k][i] : SHARES[k][SHARES[k].length - 1] * 0.5) : sh;
-          const n = PROF[p].g;
-          W[k][p] = Math.max(0.002, (n * sh + K[k] * prior) / (n + K[k]));
-        });
+    // Current rosters: who is on each team now (trades, cuts and signings handled), with injury status and depth chart
+    ROSTER = {}; RSP = {}; TEAMP = {};
+    const ID2P = {};
+    PS.players.forEach((pl, i) => { if (pl[3]) ID2P[pl[3]] = i; });
+    const GROUP = pos => ({ QB: 'QB', RB: 'RB', FB: 'RB', WR: 'WR', TE: 'TE', DE: 'DL', DT: 'DL', NT: 'DL', DL: 'DL', OLB: 'LB', ILB: 'LB', MLB: 'LB', LB: 'LB', CB: 'DB', S: 'DB', FS: 'DB', SS: 'DB', DB: 'DB', SAF: 'DB' }[pos] || 'OL');
+    if (RS) {
+      for (const [id, r] of Object.entries(RS.players)) {
+        let p = ID2P[id];
+        if (p == null) {                       // on a roster but no stats yet (backup, new signing)
+          p = PS.players.length;
+          PS.players.push([r[0], r[1], GROUP(r[1]), id]);
+          ID2P[id] = p;
+        }
+        if (!PROF[p]) PROF[p] = { g: 0, sum: Array(NS).fill(0), team: r[2], last: 0, rows: {} };
+        PROF[p].team = r[2];
+        RSP[p] = { team: r[2], st: r[3], since: r[4], dpos: r[5], drank: r[6], injury: r[7] || '' };
+        (TEAMP[r[2]] = TEAMP[r[2]] || []).push(p);
       }
-      // efficiency pulled toward position norms the same way (yards per catch, yards per carry, catch rate)
-      const E = {};
-      const pos = p => PS.players[p][1];
-      for (const p of new Set([...recv, ...rushers])) {
-        const sm = PROF[p].sum;
-        const ypr0 = pos(p) === 'RB' ? 7.8 : pos(p) === 'TE' ? 10.6 : 12.6;
-        const ypc0 = pos(p) === 'QB' ? 5.6 : 4.3;
-        const cr0 = pos(p) === 'RB' ? 0.78 : pos(p) === 'TE' ? 0.7 : 0.63;
-        E[p] = {
-          ypr: (sm[SI.wy] + 25 * ypr0) / (sm[SI.rec] + 25),
-          ypc: (sm[SI.ry] + 60 * ypc0) / (sm[SI.car] + 60),
-          cr: (sm[SI.rec] + 30 * cr0) / (sm[SI.tgt] + 30),
-        };
-      }
-      ROLE[t] = { qb, rushers, recv, def, A, W, E };
+    } else {
+      for (const p in PROF) (TEAMP[PROF[p].team] = TEAMP[PROF[p].team] || []).push(+p);
     }
+    roleCache.clear();
+    for (const k in recentCache) delete recentCache[k];
+  }
+
+  // ---------- Who can play: injury report, injured reserve, and (in a simulation) new injuries ----------
+  let ROSTER = null, RSP = {}, TEAMP = {};
+  const roleCache = new Map();
+  const curWeek = () => { const g = SEAS[2026].G.find(x => !isFinal(x)); return g ? g.week : 19; };
+  // health: { seed: null = most-likely outcome, or a random seed for a simulated world; sim: { p: [fromWeek, toWeek] }; v: version }
+  const health = () => SEAS[2026].health || (SEAS[2026].health = { seed: null, sim: {}, v: 0 });
+  const unif = (p, tag) => rngFor(health().seed + '|' + p + '|' + tag)();
+  // Chance-based statuses resolve to one outcome per simulated world; with no simulation we use the most likely one.
+  function avail(p, w) {
+    const H = health();
+    const sim = H.sim[p];
+    if (sim && w >= sim[0] && w <= sim[1]) return false;
+    const r = RSP[p];
+    if (!r) return true;
+    const IW = RS ? RS.injury_week : w;
+    const rnd = H.seed != null;
+    switch (r.st) {
+      case 'Q': return w !== IW || (rnd ? unif(p, 'q') < 0.75 : true);
+      case 'D': return w !== IW || (rnd ? unif(p, 'd') < 0.2 : false);
+      case 'O':
+        if (w <= IW) return false;
+        if (w === IW + 1) return rnd ? unif(p, 'o') < 0.65 : true;
+        return w > IW + 2 || (rnd ? unif(p, 'o') < 0.9 : true);
+      case 'IR': case 'S': {
+        const elig = r.since + 4;                    // reserve lists keep a player out at least 4 games
+        const cw = curWeek();
+        if (w < elig) return false;
+        if (cw > elig + 2) {                         // eligible a while and still out: probably long-term
+          if (!rnd) return false;
+          let back = 99;
+          for (let k = cw; k <= 18; k++) if (unif(p, 'irl' + k) < 0.12) { back = k; break; }
+          return w >= back;
+        }
+        if (!rnd) return w >= elig + 1;
+        if (unif(p, 'ir-season') < 0.25) return false;
+        return w >= elig + Math.floor(-Math.log(1 - unif(p, 'ir')) / 0.6);
+      }
+      default: return true;
+    }
+  }
+  const statusText = (p, w) => {
+    const H = health(), sim = H.sim[p], r = RSP[p] || {};
+    if (sim && w >= sim[0] && w <= sim[1]) return sim[1] >= 18 ? 'Hurt in sim (season)' : `Hurt in sim (back wk ${sim[1] + 1})`;
+    return { Q: 'Questionable', D: 'Doubtful', O: 'Out', IR: 'Injured reserve', S: 'Reserve list' }[r.st] || 'Out';
+  };
+
+  // Lineup for a team in a given week: available players only, starters from the depth chart
+  function roleFor(t, w) {
+    const pool = (TEAMP[t] || []).filter(p => avail(p, w));
+    const key = t + '|' + w + '|' + pool.join(',');
+    if (roleCache.has(key)) return roleCache.get(key);
+    const A = {};
+    const lg = { QB: { att: 32, cmp: 21, py: 225, int: 0.8, sk: 2.4, car: 3, ry: 14 }, RB: { car: 8, ry: 34, tgt: 2, rec: 1.5, wy: 11 }, WR: { tgt: 3, rec: 2, wy: 25 }, TE: { tgt: 2.5, rec: 1.8, wy: 18 } };
+    for (const p of pool) {
+      const pr = PROF[p];
+      A[p] = pr && pr.g ? Object.fromEntries(SK.map((k, i) => [k, pr.sum[i] / pr.g])) : Object.fromEntries(SK.map(k => [k, 0]));
+    }
+    const grp = p => PS.players[p][2], pos = p => PS.players[p][1];
+    const dr = p => (RSP[p] ? RSP[p].drank : 9);
+    const dpos = p => (RSP[p] ? RSP[p].dpos : '');
+    // starting QB: highest on the depth chart who can play
+    const qbs = pool.filter(p => pos(p) === 'QB' || grp(p) === 'QB').sort((a, b) => dr(a) - dr(b) || A[b].att - A[a].att);
+    const qb = qbs[0];
+    const starterQB = (TEAMP[t] || []).filter(p => pos(p) === 'QB').sort((a, b) => dr(a) - dr(b))[0];
+    if (qb != null && !(PROF[qb] && PROF[qb].g && A[qb].att >= 5)) Object.assign(A[qb], lg.QB);   // backup pressed into a start
+    // current roles from the depth chart (two-deep on defense); players without a depth spot need recent snaps
+    const recent = recentFor(t);
+    const inRole = (p, lim) => (RSP[p] && RSP[p].dpos ? dr(p) <= lim : recent.has(p));
+    const rbs = pool.filter(p => ['RB', 'FB'].includes(pos(p)) && inRole(p, 3));
+    rbs.forEach(p => { if (!A[p].car && dr(p) <= 2) Object.assign(A[p], { car: lg.RB.car / dr(p), ry: lg.RB.ry / dr(p), tgt: 1.5, rec: 1.1, wy: 8 }); });
+    const rushers = [...rbs.filter(p => A[p].car >= 1 || dr(p) <= 2), ...pool.filter(p => !['RB', 'FB', 'QB'].includes(pos(p)) && A[p].car >= 1.5)]
+      .sort((a, b) => A[b].car - A[a].car).slice(0, 4);
+    const pass = pool.filter(p => (pos(p) === 'WR' && inRole(p, 5)) || (pos(p) === 'TE' && inRole(p, 2)) || (['RB', 'FB'].includes(pos(p)) && inRole(p, 2)));
+    pass.forEach(p => { if (!A[p].tgt && ((pos(p) === 'WR' && dr(p) <= 3) || (pos(p) === 'TE' && dr(p) <= 1))) Object.assign(A[p], pos(p) === 'WR' ? { tgt: lg.WR.tgt * (4 - dr(p)) / 2, rec: lg.WR.rec, wy: lg.WR.wy } : lg.TE); });
+    const recv = pass.filter(p => A[p].tgt >= 0.5).sort((a, b) => A[b].tgt - A[a].tgt).slice(0, 8);
+    const defn = pool.filter(p => ['DL', 'LB', 'DB'].includes(grp(p)) || ['DE', 'DT', 'NT', 'OLB', 'ILB', 'MLB', 'LB', 'CB', 'S', 'FS', 'SS'].includes(pos(p)));
+    defn.forEach(p => { if (!A[p].tkl && dr(p) === 1) A[p].tkl = 3; });
+    const def = [...defn.filter(p => inRole(p, 2) || A[p].tkl >= 2), ...pool.filter(p => !defn.includes(p) && A[p].tkl >= 0.8 && recent.has(p))]
+      .filter(p => A[p].tkl >= 0.3).sort((a, b) => A[b].tkl - A[a].tkl).slice(0, 21);
+    // Each player's share of the team, pulled toward what's normal for his depth rank over the last 20 years.
+    const ta = TAVG[t] || {};
+    const W = {};
+    const K = { tgt: 6, car: 6, tkl: 6, dsk: 8, dint: 12, pd: 8 };
+    for (const k of Object.keys(K)) {
+      const pl = k === 'tgt' ? recv : k === 'car' ? rushers : def;
+      const tot = ta[k] || 0;
+      const ranked = pl.map(p => [p, tot > 0 ? A[p][k] / tot : 0]).sort((a, b) => b[1] - a[1]);
+      W[k] = {};
+      ranked.forEach(([p, sh], i) => {
+        const prior = SHARES && SHARES[k] ? (SHARES[k][i] != null ? SHARES[k][i] : SHARES[k][SHARES[k].length - 1] * 0.5) : sh;
+        const n = PROF[p] ? PROF[p].g : 0;
+        W[k][p] = Math.max(0.002, (n * sh + K[k] * prior) / (n + K[k]));
+      });
+    }
+    const E = {};
+    for (const p of new Set([...recv, ...rushers])) {
+      const sm = PROF[p] ? PROF[p].sum : Array(NS).fill(0);
+      const ypr0 = pos(p) === 'RB' ? 7.8 : pos(p) === 'TE' ? 10.6 : 12.6;
+      const ypc0 = pos(p) === 'QB' ? 5.6 : 4.3;
+      const cr0 = pos(p) === 'RB' ? 0.78 : pos(p) === 'TE' ? 0.7 : 0.63;
+      E[p] = { ypr: (sm[SI.wy] + 25 * ypr0) / (sm[SI.rec] + 25), ypc: (sm[SI.ry] + 60 * ypc0) / (sm[SI.car] + 60), cr: (sm[SI.rec] + 30 * cr0) / (sm[SI.tgt] + 30) };
+    }
+    const role = { qb, backupQB: qb != null && starterQB != null && qb !== starterQB, rushers, recv, def, A, W, E };
+    roleCache.set(key, role);
+    return role;
+  }
+
+  // players who appeared for a team in its last 3 games
+  const recentCache = {};
+  function recentFor(t) {
+    if (recentCache[t]) return recentCache[t];
+    const gids = Object.keys(PS.games).filter(gid => PS.games[gid].some(r => r[1] === t)).sort((a, b) => +b.split('_')[1] - +a.split('_')[1]).slice(0, 3);
+    return (recentCache[t] = new Set(gids.flatMap(gid => PS.games[gid].filter(r => r[1] === t).map(r => r[0]))));
+  }
+
+  // Point value of starters (depth chart #1) for adjusting lines when they miss games
+  const VAL = { QB: 6, RB: 0.5, WR: 0.8, TE: 0.4, LT: 0.4, RT: 0.25, LG: 0.2, RG: 0.2, C: 0.25, LDE: 0.5, RDE: 0.5, DE: 0.5, EDGE: 0.5, LOLB: 0.4, ROLB: 0.4, OLB: 0.4, DT: 0.3, LDT: 0.3, RDT: 0.3, NT: 0.2, MLB: 0.3, WLB: 0.2, SLB: 0.2, ILB: 0.25, LILB: 0.25, RILB: 0.25, LCB: 0.45, RCB: 0.45, CB: 0.45, NB: 0.2, FS: 0.3, SS: 0.3, S: 0.3 };
+  function teamHealth(t, w) {
+    let v = 0;
+    for (const p of TEAMP[t] || []) {
+      const r = RSP[p];
+      if (!r) continue;
+      const base = r.drank === 1 ? VAL[r.dpos] : (r.dpos === 'WR' && r.drank === 2 ? 0.5 : 0);
+      if (base && !avail(p, w)) v += base;
+    }
+    return v;
+  }
+  // Lines already price in this week's real injury news. For later weeks we adjust for players coming back
+  // or getting hurt, compared with who's out right now.
+  function lineAdj(g) {
+    if (cur !== 2026 || !RS || !PS) return 0;
+    const cw = curWeek();
+    const d = t => teamHealth(t, cw) - teamHealth(t, g.week);       // + means healthier than now
+    return clamp(d(g.home) - d(g.away), -12, 12);
   }
 
   function rngFor(str) {
@@ -880,10 +999,10 @@
 
   // Real team box scores (2024–2026) to build projections from; see scripts/build_box_templates.py
   // Row: [pts, opp, att, cmp, py, ptd, int, sacked, car, ry, rtd, tackles by other defense, PD by other defense]
-  let TPL = null, LEAGUE = null, SHARES = null;
+  let TPL = null, LEAGUE = null, SHARES = null, RS = null;
   // Calibrated against 20 seasons (2006–2025) of real games: how often 300-yard passers, 100-yard rushers and
   // receivers, 2-sack and 10-tackle games happen, and how spread out real scores are around the betting line.
-  const TUNE = { tgtNoise: 5, ydNoise: 4.5, tklNoise: 12, tgtPow: 1, carPow: 1.25, tklPow: 1.2, skPow: 1.3, intPow: 1.3, mSig: 3000, tSig: 4000 };
+  const TUNE = { tgtNoise: 5, ydNoise: 3.5, tklNoise: 12, tgtPow: 1, carPow: 1.3, tklPow: 1.3, skPow: 1.3, intPow: 1.3, mSig: 3000, tSig: 4000 };
   const gamma = (rng, k) => { let x = 0; for (let i = 0; i < k; i++) x -= Math.log(1 - rng()); return x / k; };   // mean-1 noise
   function pickTemplate(rng, pts, opp) {
     const won = Math.sign(pts - opp);
@@ -901,8 +1020,8 @@
     return clamp(Math.pow(ta[k] / LEAGUE[k], 0.6), 0.8, 1.25);
   }
 
-  function offense(rng, t, pts, oppPts) {
-    const R = ROLE[t], A = R.A;
+  function offense(rng, t, pts, oppPts, w) {
+    const R = roleFor(t, w), A = R.A;
     const out = new Map();
     const row = p => { if (!out.has(p)) out.set(p, Array(NS).fill(0)); return out.get(p); };
     const tp = TPL ? pickTemplate(rng, pts, oppPts) : [pts, oppPts, 33, 21, 225, 1, 1, 2, 27, 115, 1, 63, 5];
@@ -910,8 +1029,8 @@
     const att = Math.max(10, Math.round(tp[2] * teamFactor(t, 'att')));
     const cmp = clamp(Math.round(att * (tp[3] / Math.max(1, tp[2])) * clamp(Math.pow(((TAVG[t] || {}).cmp / Math.max(1, (TAVG[t] || {}).att)) / (LEAGUE.cmp / LEAGUE.att) || 1, 0.6), 0.9, 1.1)), 4, att);
     const ypc = tp[4] / Math.max(1, tp[3]);
-    const py = Math.round(cmp * ypc * teamFactor(t, 'ypc'));
-    const ptd = tp[5], ints = tp[6], sacked = tp[7];
+    const py = Math.round(cmp * ypc * teamFactor(t, 'ypc') * (R.backupQB ? 0.9 : 1));
+    const ptd = tp[5], ints = tp[6] + (R.backupQB && rng() < 0.3 ? 1 : 0), sacked = tp[7];
     const car = Math.max(8, Math.round(tp[8] * teamFactor(t, 'car')));
     const ry = Math.round(tp[9] * (car / Math.max(1, tp[8])) * teamFactor(t, 'ypr'));
     const rtd = tp[10];
@@ -942,8 +1061,8 @@
     return { out, att, cmp, car, sacked, ints, tkl: tp[11], pd: tp[12] };
   }
 
-  function defense(rng, t, opp, out) {
-    const R = ROLE[t], A = R.A, d = R.def;
+  function defense(rng, t, opp, out, w) {
+    const R = roleFor(t, w), A = R.A, d = R.def;
     if (!d.length) return;
     const row = p => { if (!out.has(p)) out.set(p, Array(NS).fill(0)); return out.get(p); };
     // tackles: the real total from the template, spread over ~20 players like a real game (starters plus special teams)
@@ -980,7 +1099,7 @@
     if (!r) return null;
     let sc = s26.scores[g.i];
     if (!sc || sc[0] == null || sc[1] == null) sc = r === 'h' ? [17, 24] : r === 'a' ? [24, 17] : [20, 20];
-    const key = g.i + '|' + sc[0] + '|' + sc[1];
+    const key = g.i + '|' + sc[0] + '|' + sc[1] + '|' + health().v;
     let base = projCache.get(key);
     if (!base) { base = project(g, sc); projCache.set(key, base); }
     const ed = s26.box[g.i] || {};
@@ -1060,9 +1179,9 @@
   function project(g, sc) {
     const key = g.i + '|' + sc[0] + '|' + sc[1];
     const rng = rngFor(g.id + key);
-    const ho = offense(rng, g.home, sc[1], sc[0]), ao = offense(rng, g.away, sc[0], sc[1]);
-    defense(rng, g.home, ao, ho.out);
-    defense(rng, g.away, ho, ao.out);
+    const ho = offense(rng, g.home, sc[1], sc[0], g.week), ao = offense(rng, g.away, sc[0], sc[1], g.week);
+    defense(rng, g.home, ao, ho.out, g.week);
+    defense(rng, g.away, ho, ao.out, g.week);
     return { [g.home]: ho.out, [g.away]: ao.out };
   }
 
@@ -1093,10 +1212,48 @@
         ${sect(rows, 'Defense', ['TKL', 'SACK', 'INT', 'PD'], ['tkl', 'dsk', 'dint', 'pd'], v => v[SI.tkl] + v[SI.dsk] + v[SI.dint] + v[SI.pd] > 0, 'tkl')}
       </div>`;
     };
+    const out = b.real ? '' : [g.away, g.home].map(t => {
+      const missing = notable(t).filter(p => !avail(p, g.week));
+      return missing.length ? `<p class="pp-out"><b>${t} not playing:</b> ${missing.map(p => `${esc(PS.players[p][0])} <small>(${esc(statusText(p, g.week))}${RSP[p] && RSP[p].injury && !(health().sim[p]) ? ', ' + esc(RSP[p].injury.toLowerCase()) : ''})</small>`).join(', ')}</p>` : '';
+    }).join('');
     return `<div class="pp-box">
+      ${out}
       <div class="pp-box-head"><span>${b.real ? 'Box score · real stats' : 'Projected box score · click any number to change it · passing and receiving, sacks and interceptions stay matched'}</span>
         ${!b.real && b.edited ? `<button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="box-reset" data-g="${g.i}">Undo my edits</button>` : ''}</div>
       <div class="pp-box-teams">${team(g.away)}${team(g.home)}</div></div>`;
+  }
+
+  // Players worth listing when they're out: starters/second-stringers, or anyone with real playing time
+  function notable(t) {
+    return (TEAMP[t] || []).filter(p => {
+      const r = RSP[p] || {}, pr = PROF[p] || {};
+      const skill = ['QB', 'RB', 'WR', 'TE'].includes(PS.players[p][1]);
+      return (r.drank === 1 && VAL[r.dpos]) || (skill && r.drank <= 2) || (pr.g >= 3 && (pr.sum[SI.att] + pr.sum[SI.car] + pr.sum[SI.tgt] + pr.sum[SI.tkl]) / pr.g >= 4);
+    });
+  }
+  function renderInjuries() {
+    if (!PS || !RS) return '<p class="pp-note">Loading rosters…</p>';
+    const cw = curWeek();
+    const rows = [];
+    for (const t of ABBRS) {
+      for (const p of notable(t)) {
+        let first = null;
+        for (let w = cw; w <= 18; w++) if (!avail(p, w)) { first = w; break; }
+        if (first == null) continue;
+        let back = null;
+        for (let w = first; w <= 18; w++) if (avail(p, w)) { back = w; break; }
+        rows.push({ t, p, first, back });
+      }
+    }
+    const simWorld = health().seed != null;
+    rows.sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0) || a.first - b.first);
+    return `<p class="pp-note pp-inj-note">${simWorld ? 'This simulated season: real injury news played out one possible way, plus new injuries along the way. Run Simulate again for a different version.' : 'Real injury report and reserve lists, using the most likely outcome: questionable players play, doubtful and out players sit this week, injured reserve players return a week after they are eligible. Simulate the rest to roll the dice instead, including new injuries.'}</p>
+      <div class="pp-tblcard"><div class="pp-scroll"><table class="pp-tbl pp-inj">
+      <thead><tr><th>Team</th><th>Player</th><th>Pos</th><th>Status</th><th>Misses</th><th>Back</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="${health().sim[r.p] ? 'pp-simhurt' : ''}"><td class="pp-tcell">${badge(r.t, 'xs')}<b>${r.t}</b></td><td class="pp-pn"><b>${esc(PS.players[r.p][0])}</b></td><td>${esc((RSP[r.p] || {}).dpos || PS.players[r.p][1])}</td>
+        <td class="pp-status">${esc(statusText(r.p, r.first))}${RSP[r.p] && RSP[r.p].injury && !health().sim[r.p] ? ' · ' + esc(RSP[r.p].injury) : ''}</td>
+        <td>${r.first === cw ? 'This week' : 'From wk ' + r.first}</td><td>${r.back ? 'Wk ' + r.back : 'Season'}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
   }
 
   // Season totals: real games plus (optionally) your picked games
@@ -1157,7 +1314,7 @@
   }
   function snapshot() {
     sync();
-    return { v: 1, enc: encode(), box: SEAS[2026].box, season: cur, week: view.week };
+    return { v: 1, enc: encode(), box: SEAS[2026].box, health: health(), season: cur, week: view.week };
   }
   function applySnapshot(d) {
     if (!d || !d.enc) throw new Error('That save is empty.');
@@ -1165,6 +1322,8 @@
     use(2026);
     decode(d.enc);
     SEAS[2026].box = d.box || {};
+    SEAS[2026].health = d.health || { seed: null, sim: {}, v: 0 };
+    SEAS[2026].health.v = (SEAS[2026].health.v || 0) + 1000; roleCache.clear(); projCache.clear();
     ({ G, POST, picks, ppicks, scores } = SEAS[2026]);
     ensure2027();
     if (d.season === 2027 && SEAS[2027].G.length) use(2027);
@@ -1304,13 +1463,51 @@
   }
 
   // ---------- Actions ----------
-  const line = g => g.spread != null ? g.spread : g.pspread != null ? g.pspread : g.edge != null ? g.edge : 0;
+  const line = g => (g.spread != null ? g.spread : g.pspread != null ? g.pspread : g.edge != null ? g.edge : 0) + lineAdj(g);
   const favorite = g => line(g) >= 0 ? 'h' : 'a';
   const sim = g => {
     const s = line(g);
     return Math.random() < 1 / (1 + Math.exp(-0.16 * s)) ? 'h' : 'a';
   };
   let resetArmed = null;
+
+  // Simulate the rest of 2026 one week at a time: real injury news plays out (questionable players may sit,
+  // injured players come back), and every game can cause new injuries that change the following weeks.
+  const INJ_RATE = 0.03;                 // chance a key player misses time after any given game
+  function injuryLength() {
+    const u = Math.random();
+    return u < 0.42 ? 1 : u < 0.75 ? 2 + Math.floor(Math.random() * 2) : u < 0.92 ? 4 + Math.floor(Math.random() * 5) : 99;
+  }
+  function simulateRest() {
+    if (cur !== 2026 || !RS || !PS) { unpicked().forEach(g => setPick(g.i, sim(g))); return null; }
+    const H = health();
+    H.seed = Math.random().toString(36).slice(2, 10);
+    H.sim = {};
+    H.v++; roleCache.clear(); projCache.clear();
+    const weeks = [...new Set(unpicked().map(g => g.week))].sort((a, b) => a - b);
+    let hurt = 0;
+    for (const w of weeks) {
+      G.filter(g => g.week === w && !result(g)).forEach(g => setPick(g.i, sim(g)));
+      for (const g of G.filter(x => x.week === w)) {
+        for (const t of [g.home, g.away]) {
+          const R = roleFor(t, w);
+          const key = new Set([R.qb, ...R.rushers.slice(0, 2), ...R.recv.slice(0, 4), ...R.def.slice(0, 9)].filter(p => p != null));
+          for (const p of key) {
+            if (Math.random() < INJ_RATE && w < 18) {
+              const d = injuryLength();
+              H.sim[p] = [w + 1, Math.min(99, w + d)];
+              hurt++;
+            }
+          }
+        }
+      }
+      H.v++; roleCache.clear();
+    }
+    // later weeks' scores were drawn before some injuries happened; redraw them with the final injury picture
+    projCache.clear();
+    return hurt;
+  }
+  function resetHealth() { SEAS[2026].health = { seed: null, sim: {}, v: (health().v || 0) + 1 }; roleCache.clear(); projCache.clear(); }
 
   // ---------- Realistic scores: drawn from real NFL finals (2010–2025) ----------
   let HIST = null;
@@ -1394,7 +1591,7 @@
       Object.assign(g, { as: n.as, hs: n.hs, spread: n.spread, total: n.total, date: n.date, time: n.time, day: n.day });
     });
     // Back to real life: only real results count, as of today
-    s26.picks = {}; s26.ppicks = {}; s26.scores = {}; s26.box = {};
+    s26.picks = {}; s26.ppicks = {}; s26.scores = {}; s26.box = {}; backup.health = s26.health; resetHealth();
     s26.POST = games.filter(g => g.type !== 'REG');
     ({ G, POST, picks, ppicks, scores } = s26);
     const open = s26.G.find(g => !isFinal(g));
@@ -1403,13 +1600,14 @@
     render();
     loadStats('t=' + Date.now());
     const today = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    toast(`Standings now match real results as of ${today}${fresh ? ` (${fresh} new final${fresh === 1 ? '' : 's'})` : ''}.`, hadPicks ? 'Undo' : null);
+    toast(`Standings, scores, rosters and injuries now match real life as of ${today}${fresh ? ` (${fresh} new final${fresh === 1 ? '' : 's'})` : ''}.`, hadPicks ? 'Undo' : null);
   }
   let backup = null;
   function undoUpdate() {
     if (!backup) return;
     const s26 = SEAS[2026];
     s26.picks = backup.picks; s26.ppicks = backup.ppicks; s26.scores = backup.scores; s26.box = backup.box || {};
+    if (backup.health) { s26.health = backup.health; s26.health.v++; roleCache.clear(); projCache.clear(); }
     Object.keys(s26.picks).forEach(i => { if (isFinal(s26.G[i])) delete s26.picks[i]; });
     Object.keys(s26.scores).forEach(i => { if (isFinal(s26.G[i])) delete s26.scores[i]; });
     backup = null;
@@ -1424,17 +1622,19 @@
         return Promise.all([
           fetch('nfl-box-history.json?v=1').then(r => r.json()).catch(() => null),
           fetch('nfl-box-templates.json?' + q).then(r => r.json()).catch(() => null),
-        ]).then(([h, t]) => {
+          fetch('nfl-2026-roster.json?' + q).then(r => r.json()).catch(() => null),
+        ]).then(([h, t, ro]) => {
+          RS = ro;
           TPL = [...(h ? h.rows.map(r => r.slice(0, 13)) : []), ...(t ? t.rows : [])];
           if (!TPL.length) TPL = null;
           SHARES = h ? h.shares : null;
         });
       })
-      .then(() => { if (!PS) return; projCache.clear(); buildProfiles(); render(); }).catch(() => { /* stats are optional */ });
+      .then(() => { if (!PS) return; projCache.clear(); buildProfiles(); showUpdated(); render(); }).catch(() => { /* stats are optional */ });
   }
   function showUpdated() {
     const lastFinal = [...SEAS[2026].G].sort((a, b) => a.date < b.date ? -1 : 1).reverse().find(isFinal);
-    $('#pp-updated').textContent = lastFinal ? `Real scores through ${fmtDate(lastFinal.date, true)}.` : '';
+    $('#pp-updated').textContent = (lastFinal ? `Real scores through ${fmtDate(lastFinal.date, true)}.` : '') + (RS ? ` Rosters and injury report: Week ${RS.injury_week}.` : '');
   }
 
   function act(name, btn) {
@@ -1444,7 +1644,11 @@
       case 'fav-week': open(weekGames(view.week)).forEach(g => { if (!picks[g.i]) setPick(g.i, favorite(g)); }); break;
       case 'clear-week': open(weekGames(view.week)).forEach(g => { delete picks[g.i]; delete scores[g.i]; }); break;
       case 'fav-all': unpicked().forEach(g => setPick(g.i, favorite(g))); toast(cur === 2026 ? 'Every open game now goes to the Vegas favorite' : 'Every open game now goes to the favorite (2026 record plus home field)'); break;
-      case 'sim': unpicked().forEach(g => setPick(g.i, sim(g))); toast(cur === 2026 ? 'Simulated the rest using the betting lines' : 'Simulated the rest using 2026 records and home field'); break;
+      case 'sim': {
+        const hurt = simulateRest();
+        toast(cur === 2026 ? (hurt != null ? `Simulated the rest, week by week. ${hurt} player${hurt === 1 ? '' : 's'} got hurt along the way (see the Injuries tab).` : 'Simulated the rest using the betting lines') : 'Simulated the rest using 2026 records and home field');
+        break;
+      }
       case 'fill26-fav': withSeason(2026, () => unpicked().forEach(g => setPick(g.i, favorite(g)))); view.week = 1; toast('2026 filled in. The 2027 schedule is ready'); break;
       case 'fill26-sim': withSeason(2026, () => unpicked().forEach(g => setPick(g.i, sim(g)))); view.week = 1; toast('2026 simulated. The 2027 schedule is ready'); break;
       case 'reset':
@@ -1454,7 +1658,7 @@
           return;
         }
         resetArmed = null; btn.textContent = 'Reset all'; btn.classList.remove('warn');
-        picks = {}; ppicks = {}; scores = {}; if (cur === 2026) SEAS[2026].box = {}; sync(); toast(`All ${cur} picks cleared`); break;
+        picks = {}; ppicks = {}; scores = {}; if (cur === 2026) { SEAS[2026].box = {}; resetHealth(); } sync(); toast(`All ${cur} picks cleared`); break;
       case 'update': update(btn); return;
       case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
       case 'share': {
@@ -1592,6 +1796,6 @@
     render();
     loadStats('v=' + Math.floor(Date.now() / 600000));
   }
-  if (/pptest/.test(location.search)) window.__pp = { standings, result, project, SK, leaders, boxFor, makeScore, setPick, TUNE, clearCache: () => projCache.clear(), get scores() { return scores; }, get PS() { return PS; }, get G26() { return SEAS[2026].G; }, get G() { return G; }, get picks() { return picks; }, set picks(v) { picks = v; }, sync, render };
+  if (/pptest/.test(location.search)) window.__pp = { standings, result, project, SK, leaders, boxFor, makeScore, setPick, TUNE, roleFor, avail, simulateRest, health, line, get RSP() { return RSP; }, get TEAMP() { return TEAMP; }, clearCache: () => projCache.clear(), get scores() { return scores; }, get PS() { return PS; }, get G26() { return SEAS[2026].G; }, get G() { return G; }, get picks() { return picks; }, set picks(v) { picks = v; }, sync, render };
   start();
 })();
