@@ -759,6 +759,11 @@
     const champ = b.sb.winner;
     const sb = col('pp-sb', sbName(), `${matchCard(b.sb, b)}
       <div class="pp-champ${champ ? ' on' : ''}">${champ ? `${badge(champ)}<span><small>Champion</small><b>${esc(T[champ].city)} ${esc(T[champ].name)}</b></span>` : '<span><small>Champion</small><b>Pick the bracket</b></span>'}</div>`);
+    const rounds = [['wc', 'Wild Card', [...b.AFC.wc, ...b.NFC.wc]], ['dv', 'Divisional', [...b.AFC.dv, ...b.NFC.dv]], ['cg', 'Conference', [b.AFC.cg, b.NFC.cg]], ['sb', 'Super Bowl', [b.sb]]];
+    if (!view.poRound) { const open = rounds.find(r => r[2].some(g => !g.winner)); view.poRound = open ? open[0] : 'sb'; }
+    const roundTabs = `<div class="pp-rounds" role="tablist" aria-label="Playoff round">${rounds.map(([k, n, gs]) => `<button data-round="${k}" class="${view.poRound === k ? 'on' : ''}${gs.every(g => g.winner) ? ' done' : ''}" role="tab" aria-selected="${view.poRound === k}">${n}</button>`).join('')}</div>`;
+    const nextIdx = rounds.findIndex(r => r[0] === view.poRound) + 1;
+    const nextBtn = nextIdx < rounds.length && rounds[nextIdx - 1][2].every(g => g.winner) ? `<button class="pp-btn pp-round-next" data-round="${rounds[nextIdx][0]}">${rounds[nextIdx][1]} →</button>` : '';
     $('#pp-main').innerHTML = `<div class="pp-week-head">
       <div><h2>${yearOf()} Playoffs</h2><p>${left ? `Seeds use the current standings. ${left} regular-season game${left === 1 ? '' : 's'} still not picked.` : 'Regular season is fully decided. Click a team to send it on.'}</p></div>
       <div class="pp-week-btns">
@@ -766,7 +771,9 @@
         <button class="pp-btn" data-act="po-chalk">Pick higher seeds</button>
         <button class="pp-btn pp-btn-quiet" data-act="po-clear" ${Object.keys(ppicks).length ? '' : 'disabled'}>Clear bracket</button>
       </div></div>
-      <div class="pp-bracket">${A.wc}${A.dv}${A.cg}${sb}${N.cg}${N.dv}${N.wc}</div>`;
+      ${roundTabs}
+      <div class="pp-bracket" data-round="${view.poRound}">${A.wc}${A.dv}${A.cg}${sb}${N.cg}${N.dv}${N.wc}</div>
+      ${nextBtn}`;
   }
 
   // ---------- Render: bottom tabs ----------
@@ -1993,10 +2000,18 @@
   }
   function showUpdated() {
     const lastFinal = [...SEAS[2026].G].sort((a, b) => a.date < b.date ? -1 : 1).reverse().find(isFinal);
-    $('#pp-updated').textContent = (lastFinal ? `Real scores through ${fmtDate(lastFinal.date, true)}.` : '') + (RS ? ` Rosters and injury report: Week ${RS.injury_week}.` : '');
+    $('#pp-updated').innerHTML = (lastFinal ? `<span class="pp-upd-long">Real scores through ${fmtDate(lastFinal.date, true)}.</span><span class="pp-upd-short">Scores thru ${fmtDate(lastFinal.date)}</span>` : '') + (RS ? `<span class="pp-upd-roster"> Rosters and injury report: Week ${RS.injury_week}.</span><span class="pp-upd-short"> · Injuries wk ${RS.injury_week}</span>` : '');
   }
 
+  function setMore(open) {
+    const root = document.querySelector('.pp');
+    root.classList.toggle('more-open', open);
+    const b = document.querySelector('.pp-more'); if (b) b.setAttribute('aria-expanded', open);
+  }
   function act(name, btn) {
+    if (name === 'more') { setMore(!document.querySelector('.pp').classList.contains('more-open')); return; }
+    if (btn && btn.closest('.pp-actions')) setMore(false);
+    if (name === 'acct' && document.querySelector('.pp-acct')) setTimeout(() => { const a = $('#pp-acct'); if (!a.hidden) a.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50);
     if (name.startsWith('acct')) return;          // handled by the account panel
     if (name === 'share-picture' || name === 'share-bracket') { acct.shareOpen = false; renderShareMenu(); makeImage(name === 'share-bracket' ? 'bracket' : 'picture'); return; }
     if (name === 'img-close') { $('#pp-img').hidden = true; return; }
@@ -2058,7 +2073,12 @@
   }
 
   function bind() {
-    document.addEventListener('click', e => { if (e.target.id === 'pp-img') e.target.hidden = true; });
+    document.addEventListener('click', e => {
+      if (e.target.id === 'pp-img') e.target.hidden = true;
+      // tapping outside the mobile menu closes it
+      const root = document.querySelector('.pp');
+      if (root && root.classList.contains('more-open') && !e.target.closest('.pp-actions, .pp-more')) setMore(false);
+    });
     document.addEventListener('dblclick', e => {
       const row = e.target.closest('.pp-game');
       if (!row || cur !== 2026 || e.target.closest('button, input, .pp-box')) return;
@@ -2110,6 +2130,7 @@
         buildBlob().then(showImage);
         return;
       }
+      if (el.dataset.round) { view.poRound = el.dataset.round; render(); return; }
       if (el.dataset.teamStats) {
         view.teamSel = el.dataset.teamStats; view.bottom = 'team'; render();
         const tabs = document.querySelector('.pp-tabs'); if (tabs) tabs.scrollIntoView({ behavior: 'smooth', block: 'start' });
