@@ -699,3 +699,11 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
 @media (max-width: 380px) {
   .pp-col-body { grid-template-columns: 1fr; }
 }
+
+/* close (×) on the drop-in panels */
+.pp-share-menu, .pp-replay, .pp-acct { position: relative; }
+.pp-replay, .pp-acct { padding-right: 44px; }
+.pp-share-menu { padding-right: 44px; }
+.pp-x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: transparent; color: var(--quiet); font: 400 1.5rem/1 var(--sans); cursor: pointer; display: grid; place-items: center; }
+.pp-x:hover { color: var(--navy); background: #e6e9ef; }
+@media (max-width: 640px) { .pp-x { width: 40px; height: 40px; top: 2px; right: 2px; font-size: 1.7rem; } }

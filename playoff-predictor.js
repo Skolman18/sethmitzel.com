@@ -552,7 +552,7 @@
     if (!acct.replayOpen) { box.hidden = true; return; }
     box.hidden = false;
     const years = []; for (let y = 2025; y >= 2006; y--) years.push(y);
-    box.innerHTML = `<form class="pp-replay-form" data-replay-form>
+    box.innerHTML = `<button type="button" class="pp-x" data-act="replay-close" aria-label="Close replay">×</button><form class="pp-replay-form" data-replay-form>
       <span class="pp-replay-title">Replay a past season</span>
       <label><span>Season</span><select name="y">${years.map(y => `<option value="${y}"${SEAS.R.year === y ? ' selected' : ''}>${y}</option>`).join('')}</select></label>
       <label><span>Jump in at</span><select name="w">${Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join('')}</select></label>
@@ -1529,7 +1529,7 @@
     const msg = acct.msg ? `<p class="pp-acct-msg">${esc(acct.msg)}</p>` : '';
     if (!acct.token) {
       const up = acct.mode === 'up';
-      box.innerHTML = `<div class="pp-acct-in">
+      box.innerHTML = `<button type="button" class="pp-x" data-act="acct-close" aria-label="Close sign in">×</button><div class="pp-acct-in">
         <div class="pp-seg">${[['in', 'Sign in'], ['up', 'Create account']].map(([k, n]) => `<button data-acct-mode="${k}" class="${acct.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
         <form class="pp-acct-form" data-acct-form="${acct.mode}">
           <label><span>Username</span><input name="u" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocapitalize="none" spellcheck="false"></label>
@@ -1542,7 +1542,7 @@
       return;
     }
     const list = acct.list;
-    box.innerHTML = `<div class="pp-acct-in">
+    box.innerHTML = `<button type="button" class="pp-x" data-act="acct-close" aria-label="Close sign in">×</button><div class="pp-acct-in">
       <div class="pp-acct-top"><span>Signed in as <b>${esc(acct.user)}</b>. Your current work auto-saves.</span><button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="acct-out">Sign out</button></div>
       <form class="pp-acct-save" data-acct-form="save">
         <input name="n" maxlength="60" placeholder="Name this scenario, e.g. Bills collapse" required>
@@ -1593,6 +1593,7 @@
     document.addEventListener('click', e => {
       const el = e.target.closest('button');
       if (!el || !el.closest('.pp')) return;
+      if (el.dataset.act === 'acct-close') { acct.open = false; acct.msg = ''; renderAcct(); return; }
       if (el.dataset.act === 'acct') { acct.open = !acct.open; acct.msg = ''; renderAcct(); if (acct.open && acct.token && acct.list == null) refreshList(); return; }
       if (el.dataset.acctMode) { acct.mode = el.dataset.acctMode; acct.msg = ''; renderAcct(); return; }
       if (el.dataset.act === 'acct-out') {
@@ -1641,7 +1642,7 @@
     const m = $('#pp-share');
     m.hidden = !acct.shareOpen;
     if (!acct.shareOpen) return;
-    m.innerHTML = `<button class="pp-btn pp-btn-sm" data-act="share-picture">Image: playoff picture</button>
+    m.innerHTML = `<button type="button" class="pp-x" data-act="share-close" aria-label="Close share">×</button><button class="pp-btn pp-btn-sm" data-act="share-picture">Image: playoff picture</button>
       <button class="pp-btn pp-btn-sm" data-act="share-bracket">Image: bracket</button>
       <button class="pp-btn pp-btn-quiet pp-btn-sm" data-act="share-link">Copy link to my picks</button>`;
   }
@@ -2044,6 +2045,7 @@
       case 'replay-close': acct.replayOpen = false; renderReplayPicker(); return;
       case 'undo-update': $('#pp-toast').classList.remove('show', 'has-btn'); undoUpdate(); return;
       case 'share': acct.shareOpen = !acct.shareOpen; renderShareMenu(); return;
+      case 'share-close': acct.shareOpen = false; renderShareMenu(); return;
       case 'share-link': {
         acct.shareOpen = false; renderShareMenu();
         if (cur === 'R') { toast('Links share your 2026 and 2027 picks. For a replayed season, share an image instead.'); return; }
