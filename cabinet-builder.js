@@ -290,7 +290,7 @@
       ${QUAL[p.id] ? `<p class="cb-i-qual">${esc(QUAL[p.id])}</p>` : ""}
       ${tie ? `<div class="cb-i-sec"><h4>Ties to President ${esc(pres.name)}</h4><p class="cb-sug-why">${esc(tie[1])}</p>${tie[3] ? `<span class="cb-sug-circle">${esc(tie[3])}</span>` : ""}</div>` : ""}
       ${P25[p.id] ? `<div class="cb-i-sec"><h4>Heritage / Project 2025</h4><p>${esc(P25[p.id])}.</p></div>` : ""}
-      <div class="cb-i-sec"><h4>Background</h4>${bio}</div>
+      ${bio ? `<div class="cb-i-sec"><h4>Background</h4>${bio}</div>` : ""}
       <div class="cb-i-sec"><h4>Why they fit</h4>${fitRows}</div>
       ${other.length ? `<p class="cb-i-also">Also tied to ${other.map(esc).join(", ")}</p>` : ""}
       ${!blocked(p.id) && p.id !== st.pres ? `<div class="cb-m-btns">${at ? `<button class="cb-btn cb-btn-gold" data-act="info-replace">Replace in this seat</button>` : ""}<button class="cb-btn cb-btn-plain" data-nom="${p.id}">${at ? "Move to another seat…" : "Nominate to another seat…"}</button></div>` : ""}`;
@@ -505,7 +505,7 @@
     if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
     if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
-    if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); if (infoFor) renderInfo(); return; }
+    if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); if (infoFor) renderInfo(); if (!$("#cb-memo").hidden) renderMemo(); return; }
     if (d.delpos) { e.stopPropagation(); st.extras[st.pres] = extras().filter((x) => x.id !== d.delpos); delete cab()[d.delpos]; if (target === d.delpos) target = null; if (sugSeat === d.delpos) sugSeat = ""; save(); renderAll(); return toast("Position removed"); }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
     if (d.firm) return hireFirm(d.firm);
@@ -525,7 +525,7 @@
       case "add-close": $("#cb-add").hidden = true; return;
       case "add-confirm": return confirmAdd();
       case "sug-toggle": sugOpen = !sugOpen; try { localStorage.setItem("cb-sug", sugOpen ? "1" : "0"); } catch (e) {} return renderSug();
-      case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); return; }
+      case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); if (!$("#cb-memo").hidden) renderMemo(); return; }
       case "untarget": target = null; renderSeats(); renderBank(); return;
       case "change": return show("pick");
       case "clear":

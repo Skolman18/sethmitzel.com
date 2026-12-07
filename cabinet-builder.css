@@ -439,3 +439,5 @@
 .cb-memo-why { margin: 8px 0 0; padding-left: 18px; font: 400 .98rem/1.5 var(--serif); color: var(--ink2); }
 .cb-memo-why li { margin: 2px 0; }
 .cb-memo-why li::marker { color: var(--gold-d); }
+/* dialogs and profile cards must sit above the full-screen memo */
+.cb-modal { z-index: 70; }
