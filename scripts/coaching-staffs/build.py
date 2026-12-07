@@ -30,6 +30,8 @@ def guess(t):
     if re.search(r'(?<!assistant )special teams coordinator',s) and not s.startswith('senior assistant'): return 'STC'
     rules=[
      (('assistant to the head coach','head coach assistant'),'ATHC'),
+     (('defensive run game specialist','defensive pass game specialist','defensive specialist'),'DA'),
+     (('specialist','strategist'),'OA'),
      (('chief of staff',),'COS'),(('fellow',),'FEL'),
      (('strength',),'SC'),
      (('game management',),'GM'),
