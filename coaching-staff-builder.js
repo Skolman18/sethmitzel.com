@@ -69,6 +69,7 @@
       LOCAL_PHOTOS = (m && m.photos) || {};
       Object.assign(PHOTOS, LOCAL_PHOTOS);
       if (infoFor) renderInfo();
+      if (!$('#csb-prog').hidden) openProgram();   // a local-list HC's photo pops in once loaded
     }).catch(() => {}).finally(() => { LOCAL_LOADING = false; });
   }
   const COACH = {};                       // id -> coach
@@ -535,6 +536,8 @@
     const t = T[view.team];
     if (!filled()) { toast('Hire at least one coach first'); return; }
     const hc = staff.HC ? who(staff.HC) : null;
+    const hcPhoto = hc && hc.src === 'nfl' ? (PHOTOS[hc.n] || '') : '';
+    if (!hcPhoto && hc && hc.src === 'nfl' && LOCAL_NAMES.has(hc.n)) loadLocalPhotos();
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
     const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
@@ -551,9 +554,12 @@
             <div><span class="csb-ps-kicker">${yr} Coaching Staff</span><span class="csb-ps-team">${t ? esc(t.full) : 'My team'}</span></div>
           </div>
           <div class="csb-ps-hc">
-            <span class="csb-ps-hc-label">Head Coach</span>
-            <h2>${hc ? esc(hc.n) : 'Open'}</h2>
-            ${hc ? `<small>${esc(fromLine(hc))}</small>` : ''}
+            ${hcPhoto ? `<img class="csb-ps-hc-photo" src="${hcPhoto}" alt="">` : ''}
+            <div>
+              <span class="csb-ps-hc-label">Head Coach</span>
+              <h2>${hc ? esc(hc.n) : 'Open'}</h2>
+              ${hc ? `<small>${esc(fromLine(hc))}</small>` : ''}
+            </div>
           </div>
         </header>
         <section class="csb-ps-coords">${['OC', 'DC', 'STC'].map(coord).join('')}</section>
