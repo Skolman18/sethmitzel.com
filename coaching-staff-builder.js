@@ -527,6 +527,159 @@
     document.body.classList.add('csb-wiz-on');
     $('.csb-prog-scroll').scrollTop = 0;
   }
+  // ---------- Share the finished staff: a picture sized for each platform + a link back here ----------
+  const SHARE = {
+    x:     { w: 1600, h: 900,  name: 'X',               kind: 'wide' },
+    fb:    { w: 1200, h: 630,  name: 'Facebook',        kind: 'wide' },
+    story: { w: 1080, h: 1920, name: 'Instagram Story', kind: 'tall' },
+    snap:  { w: 1080, h: 1920, name: 'Snapchat',        kind: 'tall' },
+    sms:   { w: 1080, h: 1350, name: 'Text message',    kind: 'card' },
+  };
+  const shareURL = src => {
+    const u = new URL('https://sethmitzel.com/coaching-staff-builder.html');
+    if (view.team) u.searchParams.set('team', view.team);
+    u.searchParams.set('utm_source', src); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', 'staff');
+    return u.toString();
+  };
+  function shareText() {
+    const t = T[view.team], g = r => staff[r] ? who(staff[r]).n : null;
+    const top = [['HC', g('HC')], ['OC', g('OC')], ['DC', g('DC')]].filter(x => x[1]).map(([r, n]) => `${r} ${n}`).join(' · ');
+    return `My ${t ? t.full + ' ' : ''}coaching staff${top ? ': ' + top : ''}. Build yours:`;
+  }
+  const loadImg = src => new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  function fit(ctx, text, max, font, size, min) {   // shrink a line until it fits
+    let s = size; ctx.font = font.replace('{s}', s);
+    while (s > min && ctx.measureText(text).width > max) { s -= 2; ctx.font = font.replace('{s}', s); }
+    if (ctx.measureText(text).width > max) { let t = text; while (t.length > 3 && ctx.measureText(t + '…').width > max) t = t.slice(0, -1); return t + '…'; }
+    return text;
+  }
+  async function drawShare(fmt) {
+    const F = SHARE[fmt], W = F.w, H = F.h, t = T[view.team];
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d');
+    try { await document.fonts.ready; await Promise.all(['800 40px "Roboto Condensed"', '700 40px "Roboto Condensed"', '500 40px Roboto', '700 40px Roboto'].map(f => document.fonts.load(f))); } catch (e) { /* system fonts */ }
+    const C = 'Roboto Condensed, Arial Narrow, Arial, sans-serif', B = 'Roboto, Arial, sans-serif';
+    const pc = t ? t.bg : '#151516', pc2 = t ? t.bg2 : '#d00000', ink = t && lum(t.bg) > .4 ? '#151516' : '#ffffff';
+    const lg = t ? await loadImg(logoDark(t.a)) || await loadImg(logo(t.a)) : null;
+    const tall = F.kind === 'tall', wide = F.kind === 'wide';
+    const pad = Math.round(W * (wide ? .045 : .07));
+    // background: team gradient, stripes, logo watermark
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, pc); g.addColorStop(1, '#0c0c0d');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.save(); x.globalAlpha = .06; x.strokeStyle = '#fff'; x.lineWidth = 3;
+    for (let i = -H; i < W; i += 26) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); }
+    x.restore();
+    if (lg) { x.save(); x.globalAlpha = .12; const s = tall ? W * 1.05 : H * 1.25; x.drawImage(lg, W - s * .72, (tall ? H * .02 : -s * .12), s, s); x.restore(); }
+    // header
+    let y = pad + (tall ? 70 : 10);
+    const hcName = staff.HC ? who(staff.HC).n : 'Open';
+    const kick = `${new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear()} COACHING STAFF`;
+    if (lg) x.drawImage(lg, pad, y - 6, tall ? 120 : 84, tall ? 120 : 84);
+    const lx = pad + (lg ? (tall ? 140 : 100) : 0);
+    x.fillStyle = ink; x.globalAlpha = .82; x.font = `700 ${tall ? 32 : 26}px ${C}`; x.fillText(kick.split('').join(String.fromCharCode(8202)), lx, y + (tall ? 38 : 28)); x.globalAlpha = 1;
+    x.font = `800 ${tall ? 52 : 40}px ${C}`; x.fillText(fit(x, (t ? t.full : 'My team').toUpperCase(), W - lx - pad, `800 {s}px ${C}`, tall ? 52 : 40, 26), lx, y + (tall ? 96 : 72));
+    y += tall ? 210 : 130;
+    // head coach band
+    x.fillStyle = pc2; const lbl = 'HEAD COACH'; x.font = `800 ${tall ? 34 : 26}px ${C}`;
+    const lw = x.measureText(lbl).width + 28; x.fillRect(pad, y, lw, tall ? 52 : 40);
+    x.fillStyle = lum(pc2) > .45 ? '#151516' : '#fff'; x.fillText(lbl, pad + 14, y + (tall ? 38 : 30));
+    y += tall ? 70 : 52;
+    x.fillStyle = ink; const big = tall ? 150 : 112;
+    const hcTxt = fit(x, hcName.toUpperCase(), W - pad * 2, `800 {s}px ${C}`, big, 60);
+    const hs = parseInt((x.font.match(/(\d+)px/) || [0, big])[1], 10);
+    x.fillText(hcTxt, pad - 4, y + hs * .86);
+    y += hs * .95 + (tall ? 50 : 34);
+    // white sheet with coordinators + staff
+    const sheetY = y, sheetH = H - y - (tall ? 190 : wide ? 74 : 130);
+    x.fillStyle = '#fff'; x.fillRect(pad, sheetY, W - pad * 2, sheetH);
+    x.fillStyle = pc2; x.fillRect(pad, sheetY, W - pad * 2, 8);
+    const coords = [['OC', 'OFFENSIVE COORDINATOR'], ['DC', 'DEFENSIVE COORDINATOR'], ['STC', 'SPECIAL TEAMS COORD.']];
+    const cw = (W - pad * 2) / 3, cy = sheetY + (tall ? 60 : 46), acc = contrast(pc, '#ffffff') >= 3 ? pc : contrast(pc2, '#ffffff') >= 3 ? pc2 : '#151516';
+    coords.forEach(([r, l], i) => {
+      const cx = pad + cw * i + (tall ? 30 : 24), cmax = cw - (tall ? 50 : 40);
+      x.fillStyle = acc; x.font = `800 ${tall ? 24 : 18}px ${C}`; x.fillText(fit(x, l, cmax, `800 {s}px ${C}`, tall ? 24 : 18, 12), cx, cy);
+      x.fillStyle = staff[r] ? '#151516' : '#b5b7ba'; x.font = `800 ${tall ? 38 : 30}px ${C}`;
+      x.fillText(fit(x, (staff[r] ? who(staff[r]).n : 'Open').toUpperCase(), cmax, `800 {s}px ${C}`, tall ? 40 : 32, 18), cx, cy + (tall ? 50 : 40));
+      if (i) { x.fillStyle = '#e3e4e6'; x.fillRect(pad + cw * i, sheetY + 24, 2, tall ? 86 : 66); }
+    });
+    // position + assistant coaches, in columns, as many as fit
+    const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
+    const divY = cy + (tall ? 78 : 62); x.fillStyle = '#e3e4e6'; x.fillRect(pad + 20, divY, W - pad * 2 - 40, 2);
+    const top = divY + (tall ? 18 : 12);
+    const stacked = !wide;                    // vertical formats: role above the name, nothing cut off
+    const cols = wide ? 3 : 2;
+    const lineH = wide ? 34 : Math.max(tall ? 66 : 58, Math.min(tall ? 92 : 80, (sheetY + sheetH - top - 16) / Math.max(1, Math.ceil(order.length / cols))));
+    const maxRows = Math.max(0, Math.floor((sheetY + sheetH - top - 16) / lineH));
+    const cap = maxRows * cols, list = order.length > cap ? order.slice(0, Math.max(0, cap - 1)) : order;
+    const shown = list.length + (order.length > list.length ? 1 : 0);
+    const rows = Math.max(1, Math.min(maxRows, Math.ceil(shown / cols)));     // balanced columns
+    const colW = (W - pad * 2 - 40) / cols;
+    const nameS = tall ? 28 : wide ? 19 : 24, roleS = tall ? 22 : wide ? 15 : 19;   // one size everywhere; trim instead of shrinking
+    list.forEach((s2, i) => {
+      const col = Math.floor(i / rows), row = i % rows, cx = pad + 20 + col * colW, ly = top + row * lineH + lineH * .62;
+      const role = ROLE[s2.role] ? ROLE[s2.role].n : s2.role, nm = who(s2).n;
+      if (stacked) {
+        const ry = top + row * lineH + lineH * .38, ny = ry + (tall ? 38 : 32), mw = colW - 30;
+        x.fillStyle = acc; x.font = `700 ${tall ? 21 : 18}px ${C}`; x.fillText(fit(x, role.toUpperCase(), mw, `700 {s}px ${C}`, tall ? 21 : 18, tall ? 15 : 14), cx, ry);
+        x.fillStyle = '#151516'; x.font = `700 ${tall ? 32 : 27}px ${B}`; x.fillText(fit(x, nm, mw, `700 {s}px ${B}`, tall ? 32 : 27, tall ? 32 : 27), cx, ny);
+        if (row < rows - 1) { x.fillStyle = '#eeeff0'; x.fillRect(cx, top + (row + 1) * lineH, colW - 30, 1); }
+        return;
+      }
+      x.font = `700 ${nameS}px ${B}`; const nmT = fit(x, nm, colW * .56, `700 {s}px ${B}`, nameS, nameS);
+      const nw = x.measureText(nmT).width; x.fillStyle = '#151516'; x.fillText(nmT, cx + colW - 26 - nw, ly);
+      x.fillStyle = '#5c5f63'; x.font = `500 ${roleS}px ${B}`;
+      x.fillText(fit(x, role, colW - nw - 50, `500 {s}px ${B}`, roleS, roleS), cx, ly);
+    });
+    if (order.length > list.length) { x.fillStyle = acc; x.font = `800 ${tall ? 26 : wide ? 18 : 22}px ${C}`;
+      const i = list.length, col = Math.floor(i / rows), row = i % rows; x.fillText(`+ ${order.length - list.length} MORE COACHES`, pad + 20 + col * colW, top + row * lineH + lineH * .62); }
+    // footer: call to action
+    const fy = H - (tall ? 120 : wide ? 26 : 70);
+    x.fillStyle = ink; x.font = `800 ${tall ? 46 : wide ? 30 : 38}px ${C}`;
+    const cta = 'BUILD YOUR STAFF AT SETHMITZEL.COM'; const cw2 = x.measureText(cta).width;
+    x.fillText(cta, tall || F.kind === 'card' ? (W - cw2) / 2 : W - pad - cw2, fy);
+    if (!tall && F.kind !== 'card') { x.globalAlpha = .75; x.font = `700 ${wide ? 22 : 26}px ${C}`; x.fillText(`${filled()} COACHES`, pad, fy); x.globalAlpha = 1; }
+    else { x.globalAlpha = .7; x.font = `700 ${tall ? 28 : 24}px ${C}`; const sub = `${filled()} coaches · NFL Coaching Staff Builder`.toUpperCase(); x.fillText(sub, (W - x.measureText(sub).width) / 2, fy + (tall ? 50 : 40)); x.globalAlpha = 1; }
+    return cv;
+  }
+  const toBlob = cv => new Promise(res => { try { cv.toBlob(b => res(b), 'image/png'); } catch (e) { res(null); } });
+  function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  async function doShare(fmt) {
+    const isSave = fmt === 'save';
+    const F = SHARE[isSave ? 'x' : fmt];
+    const prev = $('#csb-share-prev');
+    prev.hidden = false; prev.innerHTML = '<p class="csb-share-busy">Making your picture…</p>';
+    const cv = await drawShare(isSave ? 'x' : fmt);
+    const blob = await toBlob(cv);
+    const team = (T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-');
+    const file = blob && new File([blob], `${team}-coaching-staff-${isSave ? 'wide' : fmt}.png`, { type: 'image/png' });
+    const url = shareURL(isSave ? 'download' : fmt), text = shareText();
+    const img = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
+    const sizes = isSave ? `<div class="csb-share-dl">${Object.entries({ x: 'Wide 16:9', story: 'Story 9:16', sms: 'Portrait 4:5', fb: 'Link 1.91:1' }).map(([k, l]) => `<button class="csb-btn csb-btn-line" data-share-dl="${k}">${l}</button>`).join('')}</div>` : '';
+    prev.innerHTML = `<div class="csb-share-img is-${F.kind}"><img src="${img}" alt="Your staff, sized for ${F.name}"></div>${sizes}
+      <p class="csb-share-note" id="csb-share-note"></p>`;
+    const note = m => { const n = $('#csb-share-note'); if (n) n.textContent = m; };
+    if (isSave) { if (blob) download(blob, file.name); note('Saved the wide picture. Pick another size above if you need it.'); return; }
+    // phones: the system share sheet takes the picture straight to the app
+    const canFiles = file && navigator.canShare && navigator.canShare({ files: [file] });
+    if (canFiles && (fmt === 'story' || fmt === 'snap' || fmt === 'sms' || matchMedia('(pointer: coarse)').matches)) {
+      try {
+        await navigator.share(fmt === 'story' || fmt === 'snap' ? { files: [file] } : { files: [file], text: `${text} ${url}` });
+        note(fmt === 'story' ? 'Pick Instagram, then Story.' : fmt === 'snap' ? 'Pick Snapchat to post it.' : 'Shared.');
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') { note(''); return; } }
+    }
+    // computers (or no share sheet): save the picture and open the platform with the link filled in
+    if (blob) download(blob, file.name);
+    const enc = encodeURIComponent;
+    if (fmt === 'x') { window.open(`https://x.com/intent/post?text=${enc(text)}&url=${enc(url)}`, '_blank', 'noopener'); note('Picture saved. Attach it to the post that just opened; the link is already in it.'); }
+    else if (fmt === 'fb') { window.open(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, '_blank', 'noopener'); note('Picture saved. Facebook opened with your link; add the picture to your post.'); }
+    else if (fmt === 'sms') { location.href = `sms:?&body=${enc(`${text} ${url}`)}`; note('Picture saved. Add it to your message.'); }
+    else { try { await navigator.clipboard.writeText(url); } catch (e) { /* no clipboard */ } note(`Picture saved for ${F.name}. Post it from your phone; the link to build a staff is copied.`); }
+  }
+  async function downloadSize(k) { const cv = await drawShare(k); const b = await toBlob(cv); if (b) download(b, `${(T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-')}-coaching-staff-${k}.png`); }
+  const openShare = () => { $('#csb-share-prev').hidden = true; $('#csb-share').hidden = false; };
+  const closeShare = () => { $('#csb-share').hidden = true; };
+
   function closeProgram() { $('#csb-prog').hidden = true; document.body.classList.remove('csb-wiz-on'); }
 
   // ---------- Hire modal ----------
@@ -599,6 +752,10 @@
       if (el.dataset.act === 'prog-close') { closeProgram(); return; }
       if (el.dataset.act === 'prog-print') { window.print(); return; }
       if (el.dataset.act === 'prog-copy') { copy(staffText()); return; }
+      if (el.dataset.act === 'share-open') { openShare(); return; }
+      if (el.dataset.act === 'share-close') { closeShare(); return; }
+      if (el.dataset.share) { doShare(el.dataset.share); return; }
+      if (el.dataset.shareDl) { downloadSize(el.dataset.shareDl); return; }
       if (el.dataset.act === 'info-flip') { flipInfo(); return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
@@ -632,11 +789,12 @@
       if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select')) openHire(COACH[el.dataset.coach]);
     });
     $('#csb-modal').addEventListener('click', e => { if (e.target.id === 'csb-modal') closeHire(); });
+    $('#csb-share').addEventListener('click', e => { if (e.target.id === 'csb-share') closeShare(); });
     $('#csb-info').addEventListener('click', e => {
       if (e.target.id === 'csb-info') { closeInfo(); return; }
       if (e.target.closest('.csb-tc-inner') && !e.target.closest('a, button')) flipInfo();
     });
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); else if (!$('#csb-prog').hidden) closeProgram(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-share').hidden) closeShare(); else if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); else if (!$('#csb-prog').hidden) closeProgram(); });
     document.addEventListener('change', e => {
       const s = e.target;
       if (s.id === 'csb-m-role') updNote();
@@ -1312,8 +1470,8 @@
     prep(d);
     const sel = $('#csb-team');
     sel.innerHTML = '<option value="">Choose an NFL team…</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
-    const saved = store.get('csb:team');
-    view.team = T[saved] ? saved : '';
+    const saved = store.get('csb:team'), linked = (new URLSearchParams(location.search).get('team') || '').toUpperCase();
+    view.team = T[linked] ? linked : T[saved] ? saved : '';      // a shared link opens on the sharer's team
     sel.value = view.team;
     view.nflTeam = view.team || 'ARI';
     view.cfbTeam = D.cfb[0].t;
@@ -1321,7 +1479,7 @@
     load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
     if (!location.search.includes('nowiz')) wizOpen('start');
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
-    if (location.search.includes('csbtest')) window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
+    if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
   }
   fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
     CFB_ID = (m && m.ids) || {};

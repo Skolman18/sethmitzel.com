@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=118">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=32">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=34">
 </head>
 <body class="csb-page">
 <header class="csb-top">
@@ -115,9 +115,25 @@
 <div class="csb-prog" id="csb-prog" hidden>
   <div class="csb-prog-bar">
     <button class="csb-prog-x" data-act="prog-close" aria-label="Close the finished staff"><span aria-hidden="true">×</span> Close</button>
-    <div class="csb-prog-acts"><button class="csb-btn csb-btn-line" data-act="prog-copy">Copy</button><button class="csb-btn csb-btn-line" data-act="prog-print">Print</button></div>
+    <div class="csb-prog-acts"><button class="csb-btn csb-prog-share" data-act="share-open">Share</button><button class="csb-btn csb-btn-line" data-act="prog-copy">Copy</button><button class="csb-btn csb-btn-line csb-prog-print" data-act="prog-print">Print</button></div>
   </div>
   <div class="csb-prog-scroll"><div id="csb-prog-body"></div></div>
+</div>
+<div class="csb-modal csb-share" id="csb-share" hidden>
+  <div class="csb-modal-card csb-share-card" role="dialog" aria-modal="true" aria-labelledby="csb-share-h">
+    <button class="csb-x" data-act="share-close" aria-label="Close">×</button>
+    <h3 id="csb-share-h">Share your staff</h3>
+    <p class="csb-share-sub">We make a picture sized for wherever you post it, with a link so friends can build their own.</p>
+    <div class="csb-share-grid">
+      <button class="csb-share-opt" data-share="x"><i class="csb-sh-ic is-x">𝕏</i><b>X</b><small>Wide post + link</small></button>
+      <button class="csb-share-opt" data-share="story"><i class="csb-sh-ic is-ig">◎</i><b>Instagram Story</b><small>Full-screen vertical</small></button>
+      <button class="csb-share-opt" data-share="snap"><i class="csb-sh-ic is-snap">👻</i><b>Snapchat</b><small>Full-screen vertical</small></button>
+      <button class="csb-share-opt" data-share="fb"><i class="csb-sh-ic is-fb">f</i><b>Facebook</b><small>Feed post + link</small></button>
+      <button class="csb-share-opt" data-share="sms"><i class="csb-sh-ic is-sms">💬</i><b>Text message</b><small>Picture + link</small></button>
+      <button class="csb-share-opt" data-share="save"><i class="csb-sh-ic is-dl">↓</i><b>Download</b><small>Pick a size</small></button>
+    </div>
+    <div class="csb-share-prev" id="csb-share-prev" hidden></div>
+  </div>
 </div>
 <div class="csb-wiz" id="csb-wiz" hidden>
   <div class="csb-wiz-top">
@@ -130,6 +146,6 @@
 </div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=35"></script>
+<script src="coaching-staff-builder.js?v=39"></script>
 </body>
 </html>
