@@ -331,14 +331,13 @@
           <select id="csb-school" aria-label="School">${teams.map(t => `<option value="${esc(t.t)}"${t.t === view.cfbTeam ? ' selected' : ''}>${esc(school(t.t))}</option>`).join('')}</select>
         </div>`;
     } else if (view.src === 'top') {
-      const T2 = TOPC();
-      f.innerHTML = `<p class="csb-note">${esc(T2.note || '')} Sources: ${(T2.sources || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`;
+      f.innerHTML = '';                      // kept simple: just the names
     } else f.innerHTML = '<p class="csb-note">Coaches not on an NFL or college sideline right now, from all-time greats to coaches let go this season.</p>';
   }
   function bankRows() {
     const q = view.q.trim().toLowerCase();
     let list;
-    if (view.src === 'top') {                 // the 20 head coach candidates, in rank order
+    if (view.src === 'top') {                 // the 20 head coach candidates (shown A to Z)
       list = topList();
       if (q) { const words = q.split(/\s+/); list = list.filter(c => words.every(w => c.key.includes(w))); }
       return { list, more: 0, search: false };
@@ -376,18 +375,18 @@
     const { list, more, search } = bankRows();
     let head = '';
     if (view.src === 'top') {
-      const info = new Map(TOPC().list.map((e, i) => [e.n, Object.assign({ rank: i + 1 }, e)]));
-      const rows = list.map(c => {
-        const e = info.get(c.n) || {}, on = onStaff(c.id), block = blockReason(c, 'HC', true);
+      // plain list, A to Z: no ranks, no write-ups, just who he is and where he coaches
+      const where = c => c.src === 'nfl' ? `${ROLE[c.r] ? ROLE[c.r].n : c.t}, ${T[c.team].full}` : c.src === 'cfb' ? `${c.t}, ${school(c.team)}` : (c.t || 'Former head coach').split(',')[0];
+      const rows = [...list].sort((a, b) => a.n.split(' ').slice(-1)[0].localeCompare(b.n.split(' ').slice(-1)[0]) || a.n.localeCompare(b.n)).map(c => {
+        const on = onStaff(c.id);
+        const org = c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="">` : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono csb-mono-f">★</i>`;
         return `<div class="csb-row csb-top-row${on ? ' is-on' : ''}" draggable="${on ? 'false' : 'true'}" data-coach="${esc(c.id)}" data-as="HC">
-            <span class="csb-top-rank">${e.rank}</span>
-            <span class="csb-row-main"><b>${esc(c.n)}</b><small>${esc(e.why || c.t)}</small>
-              <small class="csb-top-by">Named by ${esc((e.by || []).join(', '))}${e.odds ? ` · Odds ${esc(e.odds)}` : ''}</small>
-              ${block ? `<small class="csb-top-block">${esc(block)}</small>` : ''}</span>
+            <span class="csb-row-org">${org}</span>
+            <span class="csb-row-main"><b>${esc(c.n)}</b><small>${esc(where(c))}</small></span>
             ${infoBtn(c)}${on ? '<span class="csb-on">✓ On staff</span>' : `<button class="csb-hire" data-hire="${esc(c.id)}" data-as="HC">Hire</button>`}
           </div>`;
       }).join('');
-      $('#csb-list').innerHTML = `<div class="csb-list-head csb-list-head-s"><b>Top 20 head coach candidates</b><span>as of ${esc(TOPC().asof || '')}</span></div>` + (rows || '<p class="csb-note">No candidates match that search.</p>');
+      $('#csb-list').innerHTML = `<div class="csb-list-head csb-list-head-s"><b>Top head coach candidates</b></div>` + (rows || '<p class="csb-note">No candidates match that search.</p>');
       return;
     }
     if (!search && view.src === 'nfl') {
@@ -1567,7 +1566,7 @@
     LOCAL_NAMES = new Set((m && m.local) || []);
     if (infoFor) renderInfo();
   }).catch(() => {});
-  fetch('coaching-staffs.json?v=3').then(r => r.json()).then(init).catch(() => {
+  fetch('coaching-staffs.json?v=4').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
 })();
