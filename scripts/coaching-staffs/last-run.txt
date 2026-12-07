@@ -1,239 +1,177 @@
-2026-12-07T00:37:04.707839Z
-NFL ARI: updated (27 coaches)
+2026-12-07T01:38:36.780047Z
+NFL ARI: updated (28 coaches)
 NFL ATL: updated (27 coaches)
-NFL BAL: kept old file (found 9 coaches, head coach yes)
-NFL BUF: updated (25 coaches)
+NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
+NFL BUF: updated (26 coaches)
 NFL CAR: updated (25 coaches)
   CHI: /team/coaches-roster/ HTTP 404
 NFL CHI: updated (29 coaches)
 NFL CIN: updated (24 coaches)
-NFL CLE: updated (33 coaches)
+NFL CLE: updated (34 coaches)
 NFL DAL: updated (28 coaches)
-NFL DEN: updated (17 coaches)
-NFL DET: updated (27 coaches)
-NFL GB: updated (29 coaches)
-NFL HOU: updated (15 coaches)
-NFL IND: updated (28 coaches)
+NFL DEN: kept old file (found 18 coaches vs 28 before, head coach yes)
+NFL DET: updated (29 coaches)
+NFL GB: updated (30 coaches)
+NFL HOU: kept old file (found 17 coaches vs 26 before, head coach yes)
+NFL IND: updated (29 coaches)
 NFL JAX: updated (28 coaches)
-NFL KC: updated (28 coaches)
+NFL KC: updated (29 coaches)
 NFL LAC: updated (29 coaches)
-NFL LV: updated (35 coaches)
-NFL MIA: kept old file (found 25 coaches, head coach no)
-NFL MIN: updated (20 coaches)
-NFL NE: updated (29 coaches)
-NFL NO: updated (24 coaches)
+NFL LAR: updated (27 coaches)
+NFL LV: updated (36 coaches)
+NFL MIA: kept old file (found 25 coaches vs 27 before, head coach no)
+NFL MIN: kept old file (found 22 coaches vs 28 before, head coach yes)
+NFL NE: updated (28 coaches)
+NFL NO: updated (25 coaches)
 NFL NYG: updated (23 coaches)
 NFL NYJ: updated (26 coaches)
 NFL PHI: updated (24 coaches)
-NFL PIT: updated (25 coaches)
+NFL PIT: updated (26 coaches)
 NFL SEA: updated (30 coaches)
-NFL SF: updated (28 coaches)
-NFL TB: updated (25 coaches)
-NFL TEN: updated (27 coaches)
+NFL SF: updated (29 coaches)
+NFL TB: updated (26 coaches)
+NFL TEN: updated (29 coaches)
 NFL WAS: updated (27 coaches)
-NFL: 29 teams changed
-FBS: 18 schools changed
+NFL: 27 teams changed
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+FBS: 5 schools changed
 build: dup Sean Cronin ['Central Michigan Chippewas', 'Army Black Knights'] 
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 0: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 1: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-  wiki retry 2: JSONDecodeError('Expecting value: line 1 column 1 (char 0)')
-Careers: 733 of 2188 coaches matched to a Wikipedia article with a coaching career (1455 not found)
-  sample Ryan Day: [['New Hampshire Wildcats', 2002, 2002, 'TE'], ['Boston College Eagles', 2003, 2004, 'GA'], ['Florida Gators', 2005, 2005, 'GA'], ['Temple Owls', 2006, 2006, 'WR'], ['NFL:PHI', 2015, 2015, 'QB'], ['NFL:SF', 2016, 2016, 'QB']]
+Careers: 2227 coaches to look up (0 cached)
+  checked 10/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 210/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 410/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 610/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 810/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 1010/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  checked 1210/2227
+  wiki retry 0: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 1: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  wiki retry 2: HTTP 429 JSONDecodeError('Expecting value: line 1 column 1 (char 0)') 'You are making too many requests to the API.\nPlease follow the best practices at https://www.mediawiki.org/wiki/Wikimedi'
+  time budget used; 997 left for the next run
+Careers: 685 of 2227 coaches have a Wikipedia coaching career on file
+  sample Andy Reid: [['BYU Cougars', 1982, 1982, ''], ['San Francisco State Gators', 1983, 1985, ''], ['Northern Arizona Lumberjacks', 1986, 1986, ''], ['UTEP Miners', 1987, 1988, ''], ['Missouri Tigers', 1989, 1991, ''], ['NFL:GB', 1992, 1992, ''], ['NFL:PHI', 1999, 2012, '–'], ['NFL:KC', 2013, 2026, '–present']]
+  sample Kevin O'Connell: [['NFL:CLE', 2015, 2015, ''], ['NFL:SF', 2016, 2016, ''], ['NFL:WAS', 2017, 2017, ''], ['NFL:LA', 2020, 2020, ''], ['NFL:MIN', 2022, 2026, '–present']]
+  sample Kirby Smart: [['Georgia Bulldogs', 1999, 1999, ''], ['Valdosta State Blazers', 2000, 2000, ''], ['Florida State Seminoles', 2002, 2003, ''], ['LSU Tigers', 2004, 2004, ''], ['NFL:MIA', 2006, 2006, ''], ['Alabama Crimson Tide', 2007, 2007, '']]
+  sample Ryan Day: [['New Hampshire Wildcats', 2002, 2002, 'TE'], ['Boston College Eagles', 2003, 2004, 'GA'], ['Florida Gators', 2005, 2005, 'GA'], ['Temple Owls', 2006, 2006, 'WR'], ['NFL:PHI', 2015, 2015, 'QB'], ['NFL:SF', 2016, 2016, 'QB'], ['Ohio State Buckeyes', 2017, 2017, 'co-OC/QB']]
   sample Dave Toub: [['UTEP Miners', 1986, 1988, ''], ['Missouri Tigers', 1989, 2000, '']]
+  sample Drew Petzing: [['Harvard Crimson', 2009, 2009, ''], ['Boston College Eagles', 2010, 2011, ''], ['Yale Bulldogs', 2012, 2012, ''], ['NFL:CLE', 2013, 2013, ''], ['NFL:MIN', 2014, 2014, ''], ['NFL:ARI', 2023, 2023, ''], ['NFL:DET', 2026, 2026, '–present']]
