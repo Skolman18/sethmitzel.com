@@ -29,7 +29,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=118">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=42">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=43">
 </head>
 <body class="csb-page">
 <header class="csb-top">
@@ -66,6 +66,7 @@
         <button class="csb-btn csb-btn-ghost csb-copy" data-act="copy">Copy staff</button>
         <button class="csb-btn csb-btn-ghost csb-finish" data-act="finish">Finish staff</button>
         <button class="csb-btn csb-btn-ghost" data-act="clear">Clear</button>
+        <button class="csb-btn csb-btn-ghost csb-settings-btn" data-act="settings" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
       </div>
     </div>
   </section>
@@ -135,6 +136,17 @@
   </div>
   <div class="csb-prog-scroll"><div id="csb-prog-body"></div></div>
 </div>
+<div class="csb-modal csb-settings" id="csb-settings" hidden>
+  <div class="csb-modal-card csb-settings-card" role="dialog" aria-modal="true" aria-labelledby="csb-settings-h">
+    <button class="csb-x" data-act="settings-close" aria-label="Close">×</button>
+    <h3 id="csb-settings-h">Settings</h3>
+    <p class="csb-share-sub" id="csb-layout-lbl">Staff layout</p>
+    <div class="csb-layouts" role="radiogroup" aria-labelledby="csb-layout-lbl">
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="basic"><span class="csb-lo-pic csb-lo-basic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Basic</b><small>The whole staff on one board</small></button>
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="tabs"><span class="csb-lo-pic csb-lo-tabs" aria-hidden="true"><em></em><i></i><i></i><i></i></span><b>Unit tabs</b><small>One unit at a time: offense, defense, special teams, support</small></button>
+    </div>
+  </div>
+</div>
 <div class="csb-modal csb-share" id="csb-share" hidden>
   <div class="csb-modal-card csb-share-card" role="dialog" aria-modal="true" aria-labelledby="csb-share-h">
     <button class="csb-x" data-act="share-close" aria-label="Close">×</button>
@@ -162,6 +174,6 @@
 </div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=55"></script>
+<script src="coaching-staff-builder.js?v=56"></script>
 </body>
 </html>

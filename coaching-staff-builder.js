@@ -272,6 +272,11 @@
   // a passing / run game coordinator elsewhere can come over to run that position room (common, not blocked)
   const COORD_TO_POS = { PGC: ['QB', 'WR', 'TE'], RGC: ['RB', 'OL', 'TE'], DPGC: ['DB', 'CB', 'S', 'NB'], DRGC: ['DL', 'EDGE', 'LB', 'ILB'] };
   let rulesOn = store.get('csb:rules') !== false;
+  // Settings: how the staff panel is laid out. 'basic' = everyone on one board; 'tabs' = one unit at a time
+  const LAYOUTS = { basic: 'Basic', tabs: 'Unit tabs' };
+  let layout = LAYOUTS[store.get('csb:layout')] ? store.get('csb:layout') : 'basic';
+  let unit = ['off', 'def', 'st', 'staff'].includes(store.get('csb:unit')) ? store.get('csb:unit') : 'off';
+  const UNIT_COORD = { off: 'OC', def: 'DC', st: 'STC', staff: null };
   // why a role is off-limits for this coach, or '' if he can take it
   // Realism: big-name head coaches only come back as head coaches, sitting college head coaches only leave for
   // bigger jobs, and nobody jumps from position coach straight to running a staff.
@@ -368,11 +373,36 @@
         <b class="csb-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
       </div>`;
   }
+  // Unit tabs layout: head coach on top, then one unit at a time as a plain list (job left, coach right)
+  function unitRow(role, attrs, x, releaseKey) {
+    const c = who(x);
+    return `<div class="csb-urow">
+        ${rolePick(role, attrs, COACH[x.id])}
+        <b class="csb-uname">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
+        <button class="csb-x" data-release="${releaseKey}" aria-label="Release ${esc(c.n)}">×</button>
+      </div>`;
+  }
+  function staffTabs(by) {
+    const counts = Object.fromEntries(GROUPS.map(([g]) => [g, by(g).length + (UNIT_COORD[g] && staff[UNIT_COORD[g]] ? 1 : 0)]));
+    let h = `<div class="csb-units" role="tablist" aria-label="Staff units">${GROUPS.map(([g, name]) =>
+      `<button type="button" role="tab" id="csb-unit-${g}" class="csb-unit-tab${g === unit ? ' on' : ''}" data-unit="${g}" aria-selected="${g === unit}" aria-controls="csb-unit-panel" tabindex="${g === unit ? 0 : -1}">${g === 'st' ? '<i class="csb-ut-long">Special teams</i><i class="csb-ut-short" aria-hidden="true">ST</i>' : g === 'staff' ? 'Support' : name}<span>${counts[g]}</span></button>`).join('')}</div>
+      <div class="csb-unit-panel" id="csb-unit-panel" role="tabpanel" aria-labelledby="csb-unit-${unit}">`;
+    const cr = UNIT_COORD[unit];
+    if (cr) {
+      h += staff[cr] ? unitRow(cr, `data-move="${cr}"`, staff[cr], cr).replace('class="csb-urow"', 'class="csb-urow csb-urow-coord" data-drop="' + cr + '"')
+        : `<button type="button" class="csb-urow csb-urow-open csb-urow-coord" data-drop="${cr}" data-act="find" data-role="${cr}" aria-label="${esc(ROLE[cr].n)}: open. Find a coach"><span class="csb-urole">${esc(ROLE[cr].n)}</span><b>+ Hire</b></button>`;
+    }
+    h += by(unit).map(({ x, i }) => unitRow(x.role, `data-setrole="${i}"`, x, i)).join('');
+    if (!cr && !by(unit).length) h += `<p class="csb-unit-empty">No support staff yet.</p>`;
+    if (staff.slots.length < MAX_SLOTS) h += `<button type="button" class="csb-urow csb-urow-open csb-urow-add" data-drop="slot" data-act="find" data-role=""><b>+ Add a coach</b></button>`;
+    return h + '</div>';
+  }
   function renderStaff() {
     const t = T[view.team];
     const n = filled();
     const order = staff.slots.map((x, i) => ({ x, i })).sort((a, b) => ROLE_ORDER[a.x.role] - ROLE_ORDER[b.x.role]);
     const by = g => order.filter(o => (ROLE[o.x.role] || {}).g === g);
+    $('#csb-staff').classList.toggle('csb-layout-tabs', layout === 'tabs');
     let h = `<div class="csb-panel-head csb-staff-head">
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
@@ -381,7 +411,16 @@
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">
         <div class="csb-sec-label">Head coach</div>
-        ${topCard('HC', true)}
+        ${topCard('HC', true)}`;
+    if (layout === 'tabs') {
+      h += staffTabs(by);
+      if (n) h += `<button class="csb-finish-big" data-act="finish">Finish staff <span>See the full roster ›</span></button>`;
+      h += '</div>';
+      $('#csb-staff').innerHTML = h;
+      $('#csb-count-m').textContent = n <= 25 ? `${n}/25` : `${n}`;
+      return;
+    }
+    h += `
         <div class="csb-sec-label">Coordinators</div>
         <div class="csb-coords">${['OC', 'DC', 'STC'].map(r => topCard(r)).join('')}</div>
         <div class="csb-sec-label">Position & assistant coaches <span>${staff.slots.length}${staff.slots.length <= SLOTS ? '/' + SLOTS : ''}</span></div>`;
@@ -886,6 +925,17 @@
     else { try { await navigator.clipboard.writeText(url); } catch (e) { /* no clipboard */ } note(`Picture saved for ${F.name}. Post it from your phone; the link to build a staff is copied.`); }
   }
   async function downloadSize(k) { const cv = await drawShare(k); const b = await toBlob(cv); if (b) download(b, `${(T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-')}-coaching-staff-${k}.png`); }
+  // ---------- Settings ----------
+  function renderSettings() {
+    document.querySelectorAll('#csb-settings [data-layout]').forEach(b => { const on = b.dataset.layout === layout; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+  }
+  function openSettings() { renderSettings(); $('#csb-settings').hidden = false; dlgOpen($('#csb-settings'), document.querySelector('#csb-settings [data-layout].on')); }
+  function closeSettings() { $('#csb-settings').hidden = true; dlgClose($('#csb-settings')); }
+  function setLayout(k) {
+    if (!LAYOUTS[k]) return;
+    layout = k; store.set('csb:layout', k); renderSettings(); renderStaff();
+    toast(`Layout: ${LAYOUTS[k]}`);
+  }
   const openShare = () => { $('#csb-share-prev').hidden = true; $('#csb-share').hidden = false; dlgOpen($('#csb-share')); };
   const closeShare = () => { $('#csb-share').hidden = true; dlgClose($('#csb-share')); };
 
@@ -976,6 +1026,10 @@
       if (el.dataset.act === 'prog-close') { closeProgram(); return; }
       if (el.dataset.act === 'prog-print') { window.print(); return; }
       if (el.dataset.act === 'prog-copy') { copy(staffText()); return; }
+      if (el.dataset.act === 'settings') { openSettings(); return; }
+      if (el.dataset.act === 'settings-close') { closeSettings(); return; }
+      if (el.dataset.layout) { setLayout(el.dataset.layout); return; }
+      if (el.dataset.unit) { unit = el.dataset.unit; store.set('csb:unit', unit); renderStaff(); const t = document.querySelector(`#csb-unit-${unit}`); if (t) t.focus({ preventScroll: true }); return; }
       if (el.dataset.act === 'share-open') { openShare(); return; }
       if (el.dataset.act === 'share-close') { closeShare(); return; }
       if (el.dataset.share) { doShare(el.dataset.share); return; }
@@ -1014,6 +1068,25 @@
     });
     $('#csb-modal').addEventListener('click', e => { if (e.target.id === 'csb-modal') closeHire(); });
     $('#csb-share').addEventListener('click', e => { if (e.target.id === 'csb-share') closeShare(); });
+    $('#csb-settings').addEventListener('click', e => { if (e.target.id === 'csb-settings') closeSettings(); });
+    // unit tabs: arrow keys move between tabs (standard tablist keys); layout choices: arrows move between options
+    document.addEventListener('keydown', e => {
+      const tab = e.target.closest && e.target.closest('.csb-unit-tab');
+      if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        const ks = GROUPS.map(([g]) => g), i = ks.indexOf(unit);
+        unit = e.key === 'Home' ? ks[0] : e.key === 'End' ? ks[ks.length - 1] : ks[(i + (e.key === 'ArrowRight' ? 1 : -1) + ks.length) % ks.length];
+        store.set('csb:unit', unit); renderStaff();
+        const t = document.querySelector(`#csb-unit-${unit}`); if (t) t.focus({ preventScroll: true });
+      }
+      const opt = e.target.closest && e.target.closest('#csb-settings [data-layout]');
+      if (opt && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const ks = Object.keys(LAYOUTS), i = ks.indexOf(opt.dataset.layout);
+        const k = ks[(i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + ks.length) % ks.length];
+        setLayout(k); document.querySelector(`#csb-settings [data-layout="${k}"]`).focus();
+      }
+    });
     $('#csb-info').addEventListener('click', e => {
       if (e.target.id === 'csb-info') { closeInfo(); return; }
       if (e.target.closest('.csb-tc-inner') && !e.target.closest('a, button')) flipInfo();
@@ -1024,6 +1097,7 @@
       const top = DLG[DLG.length - 1].el.id;
       e.preventDefault();
       if (top === 'csb-share') closeShare();
+      else if (top === 'csb-settings') closeSettings();
       else if (top === 'csb-info') closeInfo();
       else if (top === 'csb-modal') closeHire();
       else if (top === 'csb-acct') { acct.open = false; renderAcct(); }
