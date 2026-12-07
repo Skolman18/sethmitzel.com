@@ -43,7 +43,9 @@
     ? `<img class="${cls || 'csb-mini'}" src="${cfbLogo(t)}" alt="" loading="lazy" onerror="this.outerHTML='<i class=&quot;csb-mono&quot;>${initials(t).replace(/'/g, '')}</i>'">`
     : `<i class="csb-mono">${esc(initials(t))}</i>`;
   const TOP = ['HC', 'OC', 'DC', 'STC'];
-  const SLOTS = 21;                       // position + assistant coaches (25 total with HC and the three coordinators)
+  const SLOTS = 21;                       // the starting template: 21 position + assistant spots (25 with HC and the three coordinators)
+  const MAX_SLOTS = 296;                  // no real limit; a ceiling only so a staff can't grow without end
+  const countLabel = n => n <= 25 ? `<b>${n}</b>/25` : `<b>${n}</b> coaches`;
   const GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Support staff']];
 
   const $ = s => document.querySelector(s);
@@ -101,7 +103,7 @@
       staff[role] = snap(c);
       toast(prev ? `${c.n} replaces ${who(prev).n} as ${ROLE[role].n}` : `${c.n} hired as ${ROLE[role].n}`);
     } else {
-      if (staff.slots.length >= SLOTS) { toast(`All ${SLOTS} position and assistant spots are full. Release someone first.`); return false; }
+      if (staff.slots.length >= MAX_SLOTS) { toast('That’s a big staff. Release someone first.'); return false; }
       staff.slots.push(Object.assign(snap(c), { role }));
       toast(`${c.n} hired: ${ROLE[role].n}`);
     }
@@ -132,7 +134,7 @@
       const prev = staff[role];
       staff[role] = x; staff[r] = prev || null;
     } else {
-      if (staff.slots.length >= SLOTS) { toast('Every position spot is full. Release someone first.'); render(); return; }
+      if (staff.slots.length >= MAX_SLOTS) { toast('That’s a big staff. Release someone first.'); render(); return; }
       staff[r] = null;
       staff.slots.push(Object.assign({}, x, { role }));
     }
@@ -143,10 +145,10 @@
     staff = blank();
     rows.forEach(c => {
       if (TOP.includes(c.r) && !staff[c.r]) staff[c.r] = snap(c);
-      else if (staff.slots.length < SLOTS) staff.slots.push(Object.assign(snap(c), { role: TOP.includes(c.r) ? 'AHC' : c.r }));
+      else if (staff.slots.length < MAX_SLOTS) staff.slots.push(Object.assign(snap(c), { role: TOP.includes(c.r) ? 'AHC' : c.r }));
     });
     save(); render();
-    toast(`Loaded the ${T[view.team].name}' current staff (first ${SLOTS} assistants)`);
+    toast(`Loaded the ${T[view.team].name}' full current staff (${filled()} coaches)`);
   }
 
   // ---------- NFL hiring rules ----------
@@ -209,7 +211,7 @@
   function targetRole(c) {
     const side = (ROLE[c.r] || {}).g;
     const openTop = r => !staff[r] && canTake(c, r);
-    const slotsLeft = staff.slots.length < SLOTS;
+    const slotsLeft = staff.slots.length < MAX_SLOTS;
     const coordFor = { off: 'OC', def: 'DC', st: 'STC' }[side];
     const stepUp = { OL: 'RGC', RB: 'RGC', TE: 'RGC', QB: 'PGC', WR: 'PGC', SOA: 'PGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC', PRS: 'DRGC',
       DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', SDA: 'DPGC' }[c.r];
@@ -265,7 +267,7 @@
     const by = g => order.filter(o => (ROLE[o.x.role] || {}).g === g);
     let h = `<div class="csb-panel-head csb-staff-head">
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
-        <span class="csb-count"><b>${n}</b>/25</span>
+        <span class="csb-count">${countLabel(n)}</span>
       </div>
       <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL contract rules, no lateral moves, and only jobs a coach would actually take' : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
@@ -274,7 +276,7 @@
         ${topCard('HC', true)}
         <div class="csb-sec-label">Coordinators</div>
         <div class="csb-coords">${['OC', 'DC', 'STC'].map(r => topCard(r)).join('')}</div>
-        <div class="csb-sec-label">Position & assistant coaches <span>${staff.slots.length}/${SLOTS}</span></div>`;
+        <div class="csb-sec-label">Position & assistant coaches <span>${staff.slots.length}${staff.slots.length <= SLOTS ? '/' + SLOTS : ''}</span></div>`;
     GROUPS.forEach(([g, name]) => {
       const rows = by(g);
       if (!rows.length) return;
@@ -287,11 +289,11 @@
       }).join('')}</div></div>`;
     });
     const left = SLOTS - staff.slots.length;
-    if (left > 0) h += `<div class="csb-slot csb-open csb-addbar" data-drop="slot" data-act="find" data-role=""><span class="csb-open-txt">+ Add a coach</span><span class="csb-left">${left} spot${left === 1 ? '' : 's'} open</span></div>`;
+    if (staff.slots.length < MAX_SLOTS) h += `<div class="csb-slot csb-open csb-addbar" data-drop="slot" data-act="find" data-role=""><span class="csb-open-txt">+ Add a coach</span><span class="csb-left">${left > 0 ? `${left} template spot${left === 1 ? '' : 's'} open · add as many as you want` : 'Add as many as you want'}</span></div>`;
     if (n) h += `<button class="csb-finish-big" data-act="finish">Finish staff <span>See the full roster ›</span></button>`;
     h += '</div>';
     $('#csb-staff').innerHTML = h;
-    $('#csb-count-m').textContent = `${n}/25`;
+    $('#csb-count-m').textContent = n <= 25 ? `${n}/25` : `${n}`;
   }
 
   // ---------- Render: bank ----------
@@ -532,8 +534,8 @@
     } else $('#csb-m-rule').hidden = true;
     if (no) n = no + '.';
     else if (TOP.includes(r) && staff[r]) n = `Replaces ${who(staff[r]).n} as ${ROLE[r].n}.`;
-    else if (!TOP.includes(r) && staff.slots.length >= SLOTS) n = `All ${SLOTS} position spots are full. Release someone first, or hire him as head coach or a coordinator.`;
-    else if (!TOP.includes(r)) n = `${SLOTS - staff.slots.length} position and assistant spots left.`;
+    else if (!TOP.includes(r) && staff.slots.length >= MAX_SLOTS) n = 'That’s a big staff. Release someone first, or hire him as head coach or a coordinator.';
+    else if (!TOP.includes(r)) n = staff.slots.length < SLOTS ? `${SLOTS - staff.slots.length} template spots left; you can add more past that.` : `He’ll be coach number ${filled() + 1} on your staff.`;
     $('#csb-m-note').textContent = n;
   }
   const closeHire = () => { $('#csb-modal').hidden = true; pending = null; };
@@ -551,7 +553,7 @@
   }
   function staffText() {
     const t = T[view.team];
-    const L = [`${t ? t.full : 'My'} coaching staff (${filled()}/25)`];
+    const L = [`${t ? t.full : 'My'} coaching staff (${filled()} coaches)`];
     TOP.forEach(r => staff[r] && L.push(`${ROLE[r].n}: ${who(staff[r]).n}`));
     staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]).forEach(x => L.push(`${ROLE[x.role].n}: ${who(x).n}`));
     return L.join('\n');
@@ -1021,7 +1023,7 @@
           ${isPos ? '<button class="csb-btn csb-btn-line" data-wiz="finish">Finish later</button>' : ''}</div>`;
     } else if (st === 'done') {
       const rows = [...TOP.filter(r => staff[r]).map(r => [ROLE[r].n, who(staff[r]).n]), ...staff.slots.map(x => [ROLE[x.role].n, who(x).n])];
-      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Done</span><h2>${t ? esc(t.full) : 'Your'} staff</h2><p>${rows.length} of 25 spots filled. Fill the rest, swap anyone, or keep going on your own.</p></div>
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Done</span><h2>${t ? esc(t.full) : 'Your'} staff</h2><p>${rows.length} coaches hired. Fill out the rest, add as many more as you want, or swap anyone.</p></div>
         <ul class="csb-wsum">${rows.map(([r, n]) => `<li><span>${esc(r)}</span><b>${esc(n)}</b></li>`).join('')}</ul>
         <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-act="finish">See the finished staff ›</button><button class="csb-btn csb-btn-line" data-wiz="close">Keep building</button></div>`;
     }
@@ -1159,7 +1161,7 @@
           const hc = x.data && x.data.HC ? (x.data.HC.c ? x.data.HC.c.n : (COACH[x.data.HC.id] || {}).n) : '';
           return `<li>
             <span class="csb-save-team" style="--tc:${t ? t.bg : '#333'}">${t ? `<img src="${logo(t.a)}" alt="" onerror="this.remove()"><i>${t.a}</i>` : '<i>—</i>'}</span>
-            <span class="csb-save-name"><b>${esc(x.name)}</b><small>${hc ? 'HC ' + esc(hc) + ' · ' : ''}${n}/25 · ${fmtWhen(x.updated)}</small></span>
+            <span class="csb-save-name"><b>${esc(x.name)}</b><small>${hc ? 'HC ' + esc(hc) + ' · ' : ''}${n <= 25 ? n + '/25' : n + ' coaches'} · ${fmtWhen(x.updated)}</small></span>
             <span class="csb-save-btns"><button class="csb-btn csb-btn-red csb-btn-sm" data-acct-load="${x.id}">Open</button>
             <button class="csb-btn csb-btn-line csb-btn-sm" data-acct-over="${x.id}" data-name="${esc(x.name)}" title="Replace this save with the staff on screen">Update</button>
             <button class="csb-x csb-del" data-acct-del="${x.id}" aria-label="Delete ${esc(x.name)}">×</button></span>
@@ -1226,7 +1228,7 @@
         view.team = T[x.team] ? x.team : '';
         $('#csb-team').value = view.team;
         if (view.team) view.nflTeam = view.team;
-        staff = Object.assign(blank(), x.data, { slots: (x.data.slots || []).slice(0, SLOTS) });
+        staff = Object.assign(blank(), x.data, { slots: (x.data.slots || []).slice(0, MAX_SLOTS) });
         save(); renderFilter(); render(); showPane('staff');
         acct.open = false; renderAcct();
         toast(`Opened “${x.name}”`);
