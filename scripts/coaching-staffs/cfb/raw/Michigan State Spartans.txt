@@ -2,19 +2,35 @@ HC: Pat Fitzgerald
 OC: Nick Sheridan
 DC: Joe Rossi & Max Bullough
 ST: LeVar Woods
-James Adams | Safeties
-Andrew Bindelglass | Rush ends
-Winston DeLattiboudere III | Defensive line
-Courtney Hawkins | Wide receivers
-John McNulty | Quarterbacks
-Hank Poteat | Cornerbacks
-Devon Spalding | Running backs
-Nick Tabacca | Offensive line
-Brian Wozniak | Tight ends
-Morgan Bequeaith | Assistant quarterbacks
-Jake Chaney | Assistant defensive line
-Elijah Douglass | Assistant cornerbacks
-Chris Gordon | Assistant linebackers
-Colin Johnson | Assistant offensive line
-Josh Robinson | Assistant special teams coordinator
-Dominic Spalding | Assistant wide receivers
+Max Bullough | Linebackers Coach
+James Adams | Safeties Coach
+Andrew Bindelglass | Rush Ends Coach
+Winston DeLattiboudere III | Defensive Line Coach
+Courtney Hawkins | Wide Receivers Coach
+John McNulty | Quarterbacks Coach
+Hank Poteat | Cornerbacks Coach
+Devon Spalding | Running Backs Coach
+Nick Tabacca | Offensive Line Coach
+Brian Wozniak | Tight Ends Coach
+Morgan Bequeaith | Assistant Quarterbacks Coach
+Grover Bortolotti | Assistant Running Backs Coach
+Jake Chaney | Assistant Defensive Line Coach
+Elijah Douglass | Assistant Cornerbacks Coach
+Ted Flaherty | Assistant Secondary Coach
+Zac Garvin | Assistant Special Teams Coach
+Chris Gordon | Assistant Linebackers Coach
+Colin Johnson | Assistant Offensive Line Coach
+Jacob Lail | Assistant Tight Ends Coach
+Josh Robinson | Assistant Special Teams Coordinator
+Dominic Spalding | Assistant Wide Receivers Coach
+Matt Allen | Volunteer Assistant Coach (Offense)
+Joel Welsh | Head Football Strength and Conditioning Coach
+Darren Bailey | Assistant Strength & Conditioning Coach / Football
+Michael DeRoy | Assistant Strength & Conditioning Coach / Football
+Corbin Ferry | Assistant Strength & Conditioning Coach / Football
+Matt Flannery | Assistant Strength & Conditioning Coach / Football
+Jacob Schmidt | Chief of Staff
+Riley Lees | Director of Football Strategy/Special Assistant to the Head Coach
+Mandy Chandler | Associate AD/Head Football Academic Coordinator
+Demetrius Miller | Academic Coordinator
+Meet Coach Pat Fitzgerald | Coaching Staff

@@ -1,16 +1,19 @@
 HC: Glenn Schumann
 OC: Tim Harris Jr.
-DC: Ernie Sims (interim)
+DC: Ernie Sims
 ST: Adam Scheier
-Odell Haggins | Associate head coach
-Chris Thomsen | Deputy head coach/tight ends
-Blue Adams | Cornerbacks
-Evan Cooper | Safeties
-Herb Hand | Offensive line
-Terrance Knighton | Defensive line
-Kam Martin | Running backs
-Ernie Sims | Linebackers
-Austin Tucker | Quarterbacks
-Nick Williams | Edge rushers
-Greg Moss | Assistant defensive backs
-Brady White | Assistant wide receivers
+Tim Harris Jr. | Wide Receivers Coach
+Ernie Sims | Interim /Linebackers Coach
+Chris Thomsen | Deputy Head Coach/Tight Ends Coach
+Blue Adams | Cornerbacks Coach
+Herb Hand | Offensive Line Coach
+Terrance Knighton | Defensive Line Coach
+Kam Martin | Running Backs Coach
+Austin Tucker | Quarterbacks Coach
+Nick Williams | Edges Coach/Pass Rush Specialist
+Odell Haggins | Associate Head Coach
+Greg Moss | Assistant Defensive Backs Coach
+Jake Rothschiller | Assistant Linebackers Coach
+Manrey Saint-Amour | Assistant Offensive Line Coach
+Jesse Stone | Assistant Quarterbacks Coach
+Brady White | Assistant Wide Receivers Coach
