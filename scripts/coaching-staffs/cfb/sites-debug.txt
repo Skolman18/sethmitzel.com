@@ -20,7 +20,7 @@ https://miamihurricanes.com/sports/football/roster/staff: HTTP 404
 ## Virginia Tech Hokies
 https://hokiesports.com/sports/football/coaches: HTTP 404
 https://hokiesports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://hokiesports.com/sports/football/roster: 2644404 bytes, 6 rows, 2 known, markers=__NUXT,wmt
+/sports/football/roster -> https://hokiesports.com/sports/football/roster: 2644763 bytes, 6 rows, 2 known, markers=__NUXT,wmt
 https://hokiesports.com/sports/football/staff: HTTP 404
 https://hokiesports.com/sports/fball/coaches: HTTP 404
 https://hokiesports.com/sports/m-footbl/coaches: HTTP 404
@@ -33,11 +33,11 @@ https://hokiesports.com/sports/football/roster/staff: HTTP 404
   Heidi Erb | Director of Internal Operations & Head Coach Logistics
   Matt Vergara | Associate Director, Football Analytics
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784599 bytes, 20 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124488 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784598 bytes, 20 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124487 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
 /sports/football/roster -> https://umterps.com/sports/football/roster: 4202537 bytes, 28 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 2081279 bytes, 16 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056086 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/staff -> https://umterps.com/sports/football/staff: 2081280 bytes, 16 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056087 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056097 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
 /sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124479 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
@@ -88,12 +88,12 @@ https://nusports.com/sports/football/roster/staff: HTTP 404
 ## Eastern Michigan Eagles
 /sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030114 bytes, 10 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
 /sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606766 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014726 bytes, 14 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014727 bytes, 14 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
 /sports/football/staff -> https://emueagles.com/sports/football/staff: 1088427 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531623 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531622 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531634 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://emueagles.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606759 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606758 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Hasan Black | Defensive Assistant
   Sean Bowens | Defensive Analyst
   Brock Humbert | Defensive Analyst
