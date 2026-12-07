@@ -20,8 +20,15 @@
     ['SEA', 'Seattle', 'Seahawks', '#002244'], ['TB', 'Tampa Bay', 'Buccaneers', '#D50A0A'],
     ['TEN', 'Tennessee', 'Titans', '#0C2340'], ['WAS', 'Washington', 'Commanders', '#5A1414'],
   ];
+  // second team color, for stripes and accents when the board is themed to a team
+  const TEAM2 = { ARI: '#FFB612', ATL: '#000000', BAL: '#9E7C0C', BUF: '#C60C30', CAR: '#101820', CHI: '#C83803', CIN: '#000000', CLE: '#FF3C00',
+    DAL: '#869397', DEN: '#002244', DET: '#B0B7BC', GB: '#FFB612', HOU: '#A71930', IND: '#A2AAAD', JAX: '#D7A22A', KC: '#FFB81C', LV: '#A5ACAF',
+    LAC: '#FFC20E', LA: '#FFA300', MIA: '#FC4C02', MIN: '#FFC62F', NE: '#C60C30', NO: '#101820', NYG: '#A71930', NYJ: '#000000', PHI: '#A5ACAF',
+    PIT: '#FFB612', SF: '#B3995D', SEA: '#69BE28', TB: '#34302B', TEN: '#4B92DB', WAS: '#FFB612' };
   const T = {};
-  TEAMS.forEach(([a, city, name, bg]) => { T[a] = { a, city, name, bg, full: `${city} ${name}` }; });
+  TEAMS.forEach(([a, city, name, bg]) => { T[a] = { a, city, name, bg, bg2: TEAM2[a] || '#999', full: `${city} ${name}` }; });
+  const lum = hex => { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const ESPN = { LA: 'lar', WAS: 'wsh' };
   const logo = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
   // college logos: ESPN team ids, looked up by our school names (coaching-cfb-logos.json, refreshed by a GitHub Action)
@@ -335,7 +342,14 @@
 
   function renderTeam() {
     const t = T[view.team];
-    document.documentElement.style.setProperty('--team', t ? t.bg : '#1d1e1f');
+    const R = document.body.style;     // the page body defines the defaults, so the team colors go there too
+    R.setProperty('--team', t ? t.bg : '#1d1e1f');
+    R.setProperty('--team2', t ? t.bg2 : '#d00000');
+    // text on the team color, and a team color that reads on white
+    R.setProperty('--team-ink', t && lum(t.bg) > .4 ? '#151516' : '#fff');
+    R.setProperty('--team-acc', !t ? '#d00000' : contrast(t.bg, '#ffffff') >= 3 ? t.bg : contrast(t.bg2, '#ffffff') >= 3 ? t.bg2 : '#151516');
+    document.body.classList.toggle('csb-themed', !!t);
+    const wm = $('#csb-staff'); if (wm) wm.style.setProperty('--team-logo', t ? `url("${logo(t.a)}")` : 'none');
     $('#csb-team-logo').innerHTML = t ? `<img src="${logo(t.a)}" alt="${esc(t.full)}">` : '<span>NFL</span>';
     $('#csb-teambar').classList.toggle('has-team', !!t);
     document.querySelector('[data-act="load-current"]').disabled = !t;
@@ -350,12 +364,12 @@
     if (!car || !car.length) return [];
     const m = [];
     car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });
-    return m.reverse();
+    return m.filter(([k]) => !/coach|coordinator|assistant|graduate|analyst|quality control/i.test(k)).reverse();
   }
   function openInfo(c) {
     if (!c) return;
     if (!HIST) loadHistory();
-    infoFor = c; renderInfo();
+    infoFor = c; infoFlip = false; renderInfo();
     $('#csb-info').hidden = false;
     const page = HIST && HIST.pages[c.n];
     if (page && !WIKI_SUM[page]) {
@@ -383,23 +397,51 @@
     const ties = [];
     mine.forEach(a => links(a, c).forEach(l => ties.push(l.text)));
     // what he could realistically be hired as here
-    const can = ['HC', 'OC', 'DC', 'STC'].filter(r => canTake(c, r)).map(r => ROLE[r].n);
+    const mySide = sideOf(c);
+    const can = ['HC', 'OC', 'DC', 'STC'].filter(r => canTake(c, r) && (r === 'HC' || !mySide || roleSide(r) === mySide || (mySide === 'S' && r === 'STC'))).map(r => ROLE[r].n);
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
+    const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
+    const art = c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="" onerror="this.remove()">`
+      : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
+    const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
+    const team = c.src === 'former' ? 'Former coach' : fullTeam(c);
+    const title = c.src === 'former' ? (ROLE[c.r] ? ROLE[c.r].n : '') : c.t;
+    const stintLogo = k => {
+      if (k.startsWith('NFL:')) { const a = k.slice(4); return T[a] ? `<img src="${logo(a)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<i></i>'; }
+      const id = CFB_ID[k] || SCHOOL_ID()[school(k)];
+      return id ? `<img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/${id}.png&h=64&w=64" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<i></i>';
+    };
+    const years = list.length ? Math.min(2026, Math.max(...list.map(x => x[2]))) - Math.min(...list.map(x => x[1])) + 1 : 0;
+    const bio = !page ? '' : sum === 'loading' || !sum ? '<p class="csb-tc-muted">Loading…</p>' : sum === 'none' ? '' : `<p>${esc(sum)}</p>`;
     $('#csb-info-body').innerHTML = `
-      <span class="csb-from">${origin(c)}</span>
-      <h3 class="csb-i-name" id="csb-i-name">${esc(c.n)}</h3>
-      ${facts.length ? `<ul class="csb-sug-why">${facts.map(f => `<li${/Illustrated|Bleacher/.test(f) ? ' class="hot"' : ''}>${esc(f)}</li>`).join('')}</ul>` : ''}
-      <h4>About</h4>
-      <p class="csb-i-bio">${!page ? 'No Wikipedia article found for him yet, so there’s no write-up here. His staff listing and career data are below.'
-        : sum === 'loading' || !sum ? 'Loading…' : sum === 'none' ? 'Couldn’t load his Wikipedia summary right now.' : esc(sum)}</p>
-      ${page ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
-      <h4>Coaching history</h4>
-      ${list.length ? `<ol class="csb-i-car">${list.map(([k, a, b]) => `<li><span>${yrs(a, Math.min(b, 2026))}</span><b>${esc(keyName(k))}</b></li>`).join('')}</ol>`
-        : `<p class="csb-i-bio">${HIST ? 'No coaching history on file for him.' : 'Loading coaching histories…'}</p>`}
-      ${c.src !== 'former' ? `<p class="csb-i-now">Now: ${esc(c.t)}, ${esc(fullTeam(c))}</p>` : ''}
-      ${view.team ? `<h4>With your staff</h4><p class="csb-i-bio">${ties.length ? [...new Set(ties)].map(esc).join('<br>') : mine.length ? 'No shared history with anyone on your staff.' : 'Hire a head coach to see connections.'}</p>
-      <h4>Could join the ${esc(T[view.team].name)} as</h4><p class="csb-i-bio">${can.length ? esc(can.join(', ')) + (can.includes('Head Coach') && can.length === 1 ? '' : '') : 'An assistant or position coach role only.'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}`;
+      <div class="csb-tc${infoFlip ? ' is-flipped' : ''}" style="--tc:${color}">
+        <div class="csb-tc-inner">
+          <section class="csb-tc-face csb-tc-front" aria-label="Coaching history">
+            <div class="csb-tc-art"><span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
+            <div class="csb-tc-plate"><b id="csb-i-name">${esc(c.n)}</b><span>${esc(title)}${team && title ? ' · ' : ''}${esc(team)}</span></div>
+            <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} yrs</em>` : ''}</div>
+            ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2]) => `<li>${stintLogo(k)}<b>${esc(keyName(k))}</b><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
+              : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
+          </section>
+          <section class="csb-tc-face csb-tc-back" aria-label="About">
+            <div class="csb-tc-head"><span>Scouting report</span></div>
+            ${facts.length ? `<ul class="csb-tc-tags">${facts.map(f => `<li${/Illustrated|Bleacher/.test(f) ? ' class="hot"' : ''}>${esc(f)}</li>`).join('')}</ul>` : ''}
+            ${bio}
+            ${page && sum && sum !== 'loading' && sum !== 'none' ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
+            ${view.team && ties.length ? `<div class="csb-tc-sub">With your staff</div><p>${[...new Set(ties)].map(esc).join('<br>')}</p>` : ''}
+            ${view.team ? `<div class="csb-tc-sub">Could join the ${esc(T[view.team].name)} as</div><p>${can.length ? esc(can.join(', ')) : 'An assistant or position coach'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}
+          </section>
+        </div>
+        <button class="csb-tc-flip" data-act="info-flip">${infoFlip ? '‹ Coaching history' : 'Scouting report ›'}</button>
+      </div>`;
+  }
+  let infoFlip = false;
+  let _sid = null;
+  function SCHOOL_ID() {
+    if (_sid && _sid.n === Object.keys(CFB_ID).length) return _sid.m;
+    const m = {}; Object.entries(CFB_ID).forEach(([t, id]) => { m[school(t)] = id; });
+    _sid = { n: Object.keys(CFB_ID).length, m }; return m;
   }
   function closeInfo() { $('#csb-info').hidden = true; infoFor = null; }
 
@@ -469,6 +511,7 @@
       if (!el) return;
       if (el.dataset.info) { openInfo(COACH[el.dataset.info]); return; }
       if (el.dataset.act === 'info-close') { closeInfo(); return; }
+      if (el.dataset.act === 'info-flip') { infoFlip = !infoFlip; $('.csb-tc').classList.toggle('is-flipped', infoFlip); el.textContent = infoFlip ? '‹ Coaching history' : 'Scouting report ›'; return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
       if (el.dataset.pane && el.closest('#csb-mtabs')) { showPane(el.dataset.pane); return; }
