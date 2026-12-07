@@ -12,7 +12,7 @@
   let st = { pres: null, custom: null, cabs: {} };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem("cb1") || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem("cb1", JSON.stringify(st)); } catch (e) {} };
-  let tab = "all", q = "", target = null, pending = null;
+  let tab = "all", q = "", party = "", target = null, pending = null;
 
   const cab = () => (st.cabs[st.pres] ||= {});
   const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out" } : BY_ID[st.pres]);
@@ -84,7 +84,7 @@
     if (isPres) btn = `<button class="cb-p-btn" disabled>President</button>`;
     else if (target) btn = `<button class="cb-p-btn" data-pick="${p.id}">${at === target ? "Seated" : "Nominate"}</button>`;
     else btn = `<button class="cb-p-btn${at ? " alt" : ""}" data-nom="${p.id}">${at ? "Move" : "Nominate"}</button>`;
-    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st">${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
+    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
   }
   function renderBank() {
     $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab"${t.long ? ` title="${t.long}"` : ""}>${esc(t.t)}</button>`).join("");
@@ -94,7 +94,10 @@
       tb.innerHTML = `<span>Nominating for <b>${esc(SEAT[target].t)}</b></span><button data-act="untarget">Cancel</button>`;
     } else tb.hidden = true;
 
-    let list = PEOPLE.filter((p) => (tab === "all" || p.grp === tab) && matches(p));
+    let list = PEOPLE.filter((p) => (tab === "all" || p.grp === tab) && (!party || p.party === party) && matches(p));
+    // Congress and governors read best in state order
+    const byState = (a, b) => a.st.localeCompare(b.st) || a.name.localeCompare(b.name);
+    if (["sen", "house", "gov"].includes(tab)) list = list.slice().sort(byState);
     let html = "";
     if (target) {
       const tied = new Map(conns().filter((c) => c[2].split(" ").includes(target)).map((c) => [c[0], c[1]]));
@@ -105,7 +108,7 @@
       if (fit.length) html += `<div class="cb-sub-h">Good fits for ${esc(SEAT[target].s)}</div>` + fit.map((p) => personHTML(p)).join("");
       if (rest.length) html += `<div class="cb-sub-h">Everyone else</div>` + rest.map((p) => personHTML(p)).join("");
     } else if (tab === "all" && !q) {
-      html = BANK_TABS.filter((t) => t.id !== "all").map((t) => `<div class="cb-sub-h">${esc(t.t)}</div>` + list.filter((p) => p.grp === t.id).map((p) => personHTML(p)).join("")).join("");
+      html = BANK_TABS.filter((t) => t.id !== "all").map((t) => `<div class="cb-sub-h">${esc(t.long || t.t)}</div>` + list.filter((p) => p.grp === t.id).sort((a, b) => ["sen", "house", "gov"].includes(t.id) ? byState(a, b) : 0).map((p) => personHTML(p)).join("")).join("");
     } else html = list.map((p) => personHTML(p)).join("");
     $("#cb-list").innerHTML = html || `<div class="cb-empty">No one matches “${esc(q)}”.</div>`;
     requestAnimationFrame(arrows);
@@ -332,6 +335,7 @@
   $("#cb-m-seat").addEventListener("change", note);
   document.addEventListener("change", (e) => { if (e.target.id === "cb-sug-pos") { sugSeat = e.target.value; sugOpen = true; renderSug(); } });
   $("#cb-q").addEventListener("input", (e) => { q = e.target.value.trim(); renderBank(); });
+  $("#cb-party").addEventListener("change", (e) => { party = e.target.value; renderBank(); });
   $("#cb-writein").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = $("#cb-wi-name").value.trim().replace(/\s+/g, " ");
