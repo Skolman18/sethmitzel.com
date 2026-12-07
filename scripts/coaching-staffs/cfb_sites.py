@@ -88,7 +88,7 @@ FOOTBALL = re.compile(r"quarterback|running back|wide receiver|receivers?\b|tigh
                       r"cornerback|safet|secondary|nickel|edge|\bline\b|tackles|defensive ends|\bends\b|backs\b|offense|defense|"
                       r"run game|pass game|passing game|pass rush|kick|punt|specialists?\b|perimeter|slot|\bstars?\b|quality control|"
                       r"\bqc\b|analyst|strength|conditioning|chief of staff|football|senior advis|consultant|special assistant to the head coach|"
-                      r"\b(?:ol|dl|db|lb|qb|wr|te|rb|olb|ilb)s?\b", re.I)
+                      r"\b(?:ol|dl|db|lb|qb|wr|te|rb|olb|ilb|cb|nb|dt|de|ot|og)s?\b", re.I)
 # never football coaching staff, even on a football page
 HARD = re.compile(r"executive assistant|administrative|admin\b|event|marketing|creative|equipment|video|nutrition|dietitian|athletic train|"
                   r"sports medicine|physician|communications|media|social|ticket|compliance|academic|operations|personnel|scouting|"
@@ -207,6 +207,14 @@ def known_names(team):
 
 
 def fetch(team):
+    try:
+        return _fetch(team)
+    except Exception as e:
+        import traceback
+        return team, None, 'error: ' + traceback.format_exc().strip().splitlines()[-1][:200]
+
+
+def _fetch(team):
     dom = SITES.get(team)
     if not dom:
         return team, None, 'no site on file'
@@ -294,10 +302,20 @@ def main():
         results = list(ex.map(fetch, teams))
     log, updated = [], 0
     for team, best, note in results:
+        try:
+            updated += write_team(team, best, note, ov, log)
+        except Exception as e:
+            import traceback
+            log.append(f'KEPT  {team}: error {traceback.format_exc().strip().splitlines()[-1][:200]}')
+    finish(results, log, updated, teams)
+
+
+def write_team(team, best, note, ov, log):
+    if True:
         f = HERE / 'cfb' / 'raw' / f'{team}.txt'
         head, rest = read_raw(f)
         if not best:
-            log.append(f'KEPT  {team}: {note}'); continue
+            log.append(f'KEPT  {team}: {note}'); return 0
         url, rows, ov_n = best
         known = known_names(team)
         rows = [(known.get(norm(n), n), t) for n, t in rows]          # keep the spelling the rest of the data uses
@@ -308,9 +326,9 @@ def main():
         need = min(2, len(known))
         hc_known = head.get('HC') == 'VACANT' or bool(ov.get(team, {}).get('HC'))
         if len(rows) < 8 or not (hcs or hc_known):
-            log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); continue
+            log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); return 0
         if ov_n < need:
-            log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); continue
+            log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); return 0
         new = {}
         o = ov.get(team, {}).get('HC')
         # head coach changes come from the carousel-tracked data (Wikipedia + overrides.json), never from a
@@ -337,8 +355,11 @@ def main():
                     continue
             lines.append(f'{n} | {t}')
         f.write_text('\n'.join(f'{k}: {new.get(k) or "-"}' for k in ('HC', 'OC', 'DC', 'ST')) + '\n' + '\n'.join(lines) + '\n')
-        updated += 1
         log.append(f'OK    {team}: {len(rows)} coaches from {url}')
+        return 1
+
+
+def finish(results, log, updated, teams):
     log.sort()
     dbg = []
     for team, best, note in results:
