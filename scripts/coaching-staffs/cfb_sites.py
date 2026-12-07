@@ -132,7 +132,11 @@ def from_json(html):
         blob = m.group(0)
         t = re.search(r'"(?:title|position|staffTitle|jobTitle|staff_title|job_title|position_title)"\s*:\s*"([^"]+)"', blob)
         if t:
-            out.append((f'{m.group(1)} {m.group(2)}', json.loads(f'"{t.group(1)}"')))
+            try:
+                title = json.loads(f'"{t.group(1)}"')
+            except ValueError:
+                title = t.group(1).replace('\\/', '/')
+            out.append((f'{m.group(1)} {m.group(2)}', title))
     return out
 
 
