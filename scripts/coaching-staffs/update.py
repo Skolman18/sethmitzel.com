@@ -26,7 +26,7 @@ HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parents[1]
 LOG = []
 UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
-WIKI_UA = {'User-Agent': 'sethmitzel.com coaching staff builder (github.com/sethmitzel; contact via site)'}
+WIKI_UA = {'User-Agent': 'SethMitzelCoachingStaffBuilder/1.0 (https://sethmitzel.com; github.com/Skolman18/sethmitzel.com) python-requests'}
 S = requests.Session()
 
 
@@ -163,7 +163,7 @@ def wiki_pages(titles):
             while orig in back:
                 orig = back[orig]
             out[orig] = (p['title'], p['revisions'][0]['slots']['main']['content'])
-        time.sleep(1.0)
+        time.sleep(1.5)
     return out
 
 
@@ -352,18 +352,21 @@ YEAR = r'(\d{4})'
 
 
 def years(s):
-    s = re.sub(r'\{\{\s*(?:nfly|cfby|afly|cfly|ncaafby|year)\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s, flags=re.I)
+    """(start, end) from things like '({{nfly|1992}}{{snd}}{{nfly|1997}})', '2008–2015', '2016–present', '2019'."""
+    s = re.sub(r'\{\{\s*(?:snd|ndash|spaced ndash|spnd|–)\s*\}\}|&ndash;|&mdash;', '–', s, flags=re.I)
+    s = re.sub(r'\{\{\s*[A-Za-z]+y\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s)      # {{nfly|1992}}, {{cfby|2008}}, {{afly|...}}
+    s = re.sub(r'\{\{\s*(?:year|nfl year|cfb year)\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s, flags=re.I)
     s = plain(s)
+    s = re.sub(r'\(([^()]*[A-Za-z][^()]*)\)', lambda m: '' if not re.search(r'\d{4}', m.group(1)) else m.group(0), s)
     now = dt.date.today().year
-    m = re.search(r'(\d{4})\s*[–—-]\s*(present|\d{4}|\d{2})', s)
-    if m:
-        a = int(m.group(1)); b = m.group(2)
-        b = now if b == 'present' else int(b) if len(b) == 4 else int(str(a)[:2] + b)
-        return a, b
-    m = re.search(r'(?<!\d)(\d{4})(?!\d)', s)
-    if m:
-        return int(m.group(1)), int(m.group(1))
-    return None
+    ys = [int(y) for y in re.findall(r'(?<!\d)(1[89]\d\d|20\d\d)(?!\d)', s)]
+    m2 = re.search(r'(1[89]\d\d|20\d\d)\s*[–—-]\s*(\d{2})(?!\d)', s)   # 2019–21
+    if m2:
+        ys.append(int(m2.group(1)[:2] + m2.group(2)))
+    if not ys:
+        return None
+    end = now if re.search(r'present|current', s, re.I) else max(ys)
+    return min(ys), end
 
 
 def career(box):
@@ -428,7 +431,7 @@ def build_history():
     cache_f = HERE / 'wiki-cache.json'
     cache = json.loads(cache_f.read_text()) if cache_f.exists() else {}
     today = dt.date.today()
-    fresh = lambda n: n in cache and (today - dt.date.fromisoformat(cache[n]['checked'])).days < 30
+    fresh = lambda n: n in cache and cache[n].get('v') == 2 and (today - dt.date.fromisoformat(cache[n]['checked'])).days < 30
     prio = {}
     for a, rows in data['nfl'].items():
         for n, _, r in rows:
@@ -445,7 +448,7 @@ def build_history():
     t0 = time.time()
     done = 0
     for i in range(0, len(todo), 10):
-        if time.time() - t0 > 20 * 60:
+        if time.time() - t0 > 34 * 60:
             log(f'  time budget used; {len(todo) - i} left for the next run'); break
         batch = todo[i:i + 10]
         cands = []
@@ -472,7 +475,7 @@ def build_history():
                 if car:
                     got = (title, car)
                     break
-            cache[n] = {'title': got[0] if got else '', 'career': got[1] if got else [], 'checked': today.isoformat()}
+            cache[n] = {'title': got[0] if got else '', 'career': got[1] if got else [], 'checked': today.isoformat(), 'v': 2}
             done += 1
         if i % 200 == 0:
             log(f'  checked {done}/{len(todo)}')
