@@ -98,7 +98,8 @@ NAME = re.compile(r"^[A-Z][A-Za-z'’.\-]+(?:\s+[A-Za-z'’.\-]+){1,4}$")
 
 
 def clean(s):
-    return re.sub(r'\s+', ' ', (s or '').replace('\xa0', ' ')).strip(' -–|,')
+    s = re.sub(r'/{2,}', '/', (s or '').replace('\xa0', ' '))
+    return re.sub(r'\s+', ' ', s).strip(' -–|,')
 
 
 def good(name, title):
@@ -297,17 +298,18 @@ def main():
             log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); continue
         if ov_n < need:
             log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); continue
-        if old_hc not in ('', '-', 'VACANT') and norm(hcs[0]) != norm(old_hc) and ov_n < 3:
-            log.append(f'KEPT  {team}: site says head coach is {hcs[0]}, we have {old_hc}, too few other matches to trust it'); continue
         new = {}
         o = ov.get(team, {}).get('HC')
-        if head.get('HC') == 'VACANT' or o:
-            new['HC'] = head.get('HC') or o['name']          # carousel move or open job the site hasn't posted
-            drop = {n for n in hcs if n != new['HC']}
+        # head coach changes come from the carousel-tracked data (Wikipedia + overrides.json), never from a
+        # school page: a misread title there would be the most visible mistake on the site
+        cur = head.get('HC') if head.get('HC') not in (None, '', '-') else (o['name'] if o else '')
+        if cur:
+            new['HC'] = cur
+            drop = {n for n in hcs if norm(n) != norm(cur.replace(' (interim)', ''))}
+            if drop and cur != 'VACANT':
+                log.append(f'NOTE  {team}: site lists {", ".join(sorted(drop))} as head coach; kept {cur}')
         else:
-            new['HC'] = ' & '.join(hcs[:1]); drop = set()
-            if '(interim)' in head.get('HC', '') or any(re.match(r'(?i)interim', t) for n, t in rows if n in hcs):
-                new['HC'] += ' (interim)'
+            new['HC'] = hcs[0]; drop = set()
         for k in ('OC', 'DC', 'ST'):
             ppl = [n for n, t in rows if coord(t, k) and n not in drop]
             new[k] = ' & '.join(ppl) if ppl else (head.get(k) or '-')
@@ -323,8 +325,6 @@ def main():
             lines.append(f'{n} | {t}')
         f.write_text('\n'.join(f'{k}: {new.get(k) or "-"}' for k in ('HC', 'OC', 'DC', 'ST')) + '\n' + '\n'.join(lines) + '\n')
         updated += 1
-        if head.get('HC', '').replace(' (interim)', '') != new['HC'].replace(' (interim)', ''):
-            log.append(f'HC    {team}: {head.get("HC")} -> {new["HC"]} (school site; check)')
         log.append(f'OK    {team}: {len(rows)} coaches from {url}')
     log.sort()
     dbg = []

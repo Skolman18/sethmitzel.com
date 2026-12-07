@@ -244,7 +244,7 @@
     const c = who(x);
     return `<div class="csb-slot${big ? ' csb-big' : ''}" data-drop="${r}">
         <div class="csb-slot-top">${rolePick(r, `data-move="${r}"`, COACH[x.id])}<button class="csb-x" data-release="${r}" aria-label="Release ${esc(c.n)}">×</button></div>
-        <b class="csb-name">${esc(c.n)}</b>
+        <b class="csb-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
       </div>`;
   }
   function renderStaff() {
@@ -271,7 +271,7 @@
         const c = who(x);
         return `<div class="csb-slot csb-small">
             <div class="csb-slot-top">${rolePick(x.role, `data-setrole="${i}"`, COACH[x.id])}<button class="csb-x" data-release="${i}" aria-label="Release ${esc(c.n)}">×</button></div>
-            <b class="csb-name">${esc(c.n)}</b>
+            <b class="csb-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
           </div>`;
       }).join('')}</div></div>`;
     });
@@ -327,7 +327,7 @@
       return `<div class="csb-row${on ? ' is-on' : ''}" draggable="${on ? 'false' : 'true'}" data-coach="${esc(c.id)}">
           ${search ? `<span class="csb-row-org">${c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="">` : c.src === 'cfb' ? (cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono">${esc(initials(c.team))}</i>`) : '<i class="csb-mono csb-mono-f">★</i>'}</span>` : ''}
           <span class="csb-row-main"><b>${esc(c.n)}</b>${tag}<small>${esc(c.t)}${search && c.src !== 'former' ? ' · ' + esc(c.src === 'nfl' ? c.team : school(c.team)) : ''}</small></span>
-          ${on ? '<span class="csb-on">✓ On staff</span>' : `<button class="csb-hire" data-hire="${esc(c.id)}">Hire</button>`}
+          ${infoBtn(c)}${on ? '<span class="csb-on">✓ On staff</span>' : `<button class="csb-hire" data-hire="${esc(c.id)}">Hire</button>`}
         </div>`;
     }).join('');
     $('#csb-list').innerHTML = head + (rows || '<p class="csb-note">No coaches match that search.</p>') + (more ? `<p class="csb-note">${more} more. Narrow the search to see them.</p>` : '');
@@ -342,12 +342,73 @@
   }
   function render() { renderTeam(); renderStaff(); renderBank(); renderSuggest(); }
 
+  // ---------- Coach info card ----------
+  const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="About ${esc(c.n)}" title="About ${esc(c.n)}">i</button>`;
+  const WIKI_SUM = {};
+  function stints(c) {
+    const car = HIST && HIST.careers[c.n];
+    if (!car || !car.length) return [];
+    const m = [];
+    car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });
+    return m.reverse();
+  }
+  function openInfo(c) {
+    if (!c) return;
+    if (!HIST) loadHistory();
+    infoFor = c; renderInfo();
+    $('#csb-info').hidden = false;
+    const page = HIST && HIST.pages[c.n];
+    if (page && !WIKI_SUM[page]) {
+      WIKI_SUM[page] = 'loading';
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page.replace(/ /g, '_'))}`)
+        .then(r => r.ok ? r.json() : null).then(j => { WIKI_SUM[page] = j && j.extract ? j.extract : 'none'; if (infoFor === c) renderInfo(); })
+        .catch(() => { WIKI_SUM[page] = 'none'; if (infoFor === c) renderInfo(); });
+    }
+  }
+  let infoFor = null;
+  function renderInfo() {
+    const c = infoFor; if (!c) return;
+    const page = HIST && HIST.pages[c.n];
+    const sum = page && WIKI_SUM[page];
+    const hot = D.hot && D.hot.list[c.n];
+    const side = sideOf(c);
+    const facts = [];
+    if (hot) facts.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On Sports Illustrated’s 2027 head coach candidate list' : 'On Sports Illustrated’s 2027 coordinator candidate list'));
+    if (beenHC(c) && c.r !== 'HC') facts.push('Has been a head coach');
+    if (side === 'O') facts.push('Offensive background'); else if (side === 'D') facts.push('Defensive background'); else if (side === 'S') facts.push('Special teams background');
+    if (c.src === 'nfl' && NON_CALLERS.has(c.n)) facts.push(`Has the coordinator title but doesn’t call plays for the ${T[c.team].name}`);
+    if (RETIRED.has(c.n)) facts.push('Retired or out of coaching; would take some convincing');
+    // who on your staff he has worked with
+    const mine = [...TOP.map(r => staff[r]), ...staff.slots].filter(Boolean).map(who).filter(a => a.n !== c.n);
+    const ties = [];
+    mine.forEach(a => links(a, c).forEach(l => ties.push(l.text)));
+    // what he could realistically be hired as here
+    const can = ['HC', 'OC', 'DC', 'STC'].filter(r => canTake(c, r)).map(r => ROLE[r].n);
+    const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
+    const list = stints(c);
+    $('#csb-info-body').innerHTML = `
+      <span class="csb-from">${origin(c)}</span>
+      <h3 class="csb-i-name" id="csb-i-name">${esc(c.n)}</h3>
+      ${facts.length ? `<ul class="csb-sug-why">${facts.map(f => `<li${/Illustrated|Bleacher/.test(f) ? ' class="hot"' : ''}>${esc(f)}</li>`).join('')}</ul>` : ''}
+      <h4>About</h4>
+      <p class="csb-i-bio">${!page ? 'No Wikipedia article found for him yet, so there’s no write-up here. His staff listing and career data are below.'
+        : sum === 'loading' || !sum ? 'Loading…' : sum === 'none' ? 'Couldn’t load his Wikipedia summary right now.' : esc(sum)}</p>
+      ${page ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
+      <h4>Coaching history</h4>
+      ${list.length ? `<ol class="csb-i-car">${list.map(([k, a, b]) => `<li><span>${yrs(a, Math.min(b, 2026))}</span><b>${esc(keyName(k))}</b></li>`).join('')}</ol>`
+        : `<p class="csb-i-bio">${HIST ? 'No coaching history on file for him.' : 'Loading coaching histories…'}</p>`}
+      ${c.src !== 'former' ? `<p class="csb-i-now">Now: ${esc(c.t)}, ${esc(fullTeam(c))}</p>` : ''}
+      ${view.team ? `<h4>With your staff</h4><p class="csb-i-bio">${ties.length ? [...new Set(ties)].map(esc).join('<br>') : mine.length ? 'No shared history with anyone on your staff.' : 'Hire a head coach to see connections.'}</p>
+      <h4>Could join the ${esc(T[view.team].name)} as</h4><p class="csb-i-bio">${can.length ? esc(can.join(', ')) + (can.includes('Head Coach') && can.length === 1 ? '' : '') : 'An assistant or position coach role only.'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}`;
+  }
+  function closeInfo() { $('#csb-info').hidden = true; infoFor = null; }
+
   // ---------- Hire modal ----------
   function openHire(c, role) {
     pending = c;
     let def = role || c.r || 'OA';
     if (!canTake(c, def)) def = targetRole(c) || D.roles.map(r => r.k).filter(k => canTake(c, k)).sort((a, b) => lvl(a) - lvl(b))[0] || def;
-    $('#csb-m-who').innerHTML = `<b id="csb-m-name">${esc(c.n)}</b><span class="csb-from">${origin(c)}</span>`;
+    $('#csb-m-who').innerHTML = `<b id="csb-m-name">${esc(c.n)}${infoBtn(c)}</b><span class="csb-from">${origin(c)}</span>`;
     $('#csb-m-role').outerHTML = roleSelect(def, 'id="csb-m-role"', { coach: c });
     updNote();
     $('#csb-modal').hidden = false;
@@ -406,6 +467,8 @@
     document.addEventListener('click', e => {
       const el = e.target.closest('button, [data-act], [data-hire], .csb-row');
       if (!el) return;
+      if (el.dataset.info) { openInfo(COACH[el.dataset.info]); return; }
+      if (el.dataset.act === 'info-close') { closeInfo(); return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
       if (el.dataset.pane && el.closest('#csb-mtabs')) { showPane(el.dataset.pane); return; }
@@ -433,7 +496,8 @@
       if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select')) openHire(COACH[el.dataset.coach]);
     });
     $('#csb-modal').addEventListener('click', e => { if (e.target.id === 'csb-modal') closeHire(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#csb-modal').hidden) closeHire(); });
+    $('#csb-info').addEventListener('click', e => { if (e.target.id === 'csb-info') closeInfo(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); });
     document.addEventListener('change', e => {
       const s = e.target;
       if (s.id === 'csb-m-role') updNote();
@@ -613,7 +677,7 @@
         return `<div class="csb-sug${filler ? ' is-filler' : ''}">
           <button class="csb-x csb-sug-x" data-skip="${esc(c.id)}" aria-label="Not interested in ${esc(c.n)}" title="Not interested">×</button>
           <div class="csb-sug-top"><span class="csb-from">${origin(c)}</span></div>
-          <b class="csb-name">${esc(c.n)}</b>
+          <b class="csb-name">${esc(c.n)}${infoBtn(c)}</b>
           <span class="csb-sug-as">Would join as <b>${esc(ROLE[as].n)}</b></span>
           <ul class="csb-sug-why">${tags}${hotTag}</ul>
           ${srcs.length ? `<small class="csb-sug-src">Careers: ${srcs.join(' · ')}</small>` : ''}
@@ -775,7 +839,7 @@
     return `<div class="csb-wcard">
         <div class="csb-wcard-main">
           <span class="csb-from">${origin(c)}</span>
-          <b class="csb-name">${esc(c.n)}</b>
+          <b class="csb-name">${esc(c.n)}${infoBtn(c)}</b>
           ${why && why.length ? `<ul class="csb-sug-why">${why.map(w => `<li${/SI’s/.test(w) ? ' class="hot"' : ''}>${esc(w)}</li>`).join('')}</ul>` : ''}
           ${car ? `<small class="csb-wcar">Career: ${esc(car)}</small>` : ''}
         </div>
