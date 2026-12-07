@@ -1,12 +1,12 @@
 ## Temple Owls
-/sports/football/coaches -> https://owlsports.com/sports/football/coaches: 1044119 bytes, 25 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://owlsports.com/sports/football/roster/coaches: 602443 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://owlsports.com/sports/football/roster: 2894072 bytes, 25 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://owlsports.com/sports/football/staff: 2313664 bytes, 114 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://owlsports.com/sports/fball/coaches: 532367 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://owlsports.com/sports/m-footbl/coaches: 532376 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/coaches -> https://owlsports.com/sports/football/coaches: 1044117 bytes, 25 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://owlsports.com/sports/football/roster/coaches: 602444 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://owlsports.com/sports/football/roster: 2894200 bytes, 25 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://owlsports.com/sports/football/staff: 2314453 bytes, 114 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
+/sports/fball/coaches -> https://owlsports.com/sports/fball/coaches: 533343 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://owlsports.com/sports/m-footbl/coaches: 533352 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://owlsports.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://owlsports.com/sports/football/roster/staff: 602436 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://owlsports.com/sports/football/roster/staff: 602435 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   K.C. Keeler | Head Coach
   Henry Baker | Assistant Head Coach / Interim Defensive Coordinator / Cornerbacks
   Keith Dudzinski | Linebackers
@@ -35,7 +35,7 @@ https://owlsports.com/sports/football/roster/season/2026/staff: HTTP 404
 ## UTSA Roadrunners
 https://goutsa.com/sports/football/coaches: HTTP 404
 https://goutsa.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://goutsa.com/sports/football/roster: 2054020 bytes, 28 rows, 2 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://goutsa.com/sports/football/roster: 2054019 bytes, 28 rows, 2 known, markers=__NUXT,wmt,<table
 https://goutsa.com/sports/football/staff: HTTP 404
 https://goutsa.com/sports/fball/coaches: HTTP 404
 https://goutsa.com/sports/m-footbl/coaches: HTTP 404
@@ -88,7 +88,7 @@ https://miamihurricanes.com/sports/football/roster/staff: HTTP 404
 ## Stanford Cardinal
 https://gostanford.com/sports/football/coaches: HTTP 404
 https://gostanford.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://gostanford.com/sports/football/roster: 2328054 bytes, 21 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://gostanford.com/sports/football/roster: 2328053 bytes, 21 rows, 0 known, markers=__NUXT,wmt
 https://gostanford.com/sports/football/staff: HTTP 404
 https://gostanford.com/sports/fball/coaches: HTTP 404
 https://gostanford.com/sports/m-footbl/coaches: HTTP 404
@@ -115,37 +115,6 @@ https://gostanford.com/sports/football/roster/staff: HTTP 404
   Ryan Burns | Special Assistant to the Head Coach
   Adonis Ables | Assistant Sports Performance Coach
   Bryan Schultz | Football Alumni Coordinator
-## Baylor Bears
-/sports/football/coaches -> https://baylorbears.com/sports/football/coaches: 1237691 bytes, 22 rows, 2 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://baylorbears.com/sports/football/roster/coaches: 710361 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://baylorbears.com/sports/football/roster: 3481179 bytes, 22 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://baylorbears.com/sports/football/staff: 2797957 bytes, 89 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://baylorbears.com/sports/fball/coaches: 631869 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://baylorbears.com/sports/m-footbl/coaches: 631879 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-https://baylorbears.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://baylorbears.com/sports/football/roster/staff: 710351 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
-  Joe Klanderman | Interim Head Coach | Defensive Coordinator (Safeties)
-  Khenon Hall | Associate Head Coach (Running Backs)
-  Jake Spavital | Offensive Coordinator (Quarterbacks)
-  Mark Scott | Special Teams Coordinator
-  Jarrett Anderson | Assistant Coach (Tight Ends)
-  Dallas Baker | Assistant Coach (Wide Receivers)
-  Jamar Chaney | Assistant Coach (Linebackers)
-  Jacori Greer | Assistant Coach (Defensive Line)
-  Carson Hall | Assistant Coach (Defensive Ends)
-  Jeremy Modkins | Assistant Coach (Cornerbacks)
-  Austin Woods | Assistant Coach (Offensive Line)
-  Rhett Holcomb | Assistant Quarterbacks Coach
-  David Orloff | Assistant Nickels Coach
-  Ryan Pollard | Assistant Special Teams Coach
-  Craig Watts | Assistant Offensive Line Coach
-  Jeff Grigus | Chief of Staff
-  Bo Els | Quality Control
-  Will Farrar | Quality Control
-  Gavin Holmes | Quality Control
-  Cade Koster | Quality Control
-  Parker Schrater | Quality Control
-  Brian Vaughn | Quality Control
 ## Cincinnati Bearcats
 https://gobearcats.com/sports/football/coaches: HTTP 404
 https://gobearcats.com/sports/football/roster/coaches: HTTP 404
@@ -174,12 +143,12 @@ https://gobearcats.com/sports/football/roster/coaches: HTTP 404
   Robo Williams | Assistant Football Sports Performance Coach
   Scott Ethington | Assistant Football Sports Performance Coach
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784599 bytes, 20 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124461 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://umterps.com/sports/football/roster: 4202538 bytes, 20 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 2081280 bytes, 16 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056087 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056097 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784598 bytes, 20 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124488 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://umterps.com/sports/football/roster: 4202537 bytes, 20 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://umterps.com/sports/football/staff: 2081279 bytes, 16 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056086 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056096 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
 /sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124479 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Lance Taylor | Head Coach
@@ -205,7 +174,7 @@ https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
 ## Northwestern Wildcats
 https://nusports.com/sports/football/coaches: HTTP 404
 https://nusports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://nusports.com/sports/football/roster: 2853330 bytes, 5 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://nusports.com/sports/football/roster: 2853329 bytes, 5 rows, 0 known, markers=__NUXT,wmt
 https://nusports.com/sports/football/staff: HTTP 404
 https://nusports.com/sports/fball/coaches: HTTP 404
 https://nusports.com/sports/m-footbl/coaches: HTTP 404
@@ -216,38 +185,8 @@ https://nusports.com/sports/football/roster/staff: HTTP 404
   Joe Montag | Defensive Assistant
   Ean Deno | Director of Internal Relations/Assistant to the Head Coach
   Alec Kass | Strength & Conditioning Assistant
-## New Mexico State Aggies
-/sports/football/coaches -> https://nmstatesports.com/sports/football/coaches: 351949 bytes, 20 rows, 2 known, markers=sidearm,roster/coaches,<table
-https://nmstatesports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://nmstatesports.com/sports/football/roster: 2373729 bytes, 21 rows, 2 known, markers=sidearm,roster/coaches,<table
-/sports/football/staff -> https://nmstatesports.com/sports/football/staff: 589752 bytes, 66 rows, 1 known, markers=sidearm,<table
-https://nmstatesports.com/sports/fball/coaches: HTTP 404
-https://nmstatesports.com/sports/m-footbl/coaches: HTTP 404
-https://nmstatesports.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://nmstatesports.com/sports/football/roster: 2373729 bytes, 21 rows, 2 known, markers=sidearm,roster/coaches,<table
-  Tony Sanchez | Head Coach
-  Joe Morris | Defensive Coordinator/Defensive Ends/Jacks
-  David Yost | Offensive Coordinator/Quarterbacks
-  Jared Hensley | Linebackers/Special Teams Coordinator
-  Henry Fernandez | Safeties
-  Steve Irvin | Cornerbacks
-  Cedric Cormier | Wide Receivers/Passing Game Coordinator/Offensive Recruiting Coordinator
-  John Cannova | Offensive Line
-  Taylor Mazzone | Tight Ends
-  Siddiq Haynes | Defensive Line/Defensive Recruiting Coordinator
-  Jamie Christian | Running Backs Coach
-  Herbert Frazier | Offensive Analyst
-  Canaan Yarro | Offensive Analyst
-  Jack Wellenhofer | Special Teams Analyst
-  Kavian Gaither | Defensive GA
-  Seth Mason | Defensive Analyst
-  Shane Nelson | Defensive Analyst
-  Cameron Colbert | Assistant Strength & Conditioning Coach
-  Tyler Moore | Assistant Strength & Conditioning Coach
-  Shevaun Judon | Executive Assistant to Head Football Coach
-  Full Bio | Head Coach
 ## Sam Houston Bearkats
-/sports/football/coaches -> https://gobearkats.com/sports/football/coaches: 1099572 bytes, 22 rows, 18 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/coaches -> https://gobearkats.com/sports/football/coaches: 1099574 bytes, 22 rows, 18 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
   Eric Raisbeck | Co-Interim HC / Special Teams Coordinator
   Freddie Aughtry-Lindsay | Co-Interim HC / Defensive Coordinator
   Zack Patterson | Offensive Coordinator
@@ -271,10 +210,10 @@ https://nmstatesports.com/sports/football/roster/season/2026/staff: HTTP 404
   RJ Bendert | Defensive GA
   Luke Ferdinand | Offensive GA
 ## Eastern Michigan Eagles
-/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030114 bytes, 11 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
+/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030115 bytes, 11 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
 /sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606767 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
 /sports/football/roster -> https://emueagles.com/sports/football/roster: 3014728 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088426 bytes, 22 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088427 bytes, 22 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
   Kasey Teegardin | Assistant Head Coach
   Antreal Allen | Assistant Coach
   Erik Campbell | Assistant Coach
@@ -309,7 +248,7 @@ https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 ## Auburn Tigers
 https://auburntigers.com/sports/football/coaches: HTTP 404
 https://auburntigers.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2521119 bytes, 0 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2520201 bytes, 0 rows, 0 known, markers=__NUXT,wmt
 https://auburntigers.com/sports/football/staff: HTTP 404
 https://auburntigers.com/sports/fball/coaches: HTTP 404
 https://auburntigers.com/sports/m-footbl/coaches: HTTP 404

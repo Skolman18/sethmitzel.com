@@ -2,7 +2,7 @@ HC: Mark Carney
 OC: Clay Patterson
 DC: Cherokee Valeria
 ST: -
-Cherokee Valeria | Assistant //Safeties
+Cherokee Valeria | Assistant /Safeties
 Clay Patterson | Quarterbacks
 Isaac Vance | Wide Receivers Coach
 Braxton Chapman | Running Backs Coach

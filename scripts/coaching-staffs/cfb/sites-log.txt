@@ -1,20 +1,53 @@
-2026-12-07 03:21 UTC: 123 of 138 schools updated from official sites
-HC    Colorado Buffaloes: Deion Sanders -> Michael Rhodes (school site; check)
+2026-12-07 03:27 UTC: 125 of 138 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
-KEPT  Baylor Bears: site says head coach is Joe Klanderman, we have Jeff Traylor, too few other matches to trust it
 KEPT  Cincinnati Bearcats: only 23 coaches read, no head coach at https://gobearcats.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: only 22 coaches read, no head coach at https://emueagles.com/sports/football/staff
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/coaches lists none of the coaches we know are there (1 of 12); not trusted
 KEPT  Miami Hurricanes: only 0 coaches read, no head coach at https://miamihurricanes.com/sports/football/coaches
-KEPT  New Mexico State Aggies: site says head coach is Tony Sanchez, we have Philip Vigil, too few other matches to trust it
 KEPT  Northwestern Wildcats: only 5 coaches read, no head coach at https://nusports.com/sports/football/roster
 KEPT  Sam Houston Bearkats: only 22 coaches read, no head coach at https://gobearkats.com/sports/football/coaches
 KEPT  Stanford Cardinal: only 21 coaches read, no head coach at https://gostanford.com/sports/football/roster
 KEPT  Temple Owls: page at https://owlsports.com/sports/football/coaches lists none of the coaches we know are there (1 of 3); not trusted
 KEPT  UTSA Roadrunners: only 28 coaches read, no head coach at https://goutsa.com/sports/football/roster
 KEPT  Vanderbilt Commodores: only 35 coaches read, no head coach at https://vucommodores.com/sports/football/roster
+NOTE  Akron Zips: site lists Joe Moorhead as head coach; kept Tim Tyrrell
+NOTE  Arkansas State Red Wolves: site lists Jalen Ortiz as head coach; kept Colby Carthel
+NOTE  Army Black Knights: site lists Jen Guzman as head coach; kept Jeff Monken
+NOTE  BYU Cougars: site lists Gary Andersen as head coach; kept Kalani Sitake
+NOTE  Baylor Bears: site lists Joe Klanderman as head coach; kept Jeff Traylor
+NOTE  Boise State Broncos: site lists Bailey Hawkins as head coach; kept Spencer Danielson
+NOTE  California Golden Bears: site lists Debbie Schram as head coach; kept Ron Rivera
+NOTE  Colorado Buffaloes: site lists Michael Rhodes as head coach; kept Deion Sanders
+NOTE  East Carolina Pirates: site lists Steve Shankweiler as head coach; kept Blake Harrell
+NOTE  Florida Gators: site lists Byron Ellis, Cole Heard as head coach; kept Jon Sumrall
+NOTE  Florida State Seminoles: site lists Rick Stockstill as head coach; kept Glenn Schumann
+NOTE  Georgia Bulldogs: site lists Ann Hunt as head coach; kept Kirby Smart
+NOTE  Georgia State Panthers: site lists Nyeja Warner as head coach; kept Dell McGee
+NOTE  Illinois Fighting Illini: site lists Ben Miller as head coach; kept Bret Bielema
+NOTE  Liberty Flames: site lists Peyton Denham as head coach; kept Jamey Chadwell
+NOTE  Memphis Tigers: site lists Kate Roll as head coach; kept Charles Huff
+NOTE  Middle Tennessee Blue Raiders: site lists Brian Stewart as head coach; kept Derek Mason
+NOTE  Mississippi State Bulldogs: site lists Elise Johnson as head coach; kept Jeff Lebby
+NOTE  Missouri Tigers: site lists Eli Drinkwitz, Rick Jones as head coach; kept Eliah Drinkwitz
+NOTE  NC State Wolfpack: site lists Todd Goebbel as head coach; kept Philip Rivers
+NOTE  Navy Midshipmen: site lists Laura Webb as head coach; kept Brian Newberry
+NOTE  New Mexico State Aggies: site lists Full Bio, Shevaun Judon, Tony Sanchez as head coach; kept Philip Vigil
+NOTE  Northern Illinois Huskies: site lists Rob Harley as head coach; kept Pete Rossomando
+NOTE  Ohio State Buckeyes: site lists Tim Walton as head coach; kept Ryan Day
+NOTE  Ole Miss Rebels: site lists Joe Judge as head coach; kept Pete Golding
+NOTE  Penn State Nittany Lions: site lists View Bio as head coach; kept Matt Campbell
+NOTE  SMU Mustangs: site lists Megan Ferraguti as head coach; kept Rhett Lashlee
+NOTE  San Jose State Spartans: site lists Nu'u Tafisi as head coach; kept Ken Niumatalolo
+NOTE  Syracuse Orange: site lists Katie Berardi as head coach; kept Fran Brown
+NOTE  TCU Horned Frogs: site lists Andrea Roberts, Andy Avalos as head coach; kept Jason Eck
+NOTE  Texas A&M Aggies: site lists Brandy Douglass as head coach; kept Mike Elko
+NOTE  Tulane Green Wave: site lists Hannah Richards as head coach; kept Will Hall
+NOTE  UAB Blazers: site lists Rip Scherer as head coach; kept Alex Mortensen
+NOTE  Virginia Tech Hokies: site lists Heidi Erb as head coach; kept James Franklin
+NOTE  Washington Huskies: site lists Allie Banducci as head coach; kept Jedd Fisch
+NOTE  West Virginia Mountaineers: site lists Isaac Miller as head coach; kept Rich Rodriguez
 OK    Air Force Falcons: 22 coaches from https://goairforcefalcons.com/sports/football/coaches
 OK    Akron Zips: 12 coaches from https://gozips.com/sports/football/coaches
 OK    Alabama Crimson Tide: 14 coaches from https://rolltide.com/sports/football/coaches
@@ -25,6 +58,7 @@ OK    Arkansas State Red Wolves: 21 coaches from https://astateredwolves.com/spo
 OK    Army Black Knights: 25 coaches from https://goarmywestpoint.com/sports/football/coaches
 OK    BYU Cougars: 32 coaches from https://byucougars.com/sports/football/roster
 OK    Ball State Cardinals: 25 coaches from https://ballstatesports.com/sports/football/coaches
+OK    Baylor Bears: 22 coaches from https://baylorbears.com/sports/football/coaches
 OK    Boise State Broncos: 27 coaches from https://broncosports.com/sports/football/coaches
 OK    Boston College Eagles: 26 coaches from https://bceagles.com/sports/football/coaches
 OK    Bowling Green Falcons: 16 coaches from https://bgsufalcons.com/sports/football/coaches
@@ -81,6 +115,7 @@ OK    Navy Midshipmen: 24 coaches from https://navysports.com/sports/football/co
 OK    Nebraska Cornhuskers: 23 coaches from https://huskers.com/sports/football/roster
 OK    Nevada Wolf Pack: 29 coaches from https://nevadawolfpack.com/sports/football/coaches
 OK    New Mexico Lobos: 14 coaches from https://golobos.com/sports/football/roster
+OK    New Mexico State Aggies: 21 coaches from https://nmstatesports.com/sports/football/roster
 OK    North Carolina Tar Heels: 15 coaches from https://goheels.com/sports/football/coaches
 OK    North Dakota State Bison: 19 coaches from https://gobison.com/sports/football/coaches
 OK    North Texas Mean Green: 23 coaches from https://meangreensports.com/sports/football/coaches
