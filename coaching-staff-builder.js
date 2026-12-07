@@ -31,6 +31,9 @@
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const ESPN = { LA: 'lar', WAS: 'wsh' };
   const logo = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
+  // transparent logo made for dark backgrounds (for logos sitting on a team color); falls back to the regular one
+  const logoDark = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${ESPN[a] || a.toLowerCase()}.png&h=160&w=160`;
+  const darkImg = (a, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${logoDark(a)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${logo(a)}'}else{this.style.visibility='hidden'}">`;
   // college logos: ESPN team ids, looked up by our school names (coaching-cfb-logos.json, refreshed by a GitHub Action)
   let CFB_ID = {};
   const cfbLogo = t => CFB_ID[t] ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/${CFB_ID[t]}.png&h=96&w=96` : '';
@@ -285,6 +288,7 @@
     });
     const left = SLOTS - staff.slots.length;
     if (left > 0) h += `<div class="csb-slot csb-open csb-addbar" data-drop="slot" data-act="find" data-role=""><span class="csb-open-txt">+ Add a coach</span><span class="csb-left">${left} spot${left === 1 ? '' : 's'} open</span></div>`;
+    if (n) h += `<button class="csb-finish-big" data-act="finish">Finish staff <span>See the full roster ›</span></button>`;
     h += '</div>';
     $('#csb-staff').innerHTML = h;
     $('#csb-count-m').textContent = `${n}/25`;
@@ -351,7 +355,7 @@
     R.setProperty('--team-acc', !t ? '#d00000' : contrast(t.bg, '#ffffff') >= 3 ? t.bg : contrast(t.bg2, '#ffffff') >= 3 ? t.bg2 : '#151516');
     document.body.classList.toggle('csb-themed', !!t);
     const wm = $('#csb-staff'); if (wm) wm.style.setProperty('--team-logo', t ? `url("${logo(t.a)}")` : 'none');
-    $('#csb-team-logo').innerHTML = t ? `<img src="${logo(t.a)}" alt="${esc(t.full)}">` : '<span>NFL</span>';
+    $('#csb-team-logo').innerHTML = t ? darkImg(t.a) : '<span>NFL</span>';
     $('#csb-teambar').classList.toggle('has-team', !!t);
     document.querySelector('[data-act="load-current"]').disabled = !t;
   }
@@ -410,7 +414,7 @@
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
     const photo = c.src === 'nfl' ? (PHOTOS[c.n] || '') : '';
-    const art = c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="" onerror="this.remove()">`
+    const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
     const team = c.src === 'former' ? 'Former coach' : fullTeam(c);
@@ -458,6 +462,51 @@
     $('.csb-tc-flip').textContent = infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report';
   }
   function closeInfo() { $('#csb-info').hidden = true; infoFor = null; }
+
+  // ---------- Finished staff: a game-program style roster ----------
+  const PROG_GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Staff & support']];
+  function fromLine(c) {
+    if (!c) return '';
+    if (c.src === 'nfl' && c.team === view.team) return 'Retained';
+    if (c.src === 'former') return 'Former coach';
+    return `From ${c.src === 'nfl' ? T[c.team].full : school(c.team)}`;
+  }
+  function openProgram() {
+    const t = T[view.team];
+    if (!filled()) { toast('Hire at least one coach first'); return; }
+    const hc = staff.HC ? who(staff.HC) : null;
+    const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
+    const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
+    const row = x => { const c = who(x); return `<li><span>${esc(ROLE[x.role] ? ROLE[x.role].n : x.role)}</span><i></i><b>${esc(c.n)}</b></li>`; };
+    const coord = r => { const x = staff[r]; const c = x && who(x);
+      return `<div class="csb-pc${c ? '' : ' is-open'}"><span>${ROLE[r].n}</span><b>${c ? esc(c.n) : 'Open'}</b>${c ? `<small>${esc(fromLine(c))}</small>` : ''}</div>`; };
+    const groups = PROG_GROUPS.map(([g, name]) => [name, col(g)]).filter(([, l]) => l.length);
+    const yr = new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+    $('#csb-prog-body').innerHTML = `
+      <article class="csb-ps" style="--pc:${t ? t.bg : '#151516'};--pc2:${t ? t.bg2 : '#d00000'};--pink:${t && lum(t.bg) > .4 ? '#151516' : '#fff'};--pacc:${getComputedStyle(document.body).getPropertyValue('--team-acc') || '#d00000'}">
+        <header class="csb-ps-hero">
+          ${t ? darkImg(t.a, 'csb-ps-wm') : ''}
+          <div class="csb-ps-top">
+            ${t ? darkImg(t.a, 'csb-ps-logo') : ''}
+            <div><span class="csb-ps-kicker">${yr} Coaching Staff</span><span class="csb-ps-team">${t ? esc(t.full) : 'My team'}</span></div>
+          </div>
+          <div class="csb-ps-hc">
+            <span class="csb-ps-hc-label">Head Coach</span>
+            <h2>${hc ? esc(hc.n) : 'Open'}</h2>
+            ${hc ? `<small>${esc(fromLine(hc))}</small>` : ''}
+          </div>
+        </header>
+        <section class="csb-ps-coords">${['OC', 'DC', 'STC'].map(coord).join('')}</section>
+        ${groups.length ? `<section class="csb-ps-cols">${[groups.filter(([n]) => n === 'Offense'), groups.filter(([n]) => n === 'Defense'), groups.filter(([n]) => n !== 'Offense' && n !== 'Defense')]
+          .filter(c => c.length).map(c => `<div class="csb-ps-col">${c.map(([name, l]) => `<h3>${name}</h3><ul>${l.map(row).join('')}</ul>`).join('')}</div>`).join('')}</section>` : ''}
+        <footer class="csb-ps-foot"><span>${filled()} coaches</span><span>Built at sethmitzel.com</span></footer>
+      </article>`;
+    $('#csb-wiz').hidden = true;
+    $('#csb-prog').hidden = false;
+    document.body.classList.add('csb-wiz-on');
+    $('.csb-prog-scroll').scrollTop = 0;
+  }
+  function closeProgram() { $('#csb-prog').hidden = true; document.body.classList.remove('csb-wiz-on'); }
 
   // ---------- Hire modal ----------
   function openHire(c, role) {
@@ -525,6 +574,10 @@
       if (!el) return;
       if (el.dataset.info) { openInfo(COACH[el.dataset.info]); return; }
       if (el.dataset.act === 'info-close') { closeInfo(); return; }
+      if (el.dataset.act === 'finish') { if ($('#csb-wiz') && !$('#csb-wiz').hidden) wizClose(); render(); openProgram(); return; }
+      if (el.dataset.act === 'prog-close') { closeProgram(); return; }
+      if (el.dataset.act === 'prog-print') { window.print(); return; }
+      if (el.dataset.act === 'prog-copy') { copy(staffText()); return; }
       if (el.dataset.act === 'info-flip') { flipInfo(); return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
@@ -557,7 +610,7 @@
       if (e.target.id === 'csb-info') { closeInfo(); return; }
       if (e.target.closest('.csb-tc-inner') && !e.target.closest('a, button')) flipInfo();
     });
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); else if (!$('#csb-prog').hidden) closeProgram(); });
     document.addEventListener('change', e => {
       const s = e.target;
       if (s.id === 'csb-m-role') updNote();
@@ -969,7 +1022,7 @@
       const rows = [...TOP.filter(r => staff[r]).map(r => [ROLE[r].n, who(staff[r]).n]), ...staff.slots.map(x => [ROLE[x.role].n, who(x).n])];
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Done</span><h2>${t ? esc(t.full) : 'Your'} staff</h2><p>${rows.length} of 25 spots filled. Fill the rest, swap anyone, or keep going on your own.</p></div>
         <ul class="csb-wsum">${rows.map(([r, n]) => `<li><span>${esc(r)}</span><b>${esc(n)}</b></li>`).join('')}</ul>
-        <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-wiz="close">Go to my staff ›</button></div>`;
+        <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-act="finish">See the finished staff ›</button><button class="csb-btn csb-btn-line" data-wiz="close">Keep building</button></div>`;
     }
     body.innerHTML = h;
   }
