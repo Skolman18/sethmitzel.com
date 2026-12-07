@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Cabinet Builder — Seth Mitzel</title>
+<meta name="description" content="Pick a president from the 2028 Republican field and build the whole Cabinet from the administration, Congress, governors and beyond.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seth Mitzel">
+<meta property="og:title" content="Cabinet Builder">
+<meta property="og:description" content="Pick your president and fill every Cabinet seat. Build yours and share it.">
+<meta property="og:url" content="https://sethmitzel.com/cabinet-builder.html">
+<meta property="og:image" content="https://sethmitzel.com/shot-cabinet.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="cabinet-builder.css?v=1">
+</head>
+<body class="cb-page">
+<header class="cb-top">
+  <div class="cb-wrap cb-top-in">
+    <a class="cb-brand" href="./" aria-label="SethMitzel.com home">
+      <span class="cb-star" aria-hidden="true">★</span>
+      <span class="cb-brand-txt"><b>The Cabinet</b><small>SethMitzel.com</small></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./road-to-1216.html">Primary game</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="cb" id="cb">
+  <!-- Step 1: choose the president -->
+  <section class="cb-pick" id="cb-pick" hidden>
+    <div class="cb-pick-hero">
+      <div class="cb-wrap">
+        <p class="cb-eyebrow">Step one</p>
+        <h1>Choose Your President</h1>
+        <p class="cb-lede">Take anyone from the 2028 Republican field, then fill every seat in the Cabinet.</p>
+      </div>
+    </div>
+    <div class="cb-wrap">
+      <div class="cb-pres-grid" id="cb-pres-grid"></div>
+      <form class="cb-writein" id="cb-writein">
+        <label for="cb-wi-name">Or write in someone else</label>
+        <div class="cb-writein-row">
+          <input id="cb-wi-name" type="text" placeholder="Name" autocomplete="off" maxlength="40">
+          <input id="cb-wi-state" type="text" placeholder="State (ND)" autocomplete="off" maxlength="2">
+          <button class="cb-btn cb-btn-gold" type="submit">Inaugurate</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Step 2: the builder -->
+  <section class="cb-build" id="cb-build" hidden>
+    <div class="cb-presbar">
+      <div class="cb-wrap cb-presbar-in">
+        <div class="cb-pres-medal" id="cb-pres-medal"></div>
+        <div class="cb-pres-who">
+          <p class="cb-eyebrow">The Cabinet of</p>
+          <h1 id="cb-pres-name"></h1>
+          <p class="cb-pres-sub" id="cb-pres-sub"></p>
+        </div>
+        <div class="cb-pres-acts">
+          <button class="cb-btn cb-btn-line" data-act="change">Change president</button>
+          <button class="cb-btn cb-btn-line" data-act="current">Start from today's Cabinet</button>
+          <button class="cb-btn cb-btn-line" data-act="clear">Clear</button>
+          <button class="cb-btn cb-btn-gold" data-act="finish">Finish Cabinet</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cb-wrap">
+      <div class="cb-mtabs" role="tablist">
+        <button data-pane="cab" class="on">The Cabinet <span id="cb-count-m">0/24</span></button>
+        <button data-pane="bank">Candidates</button>
+      </div>
+      <div class="cb-grid">
+        <section class="cb-panel cb-cab" data-pane="cab" aria-label="Your Cabinet">
+          <div class="cb-panel-head">
+            <h2>The Cabinet</h2>
+            <div class="cb-count"><b id="cb-count">0</b> of 24 seats filled</div>
+          </div>
+          <div class="cb-meter"><i id="cb-meter"></i></div>
+          <div id="cb-seats"></div>
+        </section>
+        <section class="cb-panel cb-bank" data-pane="bank" aria-label="Candidates">
+          <div class="cb-panel-head">
+            <h2>Candidates</h2>
+            <span class="cb-bank-n" id="cb-bank-n"></span>
+          </div>
+          <div class="cb-target" id="cb-target" hidden></div>
+          <div class="cb-tabs" id="cb-tabs" role="tablist"></div>
+          <div class="cb-search"><input type="search" id="cb-q" placeholder="Search by name, title, or state" autocomplete="off" spellcheck="false"></div>
+          <div class="cb-list" id="cb-list"></div>
+        </section>
+      </div>
+      <p class="cb-foot">Titles are current as of Dec. 7, 2026. Your Cabinets save in this browser, one per president. A game on SethMitzel.com — not affiliated with the White House or any campaign.</p>
+    </div>
+  </section>
+</main>
+
+<!-- Nominate dialog -->
+<div class="cb-modal" id="cb-modal" hidden>
+  <div class="cb-modal-card" role="dialog" aria-modal="true" aria-labelledby="cb-m-name">
+    <button class="cb-x" data-act="close" aria-label="Close">×</button>
+    <div class="cb-m-who" id="cb-m-who"></div>
+    <label class="cb-m-label" for="cb-m-seat">Nominate as</label>
+    <select id="cb-m-seat"></select>
+    <p class="cb-m-note" id="cb-m-note"></p>
+    <div class="cb-m-btns">
+      <button class="cb-btn cb-btn-gold" data-act="confirm">Send the nomination</button>
+      <button class="cb-btn cb-btn-plain" data-act="close">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Finished Cabinet -->
+<div class="cb-done" id="cb-done" role="dialog" aria-modal="true" aria-label="Your finished Cabinet" hidden>
+  <div class="cb-done-bar">
+    <button class="cb-done-x" data-act="done-close">× Close</button>
+    <div class="cb-done-acts">
+      <button class="cb-btn cb-btn-gold" data-act="share">Share image</button>
+      <button class="cb-btn cb-btn-line" data-act="copy">Copy list</button>
+      <button class="cb-btn cb-btn-line cb-print" data-act="print">Print</button>
+    </div>
+  </div>
+  <div class="cb-done-scroll"><div id="cb-done-body"></div></div>
+</div>
+
+<div class="cb-toast" id="cb-toast" role="status"></div>
+
+<script src="cabinet-builder-data.js?v=1"></script>
+<script src="cabinet-builder.js?v=1"></script>
+</body>
+</html>

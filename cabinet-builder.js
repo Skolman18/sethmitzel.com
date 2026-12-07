@@ -1,0 +1,299 @@
+/* Cabinet Builder — pick a president, then fill the Cabinet from the candidate bank.
+   Data lives in cabinet-builder-data.js. Saves to localStorage ("cb1"): { pres, custom, cabs: { presId: { seatId: personId } } } */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BY_ID = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
+  const SEAT = Object.fromEntries(SEATS.map((s) => [s.id, s]));
+  const CAB_SEATS = SEATS.filter((s) => s.g !== "ww");
+  const TAB_NAME = Object.fromEntries(BANK_TABS.map((t) => [t.id, t.t]));
+
+  // ---------- state ----------
+  let st = { pres: null, custom: null, cabs: {} };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem("cb1") || "{}")); } catch (e) {}
+  const save = () => { try { localStorage.setItem("cb1", JSON.stringify(st)); } catch (e) {} };
+  let tab = "all", q = "", target = null, pending = null;
+
+  const cab = () => (st.cabs[st.pres] ||= {});
+  const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out" } : BY_ID[st.pres]);
+  const seatOf = (pid) => Object.keys(cab()).find((k) => cab()[k] === pid);
+  const initials = (n) => n.replace(/^(Gen\.|Adm\.)\s+/, "").replace(/\b(Jr\.|Sr\.|III|II)\b/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
+  const medal = (p) => `<span class="cb-medal g-${p.grp}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+  const filled = () => CAB_SEATS.filter((s) => cab()[s.id]).length;
+
+  let toastT;
+  function toast(msg) {
+    const t = $("#cb-toast"); t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400);
+  }
+
+  // ---------- step 1: choose a president ----------
+  function renderPick() {
+    $("#cb-pres-grid").innerHTML = PRESIDENTS.map((id) => {
+      const p = BY_ID[id]; const n = Object.keys(st.cabs[id] || {}).length;
+      return `<button class="cb-pres-card" data-pres="${id}">${medal(p)}<span><b>${esc(p.name)}</b><small>${esc(p.title)}${p.st ? " · " + p.st : ""}</small>${n ? `<span class="cb-saved">Saved Cabinet · ${n} seat${n === 1 ? "" : "s"}</span>` : ""}</span></button>`;
+    }).join("");
+    if (st.custom) { $("#cb-wi-name").value = st.custom.name; $("#cb-wi-state").value = st.custom.st || ""; }
+  }
+  function show(step) {
+    $("#cb-pick").hidden = step !== "pick";
+    $("#cb-build").hidden = step !== "build";
+    if (step === "pick") renderPick(); else renderAll();
+    window.scrollTo(0, 0);
+  }
+  function choosePres(id) {
+    st.pres = id;
+    // The president can't also sit in his own Cabinet.
+    const c = cab(); for (const k in c) if (c[k] === id) delete c[k];
+    target = null; save(); show("build");
+  }
+
+  // ---------- step 2: the builder ----------
+  function renderPresBar() {
+    const p = presPerson();
+    $("#cb-pres-medal").innerHTML = medal(p);
+    $("#cb-pres-name").textContent = "President " + p.name;
+    $("#cb-pres-sub").textContent = st.pres === "custom" ? `Write-in${p.st ? " · " + p.st : ""}` : `${p.title}${p.st ? " · " + p.st : ""}`;
+  }
+
+  function seatHTML(s) {
+    const pid = cab()[s.id], p = pid && BY_ID[pid];
+    const tgt = target === s.id ? " is-target" : "";
+    if (!p) return `<button class="cb-seat is-empty${tgt}" data-seat="${s.id}"><span class="cb-medal" aria-hidden="true">+</span><span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${target === s.id ? "Picking now — choose from the candidates" : "Vacant — tap to nominate"}</span></span></button>`;
+    return `<div class="cb-seat${tgt}" data-seat="${s.id}" role="button" tabindex="0">${medal(p)}<span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${esc(p.name)}</span><span class="cb-seat-from">${esc(p.title)}${p.st ? " · " + p.st : ""}</span></span><button class="cb-seat-x" data-remove="${s.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`;
+  }
+  function renderSeats() {
+    $("#cb-seats").innerHTML = GROUPS.map((g) => {
+      const seats = SEATS.filter((s) => s.g === g.id);
+      const n = seats.filter((s) => cab()[s.id]).length;
+      return `<div class="cb-group cb-group-${g.id}"><div class="cb-group-h"><h3>${esc(g.t)}${seats.length > 1 ? ` · ${n}/${seats.length}` : ""}</h3>${g.note ? `<span>${esc(g.note)}</span>` : ""}</div><div class="cb-seats">${seats.map(seatHTML).join("")}</div></div>`;
+    }).join("");
+    const f = filled();
+    $("#cb-count").textContent = f; $("#cb-count-m").textContent = `${f}/24`;
+    $("#cb-meter").style.width = (f / 24) * 100 + "%";
+  }
+
+  function matches(p) {
+    if (!q) return true;
+    const hay = `${p.name} ${p.title} ${p.st} ${TAB_NAME[p.grp]}`.toLowerCase();
+    return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+  }
+  function personHTML(p) {
+    const isPres = p.id === st.pres, at = seatOf(p.id);
+    let btn;
+    if (isPres) btn = `<button class="cb-p-btn" disabled>President</button>`;
+    else if (target) btn = `<button class="cb-p-btn" data-pick="${p.id}">${at === target ? "Seated" : "Nominate"}</button>`;
+    else btn = `<button class="cb-p-btn${at ? " alt" : ""}" data-nom="${p.id}">${at ? "Move" : "Nominate"}</button>`;
+    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st">${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
+  }
+  function renderBank() {
+    $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab">${esc(t.t)}</button>`).join("");
+    const tb = $("#cb-target");
+    if (target) {
+      tb.hidden = false;
+      tb.innerHTML = `<span>Nominating for <b>${esc(SEAT[target].t)}</b></span><button data-act="untarget">Cancel</button>`;
+    } else tb.hidden = true;
+
+    let list = PEOPLE.filter((p) => (tab === "all" || p.grp === tab) && matches(p));
+    let html = "";
+    if (target) {
+      const fit = list.filter((p) => p.tags.includes(target) && p.id !== st.pres);
+      const rest = list.filter((p) => !fit.includes(p));
+      if (fit.length) html += `<div class="cb-sub-h">Good fits for ${esc(SEAT[target].s)}</div>` + fit.map(personHTML).join("");
+      if (rest.length) html += `<div class="cb-sub-h">Everyone else</div>` + rest.map(personHTML).join("");
+    } else if (tab === "all" && !q) {
+      html = BANK_TABS.filter((t) => t.id !== "all").map((t) => `<div class="cb-sub-h">${esc(t.t)}</div>` + list.filter((p) => p.grp === t.id).map(personHTML).join("")).join("");
+    } else html = list.map(personHTML).join("");
+    $("#cb-list").innerHTML = html || `<div class="cb-empty">No one matches “${esc(q)}”.</div>`;
+    $("#cb-bank-n").textContent = `${list.length} ${list.length === 1 ? "person" : "people"}`;
+  }
+  function renderAll() { renderPresBar(); renderSeats(); renderBank(); }
+
+  // ---------- nominating ----------
+  function seat(seatId, pid) {
+    const c = cab(), old = seatOf(pid), prev = c[seatId];
+    if (old) delete c[old];
+    c[seatId] = pid;
+    save();
+    const p = BY_ID[pid];
+    toast(prev && prev !== pid ? `${p.name} replaces ${BY_ID[prev].name} as ${SEAT[seatId].s}` : `${p.name} nominated: ${SEAT[seatId].t}`);
+  }
+  function setTarget(id) {
+    target = id; renderSeats(); renderBank();
+    if (window.matchMedia("(max-width: 760px)").matches) pane("bank");
+    $("#cb-list").scrollTop = 0;
+  }
+  function openModal(pid) {
+    const p = BY_ID[pid]; pending = pid;
+    $("#cb-m-who").innerHTML = `${medal(p)}<div><h3 id="cb-m-name">${esc(p.name)}</h3><p>${esc(p.title)}${p.st ? " · " + p.st : ""}</p></div>`;
+    const fit = SEATS.filter((s) => p.tags.includes(s.id));
+    const others = SEATS.filter((s) => !p.tags.includes(s.id));
+    const opt = (s) => { const h = cab()[s.id]; return `<option value="${s.id}">${esc(s.t)}${h ? (h === pid ? " (his seat now)" : " — " + esc(BY_ID[h].name)) : ""}</option>`; };
+    const grp = (label, arr) => arr.length ? `<optgroup label="${label}">${arr.map(opt).join("")}</optgroup>` : "";
+    $("#cb-m-seat").innerHTML = grp("Good fits", fit) + grp("Cabinet", others.filter((s) => s.g !== "ww")) + grp("West Wing", others.filter((s) => s.g === "ww"));
+    const firstOpen = fit.find((s) => !cab()[s.id]) || fit[0] || CAB_SEATS.find((s) => !cab()[s.id]) || SEATS[0];
+    $("#cb-m-seat").value = seatOf(pid) || firstOpen.id;
+    note();
+    $("#cb-modal").hidden = false;
+    $("#cb-m-seat").focus({ preventScroll: true });
+  }
+  function note() {
+    const sid = $("#cb-m-seat").value, h = cab()[sid], at = seatOf(pending);
+    const n = [];
+    if (h && h !== pending) n.push(`Replaces ${BY_ID[h].name}, who goes back to the candidates.`);
+    if (at && at !== sid) n.push(`Moves over from ${SEAT[at].s}, leaving that seat open.`);
+    $("#cb-m-note").textContent = n.join(" ");
+  }
+  const closeModal = () => { $("#cb-modal").hidden = true; pending = null; };
+
+  function pane(id) {
+    document.querySelectorAll(".cb-mtabs button").forEach((b) => b.classList.toggle("on", b.dataset.pane === id));
+    document.querySelectorAll(".cb-grid > [data-pane]").forEach((el) => el.classList.toggle("on", el.dataset.pane === id));
+    const grid = document.querySelector(".cb-grid"), tabs = document.querySelector(".cb-mtabs");
+    const top = grid.getBoundingClientRect().top + window.scrollY - tabs.offsetHeight - 8;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
+
+  // ---------- finished Cabinet ----------
+  function stats() {
+    const ids = Object.values(cab()).map((id) => BY_ID[id]).filter(Boolean);
+    const states = new Set(ids.map((p) => p.st).filter(Boolean));
+    const women = ["rollins","mcmahon","loeffler","noem","britt","ernst","blackburn","moody","fischer","capito","scollins","murkowski","lummis","hydesmith","stefanik","fedorchak","mace","luna","sanders","reynolds","ivey","ayotte","haley","wiles","bondi","gabbard","chavezderemer","leavitt","devos","chao","nielsen","craft","mtg","rice"];
+    const fromAdm = ids.filter((p) => p.grp === "adm").length;
+    const holdover = CAB_SEATS.filter((s) => cab()[s.id] && CURRENT[s.id] === cab()[s.id]).length;
+    return { states: states.size, women: ids.filter((p) => women.includes(p.id)).length, fromAdm, holdover };
+  }
+  function renderDone() {
+    const p = presPerson(), s = stats(), vp = BY_ID[cab().vp];
+    const row = (seat) => { const x = BY_ID[cab()[seat.id]]; return `<div class="cb-sheet-row${x ? "" : " vacant"}"><small>${esc(seat.s)}</small><b>${x ? esc(x.name) : "Vacant"}</b>${x ? `<span>${esc(x.title)}</span>` : ""}</div>`; };
+    const ww = SEATS.filter((x) => x.g === "ww"), wwFilled = ww.some((x) => cab()[x.id]);
+    $("#cb-done-body").innerHTML = `<div class="cb-sheet">
+      <div class="cb-sheet-h"><div class="cb-star" aria-hidden="true">★</div><p class="cb-eyebrow">The Cabinet of</p><h2>President ${esc(p.name)}</h2><p>${filled()} of 24 seats filled</p></div>
+      <div class="cb-sheet-vp"><small>Vice President</small><b>${vp ? esc(vp.name) : "Vacant"}</b>${vp ? `<span>${esc(vp.title)}</span>` : ""}</div>
+      <span class="cb-sheet-grp">The Executive Departments</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "dept").map(row).join("")}</div>
+      <span class="cb-sheet-grp">Cabinet-Level Officials</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "level").map(row).join("")}</div>
+      ${wwFilled ? `<span class="cb-sheet-grp">The West Wing</span><div class="cb-sheet-grid">${ww.map(row).join("")}</div>` : ""}
+      <div class="cb-sheet-stats"><span><b>${s.states}</b>states</span><span><b>${s.women}</b>women</span><span><b>${s.fromAdm}</b>from today's administration</span><span><b>${s.holdover}</b>kept in the same job</span></div>
+      <p class="cb-sheet-foot">SethMitzel.com · Cabinet Builder</p></div>`;
+    $("#cb-done").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function listText() {
+    const p = presPerson();
+    const lines = [`The Cabinet of President ${p.name}`, ""];
+    SEATS.forEach((s) => { const x = BY_ID[cab()[s.id]]; if (x || s.g !== "ww") lines.push(`${s.t}: ${x ? x.name : "Vacant"}`); });
+    lines.push("", "Build yours: https://sethmitzel.com/cabinet-builder.html");
+    return lines.join("\n");
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); toast("Copied"); }
+    catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); toast("Copied"); }
+  }
+
+  // Share image: 1080 × 1350, navy with gold.
+  async function shareImage() {
+    try { await Promise.all([document.fonts.load('400 40px "Libre Caslon Text"'), document.fonts.load('700 18px "Public Sans"')]); } catch (e) {}
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const x = cv.getContext("2d"), p = presPerson();
+    const SERIF = '"Libre Caslon Text", Georgia, serif', SANS = '"Public Sans", Arial, sans-serif';
+    const g = x.createRadialGradient(W / 2, -200, 50, W / 2, 0, 1100); g.addColorStop(0, "#1d3a66"); g.addColorStop(1, "#0b1b33");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(201,164,92,.55)"; x.lineWidth = 2; x.strokeRect(30, 30, W - 60, H - 60);
+    x.textAlign = "center"; x.fillStyle = "#c9a45c";
+    x.font = `700 22px ${SANS}`; spaced(x, "THE CABINET OF", W / 2, 110, 6);
+    x.fillStyle = "#fff"; let size = 62; x.font = `400 ${size}px ${SERIF}`;
+    const title = ("President " + p.name).toUpperCase();
+    while (x.measureText(title).width > W - 140 && size > 34) { size -= 2; x.font = `400 ${size}px ${SERIF}`; }
+    x.fillText(title, W / 2, 182);
+    x.fillStyle = "#c9a45c"; x.fillRect(W / 2 - 60, 212, 120, 2);
+    const vp = BY_ID[cab().vp];
+    x.font = `700 18px ${SANS}`; spaced(x, "VICE PRESIDENT", W / 2, 262, 5);
+    x.fillStyle = "#fff"; x.font = `400 40px ${SERIF}`; x.fillText(vp ? vp.name : "Vacant", W / 2, 310);
+    const seats = SEATS.filter((s) => s.g === "dept" || s.g === "level");
+    const colW = (W - 140) / 2, top = 368, rowH = 72;
+    x.textAlign = "left";
+    seats.forEach((s, i) => {
+      const col = i < 12 ? 0 : 1, r = i < 12 ? i : i - 12;
+      const px = 70 + col * colW + (col ? 20 : 0), py = top + r * rowH;
+      x.fillStyle = "rgba(255,255,255,.1)"; x.fillRect(px, py + rowH - 14, colW - 20, 1);
+      x.fillStyle = "#e8d6ad"; x.font = `700 15px ${SANS}`; spaced(x, s.s.toUpperCase(), px, py + 18, 2.5, "left");
+      const who = BY_ID[cab()[s.id]];
+      x.fillStyle = who ? "#fff" : "#6f7b92"; let fs = 30; x.font = `${who ? "" : "italic "}400 ${fs}px ${SERIF}`;
+      const nm = who ? who.name : "Vacant";
+      while (x.measureText(nm).width > colW - 30 && fs > 20) { fs -= 1; x.font = `${who ? "" : "italic "}400 ${fs}px ${SERIF}`; }
+      x.fillText(nm, px, py + 52);
+    });
+    x.textAlign = "center"; x.fillStyle = "#c9a45c"; x.font = `700 17px ${SANS}`;
+    spaced(x, "SETHMITZEL.COM  ·  BUILD YOUR CABINET", W / 2, H - 56, 4);
+    const blob = await new Promise((r) => cv.toBlob(r, "image/png"));
+    const name = `cabinet-${p.name.toLowerCase().replace(/[^a-z]+/g, "-")}.png`;
+    const file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "My Cabinet", text: "Build yours: https://sethmitzel.com/cabinet-builder.html" }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Image saved");
+  }
+  function spaced(x, text, cx, y, sp, align = "center") {
+    const chars = [...text]; const w = chars.reduce((a, c) => a + x.measureText(c).width + sp, -sp);
+    let px = align === "center" ? cx - w / 2 : cx; const old = x.textAlign; x.textAlign = "left";
+    chars.forEach((c) => { x.fillText(c, px, y); px += x.measureText(c).width + sp; }); x.textAlign = old;
+  }
+
+  // ---------- events ----------
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, [data-seat], [data-pres]");
+    if (!t) { if (e.target.id === "cb-modal") closeModal(); return; }
+    const d = t.dataset;
+    if (d.pres) return choosePres(d.pres);
+    if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
+    if (d.seat) return setTarget(target === d.seat ? null : d.seat);
+    if (d.tab) { tab = d.tab; renderBank(); $("#cb-list").scrollTop = 0; return; }
+    if (d.pane) return pane(d.pane);
+    if (d.pick) { const s = target; seat(s, d.pick); target = null; renderSeats(); renderBank(); if (window.matchMedia("(max-width: 760px)").matches) pane("cab"); return; }
+    if (d.nom) return openModal(d.nom);
+    switch (d.act) {
+      case "close": return closeModal();
+      case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); return; }
+      case "untarget": target = null; renderSeats(); renderBank(); return;
+      case "change": return show("pick");
+      case "clear":
+        if (Object.keys(cab()).length && confirm("Clear every seat in this Cabinet?")) { st.cabs[st.pres] = {}; target = null; save(); renderAll(); toast("Cabinet cleared"); }
+        return;
+      case "current": {
+        if (Object.keys(cab()).length && !confirm("Replace this Cabinet with today's Cabinet?")) return;
+        const c = (st.cabs[st.pres] = {});
+        for (const k in CURRENT) if (CURRENT[k] !== st.pres) c[k] = CURRENT[k];
+        target = null; save(); renderAll();
+        return toast(Object.values(CURRENT).includes(st.pres) ? "Today's Cabinet is in — your president's old seat is open" : "Today's Cabinet is in. Start making changes.");
+      }
+      case "finish": return renderDone();
+      case "done-close": $("#cb-done").hidden = true; document.body.style.overflow = ""; return;
+      case "copy": return copyText(listText());
+      case "print": return window.print();
+      case "share": return shareImage();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
+  });
+  $("#cb-m-seat").addEventListener("change", note);
+  $("#cb-q").addEventListener("input", (e) => { q = e.target.value.trim(); renderBank(); });
+  $("#cb-writein").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#cb-wi-name").value.trim().replace(/\s+/g, " ");
+    if (!name) { $("#cb-wi-name").focus(); return toast("Type a name first"); }
+    const stt = $("#cb-wi-state").value.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
+    if (st.custom && st.custom.name !== name) st.cabs.custom = {};
+    st.custom = { name, st: stt };
+    choosePres("custom");
+  });
+
+  // ---------- start ----------
+  pane("cab");
+  const ok = st.pres && (st.pres === "custom" ? st.custom : BY_ID[st.pres]);
+  const params = new URLSearchParams(location.search);
+  if (params.get("pres") && PRESIDENTS.includes(params.get("pres"))) choosePres(params.get("pres"));
+  else show(ok ? "build" : "pick");
+})();
