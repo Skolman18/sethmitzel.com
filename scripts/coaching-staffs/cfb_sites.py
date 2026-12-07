@@ -113,7 +113,7 @@ FOOTBALL = re.compile(r"quarterback|running back|wide receiver|receivers?\b|tigh
                       r"\bqc\b|analyst|strength|conditioning|chief of staff|football|senior advis|consultant|special assistant to the head coach|"
                       r"\b(?:ol|dl|db|lb|qb|wr|te|rb|olb|ilb|cb|nb|dt|de|ot|og)s?\b", re.I)
 # never football coaching staff, even on a football page
-HARD = re.compile(r"executive assistant|administrative|admin\b|event|marketing|creative|equipment|video|nutrition|dietitian|athletic train|"
+HARD = re.compile(r"technology|technician|executive assistant|administrative|admin\b|event|marketing|creative|equipment|video|nutrition|dietitian|athletic train|"
                   r"sports medicine|physician|communications|media|social|ticket|compliance|academic|operations|personnel|scouting|"
                   r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|diving|gymnastics|rowing|"
                   r"wrestling|lacrosse|hockey|beach|cross country|bowling|equestrian|rifle|cheer|dance|spirit|band\b|facilit|"
@@ -139,7 +139,7 @@ def good(name, title):
     if is_hc(title):
         return name, title
     pos = FOOTBALL.search(title)
-    if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant|creative|content|equipment|media|marketing|event", title, re.I)):
+    if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant|creative|content|equipment|media|marketing|event|technology", title, re.I)):
         return None
     if pos:
         return name, title
