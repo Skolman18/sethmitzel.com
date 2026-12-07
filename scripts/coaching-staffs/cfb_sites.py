@@ -80,7 +80,8 @@ SITES = {
 }
 # football pages only: the athletics-wide staff directory mixes in every sport's head coach
 PATHS = ['/sports/football/coaches', '/sports/football/roster/coaches', '/sports/football/roster', '/sports/football/staff',
-         '/sports/fball/coaches', '/sports/m-footbl/coaches']
+         '/sports/fball/coaches', '/sports/m-footbl/coaches', '/sports/football/roster/season/2026/staff',
+         '/sports/football/roster/staff']
 
 KEEP = re.compile(r'coach|coordinator|analyst|quality control|\bqc\b|graduate assistant|\bga\b|strength|conditioning|consultant|'
                   r'quarterbacks|running backs|wide receivers|receivers|tight ends|offensive line|defensive line|linebackers|'
@@ -101,7 +102,7 @@ def clean(s):
 
 
 def good(name, title):
-    name, title = clean(name), clean(title)
+    name, title = clean(name), strip_sponsor(clean(title))
     if not name or not title or len(title) > 120 or not NAME.match(name) or len(name) > 40:
         return None
     if name.lower() in title.lower() or title.lower() in ('bio', 'full bio', 'view bio', 'email', 'phone'):
@@ -118,9 +119,9 @@ def good(name, title):
 def from_json(html):
     """Sidearm 'nextgen' pages embed the staff as JSON: firstName / lastName / title."""
     out = []
-    for m in re.finditer(r'\{[^{}]{0,600}?"firstName"\s*:\s*"([^"]+)"[^{}]{0,300}?"lastName"\s*:\s*"([^"]+)"[^{}]{0,800}?\}', html):
+    for m in re.finditer(r'\{[^{}]{0,800}?"(?:firstName|first_name|fname)"\s*:\s*"([^"]+)"[^{}]{0,400}?"(?:lastName|last_name|lname)"\s*:\s*"([^"]+)"[^{}]{0,1200}?\}', html):
         blob = m.group(0)
-        t = re.search(r'"(?:title|position|staffTitle|jobTitle)"\s*:\s*"([^"]+)"', blob)
+        t = re.search(r'"(?:title|position|staffTitle|jobTitle|staff_title|job_title|position_title)"\s*:\s*"([^"]+)"', blob)
         if t:
             out.append((f'{m.group(1)} {m.group(2)}', json.loads(f'"{t.group(1)}"')))
     return out
@@ -212,7 +213,7 @@ def fetch(team):
         diag.append(f'{path} -> {r.url}: {len(h)} bytes, {len(rows)} rows, {ov} known, markers=' + ','.join(k for k in ('s-person-card', 'sidearm', '__NUXT', 'firstName', 'wmt', 'roster/coaches', '<table') if k in h))
         if len(rows) <= 70 and (not best or (ov, len(rows)) > (best[2], len(best[1]))):
             best = (url, rows, ov)
-        if len(rows) >= 12 and ov >= 3 and any(is_hc(t) for _, t in rows):
+        if len(rows) >= 12 and ov >= 3:
             break
         time.sleep(0.5)
     DIAG[team] = diag
@@ -223,8 +224,28 @@ def fetch(team):
 
 def is_hc(t):
     t = t.lower()
-    return bool(re.match(r'^(?:interim\s+)?head (?:football )?coach\b', t) or re.search(r'(?:^|/|,|&|\band\b)\s*head (?:football )?coach\b', t)) \
-        and not re.search(r'assistant head|associate head|deputy head|head coach assistant|to the head coach', t)
+    if re.search(r'assistant head|associate head|deputy head|head coach assistant|to the head coach|head coach for|head coach of (?:strength|staff)', t):
+        return False
+    return bool(re.search(r'\bhead (?:football )?coach\b', t))
+
+
+ROLE_WORD = (r"(?:Head|Interim|Co-|Offensive|Defensive|Off\.|Def\.|Special|Quarterbacks?|Running|Wide|Tight|Linebackers?|Outside|Inside|"
+             r"Cornerbacks?|Safeties|Safety|Secondary|Nickel|Edge|Pass|Run|Assistant|Associate|Senior|Chief|Quality|Graduate|Strength|"
+             r"Director|Football|Analyst|General|Recruiting|Player|Tackles|Ends?|Receivers?)\b")
+
+
+def strip_sponsor(t):
+    """'J. Ira and Nicki Harris Family Head Football Coach' -> 'Head Football Coach' (each '/' or ',' part)."""
+    parts = re.split(r'(\s*[/,]\s*)', t)
+    out = []
+    for p in parts:
+        m = re.search(ROLE_WORD, p)
+        if m and m.start() > 0:
+            pre = p[:m.start()].strip()
+            if len(pre.split()) >= 2 or re.search(r"Family|Endowed|Chair|'\d\d|\d{4}", pre):
+                p = p[m.start():]
+        out.append(p)
+    return clean(''.join(out))
 
 
 def coord(t, side):
@@ -268,12 +289,14 @@ def main():
         known = known_names(team)
         rows = [(known.get(norm(n), n), t) for n, t in rows]          # keep the spelling the rest of the data uses
         hcs = [n for n, t in rows if is_hc(t)]
+        old_hc = head.get('HC', '').replace(' (interim)', '')
+        if not hcs and old_hc and any(norm(n) == norm(old_hc) for n, _ in rows):
+            hcs = [old_hc]
         need = min(2, len(known))
         if len(rows) < 8 or not hcs:
             log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); continue
         if ov_n < need:
             log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); continue
-        old_hc = head.get('HC', '').replace(' (interim)', '')
         if old_hc not in ('', '-', 'VACANT') and norm(hcs[0]) != norm(old_hc) and ov_n < 3:
             log.append(f'KEPT  {team}: site says head coach is {hcs[0]}, we have {old_hc}, too few other matches to trust it'); continue
         new = {}
