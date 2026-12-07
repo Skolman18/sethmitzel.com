@@ -430,7 +430,7 @@ def career(p, alias):
                 tgt = alias.get(re.split(r'\s*\(', txt)[0].strip())
                 after = line
             y = years(after)
-            if tgt and y:
+            if tgt and y and not re.search(r'coach|coordinator|assistant|graduate', tgt, re.I):
                 rest = plain(after)
                 note = [n for n in re.findall(r'\(([^)]*)\)', rest) if not re.search(r'\d{4}', n)]
                 role = re.split(r'<br|\n', after)[-1] if '<br' in after else ''

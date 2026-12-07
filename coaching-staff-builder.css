@@ -371,3 +371,78 @@
 .csb-rules i::after { width: 14px; height: 14px; }
 .csb-rules.on i::after { left: 18px; }
 @media (max-width: 760px) { .csb-rulebar { padding: 8px 10px; font-size: .72rem; } }
+
+/* ---- start screen + search firm ---- */
+.csb-wiz-on { overflow: hidden; }
+.csb-wiz { position: fixed; inset: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; }
+.csb-wiz-top { flex: none; display: grid; grid-template-columns: 90px 1fr 90px; align-items: center; height: 52px; background: #151516; color: #fff; padding: 0 12px; border-bottom: 3px solid var(--red); }
+.csb-wiz-title { text-align: center; font: 800 1rem/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+.csb-wiz-back { justify-self: start; background: none; border: 0; color: #fff; font: 700 .9rem var(--cond); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; padding: 10px 6px; }
+.csb-wiz-close { justify-self: end; color: #c9cacc; font-size: 1.6rem; width: 40px; height: 40px; }
+.csb-wiz-close:hover { background: #2a2b2d; color: #fff; }
+.csb-wiz-prog { flex: none; height: 4px; background: #d8d9db; }
+.csb-wiz-prog i { display: block; height: 100%; background: var(--red); transition: width .25s; }
+.csb-wiz-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 28px 20px calc(40px + env(safe-area-inset-bottom)); }
+.csb-wiz-body > * { max-width: 980px; margin-left: auto; margin-right: auto; }
+.csb-wiz-intro { margin-bottom: 18px; }
+.csb-wiz-intro h2 { margin: 4px 0 6px; font-size: clamp(1.5rem, 3.2vw, 2.2rem); text-transform: uppercase; line-height: 1.05; }
+.csb-wiz-intro p { margin: 0; color: var(--ink2); font-size: .95rem; line-height: 1.45; max-width: 70ch; }
+.csb-wiz-k { font: 800 .74rem/1 var(--cond); text-transform: uppercase; letter-spacing: .1em; color: var(--red); }
+.csb-wiz-have { margin-top: 8px !important; font-size: .88rem; }
+.csb-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.csb-choice-card { text-align: left; background: #fff; border: 1px solid var(--line); border-top: 5px solid var(--ink); padding: 24px 22px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; min-height: 230px; font: inherit; color: inherit; }
+.csb-choice-card.is-firm { border-top-color: var(--red); }
+.csb-choice-card:hover { border-color: var(--ink); }
+.csb-choice-k { font: 800 .72rem/1 var(--cond); text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+.csb-choice-card b { font: 800 1.9rem/1.05 var(--cond); text-transform: uppercase; }
+.csb-choice-card p { margin: 0; color: var(--ink2); line-height: 1.5; font-size: .95rem; flex: 1; }
+.csb-choice-go { font: 800 .9rem/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; color: var(--red); }
+.csb-wteams { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.csb-wteam { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--tc); padding: 10px; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.csb-wteam img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.csb-wteam span { font-size: .74rem; color: var(--mute); display: flex; flex-direction: column; }
+.csb-wteam b { font: 800 1rem/1.1 var(--cond); text-transform: uppercase; color: var(--ink); }
+.csb-wteam:hover, .csb-wteam.on { border-color: var(--ink); background: #fafafa; }
+.csb-prefs-sec { margin-bottom: 18px; }
+.csb-prefs-sec h3 { margin: 0 0 8px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
+.csb-prefs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.csb-pref { background: #fff; border: 1px solid var(--line); padding: 14px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; font: inherit; color: inherit; }
+.csb-pref b { font: 800 1.05rem/1.1 var(--cond); text-transform: uppercase; }
+.csb-pref small { color: var(--mute); font-size: .8rem; }
+.csb-pref.on { border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red); background: #fff7f7; }
+.csb-pref.on b { color: var(--red); }
+.csb-wiz-foot { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.csb-wiz-foot .csb-btn { padding: 14px 20px; font-size: .92rem; }
+.csb-wiz-next { min-width: 240px; }
+.csb-wlist { display: flex; flex-direction: column; gap: 8px; }
+.csb-wrank { display: flex; gap: 0; align-items: stretch; }
+.csb-wnum { flex: none; width: 44px; display: grid; place-items: center; background: #151516; color: #fff; font: 800 1.3rem/1 var(--cond); }
+.csb-wopts .csb-wnum { background: var(--red); }
+.csb-wcard { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-left: 0; padding: 12px 14px; }
+.csb-wcard-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.csb-wcard .csb-name { font-size: 1.3rem; }
+.csb-wcard .csb-sug-why { margin-top: 2px; }
+.csb-wcar { color: var(--mute); font-size: .74rem; line-height: 1.4; }
+.csb-wcard .csb-btn { flex: none; padding: 12px 18px; font-size: .86rem; }
+.csb-wsum { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); }
+.csb-wsum li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid #eeeff0; }
+.csb-wsum li span { font: 800 .74rem/1.4 var(--cond); text-transform: uppercase; letter-spacing: .06em; color: var(--red); }
+.csb-wsum li b { font: 700 .98rem var(--body); text-align: right; }
+@media (max-width: 760px) {
+  .csb-wiz-top { grid-template-columns: 70px 1fr 70px; height: 50px; }
+  .csb-wiz-title { font-size: .86rem; }
+  .csb-wiz-body { padding: 18px 12px calc(30px + env(safe-area-inset-bottom)); }
+  .csb-choice { grid-template-columns: 1fr; gap: 12px; }
+  .csb-choice-card { min-height: 0; padding: 20px 18px; }
+  .csb-choice-card b { font-size: 1.6rem; }
+  .csb-wteams { grid-template-columns: 1fr 1fr; }
+  .csb-prefs { grid-template-columns: 1fr; gap: 6px; }
+  .csb-pref { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 10px; padding: 13px 12px; }
+  .csb-pref small { text-align: right; }
+  .csb-wiz-next { width: 100%; }
+  .csb-wiz-foot .csb-btn { flex: 1; }
+  .csb-wcard { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+  .csb-wcard .csb-btn { width: 100%; }
+  .csb-wnum { width: 34px; font-size: 1.1rem; }
+  .csb-team-actions .csb-copy { display: none; }
+}

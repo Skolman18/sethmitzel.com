@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=108">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=10">
+<link rel="stylesheet" href="styles.css?v=118">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=11">
 </head>
 <body class="csb-page">
 <header class="csb-top">
@@ -47,7 +47,8 @@
       </div>
       <div class="csb-team-actions">
         <button class="csb-btn csb-btn-ghost" data-act="load-current">Use current staff</button>
-        <button class="csb-btn csb-btn-ghost" data-act="copy">Copy staff</button>
+        <button class="csb-btn csb-btn-ghost" data-wiz="open">Search firm</button>
+        <button class="csb-btn csb-btn-ghost csb-copy" data-act="copy">Copy staff</button>
         <button class="csb-btn csb-btn-ghost" data-act="clear">Clear</button>
       </div>
     </div>
@@ -104,8 +105,17 @@
     <div id="csb-acct-body"></div>
   </div>
 </div>
+<div class="csb-wiz" id="csb-wiz" hidden>
+  <div class="csb-wiz-top">
+    <button class="csb-wiz-back" data-wiz="back" aria-label="Back">‹ Back</button>
+    <div class="csb-wiz-title" id="csb-wiz-title"></div>
+    <button class="csb-x csb-wiz-close" data-wiz="close" aria-label="Close">×</button>
+  </div>
+  <div class="csb-wiz-prog"><i id="csb-wiz-bar"></i></div>
+  <div class="csb-wiz-body" id="csb-wiz-body"></div>
+</div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=9"></script>
+<script src="coaching-staff-builder.js?v=10"></script>
 </body>
 </html>

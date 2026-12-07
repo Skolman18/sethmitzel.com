@@ -470,7 +470,7 @@
   function stops(c) {
     const out = [];
     const car = HIST && HIST.careers[c.n];
-    if (car) car.forEach(([k, a, b]) => out.push([k, a, b]));
+    if (car) car.forEach(([k, a, b]) => { if (!/coach|coordinator|assistant|graduate/i.test(k)) out.push([k, a, b]); });
     const ck = curKey(c);
     if (ck) out.push([ck, 2026, 2026]);
     // merge back-to-back or overlapping years at the same place (2016–18 + 2019–23 -> 2016–23)
@@ -582,6 +582,244 @@
       }).join('')}</div>
       ${HIST ? '' : '<p class="csb-note csb-sug-note">Loading coaching histories…</p>'}`;
     box.innerHTML = h;
+  }
+
+  // ---------- Start screen + search firm ----------
+  // Owners often bring in an executive search firm to run a head coach search. The "firm" here ranks real,
+  // hire-able candidates from the data on this page, then builds the staff around the head coach you pick.
+  const SIDE = {   // offensive or defensive background for head coaches whose current title doesn't show it
+    'Nick Saban': 'D', 'Urban Meyer': 'O', 'Jon Gruden': 'O', 'Mike Tomlin': 'D', 'Sean McDermott': 'D', 'Pete Carroll': 'D', 'Bill Cowher': 'D',
+    'Tony Dungy': 'D', 'Bruce Arians': 'O', 'Jimmy Johnson': 'D', 'Mike Holmgren': 'O', 'Tom Coughlin': 'O', 'Doug Pederson': 'O', 'Mike Zimmer': 'D',
+    'Wade Phillips': 'D', 'Rex Ryan': 'D', 'Lovie Smith': 'D', 'Brian Kelly': 'O', 'Jimbo Fisher': 'O', 'Bob Stoops': 'D', 'Jim Tressel': 'O',
+    'Steve Spurrier': 'O', 'Mack Brown': 'O', 'Gus Malzahn': 'O', 'Kyle Whittingham': 'D', 'Mike Norvell': 'O', 'Sonny Dykes': 'O', 'Dave Aranda': 'D',
+    'Mike Locksley': 'O', 'Dave Doeren': 'D', 'Scott Satterfield': 'O', 'Tosh Lupoi': 'D', 'Butch Jones': 'O', 'Chris Creighton': 'O', 'Joe Moorhead': 'O',
+    'Phil Longo': 'O', 'Scotty Walden': 'O', 'Jim Schwartz': 'D', 'Jeff Stoutland': 'O',
+    'Kirby Smart': 'D', 'Dan Lanning': 'D', 'Marcus Freeman': 'D', 'Curt Cignetti': 'O', 'Ryan Day': 'O', 'Lane Kiffin': 'O', 'Steve Sarkisian': 'O',
+    'Kalen DeBoer': 'O', 'Lincoln Riley': 'O', 'Josh Heupel': 'O', 'Brent Venables': 'D', 'Luke Fickell': 'D', 'Matt Campbell': 'O', 'Kalani Sitake': 'D',
+    'Mike Elko': 'D', 'Jedd Fisch': 'O', 'Bill Belichick': 'D', 'Bob Chesney': 'O', 'Dabo Swinney': 'O', 'Mario Cristobal': 'O', 'Pete Golding': 'D',
+    'Kliff Kingsbury': 'O', 'Antwaan Randle El': 'O', 'Chris Horton': 'S', 'Matt Daniels': 'S',
+  };
+  // college head coaches an NFL search would realistically call
+  const COLLEGE_HC = ['Kirby Smart', 'Dan Lanning', 'Marcus Freeman', 'Curt Cignetti', 'Ryan Day', 'Lane Kiffin', 'Steve Sarkisian', 'Kalen DeBoer',
+    'Lincoln Riley', 'Josh Heupel', 'Luke Fickell', 'Matt Campbell', 'Kalani Sitake', 'Mike Elko', 'Jedd Fisch', 'Bill Belichick', 'Bob Chesney'];
+  // assistants on NFL staffs now who have been NFL head coaches
+  const EX_NFL_HC = new Set(['Matt Nagy', 'Brian Daboll', 'Nathaniel Hackett', 'Mike McDaniel', 'Adam Gase', 'Frank Reich', 'John Fox', 'Mike McCoy',
+    'Joe Judge', 'Dennis Allen', 'Gus Bradley', 'Steve Spagnuolo', 'Vance Joseph', 'Mike Pettine', 'Brian Callahan', 'Dom Capers', 'Raheem Morris', 'Matt Eberflus', 'Jonathan Gannon']);
+  const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any' }, hc: null, picks: {}, order: [], hist: [] };
+  const roleSide = r => ({ OC: 'O', DC: 'D', STC: 'S' })[r] || ({ off: 'O', def: 'D', st: 'S' })[(ROLE[r] || {}).g] || '';
+  const sideOf = c => SIDE[c.n] || roleSide(c.r);
+  // retired long ago: the firm lists them only if nobody better fits
+  const RETIRED = new Set(['Nick Saban', 'Bill Cowher', 'Tony Dungy', 'Jimmy Johnson', 'Mike Holmgren', 'Tom Coughlin', 'Bob Stoops', 'Jim Tressel', 'Steve Spurrier', 'Mack Brown', 'Bruce Arians', 'Wade Phillips', 'Urban Meyer', 'Jon Gruden', 'Rex Ryan', 'Lovie Smith', 'Mike Zimmer']);
+  const beenHC = c => c.r === 'HC' || EX_NFL_HC.has(c.n) || (c.src === 'former' && /head coach/i.test(c.t));
+  const fullTeam = c => c.src === 'nfl' ? T[c.team].full : c.src === 'cfb' ? school(c.team) : '';
+  function jobLine(c) {
+    if (c.src === 'former') return c.t;
+    return `${ROLE[c.r] && TOP.includes(c.r) ? ROLE[c.r].n : c.t}, ${fullTeam(c)}`;
+  }
+  function careerLine(c) {
+    const car = HIST && HIST.careers[c.n];
+    if (!car || !car.length) return '';
+    const m = [];
+    car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });
+    return m.slice(-5).map(([k, a, b]) => `${keyName(k)} ${yrs(a, Math.min(b, 2026))}`).join(' · ');
+  }
+
+  function hcCandidates() {
+    const P = wiz.prefs, pool = new Map();
+    const add = c => { if (c && !pool.has(c.n)) pool.set(c.n, c); };
+    const find = n => Object.values(COACH).find(x => x.n === n && x.src === 'nfl') || Object.values(COACH).find(x => x.n === n && x.src === 'cfb') || Object.values(COACH).find(x => x.n === n);
+    Object.keys((D.hot || {}).list || {}).forEach(n => add(find(n)));
+    COLLEGE_HC.forEach(n => add(find(n)));
+    D.former.forEach(([n, , r]) => { if (r === 'HC') add(COACH[`f:${n}`]); });
+    EX_NFL_HC.forEach(n => add(find(n)));
+    Object.values(COACH).forEach(c => { if (c.src === 'nfl' && ['OC', 'DC', 'AHC', 'ASSOC'].includes(c.r)) add(c); });
+    const out = [];
+    pool.forEach(c => {
+      if (!canTake(c, 'HC') || (c.src === 'nfl' && c.team === view.team && c.r === 'HC')) return;
+      if (c.n === (staff.HC && who(staff.HC).n)) return;
+      const side = sideOf(c), hot = D.hot && D.hot.list[c.n], why = [];
+      let s = 0;
+      if (hot === 'hc') { s += 34; why.push('On Sports Illustrated’s 2027 head coach candidate list'); }
+      else if (hot === 'co') s += 6;
+      if (c.src === 'former') { s += /Super Bowl|national title/i.test(c.t) ? 26 : 8; if (RETIRED.has(c.n)) { s -= 40; why.push('Retired; would take some convincing'); } }
+      if (COLLEGE_HC.includes(c.n)) { s += 22; }
+      if (EX_NFL_HC.has(c.n)) { s += 8; why.push('Has been an NFL head coach'); }
+      if (c.src === 'nfl' && (c.r === 'OC' || c.r === 'DC')) s += 10 + (NON_CALLERS.has(c.n) ? 0 : 4);
+      if (P.side === 'O') { s += side === 'O' ? 30 : -60; }
+      if (P.side === 'D') { s += side === 'D' ? 30 : -60; }
+      if (P.type === 'ceo') { s += beenHC(c) ? 26 : (c.r === 'AHC' || c.r === 'ASSOC') ? 10 : -12; if (beenHC(c)) why.push('Has run a program before'); }
+      if (P.type === 'scheme') { s += (c.r === 'OC' || c.r === 'DC') ? 18 : beenHC(c) ? 0 : -6; if (c.r === 'OC' || c.r === 'DC') why.push(NON_CALLERS.has(c.n) ? 'Runs the game plan now; would call plays for you' : 'Calls the plays for his unit now'); }
+      if (P.exp === 'proven') s += beenHC(c) ? 30 : -45;
+      if (P.exp === 'first') s += beenHC(c) ? -60 : 12;
+      if (side === 'O') why.push('Offensive background'); else if (side === 'D') why.push('Defensive background'); else if (side === 'S') why.push('Special teams background');
+      out.push({ c, s, why: [...new Set(why)].slice(0, 3) });
+    });
+    out.sort((a, b) => b.s - a.s || a.c.n.localeCompare(b.c.n));
+    return out.slice(0, 10);
+  }
+
+  // OC / DC / ST / position options built around the head coach (and anyone already picked)
+  const POS_GROUP = { QB: ['QB', 'AQB'], RB: ['RB', 'ARB'], WR: ['WR', 'AWR'], TE: ['TE', 'ATE'], OL: ['OL', 'AOL'], DL: ['DL', 'ADL', 'EDGE', 'PRS'],
+    LB: ['LB', 'ILB', 'EDGE', 'ALB'], DB: ['DB', 'CB', 'S', 'NB', 'ADB'] };
+  const BIG_CONF = new Set(['SEC', 'Big Ten', 'ACC', 'Big 12', 'Independent']);
+  function optionsFor(role) {
+    const hc = staff.HC ? who(staff.HC) : null;
+    const others = [staff.OC, staff.DC].filter(Boolean).map(who);
+    const names = new Set([...TOP.map(r => staff[r] && who(staff[r]).n), ...staff.slots.map(x => who(x).n)].filter(Boolean));
+    const want = roleSide(role);
+    const out = [];
+    Object.values(COACH).forEach(c => {
+      if (names.has(c.n) || onStaff(c.id) || !canTake(c, role)) return;
+      if (c.src === 'nfl' && c.r === 'HC' && c.team !== view.team) return;
+      if (TOP.includes(role)) {
+        const side = sideOf(c);
+        if (side !== want) return;
+        if (role === 'STC' ? !['STC', 'AST', 'STQC'].includes(c.r) && c.r !== 'HC' : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
+        if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb' && !COLLEGE_HC.includes(c.n)) return;
+      } else if (!(POS_GROUP[role] || [role]).includes(c.r)) return;
+      let best = null, why = [];
+      const consider = (a, w) => links(a, c).forEach(l => { const sc = l.score * w; if (!best || sc > best.sc) best = Object.assign({ sc }, l); });
+      if (hc) consider(hc, 1.5);
+      others.forEach(a => consider(a, roleSide(role) === roleSide(staff.OC && a === who(staff.OC) ? 'OC' : 'DC') ? 1 : 0.6));
+      let s = best ? 60 + best.sc : 0;
+      if (best) why.push(best.text);
+      const hot = D.hot && D.hot.list[c.n];
+      if (hot) { s += hot === 'hc' ? 30 : 24; why.push(hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'); }
+      s += lvl(c.r) * 5 + (c.r === role ? 12 : 0);
+      if (c.src === 'nfl') s += 10;
+      else if (c.src === 'cfb') { const tm = D.cfb.find(t => t.t === c.team); s += tm && BIG_CONF.has(tm.c) ? 6 : -6; }
+      else if (RETIRED.has(c.n)) s -= 40;
+      out.push({ c, s, why: why.slice(0, 2) });
+    });
+    out.sort((a, b) => b.s - a.s || a.c.n.localeCompare(b.c.n));
+    return out.slice(0, 4);
+  }
+  const POS_STEPS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'];
+  const STEPS = ['start', 'team', 'prefs', 'hc', 'OC', 'DC', 'STC', ...POS_STEPS, 'done'];
+
+  function wizOpen(step) { $('#csb-wiz').hidden = false; document.body.classList.add('csb-wiz-on'); wizGo(step || 'start', true); }
+  function wizClose() { $('#csb-wiz').hidden = true; document.body.classList.remove('csb-wiz-on'); store.set('csb:started', Date.now()); }
+  function wizGo(step, fresh) {
+    if (!fresh && wiz.step !== step) wiz.hist.push(wiz.step);
+    if (fresh) wiz.hist = [];
+    wiz.step = step; renderWiz();
+    $('#csb-wiz-body').scrollTop = 0;
+  }
+  function nextAfter(step) {
+    let i = STEPS.indexOf(step) + 1;
+    while (STEPS[i] && STEPS[i] !== 'done' && !TOP.includes(STEPS[i]) && !POS_STEPS.includes(STEPS[i]) && false) i++;
+    return STEPS[i] || 'done';
+  }
+  function card({ c, why }, act, label) {
+    const car = careerLine(c);
+    return `<div class="csb-wcard">
+        <div class="csb-wcard-main">
+          <span class="csb-from">${origin(c)}</span>
+          <b class="csb-name">${esc(c.n)}</b>
+          ${why && why.length ? `<ul class="csb-sug-why">${why.map(w => `<li${/SI’s/.test(w) ? ' class="hot"' : ''}>${esc(w)}</li>`).join('')}</ul>` : ''}
+          ${car ? `<small class="csb-wcar">Career: ${esc(car)}</small>` : ''}
+        </div>
+        <button class="csb-btn csb-btn-red" data-wiz="${act}" data-id="${esc(c.id)}">${label}</button>
+      </div>`;
+  }
+  function renderWiz() {
+    if (!HIST) loadHistory();
+    const st = wiz.step, t = T[view.team];
+    const body = $('#csb-wiz-body');
+    const idx = Math.max(0, STEPS.indexOf(st));
+    $('#csb-wiz-bar').style.width = st === 'start' ? '0' : `${Math.round(idx / (STEPS.length - 1) * 100)}%`;
+    $('.csb-wiz-back').style.visibility = wiz.hist.length ? 'visible' : 'hidden';
+    const title = { start: 'Coaching Staff Builder', team: 'Search firm', prefs: 'Search firm', hc: 'Head coach finalists', done: 'Your new staff' }[st] || 'Building the staff';
+    $('#csb-wiz-title').textContent = title;
+    let h = '';
+    if (st === 'start') {
+      h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
+        <div class="csb-choice">
+          <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>Pick a team and hire every coach on your own from all 32 NFL staffs, every FBS staff and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
+          <button class="csb-choice-card is-firm" data-wiz="firm"><span class="csb-choice-k">Option 2</span><b>Hire a search firm</b><p>Tell the firm what you want in a head coach. They bring you 10 finalists, then line up coordinator and position coach options around the one you hire.</p><span class="csb-choice-go">Bring in the firm ›</span></button>
+        </div>`;
+    } else if (st === 'team') {
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 1</span><h2>Which team hired the firm?</h2></div>
+        <div class="csb-wteams">${TEAMS.map(([a]) => `<button class="csb-wteam${view.team === a ? ' on' : ''}" data-wiz="pickteam" data-team="${a}" style="--tc:${T[a].bg}"><img src="${logo(a)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(T[a].city)}<b>${esc(T[a].name)}</b></span></button>`).join('')}</div>`;
+    } else if (st === 'prefs') {
+      const opt = (k, v, label, sub) => `<button class="csb-pref${wiz.prefs[k] === v ? ' on' : ''}" data-wiz="pref" data-k="${k}" data-v="${v}"><b>${label}</b><small>${sub}</small></button>`;
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 2 · ${t ? esc(t.full) : ''}</span><h2>What are you looking for in a head coach?</h2></div>
+        <div class="csb-prefs-sec"><h3>Side of the ball</h3><div class="csb-prefs">
+          ${opt('side', 'O', 'Offensive mind', 'Builds the offense, often calls plays')}
+          ${opt('side', 'D', 'Defensive mind', 'Builds the defense')}
+          ${opt('side', 'any', 'Open to either', 'Best coach available')}
+        </div></div>
+        <div class="csb-prefs-sec"><h3>Type of leader</h3><div class="csb-prefs">
+          ${opt('type', 'ceo', 'CEO type', 'Runs the whole building, delegates')}
+          ${opt('type', 'scheme', 'Schemer / play caller', 'Hands-on, game-plan driven')}
+          ${opt('type', 'any', 'Open to any type', '')}
+        </div></div>
+        <div class="csb-prefs-sec"><h3>Experience</h3><div class="csb-prefs">
+          ${opt('exp', 'proven', 'Proven head coach', 'Has run a team before')}
+          ${opt('exp', 'first', 'Rising star', 'First-time head coach')}
+          ${opt('exp', 'any', 'Either', '')}
+        </div></div>
+        <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-wiz="search">Start the search ›</button></div>`;
+    } else if (st === 'hc') {
+      const list = hcCandidates();
+      const P = wiz.prefs;
+      const brief = [P.side === 'O' ? 'an offensive mind' : P.side === 'D' ? 'a defensive mind' : '', P.type === 'ceo' ? 'a CEO type' : P.type === 'scheme' ? 'a hands-on schemer' : '', P.exp === 'proven' ? 'with head coaching experience' : P.exp === 'first' ? 'ready for his first shot' : ''].filter(Boolean).join(', ');
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 3 · Firm report</span><h2>Our 10 head coach finalists${t ? ` for the ${esc(t.name)}` : ''}</h2>
+          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? ' under NFL rules: no head coaches under contract with other teams' : ''}. Ranked by fit.</p></div>
+        <div class="csb-wlist">${list.map((x, i) => `<div class="csb-wrank"><span class="csb-wnum">${i + 1}</span>${card(x, 'pickhc', 'Hire')}</div>`).join('') || '<p class="csb-note">No one fits all of that. Go back and loosen a preference.</p>'}</div>`;
+    } else if (TOP.includes(st) || POS_STEPS.includes(st)) {
+      const role = st, hc = staff.HC ? who(staff.HC) : null;
+      const filled = TOP.includes(role) ? staff[role] : staff.slots.find(x => x.role === role);
+      const opts = optionsFor(role);
+      const letters = 'ABCD';
+      const isPos = POS_STEPS.includes(role);
+      const n = isPos ? POS_STEPS.indexOf(role) + 1 : 0;
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">${isPos ? `Position coaches · ${n} of ${POS_STEPS.length}` : 'Coordinators'}</span>
+          <h2>${esc(ROLE[role].n)}${isPos ? ' coach' : ''} options</h2>
+          <p>${hc ? `Built around ${esc(hc.n)}${staff.OC && role !== 'OC' ? ` and ${esc(who(staff.OC).n)}` : ''}${staff.DC && role !== 'DC' && !['QB', 'RB', 'WR', 'TE', 'OL'].includes(role) ? ` and ${esc(who(staff.DC).n)}` : ''}. Coaches with a real connection come first.` : 'The best fits we found.'}</p>
+          ${filled ? `<p class="csb-wiz-have">Already hired: <b>${esc(who(filled).n)}</b></p>` : ''}</div>
+        <div class="csb-wlist csb-wopts">${opts.map((x, i) => `<div class="csb-wrank"><span class="csb-wnum">${letters[i]}</span>${card(x, 'pickrole', 'Hire')}</div>`).join('') || '<p class="csb-note">We couldn’t find a strong fit for this one. Skip it and fill it yourself later.</p>'}</div>
+        <div class="csb-wiz-foot"><button class="csb-btn csb-btn-line" data-wiz="skip">${filled ? 'Keep and continue ›' : 'Skip this one ›'}</button>
+          ${isPos ? '<button class="csb-btn csb-btn-line" data-wiz="finish">Finish later</button>' : ''}</div>`;
+    } else if (st === 'done') {
+      const rows = [...TOP.filter(r => staff[r]).map(r => [ROLE[r].n, who(staff[r]).n]), ...staff.slots.map(x => [ROLE[x.role].n, who(x).n])];
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Done</span><h2>${t ? esc(t.full) : 'Your'} staff</h2><p>${rows.length} of 25 spots filled. Fill the rest, swap anyone, or keep going on your own.</p></div>
+        <ul class="csb-wsum">${rows.map(([r, n]) => `<li><span>${esc(r)}</span><b>${esc(n)}</b></li>`).join('')}</ul>
+        <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-wiz="close">Go to my staff ›</button></div>`;
+    }
+    body.innerHTML = h;
+  }
+  function bindWiz() {
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-wiz]');
+      if (!el) return;
+      const a = el.dataset.wiz;
+      if (a === 'open') { wizOpen(view.team ? 'prefs' : 'team'); return; }
+      if (a === 'close') { wizClose(); render(); return; }
+      if (a === 'back') { const p = wiz.hist.pop(); if (p) { wiz.step = p; renderWiz(); } return; }
+      if (a === 'self') { wizClose(); return; }
+      if (a === 'firm') { wizGo(view.team ? 'prefs' : 'team'); return; }
+      if (a === 'pickteam') {
+        view.team = el.dataset.team; view.nflTeam = view.team; $('#csb-team').value = view.team;
+        load(); store.set('csb:team', view.team); renderFilter(); render(); wizGo('prefs'); return;
+      }
+      if (a === 'pref') { wiz.prefs[el.dataset.k] = el.dataset.v; renderWiz(); return; }
+      if (a === 'search') { wizGo('hc'); return; }
+      if (a === 'pickhc') {
+        const c = COACH[el.dataset.id];
+        if (c && hire(c, 'HC')) wizGo('OC');
+        return;
+      }
+      if (a === 'pickrole') {
+        const c = COACH[el.dataset.id], role = wiz.step;
+        if (!c) return;
+        if (POS_STEPS.includes(role)) { const old = staff.slots.findIndex(x => x.role === role); if (old >= 0) staff.slots.splice(old, 1); }
+        if (hire(c, role)) wizGo(nextAfter(role));
+        return;
+      }
+      if (a === 'skip') { wizGo(nextAfter(wiz.step)); return; }
+      if (a === 'finish') { wizGo('done'); return; }
+    });
   }
 
   // ---------- Accounts (same usernames as the Playoff Predictor, stored in Supabase) ----------
@@ -782,7 +1020,8 @@
     view.nflTeam = view.team || 'ARI';
     view.cfbTeam = D.cfb[0].t;
     $('#csb-asof').textContent = d.asof ? `Staffs as of ${d.asof}` : '';
-    load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); renderAcctBtn();
+    load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
+    if (!location.search.includes('nowiz')) wizOpen('start');
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
     if (location.search.includes('csbtest')) window.__csb = { acct, view, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
   }
