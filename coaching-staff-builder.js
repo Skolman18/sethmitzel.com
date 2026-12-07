@@ -195,19 +195,22 @@
   const snap = c => ({ id: c.id, c: { n: c.n, t: c.t, src: c.src, team: c.team } });   // stored so a staff survives data updates
   const who = x => COACH[x.id] || Object.assign({ id: x.id }, x.c);
 
-  function hire(c, role) {
+  function hire(c, role, also) {
     if (onStaff(c.id)) { toast(`${c.n} is already on your staff`); return false; }
-    const no = blockReason(c, role);
+    if (also && !alsoOptions(role).includes(also)) also = '';
+    const no = blockReason(c, role, false, also);
     if (no) { toast(no + '.'); return false; }
+    const job = titleOf(role, also);
     if (TOP.includes(role)) {
       const prev = staff[role];
       staff[role] = snap(c);
+      if (also) staff[role].also = also;
       if (role === 'HC' && hasLocal(c)) loadLocalPhoto(c.n);   // his cutout is ready when the finished staff opens
-      toast(prev ? `${c.n} replaces ${who(prev).n} as ${ROLE[role].n}` : `${c.n} hired as ${ROLE[role].n}`);
+      toast(prev ? `${c.n} replaces ${who(prev).n} as ${job}` : `${c.n} hired as ${job}`);
     } else {
       if (staff.slots.length >= MAX_SLOTS) { toast('That’s a big staff. Release someone first.'); return false; }
-      staff.slots.push(Object.assign(snap(c), { role }));
-      toast(`${c.n} hired: ${ROLE[role].n}`);
+      staff.slots.push(Object.assign(snap(c), { role }, also ? { also } : {}));
+      toast(`${c.n} hired: ${job}`);
     }
     save(); render();
     return true;
@@ -226,6 +229,7 @@
       staff[role] = { id: x.id, c: x.c };
       if (prev) staff.slots.push(Object.assign({}, prev, { role: COACH[prev.id] && !TOP.includes(COACH[prev.id].r) ? COACH[prev.id].r : 'AHC' }));
     } else x.role = role;
+    [x, staff[role]].forEach(y => { if (y && y.also && !alsoOptions(TOP.includes(role) && y === staff[role] ? role : y.role).includes(y.also)) delete y.also; });
     save(); render();
   }
   function demote(r, role) {
@@ -240,6 +244,8 @@
       staff[r] = null;
       staff.slots.push(Object.assign({}, x, { role }));
     }
+    TOP.forEach(k => { const y = staff[k]; if (y && y.also && !alsoOptions(k).includes(y.also)) delete y.also; });
+    staff.slots.forEach(y => { if (y.also && !alsoOptions(y.role).includes(y.also)) delete y.also; });
     save(); render();
   }
   function loadCurrent() {
@@ -301,8 +307,11 @@
     if (role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
     return '';
   }
-  function blockReason(c, role, always) {
+  function blockReason(c, role, always, also) {
     if ((!rulesOn && !always) || !c || c.team === view.team && c.src === 'nfl') return '';
+    // NFL teams can't block a promotion, and a title bump counts: a DBs coach can leave to be "pass game
+    // coordinator/DBs" somewhere else. The job is judged by the bigger of its two titles.
+    if (also && !TOP.includes(role) && lvl(also) > lvl(role)) role = also;
     const real = realism(c, role);
     if (real) return real;
     if (c.src !== 'nfl') return '';
@@ -343,9 +352,62 @@
     return null;
   }
 
+  // ---------- Second titles ----------
+  // NFL assistants often carry two titles, but only one of them is a position room: "Pass Game Coordinator /
+  // Defensive Backs", "Assistant Head Coach / Offensive Coordinator", "Offensive Coordinator / Quarterbacks".
+  // A coach never runs two rooms (no DBs + DL), and a title bump stays on his side of the ball.
+  const OFF_POS = ['QB', 'RB', 'WR', 'TE', 'OL'], DEF_POS = ['DL', 'EDGE', 'ILB', 'LB', 'DB', 'CB', 'S', 'NB'];
+  const BUMP_ANY = ['AHC', 'ASSOC'], BUMP_OFF = ['AOC', 'PGC', 'RGC', 'PGS'], BUMP_DEF = ['ADC', 'DPGC', 'DRGC'];
+  function alsoOptions(role) {
+    if (role === 'OC') return [...BUMP_ANY, ...OFF_POS];
+    if (role === 'DC') return [...BUMP_ANY, ...DEF_POS];
+    if (role === 'STC') return BUMP_ANY;
+    if (OFF_POS.includes(role)) return [...BUMP_ANY, ...BUMP_OFF];
+    if (DEF_POS.includes(role)) return [...BUMP_ANY, ...BUMP_DEF];
+    if (BUMP_ANY.includes(role)) return [...OFF_POS, ...DEF_POS];
+    if (BUMP_OFF.includes(role)) return [...BUMP_ANY, ...OFF_POS];
+    if (BUMP_DEF.includes(role)) return [...BUMP_ANY, ...DEF_POS];
+    return [];
+  }
+  const alsoOf = (x, role) => x && x.also && ROLE[x.also] && alsoOptions(role).includes(x.also) ? x.also : '';
+  // NFL order: head-coach titles first, then the bigger title, then the room ("Pass Game Coordinator / Defensive Backs")
+  function titleOf(role, also) {
+    if (!also) return ROLE[role] ? ROLE[role].n : role;
+    const SHORT = { DB: 'Defensive Backs', EDGE: 'Outside Linebackers' };      // their names already have a slash
+    const n = k => SHORT[k] || (ROLE[k] ? ROLE[k].n : k);
+    const first = BUMP_ANY.includes(also) || !BUMP_ANY.includes(role) && lvl(also) > lvl(role);
+    return first ? `${n(also)} / ${n(role)}` : `${n(role)} / ${n(also)}`;
+  }
+  const jobOf = (x, role) => titleOf(role, alsoOf(x, role));
+  function alsoPick(role, x, key, coach) {
+    const opts = alsoOptions(role);
+    if (!opts.length) return '';
+    const cur = alsoOf(x, role);
+    const grp = (label, ks) => ks.length ? `<optgroup label="${label}">${ks.map(k => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(ROLE[k].n)}</option>`).join('')}</optgroup>` : '';
+    const bumps = opts.filter(k => !OFF_POS.includes(k) && !DEF_POS.includes(k)), rooms = opts.filter(k => OFF_POS.includes(k) || DEF_POS.includes(k));
+    return `<label class="csb-also${cur ? ' on' : ''}"><span>${cur ? '+ ' + esc(ROLE[cur].n) : '+ 2nd title'}</span><select data-also="${key}" aria-label="Second title for ${esc(coach ? coach.n : 'this coach')}">
+      <option value="">${cur ? 'Remove second title' : 'No second title'}</option>${grp('Title bump', bumps)}${grp('Also coaches', rooms)}</select></label>`;
+  }
+  function setAlso(key, v) {
+    const x = TOP.includes(key) ? staff[key] : staff.slots[+key];
+    if (!x) return;
+    if (v) x.also = v; else delete x.also;
+    save(); render();
+    const c = who(x);
+    toast(v ? `${c.n}: ${jobOf(x, TOP.includes(key) ? key : x.role)}` : `${c.n}: second title removed`);
+  }
+
   // ---------- Render: staff ----------
-  function roleSelect(cur, attrs, { top = true, coach = null } = {}) {
-    const opt = k => { const no = coach && k !== cur && blockReason(coach, k); return `<option value="${k}"${k === cur ? ' selected' : ''}${no ? ' disabled' : ''}>${esc(ROLE[k].n)}${no ? ' (not allowed)' : ''}</option>`; };
+  // the usual bump for each room: pass-game rooms get the pass game title, run-game rooms the run game title
+  const BUMP_PREF = { QB: 'PGC', WR: 'PGC', TE: 'PGC', RB: 'RGC', OL: 'RGC', DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC' };
+  // a job he can only take with a title bump (a lateral move made into a promotion), or ''
+  const bumpFor = (c, k) => !TOP.includes(k) && blockReason(c, k) ? alsoOptions(k).filter(a => !OFF_POS.includes(a) && !DEF_POS.includes(a)).sort((x, y) => (x !== BUMP_PREF[k]) - (y !== BUMP_PREF[k]) || BUMP_ANY.includes(x) - BUMP_ANY.includes(y)).find(a => !blockReason(c, k, false, a)) || '' : '';
+  function roleSelect(cur, attrs, { top = true, coach = null, bump = false } = {}) {
+    const opt = k => {
+      const b = bump && coach && bumpFor(coach, k);
+      const no = coach && k !== cur && !b && blockReason(coach, k);
+      return `<option value="${k}"${k === cur ? ' selected' : ''}${no ? ' disabled' : ''}>${esc(ROLE[k].n)}${no ? ' (not allowed)' : b ? ' (with a title bump)' : ''}</option>`;
+    };
     let h = `<select ${attrs} aria-label="Role">`;
     if (top) h += `<optgroup label="Head coach & coordinators">${TOP.map(opt).join('')}</optgroup>`;
     GROUPS.forEach(([g, name]) => {
@@ -372,13 +434,14 @@
     return `<div class="csb-slot${big ? ' csb-big' : ''}" data-drop="${r}">
         <div class="csb-slot-top">${rolePick(r, `data-move="${r}"`, COACH[x.id])}<button class="csb-x" data-release="${r}" aria-label="Release ${esc(c.n)}">×</button></div>
         <b class="csb-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
+        ${alsoPick(r, x, r, c)}
       </div>`;
   }
   // Unit tabs layout: head coach on top, then one unit at a time as a plain list (job left, coach right)
   function unitRow(role, attrs, x, releaseKey) {
     const c = who(x);
     return `<div class="csb-urow">
-        ${rolePick(role, attrs, COACH[x.id])}
+        <div class="csb-ujob">${rolePick(role, attrs, COACH[x.id])}${alsoPick(role, x, releaseKey, c)}</div>
         <b class="csb-uname">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
         <button class="csb-x" data-release="${releaseKey}" aria-label="Release ${esc(c.n)}">×</button>
       </div>`;
@@ -433,6 +496,7 @@
         return `<div class="csb-slot csb-small">
             <div class="csb-slot-top">${rolePick(x.role, `data-setrole="${i}"`, COACH[x.id])}<button class="csb-x" data-release="${i}" aria-label="Release ${esc(c.n)}">×</button></div>
             <b class="csb-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
+            ${alsoPick(x.role, x, i, c)}
           </div>`;
       }).join('')}</div></div>`;
     });
@@ -724,9 +788,9 @@
     if (!hcPhoto && hasLocal(hc)) loadLocalPhoto(hc.n);
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
-    const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
+    const row = x => { const c = who(x), r = ROLE[x.role] ? jobOf(x, x.role) : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
     const coord = r => { const x = staff[r]; const c = x && who(x);
-      return `<div class="csb-pc${c ? '' : ' is-open'}"><span>${ROLE[r].n}</span><b>${c ? esc(c.n) : 'Open'}</b>${c ? `<small>${esc(fromLine(c))}</small>` : ''}</div>`; };
+      return `<div class="csb-pc${c ? '' : ' is-open'}"><span>${esc(jobOf(x, r))}</span><b>${c ? esc(c.n) : 'Open'}</b>${c ? `<small>${esc(fromLine(c))}</small>` : ''}</div>`; };
     const groups = PROG_GROUPS.map(([g, name]) => [name, col(g)]).filter(([, l]) => l.length);
     const yr = new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear();
     $('#csb-prog-body').innerHTML = `
@@ -866,7 +930,7 @@
     const nameS = tall ? 28 : wide ? 19 : 24, roleS = tall ? 22 : wide ? 15 : 19;   // one size everywhere; trim instead of shrinking
     list.forEach((s2, i) => {
       const col = Math.floor(i / rows), row = i % rows, cx = pad + 20 + col * colW, ly = top + row * lineH + lineH * .62;
-      const role = ROLE[s2.role] ? ROLE[s2.role].n : s2.role, nm = who(s2).n;
+      const role = ROLE[s2.role] ? jobOf(s2, s2.role) : s2.role, nm = who(s2).n;
       if (stacked) {
         const ry = top + row * lineH + lineH * .38, ny = ry + (tall ? 38 : 32), mw = colW - 30;
         x.fillStyle = acc; x.font = `700 ${tall ? 21 : 18}px ${C}`; x.fillText(fit(x, role.toUpperCase(), mw, `700 {s}px ${C}`, tall ? 21 : 18, tall ? 15 : 14), cx, ry);
@@ -946,18 +1010,31 @@
   function openHire(c, role) {
     pending = c;
     let def = role || c.r || 'OA';
-    if (!canHireByHand(c, def)) def = targetRole(c) || D.roles.map(r => r.k).filter(k => canHireByHand(c, k)).sort((a, b) => lvl(a) - lvl(b))[0] || def;
+    if (!canHireByHand(c, def) && !bumpFor(c, def)) def = targetRole(c) || D.roles.map(r => r.k).filter(k => canHireByHand(c, k)).sort((a, b) => lvl(a) - lvl(b))[0] || def;
     $('#csb-m-who').innerHTML = `<b id="csb-m-name">${esc(c.n)}${infoBtn(c)}</b><span class="csb-from">${origin(c)}</span>`;
-    $('#csb-m-role').outerHTML = roleSelect(def, 'id="csb-m-role"', { coach: c });
+    $('#csb-m-role').outerHTML = roleSelect(def, 'id="csb-m-role"', { coach: c, bump: true });
+    alsoField(bumpFor(c, def));
     updNote();
     $('#csb-modal').hidden = false;
     dlgOpen($('#csb-modal'), $('#csb-m-role'));
+  }
+  // the hire modal's second-title menu follows the job picked above it
+  function alsoField(pick) {
+    const r = $('#csb-m-role').value, opts = alsoOptions(r), box = $('#csb-m-also-box');
+    box.hidden = !opts.length;
+    const cur = pick != null ? pick : ($('#csb-m-also') ? $('#csb-m-also').value : '');
+    const need = pending && bumpFor(pending, r);
+    $('#csb-m-also').innerHTML = (need ? '' : '<option value="">None</option>') + opts.map(k => {
+      const no = pending && need && blockReason(pending, r, false, k);
+      return `<option value="${k}"${k === (opts.includes(cur) ? cur : need) ? ' selected' : ''}${no ? ' disabled' : ''}>${esc(ROLE[k].n)}</option>`;
+    }).join('');
   }
   function updNote() {
     const r = $('#csb-m-role').value;
     let n = '';
     const c = pending;
-    const no = c && blockReason(c, r);
+    const also = $('#csb-m-also-box').hidden ? '' : $('#csb-m-also').value;
+    const no = c && blockReason(c, r, false, also);
     $('[data-act="confirm-hire"]').disabled = !!no;
     if (c && c.src === 'nfl' && c.team !== view.team && rulesOn) {
       const rule = c.r === 'HC' ? `NFL rule: ${c.n} is under contract as a head coach, so the ${T[c.team].name} would have to let him go. He can’t be hired.`
@@ -965,7 +1042,8 @@
       $('#csb-m-rule').textContent = rule; $('#csb-m-rule').hidden = false;
     } else $('#csb-m-rule').hidden = true;
     if (no) n = no + '.';
-    else if (TOP.includes(r) && staff[r]) n = `Replaces ${who(staff[r]).n} as ${ROLE[r].n}.`;
+    else if (c && also && blockReason(c, r) && !blockReason(c, r, false, also)) n = `As ${titleOf(r, also).toLowerCase()} it’s a promotion, so the ${T[c.team].name} can’t block it.`;
+    else if (TOP.includes(r) && staff[r]) n = `Replaces ${who(staff[r]).n} as ${titleOf(r, also)}.`;
     else if (!TOP.includes(r) && staff.slots.length >= MAX_SLOTS) n = 'That’s a big staff. Release someone first, or hire him as head coach or a coordinator.';
     else if (!TOP.includes(r)) n = staff.slots.length < SLOTS ? `${SLOTS - staff.slots.length} template spots left; you can add more past that.` : `He’ll be coach number ${filled() + 1} on your staff.`;
     $('#csb-m-note').textContent = n;
@@ -986,8 +1064,8 @@
   function staffText() {
     const t = T[view.team];
     const L = [`${t ? t.full : 'My'} coaching staff (${filled()} coaches)`];
-    TOP.forEach(r => staff[r] && L.push(`${ROLE[r].n}: ${who(staff[r]).n}`));
-    staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]).forEach(x => L.push(`${ROLE[x.role].n}: ${who(x).n}`));
+    TOP.forEach(r => staff[r] && L.push(`${jobOf(staff[r], r)}: ${who(staff[r]).n}`));
+    staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]).forEach(x => L.push(`${jobOf(x, x.role)}: ${who(x).n}`));
     return L.join('\n');
   }
   function showPane(p) {
@@ -1044,7 +1122,7 @@
       const act = el.dataset.act;
       if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
-      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
+      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value, $('#csb-m-also-box').hidden ? '' : $('#csb-m-also').value)) closeHire(); return; }
       if (act === 'rules') { rulesOn = !rulesOn; store.set('csb:rules', rulesOn); render(); toast(rulesOn ? 'Realistic hiring on' : 'Realistic hiring off: anyone can be hired for anything'); return; }
       if (el.dataset.skip) {
         const k = skipped(); k.add(el.dataset.skip); store.set(dismissKey(), [...k]);
@@ -1107,9 +1185,11 @@
     });
     document.addEventListener('change', e => {
       const s = e.target;
-      if (s.id === 'csb-m-role') updNote();
+      if (s.id === 'csb-m-role') { alsoField(); updNote(); }
       else if (s.id === 'csb-conf') { view.conf = s.value; renderFilter(); renderBank(); }
       else if (s.id === 'csb-school') { view.cfbTeam = s.value; renderBank(); }
+      else if (s.dataset.also != null) setAlso(s.dataset.also, s.value);
+      else if (s.id === 'csb-m-also') updNote();
       else if (s.dataset.setrole != null) setRole(+s.dataset.setrole, s.value);
       else if (s.dataset.move) demote(s.dataset.move, s.value);
     });
@@ -1601,7 +1681,7 @@
         <div class="csb-wiz-foot"><button class="csb-btn csb-btn-line" data-wiz="skip">${filled ? 'Keep and continue ›' : 'Skip this one ›'}</button>
           ${isPos ? '<button class="csb-btn csb-btn-line" data-wiz="finish">Finish later</button>' : ''}</div>`;
     } else if (st === 'done') {
-      const rows = [...TOP.filter(r => staff[r]).map(r => [ROLE[r].n, who(staff[r]).n]), ...staff.slots.map(x => [ROLE[x.role].n, who(x).n])];
+      const rows = [...TOP.filter(r => staff[r]).map(r => [jobOf(staff[r], r), who(staff[r]).n]), ...staff.slots.map(x => [jobOf(x, x.role), who(x).n])];
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Done</span><h2>${t ? esc(t.full) : 'Your'} staff</h2><p>${rows.length} coaches hired. Fill out the rest, add as many more as you want, or swap anyone.</p></div>
         <ul class="csb-wsum">${rows.map(([r, n]) => `<li><span>${esc(r)}</span><b>${esc(n)}</b></li>`).join('')}</ul>
         <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-act="finish">See the finished staff ›</button><button class="csb-btn csb-btn-line" data-wiz="close">Keep building</button></div>`;
@@ -1853,7 +1933,7 @@
     if (!location.search.includes('nowiz') && !T[linked]) wizOpen('start', true);
     if (T[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
-    if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
+    if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r, a) => hire(COACH[id], r, a), openHire: c => openHire(c), staffText, COACH };
   }
   fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
     CFB_ID = (m && m.ids) || {};
