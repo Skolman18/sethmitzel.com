@@ -395,3 +395,5 @@
   .cb-info-card { max-height: 88vh; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); }
   .cb-i-name { font-size: 1.6rem; }
 }
+.cb-tabs button[data-tab="p25"] { color: var(--gold-d); }
+.cb-tabs button[data-tab="p25"].on { color: var(--ink); }

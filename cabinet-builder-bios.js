@@ -3,6 +3,7 @@
    QUAL: why someone is qualified, in one line. Anyone without a line gets one built from their record (current job, governor, senator, etc.). */
 
 const WIKI = {
+  dans: "Paul Dans", chretien: "Spencer Chretien", cmiller: "Christopher C. Miller", skinner: "Kiron Skinner", severino: "Roger Severino", burke: "Lindsey Burke", berry: "Jonathan Berry (lawyer)", gunasekara: "Mandy Gunasekara", mcnamee: "Bernard McNamee", pendley: "William Perry Pendley", bakst: "Daren Bakst", furchtgott: "Diana Furchtgott-Roth", btucker: "Brooks Tucker", dkirk: "Dennis Kirk", ghamilton: "Gene Hamilton",
   schwarzman: "Stephen A. Schwarzman", paulson: "John Paulson", peltz: "Nelson Peltz", yass: "Jeff Yass", cohn: "Gary Cohn", chamath: "Chamath Palihapitiya", barmstrong: "Brian Armstrong (businessman)", bisignano: "Frank Bisignano", catz: "Safra Catz", ellison: "Larry Ellison", mdell: "Michael Dell", gebbia: "Joe Gebbia", rabois: "Keith Rabois", mcmillon: "Doug McMillon", langone: "Kenneth Langone", hendricks: "Diane Hendricks", whitman: "Meg Whitman", cuban: "Mark Cuban", wjohnson: "Woody Johnson", luckey: "Palmer Luckey", tstephens: "Trae Stephens", sankar: "Shyam Sankar", karp: "Alex Karp", hollub: "Vicki Hollub", kwarren: "Kelcy Warren", sommers: "Mike Sommers", duvall: "Zippy Duvall", mckinney: "Ted McKinney", frist: "Bill Frist", sobrien: "Sean O'Brien (labor leader)", puzder: "Andrew Puzder", tillerson: "Rex Tillerson", krishnan: "Sriram Krishnan",
   vaden: "Stephen Vaden", dabbar: "Paul Dabbar", feinberg: "Stephen Feinberg", danly: "James Danly", edgar: "Troy Edgar", macgregor: "Katharine MacGregor",
   bradbury: "Steven G. Bradbury", sauer: "D. John Sauer", phelan: "John Phelan (businessman)", meink: "Troy Meink", cao: "Hung Cao", tata: "Anthony Tata",
@@ -61,6 +62,21 @@ const WIKI = {
 };
 
 const QUAL = {
+  dans: "Built and ran Project 2025, including its personnel database; former chief of staff at the Office of Personnel Management.",
+  chretien: "Second in command of Project 2025 and a first-term White House personnel official.",
+  cmiller: "Retired Army Special Forces colonel who was acting defense secretary at the end of Trump's first term; wrote Project 2025's Defense chapter.",
+  skinner: "Ran State's policy planning staff in the first term; wrote Project 2025's State Department chapter.",
+  severino: "Ran HHS's civil rights office in the first term; wrote Project 2025's HHS chapter.",
+  burke: "Longtime Heritage education director who wrote Project 2025's plan for the Education Department.",
+  berry: "Labor Department's top lawyer; wrote Project 2025's Labor chapter.",
+  gunasekara: "EPA chief of staff in the first term; wrote Project 2025's EPA chapter.",
+  mcnamee: "Former FERC commissioner and Energy Department official; wrote Project 2025's Energy chapter.",
+  pendley: "Ran the Bureau of Land Management in the first term; wrote Project 2025's Interior chapter.",
+  bakst: "Agriculture and regulatory policy expert who wrote Project 2025's USDA chapter.",
+  furchtgott: "Economist who ran research at the Transportation Department in the first term; wrote Project 2025's Transportation chapter.",
+  btucker: "VA chief of staff in the first term; wrote Project 2025's Veterans Affairs chapter.",
+  dkirk: "Federal personnel-law expert who co-wrote Project 2025's chapter on managing the bureaucracy.",
+  ghamilton: "First-term DOJ and DHS lawyer who wrote Project 2025's Justice Department chapter.",
   schwarzman: "Co-founded Blackstone, the world's largest alternative-asset manager; chaired Trump's first-term business council.",
   paulson: "Hedge-fund manager famous for betting against the 2008 housing bubble; floated for Treasury in 2024.",
   peltz: "Activist investor who has pushed management changes at Disney, P&G and other big companies.",

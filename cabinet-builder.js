@@ -98,7 +98,7 @@
     else if (blocked(p.id)) btn = `<button class="cb-p-btn" disabled title="Federal anti-nepotism law">Barred</button>`;
     else if (target) btn = `<button class="cb-p-btn" data-pick="${p.id}">${at === target ? "Seated" : "Nominate"}</button>`;
     else btn = `<button class="cb-p-btn${at ? " alt" : ""}" data-nom="${p.id}">${at ? "Move" : "Nominate"}</button>`;
-    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name"><button class="cb-namebtn" data-info="${p.id}">${esc(p.name)}</button>${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
+    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name"><button class="cb-namebtn" data-info="${p.id}">${esc(p.name)}</button>${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${P25[p.id] && tab === "p25" ? `<div class="cb-p-why">${esc(P25[p.id])}</div>` : ""}${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
   }
   function renderBank() {
     $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab"${t.long ? ` title="${t.long}"` : ""}>${esc(t.t)}</button>`).join("");
@@ -108,7 +108,7 @@
       tb.innerHTML = `<span>Nominating for <b>${esc(SEAT[target].t)}</b></span><button data-act="untarget">Cancel</button>`;
     } else tb.hidden = true;
 
-    let list = PEOPLE.filter((p) => (tab === "all" || p.grp === tab) && (!party || p.party === party) && matches(p));
+    let list = PEOPLE.filter((p) => (tab === "all" || p.grp === tab || (tab === "p25" && P25[p.id])) && (!party || p.party === party) && matches(p));
     // Congress and governors read best in state order
     const byState = (a, b) => a.st.localeCompare(b.st) || a.name.localeCompare(b.name);
     if (["sen", "house", "gov"].includes(tab)) list = list.slice().sort(byState);
@@ -122,7 +122,7 @@
       if (fit.length) html += `<div class="cb-sub-h">Good fits for ${esc(SEAT[target].s)}</div>` + fit.map((p) => personHTML(p)).join("");
       if (rest.length) html += `<div class="cb-sub-h">Everyone else</div>` + rest.map((p) => personHTML(p)).join("");
     } else if (tab === "all" && !q) {
-      html = BANK_TABS.filter((t) => t.id !== "all").map((t) => `<div class="cb-sub-h">${esc(t.long || t.t)}</div>` + list.filter((p) => p.grp === t.id).sort((a, b) => ["sen", "house", "gov"].includes(t.id) ? byState(a, b) : 0).map((p) => personHTML(p)).join("")).join("");
+      html = BANK_TABS.filter((t) => t.id !== "all" && t.id !== "p25").map((t) => `<div class="cb-sub-h">${esc(t.long || t.t)}</div>` + list.filter((p) => p.grp === t.id).sort((a, b) => ["sen", "house", "gov"].includes(t.id) ? byState(a, b) : 0).map((p) => personHTML(p)).join("")).join("");
     } else html = list.map((p) => personHTML(p)).join("");
     $("#cb-list").innerHTML = html || `<div class="cb-empty">No one matches “${esc(q)}”.</div>`;
     requestAnimationFrame(arrows);
@@ -289,6 +289,7 @@
       <p class="cb-i-title">${esc(p.title)}${p.st ? ` · <span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</p>
       ${QUAL[p.id] ? `<p class="cb-i-qual">${esc(QUAL[p.id])}</p>` : ""}
       ${tie ? `<div class="cb-i-sec"><h4>Ties to President ${esc(pres.name)}</h4><p class="cb-sug-why">${esc(tie[1])}</p>${tie[3] ? `<span class="cb-sug-circle">${esc(tie[3])}</span>` : ""}</div>` : ""}
+      ${P25[p.id] ? `<div class="cb-i-sec"><h4>Heritage / Project 2025</h4><p>${esc(P25[p.id])}.</p></div>` : ""}
       <div class="cb-i-sec"><h4>Background</h4>${bio}</div>
       <div class="cb-i-sec"><h4>Why they fit</h4>${fitRows}</div>
       ${other.length ? `<p class="cb-i-also">Also tied to ${other.map(esc).join(", ")}</p>` : ""}

@@ -80,6 +80,7 @@ const BANK_TABS = [
   { id: "gov", t: "Governors" },
   { id: "former", t: "Former" },
   { id: "out", t: "Outsiders" },
+  { id: "p25", t: "Project 2025", long: "Project 2025 (Heritage)" },
 ];
 
 // Who holds each seat today (for "Start from today's Cabinet").
@@ -474,6 +475,22 @@ const PEOPLE_RAW = [
   ["verma", "Seema Verma", "Fmr. Administrator of Medicare & Medicaid Services", "IN", "former", "hhs"],
   ["hook", "Brian Hook", "Fmr. U.S. Special Representative for Iran", "", "former", "state nsa"],
   ["mizelle", "Chad Mizelle", "Fmr. Justice Department chief of staff", "FL", "former", "ag counsel"],
+  // ---- Project 2025 / Heritage ----
+  ["dans", "Paul Dans", "Fmr. director of Project 2025; fmr. OPM chief of staff", "SC", "former", "chief omb"],
+  ["chretien", "Spencer Chretien", "Fmr. associate director of Project 2025", "", "former", "chief"],
+  ["cmiller", "Christopher Miller", "Fmr. Acting Secretary of Defense", "", "former", "defense va"],
+  ["skinner", "Kiron Skinner", "Fmr. director of policy planning at the State Department", "", "former", "state un"],
+  ["severino", "Roger Severino", "Heritage Foundation vice president for domestic policy", "", "out", "hhs ag"],
+  ["burke", "Lindsey Burke", "Education policy expert; Project 2025 Education chapter author", "VA", "out", "edu"],
+  ["berry", "Jonathan Berry", "Solicitor of Labor", "", "adm", "labor counsel"],
+  ["gunasekara", "Mandy Gunasekara", "Fmr. EPA chief of staff", "MS", "former", "epa"],
+  ["mcnamee", "Bernard McNamee", "Fmr. FERC commissioner", "VA", "former", "energy"],
+  ["pendley", "William Perry Pendley", "Fmr. acting director of the Bureau of Land Management", "CO", "former", "interior"],
+  ["bakst", "Daren Bakst", "Agriculture policy expert; Project 2025 USDA chapter author", "", "out", "agri"],
+  ["furchtgott", "Diana Furchtgott-Roth", "Fmr. assistant secretary of transportation", "", "former", "dot labor"],
+  ["btucker", "Brooks Tucker", "Fmr. VA chief of staff", "", "former", "va"],
+  ["dkirk", "Dennis Dean Kirk", "Fmr. Merit Systems Protection Board nominee; Project 2025 personnel chapter author", "", "former", "omb"],
+  ["ghamilton", "Gene Hamilton", "America First Legal; Project 2025 DOJ chapter author", "", "out", "ag dhs counsel"],
   // ---- private sector ----
   ["schwarzman", "Stephen Schwarzman", "Chairman and CEO of Blackstone", "NY", "out", "treasury commerce nec"],
   ["paulson", "John Paulson", "Founder of Paulson & Co.", "NY", "out", "treasury"],
@@ -721,6 +738,37 @@ const CONNECTIONS = {
     ["bessent", "Fellow hedge-fund veteran (McCormick ran Bridgewater)", "treasury"],
     ["toomey", "Pennsylvania's former Republican senator", "treasury"],
   ],
+};
+
+/* People tied to Heritage's Project 2025 — chapter authors, contributors and its leaders. Heritage's vetted
+   personnel database (10,000+ names) was never made public, so this is the public record of who was involved. */
+const P25 = {
+  "vought": "Leading author of Project 2025; wrote the Executive Office chapter",
+  "homan": "Heritage visiting fellow and Project 2025 contributor",
+  "miller": "Helped draft the Project 2025 blueprint",
+  "leavitt": "Appeared in Project 2025's training videos for future appointees",
+  "bcarr": "Wrote Project 2025's FCC chapter",
+  "bradbury": "Contributed to Project 2025's Transportation chapter",
+  "mcentee": "Senior adviser to Project 2025's personnel database",
+  "kroberts": "Heritage president who led Project 2025",
+  "carson": "Wrote Project 2025's HUD chapter",
+  "cuccinelli": "Wrote Project 2025's Homeland Security chapter",
+  "navarro": "Wrote Project 2025's case for tariffs in the trade chapter",
+  "dans": "Director of Project 2025; built its personnel database",
+  "chretien": "Associate director of Project 2025",
+  "cmiller": "Wrote Project 2025's Defense chapter",
+  "skinner": "Wrote Project 2025's State Department chapter",
+  "severino": "Wrote Project 2025's HHS chapter",
+  "burke": "Wrote Project 2025's Education chapter",
+  "berry": "Wrote Project 2025's Labor chapter",
+  "gunasekara": "Wrote Project 2025's EPA chapter",
+  "mcnamee": "Wrote Project 2025's Energy chapter",
+  "pendley": "Wrote Project 2025's Interior chapter",
+  "bakst": "Wrote Project 2025's Agriculture chapter",
+  "furchtgott": "Wrote Project 2025's Transportation chapter",
+  "btucker": "Wrote Project 2025's Veterans Affairs chapter",
+  "dkirk": "Co-wrote Project 2025's personnel chapter",
+  "ghamilton": "Wrote Project 2025's Justice Department chapter"
 };
 
 const PEOPLE = PEOPLE_RAW.map(([id, name, title, st, grp, tags, party = "R"]) => ({ id, name, title, st, grp, tags: tags.split(" "), party }));
