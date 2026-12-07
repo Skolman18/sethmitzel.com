@@ -68,8 +68,13 @@
     if (LOCAL_PHOTOS) return Promise.resolve(LOCAL_PHOTOS);
     if (LOCAL_PROMISE) return LOCAL_PROMISE;
     LOCAL_LOADING = true;
-    LOCAL_PROMISE = fetch('coaching-photos-local.json?v=3').then(r => r.ok ? r.json() : {}).then(m => {
-      LOCAL_PHOTOS = (m && m.photos) || {};
+    // Local cutouts live in two files (the push tool caps a single upload well
+    // below the combined size): the original 173 plus the four-staffs batch.
+    LOCAL_PROMISE = Promise.all([
+      fetch('coaching-photos-local.json?v=3').then(r => r.ok ? r.json() : {}),
+      fetch('coaching-photos-local2.json?v=1').then(r => r.ok ? r.json() : {}),
+    ]).then(([m1, m2]) => {
+      LOCAL_PHOTOS = Object.assign({}, (m1 && m1.photos) || {}, (m2 && m2.photos) || {});
       Object.assign(PHOTOS, LOCAL_PHOTOS);
       if (infoFor) renderInfo();
       if (!$('#csb-prog').hidden) openProgram();   // a local-list HC's photo pops in once loaded
@@ -1598,7 +1603,7 @@
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  fetch('coaching-photos.json?v=4').then(r => r.ok ? r.json() : {}).then(m => {
+  fetch('coaching-photos.json?v=5').then(r => r.ok ? r.json() : {}).then(m => {
     PHOTOS = (m && m.photos) || {};
     LOCAL_NAMES = new Set((m && m.local) || []);
     EXTRA_NAMES = new Set((m && m.extra) || []);
