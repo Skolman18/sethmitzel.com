@@ -313,3 +313,9 @@
 }
 .cb-sug-why { flex: none; }
 .cb-sug-lbl { margin-top: auto; padding-top: 12px; }
+.cb-sug-circle { font: 700 .58rem/1 var(--sans); text-transform: uppercase; letter-spacing: .18em; color: var(--gold-d); margin-bottom: 8px; }
+.cb-sug-chips { display: flex; gap: 6px; overflow-x: auto; padding: 14px 20px 0; scrollbar-width: none; }
+.cb-sug-chips::-webkit-scrollbar { display: none; }
+.cb-sug-chips button { flex: none; border: 1px solid var(--line); background: #fff; cursor: pointer; padding: 8px 11px; font: 700 .64rem/1 var(--sans) !important; text-transform: uppercase; letter-spacing: .12em; color: var(--ink2) !important; }
+.cb-sug-chips button.on { background: var(--navy); border-color: var(--navy); color: #fff !important; }
+@media (max-width: 760px) { .cb-sug-chips { padding: 12px 14px 0; } }

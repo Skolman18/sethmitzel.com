@@ -111,7 +111,7 @@
     $("#cb-bank-n").textContent = `${list.length} ${list.length === 1 ? "person" : "people"}`;
   }
   // ---------- suggestions: people with a real tie to this president ----------
-  let sugOpen = true;
+  let sugOpen = true, sugCircle = "all";
   try { sugOpen = localStorage.getItem("cb-sug") !== "0"; } catch (e) {}
   const conns = () => (CONNECTIONS[st.pres] || []).filter(([id]) => BY_ID[id] && id !== st.pres);
   function renderSug() {
@@ -121,17 +121,21 @@
       return;
     }
     // open seats first, people already seated last
-    const sorted = list.map((c, i) => ({ c, i, at: seatOf(c[0]) })).sort((a, b) => (!!a.at - !!b.at) || a.i - b.i);
+    const circles = [...new Set(list.map((c) => c[3]).filter(Boolean))];
+    if (!circles.includes(sugCircle)) sugCircle = "all";
+    const chips = circles.length > 1 ? `<div class="cb-sug-chips">${["all", ...circles].map((c) => `<button data-circle="${esc(c)}" class="${c === sugCircle ? "on" : ""}">${c === "all" ? "All " + list.length : esc(c) + " " + list.filter((x) => x[3] === c).length}</button>`).join("")}</div>` : "";
+    const shown = sugCircle === "all" ? list : list.filter((c) => c[3] === sugCircle);
+    const sorted = shown.map((c, i) => ({ c, i, at: seatOf(c[0]) })).sort((a, b) => (!!a.at - !!b.at) || a.i - b.i);
     const open = list.filter(([id]) => !seatOf(id)).length;
-    const cards = sorted.map(({ c: [id, why, seats], at }) => {
+    const cards = sorted.map(({ c: [id, why, seats, circle], at }) => {
       const x = BY_ID[id];
       const btns = seats.split(" ").filter((sid) => SEAT[sid]).map((sid) => {
         const h = cab()[sid], mine = h === id;
         return `<button class="cb-sug-seat${mine ? " on" : ""}" data-sugseat="${sid}" data-sugid="${id}"${mine ? " disabled" : ""} title="${h && !mine ? "Replaces " + esc(BY_ID[h].name) : ""}">${esc(SEAT[sid].s)}${h && !mine ? "<i>taken</i>" : ""}</button>`;
       }).join("");
-      return `<article class="cb-sug-card${at ? " is-used" : ""}"><b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span><p class="cb-sug-why">${esc(why)}</p>${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div></article>`;
+      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span><p class="cb-sug-why">${esc(why)}</p>${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div></article>`;
     }).join("");
-    box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">People with real ties to President ${esc(p.name)} · ${open} still available</span><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen ? `<div class="cb-sug-row">${cards}</div>` : ""}`;
+    box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">People with real ties to President ${esc(p.name)} · ${open} still available</span><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen ? chips + `<div class="cb-sug-row">${cards}</div>` : ""}`;
   }
   function renderAll() { renderPresBar(); renderSug(); renderSeats(); renderBank(); }
 
@@ -271,7 +275,8 @@
     const t = e.target.closest("button, [data-seat], [data-pres]");
     if (!t) { if (e.target.id === "cb-modal") closeModal(); return; }
     const d = t.dataset;
-    if (d.pres) return choosePres(d.pres);
+    if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
+    if (d.circle) { sugCircle = d.circle; return renderSug(); }
     if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); return; }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
     if (d.seat) return setTarget(target === d.seat ? null : d.seat);
