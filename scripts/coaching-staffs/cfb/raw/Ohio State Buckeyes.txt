@@ -1,17 +1,37 @@
 HC: Ryan Day
 OC: Arthur Smith & Keenan Bailey
-DC: Matt Patricia & Tim Walton
+DC: Matt Patricia
 ST: Robby Discher
-Larry Johnson | Associate Head Coach/Defensive Line
-Matt Guerrieri | Safeties/Pass Game Coordinator
-James Laurinaitis | Linebackers
-Tyler Bowen | Offensive Line/Run Game Coordinator
-Billy Fessler | Pass Game Coordinator/Quarterbacks
-Cortez Hankton | Wide Receivers
-Carlos Locklyn | Running Backs
-Austin Fields | Offensive Quality Control
-Jason Brooks | Defensive Quality Control
-Josh Boyer | Senior Defensive Analyst
+Larry Johnson | Associate Head Coach / Defensive Line Coach
+Matt Guerrieri | Safeties Coach / Pass Game Coordinator
+James Laurinaitis | Linebackers Coach
+Keenan Bailey | Tight Ends Coach
+Tyler Bowen | Offensive Line Coach / Run Game Coordinator
+Billy Fessler | Pass Game Coordinator / Quarterbacks Coach
+Cortez Hankton | Wide Receivers Coach
+Carlos Locklyn | Running Backs Coach
+Taver Johnson | Position Assistant, Defense
+Sam McGrath | Position Assistant, Defense
+Billy Yates | Position Assistant, Defense
+Austin Fields | Football QC, Offense
+Josh Boyer | Senior Analyst, Defense
+Jason Brooks | Football QC, Defense
+Tony Johnson | Senior Analyst & Offensive Personnel Coordinator
+Rob Keys | Senior Analyst
+Joe Kim | Senior Analyst, Defense
+Miguel Patrick | Analyst & Defensive Personnel Coordinator
 Gunner Daniel | Assistant Special Teams Coordinator
-Devin Jordan | Offensive Quality Control
-Mickey Marotti | Head Strength and Conditioning
+Devin Jordan | Football QC, Offense
+Mateo Kambui | Position Assistant, Offense
+Colin Keanu | Football Program Assistant, Offense
+Thomas Morton | Position Assistant, Offense
+Tyler Walton | Football Program Assistant, Defense
+Kenny Parker | Associate Director, Football Strength & Conditioning
+Zach Higgins | Assistant Director, Football Strength & Conditioning
+Anthony Schlegel | Assistant Director, Strength and Conditioning - Football
+Luke Rose | Assistant Director, Strength and Conditioning
+Tim Hinton | Executive Director for Football Relations / Special Assistant to the Head Coach
+Dallas Dudley | Football Recruiting Assistant
+Charlie Dickey | Football Program Assistant, Offense
+Quinn Tempel | Senior Associate Athletics Director, Football Administration
+Austin Edwards | Assistant Director, Football Administration

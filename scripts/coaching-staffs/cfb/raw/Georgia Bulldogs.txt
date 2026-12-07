@@ -1,13 +1,54 @@
 HC: Kirby Smart
 OC: Mike Bobo
-DC: Travaris Robinson
+DC: Travaris Robinson & Glenn Schumann
 ST: Kirk Benedict
-Josh Crawford | Running Backs
-James Coley | Wide Receivers
-Todd Hartley | Tight Ends
-Phil Rauscher | Offensive Line
-Tray Scott | Defensive Line
-Larry Knight | Outside Linebackers
-Donte Williams | Defensive Backs
-Andrew Thacker | Nickelbacks
-Stacy Searels | Offensive Analyst
+Mike Bobo | Quarterbacks Coach
+James Coley | Assistant Coach - Wide Receivers
+Josh Crawford | Assistant Coach - Running Backs
+Todd Hartley | Assistant Head Coach - Tight Ends
+Larry Knight | Assistant Coach - Outside Linebackers
+Phil Rauscher | Assistant Coach - Offensive Line
+Travaris Robinson | Safeties Coach
+Glenn Schumann | Inside Linebackers
+Tray Scott | Assistant Coach - Defensive Line
+Andrew Thacker | Assistant Coach - Nickels/Stars
+Donte Williams | Associate Head Coach - Defensive Backs
+Brandi Allen | Head Performance Chef for Football
+Bryson Allen-Williams | Assistant Quality Control - Defense
+Reid Bangle | Defensive Student Assistant
+Chris Blaszka | Director of Rehabilitation: Football
+Lonnie Brown | Senior Associate Director, Strength & Conditioning
+Jimmy Brumbaugh | Defensive Quality Control
+Mike Cavan | Director of Football Administration
+Luc Cornier | Assistant Quality Control - Offense
+Jay Davis | Offensive Student Assistant
+Jaylin Dickerson | Assistant Quality Control - Defense
+Robert Edwards | Offensive Assistant
+Warren Ericson | Quality Control - Offense
+Brandon Gilbert | Associate Director, Strength & Conditioning
+DeMontae Haigler | Assistant Director - Strength & Conditioning
+Jalen Harris | Assistant Quality Control - Offense
+Joe Heffernan | Assistant Quality Control - Defense
+Hailey Hunter | Football Operations Coordinator
+Jaden Hunter | Assistant Quality Control - Defense
+Mark Johnson | Assistant Quality Control - Offense
+Edward King | Associate Director, Speed & Conditioning
+Javier King | Assistant Quality Control - Special Teams
+Jeremy Klawsky | Director of Football Technology
+Edmund Kugbila | Quality Control Coordinator
+John Lilly | Senior Offensive Assistant
+Garrett Murphy | Defensive Quality Control
+Hunter Parker | Football Administration
+Tyler Phelps | Assistant Quality Control - Offense
+Adam Ray | Special Teams Analyst
+Gordon Redfield-Gale | Assistant Quality Control - Defense
+Conner Sanders | Defensive Student Assistant
+Stacy Searels | Senior Offensive Assistant
+Scott Sinclair | Director of Strength & Conditioning
+Mo Smith | Assistant Quality Control - Defense
+Brandon Streeter | Quarterbacks Coach
+David Whitlow | Assistant Quality Control - Offense
+Caden Williams | Analyst
+Javon Wims | Assistant Quality Control - Offense
+Darius Zorin | Assistant Quality Control - Special Teams
+Matt Lucas | Football

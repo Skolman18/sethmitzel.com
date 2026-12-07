@@ -1,130 +1,12 @@
-2026-12-07 03:40 UTC: 12 of 138 schools updated from official sites
-KEPT  Air Force Falcons: error NameError: name 'KEEP' is not defined
-KEPT  Akron Zips: error NameError: name 'KEEP' is not defined
-KEPT  Alabama Crimson Tide: error NameError: name 'KEEP' is not defined
-KEPT  Appalachian State Mountaineers: error NameError: name 'KEEP' is not defined
-KEPT  Arizona State Sun Devils: error NameError: name 'KEEP' is not defined
-KEPT  Arizona Wildcats: error NameError: name 'KEEP' is not defined
+2026-12-07 03:44 UTC: 130 of 138 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
-KEPT  Army Black Knights: error NameError: name 'KEEP' is not defined
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
-KEPT  BYU Cougars: error NameError: name 'KEEP' is not defined
-KEPT  Ball State Cardinals: error NameError: name 'KEEP' is not defined
-KEPT  Baylor Bears: error NameError: name 'KEEP' is not defined
-KEPT  Boise State Broncos: error NameError: name 'KEEP' is not defined
-KEPT  Boston College Eagles: error NameError: name 'KEEP' is not defined
-KEPT  Bowling Green Falcons: error NameError: name 'KEEP' is not defined
-KEPT  Buffalo Bulls: error NameError: name 'KEEP' is not defined
-KEPT  California Golden Bears: error NameError: name 'KEEP' is not defined
-KEPT  Central Michigan Chippewas: error NameError: name 'KEEP' is not defined
-KEPT  Charlotte 49ers: error NameError: name 'KEEP' is not defined
-KEPT  Cincinnati Bearcats: error NameError: name 'KEEP' is not defined
-KEPT  Clemson Tigers: error NameError: name 'KEEP' is not defined
-KEPT  Coastal Carolina Chanticleers: error NameError: name 'KEEP' is not defined
-KEPT  Colorado Buffaloes: error NameError: name 'KEEP' is not defined
-KEPT  Colorado State Rams: error NameError: name 'KEEP' is not defined
-KEPT  Delaware Fightin' Blue Hens: error NameError: name 'KEEP' is not defined
-KEPT  Duke Blue Devils: error NameError: name 'KEEP' is not defined
-KEPT  East Carolina Pirates: error NameError: name 'KEEP' is not defined
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
-KEPT  FIU Panthers: error NameError: name 'KEEP' is not defined
-KEPT  Florida State Seminoles: error NameError: name 'KEEP' is not defined
-KEPT  Fresno State Bulldogs: error NameError: name 'KEEP' is not defined
-KEPT  Georgia Bulldogs: error NameError: name 'KEEP' is not defined
-KEPT  Georgia Southern Eagles: error NameError: name 'KEEP' is not defined
-KEPT  Georgia State Panthers: error NameError: name 'KEEP' is not defined
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
-KEPT  Hawaii Rainbow Warriors: error NameError: name 'KEEP' is not defined
-KEPT  Indiana Hoosiers: error NameError: name 'KEEP' is not defined
-KEPT  Iowa Hawkeyes: error NameError: name 'KEEP' is not defined
-KEPT  Jacksonville State Gamecocks: error NameError: name 'KEEP' is not defined
-KEPT  James Madison Dukes: error NameError: name 'KEEP' is not defined
-KEPT  Kansas Jayhawks: error NameError: name 'KEEP' is not defined
-KEPT  Kansas State Wildcats: error NameError: name 'KEEP' is not defined
-KEPT  Kennesaw State Owls: error NameError: name 'KEEP' is not defined
-KEPT  Kent State Golden Flashes: error NameError: name 'KEEP' is not defined
-KEPT  Kentucky Wildcats: error NameError: name 'KEEP' is not defined
-KEPT  LSU Tigers: error NameError: name 'KEEP' is not defined
-KEPT  Liberty Flames: error NameError: name 'KEEP' is not defined
-KEPT  Louisiana Ragin' Cajuns: error NameError: name 'KEEP' is not defined
-KEPT  Louisiana Tech Bulldogs: error NameError: name 'KEEP' is not defined
-KEPT  Louisiana–Monroe Warhawks: error NameError: name 'KEEP' is not defined
-KEPT  Louisville Cardinals: error NameError: name 'KEEP' is not defined
-KEPT  Marshall Thundering Herd: error NameError: name 'KEEP' is not defined
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/roster lists none of the coaches we know are there (1 of 12); not trusted
-KEPT  Memphis Tigers: error NameError: name 'KEEP' is not defined
 KEPT  Miami Hurricanes: only 0 coaches read, no head coach at https://miamihurricanes.com/sports/football/coaches
-KEPT  Miami RedHawks: error NameError: name 'KEEP' is not defined
-KEPT  Michigan State Spartans: error NameError: name 'KEEP' is not defined
-KEPT  Michigan Wolverines: error NameError: name 'KEEP' is not defined
-KEPT  Minnesota Golden Gophers: error NameError: name 'KEEP' is not defined
-KEPT  Mississippi State Bulldogs: error NameError: name 'KEEP' is not defined
-KEPT  Missouri State Bears: error NameError: name 'KEEP' is not defined
-KEPT  Missouri Tigers: error NameError: name 'KEEP' is not defined
-KEPT  NC State Wolfpack: error NameError: name 'KEEP' is not defined
-KEPT  Navy Midshipmen: error NameError: name 'KEEP' is not defined
-KEPT  Nebraska Cornhuskers: error NameError: name 'KEEP' is not defined
-KEPT  Nevada Wolf Pack: error NameError: name 'KEEP' is not defined
-KEPT  New Mexico Lobos: error NameError: name 'KEEP' is not defined
-KEPT  New Mexico State Aggies: error NameError: name 'KEEP' is not defined
-KEPT  North Carolina Tar Heels: error NameError: name 'KEEP' is not defined
-KEPT  North Dakota State Bison: error NameError: name 'KEEP' is not defined
-KEPT  North Texas Mean Green: error NameError: name 'KEEP' is not defined
-KEPT  Northern Illinois Huskies: error NameError: name 'KEEP' is not defined
 KEPT  Northwestern Wildcats: only 10 coaches read, no head coach at https://nusports.com/sports/football/roster
-KEPT  Notre Dame Fighting Irish: error NameError: name 'KEEP' is not defined
-KEPT  Ohio Bobcats: error NameError: name 'KEEP' is not defined
-KEPT  Ohio State Buckeyes: error NameError: name 'KEEP' is not defined
-KEPT  Oklahoma Sooners: error NameError: name 'KEEP' is not defined
-KEPT  Oklahoma State Cowboys: error NameError: name 'KEEP' is not defined
-KEPT  Old Dominion Monarchs: error NameError: name 'KEEP' is not defined
-KEPT  Ole Miss Rebels: error NameError: name 'KEEP' is not defined
-KEPT  Oregon Ducks: error NameError: name 'KEEP' is not defined
-KEPT  Oregon State Beavers: error NameError: name 'KEEP' is not defined
-KEPT  Penn State Nittany Lions: error NameError: name 'KEEP' is not defined
-KEPT  Pittsburgh Panthers: error NameError: name 'KEEP' is not defined
-KEPT  Purdue Boilermakers: error NameError: name 'KEEP' is not defined
-KEPT  Rice Owls: error NameError: name 'KEEP' is not defined
-KEPT  Rutgers Scarlet Knights: error NameError: name 'KEEP' is not defined
-KEPT  SMU Mustangs: error NameError: name 'KEEP' is not defined
-KEPT  Sacramento State Hornets: error NameError: name 'KEEP' is not defined
-KEPT  Sam Houston Bearkats: error NameError: name 'KEEP' is not defined
-KEPT  San Diego State Aztecs: error NameError: name 'KEEP' is not defined
-KEPT  South Alabama Jaguars: error NameError: name 'KEEP' is not defined
-KEPT  South Carolina Gamecocks: error NameError: name 'KEEP' is not defined
-KEPT  South Florida Bulls: error NameError: name 'KEEP' is not defined
-KEPT  Southern Miss Golden Eagles: error NameError: name 'KEEP' is not defined
-KEPT  Stanford Cardinal: error NameError: name 'KEEP' is not defined
-KEPT  Syracuse Orange: error NameError: name 'KEEP' is not defined
-KEPT  Temple Owls: error NameError: name 'KEEP' is not defined
-KEPT  Tennessee Volunteers: error NameError: name 'KEEP' is not defined
-KEPT  Texas A&M Aggies: error NameError: name 'KEEP' is not defined
-KEPT  Texas Longhorns: error NameError: name 'KEEP' is not defined
-KEPT  Texas State Bobcats: error NameError: name 'KEEP' is not defined
-KEPT  Texas Tech Red Raiders: error NameError: name 'KEEP' is not defined
-KEPT  Toledo Rockets: error NameError: name 'KEEP' is not defined
-KEPT  Troy Trojans: error NameError: name 'KEEP' is not defined
-KEPT  Tulane Green Wave: error NameError: name 'KEEP' is not defined
-KEPT  Tulsa Golden Hurricane: error NameError: name 'KEEP' is not defined
-KEPT  UAB Blazers: error NameError: name 'KEEP' is not defined
-KEPT  UCF Knights: error NameError: name 'KEEP' is not defined
-KEPT  UCLA Bruins: error NameError: name 'KEEP' is not defined
-KEPT  UConn Huskies: error NameError: name 'KEEP' is not defined
-KEPT  UMass Minutemen: error NameError: name 'KEEP' is not defined
-KEPT  UNLV Rebels: error NameError: name 'KEEP' is not defined
-KEPT  USC Trojans: error NameError: name 'KEEP' is not defined
-KEPT  UTEP Miners: error NameError: name 'KEEP' is not defined
-KEPT  UTSA Roadrunners: error NameError: name 'KEEP' is not defined
-KEPT  Utah State Aggies: error NameError: name 'KEEP' is not defined
-KEPT  Utah Utes: error NameError: name 'KEEP' is not defined
-KEPT  Vanderbilt Commodores: error NameError: name 'KEEP' is not defined
-KEPT  Virginia Cavaliers: error NameError: name 'KEEP' is not defined
 KEPT  Virginia Tech Hokies: only 6 coaches read at https://hokiesports.com/sports/football/roster
-KEPT  Wake Forest Demon Deacons: error NameError: name 'KEEP' is not defined
-KEPT  Washington State Cougars: error NameError: name 'KEEP' is not defined
-KEPT  Western Kentucky Hilltoppers: error NameError: name 'KEEP' is not defined
-KEPT  Western Michigan Broncos: error NameError: name 'KEEP' is not defined
-KEPT  Wyoming Cowboys: error NameError: name 'KEEP' is not defined
 NOTE  Arkansas State Red Wolves: site lists Jalen Ortiz as head coach; kept Colby Carthel
 NOTE  Army Black Knights: site lists Jen Guzman as head coach; kept Jeff Monken
 NOTE  BYU Cougars: site lists Gary Andersen as head coach; kept Kalani Sitake
@@ -159,15 +41,133 @@ NOTE  Tulane Green Wave: site lists Hannah Richards as head coach; kept Will Hal
 NOTE  UAB Blazers: site lists Rip Scherer as head coach; kept Alex Mortensen
 NOTE  Washington Huskies: site lists Allie Banducci as head coach; kept Jedd Fisch
 NOTE  West Virginia Mountaineers: site lists Isaac Miller as head coach; kept Rich Rodriguez
+OK    Air Force Falcons: 21 coaches from https://goairforcefalcons.com/sports/football/coaches
+OK    Akron Zips: 12 coaches from https://gozips.com/sports/football/staff
+OK    Alabama Crimson Tide: 15 coaches from https://rolltide.com/sports/football/coaches
+OK    Appalachian State Mountaineers: 26 coaches from https://appstatesports.com/sports/football/coaches
+OK    Arizona State Sun Devils: 25 coaches from https://thesundevils.com/sports/football/coaches
+OK    Arizona Wildcats: 28 coaches from https://arizonawildcats.com/sports/football/coaches
 OK    Arkansas State Red Wolves: 21 coaches from https://astateredwolves.com/sports/football/coaches
+OK    Army Black Knights: 27 coaches from https://goarmywestpoint.com/sports/football/coaches
+OK    BYU Cougars: 34 coaches from https://byucougars.com/sports/football/roster
+OK    Ball State Cardinals: 26 coaches from https://ballstatesports.com/sports/football/roster
+OK    Baylor Bears: 44 coaches from https://baylorbears.com/sports/football/staff
+OK    Boise State Broncos: 23 coaches from https://broncosports.com/sports/football/coaches
+OK    Boston College Eagles: 37 coaches from https://bceagles.com/sports/football/roster
+OK    Bowling Green Falcons: 16 coaches from https://bgsufalcons.com/sports/football/coaches
+OK    Buffalo Bulls: 23 coaches from https://ubbulls.com/sports/football/coaches
+OK    California Golden Bears: 35 coaches from https://calbears.com/sports/football/coaches
+OK    Central Michigan Chippewas: 26 coaches from https://cmuchippewas.com/sports/football/coaches
+OK    Charlotte 49ers: 19 coaches from https://charlotte49ers.com/sports/football/coaches
+OK    Cincinnati Bearcats: 29 coaches from https://gobearcats.com/sports/football/roster
+OK    Clemson Tigers: 16 coaches from https://clemsontigers.com/sports/football/roster
+OK    Coastal Carolina Chanticleers: 28 coaches from https://goccusports.com/sports/football/coaches
+OK    Colorado Buffaloes: 37 coaches from https://cubuffs.com/sports/football/coaches
+OK    Colorado State Rams: 31 coaches from https://csurams.com/sports/football/coaches
+OK    Delaware Fightin' Blue Hens: 19 coaches from https://bluehens.com/sports/football/coaches
+OK    Duke Blue Devils: 28 coaches from https://goduke.com/sports/football/coaches
+OK    East Carolina Pirates: 22 coaches from https://ecupirates.com/sports/football/coaches
+OK    FIU Panthers: 17 coaches from https://fiusports.com/sports/football/coaches
 OK    Florida Atlantic Owls: 17 coaches from https://fausports.com/sports/football/coaches
 OK    Florida Gators: 51 coaches from https://floridagators.com/sports/football/coaches
+OK    Florida State Seminoles: 20 coaches from https://seminoles.com/sports/football/coaches
+OK    Fresno State Bulldogs: 19 coaches from https://gobulldogs.com/sports/football/coaches
+OK    Georgia Bulldogs: 53 coaches from https://georgiadogs.com/sports/football/coaches
+OK    Georgia Southern Eagles: 30 coaches from https://gseagles.com/sports/football/coaches
+OK    Georgia State Panthers: 28 coaches from https://georgiastatesports.com/sports/football/coaches
+OK    Hawaii Rainbow Warriors: 19 coaches from https://hawaiiathletics.com/sports/football/coaches
 OK    Houston Cougars: 27 coaches from https://uhcougars.com/sports/football/coaches
 OK    Illinois Fighting Illini: 36 coaches from https://fightingillini.com/sports/football/staff
+OK    Indiana Hoosiers: 21 coaches from https://iuhoosiers.com/sports/football/coaches
+OK    Iowa Hawkeyes: 26 coaches from https://hawkeyesports.com/sports/football/roster
 OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/coaches
+OK    Jacksonville State Gamecocks: 32 coaches from https://jsugamecocksports.com/sports/football/coaches
+OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football/coaches
+OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
+OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
+OK    Kennesaw State Owls: 20 coaches from https://ksuowls.com/sports/football/coaches
+OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
+OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
+OK    LSU Tigers: 36 coaches from https://lsusports.net/sports/football/roster
+OK    Liberty Flames: 29 coaches from https://libertyflames.com/sports/football/coaches
+OK    Louisiana Ragin' Cajuns: 26 coaches from https://ragincajuns.com/sports/football/coaches
+OK    Louisiana Tech Bulldogs: 26 coaches from https://latechsports.com/sports/football/coaches
+OK    Louisiana–Monroe Warhawks: 19 coaches from https://ulmwarhawks.com/sports/football/coaches
+OK    Louisville Cardinals: 28 coaches from https://gocards.com/sports/football/coaches
+OK    Marshall Thundering Herd: 18 coaches from https://herdzone.com/sports/football/coaches
+OK    Memphis Tigers: 24 coaches from https://gotigersgo.com/sports/football/coaches
+OK    Miami RedHawks: 13 coaches from https://miamiredhawks.com/sports/football/roster
+OK    Michigan State Spartans: 36 coaches from https://msuspartans.com/sports/football/coaches
+OK    Michigan Wolverines: 27 coaches from https://mgoblue.com/sports/football/coaches
 OK    Middle Tennessee Blue Raiders: 25 coaches from https://goblueraiders.com/sports/football/coaches
+OK    Minnesota Golden Gophers: 29 coaches from https://gophersports.com/sports/football/coaches
+OK    Mississippi State Bulldogs: 34 coaches from https://hailstate.com/sports/football/coaches
+OK    Missouri State Bears: 25 coaches from https://missouristatebears.com/sports/football/coaches
+OK    Missouri Tigers: 38 coaches from https://mutigers.com/sports/football/roster
+OK    NC State Wolfpack: 31 coaches from https://gopack.com/sports/football/roster
+OK    Navy Midshipmen: 22 coaches from https://navysports.com/sports/football/coaches
+OK    Nebraska Cornhuskers: 24 coaches from https://huskers.com/sports/football/roster
+OK    Nevada Wolf Pack: 26 coaches from https://nevadawolfpack.com/sports/football/coaches
+OK    New Mexico Lobos: 20 coaches from https://golobos.com/sports/football/roster
+OK    New Mexico State Aggies: 22 coaches from https://nmstatesports.com/sports/football/coaches
+OK    North Carolina Tar Heels: 15 coaches from https://goheels.com/sports/football/coaches
+OK    North Dakota State Bison: 22 coaches from https://gobison.com/sports/football/coaches
+OK    North Texas Mean Green: 23 coaches from https://meangreensports.com/sports/football/coaches
+OK    Northern Illinois Huskies: 13 coaches from https://niuhuskies.com/sports/football/coaches
+OK    Notre Dame Fighting Irish: 11 coaches from https://fightingirish.com/sports/football/roster
+OK    Ohio Bobcats: 25 coaches from https://ohiobobcats.com/sports/football/coaches
+OK    Ohio State Buckeyes: 37 coaches from https://ohiostatebuckeyes.com/sports/football/coaches
+OK    Oklahoma Sooners: 31 coaches from https://soonersports.com/sports/football/coaches
+OK    Oklahoma State Cowboys: 37 coaches from https://okstate.com/sports/football/coaches
+OK    Old Dominion Monarchs: 18 coaches from https://odusports.com/sports/football/roster
+OK    Ole Miss Rebels: 36 coaches from https://olemisssports.com/sports/football/coaches
+OK    Oregon Ducks: 37 coaches from https://goducks.com/sports/football/coaches
+OK    Oregon State Beavers: 30 coaches from https://osubeavers.com/sports/football/coaches
+OK    Penn State Nittany Lions: 36 coaches from https://gopsusports.com/sports/football/roster
+OK    Pittsburgh Panthers: 29 coaches from https://pittsburghpanthers.com/sports/football/coaches
+OK    Purdue Boilermakers: 30 coaches from https://purduesports.com/sports/football/roster
+OK    Rice Owls: 25 coaches from https://riceowls.com/sports/football/coaches
+OK    Rutgers Scarlet Knights: 31 coaches from https://scarletknights.com/sports/football/coaches
+OK    SMU Mustangs: 36 coaches from https://smumustangs.com/sports/football/coaches
+OK    Sacramento State Hornets: 25 coaches from https://hornetsports.com/sports/football/coaches
+OK    Sam Houston Bearkats: 27 coaches from https://gobearkats.com/sports/football/staff
+OK    San Diego State Aztecs: 26 coaches from https://goaztecs.com/sports/football/roster
 OK    San Jose State Spartans: 18 coaches from https://sjsuspartans.com/sports/football/roster
+OK    South Alabama Jaguars: 22 coaches from https://usajaguars.com/sports/football/coaches
+OK    South Carolina Gamecocks: 13 coaches from https://gamecocksonline.com/sports/football/roster
+OK    South Florida Bulls: 42 coaches from https://gousfbulls.com/sports/football/roster
+OK    Southern Miss Golden Eagles: 28 coaches from https://southernmiss.com/sports/football/coaches
+OK    Stanford Cardinal: 27 coaches from https://gostanford.com/sports/football/roster
+OK    Syracuse Orange: 38 coaches from https://cuse.com/sports/football/coaches
 OK    TCU Horned Frogs: 31 coaches from https://gofrogs.com/sports/football/coaches
+OK    Temple Owls: 50 coaches from https://owlsports.com/sports/football/staff
+OK    Tennessee Volunteers: 44 coaches from https://utsports.com/sports/football/coaches
+OK    Texas A&M Aggies: 42 coaches from https://12thman.com/sports/football/roster
+OK    Texas Longhorns: 40 coaches from https://texaslonghorns.com/sports/football/coaches
+OK    Texas State Bobcats: 27 coaches from https://txst.com/sports/football/coaches
+OK    Texas Tech Red Raiders: 27 coaches from https://texastech.com/sports/football/coaches
+OK    Toledo Rockets: 20 coaches from https://utrockets.com/sports/football/coaches
+OK    Troy Trojans: 27 coaches from https://troytrojans.com/sports/football/coaches
+OK    Tulane Green Wave: 26 coaches from https://tulanegreenwave.com/sports/football/coaches
+OK    Tulsa Golden Hurricane: 21 coaches from https://tulsahurricane.com/sports/football/coaches
+OK    UAB Blazers: 28 coaches from https://uabsports.com/sports/football/roster
+OK    UCF Knights: 26 coaches from https://ucfknights.com/sports/football/roster
+OK    UCLA Bruins: 29 coaches from https://uclabruins.com/sports/football/roster
+OK    UConn Huskies: 31 coaches from https://uconnhuskies.com/sports/football/coaches
+OK    UMass Minutemen: 36 coaches from https://umassathletics.com/sports/football/coaches
+OK    UNLV Rebels: 25 coaches from https://unlvrebels.com/sports/football/coaches
+OK    USC Trojans: 30 coaches from https://usctrojans.com/sports/football/coaches
+OK    UTEP Miners: 19 coaches from https://utepminers.com/sports/football/coaches
+OK    UTSA Roadrunners: 26 coaches from https://goutsa.com/sports/football/roster
+OK    Utah State Aggies: 27 coaches from https://utahstateaggies.com/sports/football/coaches
+OK    Utah Utes: 26 coaches from https://utahutes.com/sports/football/coaches
+OK    Vanderbilt Commodores: 45 coaches from https://vucommodores.com/sports/football/roster
+OK    Virginia Cavaliers: 21 coaches from https://virginiasports.com/sports/football/roster
+OK    Wake Forest Demon Deacons: 30 coaches from https://godeacs.com/sports/football/coaches
 OK    Washington Huskies: 36 coaches from https://gohuskies.com/sports/football/coaches
+OK    Washington State Cougars: 25 coaches from https://wsucougars.com/sports/football/roster
 OK    West Virginia Mountaineers: 24 coaches from https://wvusports.com/sports/football/coaches
+OK    Western Kentucky Hilltoppers: 30 coaches from https://wkusports.com/sports/football/coaches
+OK    Western Michigan Broncos: 27 coaches from https://wmubroncos.com/sports/football/coaches
 OK    Wisconsin Badgers: 35 coaches from https://uwbadgers.com/sports/football/coaches
+OK    Wyoming Cowboys: 17 coaches from https://gowyo.com/sports/football/coaches

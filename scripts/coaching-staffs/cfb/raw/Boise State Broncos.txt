@@ -2,13 +2,22 @@ HC: Spencer Danielson
 OC: Nate Potter & Zak Hill
 DC: Erik Chinander & Terrence Brown
 ST: Stacy Collins
-Jabril Frazier | Run game coordinator/edge rushers
-Tim Keane | Run game coordinator/offensive line
-Alvis Whitted | Passing game coordinator/wide receivers
+Stacy Collins | Assistant/Linebackers
+Terrence Brown | Defensive Backs
+Zak Hill | Quarterbacks
+Jabril Frazier | Run Game Coordinator / EDGEs
+Tim Keane | Run Game Coordinator / Offensive Line
+Alvis Whitted | Pass Game Coordinator / Wide Receivers
 D. J. Killings | Cornerbacks
-Frank Maile | Defensive line
-James Montgomery | Running backs
-Justin Udy | Tight ends
-Derrick McMahen | Assistant defensive backs
-Stiles Satterlee | Assistant linebackers
-Demitri Washington | Assistant defensive line
+Frank Maile | Defensive Line
+James Montgomery | Running Backs
+Justin Udy | Tight Ends
+Derrick McMahen | Assistant Defensive Backs
+Taylor Pope | Assistant Wide Receivers
+Stiles Satterlee | Assistant Linebackers
+Demitri Washington | Assistant Defensive Line
+Dirk Koetter | Senior Analyst
+Chris Strausser | Senior Offensive Analyst
+Devon McPeek | Special Teams Analyst
+Kenny Zamberlin | Offensive Quality Control
+Zach Holmes | Offensive Quality Control
