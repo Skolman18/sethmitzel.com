@@ -138,7 +138,7 @@ def wiki_pages(titles):
     out = {}
     for i in range(0, len(titles), 20):
         chunk = titles[i:i + 20]
-        for attempt in range(4):
+        for attempt in range(3):
             try:
                 r = S.post(API, data={'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main',
                                       'titles': '|'.join(chunk), 'redirects': 1, 'format': 'json', 'formatversion': 2, 'maxlag': 5},
@@ -148,7 +148,7 @@ def wiki_pages(titles):
                     raise ValueError(d['error'].get('code'))
                 break
             except Exception as e:
-                log(f'  wiki retry {attempt}: HTTP {getattr(r, "status_code", "?")} {e!r} {getattr(r, "text", "")[:120]!r}'); time.sleep(5 * (attempt + 1))
+                log(f'  wiki retry {attempt}: HTTP {getattr(r, "status_code", "?")} {e!r} {getattr(r, "text", "")[:120]!r}'); time.sleep(4 * (attempt + 1))
         else:
             continue
         q = d.get('query', {})
@@ -424,43 +424,67 @@ def build_history():
             people.setdefault(n, set()).update(keys)
     for n, _, _ in data['former']:
         people.setdefault(n, set()).add('*')
-    names = sorted(people)
-    cands = []
-    for n in names:
-        cands += [f'{n} (American football)', f'{n} (American football coach)', f'{n} (coach)', n]
-    pages = wiki_pages(cands)
-    hist, src, miss = {}, {}, 0
-    for n in names:
-        need = people[n]
-        got = None
-        for c in (f'{n} (American football)', f'{n} (American football coach)', f'{n} (coach)', n):
-            pg = pages.get(c)
-            if not pg:
-                continue
-            title, text = pg
-            if 'may refer to' in text[:3000] or '{{disambiguation' in text.lower() or '{{hndis' in text.lower():
-                continue
-            box = infobox(text)
-            if not box or 'coach' not in box.lower():
-                continue
-            body = text.lower()
-            if '*' not in need and not any(w.lower() in body for w in need if len(w) > 2):
-                continue   # a different person with the same name
-            car = career(box)
-            if car:
-                got = (title, car)
-                break
-        if got:
-            hist[n] = got[1]
-            src[n] = got[0]
-        else:
-            miss += 1
-    out = {'built': dt.date.today().isoformat(), 'careers': hist, 'pages': src}
+    # Lookups are cached so each run only checks coaches it hasn't seen in 30 days, within a time budget.
+    cache_f = HERE / 'wiki-cache.json'
+    cache = json.loads(cache_f.read_text()) if cache_f.exists() else {}
+    today = dt.date.today()
+    fresh = lambda n: n in cache and (today - dt.date.fromisoformat(cache[n]['checked'])).days < 30
+    prio = {}
+    for a, rows in data['nfl'].items():
+        for n, _, r in rows:
+            prio[n] = min(prio.get(n, 9), 0 if r in ('HC', 'OC', 'DC', 'STC') else 2)
+    for tm in data['cfb']:
+        for n, _, r in tm['s']:
+            prio[n] = min(prio.get(n, 9), 1 if r in ('HC', 'OC', 'DC', 'STC') else 3)
+    for n in data.get('hot', {}).get('list', {}):
+        prio[n] = 0
+    for n, _, _ in data['former']:
+        prio[n] = min(prio.get(n, 9), 1)
+    todo = sorted((n for n in people if not fresh(n)), key=lambda n: (prio.get(n, 9), n))
+    log(f'Careers: {len(todo)} coaches to look up ({len(people) - len(todo)} cached)')
+    t0 = time.time()
+    done = 0
+    for i in range(0, len(todo), 10):
+        if time.time() - t0 > 20 * 60:
+            log(f'  time budget used; {len(todo) - i} left for the next run'); break
+        batch = todo[i:i + 10]
+        cands = []
+        for n in batch:
+            cands += [f'{n} (American football)', f'{n} (American football coach)', n]
+        pages = wiki_pages(cands)
+        for n in batch:
+            need = people[n]
+            got = None
+            for c in (f'{n} (American football)', f'{n} (American football coach)', n):
+                pg = pages.get(c)
+                if not pg:
+                    continue
+                title, text = pg
+                low = text.lower()
+                if 'may refer to' in low[:3000] or '{{disambiguation' in low or '{{hndis' in low:
+                    continue
+                box = infobox(text)
+                if not box or 'coach' not in box.lower():
+                    continue
+                if '*' not in need and not any(w.lower() in low for w in need if len(w) > 2):
+                    continue   # a different person with the same name
+                car = career(box)
+                if car:
+                    got = (title, car)
+                    break
+            cache[n] = {'title': got[0] if got else '', 'career': got[1] if got else [], 'checked': today.isoformat()}
+            done += 1
+        if i % 200 == 0:
+            log(f'  checked {done}/{len(todo)}')
+    cache_f.write_text(json.dumps(cache, separators=(',', ':'), ensure_ascii=False))
+    hist = {n: v['career'] for n, v in cache.items() if v['career'] and n in people}
+    src = {n: v['title'] for n, v in cache.items() if v['career'] and n in people}
+    out = {'built': today.isoformat(), 'careers': hist, 'pages': src}
     (ROOT / 'coaching-history.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False))
-    log(f'Careers: {len(hist)} of {len(names)} coaches matched to a Wikipedia article with a coaching career ({miss} not found)')
-    for n in ('Andy Reid', 'Kevin O\'Connell', 'Kirby Smart', 'Ryan Day', 'Dave Toub'):
+    log(f'Careers: {len(hist)} of {len(people)} coaches have a Wikipedia coaching career on file')
+    for n in ('Andy Reid', "Kevin O'Connell", 'Kirby Smart', 'Ryan Day', 'Dave Toub', 'Drew Petzing'):
         if n in hist:
-            log(f'  sample {n}: {hist[n][:6]}')
+            log(f'  sample {n}: {hist[n][:8]}')
 
 
 def main():

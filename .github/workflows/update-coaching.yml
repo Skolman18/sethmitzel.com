@@ -8,10 +8,11 @@ on:
     paths: ["scripts/coaching-staffs/update.py", ".github/workflows/update-coaching.yml"]
 permissions:
   contents: write
-concurrency: { group: coaching, cancel-in-progress: false }
+concurrency: { group: coaching, cancel-in-progress: true }
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +21,7 @@ jobs:
       - run: python scripts/coaching-staffs/update.py
       - name: Commit if changed
         run: |
-          git add coaching-staffs.json coaching-history.json scripts/coaching-staffs
+          git add coaching-staffs.json coaching-history.json scripts/coaching-staffs || true
           if ! git diff --cached --quiet; then
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
