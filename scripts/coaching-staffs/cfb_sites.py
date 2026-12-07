@@ -78,8 +78,9 @@ SITES = {
     'Louisiana Tech Bulldogs': 'latechsports.com', 'Marshall Thundering Herd': 'herdzone.com', 'Old Dominion Monarchs': 'odusports.com',
     'South Alabama Jaguars': 'usajaguars.com', 'Southern Miss Golden Eagles': 'southernmiss.com', 'Troy Trojans': 'troytrojans.com',
 }
-PATHS = ['/sports/football/coaches', '/sports/football/coaches/', '/sports/football/roster/coaches', '/sports/football/roster',
-         '/sports/football/staff', '/staff-directory']
+# football pages only: the athletics-wide staff directory mixes in every sport's head coach
+PATHS = ['/sports/football/coaches', '/sports/football/roster/coaches', '/sports/football/roster', '/sports/football/staff',
+         '/sports/fball/coaches', '/sports/m-footbl/coaches']
 
 KEEP = re.compile(r'coach|coordinator|analyst|quality control|\bqc\b|graduate assistant|\bga\b|strength|conditioning|consultant|'
                   r'quarterbacks|running backs|wide receivers|receivers|tight ends|offensive line|defensive line|linebackers|'
@@ -173,30 +174,50 @@ def parse(html):
     return rows
 
 
+def norm(n):
+    return re.sub(r'[^a-z]', '', n.lower().replace(' jr', '').replace(' iii', '').replace(' ii', ''))
+
+
+def known_names(team):
+    head, rest = read_raw(HERE / 'cfb' / 'raw' / f'{team}.txt')
+    k = {}
+    for v in head.values():
+        for p in v.split(' & '):
+            p = p.replace(' (interim)', '').strip()
+            if p and p not in ('-', 'VACANT'):
+                k[norm(p)] = p
+    for l in rest:
+        if '|' in l:
+            p = l.split('|')[0].strip(); k[norm(p)] = p
+    return k
+
+
 def fetch(team):
     dom = SITES.get(team)
     if not dom:
         return team, None, 'no site on file'
+    known = known_names(team)
     best, note, diag = None, '', []
     for path in PATHS:
         url = f'https://{dom}{path}'
         try:
             r = requests.get(url, headers=UA, timeout=25)
         except Exception as e:
-            note = f'{url}: {type(e).__name__}'; continue
+            note = f'{url}: {type(e).__name__}'; diag.append(note); continue
         if r.status_code != 200:
-            note = f'{url}: HTTP {r.status_code}'; continue
-        rows = parse(r.text)
+            note = f'{url}: HTTP {r.status_code}'; diag.append(note); continue
         h = r.text
-        diag.append(f'{path}: {len(h)} bytes, {len(rows)} rows, markers=' + ','.join(k for k in ('s-person-card', 'sidearm', '__NUXT', 'firstName', 'wmt', 'roster/coaches', '<table') if k in h))
-        if not best or len(rows) > len(best[1]):
-            best = (url, rows)
-        if len(rows) >= 12 and any(is_hc(t) for _, t in rows):
+        rows = parse(h)
+        ov = sum(norm(n) in known for n, _ in rows)
+        diag.append(f'{path} -> {r.url}: {len(h)} bytes, {len(rows)} rows, {ov} known, markers=' + ','.join(k for k in ('s-person-card', 'sidearm', '__NUXT', 'firstName', 'wmt', 'roster/coaches', '<table') if k in h))
+        if len(rows) <= 70 and (not best or (ov, len(rows)) > (best[2], len(best[1]))):
+            best = (url, rows, ov)
+        if len(rows) >= 12 and ov >= 3 and any(is_hc(t) for _, t in rows):
             break
         time.sleep(0.5)
     DIAG[team] = diag
     if not best:
-        return team, None, note
+        return team, None, note or 'no usable page'
     return team, best, ''
 
 
@@ -243,10 +264,18 @@ def main():
         head, rest = read_raw(f)
         if not best:
             log.append(f'KEPT  {team}: {note}'); continue
-        url, rows = best
+        url, rows, ov_n = best
+        known = known_names(team)
+        rows = [(known.get(norm(n), n), t) for n, t in rows]          # keep the spelling the rest of the data uses
         hcs = [n for n, t in rows if is_hc(t)]
+        need = min(2, len(known))
         if len(rows) < 8 or not hcs:
             log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); continue
+        if ov_n < need:
+            log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); continue
+        old_hc = head.get('HC', '').replace(' (interim)', '')
+        if old_hc not in ('', '-', 'VACANT') and norm(hcs[0]) != norm(old_hc) and ov_n < 3:
+            log.append(f'KEPT  {team}: site says head coach is {hcs[0]}, we have {old_hc}, too few other matches to trust it'); continue
         new = {}
         o = ov.get(team, {}).get('HC')
         if head.get('HC') == 'VACANT' or o:
@@ -272,7 +301,7 @@ def main():
         f.write_text('\n'.join(f'{k}: {new.get(k) or "-"}' for k in ('HC', 'OC', 'DC', 'ST')) + '\n' + '\n'.join(lines) + '\n')
         updated += 1
         if head.get('HC', '').replace(' (interim)', '') != new['HC'].replace(' (interim)', ''):
-            log.append(f'HC    {team}: {head.get("HC")} -> {new["HC"]} (school site)')
+            log.append(f'HC    {team}: {head.get("HC")} -> {new["HC"]} (school site; check)')
         log.append(f'OK    {team}: {len(rows)} coaches from {url}')
     log.sort()
     dbg = []

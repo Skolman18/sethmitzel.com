@@ -1,130 +1,20 @@
-HC: John Szefc
+HC: James Franklin
 OC: Ty Howle
 DC: Brent Pry
 ST: Doug Shearer
-Sarah Bennett | Coordinator, Athletic Communications (Volleyball, Track & Field/Cross Country)
-Alex Feuerstein | Director, Business Operations/Insurance Coordinator
-Kurt Elbin | Associate Head Coach, Offense & Recruiting Coordinator
-Tyler Hanson | Assistant Coach, Catchers/Scouting & Assistant Recruiting Coordinator
-Doug Willey | Assistant Coach, Pitching
-Gehrig Ebel | Volunteer Assistant Coach
-Mike Young | Head Coach
-Chester Frazier | Associate Head Coach
-J.D. Byers | Assistant Coach
-David Moats | Assistant Coach
-Hunter Cattoor | Assistant Coach
-Stephanie Ballein | Associate AD, Chief of Staff
-Ace Custis | Special Assistant to the Head Coach
-Rob Lowery | Coaching Assistant
-Austin Howard | Assistant Video Coordinator & Assistant Director of Player Personnel
-Megan Duffy | Head Coach
-Itoro Coleman | Associate Head Coach
-Jen Hoover | Assistant Coach
-Sharnee Zoll | Assistant Coach & Recruiting Coordinator
-Ke'Sha Blanton | Assistant Coach
-Jerod McCullen | Director of Recruiting, Assistant Coach
-Sam Hertzog | Graduate Assistant
-Annay Chakravorty | Data Science and Analytics Coordinator
-Dorrie Josey | Business Services Analyst
-Ryan Schultz | Graphic Design Coordinator
-Jerry Cheynet | Coordinator, Operations
-Lester Karlin | Coordinator, Grounds
-Jamie Epperly | Coordinator, Landscaping
-James Franklin | Head Coach
-Norval McKenzie | Assistant Head Coach / Run Game Coordinator / Running Backs Coach
-Brent Pry | Linebackers Coach
-Ty Howle | Tight Ends Coach
-Vic Hall | Defensive Recruiting Coordinator / Nickels Coach
-Anthony Midget | Pass Game Coordinator / Safeties Coach
-Fontel Mines | Offensive Recruiting Coordinator / Wide Receivers Coach
-Matt Moore | Offensive Line Coach
-Danny O'Brien | Quarterbacks Coach
-Nick Perry | Cornerbacks Coach
-Sean Spencer | Run Game Coordinator / Defensive Line Coach
-Ryan Alexander | Assistant Offensive Line Coach
-Arketa Banks | Assistant Running Backs Coach
-Josh Conklin | Senior Defensive Analyst
-Brian Crist | Senior Offensive Analyst for Defense
-Jens Danielsen | Assistant Offensive Line Coach
-Brayden DeVault-Smith | Assistant Cornerbacks Coach
-Jeron Gouveia-Winslow | Assistant Safeties Coach
-Jan Johnson Jr. | Assistant Defensive Line Coach/Quality Control
-Mike Moyseenko | Assistant Quarterbacks Coach
-Cam Phillips | Assistant Wide Receivers Coach
-Danny Rocco | Senior Defensive Analyst for Offense
-David Rocco | Assistant Tight Ends Coach
-Warren Ruggiero | Senior Offensive Analyst
-Pat Shepard | Assistant Special Teams Coach
-Derrick Tangelo | Assistant Defensive Line Coach
-Greg Wood | Assistant Special Teams Coach
-Kevin Threlkel | Associate AD, Chief of Staff
-Heidi Erb | Director of Internal Operations & Head Coach Logistics
-Joshua Phillips | Senior Director of Football Coaching Video
-John Cencerik | Assistant Director of Football Coaching Video
-Keegan deBernard | Coordinator of Football Social Media & Photography
-Brian Sharp | Head Coach
-Dan Ruyle | Assistant Coach
-Carol Robertson | Head Coach
-Russell Abbott | Associate Head Coach
-Heather Abbott | Coordinator / Human Resources
-Kristen Skiera | Head Coach
-Molly Dunphey | Assistant Coach
-Erik Hultgren | Assistant Coach
-Olivia Adamson | Assistant Coach
-Hayden Nesbitt | Coordinator, Marketing & Fan Development
-Sam Ingles | Coordinator, Marketing & Fan Development
-Mike Brizendine | Head Coach
-Patrick McSorley | Associate Head Coach
-Jeff Kinney | Associate Head Coach
-Kyle Renfro | Assistant Coach
-Drew Kopp | Associate Head Coach
-Matt Gwilliam | Assistant Coach
-Preston Burpo | Assistant Coach
-James Poland | Video Analysis and Player Development Coach
-Pete D'Amour | Head Coach
-Mike Lewis | Associate Head Coach
-Josh Johnson | Assistant Coach
-Huemul Mata | Assistant Coach
-MJ Abernathy | Student Assistant Coach
-Josh Larrick | Head Coach
-Kelly Krantz | Dance Coach
-Timothy Frye | Assistant Coach - Cheer
-Meridith Long | Tutor Coordinator
-Lauryn McDaniels | Coordinator / Student-Athlete Development
-Ryan Hawkins | Head Diving Coach
-Steve Steketee | Associate Head Coach
-Albert Subirats | Associate Head Coach/Men's Recruiting Coordinator
-Mason Revis | Assistant Coach
-Emily Claesson | Assistant Coach
-Ben Herboth | Assistant Diving Coach
-Reka Gyorgy | Director of Operations/Assistant Coach
-Jim Thompson | Head Coach
-Chip Webb | Assistant Coach
-Aaron Marchetti | Assistant Coach
-Omar El Allami | Assistant Coach
-Terry Ann Zawacki-Holdren | Head Coach
-Megan Forster | Assistant Coach
-Bronte Murgett | Assistant Coach
-Vikranth Reddy | Assistant Coach
-Tara Gorinsek | Student Coach
-Taylor Rieckert | Student Coach
-Alan Dunson | Associate Head Coach (Sprints, Hurdles & Relays)
-Tim Sykes | Associate Head Coach / Distance & Cross Country
-Bob Phillips | Assistant Coach (Pole Vault)
-Cleopatra Borel | Assistant Coach (Throws)
-John Ellis | Assistant Coach (Jumps & Multis)
-Hannah Long | Assistant Coach (Distance)
-Rachel Baxter | Assistant Coach (Jumps & Pole Vault)
-Cory Byrd | Volunteer Assistant Coach (Sprints)
-Mike Burnop | Football & Men's Basketball Analyst
-Marci Byers | Head Coach
-Caleb Adams | Assistant Coach
-William Tatge | Assistant Coach
-Victoria Brisack | Assistant Coach & Recruiting Coordinator
-Sam Latona | Recruiting Coordinator
-Tony Robie | Head Coach
-Jared Frayer | Associate Head Coach
-Jared Haught | Assistant Coach
-James Green | Assistant Coach
-Ty Walz | Assistant Coach
-Tucker Davidson | Chief of Staff
+Norval McKenzie | Assistant head coach/run game coordinator/running backs
+Vic Hall | Nickels
+Anthony Midget | Pass game coordinator/safeties
+Fontel Mines | Wide receivers
+Matt Moore | Offensive line
+Danny O'Brien | Quarterbacks
+Nick Perry | Cornerbacks
+Sean Spencer | Run game coordinator/defensive line
+Ryan Alexander | Assistant offensive line
+Arketa Banks | Assistant running backs
+Brayden DeVault-Smith | Assistant cornerbacks
+Jan Johnson Jr. | Assistant linebackers
+Mike Moyseenko | Assistant quarterbacks
+Cam Phillips | Assistant wide receivers
+David Rocco | Associate tight ends
+Pat Shepard | Assistant special teams

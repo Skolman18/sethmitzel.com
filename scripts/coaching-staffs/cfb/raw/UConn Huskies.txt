@@ -1,29 +1,14 @@
 HC: Jason Candle
-OC: Nunzio Campanile & Marquel Blackwell
+OC: Nunzio Campanile
 DC: Ryan Manalac
 ST: Pat Cashmore
-Max Wray | Assistant Coach - Tight Ends
-Kerry Dixon | Assistant Coach - Wide Receivers
-Nate Cole | Assistant Coach - Running Backs
-John Morookian | Assistant Coach - Offensive Line
-Marquel Blackwell | Assistant Coach - / Quarterbacks
-Rod Chance | Assistant Coach - Pass Game Coordinator / Cornerbacks
-Robert Weiner | Associate Head Coach - QBs
-Mickey Jacobs | Assistant Coach - Linebackers
-Jay Anderson | Assistant Coach - Safeties
-Brooks Jenkins | Defensive Tackles Coach
-Joe Schaefer | Assistant Coach - Defensive Line
-Junior Collins | Assistant Wide Receivers Coach
-Daryl Ely | Assistant Defensive Backs Coach
-Bo Buttermore | Assistant Linebackers Coach
-Nik Kessel | Assistant Special Teams Coach
-Phill Guard | Assistant Offensive Line Coach
-Brock Hillyer | Offensive Analyst
-Jake DelCampo | Defensive Assistant
-Nate Atkins | Defensive Analyst
-Brady Lichtenberg | Offensive Analyst
-Brad Bichey | Director of Football Strength and Conditioning
-Christian Klinec | Associate Director of Football Strength and Conditioning
-Corbin Green | Assistant Strength and Conditioning Coach
-Mike Fiorito | Assistant Strength and Conditioning Coach
-Jabari Taylor | Strength and Conditioning Intern
+Max Wray | Tight ends
+Kerry Dixon | Wide receivers
+Nate Cole | Running backs
+John Morookian | Offensive line
+Rod Chance | Passing game coordinator/cornerbacks
+Robert Weiner | Associate head coach/quarterbacks
+Mickey Jacobs | Linebackers
+Jay Anderson | Safeties
+Brooks Jenkins | Defensive tackles
+Joe Schaefer | Defensive line

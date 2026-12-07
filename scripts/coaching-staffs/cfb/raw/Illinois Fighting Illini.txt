@@ -1,122 +1,23 @@
-HC: Dan Hartleb
-OC: Tyler Underwood & Barry Lunney Jr.
-DC: Camryn Crocker
+HC: Bret Bielema
+OC: Barry Lunney Jr.
+DC: Bobby Hauck
 ST: Chris Hurd
-Bess Prim | Assistant Student-Athlete Development Coordinator
-Jaylen Spence | Event Coordinator
-Mason McCann | Facility Operations Coordinator – Atkins Tennis Center, Softball
-Emily Richie | Video Services Coordinator
-Reed Smith | Senior Coordinator, Partnership Strategy
-Julian White | NIL Partnerships Coordinator
-Adam Hobson | Business Strategy Analyst
-Jeremy Dunlap | Facilities Operations Coordinator - State Farm Center
-Mitchell Goines | Facility Operations Coordinator – Armory, Huff Hall, Kenney Gymnasium
-Brody Keith | Facility Operations Coordinator – Ubben Basketball Complex
-Joe Keith | Facility Operations Coordinator – Football Complex
-Matthew Wright | Facility Operations Coordinator – Demirjian Park, Baseball
-Kelsey Clapp | Travel Coordinator
-Kelly Scott | Travel Coordinator
-Jenny King | Insurance Coordinator
-Tank Wright | Associate Head Coach/Director of Football Strength and Conditioning
-Emily Schilling | Director of Strength & Conditioning, Olympic Sports
-GC Yerry | Associate Director of Strength & Conditioning, Football
-Nick Elicone | Assistant Strength & Conditioning Coach, Football
-Kilee Fletcher | Assistant Strength & Conditioning Coach, Women's Basketball
-Henry Aleck | Associate Strength & Conditioning Coach
-Christopher Hamilton | Assistant Strength & Conditioning Coach
-Ryan Armstrong | Assistant Strength & Conditioning Coach
-Patrick McQueen | Strength & Conditioning Mentee (Wrestling, Track & Field, Cross Country)
-CJ McFarland | Assistant Strength & Conditioning Coach, Football
-Jason Jones | Assistant Strength & Conditioning Coach, Football
-Sully Altman | Strength & Conditioning Intern, Football
-MaKayla Gayler | Cheerleading Coach
-Adam Christ | Assistant Coach
-Dillon Napoleon | Assistant Coach
-Curt Courtwright | Assistant Coach
-Brad Underwood | Richmond Family Endowed Head Men’s Basketball Coach
-Orlando Antigua | Associate Head Coach
-Geoff Alexander | Assistant Coach/Recruiting Coordinator
-Tyler Underwood | Assistant Coach
-Camryn Crocker | Assistant Coach
-Zach Hamer | Assistant Coach/Director of Player Development
-Kevin Kruger | Assistant to the Head Coach
-John Keller | Video Coordinator/Director of Technology
-Jack Born | Analyst
-Shauna Green | Head Coach
-Calamity McEntire | Associate Head Coach
-Britney Anderson | Assistant Coach
-DeAntoine Beasley | Assistant Coach
-Emily Durr | Assistant Coach/Director of Recruiting Operations
-Simon Harris | Assistant Coach
-Eric Johannigmeier | Head Cross Country and Distance Coach
-Ashley Smith | Assistant Coach - Distance and Operations
-Kristine Blazevica | Assistant Coach, International Recruiting and Internal Operations Coordinator
-Bret Bielema | Douglas C. and Linda M. Mills Endowed Head Football Coach
-Ronnie Bradford | Secondary Coach
-Roger Cooper | Inside Linebackers Coach
-Jared Elliott | Tight Ends Coach
-Mike Linehan | Defensive Ends Coach
-Archie McDaniel | Outside Linebackers Coach
-Bart Miller | Offensive Line Coach
-Mike Neu | Pass Game Coordinator
-Corey Parker | Defensive Backs Coach
-Artur Sitkowski | Quarterbacks Coach
-Justin Stepp | Wide Receivers Coach
-Jordan Thomas | Defensive Line Coach/Run Game Coordinator
-Tyrone Wheatley | Running Backs Coach
-Ben Miller | Senior Head Coach Analyst & Roster Revenue Share
-Danny Cameron | Senior Offensive Analyst/Assistant Running Backs Coach
-Mark Farley | Senior Offensive Assistant
-Myers Hendrickson | Senior Defensive Analyst/Assistant Secondary Coach
-Harper Cole | Assistant Wide Receivers Coach
-Matt Ellerbrock | Assistant Linebackers Coach
-DeShawn Haney | Assistant Tight Ends Coach
-Robby Hauck | Assistant Defensive Backs Coach
-Steven Koch | Assistant Special Teams Coach
-Alex Panos | Assistant Defensive Line Coach
-Ryan Simerson | Assistant Outside Linebackers Coach
-Ayden Knapik | Student Assistant Coach
-Madison Rayam | Director of Recruiting & Transition Coordinator
-Mike Small | Head Coach
-Justin Bardgett | Associate Head Coach
-Eric Gilpin | Assistant Coach - Operations
-Renee Slone | Head Coach
-Pina Gentile | Assistant Coach
-Daniel Ribeiro | Head Coach
-Don Osborn | Assistant Coach
-Jake Bonnay | Assistant Coach
-Josh Nilson | Head Coach
-Montana Rall | Assistant Coach/Recruiting Coordinator
-Daniel Ungerecht | Assistant Coach
-Jaclyn Bertrand | Assistant Coach
-Katie Hultin | Head Coach
-Sammy Jo Prudhomme | Assistant Coach
-Aulani Whisler | Assistant Coach
-Eric Rossitch | Assistant Coach
-Jenna Hall | Head Softball Coach
-Yolanda McRae | Assistant Coach
-Jeremy Manley | Assistant Coach
-Lilli Piper | Assistant Coach
-Jeana Kempe | Head Coach
-Tricia Grant | Head Diving Coach
-Zach Closson | Assistant Coach
-Brad Dancer | Head Coach
-Tim Kopinski | Assistant Coach
-Jay Grosset | Assistant Coach
-Elizabeth Lumpkin Robinson | Head Coach
-Calvin Song | Associate Head Coach
-Javonie Small | Assistant Coach/Recruiting Coordinator (Sprints, Hurdles and Relays)
-J.C. Lambert | Assistant Coach - Throws
-Dennis Mitchell | Assistant Coach - Pole Vault
-Jaimie Robinson | Assistant Coach - Jumps and Combined Events
-Deanna Price | Assistant Coach - Throws
-Heath Baldwin | Assistant Coach
-Garrett Scantling | Assistant Coach
-Chris Tamas | Head Coach
-Meredith Schamun | Associate Head Coach
-Eli Sharping | Assistant Coach
-Jen Tamas | Assistant Coach
-Jeremy Hunter | Head Coach
-Austin O'Connor | Assistant Coach
-Eric Schultz | Assistant Coach
-Bryan Medlin | Skill Development Coordinator
+Ronnie Bradford | Secondary
+Roger Cooper | Inside linebackers
+Jared Elliott | Tight ends
+Mike Linehan | Defensive ends
+Archie McDaniel | Outside linebackers
+Bart Miller | Offensive line
+Mike Neu | Pass game coordinator
+Corey Parker | Defensive backs
+Artur Sitkowski | Quarterbacks
+Justin Stepp | Wide receivers
+Jordan Thomas | Defensive line/run game coordinator
+Tyrone Wheatley | Running backs
+Danny Cameron | Assistant running backs
+Byron Bell | Assistant offensive line
+Harper Cole | Assistant wide receivers
+Matt Ellerbrock | Assistant linebackers
+Robby Hauck | Assistant defensive backs
+Steven Koch | Assistant special teams
+Alex Panos | Assistant defensive line

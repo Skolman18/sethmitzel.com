@@ -1,130 +1,17 @@
 HC: Ron Rivera
-OC: Nick Rolovich & Mike Saffell & Jordan Somerville & Ike Hilliard
-DC: Michael Hutchings & Da'Von Brown & Ryan Barry
+OC: Jordan Somerville & Ike Hilliard
+DC: Michael Hutchings & Da'Von Brown
 ST: Zach Tinker
-Jason Novak | Head Athletic Performance Coach - Football
-Hank Behrens | Associate Head Coach, Athletic Performance
-Tyler Beachnau | Assistant Athletic Performance Coach
-Paul Cipriano | Assistant Athletic Performance Coach
-Cheryl Cox | Assistant Athletic Performance Coach
-Sebastian Hernandez | Head Athletic Performance Coach - Men’s Basketball
-Scott Hintz | Assistant Athletic Performance Coach
-Brenden Hisao | Assistant Athletic Performance Coach
-Deep Mahein | Assistant Athletic Performance Coach
-Jonathan McCuaig | Assistant Athletic Performance Coach
-Stephen Schwartz | Assistant Athletic Performance Coach
-David Ziemba | Assistant Athletic Performance Coach
-Emma Altamirano | Development Coordinator
-Kris Arden | Learning Specialist Coordinator
-Ed Wright | Academic Advising Coordinator
-Richard DeShong | Information Technology Systems Analyst
-Ben Gaus | Academic Coordinator
-Bryanna Burke | Travel Coordinator
-Michelle Vankomen | Travel Coordinator
-Jeffrey Wright | Travel Coordinator
-Brenna Murray | Associate Chief of Staff and Student-Athlete Development Generalist
-Sam Serrano | Coordinator - Partnership Services
-Reese Renz | Coordinator - Partnership Services
-Minnie Tobias | Athletics Insurance Coordinator
-Kennedy Upshire | Marketing Coordinator
-Chris Bodishbaugh | Assistant Coach (Pitching)
-Brett Wallace | Assistant Coach (Hitting)
-Bob Ralston | Assistant Coach
-Adam Mazarei | Associate Head Coach
-Jarred Jackson | Assistant Coach
-Ken Moses | Assistant Coach
-Matt Scherbenske | Assistant Coach
-Casey Hill | Assistant Coach
-Anthony Rini | Coordinator, Recruiting Operations
-Heidi Heintz | Associate Head Coach
-Travon Bryant | Assistant Coach
-Jenny Huth | Assistant Coach / Recruiting Coordinator
-Eliza Pierre | Assistant Coach
-Kai Felton | Chief of Staff
-Jake Pykkonen | Video Coordinator
-Joseph Mayer | Associate Head Coach
-Dancer Styles | Assistant Coach
-Nicole Matysik | Assistant Coach
-Carrick Denker | Volunteer Assistant Coach
-Ryan Hill | Cross Country Head Coach
-Kieran Minton | Assistant Coach
-Famika Anae | Offensive Line
-Keith Heyward | Defensive Pass Game Coordinator
-Bob Gregory | Inside Linebackers
-Jeff McDaniels | Assistant Quarterbacks
-Sione Ta'ufo'ou | Assistant Inside Linebackers
-Andrew McGraw | Chief Of Staff
-Debbie Schram | Executive Assistant To Head Coach
-Keith Bhonapha | Associate Head Coach/Running Backs
-Steve Haunga | Tight Ends/Run Game Coordinator
-Pat McCann | Offensive Pass Game Coordinator
-Geoff McArthur | Assistant Wide Receivers
-Da'Von Brown | Defensive Backs
-Darrion Daniels | Defensive Line/Pass Rush Specialist
+Nick Rolovich | Associate head coach/quarterbacks
+Steve Haunga | Tight ends/run game coordinator
+Keith Bhonapha | Running backs
+Pat McCann | Pass game coordinator
+Famika Anae | Offensive line
+Keith Heyward | Defensive pass game coordinator
+Darrion Daniels | Defensive line/pass rush specialist
+Bryan Barraza | Edge rushers
+Bob Gregory | Inside linebackers
 Connor Boyd | Safeties
-Bryan Barraza | Edge
-Eddy McGilvra | Assistant Defensive Line
-Duke DaRe | Assistant Defensive Backs
-Ike Hilliard | Wide Receivers
-Lorenzo Alexander | Assistant Edge
-Quintin Somerville | Defensive Analyst
-Rahul Shrestha | Assistant Running Backs
-Ben Hawk Schrider | Takeaway Coordinator / Director of Recruiting Operations
-Peter Ireland | Assistant Coach
-Beverly Terry | Associate Head Coach
-Alexei Vernyi | Assistant Coach, Men's Gymnastics
-Renato Deza | Assistant Coach, Men's Gymnastics
-Rich Stenger | Associate Head Coach
-Brittany McClure | Assistant Coach
-Mya Lauzon | Assistant Coach
-Miki Aderinto | Volunteer Assistant Coach
-Colton Seike | Chief of Staff
-Olivia Memeger | Assistant Coach
-Sorana Larson | Assistant Coach
-Scott Frandsen | Williams Family Men's Rowing Head Coach
-Brandon Shald | Assistant Coach
-Michael Chandler | Assistant Coach
-Luca Vieira | Assistant Coach
-Jack Smith | Assistant Coach
-Kirsten Girard | Assistant Coach
-Kendall Brewer | Assistant Coach/International Recruiting
-Peter Mansfeld | Assistant Coach
-Tom Billups | Associate Head Coach
-Ricardo Gutierrez | Assistant Coach
-Jacob Wilson | Assistant Coach
-Philippe Dupont | Assistant Coach
-Cori Callahan | Associate Head Coach
-Alec Sundly | Assistant Coach
-Andrew Donnery | Assistant Coach
-Julia Ortega | Graduate Assistant
-Camille Corona | Assistant Coach
-Chelsea Rex-Singleton | Assistant Coach
-Frankie Hammoude | Assistant Coach
-David Durden | Director of Swimming & Diving / Ned Spieker Men’s Swim Head Coach
-Noah Yanchulis | Associate Head Coach
-Maya Geringer | Assistant Coach
-Pei Lin | Diving Coach
-Collin Pollard | Assistant Diving Coach
-Keanan Dols | Assistant Coach
-Brody Lewis | Assistant Coach
-Danny Zhang | Assistant Diving Coach
-Andrea Caligiana | Associate Head Coach
-Theodore Hyun-Su Dean | Assistant Coach
-Jaan Kononov | Assistant Coach
-Maegan Manasse | Assistant Coach
-Tyler Burdorff | Assistant Coach (Throws)
-Dan Lefever | Assistant Coach (Vertical Jumps/Multi-Events)
-Ronnye Harrison | Assistant Coach (Sprints/Hurdles/Relays)
-Lissa Olson | Volunteer Assistant Coach (Jumps/Multi-Events)
-Stamatia Scarvelis | Volunteer Assistant Coach (Throws)
-Riley Knott | Volunteer Assistant Coach (Vertical Jumps/Multi-Events)
-Andrew Sato | Assistant Coach
-Cole Murray | Assistant Coach
-Alyssa Andreno | Assistant Coach/Recruiting Coordinator
-Kirk Everist | Ned Spieker Men’s Water Polo Head Coach
-Jeff Tyrrell | Associate Head Coach
-Jakov Belamaric | Assistant Coach
-Heather Petri | Assistant Coach
-Lance Morrison | Assistant Coach
-Mariah Elzy | Ticket Operations Coordinator
-Ben Golden | Ticket Sales & Service Coordinator
+Jeff McDaniels | Assistant quarterbacks
+Geoff McArthur | Assistant wide receivers
+Lorenzo Alexander | Assistant edge rushers

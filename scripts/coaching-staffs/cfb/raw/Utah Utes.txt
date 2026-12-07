@@ -2,27 +2,11 @@ HC: Morgan Scalley
 OC: Kevin McGiven
 DC: Colton Swan
 ST: Sharrieff Shah
-Colton Swan | Linebackers
-Sharrieff Shah | Associate /Cornerbacks
-Mark Atuaia | Assistant Head Coach/Running Backs
-Jordan Gross | Offensive Line
-Chad Bumphis | Wide Receivers
-Luke Wells | Tight Ends
-Luther Elliss | Defensive Tackles
-Inoke Breckterfield | Defensive Ends
 Derrick Odum | Safeties
 Ryan Gunderson | Quarterbacks
-Ryan Blakney | Offensive Analyst
-Alex Gerke | Offensive Line Assistant
-Kammy Delp | Running Backs Assistant
-Marvin Phillip | Tight Ends Assistant
-Brandon Burton | Wide Receivers Assistant
-Vince Conti | Defensive Analyst
-Ryan Nelson | Linebackers Assistant
-Jordan Fogal | Safeties Assistant
-Quincy Watkins | Cornerbacks Assistant
-Stanley Havili | Defensive Tackles Assistant
-Isaac Tillett | Defensive Ends Assistant
-Jake Cookus | Senior Analyst/Kickers, Punters & Snappers
-Dom Conti | Special Teams Analyst
-AJ Pataialii | Defensive Quality Control
+Luther Elliss | Defensive tackles
+Inoke Breckterfield | Defensive ends
+Chad Bumphis | Wide receivers
+Mark Atuaia | Assistant head coach/running backs
+Jordan Gross | Offensive line
+Luke Wells | Tight ends

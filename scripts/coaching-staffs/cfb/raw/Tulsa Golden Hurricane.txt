@@ -1,22 +1,6 @@
 HC: Tre Lamb
 OC: Kevin Barbay & Ty Darlington
 DC: Josh Reardon & Mike Gray
-ST: Carter Barfield
-Ty Darlington | Tight Ends Coach
-Dominique Davenport | Running Backs Coach
-BJ Johnson | Wide Receivers Coach
-Joe Scelfo | Run Game Coordinator / Offensive Line Coach
-Josh Reardon | Safeties Coach
-Hakim Gray | Defensive Line Coach
-Mike Gray | Linebackers Coach
-Dominique Franks | Passing Game Coordinator / Nickels Coach
-Cam Haney | Cornerbacks Coach
-Tyler Dell | Inside Receivers Coach
-Kurt Huff | Offensive Analyst
-Nic Lauderdale | Special Teams Analyst
-Jake Rand | Defensive Analyst
-Peyton Thompson | Defensive Analyst
-John Beckley | Outside Linebackers
-Nick Ast | Offense Quality Control
-Ravi Savitala | Chief of Staff
-Chris Scelfo | Special Assistant to the Head Coach
+ST: -
+BJ Johnson | Wide receivers
+Cam Haney | Cornerbacks

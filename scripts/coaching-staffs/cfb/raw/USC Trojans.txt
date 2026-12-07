@@ -1,112 +1,16 @@
-HC: Eric Musselman
-OC: Luke Huard & Dennis Simmons
+HC: Lincoln Riley
+OC: Luke Huard
 DC: Gary Patterson
-ST: Ryan Dougherty & Mike Ekeler
-Katie Mancia | Office Coordinator
-Brandee Walton | Galen Center Administrative Coordinator
-Lauren Wilson | Email Marketing Coordinator
-Russell Iuliano | Business Strategy Analyst
-Kathleen Overbaugh | Business Strategy Analyst
-Ariana Oliver | Marketing Coordinator
-Alondra Rodriguez | Marketing Coordinator
-Mike Guerra | Facilities Management Coordinator
-Izzy Quintero | Assistant Sports Performance Coach
-Sam Smith | Assistant Sports Performance Coach
-Kevin Stark | Assistant Sports Performance Coach
-Lionel Montenegro | Tutorial Coordinator
-Nicholas Thornton | Eligibility and Data Coordinator/Academic Advisor
-Sophia Reynolds | Sales Coordinator
-Bennie Marshall | Sales Coordinator
-Jordan Turner | Sales Coordinator
-Andy Stankiewicz | Head Baseball Coach
-Sergio Brown | Assistant Coach
-Bill Mosiello | Assistant Coach
-Keith Zuniga | Assistant Coach - Pitching
-Will Conroy | Assistant Coach
-Anthony Ruta | Assistant Coach
-Michael Musselman | Assistant Coach
-Earl Boykins | Assistant Coach
-Caleb Cline | Player Development/Recruiting Coordinator
-Brad Davidson | Assistant Coach
-Lindsay Gottlieb | Head Women's Basketball Coach
-Beth Burns | Associate Head Coach
-Willnett Crockett | Assistant Coach / Recruiting Coordinator
-Nikki Blue | Assistant Coach
-Courtney Jaco | Assistant Coach
-Jonathan Yim | Assistant Coach
-Dain Blanton | Head Coach
-Gustavo Rocha | Associate Head Coach
-Kristi Tekavec | Assistant Coach
-Sean Brosnan | Assistant Coach, Distance and Cross Country
-Lincoln Riley | C. & J. Elerding Head Football Coach
-Ryan Dougherty | Specialists Coach
-Zach Hanson | Offensive Line Coach / Run Game Coordinator
-Luke Huard | Quarterbacks Coach
-Anthony Jones Jr. | Assistant Head Coach for Offense / Running Backs Coach
-Shaun Nua | Defensive Ends Coach
-Trovon Reed | Cornerbacks Coach
-Rob Ryan | Assistant Head Coach for Defense
-Chad Savage | Tight Ends / Inside Receivers Coach
-Dennis Simmons | Assistant / / Wide Receivers Coach
-AJ Howard | Outside Linebackers Coach
-Skyler Jones | Defensive Tackles Coach
-Spencer Jones | Offensive Analyst / Quarterbacks
-John McDonell | Senior Offensive Analyst / Offensive Line
-Bookie Radley-Hiles | Defensive Analyst
-Gordon Redfield-Gale | Defensive Analyst
-Matthew Ryan | Defensive Analyst
-Mike Ekeler | Linebackers Coach
-Paul Gonzales | Safeties Coach / Defensive Pass Game Coordinator
-Sam Carter | Assistant Secondary Coach / Nickels
-Noah Knoell | Special Teams / Defensive Analyst
-Chris Meyers | Run Game Specialist / Assistant Offensive Line and Tight Ends Coach
-Lee Morris | Offensive Analyst
-Asante Das | Offensive Analyst
-Dakota Prukop | Defensive Analyst / Defensive Game Strategy Specialist
-Mark Hankins | Head Coach
-Kolton Lapa | Assistant Coach
-Justin Silverstein | Head Coach
-Beth Wu | Assistant Coach
-Kevin Sverduk | Women's Golf Consultant
-Sam Apuzzo | Head Coach
-Sydney Scales | Assistant Coach
-Caroline Steele | Assistant Coach
-Jenika Cuocco | Assistant Coach
-Kelsie Chaudoin | Head Women's Rowing Coach
-Allison Foster | Associate Head Coach
-Jake Power | Assistant Coach / Coxswain and International Recruit Contact
-Larkin Brown | Assistant Coach / Domestic Recruit Contact
-Sugar Shinohara | Assistant Coach
-Ahmad Brown | Assistant Coach
-Lea Maurer | Peter Daland Endowed Swimming Coach Chair
-Meghan Hawthorne | Associate Head Coach
-Kevin Rapien | Associate Head Coach
-Keith Dawley | Assistant Coach
-Brooks Fail | Assistant Coach
-Hongping Li | Head Diving Coach
-Kevin McMahon | Diving Assistant Coach
-Brett Masi | Men's Tennis Head Coach
-Marc Lucero | Men's Tennis Associate Head Coach
-Sebastian Fanselow | Men's Tennis Assistant Coach
-Alison Swain | Women's Tennis Head Coach
-Omar El Kheshen | Women's Tennis Assistant Coach
-Adham Gaber | Women's Tennis Assistant Coach
-Karl Goodman | Assistant Coach, Sprints
-Martin Maric | Assistant Coach, Throws
-Brenton Emanuel | Assistant Coach, Sprints and Hurdles
-Dino Dodig | Assistant Coach, Jumps and Multis
-Lashinda Demus | Assistant Coach, Sprints and Hurdles
-Jeff Nygaard | Head Coach
-Rory Prager | Associate Head Coach
-Gary Sato | Assistant Coach
-Paul Martinez | Assistant Coach
-Jimmy Kim | Technical Coordinator
-Megan Moenoa | Associate Head Coach
-Matt Jones | Associate Head Coach
-Julian Welsh-White | Assistant Coach
-Marko Pintaric | Men's Head Coach
-William Grant | Assistant Coach & Director of Recruiting
-Alexandru Bucur | Assistant Coach
-Casey Moon | Women's Head Coach
-Christopher Lee | Assistant Coach
-Carlee Kapana | Assistant Coach
+ST: Mike Ekeler & Ryan Dougherty
+Paul Gonzales | Safeties/Defensive Pass Game Coordinator
+Zach Hanson | Offensive Line/Run Game Coordinator
+Anthony Jones Jr. | Assistant Head Coach - Offense/Running Backs
+Skyler Jones | Defensive Tackles
+Shaun Nua | Defensive Ends
+Trovon Reed | Cornerbacks
+Chad Savage | Tight Ends/Passing Game Coordinator
+Dennis Simmons | Assistant Head Coach/Co-Offensive Coordinator/Wide Receivers
+Sam Carter | Assistant Secondary/Nickels
+AJ Howard | Outside Linebackers
+Chris Meyers | Run Game Specialist/Tight Ends
+Rob Ryan | Assistant Head Coach - Defense

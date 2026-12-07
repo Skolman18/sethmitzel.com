@@ -1,13 +1,4 @@
 HC: Shane Beamer
 OC: Kendal Briles
-DC: Torrian Gray & Clayton White
-ST: Matthew Smiley
-Deion Barnes | Defensive Ends/Outside Linebackers Coach
-Kendal Briles | Quarterbacks Coach
-Randy Clements | Offensive Line Coach
-Stan Drayton | Associate Head Coach/Running Backs Coach
-Shawn Elliott | Run Game Coordinator/Tight Ends Coach
-Mike Furrey | Passing Game Coordinator/Wide Receivers Coach
-Torrian Gray | Defensive Backs Coach
-Trey Money | Linebackers Coach
-Travian Robertson | Defensive Line Coach
+DC: Clayton White
+ST: -

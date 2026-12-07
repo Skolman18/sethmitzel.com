@@ -1,18 +1,5 @@
 HC: Chuck Martin
-OC: Gus Ragland
+OC: -
 DC: Bill Brechin
-ST: Johnny Aylward
-James Patton | Offensive Line/Associate HC/Run Game Coordinator
-Bill Brechin | Assistant HC//Linebackers
-Johnny Aylward | Tight Ends
-Andy Cruse | Wide Receivers
-Chris Hudson | Running Backs
-Gus Ragland | Quarterbacks
-Zane Ries | Safeties
-Mitchell White | Defensive Backs
-Isiah Dunning | Defensive Line
-Logan Plumley | Special Teams/Linebackers
-Jonny Becker | Graduate Assistant
-Ben Tarpey | Graduate Assistant
-Colt Arthur | Graduate Assistant
-Jeremiah Josephs | Graduate Assistant
+ST: -
+James Patton | Associate head coach

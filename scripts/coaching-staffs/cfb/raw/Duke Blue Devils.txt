@@ -1,31 +1,4 @@
 HC: Manny Diaz
 OC: Jonathan Brewer
 DC: Jonathan Patke
-ST: Gabe Infante
-Jonathan Brewer | Hall Family /Quarterbacks
-Jonathan Patke | Linebackers
-Gabe Infante | Baxter Family Assistant //Defensive Line
-V'Angelo Bentley | Assistant Coach/Cornerbacks
-Zohn Burden | Assistant Coach/Wide Receivers
-Alex Devine | Assistant Coach/Defensive Tackles
-Rodney Freeman II | Assistant Coach/Running Backs
-Trent Harris | Assistant Coach/Defensive Ends
-Rick Lyster | Assistant Coach/Safeties
-Jeff Norrid | Assistant Coach/Offensive Line
-Justin Watts | Assistant Coach/Tight Ends
-Austin Shepherd | Associate Offensive Line Coach
-Rob Ambrose | Senior Analyst/Defense
-Scott Benzel | Senior Analyst/Offense
-Reece Barlow | Analyst/Defense
-Scott Boone | Analyst/Special Teams
-Colin Diaz | Analyst/Defense
-Hadley Gregg | Analyst/Offense
-Gator Lamascus | Analyst/Offense
-Max Norton | Analyst/Offense
-David Stuckman | Analyst/Defense
-Jamison Crowder | Former Player Coaching Fellowship
-Annika Morris | Assistant Director of Football Operations/Assistant to the Head Coach
-Ashley Bellamy | Football Operations and Recruiting Coordinator
-Ulysses Hall | Coordinator of High School Relations
-Joe Loosemore | Director of Football Coaching Technology
-Gehrig Hossler | Football Video Coordinator
+ST: -

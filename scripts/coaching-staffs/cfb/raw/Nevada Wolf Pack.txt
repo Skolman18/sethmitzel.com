@@ -1,30 +1,4 @@
 HC: Jeff Choate
 OC: Brett Bartolone
 DC: Kane Ioane
-ST: Parker Henry
-Payam Saadat | Associate Head Coach/Defensive Line
-Parker Henry | Nickels
-Joey Thomas | Passing Game Coordinator/Secondary
-Jordan Loeffler | Tight Ends
-Nico Johnson | Inside Linebackers
-Cameron Norcross | Offensive Line
-Tevis Bartlett | Assistant Defensive Line
-Jim Mastro | Running Backs
-Keith Price | Wide Receivers
-Trey Tinsley | Quarterbacks
-BJ Robertson | Assistant Special Teams Coordinator
-Jake Belzer | Defensive Analyst
-James Beck | Volunteer Coach
-Jason Loscalzo | Head Strength & Conditioning Coach
-Carlos Cottrell | Assistant Strength & Conditioning Coach
-Cole Feinauer | Assistant Strength & Conditioning Coach
-Jaharie Martin | Assistant Strength & Conditioning Coach
-Nikhil Nayar | Offensive Graduate Assistant
-Matt Yzaguirre | Offensive Graduate Assistant
-Kia'i Keone | Defensive Graduate Assistant
-Ryder Meyer | Defensive Assistant
-Mele Manu | Recruiting Strategy Coordinator
-Brian Alexander | Player Personnel Coordinator - Offense
-Tom Nitao | Player Personnel Coordinator - Defense
-Garrett Becker | Assistant Athletic Director, Creative Services/Football Video Coordinator
-Kate Brown | Football Creative Video Coordinator
+ST: -
