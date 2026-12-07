@@ -9,7 +9,7 @@
 }
 .csb-page h1, .csb-page h2, .csb-page h3 { font-family: var(--cond); font-weight: 800; }
 .csb-wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
-.csb [hidden], .csb-modal[hidden] { display: none !important; }
+.csb [hidden], .csb-modal[hidden], .csb-wiz[hidden] { display: none !important; }
 
 /* ---- top bars ---- */
 .csb-top { background: #151516; color: #fff; position: relative; z-index: 20; }

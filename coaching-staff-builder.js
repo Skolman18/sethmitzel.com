@@ -797,7 +797,7 @@
       if (a === 'open') { wizOpen(view.team ? 'prefs' : 'team'); return; }
       if (a === 'close') { wizClose(); render(); return; }
       if (a === 'back') { const p = wiz.hist.pop(); if (p) { wiz.step = p; renderWiz(); } return; }
-      if (a === 'self') { wizClose(); return; }
+      if (a === 'self') { wizClose(); render(); window.scrollTo(0, 0); return; }
       if (a === 'firm') { wizGo(view.team ? 'prefs' : 'team'); return; }
       if (a === 'pickteam') {
         view.team = el.dataset.team; view.nflTeam = view.team; $('#csb-team').value = view.team;
