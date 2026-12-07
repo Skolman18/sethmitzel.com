@@ -561,8 +561,8 @@
 .csb-ps-logo { width: 58px; height: 58px; object-fit: contain; filter: drop-shadow(0 3px 8px rgba(0,0,0,.35)); }
 .csb-ps-kicker { display: block; font: 700 .76rem/1 var(--cond); text-transform: uppercase; letter-spacing: .18em; opacity: .8; }
 .csb-ps-team { display: block; margin-top: 4px; font: 800 1.45rem/1.05 var(--cond); text-transform: uppercase; letter-spacing: .02em; }
-.csb-ps-hc { position: relative; z-index: 1; margin-top: 30px; display: flex; align-items: center; gap: 18px; }
-.csb-ps-hc-photo { flex: none; width: 130px; height: 160px; object-fit: contain; }
+.csb-ps-hc { position: relative; z-index: 1; margin-top: 30px; display: flex; align-items: flex-end; gap: 18px; }
+.csb-ps-hc-photo { flex: none; width: 130px; height: 160px; object-fit: contain; object-position: bottom; margin-bottom: -34px; }
 .csb-ps-hc-label { display: inline-block; padding: 5px 10px; background: var(--pc2); color: #fff; font: 800 .8rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; }
 .csb-ps-hc h2 { margin: 10px 0 0; font: 900 clamp(2.6rem, 8vw, 4.6rem)/.92 var(--cond); text-transform: uppercase; letter-spacing: -.01em; }
 .csb-ps-hc small { display: block; margin-top: 10px; font-size: .9rem; opacity: .8; }
@@ -592,7 +592,7 @@
   .csb-ps-logo { width: 46px; height: 46px; }
   .csb-ps-team { font-size: 1.2rem; }
   .csb-ps-hc { margin-top: 22px; }
-  .csb-ps-hc-photo { width: 84px; height: 104px; }
+  .csb-ps-hc-photo { width: 84px; height: 104px; margin-bottom: -26px; }
   .csb-ps-coords { grid-template-columns: 1fr; }
   .csb-pc { border-right: 0; border-bottom: 1px solid #e3e4e6; padding: 14px 20px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; }
   .csb-pc b { margin: 0; grid-column: 1; font-size: 1.25rem; }
