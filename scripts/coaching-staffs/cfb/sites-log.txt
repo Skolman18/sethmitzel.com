@@ -1,11 +1,10 @@
-2026-12-07 05:45 UTC: 149 of 160 schools updated from official sites
+2026-12-07 06:45 UTC: 150 of 160 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
 KEPT  Eastern Washington Eagles: only 14 coaches read, no head coach at https://goeags.com/sports/football/coaches
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (0 of 3); not trusted
-KEPT  Kentucky Wildcats: only 0 coaches read, no head coach at https://ukathletics.com/sports/football/coaches
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/roster lists none of the coaches we know are there (1 of 12); not trusted
 KEPT  Miami Hurricanes: only 0 coaches read, no head coach at https://miamihurricanes.com/sports/football/coaches
 KEPT  Northwestern Wildcats: only 10 coaches read, no head coach at https://nusports.com/sports/football/roster
@@ -97,6 +96,7 @@ OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/c
 OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
 OK    Kennesaw State Owls: 20 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
+OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
 OK    LSU Tigers: 36 coaches from https://lsusports.net/sports/football/roster
 OK    Liberty Flames: 29 coaches from https://libertyflames.com/sports/football/coaches
 OK    Louisiana Ragin' Cajuns: 26 coaches from https://ragincajuns.com/sports/football/coaches
