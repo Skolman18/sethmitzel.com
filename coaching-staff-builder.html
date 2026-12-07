@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>NFL Coaching Staff Builder — Seth Mitzel</title>
+<meta name="description" content="Pick an NFL team and build its coaching staff from every NFL staff, every FBS staff, and a bank of former coaches.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=58">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=3">
+</head>
+<body class="csb-page">
+<header class="csb-top">
+  <div class="csb-wrap csb-top-in">
+    <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
+    <span class="csb-top-title">Staff Builder</span>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+  <div class="csb-sub">
+    <div class="csb-wrap csb-sub-in">
+      <span class="csb-sub-tag">NFL</span>
+      <b>Coaching Staff Builder</b>
+      <span class="csb-sub-note" id="csb-asof"></span>
+    </div>
+  </div>
+</header>
+
+<main class="csb" id="csb">
+  <section class="csb-teambar" id="csb-teambar">
+    <div class="csb-wrap csb-teambar-in">
+      <div class="csb-team-logo" id="csb-team-logo"></div>
+      <div class="csb-team-pick">
+        <label for="csb-team">Building the staff for</label>
+        <select id="csb-team"></select>
+      </div>
+      <div class="csb-team-actions">
+        <button class="csb-btn csb-btn-ghost" data-act="load-current">Use current staff</button>
+        <button class="csb-btn csb-btn-ghost" data-act="copy">Copy staff</button>
+        <button class="csb-btn csb-btn-ghost" data-act="clear">Clear</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="csb-wrap">
+    <div class="csb-mtabs" id="csb-mtabs" role="tablist">
+      <button data-pane="staff" class="on">My staff <span id="csb-count-m">0/25</span></button>
+      <button data-pane="bank">Coach bank</button>
+    </div>
+
+    <div class="csb-grid">
+      <section class="csb-panel csb-staff" id="csb-staff" data-pane="staff" aria-label="Your coaching staff"></section>
+      <section class="csb-panel csb-bank" id="csb-bank" data-pane="bank" aria-label="Coach bank">
+        <div class="csb-panel-head">
+          <h2>Coach bank</h2>
+          <div class="csb-tabs" role="tablist" id="csb-src">
+            <button data-src="nfl" class="on">NFL</button>
+            <button data-src="cfb">College</button>
+            <button data-src="former">Former</button>
+          </div>
+        </div>
+        <div class="csb-bank-tools">
+          <input type="search" id="csb-q" placeholder="Search coaches by name or role" autocomplete="off" spellcheck="false">
+          <div class="csb-bank-filter" id="csb-filter"></div>
+        </div>
+        <div class="csb-bank-list" id="csb-list"></div>
+      </section>
+    </div>
+
+    <p class="csb-foot">Staffs come from each NFL team's official coaches page and each FBS school's 2026 staff listing, with the head-coach changes through Dec. 6, 2026. Your staffs save in this browser, one per team.</p>
+  </div>
+</main>
+
+<div class="csb-modal" id="csb-modal" hidden>
+  <div class="csb-modal-card" role="dialog" aria-modal="true" aria-labelledby="csb-m-name">
+    <button class="csb-x" data-act="close-modal" aria-label="Close">×</button>
+    <div class="csb-m-who" id="csb-m-who"></div>
+    <label class="csb-m-label" for="csb-m-role">Hire him as</label>
+    <select id="csb-m-role"></select>
+    <p class="csb-m-note" id="csb-m-note"></p>
+    <div class="csb-m-btns">
+      <button class="csb-btn csb-btn-red" data-act="confirm-hire">Add to staff</button>
+      <button class="csb-btn csb-btn-ghost" data-act="close-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="csb-toast" id="csb-toast" role="status"></div>
+
+<script src="coaching-staff-builder.js?v=2"></script>
+</body>
+</html>

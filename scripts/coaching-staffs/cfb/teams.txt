@@ -1,0 +1,138 @@
+Army Black Knights|American
+Charlotte 49ers|American
+East Carolina Pirates|American
+Florida Atlantic Owls|American
+Memphis Tigers|American
+Navy Midshipmen|American
+North Texas Mean Green|American
+Rice Owls|American
+South Florida Bulls|American
+Temple Owls|American
+Tulane Green Wave|American
+Tulsa Golden Hurricane|American
+UAB Blazers|American
+UTSA Roadrunners|American
+Boston College Eagles|ACC
+California Golden Bears|ACC
+Clemson Tigers|ACC
+Duke Blue Devils|ACC
+Florida State Seminoles|ACC
+Georgia Tech Yellow Jackets|ACC
+Louisville Cardinals|ACC
+Miami Hurricanes|ACC
+North Carolina Tar Heels|ACC
+NC State Wolfpack|ACC
+Pittsburgh Panthers|ACC
+SMU Mustangs|ACC
+Stanford Cardinal|ACC
+Syracuse Orange|ACC
+Virginia Cavaliers|ACC
+Virginia Tech Hokies|ACC
+Wake Forest Demon Deacons|ACC
+Arizona Wildcats|Big 12
+Arizona State Sun Devils|Big 12
+Baylor Bears|Big 12
+BYU Cougars|Big 12
+Cincinnati Bearcats|Big 12
+Colorado Buffaloes|Big 12
+Houston Cougars|Big 12
+Iowa State Cyclones|Big 12
+Kansas Jayhawks|Big 12
+Kansas State Wildcats|Big 12
+Oklahoma State Cowboys|Big 12
+TCU Horned Frogs|Big 12
+Texas Tech Red Raiders|Big 12
+UCF Knights|Big 12
+Utah Utes|Big 12
+West Virginia Mountaineers|Big 12
+Illinois Fighting Illini|Big Ten
+Indiana Hoosiers|Big Ten
+Iowa Hawkeyes|Big Ten
+Maryland Terrapins|Big Ten
+Michigan Wolverines|Big Ten
+Michigan State Spartans|Big Ten
+Minnesota Golden Gophers|Big Ten
+Nebraska Cornhuskers|Big Ten
+Northwestern Wildcats|Big Ten
+Ohio State Buckeyes|Big Ten
+Oregon Ducks|Big Ten
+Penn State Nittany Lions|Big Ten
+Purdue Boilermakers|Big Ten
+Rutgers Scarlet Knights|Big Ten
+UCLA Bruins|Big Ten
+USC Trojans|Big Ten
+Washington Huskies|Big Ten
+Wisconsin Badgers|Big Ten
+Delaware Fightin' Blue Hens|C-USA
+FIU Panthers|C-USA
+Jacksonville State Gamecocks|C-USA
+Kennesaw State Owls|C-USA
+Liberty Flames|C-USA
+Middle Tennessee Blue Raiders|C-USA
+Missouri State Bears|C-USA
+New Mexico State Aggies|C-USA
+Sam Houston Bearkats|C-USA
+Western Kentucky Hilltoppers|C-USA
+Notre Dame Fighting Irish|Independent
+UConn Huskies|Independent
+Akron Zips|MAC
+Ball State Cardinals|MAC
+Bowling Green Falcons|MAC
+Buffalo Bulls|MAC
+Central Michigan Chippewas|MAC
+Eastern Michigan Eagles|MAC
+Kent State Golden Flashes|MAC
+Miami RedHawks|MAC
+Ohio Bobcats|MAC
+Sacramento State Hornets|MAC
+Toledo Rockets|MAC
+UMass Minutemen|MAC
+Western Michigan Broncos|MAC
+Air Force Falcons|Mountain West
+Hawaii Rainbow Warriors|Mountain West
+Nevada Wolf Pack|Mountain West
+New Mexico Lobos|Mountain West
+North Dakota State Bison|Mountain West
+Northern Illinois Huskies|Mountain West
+San Jose State Spartans|Mountain West
+UNLV Rebels|Mountain West
+UTEP Miners|Mountain West
+Wyoming Cowboys|Mountain West
+Boise State Broncos|Pac-12
+Colorado State Rams|Pac-12
+Fresno State Bulldogs|Pac-12
+Oregon State Beavers|Pac-12
+San Diego State Aztecs|Pac-12
+Texas State Bobcats|Pac-12
+Utah State Aggies|Pac-12
+Washington State Cougars|Pac-12
+Alabama Crimson Tide|SEC
+Arkansas Razorbacks|SEC
+Auburn Tigers|SEC
+Florida Gators|SEC
+Georgia Bulldogs|SEC
+Kentucky Wildcats|SEC
+LSU Tigers|SEC
+Mississippi State Bulldogs|SEC
+Missouri Tigers|SEC
+Oklahoma Sooners|SEC
+Ole Miss Rebels|SEC
+South Carolina Gamecocks|SEC
+Tennessee Volunteers|SEC
+Texas Longhorns|SEC
+Texas A&M Aggies|SEC
+Vanderbilt Commodores|SEC
+Appalachian State Mountaineers|Sun Belt
+Arkansas State Red Wolves|Sun Belt
+Coastal Carolina Chanticleers|Sun Belt
+Georgia Southern Eagles|Sun Belt
+Georgia State Panthers|Sun Belt
+James Madison Dukes|Sun Belt
+Louisiana Ragin' Cajuns|Sun Belt
+Louisiana–Monroe Warhawks|Sun Belt
+Louisiana Tech Bulldogs|Sun Belt
+Marshall Thundering Herd|Sun Belt
+Old Dominion Monarchs|Sun Belt
+South Alabama Jaguars|Sun Belt
+Southern Miss Golden Eagles|Sun Belt
+Troy Trojans|Sun Belt
