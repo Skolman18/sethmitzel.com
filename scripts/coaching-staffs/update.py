@@ -97,12 +97,13 @@ def parse_nfl(html, path):
         key = norm(slug)
         name = next((t for t in texts if norm(t) == key or (len(norm(t)) > 4 and norm(t) in key) or (len(key) > 4 and key in norm(t) and len(t.split()) <= 4)), None)
         if not name:   # slug didn't match (e.g. "frank-smith-2"): take the first string that looks like a person's name
-            name = next((t for t in texts if re.fullmatch(r"[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}(?: (?:Jr\.|Sr\.|II|III|IV))?", t) and not TITLE_WORD.search(t)), None)
+            last = set(w for w in slug.split('-') if len(w) > 2 and not w.isdigit())
+            name = next((t for t in texts if set(norm(w) for w in t.split()) & last and re.fullmatch(r"[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}(?: (?:Jr\.|Sr\.|II|III|IV))?", t) and not TITLE_WORD.search(t)), None)
         if not name:
             continue
         rest = [t for t in texts if t != name and not re.fullmatch(r'[\d\s#]+', t)]
         title = rest[0] if rest else ''
-        if not title or len(title) > 80:
+        if not title or len(title) > 80 or re.search(r'\bnav\b|menu|tickets|shop', title, re.I):
             continue
         seen.add(slug)
         rows.append((name, title))
@@ -121,6 +122,25 @@ def update_nfl():
         if len(rows) < max(15, int(old_n * 0.85)) or not has_hc:
             log(f'NFL {team}: kept old file (found {len(rows)} coaches vs {old_n} before, head coach {"yes" if has_hc else "no"})')
             continue
+        # A head coach or coordinator the page didn't show is kept unless someone new now has that job,
+        # so a page-layout hiccup can't quietly drop a coordinator.
+        def top_role(t):
+            t = t.lower()
+            return 'HC' if t.strip() == 'head coach' else 'OC' if re.search(r'(?<!assistant )offensive coordinator', t) else \
+                'DC' if re.search(r'(?<!assistant )defensive coordinator', t) else 'ST' if re.search(r'(?<!assistant )special teams coordinator', t) else None
+        new_names = {n for n, _ in rows}
+        new_roles = {top_role(t) for _, t in rows}
+        for l in old.splitlines():
+            if '|' not in l:
+                continue
+            n, t = [x.strip() for x in l.split('|', 1)]
+            if n in new_names:
+                continue
+            r = top_role(t)
+            if r and r not in new_roles:
+                rows.insert(0, (n, t)); log(f'  {team}: kept {n} ({t}); not found on the page')
+            else:
+                log(f'  {team}: {n} ({t}) is no longer listed')
         new = ''.join(f'{n} | {re.sub(r"\s*/\s*", "/", t)}\n' for n, t in rows)
         if new != old:
             f.write_text(new); changed += 1
@@ -487,11 +507,17 @@ def build_history():
     log(f'Careers: {len(hist)} of {len(people)} coaches have a Wikipedia coaching career on file')
     for n in ('Andy Reid', "Kevin O'Connell", 'Kirby Smart', 'Ryan Day', 'Dave Toub', 'Drew Petzing'):
         if n in hist:
-            log(f'  sample {n}: {hist[n][:8]}')
+            log(f'  sample {n}: {hist[n][:12]}')
+    if '--debug' in sys.argv:
+        pg = wiki_pages([src.get('Andy Reid', 'Andy Reid'), src.get('Kirby Smart', 'Kirby Smart')])
+        for k, (t, text) in pg.items():
+            log(f'--- infobox of {t}:')
+            for line in infobox(text).split('\n')[:140]:
+                log('   ' + line[:220])
 
 
 def main():
-    what = sys.argv[1:] or ['nfl', 'cfb', 'build', 'history']
+    what = [a for a in sys.argv[1:] if not a.startswith('--')] or ['nfl', 'cfb', 'build', 'history']
     import subprocess
     try:
         if 'nfl' in what:
