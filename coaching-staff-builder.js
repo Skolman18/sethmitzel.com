@@ -488,7 +488,7 @@
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
     const photo = (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
-    if (!photo && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) && LOCAL_NAMES.has(c.n)) loadLocalPhotos();
+    if (!photo && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) && (LOCAL_NAMES.has(c.n) || EXTRA_NAMES.has(c.n))) loadLocalPhotos();
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -566,7 +566,7 @@
     if (!filled()) { toast('Hire at least one coach first'); return; }
     const hc = staff.HC ? who(staff.HC) : null;
     const hcPhoto = hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) ? (PHOTOS[hc.n] || '') : '';
-    if (!hcPhoto && hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) && LOCAL_NAMES.has(hc.n)) loadLocalPhotos();
+    if (!hcPhoto && hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) && (LOCAL_NAMES.has(hc.n) || EXTRA_NAMES.has(hc.n))) loadLocalPhotos();
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
     const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
@@ -641,7 +641,7 @@
     // (wide + card formats only — tall formats have no room beside the name)
     let hcImg = null;
     if (hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n))) {
-      if (LOCAL_NAMES.has(hc.n)) await loadLocalPhotos();
+      if (LOCAL_NAMES.has(hc.n) || EXTRA_NAMES.has(hc.n)) await loadLocalPhotos();
       const hcSrc = PHOTOS[hc.n] || '';
       // data: URIs never taint a canvas, so they must NOT load with crossOrigin
       // (a CORS-mode load of a data: URL fails in some browsers and the photo
