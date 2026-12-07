@@ -22,7 +22,7 @@ for t in teams:
 ALIAS = {   # our name -> ESPN's
     'Miami RedHawks': 'Miami (OH) RedHawks', 'Hawaii Rainbow Warriors': "Hawai'i Rainbow Warriors",
     'Appalachian State Mountaineers': 'App State Mountaineers', 'Louisiana Ragin\' Cajuns': "Louisiana Ragin' Cajuns",
-    'UL Monroe Warhawks': 'UL Monroe Warhawks', 'Sam Houston Bearkats': 'Sam Houston Bearkats', 'San José State Spartans': 'San José State Spartans',
+    'Louisiana–Monroe Warhawks': 'UL Monroe Warhawks', 'UL Monroe Warhawks': 'UL Monroe Warhawks', 'Sam Houston Bearkats': 'Sam Houston Bearkats', 'San José State Spartans': 'San José State Spartans',
 }
 ids, missing = {}, []
 for name in ours:
