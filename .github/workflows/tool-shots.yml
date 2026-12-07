@@ -1,0 +1,22 @@
+name: Refresh tool screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/shots/shots.py", ".github/workflows/tool-shots.yml"]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: python scripts/shots/shots.py
+      - run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add shot-coaching-staff.png shot-playoff-predictor.png
+          if ! git diff --cached --quiet; then git commit -m "Refresh tool screenshots"; git pull --rebase; git push; fi
