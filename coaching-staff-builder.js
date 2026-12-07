@@ -321,7 +321,8 @@
   const anyRole = c => D.roles.some(r => canTake(c, r.k));
   // the job a suggested coach would realistically come over for
   function targetRole(c) {
-    const side = (ROLE[c.r] || {}).g;
+    const g = (ROLE[c.r] || {}).g;
+    const side = ['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) ? ({ O: 'off', D: 'def' })[titleSide(c)] || g : g;
     const openTop = r => !staff[r] && canTake(c, r);
     const slotsLeft = staff.slots.length < MAX_SLOTS;
     const coordFor = { off: 'OC', def: 'DC', st: 'STC' }[side];
@@ -1209,8 +1210,26 @@
       const id = k + lo + hi;
       if (seen.has(id)) return; seen.add(id);
       const recent = Math.max(0, 12 - (2026 - hi));
-      found.push({ score: 50 + Math.min(hi - lo + 1, 6) * 4 + recent * 2, text: `With ${anchor.n} at ${keyName(k)}, ${yrs(lo, hi)}`, src: 'wiki', lo, hi });
+      found.push({ score: 50 + Math.min(hi - lo + 1, 6) * 4 + recent * 2, text: `With ${anchor.n} at ${keyName(k)}, ${yrs(lo, hi)}`, src: 'wiki', lo, hi, k, a1, b1 });
     }));
+    // Likely to follow: coaches who have worked with him at two or more different teams are the ones head
+    // coaches bring along. One line naming every team replaces the per-stop lines.
+    const shared = found.filter(l => l.src === 'wiki');
+    if (sameNow) { const ck = curKey(c), a = A.find(s => s[0] === ck), b = B.find(s => s[0] === ck); if (a && b) shared.push({ k: ck, lo: Math.max(a[1], b[1]), a1: a[1], b1: b[1] }); }
+    shared.sort((x, y) => x.lo - y.lo);
+    const teams = [];
+    shared.forEach(s => { if (!teams.some(t => t.k === s.k)) teams.push(s); });
+    if (teams.length >= 2) {
+      const short = k => k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].name : k.slice(4)) : school(k);
+      const and = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+      // he followed only if he got to every later team after the anchor did (same-year arrivals could go either way)
+      const followed = teams.slice(1).every(t => t.b1 > t.a1);
+      const names = teams.map(t => short(t.k));
+      const text = followed ? `Followed ${anchor.n} from ${names[0]} to ${and(names.slice(1))}` : `Coached with ${anchor.n} at ${teams.length} teams: ${and(names)}`;
+      const keep = found.filter(l => l.src !== 'wiki');
+      found.length = 0;
+      found.push({ score: 100 + (teams.length - 2) * 12 + (followed ? 10 : 0), text, src: 'wiki', follow: true, lo: teams[0].lo, hi: Math.max(...shared.map(s => s.hi || 2026)) }, ...keep);
+    }
     return found;
   }
   const ROLE_BONUS = { HC: 22, OC: 22, DC: 22, STC: 14, AHC: 10, ASSOC: 10, PGC: 8, RGC: 8, DPGC: 8, DRGC: 8, QB: 6 };
@@ -1229,10 +1248,10 @@
       const as = targetRole(c);
       if (!as) return;
       const all = [];
-      anchors.forEach(({ c: a }) => links(a, c).forEach(l => all.push(l)));
+      anchors.forEach(({ c: a }) => links(a, c).forEach(l => all.push(Object.assign(l, { who: a.n }))));
       if (!all.length) return;
       all.sort((x, y) => y.score - x.score);
-      const who2 = new Set(all.map(l => l.text.replace(/^.*with | at .*$| now$/g, '')));
+      const who2 = new Set(all.map(l => l.who));
       const score = all[0].score + (who2.size - 1) * 12 + (ROLE_BONUS[c.r] || 0) + (D.hot && D.hot.list[c.n] ? 12 : 0) + (RISE_PTS[RISE(c.n)] || 0) / 2;
       const item = { c, as, score: score + (TOP.includes(as) ? 10 : 0), why: all.slice(0, 2), hot: D.hot && D.hot.list[c.n], rise: RISE(c.n) };
       (all.some(l => l.src === 'wiki') ? past : now).push(item);
@@ -1301,7 +1320,7 @@
     h += `<span class="csb-sug-for"></span>
       ${pages ? `<button class="csb-btn csb-btn-line csb-btn-sm" data-act="sug-more">Show 3 more</button>` : ''}</div>${chips}
       <div class="csb-sug-row">${show.map(({ c, as, why, hot, rise, filler }) => {
-        const tags = why.map(w => `<li class="${w.src}">${esc(w.text)}</li>`).join('');
+        const tags = why.map(w => `<li class="${w.src}${w.follow ? ' follow' : ''}">${w.follow ? '<b class="csb-follow">Likely to follow</b>' : ''}${esc(w.text)}</li>`).join('');
         const hotTag = hot ? `<li class="hot">${hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'}</li>` : '';
         const riseTag = rise ? `<li class="hot">${esc(riseWhy(c.n))}</li>` : '';
         const srcs = [];
@@ -1347,7 +1366,8 @@
     'Joe Judge', 'Dennis Allen', 'Gus Bradley', 'Steve Spagnuolo', 'Vance Joseph', 'Mike Pettine', 'Brian Callahan', 'Dom Capers', 'Raheem Morris', 'Matt Eberflus', 'Jonathan Gannon']);
   const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any', n: String(store.get('csb:firmN') || 12) }, hc: null, picks: {}, order: [], hist: [], finalists: null };
   const roleSide = r => ({ OC: 'O', DC: 'D', STC: 'S' })[r] || ({ off: 'O', def: 'D', st: 'S' })[(ROLE[r] || {}).g] || '';
-  const sideOf = c => SIDE[c.n] || roleSide(c.r);
+  // a game coordinator listed without a unit goes by the rest of his title (Pass Game Coordinator/Defensive Backs is defense)
+  const sideOf = c => SIDE[c.n] || (['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) && titleSide(c)) || roleSide(c.r);
   // a game coordinator's title says which side he's on ("Pass Game Coordinator/Safeties" is defense)
   const titleSide = c => SIDE[c.n] || (/safet|corner|secondary|defens|linebacker|\bDBs?\b|nickel|pass rush/i.test(c.t || '') ? 'D'
     : /quarterback|receiver|tight end|running back|offens|\bQBs?\b|\bWRs?\b|\bTEs?\b|\bRBs?\b/i.test(c.t || '') ? 'O' : '');

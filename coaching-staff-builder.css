@@ -298,6 +298,8 @@
 .csb-sug-why li { font-size: .8rem; line-height: 1.35; padding-left: 18px; position: relative; color: var(--ink2); }
 .csb-sug-why li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #1f7a3b; font-weight: 800; }
 .csb-sug-why li.hot::before { content: "★"; color: var(--red); }
+.csb-sug-why li.follow { color: var(--ink); }
+.csb-follow { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #1f7a3b; }
 .csb-sug-src { font-size: .72rem; color: var(--mute); }
 .csb-sug-src a { color: var(--mute); }
 .csb-sug .csb-hire { align-self: flex-start; margin-top: 4px; }
