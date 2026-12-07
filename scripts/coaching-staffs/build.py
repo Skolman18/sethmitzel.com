@@ -7,18 +7,22 @@ ROLES=[
  ('HC','Head Coach','top'),
  ('OC','Offensive Coordinator','coord'),('DC','Defensive Coordinator','coord'),('STC','Special Teams Coordinator','coord'),
  ('AHC','Assistant Head Coach','staff'),('ASSOC','Associate Head Coach','staff'),
- ('PGC','Passing Game Coordinator','off'),('RGC','Run Game Coordinator','off'),
+ ('AOC','Assistant Offensive Coordinator','off'),('PGC','Passing Game Coordinator','off'),('RGC','Run Game Coordinator','off'),('PGS','Pass Game Specialist','off'),
  ('QB','Quarterbacks','off'),('AQB','Assistant Quarterbacks','off'),('RB','Running Backs','off'),('ARB','Assistant Running Backs','off'),
  ('WR','Wide Receivers','off'),('AWR','Assistant Wide Receivers','off'),('TE','Tight Ends','off'),('ATE','Assistant Tight Ends','off'),
  ('OL','Offensive Line','off'),('AOL','Assistant Offensive Line','off'),('SOA','Senior Offensive Assistant','off'),
- ('OQC','Offensive Quality Control','off'),('OA','Offensive Assistant','off'),
- ('DPGC','Defensive Passing Game Coordinator','def'),('DRGC','Defensive Run Game Coordinator','def'),
- ('DL','Defensive Line','def'),('ADL','Assistant Defensive Line','def'),('EDGE','Outside Linebackers / Edge','def'),
+ ('OQC','Offensive Quality Control','off'),('OAN','Offensive Analyst','off'),('OA','Offensive Assistant','off'),('OGA','Offensive Graduate Assistant','off'),
+ ('ADC','Assistant Defensive Coordinator','def'),('DPGC','Defensive Passing Game Coordinator','def'),('DRGC','Defensive Run Game Coordinator','def'),
+ ('DL','Defensive Line','def'),('ADL','Assistant Defensive Line','def'),('EDGE','Outside Linebackers / Edge','def'),('AOLB','Assistant Outside Linebackers','def'),
  ('ILB','Inside Linebackers','def'),('LB','Linebackers','def'),('ALB','Assistant Linebackers','def'),
  ('DB','Defensive Backs / Secondary','def'),('CB','Cornerbacks','def'),('S','Safeties','def'),('NB','Nickels','def'),('ADB','Assistant Defensive Backs','def'),
- ('PRS','Pass Rush Specialist','def'),('SDA','Senior Defensive Assistant','def'),('DQC','Defensive Quality Control','def'),('DA','Defensive Assistant','def'),
- ('AST','Assistant Special Teams','st'),('STQC','Special Teams Quality Control','st'),
- ('GM','Game Management Coordinator','staff'),('SC','Head Strength & Conditioning','staff'),('ATHC','Assistant to the Head Coach','staff'),('COS','Chief of Staff','staff'),('FEL','Coaching Fellow','staff'),
+ ('PRS','Pass Rush Specialist','def'),('SDA','Senior Defensive Assistant','def'),('DQC','Defensive Quality Control','def'),('DAN','Defensive Analyst','def'),
+ ('DA','Defensive Assistant','def'),('DGA','Defensive Graduate Assistant','def'),
+ ('AST','Assistant Special Teams','st'),('SSTA','Senior Special Teams Assistant','st'),('STQC','Special Teams Quality Control','st'),('STA','Special Teams Analyst','st'),
+ ('SAHC','Senior Advisor to the Head Coach','staff'),('COS','Chief of Staff','staff'),('ATHC','Assistant to the Head Coach','staff'),
+ ('GM','Game Management Coordinator','staff'),('STRAT','Football Strategy','staff'),('ANL','Football Analytics','staff'),('FAN','Football Analyst','staff'),
+ ('SC','Head Strength & Conditioning','staff'),('ASC','Assistant Strength & Conditioning','staff'),('SP','Sports Performance','staff'),
+ ('DEV','Coaching Development','staff'),('CA','Coaching Assistant','staff'),('FEL','Coaching Fellow','staff'),('GA','Graduate Assistant','staff'),
 ]
 def guess(t):
     s=t.lower()
@@ -28,22 +32,50 @@ def guess(t):
     if 'offensive coordinator' in s and 'assistant offensive' not in s: return 'OC'
     if 'defensive coordinator' in s and 'assistant defensive' not in s and 'pass' not in first: return 'DC'
     if re.search(r'(?<!assistant )special teams coordinator',s) and not s.startswith('senior assistant'): return 'STC'
+    # head strength coach wins over a performance title in the same line
+    if re.search(r'(?<!assistant )(?<!associate )head strength', s): return 'SC'
+    # analysts and graduate assistants: which side of the ball, from the title's own words
+    def side():
+        if re.search(r'special teams', s): return 'st'
+        if re.search(r'defens|linebacker|secondary|safet|corner|edge|defensive line|d-line|nickel|front', s): return 'def'
+        if re.search(r'offens|quarterback|receiver|tight end|running back|offensive line|o-line|skill', s): return 'off'
+        return ''
+    if 'analyst' in s and 'analytics' not in s and 'quality control' not in first:
+        return {'st': 'STA', 'def': 'DAN', 'off': 'OAN'}.get(side(), 'FAN')
+    if re.search(r'graduate assistant|student assistant', s):
+        return {'def': 'DGA', 'off': 'OGA'}.get(side(), 'GA')
     rules=[
+     (('senior advisor to the head coach','advisor to the head coach'),'SAHC'),
      (('assistant to the head coach','head coach assistant'),'ATHC'),
+     (('assistant offensive coordinator',),'AOC'),(('assistant defensive coordinator',),'ADC'),
      (('defensive run game specialist','defensive pass game specialist','defensive specialist'),'DA'),
-     (('specialist','strategist'),'OA'),
+     (('pass rush',),'PRS'),
+     (('pass game specialist','passing game specialist','pass-game specialist'),'PGS'),
      (('chief of staff',),'COS'),(('fellow',),'FEL'),
+     (('coaching development',),'DEV'),
+     (('analytics','statistical analysis'),'ANL'),(('football strategy','strategist'),'STRAT'),
+     (('assistant strength','strength & conditioning assistant','strength and conditioning assistant','assistant director of strength','assistant head strength','associate head strength','strength assistant'),'ASC'),
+     (('head strength',),'SC'),
+     (('sports performance','player performance','football performance','athletic performance','sports science','performance integration'),'SP'),
      (('strength',),'SC'),
      (('game management',),'GM'),
-     (('special teams quality',),'STQC'),(('special teams','returner'),'AST'),
-     (('defensive quality','defensive analyst'),'DQC'),(('offensive quality','quality control','offensive analyst','football analyst'),'OQC'),
+     (('special teams quality',),'STQC'),(('special teams analyst',),'STA'),(('senior special teams','senior assistant special teams','sr. assistant special teams'),'SSTA'),
+     (('special teams','returner'),'AST'),
+     (('defensive graduate assistant','graduate assistant - defense','graduate assistant (defense)','graduate assistant/defense','graduate assistant, defense','defensive student assistant'),'DGA'),
+     (('offensive graduate assistant','graduate assistant - offense','graduate assistant (offense)','graduate assistant/offense','graduate assistant, offense','offensive student assistant'),'OGA'),
+     (('graduate assistant','student assistant'),'GA'),
+     (('defensive analyst','senior defensive analyst','analyst/defense','analyst, defense','senior analyst, defense'),'DAN'),
+     (('offensive analyst','analyst/offense','analyst, offense','senior analyst, offense'),'OAN'),
+     (('defensive quality',),'DQC'),(('offensive quality','quality control'),'OQC'),
+     (('football analyst','senior analyst','analyst'),'FAN'),
+     (('coaching assistant',),'CA'),
      (('assistant quarterback',),'AQB'),(('quarterback',),'QB'),
      (('assistant running',),'ARB'),(('running back',),'RB'),
      (('assistant wide','assistant inside rec'),'AWR'),(('wide receiver','inside receiver','inside wide'),'WR'),
      (('assistant tight',),'ATE'),(('tight end',),'TE'),
      (('assistant offensive line','offensive line assistant','offensive front'),'AOL'),(('offensive line','run game specialist - off'),'OL'),
      (('assistant defensive line','assistant dl','dl development'),'ADL'),(('defensive line','defensive tackle','defensive end','interior defensive'),'DL'),
-     (('pass rush',),'PRS'),(('outside linebacker','edge','rush end','leo','bucks','front seven'),'EDGE'),
+     (('assistant outside linebacker',),'AOLB'),(('outside linebacker','edge','rush end','leo','bucks','front seven'),'EDGE'),
      (('assistant linebacker','assistant inside linebacker','assistant outside'),'ALB'),(('inside linebacker',),'ILB'),(('linebacker',),'LB'),
      (('assistant defensive back','assistant secondary','assistant cornerback','assistant safeties'),'ADB'),
      (('nickel',),'NB'),(('cornerback',),'CB'),(('safet',),'S'),(('secondary','defensive back'),'DB'),
@@ -51,7 +83,8 @@ def guess(t):
      (('defensive pass','pass defense'),'DPGC'),(('defensive run',),'DRGC'),
      (('pass game','passing game','pass-game'),'PGC'),(('run game','running game'),'RGC'),
      (('associate head',),'ASSOC'),(('assistant head','deputy head'),'AHC'),
-     (('defensive assistant','defense'),'DA'),(('offensive assistant','offense','coaching assistant'),'OA'),
+     (('defensive assistant','defense'),'DA'),(('offensive assistant','offense'),'OA'),
+     (('specialist',),'OA'),
     ]
     # judge on first segment first, then whole
     for seg in (first, s):

@@ -256,7 +256,7 @@
   // ---------- NFL hiring rules ----------
   // A coach under contract with another NFL team can only leave for a promotion: teams can block lateral moves.
   // Head coach jobs and real (play-calling) coordinator jobs can't be blocked. College and former coaches are free.
-  const LEVEL = { HC: 5, OC: 4, DC: 4, STC: 4, AHC: 3, ASSOC: 3, PGC: 3, RGC: 3, DPGC: 3, DRGC: 3,
+  const LEVEL = { HC: 5, OC: 4, DC: 4, STC: 4, AHC: 3, ASSOC: 3, AOC: 3, ADC: 3, PGC: 3, RGC: 3, DPGC: 3, DRGC: 3,
     QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
   const lvl = k => LEVEL[k] || 1;
   // NFL coordinators who don't call plays in 2026 (their head coach does). For them, the same title WITH play-calling is a promotion.
@@ -1420,7 +1420,7 @@
   // and (college) coordinators who coach that room. Another NFL team's coach at the same job is lateral and is
   // filtered out by the hiring rules.
   const POS_GROUP = { QB: ['QB', 'AQB', 'PGC'], RB: ['RB', 'ARB', 'RGC'], WR: ['WR', 'AWR', 'PGC'], TE: ['TE', 'ATE', 'RGC', 'PGC'], OL: ['OL', 'AOL', 'RGC'],
-    DL: ['DL', 'ADL', 'EDGE', 'PRS', 'DRGC'], LB: ['LB', 'ILB', 'EDGE', 'ALB', 'DRGC'], DB: ['DB', 'CB', 'S', 'NB', 'ADB', 'DPGC'] };
+    DL: ['DL', 'ADL', 'EDGE', 'PRS', 'DRGC'], LB: ['LB', 'ILB', 'EDGE', 'ALB', 'AOLB', 'DRGC'], DB: ['DB', 'CB', 'S', 'NB', 'ADB', 'DPGC'] };
   const CFB_COORD_POS = { QB: /quarterback/i, WR: /receiver/i, TE: /tight end/i, RB: /running back/i, OL: /offensive line/i,
     DL: /defensive line|tackles|defensive ends/i, LB: /linebacker/i, DB: /secondary|safet|cornerback|defensive back/i };
   const BIG_CONF = new Set(['SEC', 'Big Ten', 'ACC', 'Big 12', 'Independent']);
@@ -1441,7 +1441,7 @@
       if (TOP.includes(role)) {
         const side = sideOf(c);
         if (side !== want) return;
-        if (role === 'STC' ? !['STC', 'AST', 'STQC', 'DQC', 'OQC'].includes(c.r) || c.r === 'STC' && c.src === 'nfl' && c.team !== view.team : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
+        if (role === 'STC' ? !['STC', 'AST', 'SSTA', 'STQC', 'STA', 'DQC', 'OQC'].includes(c.r) || c.r === 'STC' && c.src === 'nfl' && c.team !== view.team : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
         if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb') return;   // college head coaches are pitched as NFL head coaches, not coordinators
       } else if (['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) && roleSide(role) && titleSide(c) && titleSide(c) !== roleSide(role)) return;
       else if (!(POS_GROUP[role] || [role]).includes(c.r)
@@ -1849,7 +1849,7 @@
     EXTRA_NAMES = new Set([...((m && m.extra) || []), ...((lm && lm.extra) || [])]);
     if (infoFor) renderInfo();
   });
-  fetch('coaching-staffs.json?v=4').then(r => r.json()).then(init).catch(() => {
+  fetch('coaching-staffs.json?v=5').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
 })();
