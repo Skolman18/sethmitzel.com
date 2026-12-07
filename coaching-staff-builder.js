@@ -395,7 +395,9 @@
     // who on your staff he has worked with
     const mine = [...TOP.map(r => staff[r]), ...staff.slots].filter(Boolean).map(who).filter(a => a.n !== c.n);
     const ties = [];
-    mine.forEach(a => links(a, c).forEach(l => ties.push(l.text)));
+    const ownTeam = c.src === 'nfl' && c.team === view.team;
+    mine.forEach(a => links(a, c).forEach(l => { if (!(ownTeam && / now$/.test(l.text))) ties.push(l.text); }));
+    ties.splice(6);
     // what he could realistically be hired as here
     const mySide = sideOf(c);
     const can = ['HC', 'OC', 'DC', 'STC'].filter(r => canTake(c, r) && (r === 'HC' || !mySide || roleSide(r) === mySide || (mySide === 'S' && r === 'STC'))).map(r => ROLE[r].n);
@@ -430,10 +432,11 @@
             ${bio}
             ${page && sum && sum !== 'loading' && sum !== 'none' ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
             ${view.team && ties.length ? `<div class="csb-tc-sub">With your staff</div><p>${[...new Set(ties)].map(esc).join('<br>')}</p>` : ''}
-            ${view.team ? `<div class="csb-tc-sub">Could join the ${esc(T[view.team].name)} as</div><p>${can.length ? esc(can.join(', ')) : 'An assistant or position coach'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}
+            ${ownTeam ? `<div class="csb-tc-sub">Status</div><p>On the ${esc(T[view.team].name)} staff now.</p>` : view.team ? `<div class="csb-tc-sub">Could join the ${esc(T[view.team].name)} as</div><p>${can.length ? esc(can.join(', ')) : 'An assistant or position coach'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}
           </section>
         </div>
-        <button class="csb-tc-flip" data-act="info-flip">${infoFlip ? '‹ Coaching history' : 'Scouting report ›'}</button>
+        <button class="csb-tc-flip" data-act="info-flip">${infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report'}</button>
+        <p class="csb-tc-hint">Tap the card to flip it</p>
       </div>`;
   }
   let infoFlip = false;
@@ -442,6 +445,11 @@
     if (_sid && _sid.n === Object.keys(CFB_ID).length) return _sid.m;
     const m = {}; Object.entries(CFB_ID).forEach(([t, id]) => { m[school(t)] = id; });
     _sid = { n: Object.keys(CFB_ID).length, m }; return m;
+  }
+  function flipInfo() {
+    infoFlip = !infoFlip;
+    $('.csb-tc').classList.toggle('is-flipped', infoFlip);
+    $('.csb-tc-flip').textContent = infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report';
   }
   function closeInfo() { $('#csb-info').hidden = true; infoFor = null; }
 
@@ -511,7 +519,7 @@
       if (!el) return;
       if (el.dataset.info) { openInfo(COACH[el.dataset.info]); return; }
       if (el.dataset.act === 'info-close') { closeInfo(); return; }
-      if (el.dataset.act === 'info-flip') { infoFlip = !infoFlip; $('.csb-tc').classList.toggle('is-flipped', infoFlip); el.textContent = infoFlip ? '‹ Coaching history' : 'Scouting report ›'; return; }
+      if (el.dataset.act === 'info-flip') { flipInfo(); return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
       if (el.dataset.pane && el.closest('#csb-mtabs')) { showPane(el.dataset.pane); return; }
@@ -539,7 +547,10 @@
       if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select')) openHire(COACH[el.dataset.coach]);
     });
     $('#csb-modal').addEventListener('click', e => { if (e.target.id === 'csb-modal') closeHire(); });
-    $('#csb-info').addEventListener('click', e => { if (e.target.id === 'csb-info') closeInfo(); });
+    $('#csb-info').addEventListener('click', e => {
+      if (e.target.id === 'csb-info') { closeInfo(); return; }
+      if (e.target.closest('.csb-tc-inner') && !e.target.closest('a, button')) flipInfo();
+    });
     document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); });
     document.addEventListener('change', e => {
       const s = e.target;
