@@ -272,7 +272,7 @@ def _fetch(team):
 
 def is_hc(t):
     t = t.lower()
-    if re.search(r'assistant head|associate head|deputy head|head coach assistant|to the head coach|head coach for|head coach of (?:strength|staff)', t):
+    if re.search(r'(?:assistant|asst\.?|associate|assoc\.?|deputy) head|head coach assistant|to (?:the )?head coach|advis[eo]r|head coach for|head coach of (?:strength|staff)', t):
         return False
     return bool(re.search(r'\bhead (?:football )?coach\b', t))
 
@@ -304,6 +304,7 @@ def coord(t, side):
 
 def strip_coord(t):
     t = re.sub(r'(?i)\b(?:co-)?(?:offensive|defensive|special teams) coordinator\b|\b(?:interim\s+)?head (?:football )?coach\b', '', t)
+    t = re.sub(r'\s*-\s*(?:/\s*)+', ' - ', t)          # 'Assistant Coach - Offensive Coordinator/QBs' -> 'Assistant Coach - QBs'
     return clean(re.sub(r'^(?:[\s/&,]|and\b)+|(?:[\s/&,]|\band)+$', '', t))
 
 

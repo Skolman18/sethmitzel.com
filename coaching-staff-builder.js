@@ -1849,7 +1849,7 @@
     EXTRA_NAMES = new Set([...((m && m.extra) || []), ...((lm && lm.extra) || [])]);
     if (infoFor) renderInfo();
   });
-  fetch('coaching-staffs.json?v=5').then(r => r.json()).then(init).catch(() => {
+  fetch('coaching-staffs.json?v=6').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
 })();

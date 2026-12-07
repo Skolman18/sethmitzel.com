@@ -2,8 +2,8 @@ HC: Doug Phillips
 OC: Mike Yurcich
 DC: Ryan Riemedio
 ST: Thomas Fletcher
-Mike Yurcich | Assistant Football Coach - /Quarterbacks
-Ryan Riemedio | Assistant Football Coach - /Linebackers
+Mike Yurcich | Assistant Football Coach - Quarterbacks
+Ryan Riemedio | Assistant Football Coach - Linebackers
 Thomas Fletcher | Assistant Football Coach
 Austen Bujnoch | Assistant Football Coach - Offensive Line
 Ray Hunter | Assistant Football Coach - Defensive Line

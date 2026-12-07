@@ -18,5 +18,8 @@
   "Sam Houston Bearkats": {"HC": {"name": "VACANT", "replaces": ["Phil Longo"]}},
   "Eastern Michigan Eagles": {"HC": {"name": "VACANT", "replaces": ["Chris Creighton"]}},
   "UTEP Miners": {"HC": {"name": "VACANT", "replaces": ["Scotty Walden"]}},
-  "Western Michigan Broncos": {"HC": {"name": "Walt Bell (interim)", "replaces": ["Lance Taylor"]}}
+  "Western Michigan Broncos": {"HC": {"name": "Walt Bell (interim)", "replaces": ["Lance Taylor"]}},
+  "Indiana State Sycamores": {"HC": {"name": "Erik Link", "replaces": ["Curt Mallory"]}},
+  "Eastern Washington Eagles": {"HC": {"name": "Beau Baldwin", "replaces": ["Aaron Best"]}},
+  "Utah Tech Trailblazers": {"HC": {"name": "Jamison Clark (interim)", "replaces": ["Lance Anderson"]}}
 }
