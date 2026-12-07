@@ -57,6 +57,20 @@
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
   let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json, NFL only)
+  let LOCAL_NAMES = new Set();         // coaches whose cutout lives in coaching-photos-local.json
+  let LOCAL_PHOTOS = null, LOCAL_LOADING = false;
+  // Lazy-load the locally cut-out headshots (166 coaches the team CDN refuses to
+  // background-remove). Fetched only when one of those cards opens, then merged
+  // into PHOTOS as data URIs and the card re-renders.
+  function loadLocalPhotos() {
+    if (LOCAL_PHOTOS || LOCAL_LOADING) return;
+    LOCAL_LOADING = true;
+    fetch('coaching-photos-local.json?v=1').then(r => r.ok ? r.json() : {}).then(m => {
+      LOCAL_PHOTOS = (m && m.photos) || {};
+      Object.assign(PHOTOS, LOCAL_PHOTOS);
+      if (infoFor) renderInfo();
+    }).catch(() => {}).finally(() => { LOCAL_LOADING = false; });
+  }
   const COACH = {};                       // id -> coach
   const view = { team: '', src: 'nfl', nflTeam: '', conf: 'All', cfbTeam: '', q: '', pane: 'staff' };
   let staff = blank();
@@ -429,6 +443,7 @@
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
     const photo = c.src === 'nfl' ? (PHOTOS[c.n] || '') : '';
+    if (!photo && c.src === 'nfl' && LOCAL_NAMES.has(c.n)) loadLocalPhotos();
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -1320,8 +1335,9 @@
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  fetch('coaching-photos.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
+  fetch('coaching-photos.json?v=3').then(r => r.ok ? r.json() : {}).then(m => {
     PHOTOS = (m && m.photos) || {};
+    LOCAL_NAMES = new Set((m && m.local) || []);
     if (infoFor) renderInfo();
   }).catch(() => {});
   fetch('coaching-staffs.json?v=1').then(r => r.json()).then(init).catch(() => {
