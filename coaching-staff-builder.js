@@ -809,7 +809,7 @@
       const act = el.dataset.act;
       if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
-      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
+      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) { loadLocalPhotos(); closeHire(); } return; }
       if (act === 'rules') { rulesOn = !rulesOn; store.set('csb:rules', rulesOn); render(); toast(rulesOn ? 'Realistic hiring on' : 'Realistic hiring off: anyone can be hired for anything'); return; }
       if (el.dataset.skip) {
         const k = skipped(); k.add(el.dataset.skip); store.set(dismissKey(), [...k]);
