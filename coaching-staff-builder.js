@@ -714,10 +714,12 @@
     Object.values(COACH).forEach(c => {
       if (names.has(c.n) || onStaff(c.id) || !canTake(c, role)) return;
       if (c.src === 'nfl' && c.r === 'HC' && c.team !== view.team) return;
+      // the man who already has this job on your team isn't a hire; same job elsewhere is a lateral move (blocked above)
+      if (c.src === 'nfl' && c.team === view.team && (c.r === role || lvl(c.r) >= lvl(role) && TOP.includes(role))) return;
       if (TOP.includes(role)) {
         const side = sideOf(c);
         if (side !== want) return;
-        if (role === 'STC' ? !['STC', 'AST', 'STQC'].includes(c.r) && c.r !== 'HC' : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
+        if (role === 'STC' ? !['STC', 'AST', 'STQC', 'DQC', 'OQC'].includes(c.r) || c.r === 'STC' && c.src === 'nfl' && c.team !== view.team : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
         if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb' && !COLLEGE_HC.includes(c.n)) return;
       } else if (!(POS_GROUP[role] || [role]).includes(c.r)) return;
       let best = null, why = [];
@@ -726,6 +728,8 @@
       others.forEach(a => consider(a, roleSide(role) === roleSide(staff.OC && a === who(staff.OC) ? 'OC' : 'DC') ? 1 : 0.6));
       let s = best ? 60 + best.sc : 0;
       if (best) why.push(best.text);
+      if (c.src === 'nfl' && c.r === role && c.team !== view.team && NON_CALLERS.has(c.n)) why.push(`Doesn't call plays for the ${T[c.team].name}; calling them here is a promotion`);
+      if (role === 'STC' && (c.r === 'DQC' || c.r === 'OQC')) s -= 10;
       const hot = D.hot && D.hot.list[c.n];
       if (hot) { s += hot === 'hc' ? 30 : 24; why.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list')); }
       s += lvl(c.r) * 5 + (c.r === role ? 12 : 0);
