@@ -3,24 +3,25 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/coaching-staffs/cfb_sites.py", ".github/workflows/cfb-sites.yml"]
+    paths: ["scripts/coaching-staffs/cfb_sites.py", "scripts/coaching-staffs/cfb/teams.txt", ".github/workflows/cfb-sites.yml"]
 permissions:
   contents: write
 concurrency: { group: cfb-sites, cancel-in-progress: true }
 jobs:
   sites:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4
-      - run: python scripts/coaching-staffs/cfb_sites.py
-      - run: cd scripts/coaching-staffs && python build.py > /dev/null
+      # head coach + coordinators from each school's season article, then full staffs from the school sites, then rebuild
+      - run: python scripts/coaching-staffs/update.py cfb build
+      - run: python scripts/coaching-staffs/cfb_logos.py
       - name: Commit if changed
         run: |
-          git add coaching-staffs.json scripts/coaching-staffs/cfb
+          git add coaching-staffs.json coaching-cfb-logos.json scripts/coaching-staffs/cfb scripts/coaching-staffs/last-run.txt
           if ! git diff --cached --quiet; then
             git config user.name "github-actions"
             git config user.email "github-actions@users.noreply.github.com"
