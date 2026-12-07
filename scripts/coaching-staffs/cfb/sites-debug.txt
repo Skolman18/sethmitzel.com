@@ -8,9 +8,9 @@ https://ramblinwreck.com/sports/m-footbl/coaches: HTTP 404
 https://ramblinwreck.com/sports/football/roster/season/2026/staff: HTTP 404
 https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 ## Miami Hurricanes
-/sports/football/coaches -> https://miamihurricanes.com/sports/football/roster#staff: 1583221 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
+/sports/football/coaches -> https://miamihurricanes.com/sports/football/roster#staff: 1583215 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://miamihurricanes.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://miamihurricanes.com/sports/football/roster: 1583221 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://miamihurricanes.com/sports/football/roster: 1583215 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://miamihurricanes.com/sports/football/staff: HTTP 404
 https://miamihurricanes.com/sports/fball/coaches: HTTP 404
 https://miamihurricanes.com/sports/m-footbl/coaches: HTTP 404
@@ -33,14 +33,14 @@ https://hokiesports.com/sports/football/roster/staff: HTTP 404
   Heidi Erb | Director of Internal Operations & Head Coach Logistics
   Matt Vergara | Associate Director, Football Analytics
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784599 bytes, 19 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124488 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://umterps.com/sports/football/roster: 4202537 bytes, 27 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 2081614 bytes, 15 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1785069 bytes, 19 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124639 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://umterps.com/sports/football/roster: 4203008 bytes, 27 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://umterps.com/sports/football/staff: 2081429 bytes, 15 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
 /sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056087 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056096 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124480 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124630 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Lance Taylor | Head Coach
   Alana Tauber | Director of Head Coach Operations
   Ryan Davis | Director of Football Strength and Conditioning
@@ -88,12 +88,12 @@ https://nusports.com/sports/football/roster/staff: HTTP 404
 ## Eastern Michigan Eagles
 /sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030114 bytes, 10 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
 /sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606766 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014727 bytes, 14 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088426 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531624 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014728 bytes, 14 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088425 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531623 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531633 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://emueagles.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606758 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606759 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Hasan Black | Defensive Assistant
   Sean Bowens | Defensive Analyst
   Brock Humbert | Defensive Analyst
@@ -120,7 +120,7 @@ https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 ## Auburn Tigers
 https://auburntigers.com/sports/football/coaches: HTTP 404
 https://auburntigers.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2520201 bytes, 0 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2534418 bytes, 0 rows, 0 known, markers=__NUXT,wmt
 https://auburntigers.com/sports/football/staff: HTTP 404
 https://auburntigers.com/sports/fball/coaches: HTTP 404
 https://auburntigers.com/sports/m-footbl/coaches: HTTP 404
@@ -130,12 +130,12 @@ https://auburntigers.com/sports/football/roster/staff: HTTP 404
 ## Indiana State Sycamores
 https://gosycamores.com/sports/football/coaches: HTTP 404
 https://gosycamores.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://gosycamores.com/sports/football/roster: 2504838 bytes, 1 rows, 0 known, markers=sidearm,<table
-/sports/football/staff -> https://gosycamores.com/sports/football/staff: 508738 bytes, 16 rows, 0 known, markers=sidearm,<table
+/sports/football/roster -> https://gosycamores.com/sports/football/roster: 2502403 bytes, 1 rows, 0 known, markers=sidearm,<table
+/sports/football/staff -> https://gosycamores.com/sports/football/staff: 506303 bytes, 16 rows, 0 known, markers=sidearm,<table
 https://gosycamores.com/sports/fball/coaches: HTTP 404
 https://gosycamores.com/sports/m-footbl/coaches: HTTP 404
 https://gosycamores.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://gosycamores.com/sports/football/roster: 2504838 bytes, 1 rows, 0 known, markers=sidearm,<table
+/sports/football/roster/staff -> https://gosycamores.com/sports/football/roster: 2502403 bytes, 1 rows, 0 known, markers=sidearm,<table
   Nathan Pritchard | Learning Specialist
   Clayton Scott | Graduate Assistant / Strength & Conditioning
   Dylan Kowal | Graduate Assistant / Strength & Conditioning
@@ -152,19 +152,3 @@ https://gosycamores.com/sports/football/roster/season/2026/staff: HTTP 404
   Windy Thees | Head Coach
   Josh Christensen | Head Coach
   Ted Kopacz | Head Coach
-## Eastern Washington Eagles
-/sports/football/coaches -> https://goeags.com/sports/football/coaches: 380708 bytes, 14 rows, 3 known, markers=sidearm,roster/coaches,<table
-  Marc Anderson | Associate Head Coach / Offensive Coordinator / QB Coach
-  Zach Bruce | Defensive Coordinator / Safeties
-  Caleb Padilla | Co-Defensive Coordinator / Linebackers Coach
-  Tamarick Pierce | Running Backs Coach
-  Chad Germer | Offensive Line Coach
-  Austin York | Tight Ends Coach / Special Teams Coordinator
-  Casey Brink | Wide Receivers Coach / Recruiting Coordinator
-  Ryan Lewis | Cornerbacks
-  Torey Hunter | Secondary / Nickels
-  Michael Smith | Defensive Line Coach
-  Karson Brown | Offensive Quality Control
-  Cody Brown | Offensive Quality Control
-  Jacob Hernandez | Defensive Quality Control
-  Christian Hutton | Defensive Quality Control
