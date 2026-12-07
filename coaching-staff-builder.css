@@ -628,3 +628,19 @@
   .csb-team-actions .csb-btn { padding-left: 11px; padding-right: 11px; white-space: nowrap; font-size: .82rem; }
   .csb-team-actions .csb-finish { background: #fff; color: var(--team); border-color: #fff; }
 }
+
+/* ---------- start screen: two cards floating over the blurred builder ---------- */
+.csb-wiz.is-start { background: rgba(14, 15, 17, .38); -webkit-backdrop-filter: blur(14px) saturate(.85); backdrop-filter: blur(14px) saturate(.85); animation: csb-fade .25s ease-out; }
+.csb-wiz.is-start .csb-wiz-top, .csb-wiz.is-start .csb-wiz-prog { display: none; }
+.csb-wiz.is-start .csb-wiz-body { display: flex; flex-direction: column; justify-content: center; padding-top: 24px; }
+.csb-wiz.is-start .csb-wiz-body > * { width: 100%; max-width: 860px; }
+.csb-wiz.is-start .csb-wiz-intro { text-align: center; }
+.csb-wiz.is-start .csb-wiz-intro h2 { color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.csb-wiz.is-start .csb-choice-card { border: 0; border-top: 5px solid var(--ink); box-shadow: 0 22px 50px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.2); transition: transform .18s ease, box-shadow .18s ease; animation: csb-rise .35s cubic-bezier(.2,.7,.2,1) both; }
+.csb-wiz.is-start .csb-choice-card.is-firm { border-top-color: var(--red); animation-delay: .06s; }
+.csb-wiz.is-start .csb-choice-card:hover { transform: translateY(-4px); box-shadow: 0 28px 60px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.2); }
+@keyframes csb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes csb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .csb-wiz.is-start, .csb-wiz.is-start .csb-choice-card { animation: none; } }
+/* browsers without backdrop blur: a darker scrim keeps the cards readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .csb-wiz.is-start { background: rgba(14, 15, 17, .72); } }

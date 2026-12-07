@@ -968,6 +968,7 @@
     $('.csb-wiz-back').style.visibility = wiz.hist.length ? 'visible' : 'hidden';
     const title = { start: 'Coaching Staff Builder', team: 'Search firm', prefs: 'Search firm', hc: 'Head coach finalists', done: 'Your new staff' }[st] || 'Building the staff';
     $('#csb-wiz-title').textContent = title;
+    $('#csb-wiz').classList.toggle('is-start', st === 'start');   // start screen floats over the blurred builder
     let h = '';
     if (st === 'start') {
       h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
@@ -1029,7 +1030,10 @@
   function bindWiz() {
     document.addEventListener('click', e => {
       const el = e.target.closest('[data-wiz]');
-      if (!el) return;
+      if (!el) {   // on the start screen, clicking the blurred builder around the cards goes straight to it
+        if (wiz.step === 'start' && !$('#csb-wiz').hidden && e.target.closest('#csb-wiz') && !e.target.closest('.csb-choice-card, .csb-wiz-intro')) { wizClose(); render(); }
+        return;
+      }
       const a = el.dataset.wiz;
       if (a === 'open') { wizOpen(view.team ? 'prefs' : 'team'); return; }
       if (a === 'close') { wizClose(); render(); return; }
