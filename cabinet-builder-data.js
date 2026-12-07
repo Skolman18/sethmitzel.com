@@ -38,10 +38,39 @@ const GROUPS = [
   { id: "vp", t: "Vice President" },
   { id: "dept", t: "The Executive Departments", note: "In the order of presidential succession" },
   { id: "level", t: "Cabinet-Level Officials" },
+  { id: "extra", t: "Added Positions", note: "Cabinet rank and special assignments you've added" },
   { id: "ww", t: "The West Wing", note: "Optional — not part of the Cabinet count" },
 ];
 
 const PRESIDENTS = ["vance", "rubio", "desantis", "rfk", "haley", "cruz", "paul", "jkennedy", "hegseth", "youngkin", "massie", "burgum", "christie", "kemp", "mccormick"];
+
+/* Positions a president can legally add on his own (no act of Congress).
+   rank  = an agency head or adviser given Cabinet rank (the president's call; the job itself still needs Senate confirmation if the law says so)
+   envoy = special envoy (State Dept. envoys with real authority need Senate confirmation under the FY2022 NDAA)
+   czar  = White House adviser (no Senate vote while the job is advisory)
+   fit   = existing seats whose people suit the job, for suggestions. */
+const EXTRA_KINDS = {
+  rank: { t: "Cabinet rank", note: "Presidents can give Cabinet rank to any agency head or senior adviser on their own. The job itself still needs Senate confirmation if the law requires it." },
+  envoy: { t: "Special envoy", note: "Presidents name special envoys on their own, but since the 2022 defense bill a State Department envoy with real authority needs Senate confirmation." },
+  czar: { t: "White House adviser", note: "A White House adviser or \u201cczar\u201d needs no Senate vote as long as the job is advising, not running an agency." },
+};
+const EXTRA_PRESETS = [
+  { id: "x-cea", t: "Chair of the Council of Economic Advisers", s: "CEA Chair", kind: "rank", fit: "nec treasury" },
+  { id: "x-ostp", t: "Director of the Office of Science and Technology Policy", s: "Science Adviser", kind: "rank", fit: "commerce energy" },
+  { id: "x-ondcp", t: "Director of National Drug Control Policy", s: "Drug Czar", kind: "rank", fit: "dhs hhs ag" },
+  { id: "x-fema", t: "FEMA Administrator", s: "FEMA", kind: "rank", fit: "dhs" },
+  { id: "x-opm", t: "Director of the Office of Personnel Management", s: "OPM", kind: "rank", fit: "omb" },
+  { id: "x-nasa", t: "NASA Administrator", s: "NASA", kind: "rank", fit: "commerce defense" },
+  { id: "x-mideast", t: "Special Envoy to the Middle East", s: "Middle East Envoy", kind: "envoy", fit: "state nsa" },
+  { id: "x-ukraine", t: "Special Envoy for Russia and Ukraine", s: "Russia-Ukraine Envoy", kind: "envoy", fit: "state defense nsa" },
+  { id: "x-latam", t: "Special Envoy for Latin America", s: "Latin America Envoy", kind: "envoy", fit: "state" },
+  { id: "x-border", t: "Border Czar", s: "Border Czar", kind: "czar", fit: "dhs" },
+  { id: "x-ai", t: "AI & Crypto Czar", s: "AI & Crypto Czar", kind: "czar", fit: "commerce nec" },
+  { id: "x-doge", t: "Head of Government Efficiency", s: "Government Efficiency", kind: "czar", fit: "omb" },
+  { id: "x-senior", t: "Senior Adviser to the President", s: "Senior Adviser", kind: "czar", fit: "chief" },
+];
+/* Federal anti-nepotism law (5 U.S.C. 3110) bars a president from appointing relatives to these jobs. */
+const RELATIVES = { desantis: ["casey"] };
 
 const BANK_TABS = [
   { id: "all", t: "All" },
@@ -475,7 +504,7 @@ const CONNECTIONS = {
     ["hagerty", "Served with Rubio on the Senate Foreign Relations Committee", "ustr commerce", "Capitol Hill"],
   ],
   desantis: [
-    ["casey", "His wife and closest adviser", "hhs chief", "Family"],
+    ["casey", "His wife and closest adviser. Federal anti-nepotism law bars a president from appointing his spouse, so she could only advise informally", "", "Family"],
     ["uthmeier", "His most influential chief of staff, then 2024 campaign manager; now Florida AG", "chief ag counsel", "Tallahassee team"],
     ["blair", "His deputy chief of staff before going to work for Trump", "chief", "Tallahassee team"],
     ["fenske", "His gubernatorial communications director, sent to the super PAC in 2023", "press", "Tallahassee team"],

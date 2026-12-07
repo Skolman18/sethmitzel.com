@@ -5,16 +5,27 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const BY_ID = Object.fromEntries(PEOPLE.map((p) => [p.id, p]));
   const SEAT = Object.fromEntries(SEATS.map((s) => [s.id, s]));
+  // does this person suit this seat? Added positions borrow the fits of related seats.
+  const fitsSeat = (p, sid) => { const s = SEAT[sid]; return s && s.fit ? s.fit.split(" ").some((t) => p.tags.includes(t)) : p.tags.includes(sid); };
+  const blocked = (pid) => (RELATIVES[st.pres] || []).includes(pid);
   const CAB_SEATS = SEATS.filter((s) => s.g !== "ww");
   const TAB_NAME = Object.fromEntries(BANK_TABS.map((t) => [t.id, t.t]));
 
   // ---------- state ----------
-  let st = { pres: null, custom: null, cabs: {} };
+  let st = { pres: null, custom: null, cabs: {}, extras: {} };
   try { st = Object.assign(st, JSON.parse(localStorage.getItem("cb1") || "{}")); } catch (e) {}
   const save = () => { try { localStorage.setItem("cb1", JSON.stringify(st)); } catch (e) {} };
   let tab = "all", q = "", party = "", target = null, pending = null;
 
   const cab = () => (st.cabs[st.pres] ||= {});
+  st.extras ||= {};
+  const extras = () => (st.extras[st.pres] ||= []);
+  // put this president's added positions into the seat list
+  function syncExtras() {
+    for (let i = SEATS.length - 1; i >= 0; i--) if (SEATS[i].g === "extra") { delete SEAT[SEATS[i].id]; SEATS.splice(i, 1); }
+    const at = SEATS.findIndex((s) => s.g === "ww");
+    extras().forEach((x, k) => { const s = Object.assign({ g: "extra" }, x); SEATS.splice(at + k, 0, s); SEAT[s.id] = s; });
+  }
   const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out" } : BY_ID[st.pres]);
   const seatOf = (pid) => Object.keys(cab()).find((k) => cab()[k] === pid);
   const initials = (n) => n.replace(/^(Gen\.|Adm\.)\s+/, "").replace(/\b(Jr\.|Sr\.|III|II)\b/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
@@ -58,14 +69,16 @@
   function seatHTML(s) {
     const pid = cab()[s.id], p = pid && BY_ID[pid];
     const tgt = target === s.id ? " is-target" : "";
-    if (!p) return `<button class="cb-seat is-empty${tgt}" data-seat="${s.id}"><span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${target === s.id ? "Choosing now…" : "Vacant"}</span></span></button>`;
-    return `<div class="cb-seat${tgt}" data-seat="${s.id}" role="button" tabindex="0">${medal(p)}<span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${esc(p.name)}</span><span class="cb-seat-from">${esc(p.title)}${p.st ? " · " + p.st : ""}</span></span><button class="cb-seat-x" data-remove="${s.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`;
+    const kind = s.g === "extra" ? `<span class="cb-seat-kind">${esc(EXTRA_KINDS[s.kind].t)}</span>` : "";
+    if (!p) return `<div class="cb-seat is-empty${tgt}" data-seat="${s.id}" role="button" tabindex="0"><span class="cb-seat-txt">${kind}<span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${target === s.id ? "Choosing now…" : "Vacant"}</span></span>${s.g === "extra" ? `<button class="cb-seat-x" data-delpos="${s.id}" aria-label="Remove this position" title="Remove this position">×</button>` : ""}</div>`;
+    return `<div class="cb-seat${tgt}" data-seat="${s.id}" role="button" tabindex="0">${medal(p)}<span class="cb-seat-txt">${kind}<span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${esc(p.name)}</span><span class="cb-seat-from">${esc(p.title)}${p.st ? " · " + p.st : ""}</span></span><button class="cb-seat-x" data-remove="${s.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`;
   }
   function renderSeats() {
     $("#cb-seats").innerHTML = GROUPS.map((g) => {
       const seats = SEATS.filter((s) => s.g === g.id);
+      if (!seats.length) return g.id === "extra" ? `<div class="cb-group cb-group-add"><button class="cb-addpos" data-act="addpos">+ Add a position <span>Cabinet rank, special envoy or White House adviser</span></button></div>` : "";
       const n = seats.filter((s) => cab()[s.id]).length;
-      return `<div class="cb-group cb-group-${g.id}"><div class="cb-group-h"><h3>${esc(g.t)}${seats.length > 1 ? ` · ${n}/${seats.length}` : ""}</h3>${g.note ? `<span>${esc(g.note)}</span>` : ""}</div><div class="cb-seats">${seats.map(seatHTML).join("")}</div></div>`;
+      return `<div class="cb-group cb-group-${g.id}"><div class="cb-group-h"><h3>${esc(g.t)}${seats.length > 1 ? ` · ${n}/${seats.length}` : ""}</h3>${g.note ? `<span>${esc(g.note)}</span>` : ""}</div><div class="cb-seats">${seats.map(seatHTML).join("")}</div>${g.id === "extra" ? `<button class="cb-addpos" data-act="addpos">+ Add another position</button>` : ""}</div>`;
     }).join("");
     const f = filled();
     $("#cb-count").textContent = f; $("#cb-count-m").textContent = `${f}/24`;
@@ -82,6 +95,7 @@
     const isPres = p.id === st.pres, at = seatOf(p.id);
     let btn;
     if (isPres) btn = `<button class="cb-p-btn" disabled>President</button>`;
+    else if (blocked(p.id)) btn = `<button class="cb-p-btn" disabled title="Federal anti-nepotism law">Barred</button>`;
     else if (target) btn = `<button class="cb-p-btn" data-pick="${p.id}">${at === target ? "Seated" : "Nominate"}</button>`;
     else btn = `<button class="cb-p-btn${at ? " alt" : ""}" data-nom="${p.id}">${at ? "Move" : "Nominate"}</button>`;
     return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
@@ -102,7 +116,7 @@
     if (target) {
       const tied = new Map(conns().filter((c) => c[2].split(" ").includes(target)).map((c) => [c[0], c[1]]));
       const ties = list.filter((p) => tied.has(p.id));
-      const fit = list.filter((p) => p.tags.includes(target) && p.id !== st.pres && !tied.has(p.id));
+      const fit = list.filter((p) => fitsSeat(p, target) && p.id !== st.pres && !tied.has(p.id));
       const rest = list.filter((p) => !fit.includes(p) && !tied.has(p.id));
       if (ties.length) html += `<div class="cb-sub-h">Tied to President ${esc(presPerson().name)}</div>` + ties.map((p) => personHTML(p, tied.get(p.id))).join("");
       if (fit.length) html += `<div class="cb-sub-h">Good fits for ${esc(SEAT[target].s)}</div>` + fit.map((p) => personHTML(p)).join("");
@@ -123,9 +137,9 @@
     let shown, chips = "";
     if (sugSeat) {
       // one position: this president's people who fit it first, then everyone else who fits it
-      const tied = list.filter((c) => c[2].split(" ").includes(sugSeat)).map((c) => [c[0], c[1], sugSeat, "Tied to the President"]);
+      const tied = list.filter((c) => c[2].split(" ").includes(sugSeat) || (SEAT[sugSeat] && SEAT[sugSeat].fit && c[2] && SEAT[sugSeat].fit.split(" ").some((t) => c[2].split(" ").includes(t)))).map((c) => [c[0], c[1], sugSeat, "Tied to the President"]);
       const tiedIds = new Set(tied.map((c) => c[0]));
-      const fits = PEOPLE.filter((x) => x.tags.includes(sugSeat) && x.id !== st.pres && !tiedIds.has(x.id)).map((x) => [x.id, "", sugSeat, "Good fit"]);
+      const fits = PEOPLE.filter((x) => fitsSeat(x, sugSeat) && !blocked(x.id) && x.id !== st.pres && !tiedIds.has(x.id)).map((x) => [x.id, "", sugSeat, "Good fit"]);
       shown = tied.concat(fits);
     } else {
       const circles = [...new Set(list.map((c) => c[3]).filter(Boolean))];
@@ -134,14 +148,14 @@
       shown = sugCircle === "all" ? list : list.filter((c) => c[3] === sugCircle);
     }
     const sorted = shown.map((c, i) => ({ c, i, at: seatOf(c[0]) })).sort((a, b) => (!!a.at - !!b.at) || a.i - b.i);
-    const open = list.filter(([id]) => !seatOf(id)).length;
+    const open = list.filter(([id]) => !seatOf(id) && !blocked(id)).length;
     const cards = sorted.map(({ c: [id, why, seats, circle], at }) => {
       const x = BY_ID[id];
-      const btns = seats.split(" ").filter((sid) => SEAT[sid]).map((sid) => {
+      const btns = (blocked(id) ? [] : seats.split(" ").filter((sid) => SEAT[sid])).map((sid) => {
         const h = cab()[sid], mine = h === id;
         return `<button class="cb-sug-seat${mine ? " on" : ""}" data-sugseat="${sid}" data-sugid="${id}"${mine ? " disabled" : ""} title="${h && !mine ? "Replaces " + esc(BY_ID[h].name) : ""}">${esc(SEAT[sid].s)}${h && !mine ? "<i>taken</i>" : ""}</button>`;
       }).join("");
-      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span>${why ? `<p class="cb-sug-why">${esc(why)}</p>` : ""}${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div></article>`;
+      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span>${why ? `<p class="cb-sug-why">${esc(why)}</p>` : ""}${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}${btns ? `<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div>` : `<span class="cb-sug-lbl cb-sug-barred">Informal adviser only</span>`}</article>`;
     }).join("");
     box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">${sugSeat ? `Best picks for ${esc(SEAT[sugSeat].t)} · ${shown.filter((c) => !seatOf(c[0])).length} available` : `People with real ties to President ${esc(p.name)} · ${open} still available`}</span><label class="cb-sug-pos"><span>Position</span><select id="cb-sug-pos"><option value="">All positions</option>${GROUPS.map((g) => `<optgroup label="${esc(g.t)}">${SEATS.filter((x) => x.g === g.id).map((x) => `<option value="${x.id}"${x.id === sugSeat ? " selected" : ""}>${esc(x.t)}${cab()[x.id] ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")}</select></label><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen && !shown.length ? `<p class="cb-sug-empty">${st.pres === "custom" ? "Connections are built for the candidates in the field. Pick a position above to see the best fits for it." : "No close connections on file yet. Pick a position above to see the best fits for it."}</p>` : ""}${sugOpen && shown.length ? chips + `<div class="cb-scroll cb-sug-scroll"><button class="cb-arrow l" data-scroll="-1" aria-label="Scroll left" hidden>‹</button><div class="cb-sug-row">${cards}</div><button class="cb-arrow r" data-scroll="1" aria-label="Scroll right" hidden>›</button></div>` : ""}`;
     requestAnimationFrame(arrows);
@@ -157,10 +171,11 @@
   }
   document.addEventListener("scroll", (e) => { if (e.target.closest && e.target.closest(".cb-scroll")) arrows(); }, true);
   window.addEventListener("resize", arrows);
-  function renderAll() { renderPresBar(); renderSug(); renderSeats(); renderBank(); }
+  function renderAll() { syncExtras(); renderPresBar(); renderSug(); renderSeats(); renderBank(); }
 
   // ---------- nominating ----------
   function seat(seatId, pid) {
+    if (blocked(pid)) { toast("Federal anti-nepotism law bars a president from appointing a relative"); return; }
     const c = cab(), old = seatOf(pid), prev = c[seatId];
     if (old) delete c[old];
     c[seatId] = pid;
@@ -176,11 +191,11 @@
   function openModal(pid) {
     const p = BY_ID[pid]; pending = pid;
     $("#cb-m-who").innerHTML = `${medal(p)}<div><h3 id="cb-m-name">${esc(p.name)}</h3><p>${esc(p.title)}${p.st ? " · " + p.st : ""}</p></div>`;
-    const fit = SEATS.filter((s) => p.tags.includes(s.id));
-    const others = SEATS.filter((s) => !p.tags.includes(s.id));
+    const fit = SEATS.filter((s) => fitsSeat(p, s.id));
+    const others = SEATS.filter((s) => !fitsSeat(p, s.id));
     const opt = (s) => { const h = cab()[s.id]; return `<option value="${s.id}">${esc(s.t)}${h ? (h === pid ? " (his seat now)" : " — " + esc(BY_ID[h].name)) : ""}</option>`; };
     const grp = (label, arr) => arr.length ? `<optgroup label="${label}">${arr.map(opt).join("")}</optgroup>` : "";
-    $("#cb-m-seat").innerHTML = grp("Good fits", fit) + grp("Cabinet", others.filter((s) => s.g !== "ww")) + grp("West Wing", others.filter((s) => s.g === "ww"));
+    $("#cb-m-seat").innerHTML = grp("Good fits", fit) + grp("Cabinet", others.filter((s) => s.g !== "ww" && s.g !== "extra")) + grp("Added positions", others.filter((s) => s.g === "extra")) + grp("West Wing", others.filter((s) => s.g === "ww"));
     const firstOpen = fit.find((s) => !cab()[s.id]) || fit[0] || CAB_SEATS.find((s) => !cab()[s.id]) || SEATS[0];
     $("#cb-m-seat").value = seatOf(pid) || firstOpen.id;
     note();
@@ -204,6 +219,37 @@
     if (window.scrollY > top) window.scrollTo(0, top);
   }
 
+  // ---------- adding a position ----------
+  function openAdd() {
+    const have = new Set(extras().map((x) => x.id));
+    const opts = Object.keys(EXTRA_KINDS).map((k) => `<optgroup label="${esc(EXTRA_KINDS[k].t)}">${EXTRA_PRESETS.filter((x) => x.kind === k).map((x) => `<option value="${x.id}"${have.has(x.id) ? " disabled" : ""}>${esc(x.t)}${have.has(x.id) ? " (added)" : ""}</option>`).join("")}</optgroup>`).join("");
+    $("#cb-add-pick").innerHTML = opts + `<option value="custom">Write my own…</option>`;
+    $("#cb-add-pick").value = EXTRA_PRESETS.find((x) => !have.has(x.id))?.id || "custom";
+    $("#cb-add-title").value = ""; addNote();
+    $("#cb-add").hidden = false;
+  }
+  function addNote() {
+    const v = $("#cb-add-pick").value, custom = v === "custom";
+    $("#cb-add-custom").hidden = !custom;
+    const kind = custom ? $("#cb-add-kind").value : EXTRA_PRESETS.find((x) => x.id === v).kind;
+    let note = EXTRA_KINDS[kind].note;
+    const title = $("#cb-add-title").value.trim();
+    if (custom && /^(secretary|department)\b/i.test(title)) note = "A new department or Cabinet secretary takes an act of Congress, so a president can't add one on his own. Try a Cabinet-rank title, special envoy or adviser instead.";
+    $("#cb-add-note").textContent = note;
+  }
+  function confirmAdd() {
+    const v = $("#cb-add-pick").value;
+    let pos;
+    if (v === "custom") {
+      const t = $("#cb-add-title").value.trim().replace(/\s+/g, " ");
+      if (!t) return toast("Type a title for the position");
+      if (/^(secretary|department)\b/i.test(t)) return toast("A new department takes an act of Congress");
+      pos = { id: "x-c" + Date.now().toString(36), t, s: t.length > 28 ? t.slice(0, 26) + "…" : t, kind: $("#cb-add-kind").value, fit: "" };
+    } else pos = Object.assign({}, EXTRA_PRESETS.find((x) => x.id === v));
+    extras().push(pos); save(); $("#cb-add").hidden = true;
+    renderAll(); toast(`Added: ${pos.t}`);
+  }
+
   // ---------- finished Cabinet ----------
   function stats() {
     const ids = Object.values(cab()).map((id) => BY_ID[id]).filter(Boolean);
@@ -222,6 +268,7 @@
       <div class="cb-sheet-vp"><small>Vice President</small><b>${vp ? esc(vp.name) : "Vacant"}</b>${vp ? `<span>${esc(vp.title)}</span>` : ""}</div>
       <span class="cb-sheet-grp">The Executive Departments</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "dept").map(row).join("")}</div>
       <span class="cb-sheet-grp">Cabinet-Level Officials</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "level").map(row).join("")}</div>
+      ${SEATS.some((x) => x.g === "extra") ? `<span class="cb-sheet-grp">Added Positions</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "extra").map(row).join("")}</div>` : ""}
       ${wwFilled ? `<span class="cb-sheet-grp">The West Wing</span><div class="cb-sheet-grid">${ww.map(row).join("")}</div>` : ""}
       <div class="cb-sheet-stats"><span><b>${s.states}</b>states</span><span><b>${s.women}</b>women</span><span><b>${s.fromAdm}</b>from today's administration</span><span><b>${s.holdover}</b>kept in the same job</span></div>
       <p class="cb-sheet-foot">SethMitzel.com · Cabinet Builder</p></div>`;
@@ -299,6 +346,7 @@
     if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
     if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); return; }
+    if (d.delpos) { e.stopPropagation(); st.extras[st.pres] = extras().filter((x) => x.id !== d.delpos); delete cab()[d.delpos]; if (target === d.delpos) target = null; if (sugSeat === d.delpos) sugSeat = ""; save(); renderAll(); return toast("Position removed"); }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
     if (d.seat) return setTarget(target === d.seat ? null : d.seat);
     if (d.tab) { tab = d.tab; const keep = $("#cb-tabs").scrollLeft; renderBank(); $("#cb-tabs").scrollLeft = keep; t.isConnected || $(`#cb-tabs [data-tab="${tab}"]`).scrollIntoView({ block: "nearest", inline: "nearest" }); $("#cb-list").scrollTop = 0; return; }
@@ -307,6 +355,9 @@
     if (d.nom) return openModal(d.nom);
     switch (d.act) {
       case "close": return closeModal();
+      case "addpos": return openAdd();
+      case "add-close": $("#cb-add").hidden = true; return;
+      case "add-confirm": return confirmAdd();
       case "sug-toggle": sugOpen = !sugOpen; try { localStorage.setItem("cb-sug", sugOpen ? "1" : "0"); } catch (e) {} return renderSug();
       case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); return; }
       case "untarget": target = null; renderSeats(); renderBank(); return;
@@ -333,6 +384,8 @@
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
   });
   $("#cb-m-seat").addEventListener("change", note);
+  ["#cb-add-pick", "#cb-add-kind"].forEach((s) => $(s).addEventListener("change", addNote));
+  $("#cb-add-title").addEventListener("input", addNote);
   document.addEventListener("change", (e) => { if (e.target.id === "cb-sug-pos") { sugSeat = e.target.value; sugOpen = true; renderSug(); } });
   $("#cb-q").addEventListener("input", (e) => { q = e.target.value.trim(); renderBank(); });
   $("#cb-party").addEventListener("change", (e) => { party = e.target.value; renderBank(); });

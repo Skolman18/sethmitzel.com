@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="cabinet-builder.css?v=8">
+<link rel="stylesheet" href="cabinet-builder.css?v=9">
 </head>
 <body class="cb-page">
 <header class="cb-top">
@@ -124,6 +124,28 @@
   </div>
 </div>
 
+<!-- Add a position -->
+<div class="cb-modal" id="cb-add" hidden>
+  <div class="cb-modal-card" role="dialog" aria-modal="true" aria-labelledby="cb-add-h">
+    <button class="cb-x" data-act="add-close" aria-label="Close">×</button>
+    <h3 class="cb-add-h" id="cb-add-h">Add a Position</h3>
+    <p class="cb-add-sub">Presidents can add these on their own. A new department takes an act of Congress.</p>
+    <label class="cb-m-label" for="cb-add-pick">Position</label>
+    <select id="cb-add-pick"></select>
+    <div id="cb-add-custom" hidden>
+      <label class="cb-m-label" for="cb-add-title" style="margin-top:14px">Title</label>
+      <input id="cb-add-title" class="cb-add-input" type="text" maxlength="70" placeholder="e.g. Special Envoy to the Arctic">
+      <label class="cb-m-label" for="cb-add-kind" style="margin-top:14px">Type</label>
+      <select id="cb-add-kind"><option value="envoy">Special envoy</option><option value="czar">White House adviser</option><option value="rank">Cabinet rank</option></select>
+    </div>
+    <p class="cb-m-note" id="cb-add-note"></p>
+    <div class="cb-m-btns">
+      <button class="cb-btn cb-btn-gold" data-act="add-confirm">Add position</button>
+      <button class="cb-btn cb-btn-plain" data-act="add-close">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Finished Cabinet -->
 <div class="cb-done" id="cb-done" role="dialog" aria-modal="true" aria-label="Your finished Cabinet" hidden>
   <div class="cb-done-bar">
@@ -139,7 +161,7 @@
 
 <div class="cb-toast" id="cb-toast" role="status"></div>
 
-<script src="cabinet-builder-data.js?v=6"></script>
-<script src="cabinet-builder.js?v=9"></script>
+<script src="cabinet-builder-data.js?v=7"></script>
+<script src="cabinet-builder.js?v=10"></script>
 </body>
 </html>
