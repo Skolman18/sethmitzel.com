@@ -51,6 +51,7 @@
   };
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
+  let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json, NFL only)
   const COACH = {};                       // id -> coach
   const view = { team: '', src: 'nfl', nflTeam: '', conf: 'All', cfbTeam: '', q: '', pane: 'staff' };
   let staff = blank();
@@ -408,6 +409,7 @@
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
+    const photo = c.src === 'nfl' ? (PHOTOS[c.n] || '') : '';
     const art = c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="" onerror="this.remove()">`
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -424,14 +426,14 @@
       <div class="csb-tc${infoFlip ? ' is-flipped' : ''}" style="--tc:${color}">
         <div class="csb-tc-inner">
           <section class="csb-tc-face csb-tc-front" aria-label="Coaching history">
-            <div class="csb-tc-art"><span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
+            <div class="csb-tc-art${photo ? ' has-photo' : ''}">${photo ? `<img class="csb-tc-photo" src="${photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
             <div class="csb-tc-plate"><b id="csb-i-name">${esc(c.n)}</b><span>${esc(title)}${team && title ? ' · ' : ''}${esc(team)}</span></div>
             <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} yrs</em>` : ''}</div>
             ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2, r]) => `<li>${stintLogo(k)}<div><b>${esc(keyName(k))}</b>${r ? `<small>${esc(r)}</small>` : ''}</div><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
               : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
           </section>
           <section class="csb-tc-face csb-tc-back" aria-label="About">
-            <div class="csb-tc-head"><span>Scouting report</span></div>
+            <div class="csb-tc-head"><span>Scouting report</span>${photo ? `<img class="csb-tc-photo-sm" src="${photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
             ${facts.length ? `<ul class="csb-tc-tags">${facts.map(f => `<li${/Illustrated|Bleacher/.test(f) ? ' class="hot"' : ''}>${esc(f)}</li>`).join('')}</ul>` : ''}
             ${bio}
             ${page && sum && sum !== 'loading' && sum !== 'none' ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
@@ -1211,6 +1213,10 @@
   fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
+  }).catch(() => {});
+  fetch('coaching-photos.json?v=1').then(r => r.ok ? r.json() : {}).then(m => {
+    PHOTOS = (m && m.photos) || {};
+    if (infoFor) renderInfo();
   }).catch(() => {});
   fetch('coaching-staffs.json?v=1').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
