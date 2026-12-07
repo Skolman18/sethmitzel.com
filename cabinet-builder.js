@@ -87,7 +87,7 @@
     return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st">${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
   }
   function renderBank() {
-    $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab">${esc(t.t)}</button>`).join("");
+    $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab"${t.long ? ` title="${t.long}"` : ""}>${esc(t.t)}</button>`).join("");
     const tb = $("#cb-target");
     if (target) {
       tb.hidden = false;
@@ -108,23 +108,28 @@
       html = BANK_TABS.filter((t) => t.id !== "all").map((t) => `<div class="cb-sub-h">${esc(t.t)}</div>` + list.filter((p) => p.grp === t.id).map((p) => personHTML(p)).join("")).join("");
     } else html = list.map((p) => personHTML(p)).join("");
     $("#cb-list").innerHTML = html || `<div class="cb-empty">No one matches “${esc(q)}”.</div>`;
+    requestAnimationFrame(arrows);
     $("#cb-bank-n").textContent = `${list.length} ${list.length === 1 ? "person" : "people"}`;
   }
   // ---------- suggestions: people with a real tie to this president ----------
-  let sugOpen = true, sugCircle = "all";
+  let sugOpen = true, sugCircle = "all", sugSeat = "";
   try { sugOpen = localStorage.getItem("cb-sug") !== "0"; } catch (e) {}
   const conns = () => (CONNECTIONS[st.pres] || []).filter(([id]) => BY_ID[id] && id !== st.pres);
   function renderSug() {
     const box = $("#cb-sug"), p = presPerson(), list = conns();
-    if (!list.length) {
-      box.innerHTML = `<div class="cb-panel-head"><h2>Suggested Picks</h2></div><p class="cb-sug-empty">${st.pres === "custom" ? "Suggestions are built for the candidates in the field. For a write-in, tap any seat to see the best fits for that job." : "No close connections on file for this president yet."}</p>`;
-      return;
+    let shown, chips = "";
+    if (sugSeat) {
+      // one position: this president's people who fit it first, then everyone else who fits it
+      const tied = list.filter((c) => c[2].split(" ").includes(sugSeat)).map((c) => [c[0], c[1], sugSeat, "Tied to the President"]);
+      const tiedIds = new Set(tied.map((c) => c[0]));
+      const fits = PEOPLE.filter((x) => x.tags.includes(sugSeat) && x.id !== st.pres && !tiedIds.has(x.id)).map((x) => [x.id, "", sugSeat, "Good fit"]);
+      shown = tied.concat(fits);
+    } else {
+      const circles = [...new Set(list.map((c) => c[3]).filter(Boolean))];
+      if (!circles.includes(sugCircle)) sugCircle = "all";
+      chips = circles.length > 1 ? `<div class="cb-sug-chips">${["all", ...circles].map((c) => `<button data-circle="${esc(c)}" class="${c === sugCircle ? "on" : ""}">${c === "all" ? "All " + list.length : esc(c) + " " + list.filter((x) => x[3] === c).length}</button>`).join("")}</div>` : "";
+      shown = sugCircle === "all" ? list : list.filter((c) => c[3] === sugCircle);
     }
-    // open seats first, people already seated last
-    const circles = [...new Set(list.map((c) => c[3]).filter(Boolean))];
-    if (!circles.includes(sugCircle)) sugCircle = "all";
-    const chips = circles.length > 1 ? `<div class="cb-sug-chips">${["all", ...circles].map((c) => `<button data-circle="${esc(c)}" class="${c === sugCircle ? "on" : ""}">${c === "all" ? "All " + list.length : esc(c) + " " + list.filter((x) => x[3] === c).length}</button>`).join("")}</div>` : "";
-    const shown = sugCircle === "all" ? list : list.filter((c) => c[3] === sugCircle);
     const sorted = shown.map((c, i) => ({ c, i, at: seatOf(c[0]) })).sort((a, b) => (!!a.at - !!b.at) || a.i - b.i);
     const open = list.filter(([id]) => !seatOf(id)).length;
     const cards = sorted.map(({ c: [id, why, seats, circle], at }) => {
@@ -133,10 +138,22 @@
         const h = cab()[sid], mine = h === id;
         return `<button class="cb-sug-seat${mine ? " on" : ""}" data-sugseat="${sid}" data-sugid="${id}"${mine ? " disabled" : ""} title="${h && !mine ? "Replaces " + esc(BY_ID[h].name) : ""}">${esc(SEAT[sid].s)}${h && !mine ? "<i>taken</i>" : ""}</button>`;
       }).join("");
-      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span><p class="cb-sug-why">${esc(why)}</p>${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div></article>`;
+      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span>${why ? `<p class="cb-sug-why">${esc(why)}</p>` : ""}${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div></article>`;
     }).join("");
-    box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">People with real ties to President ${esc(p.name)} · ${open} still available</span><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen ? chips + `<div class="cb-sug-row">${cards}</div>` : ""}`;
+    box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">${sugSeat ? `Best picks for ${esc(SEAT[sugSeat].t)} · ${shown.filter((c) => !seatOf(c[0])).length} available` : `People with real ties to President ${esc(p.name)} · ${open} still available`}</span><label class="cb-sug-pos"><span>Position</span><select id="cb-sug-pos"><option value="">All positions</option>${GROUPS.map((g) => `<optgroup label="${esc(g.t)}">${SEATS.filter((x) => x.g === g.id).map((x) => `<option value="${x.id}"${x.id === sugSeat ? " selected" : ""}>${esc(x.t)}${cab()[x.id] ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")}</select></label><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen && !shown.length ? `<p class="cb-sug-empty">${st.pres === "custom" ? "Connections are built for the candidates in the field. Pick a position above to see the best fits for it." : "No close connections on file yet. Pick a position above to see the best fits for it."}</p>` : ""}${sugOpen && shown.length ? chips + `<div class="cb-scroll cb-sug-scroll"><button class="cb-arrow l" data-scroll="-1" aria-label="Scroll left" hidden>‹</button><div class="cb-sug-row">${cards}</div><button class="cb-arrow r" data-scroll="1" aria-label="Scroll right" hidden>›</button></div>` : ""}`;
+    requestAnimationFrame(arrows);
+    return;
   }
+  // left/right arrows on any sideways-scrolling row; they only show when there's more to see
+  function arrows() {
+    document.querySelectorAll(".cb-scroll").forEach((w) => {
+      const row = w.children[1]; if (!row) return;
+      w.querySelector(".l").hidden = row.scrollLeft <= 2;
+      w.querySelector(".r").hidden = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+    });
+  }
+  document.addEventListener("scroll", (e) => { if (e.target.closest && e.target.closest(".cb-scroll")) arrows(); }, true);
+  window.addEventListener("resize", arrows);
   function renderAll() { renderPresBar(); renderSug(); renderSeats(); renderBank(); }
 
   // ---------- nominating ----------
@@ -149,7 +166,7 @@
     toast(prev && prev !== pid ? `${p.name} replaces ${BY_ID[prev].name} as ${SEAT[seatId].s}` : `${p.name} nominated: ${SEAT[seatId].t}`);
   }
   function setTarget(id) {
-    target = id; renderSeats(); renderBank();
+    target = id; if (id) sugSeat = id; renderSeats(); renderBank();
     if (window.matchMedia("(max-width: 760px)").matches) pane("bank");
     $("#cb-list").scrollTop = 0;
   }
@@ -276,11 +293,12 @@
     if (!t) { if (e.target.id === "cb-modal") closeModal(); return; }
     const d = t.dataset;
     if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
+    if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
     if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); return; }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
     if (d.seat) return setTarget(target === d.seat ? null : d.seat);
-    if (d.tab) { tab = d.tab; renderBank(); $("#cb-list").scrollTop = 0; return; }
+    if (d.tab) { tab = d.tab; const keep = $("#cb-tabs").scrollLeft; renderBank(); $("#cb-tabs").scrollLeft = keep; t.isConnected || $(`#cb-tabs [data-tab="${tab}"]`).scrollIntoView({ block: "nearest", inline: "nearest" }); $("#cb-list").scrollTop = 0; return; }
     if (d.pane) return pane(d.pane);
     if (d.pick) { const s = target; seat(s, d.pick); target = null; renderSeats(); renderBank(); if (window.matchMedia("(max-width: 760px)").matches) pane("cab"); return; }
     if (d.nom) return openModal(d.nom);
@@ -312,6 +330,7 @@
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
   });
   $("#cb-m-seat").addEventListener("change", note);
+  document.addEventListener("change", (e) => { if (e.target.id === "cb-sug-pos") { sugSeat = e.target.value; sugOpen = true; renderSug(); } });
   $("#cb-q").addEventListener("input", (e) => { q = e.target.value.trim(); renderBank(); });
   $("#cb-writein").addEventListener("submit", (e) => {
     e.preventDefault();

@@ -45,7 +45,7 @@ const PRESIDENTS = ["vance", "rubio", "desantis", "rfk", "haley", "cruz", "paul"
 
 const BANK_TABS = [
   { id: "all", t: "All" },
-  { id: "adm", t: "Administration" },
+  { id: "adm", t: "Admin", long: "Administration" },
   { id: "sen", t: "Senate" },
   { id: "house", t: "House" },
   { id: "gov", t: "Governors" },
