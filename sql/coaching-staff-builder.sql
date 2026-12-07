@@ -1,0 +1,6 @@
+-- Applied to Supabase project sethmitzel-polls (yrkwfjhmlueelbqxveqo) on 2026-12-06 as migration
+-- "coaching_staff_builder_saves". Uses the same accounts/sessions as the Playoff Predictor (pp schema),
+-- so one username works on both tools.
+-- Table pp.staffs: one auto-saved staff per team per account (is_auto) plus up to 50 named staffs.
+-- The page calls: pp_signup, pp_login, pp_logout (shared) and csb_list, csb_save, csb_delete.
+-- See the migration history in Supabase for the full function bodies.

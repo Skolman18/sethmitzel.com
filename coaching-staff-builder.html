@@ -14,19 +14,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=58">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=3">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=5">
 </head>
 <body class="csb-page">
 <header class="csb-top">
   <div class="csb-wrap csb-top-in">
     <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
-    <span class="csb-top-title">Staff Builder</span>
     <nav aria-label="Main">
       <a href="./#tools">Tools</a>
       <a href="./blog.html">Blog</a>
       <a href="./youtube.html">YouTube</a>
       <a href="./about.html">About</a>
     </nav>
+    <button class="csb-acct-btn" id="csb-acct-btn" data-act="acct"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="6.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 18c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="csb-acct-label">Sign in to save</span></button>
   </div>
   <div class="csb-sub">
     <div class="csb-wrap csb-sub-in">
@@ -95,8 +95,14 @@
     </div>
   </div>
 </div>
+<div class="csb-modal" id="csb-acct" hidden>
+  <div class="csb-modal-card csb-acct-card" role="dialog" aria-modal="true" aria-label="Your account">
+    <button class="csb-x" data-act="acct-close" aria-label="Close">×</button>
+    <div id="csb-acct-body"></div>
+  </div>
+</div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=2"></script>
+<script src="coaching-staff-builder.js?v=3"></script>
 </body>
 </html>

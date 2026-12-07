@@ -63,7 +63,11 @@
     staff = s && s.slots ? s : blank();
     staff.slots = staff.slots.filter(x => x && COACH[x.id] || (x && x.c));
   }
-  function save() { store.set(key(), staff); store.set('csb:team', view.team); }
+  function save() {
+    store.set(key(), staff); store.set('csb:team', view.team);
+    store.set('csb:at:' + (view.team || 'none'), Date.now());
+    queueAuto();
+  }
   const onStaff = id => TOP.some(r => staff[r] && staff[r].id === id) || staff.slots.some(x => x.id === id);
   const filled = () => TOP.filter(r => staff[r]).length + staff.slots.length;
   const snap = c => ({ id: c.id, c: { n: c.n, t: c.t, src: c.src, team: c.team } });   // stored so a staff survives data updates
@@ -298,7 +302,7 @@
     $('#csb-team').addEventListener('change', e => {
       view.team = e.target.value;
       if (view.team) view.nflTeam = view.team;
-      load(); save(); renderFilter(); render();
+      load(); store.set('csb:team', view.team); renderFilter(); render();
     });
     document.addEventListener('click', e => {
       const el = e.target.closest('button, [data-act], [data-hire], .csb-row');
@@ -309,6 +313,7 @@
       if (el.dataset.hire) { openHire(COACH[el.dataset.hire]); return; }
       if (el.dataset.release != null) { release(el.dataset.release); return; }
       const act = el.dataset.act;
+      if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
       if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
       if (act === 'find') { findFor(el.dataset.role); return; }
@@ -375,6 +380,193 @@
     t.remove();
   }
 
+  // ---------- Accounts (same usernames as the Playoff Predictor, stored in Supabase) ----------
+  const API = 'https://yrkwfjhmlueelbqxveqo.supabase.co/rest/v1/rpc/';
+  const API_KEY = 'sb_publishable_Jx1K4mdzIDw4Wn8odLGXLw_caAsZb3f';   // public key; the database decides what it can do
+  const acct = { token: null, user: null, open: false, mode: 'in', list: null, busy: false, msg: '' };
+  try { acct.token = localStorage.getItem('pp-token'); acct.user = localStorage.getItem('pp-user'); } catch (e) { /* storage off */ }
+  async function rpc(fn, args) {
+    const r = await fetch(API + fn, { method: 'POST', headers: { apikey: API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    const txt = await r.text();
+    const body = txt ? JSON.parse(txt) : null;
+    if (!r.ok) {
+      const msg = body && body.message ? body.message : 'Something went wrong. Try again.';
+      if (/Signed out/.test(msg)) signedOut();
+      throw new Error(msg);
+    }
+    if (body && body.error) throw new Error(body.error);
+    return body;
+  }
+  function signedOut() {
+    acct.token = null; acct.user = null; acct.list = null;
+    try { localStorage.removeItem('pp-token'); localStorage.removeItem('pp-user'); } catch (e) { /* storage off */ }
+    renderAcctBtn();
+  }
+  const teamKey = () => view.team || '';
+  let autoT = null, lastAuto = '';
+  function queueAuto() {
+    if (!acct.token) return;
+    clearTimeout(autoT);
+    autoT = setTimeout(autoSave, 1200);
+  }
+  async function autoSave() {
+    if (!acct.token) return;
+    const body = JSON.stringify(staff), sig = teamKey() + '|' + body;
+    if (sig === lastAuto) return;
+    try { await rpc('csb_save', { p_token: acct.token, p_id: null, p_team: teamKey(), p_name: '', p_data: staff, p_auto: true }); lastAuto = sig; }
+    catch (e) { /* stays saved on this device; next change retries */ }
+  }
+  // After sign-in, the newer copy of each team's staff wins (this device or the account).
+  function mergeAutos(list) {
+    list.filter(x => x.auto && x.data && x.data.slots).forEach(x => {
+      const k = x.team || 'none';
+      const localAt = store.get('csb:at:' + k) || 0;
+      const local = store.get('csb:staff:' + k);
+      const localEmpty = !local || (!TOP.some(r => local[r]) && !(local.slots || []).length);
+      if (localEmpty || Date.parse(x.updated) > localAt) {
+        store.set('csb:staff:' + k, x.data);
+        store.set('csb:at:' + k, Date.parse(x.updated));
+      }
+    });
+    load(); render();
+  }
+  async function refreshList() {
+    acct.list = await rpc('csb_list', { p_token: acct.token });
+    return acct.list;
+  }
+  const fmtWhen = t => {
+    const d = new Date(t), now = new Date();
+    const same = d.toDateString() === now.toDateString();
+    return same ? 'Today ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  };
+  function renderAcctBtn() {
+    $('#csb-acct-label').textContent = acct.user ? acct.user : 'Sign in to save';
+    $('#csb-acct-btn').classList.toggle('in', !!acct.user);
+  }
+  function renderAcct() {
+    renderAcctBtn();
+    const box = $('#csb-acct');
+    box.hidden = !acct.open;
+    if (!acct.open) return;
+    const msg = acct.msg ? `<p class="csb-acct-msg">${esc(acct.msg)}</p>` : '';
+    let h;
+    if (!acct.token) {
+      const up = acct.mode === 'up';
+      h = `<h3 class="csb-acct-h">${up ? 'Create an account' : 'Sign in'}</h3>
+        <div class="csb-tabs csb-acct-tabs">${[['in', 'Sign in'], ['up', 'Create account']].map(([k, n]) => `<button data-acct-mode="${k}" class="${acct.mode === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+        <form class="csb-acct-form" data-acct-form="${acct.mode}">
+          <label><span>Username</span><input name="u" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocapitalize="none" spellcheck="false"></label>
+          <label><span>Password</span><input name="p" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" required minlength="8"></label>
+          <button class="csb-btn csb-btn-red" type="submit" ${acct.busy ? 'disabled' : ''}>${acct.busy ? 'One sec…' : up ? 'Create account' : 'Sign in'}</button>
+        </form>
+        ${msg}
+        <p class="csb-note">${up ? 'No email needed. Use letters, numbers or underscores for the username and 8+ characters for the password. There’s no password reset, so keep it somewhere safe.' : 'Same account as the Playoff Predictor. Signed in, every team’s staff saves to your account as you build it, and you can keep named staffs to open on any device.'}</p>`;
+    } else {
+      const named = (acct.list || []).filter(x => !x.auto);
+      h = `<h3 class="csb-acct-h">Saved staffs</h3>
+        <div class="csb-acct-top"><span>Signed in as <b>${esc(acct.user)}</b>. Each team’s staff saves as you go.</span><button class="csb-link" data-act="acct-out">Sign out</button></div>
+        <form class="csb-acct-save" data-acct-form="save">
+          <input name="n" maxlength="60" placeholder="${view.team ? `Name this ${esc(T[view.team].name)} staff` : 'Name this staff'}" required>
+          <button class="csb-btn csb-btn-red" type="submit" ${acct.busy ? 'disabled' : ''}>Save</button>
+        </form>
+        ${msg}
+        ${acct.list == null ? '<p class="csb-note">Loading your saves…</p>' : named.length ? `<ul class="csb-saves">${named.map(x => {
+          const t = T[x.team];
+          const n = x.data ? TOP.filter(r => x.data[r]).length + (x.data.slots || []).length : 0;
+          const hc = x.data && x.data.HC ? (x.data.HC.c ? x.data.HC.c.n : (COACH[x.data.HC.id] || {}).n) : '';
+          return `<li>
+            <span class="csb-save-team" style="--tc:${t ? t.bg : '#333'}">${t ? `<img src="${logo(t.a)}" alt="" onerror="this.remove()"><i>${t.a}</i>` : '<i>—</i>'}</span>
+            <span class="csb-save-name"><b>${esc(x.name)}</b><small>${hc ? 'HC ' + esc(hc) + ' · ' : ''}${n}/25 · ${fmtWhen(x.updated)}</small></span>
+            <span class="csb-save-btns"><button class="csb-btn csb-btn-red csb-btn-sm" data-acct-load="${x.id}">Open</button>
+            <button class="csb-btn csb-btn-line csb-btn-sm" data-acct-over="${x.id}" data-name="${esc(x.name)}" title="Replace this save with the staff on screen">Update</button>
+            <button class="csb-x csb-del" data-acct-del="${x.id}" aria-label="Delete ${esc(x.name)}">×</button></span>
+          </li>`;
+        }).join('')}</ul>` : '<p class="csb-note">No named staffs yet. Name the one on screen above to keep it.</p>'}`;
+    }
+    $('#csb-acct-body').innerHTML = h;
+  }
+  async function acctAction(fn) {
+    acct.busy = true; acct.msg = ''; renderAcct();
+    try { await fn(); } catch (e) { acct.msg = e.message; }
+    acct.busy = false; renderAcct();
+  }
+  function openAcct() {
+    acct.open = true; acct.msg = ''; renderAcct();
+    if (acct.token) acctAction(refreshList);
+    const f = document.querySelector('#csb-acct input'); if (f && !acct.token) f.focus();
+  }
+  function bindAcct() {
+    document.addEventListener('submit', e => {
+      const f = e.target.closest('[data-acct-form]');
+      if (!f) return;
+      e.preventDefault();
+      const kind = f.dataset.acctForm;
+      if (kind === 'save') {
+        const name = f.n.value.trim();
+        if (!name) return;
+        acctAction(async () => {
+          await rpc('csb_save', { p_token: acct.token, p_id: null, p_team: teamKey(), p_name: name, p_data: staff, p_auto: false });
+          await refreshList();
+          toast(`Saved “${name}”`);
+        });
+        return;
+      }
+      const u = f.u.value.trim(), pw = f.p.value;
+      acctAction(async () => {
+        const r = await rpc(kind === 'up' ? 'pp_signup' : 'pp_login', { p_username: u, p_password: pw });
+        acct.token = r.token; acct.user = r.username;
+        try { localStorage.setItem('pp-token', r.token); localStorage.setItem('pp-user', r.username); } catch (er) { /* storage off */ }
+        lastAuto = '';
+        mergeAutos(await refreshList());
+        autoSave();
+        toast(kind === 'up' ? `Welcome, ${r.username}. Your staffs now save to your account.` : `Signed in as ${r.username}`);
+      });
+    });
+    document.addEventListener('click', e => {
+      const el = e.target.closest('button');
+      if (!el) return;
+      const a = el.dataset.act;
+      if (a === 'acct') { openAcct(); return; }
+      if (a === 'acct-close') { acct.open = false; renderAcct(); return; }
+      if (el.dataset.acctMode) { acct.mode = el.dataset.acctMode; acct.msg = ''; renderAcct(); return; }
+      if (a === 'acct-out') {
+        const tok = acct.token;
+        signedOut(); renderAcct();
+        rpc('pp_logout', { p_token: tok }).catch(() => {});
+        toast('Signed out. Your staffs stay on this device.');
+        return;
+      }
+      if (el.dataset.acctLoad) {
+        const x = (acct.list || []).find(s => s.id === el.dataset.acctLoad);
+        if (!x || !x.data) return;
+        view.team = T[x.team] ? x.team : '';
+        $('#csb-team').value = view.team;
+        if (view.team) view.nflTeam = view.team;
+        staff = Object.assign(blank(), x.data, { slots: (x.data.slots || []).slice(0, SLOTS) });
+        save(); renderFilter(); render(); showPane('staff');
+        acct.open = false; renderAcct();
+        toast(`Opened “${x.name}”`);
+        return;
+      }
+      if (el.dataset.acctOver) {
+        const id = el.dataset.acctOver, name = el.dataset.name;
+        acctAction(async () => {
+          await rpc('csb_save', { p_token: acct.token, p_id: id, p_team: teamKey(), p_name: name, p_data: staff, p_auto: false });
+          await refreshList();
+          toast(`Updated “${name}”`);
+        });
+        return;
+      }
+      if (el.dataset.acctDel) {
+        const id = el.dataset.acctDel;
+        if (!el.classList.contains('armed')) { el.classList.add('armed'); el.textContent = 'Delete?'; setTimeout(() => { el.classList.remove('armed'); el.textContent = '×'; }, 3000); return; }
+        acctAction(async () => { await rpc('csb_delete', { p_token: acct.token, p_id: id }); await refreshList(); });
+      }
+    });
+    $('#csb-acct').addEventListener('click', e => { if (e.target.id === 'csb-acct') { acct.open = false; renderAcct(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && acct.open) { acct.open = false; renderAcct(); } });
+  }
+
   // ---------- Start ----------
   function init(d) {
     prep(d);
@@ -386,8 +578,9 @@
     view.nflTeam = view.team || 'ARI';
     view.cfbTeam = D.cfb[0].t;
     $('#csb-asof').textContent = d.asof ? `Staffs as of ${d.asof}` : '';
-    load(); showPane('staff'); renderFilter(); render(); bind();
-    if (location.search.includes('csbtest')) window.__csb = { view, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
+    load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); renderAcctBtn();
+    if (acct.token) refreshList().then(mergeAutos).catch(() => {});
+    if (location.search.includes('csbtest')) window.__csb = { acct, view, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
   }
   fetch('coaching-staffs.json?v=1').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
