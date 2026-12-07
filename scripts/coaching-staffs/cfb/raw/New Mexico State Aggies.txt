@@ -1,4 +1,4 @@
 HC: Philip Vigil
-OC: -
-DC: -
+OC: David Yost
+DC: Joe Morris
 ST: -

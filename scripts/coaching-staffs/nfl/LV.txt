@@ -1,13 +1,11 @@
 Klint Kubiak | Head Coach
-Andrew Janocko | Offensive Coordinator
-Rob Leonard | Defensive Coordinator
-Joe DeCamillis | Special Teams Coordinator
 Mike McCoy | Assistant Head Coach
+Andrew Janocko | Offensive Coordinator
 Zach Azzanni | Wide Receivers
 Pete Collins | Offensive Quality Control
 Rick Dennison | Offensive Line
-Nick Holz | Pass Game Coordinator
-Mario Jeberaeel | Run Game Coordinator
+Nick Holz | Offensive Pass Game Coordinator
+Mario Jeberaeel | Offensive Run Game Coordinator
 Conner McQueen | Offensive Quality Control
 Luke Steckel | Tight Ends
 Mike Sullivan | Quarterbacks
@@ -15,6 +13,7 @@ Ben Wilkerson | Assistant Offensive Line
 Omar Young | Running Backs
 Tim Zetts | Offensive Assistant
 Torrey Gill | Offensive Quality Control
+Rob Leonard | Defensive Coordinator
 Steve Ferentz | Defensive Assistant
 Drew Gaither | Defensive Quality Control
 Cody Grimm | Defensive Quality Control
@@ -25,7 +24,12 @@ Matt Robinson | Safeties
 Travis Smith | Defensive Line
 Ronell Williams | Linebackers
 Joe Woods | Pass Game Coordinator/Defensive Backs
+Joe DeCamillis | Special Teams Coordinator
 Marquice Williams | Senior Special Teams
 Tim McConnell | Assistant Special Teams
-Rohit Mogalayapalli | Game Management
 A.J. Neibel | Head Strength and Conditioning
+Rick Slate | Assistant Head Strength and Conditioning
+Deuce Gruden | Assistant Strength and Conditioning
+Matthew Fyle | Assistant Strength and Conditioning
+Haley Roberts | Assistant Strength and Conditioning
+Tevin Duncan | Assistant Strength and Conditioning

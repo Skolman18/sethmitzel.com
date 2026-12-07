@@ -1,15 +1,15 @@
 Dan Quinn | Head Coach
-David Blough | Offensive Coordinator
-Daronte Jones | Defensive Coordinator
+David Blough | Offensive coordinator
 Larry Izzo | Special Teams Coordinator
+Daronte Jones | Defensive Coordinator
 George Banko | Assistant Linebackers
 Nick Charlton | Offensive Assistant
-Andre Coleman | Assistant Wide Receivers/Returners
+Andre Coleman | Assistant Wide Receivers/Returners Coach
 Tommy Donatell | Defensive Backs/Safeties
-Bobby Engram | Wide Receivers
+Bobby Engram | Wide receivers
 Danny Etling | Assistant Quarterbacks
 William Gay | Defensive Backs/Cornerbacks
-John Glenn | Special Teams Assistant
+John Glenn | Special teams assistant
 Eric Henderson | Defensive Line/Run Game Coordinator
 Sarah Hogan | Coaching Chief of Staff
 Luke Johnson | Defensive Quality Control
@@ -17,8 +17,8 @@ Anthony Lynn | Running Backs
 Jesse Madden | Assistant Running Backs
 Ken Norton Jr. | Linebackers
 John Pagano | Outside Linebackers
-David Raih | Pass Game Coordinator
-Brian Schneider | Assistant Special Teams Coordinator
+David Raih | Offensive Pass Game Coordinator
+Brian Schneider | Assistant special teams coordinator
 Darnell Stapleton | Offensive Line
 Brian Stoldt | Offensive Quality Control
 Darryl Tapp | Assistant Defensive Line

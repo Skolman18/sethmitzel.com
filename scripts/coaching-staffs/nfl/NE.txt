@@ -1,9 +1,7 @@
 Mike Vrabel | Head Coach
-Josh McDaniels | Offensive Coordinator
-Zak Kuhr | Defensive Coordinator
-Jeremy Springer | Special Teams Coordinator
 Terrell Williams | Assistant Head Coach
-Thomas Brown | Tight Ends/Passing Game Coordinator
+Josh McDaniels | Offensive Coordinator
+Thomas Brown | Tight Ends / Passing Game Coordinator
 Jonathan Decoster | Offensive Line Assistant
 Tony Dews | Running Backs
 Todd Downing | Wide Receivers
@@ -13,6 +11,7 @@ Chuckie Keeton | Offensive Assistant
 Riley Larkin | Offensive Assistant
 Charles London | Offensive Analyst
 Doug Marrone | Offensive Line
+Zak Kuhr | Defensive Coordinator
 Scott Booker | Secondary
 Vinny DePalma | Inside Linebackers
 BJ Edmonds | Defensive Assistant
@@ -20,5 +19,11 @@ Justin Hamilton | Cornerbacks
 Clinton McMillan | Defensive Line
 Kevin Richardson | Defensive Assistant
 Mike Smith | Outside Linebackers
+Jeremy Springer | Special Teams Coordinator
 Tom Quinn | Assistant Special Teams
-Deron Mayo | Strength and Conditioning
+Frank Piraino | Director of Sports Performance
+Brandon Martuccio | Strength and Conditioning
+Deron Mayo | Strength & Conditioning
+Brian McDonough | Strength and Conditioning
+John Streicher | Vice President of Football Operations and Strategy
+Ekene Olekanma | Director of Coaching Analytics
