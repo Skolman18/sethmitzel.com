@@ -56,8 +56,9 @@
   };
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
-  let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json, NFL only)
+  let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json)
   let LOCAL_NAMES = new Set();         // coaches whose cutout lives in coaching-photos-local.json
+  let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout in the local file (photos.json "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
   let LOCAL_PHOTOS = null, LOCAL_LOADING = false;
   // Lazy-load the locally cut-out headshots (166 coaches the team CDN refuses to
   // background-remove). Fetched only when one of those cards opens, then merged
@@ -65,7 +66,7 @@
   function loadLocalPhotos() {
     if (LOCAL_PHOTOS || LOCAL_LOADING) return;
     LOCAL_LOADING = true;
-    fetch('coaching-photos-local.json?v=1').then(r => r.ok ? r.json() : {}).then(m => {
+    fetch('coaching-photos-local.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
       LOCAL_PHOTOS = (m && m.photos) || {};
       Object.assign(PHOTOS, LOCAL_PHOTOS);
       if (infoFor) renderInfo();
@@ -477,8 +478,8 @@
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
-    const photo = c.src === 'nfl' ? (PHOTOS[c.n] || '') : '';
-    if (!photo && c.src === 'nfl' && LOCAL_NAMES.has(c.n)) loadLocalPhotos();
+    const photo = (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
+    if (!photo && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) && LOCAL_NAMES.has(c.n)) loadLocalPhotos();
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -540,8 +541,8 @@
     const t = T[view.team];
     if (!filled()) { toast('Hire at least one coach first'); return; }
     const hc = staff.HC ? who(staff.HC) : null;
-    const hcPhoto = hc && hc.src === 'nfl' ? (PHOTOS[hc.n] || '') : '';
-    if (!hcPhoto && hc && hc.src === 'nfl' && LOCAL_NAMES.has(hc.n)) loadLocalPhotos();
+    const hcPhoto = hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) ? (PHOTOS[hc.n] || '') : '';
+    if (!hcPhoto && hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) && LOCAL_NAMES.has(hc.n)) loadLocalPhotos();
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
     const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
@@ -1561,9 +1562,10 @@
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  fetch('coaching-photos.json?v=3').then(r => r.ok ? r.json() : {}).then(m => {
+  fetch('coaching-photos.json?v=4').then(r => r.ok ? r.json() : {}).then(m => {
     PHOTOS = (m && m.photos) || {};
     LOCAL_NAMES = new Set((m && m.local) || []);
+    EXTRA_NAMES = new Set((m && m.extra) || []);
     if (infoFor) renderInfo();
   }).catch(() => {});
   fetch('coaching-staffs.json?v=4').then(r => r.json()).then(init).catch(() => {
