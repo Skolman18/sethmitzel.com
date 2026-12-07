@@ -392,7 +392,7 @@
     fetch('coaching-history.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : none).then(d => { HIST = d && d.careers ? d : none; renderSuggest(); }).catch(() => { HIST = none; renderSuggest(); });
   }
   const curKey = c => c.src === 'nfl' ? 'NFL:' + c.team : c.src === 'cfb' ? c.team : null;
-  const keyName = k => k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].full : k.slice(4)) : school(k);
+  const keyName = k => k === 'NFL:WAS' ? 'Washington' : k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].full : k.slice(4)) : school(k);
   const yrs = (a, b) => a === b ? String(a) : `${a}–${String(b).slice(-2)}`;
   function stops(c) {
     const out = [];
@@ -400,45 +400,62 @@
     if (car) car.forEach(([k, a, b]) => out.push([k, a, b]));
     const ck = curKey(c);
     if (ck) out.push([ck, 2026, 2026]);
-    return out;
+    // merge back-to-back or overlapping years at the same place (2016–18 + 2019–23 -> 2016–23)
+    out.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
+    const m = [];
+    out.forEach(s => { const l = m[m.length - 1]; if (l && l[0] === s[0] && s[1] <= l[2] + 1) l[2] = Math.max(l[2], s[2]); else m.push(s.slice()); });
+    return m;
   }
   function links(anchor, c) {
     const found = [];
-    if (anchor.src !== 'former' && anchor.src === c.src && anchor.team === c.team) {
-      found.push({ score: 100, text: `On the ${c.src === 'nfl' ? T[c.team].name : school(c.team)} staff with ${anchor.n} now`, src: 'staff' });
-    }
+    const sameNow = anchor.src !== 'former' && anchor.src === c.src && anchor.team === c.team;
+    if (sameNow) found.push({ score: 60, text: `On the ${c.src === 'nfl' ? T[c.team].name : school(c.team)} staff with ${anchor.n} now`, src: 'staff' });
     const A = stops(anchor), B = stops(c);
     const seen = new Set();
     A.forEach(([k, a1, a2]) => B.forEach(([k2, b1, b2]) => {
       if (k !== k2) return;
       const lo = Math.max(a1, b1), hi = Math.min(a2, b2);
       if (lo > hi) return;
-      if (lo === 2026 && found.some(f => f.src === 'staff')) return;
+      if (sameNow && k === curKey(c)) return;      // same current team, already said
       const id = k + lo + hi;
       if (seen.has(id)) return; seen.add(id);
       const recent = Math.max(0, 12 - (2026 - hi));
-      found.push({ score: 40 + (hi - lo + 1) * 6 + recent * 3, text: `With ${anchor.n} at ${keyName(k)}, ${yrs(lo, hi)}`, src: 'wiki', lo, hi });
+      found.push({ score: 50 + Math.min(hi - lo + 1, 6) * 4 + recent * 2, text: `With ${anchor.n} at ${keyName(k)}, ${yrs(lo, hi)}`, src: 'wiki', lo, hi });
     }));
     return found;
   }
+  const ROLE_BONUS = { HC: 22, OC: 22, DC: 22, STC: 14, AHC: 10, ASSOC: 10, PGC: 8, RGC: 8, DPGC: 8, DRGC: 8, QB: 6 };
   function suggestions() {
     const anchors = TOP.filter(r => r !== 'STC' && staff[r]).map(r => ({ r, c: who(staff[r]) }));
     if (!anchors.length) return { anchors, list: [] };
     const ids = new Set(anchors.map(a => a.c.id));
     const names = new Set(anchors.map(a => a.c.n));
-    const list = [];
+    const onNames = new Set([...TOP.map(r => staff[r] && who(staff[r]).n), ...staff.slots.map(x => who(x).n)].filter(Boolean));
+    const past = [], now = [];
     Object.values(COACH).forEach(c => {
-      if (ids.has(c.id) || names.has(c.n) || onStaff(c.id)) return;
-      let best = null, all = [];
-      anchors.forEach(({ c: a }) => links(a, c).forEach(l => { all.push(l); if (!best || l.score > best.score) best = l; }));
-      if (best) list.push({ c, score: best.score + Math.min(all.length - 1, 3) * 8 + (D.hot && D.hot.list[c.n] ? 15 : 0), why: all.sort((x, y) => y.score - x.score).slice(0, 2), hot: D.hot && D.hot.list[c.n] });
+      if (ids.has(c.id) || names.has(c.n) || onNames.has(c.n) || onStaff(c.id)) return;
+      const all = [];
+      anchors.forEach(({ c: a }) => links(a, c).forEach(l => all.push(l)));
+      if (!all.length) return;
+      all.sort((x, y) => y.score - x.score);
+      const who2 = new Set(all.map(l => l.text.replace(/^.*with | at .*$| now$/g, '')));
+      const score = all[0].score + (who2.size - 1) * 12 + (ROLE_BONUS[c.r] || 0) + (D.hot && D.hot.list[c.n] ? 12 : 0);
+      const item = { c, score, why: all.slice(0, 2), hot: D.hot && D.hot.list[c.n] };
+      (all.some(l => l.src === 'wiki') ? past : now).push(item);
     });
-    list.sort((a, b) => b.score - a.score || a.c.n.localeCompare(b.c.n));
-    // after the connected coaches, the published top-candidate list (labeled as such)
+    const by = (a, b) => b.score - a.score || a.c.n.localeCompare(b.c.n);
+    past.sort(by); now.sort(by);
+    // mix: two coaches they worked with before for every one on their staff now
+    const list = [];
+    while (past.length || now.length) {
+      if (past.length) list.push(past.shift());
+      if (past.length) list.push(past.shift());
+      if (now.length) list.push(now.shift());
+    }
     if (D.hot) {
       const have = new Set(list.map(x => x.c.n));
       Object.entries(D.hot.list).forEach(([n, kind]) => {
-        if (have.has(n) || names.has(n)) return;
+        if (have.has(n) || names.has(n) || onNames.has(n)) return;
         const c = Object.values(COACH).find(x => x.n === n && x.src !== 'former') || Object.values(COACH).find(x => x.n === n);
         if (!c || onStaff(c.id)) return;
         list.push({ c, score: 0, why: [], hot: kind, filler: true });
