@@ -2,12 +2,31 @@ HC: Jason Eck
 OC: Gordon Sammis
 DC: Andy Avalos
 ST: -
-Malcolm Kelly | Assistant head coach/wide receivers
-A. J. Ricker | Offensive line
-Tre Watson | Passing game coordinator/safeties
-Benny Boyd | Cornerbacks
-Mitch Kirsch | Run game coordinator/tight ends
-Jamarkus McFarland | Defensive line
-Brad Robbins | Quarterbacks
-Antonio Wilcox | Running backs
-Ken Wilson | Linebackers
+Malcolm Kelly | Assistant Head Coach / Wide Receivers
+Tre Watson | Passing Game Coordinator / Safeties/Nickels
+Benny Boyd | Cornerbacks Coach
+Mitch Kirsch | Run Game Coordinator / Tight Ends Coach
+Jamarkus McFarland | Defensive Line Coach
+Brad Robbins | Quarterbacks Coach
+Antonio Wilcox | Running Backs Coach
+Ken Wilson | Linebackers Coach
+Mark Tommerdahl | Special Assistant to the Head Coach
+Kam Benjamin | Assistant Wide Receivers Coach
+Julius Brown | Assistant Cornerbacks Coach
+Cal Criner | Assistant Linebackers Coach
+Carter Foster | Assistant Tight Ends Coach
+Aaron Green | Assistant Running Backs Coach
+Barry Held | Assistant Offensive Line Coach
+Tyrone Hopper | Assistant Defensive Tackles Coach
+Julius Lewis | Assistant Safeties Coach
+Kharyee Marshall | Assistant Edges Coach
+Casey Petree | Assistant Special Teams Coach
+De'Andre Pierce | Assistant Safeties Coach
+Ryan Swingle | Assistant Offensive Line Coach
+Shaun Taylor | Assistant Quarterbacks Coach
+Darl Bauer | Assistant Athletics Director for Football Human Performance
+Kevin McCadam | Director of Football Speed and Performance
+Shaq Lee | Assistant Director - Football Strength and Performance
+John Porchivina | Assistant Director - Football Strength and Performance
+Noah Guzman | Football Strength and Performance Analyst
+Hasaan Hypolite | Football Strength and Performance Analyst
