@@ -42,7 +42,7 @@ const GROUPS = [
   { id: "ww", t: "The West Wing", note: "Optional — not part of the Cabinet count" },
 ];
 
-const PRESIDENTS = ["vance", "rubio", "desantis", "rfk", "haley", "cruz", "paul", "jkennedy", "hegseth", "youngkin", "massie", "burgum", "christie", "kemp", "mccormick"];
+const PRESIDENTS = ["vance", "rubio", "desantis", "rfk", "haley", "cruz", "paul", "jkennedy", "hegseth", "youngkin", "massie", "burgum", "christie", "kemp", "mccormick", "carlson", "mcentee"];
 
 /* Positions a president can legally add on his own (no act of Congress).
    rank  = an agency head or adviser given Cabinet rank (the president's call; the job itself still needs Senate confirmation if the law says so)
@@ -286,7 +286,7 @@ const PEOPLE_RAW = [
   ["hamm", "Harold Hamm", "Founder of Continental Resources", "OK", "out", "energy interior"],
   ["andreessen", "Marc Andreessen", "Co-founder of Andreessen Horowitz", "CA", "out", "commerce"],
   ["white", "Dana White", "CEO of the UFC", "NV", "out", "press commerce"],
-  ["carlson", "Tucker Carlson", "Commentator", "ME", "out", "press"],
+  ["carlson", "Tucker Carlson", "Commentator; host of The Tucker Carlson Show", "ME", "out", "vp press", "I"],
   ["rowe", "Mike Rowe", "TV host; founder of the mikeroweWORKS Foundation", "CA", "out", "labor"],
   ["wrigley", "Drew Wrigley", "North Dakota Attorney General", "ND", "out", "ag"],
   // ---- added for President connections ----
@@ -443,6 +443,9 @@ const PEOPLE_RAW = [
   ["diazbalart", "Mario Díaz-Balart", "Congressman", "FL", "house", "state omb"],
   ["lonsdale", "Joe Lonsdale", "Investor; co-founder of Palantir", "TX", "out", "commerce"],
   ["cooksey", "Sean Cooksey", "Fmr. counsel to the Vice President; fmr. FEC chair", "", "former", "counsel ag"],
+  ["mcentee", "John McEntee", "Fmr. Director of the White House Presidential Personnel Office", "", "former", "chief press"],
+  ["kent", "Joe Kent", "Fmr. Director of the National Counterterrorism Center", "WA", "former", "dni cia va defense"],
+  ["cmills", "Curt Mills", "Executive director, The American Conservative", "", "out", "press state"],
   ["reses", "Jacob Reses", "Fmr. Chief of Staff to the Vice President", "NJ", "former", "chief nsa omb"],
   ["braid", "James Braid", "Director, White House Office of Legislative Affairs", "", "adm", "chief omb"],
   ["surabian", "Andrew Surabian", "Republican strategist", "", "out", "chief press"],
@@ -607,6 +610,20 @@ const CONNECTIONS = {
     ["raffensperger", "Stood with Kemp through the 2020 election fight", "dhs"],
     ["perdue", "Former Georgia governor; leads the state's university system", "agri"],
     ["collins", "Fellow Georgian", "va"],
+  ],
+  carlson: [
+    ["vance", "Carlson has called Vance the only one who can carry on Trump's legacy", "vp", "Allies"],
+    ["mtg", "Urged Carlson to run at his Maine gathering in 2026", "hhs", "Maine circle"],
+    ["massie", "Urged Carlson to run at his Maine gathering in 2026", "omb energy", "Maine circle"],
+    ["kent", "Resigned over the Iran war, then urged Carlson to run", "dni cia va", "Maine circle"],
+    ["cmills", "Publicly backed a Carlson run", "press state", "Media allies"],
+  ],
+  mcentee: [
+    ["vought", "Worked together on Project 2025", "omb chief", "Project 2025"],
+    ["kroberts", "Heritage ran Project 2025, which McEntee helped build", "omb edu", "Project 2025"],
+    ["thiel", "Backed The Right Stuff, the conservative dating app McEntee co-founded", "commerce", "Business"],
+    ["scavino", "Fellow member of Trump's first-term inner circle", "chief press", "Trump first term"],
+    ["miller", "Fellow first-term West Wing aide on the hard-line wing", "chief dhs", "Trump first term"],
   ],
   mccormick: [
     ["pompeo", "West Point classmate, class of 1986", "state defense"],

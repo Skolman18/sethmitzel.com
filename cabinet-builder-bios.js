@@ -28,7 +28,7 @@ const WIKI = {
   craft: "Kelly Craft", mccarthy: "Kevin McCarthy", ducey: "Doug Ducey", sununu: "Chris Sununu", hutchinson: "Asa Hutchinson", toomey: "Pat Toomey",
   sasse: "Ben Sasse", mtg: "Marjorie Taylor Greene", kellogg: "Keith Kellogg", bannon: "Steve Bannon", rice: "Condoleezza Rice",
   trumpjr: "Donald Trump Jr.", kushner: "Jared Kushner", thiel: "Peter Thiel", ackman: "Bill Ackman", griffin: "Kenneth C. Griffin",
-  hamm: "Harold Hamm", white: "Dana White", carlson: "Tucker Carlson", rowe: "Mike Rowe", wrigley: "Drew Wrigley", uthmeier: "James Uthmeier",
+  hamm: "Harold Hamm", white: "Dana White", carlson: "Tucker Carlson", mcentee: "John McEntee", kent: "Joe Kent", cmills: "Curt Mills (journalist)", rowe: "Mike Rowe", wrigley: "Drew Wrigley", uthmeier: "James Uthmeier",
   ladapo: "Joseph Ladapo", nunez: "Jeanette Nuñez", corcoran: "Richard Corcoran", shanahan: "Nicole Shanahan", cmeans: "Calley Means",
   norman: "Ralph Norman", parnell: "Sean Parnell", earlesears: "Winsome Earle-Sears", miyares: "Jason Miyares", hogan: "Larry Hogan",
   bjones: "Burt Jones", carr: "Chris Carr (politician)", raffensperger: "Brad Raffensperger", reses: "Jacob Reses", braid: "James Braid",
@@ -134,5 +134,9 @@ const QUAL = {
   stefanik: "Former House Republican Conference chair; Trump's first pick for U.N. ambassador in 2024.",
   donalds: "Congressman and former finance professional; Florida's governor-elect.",
   shanahan: "Attorney and tech investor who was RFK Jr.'s 2024 running mate.",
+  carlson: "Longtime Fox News host who now runs his own show and media company; left the GOP in 2026 and has weighed a run.",
+  mcentee: "Trump's personal aide and then head of the White House personnel office in the first term; helped build Project 2025 and has a big following online.",
+  kent: "Green Beret with 11 combat deployments and a former CIA paramilitary officer; ran the National Counterterrorism Center until resigning over the Iran war.",
+  cmills: "Runs The American Conservative magazine; a leading voice for a restrained foreign policy.",
   fiorina: "Former CEO of Hewlett-Packard and 2016 presidential candidate.",
 };
