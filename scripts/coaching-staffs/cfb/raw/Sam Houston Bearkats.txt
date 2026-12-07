@@ -2,9 +2,6 @@ HC: VACANT
 OC: Zack Patterson
 DC: Freddie Aughtry-Lindsay
 ST: Eric Raisbeck
-Blair Vaughan | Head Football Strength & Conditioning
-Andrew Hacker | Assistant Strength & Conditioning
-Eric Raisbeck | Associate/Slot Receivers
 Damien Adams | Defensive Tackles
 Jack Bicknell | Offensive Line
 Dovonte Edwards | Safeties
@@ -13,5 +10,10 @@ Issac Mooring | Edges
 Antonio Williams | Running Backs
 Keyan Williams | Wide Receivers
 Mike Reed | Chief of Staff
+Blair Vaughan | Head Football Strength & Conditioning
+Andrew Hacker | Strength & Conditioning
 Knox Kadum | Offensive Analyst - QBs
 Kashian Scrivens | Defensive Analyst
+Matt Bergin | Offensive GA
+RJ Bendert | Defensive GA
+Luke Ferdinand | Offensive GA
