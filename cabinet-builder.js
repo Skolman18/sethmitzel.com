@@ -18,7 +18,7 @@
   const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out" } : BY_ID[st.pres]);
   const seatOf = (pid) => Object.keys(cab()).find((k) => cab()[k] === pid);
   const initials = (n) => n.replace(/^(Gen\.|Adm\.)\s+/, "").replace(/\b(Jr\.|Sr\.|III|II)\b/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
-  const medal = (p) => `<span class="cb-medal g-${p.grp}" aria-hidden="true">${esc(initials(p.name))}</span>`;
+  const medal = () => "";
   const filled = () => CAB_SEATS.filter((s) => cab()[s.id]).length;
 
   let toastT;
@@ -51,7 +51,6 @@
   // ---------- step 2: the builder ----------
   function renderPresBar() {
     const p = presPerson();
-    $("#cb-pres-medal").innerHTML = medal(p);
     $("#cb-pres-name").textContent = "President " + p.name;
     $("#cb-pres-sub").textContent = st.pres === "custom" ? `Write-in${p.st ? " · " + p.st : ""}` : `${p.title}${p.st ? " · " + p.st : ""}`;
   }
@@ -59,7 +58,7 @@
   function seatHTML(s) {
     const pid = cab()[s.id], p = pid && BY_ID[pid];
     const tgt = target === s.id ? " is-target" : "";
-    if (!p) return `<button class="cb-seat is-empty${tgt}" data-seat="${s.id}"><span class="cb-medal" aria-hidden="true">+</span><span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${target === s.id ? "Picking now — choose from the candidates" : "Vacant — tap to nominate"}</span></span></button>`;
+    if (!p) return `<button class="cb-seat is-empty${tgt}" data-seat="${s.id}"><span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${target === s.id ? "Choosing now…" : "Vacant"}</span></span></button>`;
     return `<div class="cb-seat${tgt}" data-seat="${s.id}" role="button" tabindex="0">${medal(p)}<span class="cb-seat-txt"><span class="cb-seat-role">${esc(s.t)}</span><span class="cb-seat-name">${esc(p.name)}</span><span class="cb-seat-from">${esc(p.title)}${p.st ? " · " + p.st : ""}</span></span><button class="cb-seat-x" data-remove="${s.id}" aria-label="Remove ${esc(p.name)}">×</button></div>`;
   }
   function renderSeats() {
@@ -168,7 +167,7 @@
     const row = (seat) => { const x = BY_ID[cab()[seat.id]]; return `<div class="cb-sheet-row${x ? "" : " vacant"}"><small>${esc(seat.s)}</small><b>${x ? esc(x.name) : "Vacant"}</b>${x ? `<span>${esc(x.title)}</span>` : ""}</div>`; };
     const ww = SEATS.filter((x) => x.g === "ww"), wwFilled = ww.some((x) => cab()[x.id]);
     $("#cb-done-body").innerHTML = `<div class="cb-sheet">
-      <div class="cb-sheet-h"><div class="cb-star" aria-hidden="true">★</div><p class="cb-eyebrow">The Cabinet of</p><h2>President ${esc(p.name)}</h2><p>${filled()} of 24 seats filled</p></div>
+      <div class="cb-sheet-h"><div class="cb-rule" aria-hidden="true"></div><p class="cb-eyebrow">The Cabinet of</p><h2>President ${esc(p.name)}</h2><p>${filled()} of 24 seats filled</p></div>
       <div class="cb-sheet-vp"><small>Vice President</small><b>${vp ? esc(vp.name) : "Vacant"}</b>${vp ? `<span>${esc(vp.title)}</span>` : ""}</div>
       <span class="cb-sheet-grp">The Executive Departments</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "dept").map(row).join("")}</div>
       <span class="cb-sheet-grp">Cabinet-Level Officials</span><div class="cb-sheet-grid">${SEATS.filter((x) => x.g === "level").map(row).join("")}</div>

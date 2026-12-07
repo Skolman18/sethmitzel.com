@@ -262,3 +262,25 @@
   .cb-sheet-row span, .cb-sheet-h p, .cb-sheet-vp span, .cb-sheet-stats { color: #444; }
   .cb-sheet-row { border-color: #ddd; }
 }
+
+/* ---- v2: no icons — type and gold rules only ---- */
+.cb-brand-txt b { font-size: 1.15rem; letter-spacing: .2em; }
+.cb-rule { width: 64px; height: 1px; background: var(--gold); margin: 0 auto 22px; }
+.cb-pres-card { display: block; padding: 20px 20px 18px; border-top: 1px solid var(--line); position: relative; }
+.cb-pres-card::before { content: ""; position: absolute; left: 20px; top: -1px; width: 36px; height: 2px; background: var(--gold); }
+.cb-pres-card b { font-size: 1.2rem; }
+.cb-pres-card small { margin-top: 6px; }
+.cb-pres-card:hover { border-color: var(--gold); transform: none; }
+.cb-presbar-in { padding-top: 30px; padding-bottom: 30px; }
+.cb-seat { padding: 12px 34px 12px 16px; min-height: 70px; }
+.cb-seat.is-empty .cb-seat-name { font: italic 400 .95rem/1.2 var(--serif); color: #9a9382; }
+.cb-group-vp .cb-seat { padding-left: 18px; }
+.cb-person { padding: 12px 20px; }
+.cb-m-who { display: block; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+@media (max-width: 760px) {
+  .cb-pres-card { padding: 14px 16px; border-left: 1px solid var(--line); }
+  .cb-pres-card::before { left: -1px; top: 14px; width: 2px; height: calc(100% - 28px); }
+  .cb-presbar-in { padding-top: 18px; padding-bottom: 16px; }
+  .cb-person { padding: 11px 14px; }
+}
+.cb-p-st { border: 0; padding: 0; margin-left: 8px; color: var(--gold-d); }
