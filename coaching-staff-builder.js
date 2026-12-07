@@ -599,6 +599,11 @@
         if (i >= 0 && repl) sugShown.splice(i, 0, repl.c.id);
         renderSuggest(); return;
       }
+      if (el.dataset.sugbase) {
+        const r = el.dataset.sugbase;
+        if (sugBase.has(r)) sugBase.delete(r); else sugBase.add(r);
+        store.set('csb:sugBase', [...sugBase]); sugShown = []; sugSeen.clear(); renderSuggest(); return;
+      }
       if (act === 'sug-more') { sugShown.forEach(id => sugSeen.add(id)); sugShown = []; renderSuggest(); return; }
       if (act === 'find') { findFor(el.dataset.role); return; }
       if (act === 'load-current') { if (!view.team) { toast('Pick an NFL team first'); $('#csb-team').focus(); return; } if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
@@ -716,8 +721,11 @@
     return found;
   }
   const ROLE_BONUS = { HC: 22, OC: 22, DC: 22, STC: 14, AHC: 10, ASSOC: 10, PGC: 8, RGC: 8, DPGC: 8, DRGC: 8, QB: 6 };
+  // which of the head coach / OC / DC the suggestions are built around (all three unless you turn one off)
+  let sugBase = new Set(store.get('csb:sugBase') || ['HC', 'OC', 'DC']);
+  const sugAvail = () => ['HC', 'OC', 'DC'].filter(r => staff[r]);
   function suggestions() {
-    const anchors = TOP.filter(r => r !== 'STC' && staff[r]).map(r => ({ r, c: who(staff[r]) }));
+    const anchors = sugAvail().filter(r => sugBase.has(r)).map(r => ({ r, c: who(staff[r]) }));
     if (!anchors.length) return { anchors, list: [] };
     const ids = new Set(anchors.map(a => a.c.id));
     const names = new Set(anchors.map(a => a.c.n));
@@ -757,7 +765,8 @@
       });
     }
     const skip = skipped();
-    return { anchors, list: list.filter(x => !skip.has(x.c.id)) };
+    const seenN = new Set();          // the same coach can be listed under two teams; suggest him once
+    return { anchors, list: list.filter(x => !skip.has(x.c.id) && !seenN.has(x.c.n) && seenN.add(x.c.n)) };
   }
   function renderSuggest() {
     const box = $('#csb-suggest');
@@ -766,8 +775,11 @@
     const sig = anchors.map(a => a.c.id).join('|');
     if (sig !== sugSig) { sugSig = sig; sugShown = []; sugSeen.clear(); }
     let h = `<div class="csb-panel-head csb-sug-head"><h2>Suggested coaches</h2>`;
+    const avail = sugAvail();
+    const chips = avail.length ? `<div class="csb-sug-base"><span>Based on</span>${avail.map(r => `<button class="csb-sug-chip${sugBase.has(r) ? ' on' : ''}" data-sugbase="${r}" aria-pressed="${sugBase.has(r)}"><b>${r}</b> ${esc(who(staff[r]).n)}</button>`).join('')}</div>` : '';
     if (!anchors.length) {
-      box.innerHTML = h + `</div><p class="csb-sug-empty">Pick a head coach, offensive coordinator or defensive coordinator and you’ll get coaches with a real connection to them: guys on their staff now or who coached with them before.</p>`;
+      box.innerHTML = h + `</div>${chips}<p class="csb-sug-empty">${avail.length ? 'Turn on at least one coach above to get suggestions built around him.'
+        : 'Pick a head coach, offensive coordinator or defensive coordinator and you’ll get coaches with a real connection to them: guys on their staff now or who coached with them before.'}</p>`;
       return;
     }
     if (!HIST) loadHistory();
@@ -779,8 +791,8 @@
     while (sugShown.length < 3) { const id = next(); if (!id) break; sugShown.push(id); }
     const show = sugShown.map(id => byId.get(id)).filter(Boolean);
     const pages = list.length > 3;
-    h += `<span class="csb-sug-for">Based on ${anchors.map(a => `<b>${esc(a.c.n)}</b>`).join(', ')}</span>
-      ${pages ? `<button class="csb-btn csb-btn-line csb-btn-sm" data-act="sug-more">Show 3 more</button>` : ''}</div>
+    h += `<span class="csb-sug-for"></span>
+      ${pages ? `<button class="csb-btn csb-btn-line csb-btn-sm" data-act="sug-more">Show 3 more</button>` : ''}</div>${chips}
       <div class="csb-sug-row">${show.map(({ c, as, why, hot, filler }) => {
         const tags = why.map(w => `<li class="${w.src}">${esc(w.text)}</li>`).join('');
         const hotTag = hot ? `<li class="hot">${hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'}</li>` : '';
