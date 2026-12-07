@@ -24,6 +24,14 @@
   TEAMS.forEach(([a, city, name, bg]) => { T[a] = { a, city, name, bg, full: `${city} ${name}` }; });
   const ESPN = { LA: 'lar', WAS: 'wsh' };
   const logo = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
+  // college logos: ESPN team ids, looked up by our school names (coaching-cfb-logos.json, refreshed by a GitHub Action)
+  let CFB_ID = {};
+  const cfbLogo = t => CFB_ID[t] ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/${CFB_ID[t]}.png&h=96&w=96` : '';
+  const initials = t => school(t).split(' ').map(w => w[0]).join('').slice(0, 3);
+  // a school's logo, or its initials if we don't have the logo (or it fails to load)
+  const cfbMark = (t, cls) => cfbLogo(t)
+    ? `<img class="${cls || 'csb-mini'}" src="${cfbLogo(t)}" alt="" loading="lazy" onerror="this.outerHTML='<i class=&quot;csb-mono&quot;>${initials(t).replace(/'/g, '')}</i>'">`
+    : `<i class="csb-mono">${esc(initials(t))}</i>`;
   const TOP = ['HC', 'OC', 'DC', 'STC'];
   const SLOTS = 21;                       // position + assistant coaches (25 total with HC and the three coordinators)
   const GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Support staff']];
@@ -143,8 +151,40 @@
     'Gus Bradley', 'Brian Duker', 'Anthony Weaver', 'Aden Durde', 'Matt Burke']);
   let rulesOn = store.get('csb:rules') !== false;
   // why a role is off-limits for this coach, or '' if he can take it
+  // Realism: big-name head coaches only come back as head coaches, sitting college head coaches only leave for
+  // bigger jobs, and nobody jumps from position coach straight to running a staff.
+  const MARQUEE = new Set(['Nick Saban', 'Urban Meyer', 'Jon Gruden', 'Mike Tomlin', 'Sean McDermott', 'Pete Carroll', 'Bill Cowher', 'Tony Dungy',
+    'Bruce Arians', 'Jimmy Johnson', 'Mike Holmgren', 'Tom Coughlin', 'Doug Pederson', 'Rex Ryan', 'Lovie Smith', 'Brian Kelly', 'Jimbo Fisher',
+    'Bob Stoops', 'Jim Tressel', 'Steve Spurrier', 'Mack Brown', 'Kyle Whittingham', 'Bill Belichick']);
+  const TOP_COLLEGE_HC = new Set(['Kirby Smart', 'Dan Lanning', 'Marcus Freeman', 'Curt Cignetti', 'Ryan Day', 'Lane Kiffin', 'Steve Sarkisian', 'Kalen DeBoer',
+    'Lincoln Riley', 'Josh Heupel', 'Luke Fickell', 'Matt Campbell', 'Kalani Sitake', 'Mike Elko', 'Jedd Fisch', 'Bill Belichick', 'Bob Chesney',
+    'Dabo Swinney', 'Brent Venables', 'Mario Cristobal']);
+  const EX_HC_ASST = new Set(['Matt Nagy', 'Brian Daboll', 'Nathaniel Hackett', 'Mike McDaniel', 'Adam Gase', 'Frank Reich', 'John Fox', 'Mike McCoy',
+    'Joe Judge', 'Dennis Allen', 'Gus Bradley', 'Steve Spagnuolo', 'Vance Joseph', 'Mike Pettine', 'Brian Callahan', 'Dom Capers', 'Raheem Morris',
+    'Matt Eberflus', 'Jonathan Gannon', 'Brian Flores', 'Kliff Kingsbury', 'Todd Monken', 'Arthur Smith', 'Jim Schwartz', 'Mike Zimmer', 'Wade Phillips']);
+  function realism(c, role) {
+    const r = lvl(role), hot = D.hot && D.hot.list[c.n];
+    if (MARQUEE.has(c.n) && role !== 'HC') return `${c.n} would only come back as a head coach`;
+    if (c.src === 'cfb' && c.r === 'HC') {
+      if (TOP_COLLEGE_HC.has(c.n) && role !== 'HC') return `${c.n} wouldn't leave his head coaching job at ${school(c.team)} for anything less than an NFL head coaching job`;
+      if (r < 4) return `${c.n} is the head coach at ${school(c.team)}; he'd only leave to run a staff or call plays`;
+    }
+    if (c.src === 'former' && c.r === 'HC' && r < 4) return `${c.n} has been a head coach; he'd only come back as a head coach or coordinator`;
+    if (EX_HC_ASST.has(c.n) && r < 3) return `${c.n} has been a head coach; a position coach job isn't realistic`;
+    if (c.src === 'former' && c.r !== 'HC' && r < lvl(c.r)) return `${c.n} last worked as a ${ROLE[c.r] ? ROLE[c.r].n.toLowerCase() : 'coordinator'}; that would be a step down`;
+    // big jumps that don't happen
+    if (role === 'HC' && hot !== 'hc' && !beenHC(c)) {
+      if (c.src === 'cfb') return `College assistants don't get hired straight into NFL head coaching jobs`;
+      if (lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
+    }
+    if ((role === 'OC' || role === 'DC') && c.src === 'cfb' && lvl(c.r) < 3 && c.r !== 'HC') return `A college position coach wouldn't be hired straight in as an NFL coordinator`;
+    return '';
+  }
   function blockReason(c, role) {
-    if (!rulesOn || !c || c.src !== 'nfl' || c.team === view.team) return '';
+    if (!rulesOn || !c || c.team === view.team && c.src === 'nfl') return '';
+    const real = realism(c, role);
+    if (real) return real;
+    if (c.src !== 'nfl') return '';
     const cur = c.r;
     if (cur === 'HC') return `${c.n} is under contract as the ${T[c.team].name}' head coach`;
     if (role === 'HC') return '';
@@ -193,7 +233,7 @@
   }
   function origin(c) {
     if (c.src === 'nfl') return `<img class="csb-mini" src="${logo(c.team)}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(T[c.team].a)} · ${esc(c.t)}</span>`;
-    if (c.src === 'cfb') return `<i class="csb-mono">${esc(school(c.team).split(' ').map(w => w[0]).join('').slice(0, 3))}</i><span>${esc(school(c.team))} · ${esc(c.t)}</span>`;
+    if (c.src === 'cfb') return `${cfbMark(c.team)}<span>${esc(school(c.team))} · ${esc(c.t)}</span>`;
     return `<i class="csb-mono csb-mono-f">★</i><span>${esc(c.t)}</span>`;
   }
   function topCard(r, big) {
@@ -216,7 +256,7 @@
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count"><b>${n}</b>/25</span>
       </div>
-      <div class="csb-rulebar"><span>${rulesOn ? 'NFL hiring rules on: coaches under contract elsewhere can only come over for a promotion' : 'NFL hiring rules off: anyone can be hired for any job'}</span>
+      <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL contract rules, no lateral moves, and only jobs a coach would actually take' : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">
         <div class="csb-sec-label">Head coach</div>
@@ -279,13 +319,13 @@
       head = `<div class="csb-list-head" style="--tc:${t.bg}"><img src="${logo(t.a)}" alt=""><b>${esc(t.full)}</b><span>${list.length} coaches</span></div>`;
     } else if (!search && view.src === 'cfb') {
       const tm = D.cfb.find(t => t.t === view.cfbTeam);
-      head = `<div class="csb-list-head csb-list-head-c"><i class="csb-mono">${esc(school(tm.t).split(' ').map(w => w[0]).join('').slice(0, 3))}</i><b>${esc(tm.t)}</b><span>${esc(tm.c)}</span></div>${tm.vac ? '<p class="csb-vacant">Head coach job is open right now.</p>' : ''}`;
+      head = `<div class="csb-list-head csb-list-head-c">${cfbLogo(tm.t) ? `<img src="${cfbLogo(tm.t)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono">${esc(initials(tm.t))}</i>`}<b>${esc(tm.t)}</b><span>${esc(tm.c)}</span></div>${tm.vac ? '<p class="csb-vacant">Head coach job is open right now.</p>' : ''}`;
     } else if (search) head = `<div class="csb-list-head csb-list-head-s"><b>${list.length + more} match${list.length + more === 1 ? '' : 'es'}</b><span>${view.src === 'nfl' ? 'all 32 NFL staffs' : view.src === 'cfb' ? 'all FBS staffs' : 'former coaches'}</span></div>`;
     const rows = list.map(c => {
       const on = onStaff(c.id);
       const tag = TOP.includes(c.r) ? `<em class="csb-tag">${c.r === 'STC' ? 'ST' : c.r}</em>` : '';
       return `<div class="csb-row${on ? ' is-on' : ''}" draggable="${on ? 'false' : 'true'}" data-coach="${esc(c.id)}">
-          ${search ? `<span class="csb-row-org">${c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="">` : c.src === 'cfb' ? `<i class="csb-mono">${esc(school(c.team).split(' ').map(w => w[0]).join('').slice(0, 3))}</i>` : '<i class="csb-mono csb-mono-f">★</i>'}</span>` : ''}
+          ${search ? `<span class="csb-row-org">${c.src === 'nfl' ? `<img src="${logo(c.team)}" alt="">` : c.src === 'cfb' ? (cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono">${esc(initials(c.team))}</i>`) : '<i class="csb-mono csb-mono-f">★</i>'}</span>` : ''}
           <span class="csb-row-main"><b>${esc(c.n)}</b>${tag}<small>${esc(c.t)}${search && c.src !== 'former' ? ' · ' + esc(c.src === 'nfl' ? c.team : school(c.team)) : ''}</small></span>
           ${on ? '<span class="csb-on">✓ On staff</span>' : `<button class="csb-hire" data-hire="${esc(c.id)}">Hire</button>`}
         </div>`;
@@ -375,7 +415,7 @@
       if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
       if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
-      if (act === 'rules') { rulesOn = !rulesOn; store.set('csb:rules', rulesOn); render(); toast(rulesOn ? 'NFL hiring rules on' : 'NFL hiring rules off: anyone can be hired for anything'); return; }
+      if (act === 'rules') { rulesOn = !rulesOn; store.set('csb:rules', rulesOn); render(); toast(rulesOn ? 'Realistic hiring on' : 'Realistic hiring off: anyone can be hired for anything'); return; }
       if (el.dataset.skip) {
         const k = skipped(); k.add(el.dataset.skip); store.set(dismissKey(), [...k]);
         const i = sugShown.indexOf(el.dataset.skip);
@@ -462,7 +502,7 @@
   function loadHistory() {
     if (histTried) return; histTried = true;
     const none = { careers: {}, pages: {} };
-    fetch('coaching-history.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : none).then(d => { HIST = d && d.careers ? d : none; sugShown = []; renderSuggest(); }).catch(() => { HIST = none; renderSuggest(); });
+    fetch('coaching-history.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : none).then(d => { HIST = d && d.careers ? d : none; sugShown = []; renderSuggest(); if (!$('#csb-wiz').hidden) renderWiz(); }).catch(() => { HIST = none; renderSuggest(); if (!$('#csb-wiz').hidden) renderWiz(); });
   }
   const curKey = c => c.src === 'nfl' ? 'NFL:' + c.team : c.src === 'cfb' ? c.team : null;
   const keyName = k => k === 'NFL:WAS' ? 'Washington' : k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].full : k.slice(4)) : school(k);
@@ -639,7 +679,7 @@
       if (c.n === (staff.HC && who(staff.HC).n)) return;
       const side = sideOf(c), hot = D.hot && D.hot.list[c.n], why = [];
       let s = 0;
-      if (hot === 'hc') { s += 34; why.push('On Sports Illustrated’s 2027 head coach candidate list'); }
+      if (hot === 'hc') { s += 34; why.push((D.hot.why && D.hot.why[c.n]) || 'On Sports Illustrated’s 2027 head coach candidate list'); }
       else if (hot === 'co') s += 6;
       if (c.src === 'former') { s += /Super Bowl|national title/i.test(c.t) ? 26 : 8; if (RETIRED.has(c.n)) { s -= 40; why.push('Retired; would take some convincing'); } }
       if (COLLEGE_HC.includes(c.n)) { s += 22; }
@@ -662,6 +702,9 @@
   const POS_GROUP = { QB: ['QB', 'AQB'], RB: ['RB', 'ARB'], WR: ['WR', 'AWR'], TE: ['TE', 'ATE'], OL: ['OL', 'AOL'], DL: ['DL', 'ADL', 'EDGE', 'PRS'],
     LB: ['LB', 'ILB', 'EDGE', 'ALB'], DB: ['DB', 'CB', 'S', 'NB', 'ADB'] };
   const BIG_CONF = new Set(['SEC', 'Big Ten', 'ACC', 'Big 12', 'Independent']);
+  // programs whose assistants NFL teams actually poach, roughly by recent results
+  const TOP_PROGRAMS = ['Ohio State', 'Georgia', 'Indiana', 'Oregon', 'Texas', 'Notre Dame', 'Alabama', 'Penn State', 'Michigan', 'Ole Miss',
+    'Texas Tech', 'Miami', 'LSU', 'Tennessee', 'Texas A&M', 'Clemson', 'USC', 'Oklahoma', 'Florida State', 'Washington', 'BYU', 'Utah', 'Iowa'];
   function optionsFor(role) {
     const hc = staff.HC ? who(staff.HC) : null;
     const others = [staff.OC, staff.DC].filter(Boolean).map(who);
@@ -684,11 +727,24 @@
       let s = best ? 60 + best.sc : 0;
       if (best) why.push(best.text);
       const hot = D.hot && D.hot.list[c.n];
-      if (hot) { s += hot === 'hc' ? 30 : 24; why.push(hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'); }
+      if (hot) { s += hot === 'hc' ? 30 : 24; why.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list')); }
       s += lvl(c.r) * 5 + (c.r === role ? 12 : 0);
+      if (TOP.includes(role) && lvl(c.r) < 3) s -= 30;          // position coach to coordinator is a big jump
+      const prog = c.src === 'cfb' ? TOP_PROGRAMS.indexOf(school(c.team)) : -1;
       if (c.src === 'nfl') s += 10;
-      else if (c.src === 'cfb') { const tm = D.cfb.find(t => t.t === c.team); s += tm && BIG_CONF.has(tm.c) ? 6 : -6; }
+      else if (c.src === 'cfb') { const tm = D.cfb.find(t => t.t === c.team); s += prog >= 0 ? 14 - prog * 0.3 : tm && BIG_CONF.has(tm.c) ? 2 : -10; }
       else if (RETIRED.has(c.n)) s -= 40;
+      // with no shared history and no buzz, only offer proven fits: an NFL coach at this job (or above), or a
+      // coach at a top college program. Never pad the list with random names.
+      if (!best && !hot) {
+        const nflFit = c.src === 'nfl' && (TOP.includes(role) ? lvl(c.r) >= 3 : c.r === role || lvl(c.r) >= 2);
+        const cfbFit = c.src === 'cfb' && prog >= 0 && (TOP.includes(role) ? ['OC', 'DC', 'STC', 'HC'].includes(c.r) : true);
+        const formerFit = c.src === 'former' && !RETIRED.has(c.n);
+        if (!nflFit && !cfbFit && !formerFit) return;
+        why.push(c.src === 'nfl' ? (c.team === view.team ? `On the ${T[c.team].name}' staff now` : `NFL ${ROLE[c.r] ? ROLE[c.r].n.toLowerCase() : 'assistant'} now`)
+          : c.src === 'cfb' ? `${ROLE[c.r] ? ROLE[c.r].n : 'Assistant'} at ${school(c.team)}, a top college program` : 'Available now');
+        why.push('No shared history with your staff');
+      }
       out.push({ c, s, why: why.slice(0, 2) });
     });
     out.sort((a, b) => b.s - a.s || a.c.n.localeCompare(b.c.n));
@@ -1023,8 +1079,12 @@
     load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
     if (!location.search.includes('nowiz')) wizOpen('start');
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
-    if (location.search.includes('csbtest')) window.__csb = { acct, view, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
+    if (location.search.includes('csbtest')) window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
   }
+  fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
+    CFB_ID = (m && m.ids) || {};
+    if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
+  }).catch(() => {});
   fetch('coaching-staffs.json?v=1').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
