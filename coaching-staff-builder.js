@@ -479,7 +479,7 @@
     const hc = staff.HC ? who(staff.HC) : null;
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
-    const row = x => { const c = who(x); return `<li><span>${esc(ROLE[x.role] ? ROLE[x.role].n : x.role)}</span><i></i><b>${esc(c.n)}</b></li>`; };
+    const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
     const coord = r => { const x = staff[r]; const c = x && who(x);
       return `<div class="csb-pc${c ? '' : ' is-open'}"><span>${ROLE[r].n}</span><b>${c ? esc(c.n) : 'Open'}</b>${c ? `<small>${esc(fromLine(c))}</small>` : ''}</div>`; };
     const groups = PROG_GROUPS.map(([g, name]) => [name, col(g)]).filter(([, l]) => l.length);
@@ -499,8 +499,7 @@
           </div>
         </header>
         <section class="csb-ps-coords">${['OC', 'DC', 'STC'].map(coord).join('')}</section>
-        ${groups.length ? `<section class="csb-ps-cols">${[groups.filter(([n]) => n === 'Offense'), groups.filter(([n]) => n === 'Defense'), groups.filter(([n]) => n !== 'Offense' && n !== 'Defense')]
-          .filter(c => c.length).map(c => `<div class="csb-ps-col">${c.map(([name, l]) => `<h3>${name}</h3><ul>${l.map(row).join('')}</ul>`).join('')}</div>`).join('')}</section>` : ''}
+        ${groups.length ? `<section class="csb-ps-cols">${groups.map(([name, l]) => `<div class="csb-ps-col"><h3>${name}</h3><ul>${l.map(row).join('')}</ul></div>`).join('')}</section>` : ''}
         <footer class="csb-ps-foot"><span>${filled()} coaches</span><span>Built at sethmitzel.com</span></footer>
       </article>`;
     $('#csb-wiz').hidden = true;
