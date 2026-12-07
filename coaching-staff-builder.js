@@ -68,7 +68,7 @@
     if (LOCAL_PHOTOS) return Promise.resolve(LOCAL_PHOTOS);
     if (LOCAL_PROMISE) return LOCAL_PROMISE;
     LOCAL_LOADING = true;
-    LOCAL_PROMISE = fetch('coaching-photos-local.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
+    LOCAL_PROMISE = fetch('coaching-photos-local.json?v=3').then(r => r.ok ? r.json() : {}).then(m => {
       LOCAL_PHOTOS = (m && m.photos) || {};
       Object.assign(PHOTOS, LOCAL_PHOTOS);
       if (infoFor) renderInfo();
@@ -637,7 +637,11 @@
     if (hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n))) {
       if (LOCAL_NAMES.has(hc.n)) await loadLocalPhotos();
       const hcSrc = PHOTOS[hc.n] || '';
-      if (hcSrc) hcImg = await loadImg(hcSrc);
+      // data: URIs never taint a canvas, so they must NOT load with crossOrigin
+      // (a CORS-mode load of a data: URL fails in some browsers and the photo
+      // silently never draws); https: photos (the team CDN) need crossOrigin
+      // to stay untainted.
+      if (hcSrc) hcImg = await new Promise(res => { const i = new Image(); if (!hcSrc.startsWith('data:')) i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = hcSrc; });
     }
     const pad = Math.round(W * (wide ? .045 : .07));
     // background: team gradient, stripes, logo watermark
