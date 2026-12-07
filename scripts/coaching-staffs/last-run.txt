@@ -1,30 +1,116 @@
-2026-12-07T01:52:32.701466Z
+2026-12-07T01:54:29.891983Z
 NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
   CHI: /team/coaches-roster/ HTTP 404
-NFL DEN: kept old file (found 18 coaches vs 28 before, head coach yes)
-NFL HOU: kept old file (found 17 coaches vs 26 before, head coach yes)
+NFL DEN: kept old file (found 17 coaches vs 28 before, head coach yes)
+NFL HOU: kept old file (found 16 coaches vs 26 before, head coach yes)
+NFL JAX: updated (28 coaches)
 NFL MIA: kept old file (found 25 coaches vs 27 before, head coach no)
-NFL MIN: kept old file (found 22 coaches vs 28 before, head coach yes)
-NFL: 0 teams changed
+NFL MIN: kept old file (found 21 coaches vs 28 before, head coach yes)
+  SEA: kept Brian Fleury (Offensive Coordinator); not found on the page
+NFL SEA: updated (31 coaches)
+NFL: 2 teams changed
 FBS: 0 schools changed
 build: dup Sean Cronin ['Central Michigan Chippewas', 'Army Black Knights'] 
-Careers: 2227 coaches to look up (0 cached)
-  checked 10/2227
-  checked 210/2227
-  checked 410/2227
-  checked 610/2227
-  checked 810/2227
-  checked 1010/2227
-  checked 1210/2227
-  checked 1410/2227
-  checked 1610/2227
-  checked 1810/2227
-  checked 2010/2227
-  checked 2210/2227
-Careers: 1221 of 2227 coaches have a Wikipedia coaching career on file
+Careers: 1 coaches to look up (2218 cached)
+  checked 1/1
+Careers: 1222 of 2219 coaches have a Wikipedia coaching career on file
   sample Andy Reid: [['BYU Cougars', 1982, 1982, ''], ['San Francisco State Gators', 1983, 1985, ''], ['Northern Arizona Lumberjacks', 1986, 1986, ''], ['UTEP Miners', 1987, 1988, ''], ['Missouri Tigers', 1989, 1991, ''], ['NFL:GB', 1992, 1992, ''], ['NFL:PHI', 1999, 2012, '–'], ['NFL:KC', 2013, 2026, '–present']]
   sample Kevin O'Connell: [['NFL:CLE', 2015, 2015, ''], ['NFL:SF', 2016, 2016, ''], ['NFL:WAS', 2017, 2017, ''], ['NFL:LA', 2020, 2020, ''], ['NFL:MIN', 2022, 2026, '–present']]
   sample Kirby Smart: [['Georgia Bulldogs', 1999, 1999, ''], ['Valdosta State Blazers', 2000, 2000, ''], ['Florida State Seminoles', 2002, 2003, ''], ['LSU Tigers', 2004, 2004, ''], ['NFL:MIA', 2006, 2006, ''], ['Alabama Crimson Tide', 2007, 2007, '']]
   sample Ryan Day: [['New Hampshire Wildcats', 2002, 2002, 'TE'], ['Boston College Eagles', 2003, 2004, 'GA'], ['Florida Gators', 2005, 2005, 'GA'], ['Temple Owls', 2006, 2006, 'WR'], ['NFL:PHI', 2015, 2015, 'QB'], ['NFL:SF', 2016, 2016, 'QB'], ['Ohio State Buckeyes', 2017, 2017, 'co-OC/QB']]
   sample Dave Toub: [['UTEP Miners', 1986, 1988, ''], ['Missouri Tigers', 1989, 2000, ''], ['NFL:PHI', 2001, 2001, ''], ['NFL:CHI', 2004, 2004, ''], ['NFL:KC', 2013, 2026, '–present']]
   sample Drew Petzing: [['Harvard Crimson', 2009, 2009, ''], ['Boston College Eagles', 2010, 2011, ''], ['Yale Bulldogs', 2012, 2012, ''], ['NFL:CLE', 2013, 2013, ''], ['NFL:MIN', 2014, 2014, ''], ['NFL:ARI', 2023, 2023, ''], ['NFL:DET', 2026, 2026, '–present']]
+--- infobox of Andy Reid:
+   {{Infobox NFL biography
+   | name = Andy Reid
+   | image = Andy Reid (Kansas City Chiefs at Washington Football Team, October 17, 2021) (cropped).jpg
+   | alt = Reid at FedExField in 2021
+   | caption = Reid with the [[Kansas City Chiefs]] in 2021
+   | current_team = Kansas City Chiefs
+   | position = [[Head coach]] 
+   | career_position     =ot
+   | career_number       =
+   | birth_date = {{Birth date and age|1958|3|19|mf=y}} 
+   | birth_place = [[Los Angeles]], California, U.S.
+   | high_school = [[John Marshall High School (Los Angeles)|John Marshall]] (Los Angeles)
+   | college = {{ubl|[[Glendale Vaqueros football|Glendale (CA)]] (1976–1977)|[[BYU Cougars football|BYU]] (1978–1980)}}
+   | past_coaching = 
+   * [[BYU Cougars football|BYU]] (1982)<br />Graduate assistant
+   * [[San Francisco State Gators football|San Francisco State]] (1983–1985)<br />Offensive line coach
+   * [[Northern Arizona Lumberjacks football|Northern Arizona]] (1986)<br />Offensive line coach
+   * [[UTEP Miners football|UTEP]] (1987–1988)<br />Offensive line coach
+   * [[Missouri Tigers football|Missouri]] (1989–1991)<br />Offensive line coach
+   * {{ubl|[[Green Bay Packers]] ({{nfly|1992|1998}})}}
+   ** {{ubl|Assistant offensive line & tight ends coach ({{nfly|1992|1996}})}}
+   ** {{ubl|Quarterbacks coach & assistant head coach ({{nfly|1997|1998}})}}
+   * [[Philadelphia Eagles]] ({{nfly|1999}}–{{nfly|2012}})<br />Head coach
+   * [[Kansas City Chiefs]] ({{nfly|2013}}–present)<br>Head coach
+   | past_executive      =
+   * Philadelphia Eagles ({{NFL Year|2001|2012}})<br>Executive Vice President of Football Operations
+   | highlights = 
+   ;As a head coach:
+   * 3× [[List of Super Bowl champions|Super Bowl champion]] ([[Super Bowl LIV|LIV]], [[Super Bowl LVII|LVII]], [[Super Bowl LVIII|LVIII]])
+   * [[NFL Coach of the Year Award#AP NFL Coach of the Year|AP NFL Coach of the Year]] (2002)
+   * 3× [[NFL Coach of the Year Award#Sporting News NFL Coach of the Year|''Sporting News'' Coach of the Year]] (2000, 2002, 2018)
+   * [[NFL Coach of the Year Award#Pro Football Weekly NFL Coach of the Year|''Pro Football Weekly'' Coach of the Year]] (2002)
+   * 4× [[NFL Coach of the Year Award#Greasy Neale Award (Maxwell Football Club)|Greasy Neale Award]] (2000, 2002, 2010, 2018)
+   * [[Philadelphia Eagles#75th Anniversary Team|Philadelphia Eagles 75th Anniversary Team]]
+   ;As an assistant coach:
+   * Super Bowl champion ([[Super Bowl XXXI|XXXI]])
+   | regular_record = {{Winning percentage|288|160|1|record=y}}
+   | playoff_record = {{Winning percentage|28|17|record=y}}
+   | overall_record = {{Winning percentage|316|177|1|record=y}}
+   | pfr_coach = ReidAn0
+   | pfr_exec = ReidAn0
+   }}
+--- infobox of Kirby Smart:
+   {{Infobox gridiron football biography
+   | name           = Kirby Smart
+   | image          = File:2023-0109-CFPtitlegame-Kirby Smart.jpg
+   | alt            = 
+   | caption        = Smart in 2023
+   | current_team   = Georgia Bulldogs
+   | position       = [[Head coach]]
+   | career_position = [[Defensive back]]
+   | career_number  = 
+   | birth_date     ={{Birth date and age|1975|12|23|mf=y}} 
+   | birth_place    = [[Montgomery, Alabama]], U.S.
+   | death_date     = 
+   | death_place    = 
+   | height_ft      =5 
+   | height_in      =11
+   | weight_lb      = 
+   | high_school    = [[Bainbridge High School (Georgia)|Bainbridge]] {{nowrap|([[Bainbridge, Georgia]])}}
+   | college        = [[Georgia Bulldogs football|Georgia]] (1995–1998)
+   | undrafted_year = 1999
+   | past_teams     =
+   * [[Indianapolis Colts]] ({{NFL Year|1999}})*
+   | past_coaching  =
+   * [[Georgia Bulldogs football|Georgia]] (1999)<br />Administrative assistant
+   * [[Valdosta State Blazers football|Valdosta State]] (2000)<br />Defensive backs coach
+   * Valdosta State (2001)<br />Defensive coordinator
+   * [[Florida State Seminoles football|Florida State]] (2002–2003)<br />Graduate assistant
+   * [[LSU Tigers football|LSU]] (2004)<br />Defensive backs coach
+   * Georgia (2005)<br />Running backs coach
+   * [[Miami Dolphins]] ({{nfly|2006}})<br />Safeties coach
+   * [[Alabama Crimson Tide football|Alabama]] (2007)<br />Assistant head coach / defensive backs coach
+   * Alabama (2008–2015)<br />Defensive coordinator
+   * Georgia (2016–present)<br />Head coach
+   | highlights     = 
+   {{center|'''Playing'''}}
+   * First-team [[List of All-SEC football teams|All-SEC]] ([[1998 All-SEC football team|1998]])
+   * Second-team All-SEC ([[1997 All-SEC football team|1997]])
+   {{center|'''Coaching'''}}
+   * 2× [[College football national championships in NCAA Division I FBS|National champion]] ([[2022 College Football Playoff National Championship|2021]], [[2023 College Football Playoff National Championship|2022]])
+   * 5× [[List of SEC conference champions#Football|SEC champion]] ([[2017 SEC Championship Game|2017]], [[2022 SEC Championship Game|2022]], [[2024 SEC Championship Game|2024]], [[2025 SEC Championship Game|2025]], [[2026 
+   * 6× [[List of SEC conference champions#Divisional champions|SEC East Division champion]] (2017–2019, 2021–2023)
+   * 3× [[Southeastern Conference football individual awards#Coach of the Year|SEC Coach of the Year]] (2017, 2021, 2022)
+   As an assistant coach:
+   * 4× [[BCS National Championship Game|National champion]] ([[2009 BCS National Championship Game|2009]], [[2011 BCS National Championship Game|2011]], [[2012 BCS National Championship Game|2012]], [[2016 College Football
+   * 5× [[List of SEC conference champions#Football|SEC champion]] ([[2005 SEC Championship Game|2005]], [[2009 SEC Championship Game|2009]], [[2012 SEC Championship Game|2012]], [[2014 SEC Championship Game|2014]], [[2015 
+   * [[Broyles Award]] (2009)
+   * [[American Football Coaches Association|AFCA]] Assistant Coach of the Year (2012)
+   | regular_record = {{Winning percentage|119|18|record=y}} <!-- As of games through 11/28/26 -->
+   | playoff_record = {{Winning percentage|9|4|record=y}}
+   | overall_record = {{Winning percentage|128|22|record=y}} <!-- As of games through 11/28/26 -->
+   }}
