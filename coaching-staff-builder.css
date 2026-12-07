@@ -731,3 +731,28 @@
 @media (max-width: 760px) { #csb-src { overflow-x: auto; flex-wrap: nowrap; } #csb-src button { white-space: nowrap; } }
 .csb-src-short { display: none; }
 @media (max-width: 760px) { .csb-src-long { display: none; } .csb-src-short { display: inline; } #csb-src { overflow: visible; } }
+
+/* ---- trading card: scrolling on phones ----
+   Both faces sit in the same spot; the hidden one used to catch touches (iOS gives backface-hidden faces hit tests),
+   so a swipe on the card scrolled nothing and the page behind moved instead. Only the face you can see takes touches,
+   the history list and the back scroll on their own, and the page behind is locked while the card is open. */
+html.csb-lock, html.csb-lock body { overflow: hidden; overscroll-behavior: none; }
+.csb-info { overscroll-behavior: contain; }
+/* each face turns on its own (no shared 3D layer), so the face showing is a normal flat box that phones scroll and tap reliably */
+.csb-tc-inner, .csb-tc.is-flipped .csb-tc-inner { transform: none; transform-style: flat; transition: none; }
+.csb-tc-face { transition: transform .6s cubic-bezier(.2,.7,.2,1), visibility 0s 0s; }
+.csb-tc-front { transform: none; }
+.csb-tc-back { transform: perspective(1600px) rotateY(180deg); }
+.csb-tc.is-flipped .csb-tc-front { transform: perspective(1600px) rotateY(-180deg); }
+.csb-tc.is-flipped .csb-tc-back { transform: none; }
+.csb-tc:not(.is-flipped) .csb-tc-back, .csb-tc.is-flipped .csb-tc-front { visibility: hidden; pointer-events: none; transition: transform .6s cubic-bezier(.2,.7,.2,1), visibility 0s .3s; }
+@media (prefers-reduced-motion: reduce) { .csb-tc-face { transition: none !important; } }
+.csb-tc-car, .csb-tc-back, .csb-info-card { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.csb-tc-car, .csb-tc-back { transform: translateZ(0); }
+.csb-info-card { max-height: 94dvh; }
+/* phones: one scroller. The whole card scrolls with your thumb (no box-inside-a-box scrolling, which iPhones handle badly) */
+@media (max-width: 760px) {
+  .csb-info-card { max-height: 94vh; max-height: 94dvh; overflow-y: auto; }
+  .csb-tc-face { height: auto; overflow: visible; }
+  .csb-tc-car, .csb-tc-back { flex: none; overflow: visible; max-height: none; transform: none; }
+}

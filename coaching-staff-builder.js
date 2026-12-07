@@ -443,6 +443,7 @@
     if (!c) return;
     if (!HIST) loadHistory();
     infoFor = c; infoFlip = false; renderInfo();
+    lockPage(true);   // the page behind stays put while the card is up
     $('#csb-info').hidden = false;
     const page = HIST && HIST.pages[c.n];
     if (page && !WIKI_SUM[page]) {
@@ -525,9 +526,23 @@
   function flipInfo() {
     infoFlip = !infoFlip;
     $('.csb-tc').classList.toggle('is-flipped', infoFlip);
+    const card = $('.csb-info-card'); if (card && card.scrollTop) card.scrollTo({ top: 0, behavior: 'smooth' });   // each side starts at its top
     $('.csb-tc-flip').textContent = infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report';
   }
-  function closeInfo() { $('#csb-info').hidden = true; infoFor = null; }
+  // iPhones ignore overflow:hidden on the page, so pin the body in place and put it back where it was on close
+  let lockY = null;
+  function lockPage(on) {
+    const h = document.documentElement, bs = document.body.style;
+    if (on && lockY === null) {
+      lockY = window.scrollY; h.classList.add('csb-lock');
+      Object.assign(bs, { position: 'fixed', top: `-${lockY}px`, left: '0', right: '0', width: '100%' });
+    } else if (!on && lockY !== null) {
+      h.classList.remove('csb-lock');
+      Object.assign(bs, { position: '', top: '', left: '', right: '', width: '' });
+      window.scrollTo(0, lockY); lockY = null;
+    }
+  }
+  function closeInfo() { $('#csb-info').hidden = true; infoFor = null; lockPage(false); }
 
   // ---------- Finished staff: a game-program style roster ----------
   const PROG_GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Staff & support']];
