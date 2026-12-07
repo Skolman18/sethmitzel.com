@@ -1,19 +1,10 @@
 HC: Kirk Ferentz
 OC: Tim Lester
 DC: Phil Parker
-ST: Chris Polizzi & Brock Sherman & Kevin Spencer
-Head Coach Kirk Ferentz | Coaching Staff
-Jon Budmayr | Wide Receivers
-Billy VandeMerkt | Quarterbacks Coach
-Tom Moore | Senior Consultant to the Head Coach/Offensive Advisor
-Jason Manson | Senior Analyst/Assistant Quarterbacks
-Shane Viilo | Senior Analyst/Assistant Linebackers
-Tyler Parker | Senior Analyst/Assistant Secondary
-Brock Sherman | Senior Analyst/Asst.
-Kevin Spencer | Senior Consultant to the
-Mike Grant | Senior Analyst/Assistant Tight Ends
-Mac McLeran | Analyst/Linebackers
-Brian Smith | Analyst/Secondary
-Jack Plumb | Analyst/Offensive Line
-Kyle Hazell | Analyst/Wide Receivers
-Stetson McIlravy | Analyst/Special Teams
+ST: Chris Polizzi
+Seth Wallace | Assistant head coach/linebackers
+George Barnett | Offensive line
+Kelvin Bell | Defensive line
+Jon Budmayr | Wide receivers
+Abdul Hodge | Tight ends
+Jay Niemann | Assistant defensive line

@@ -2,26 +2,17 @@ HC: P. J. Fleck
 OC: Eric Koehler (interim)
 DC: Danny Collins & Nick Monroe
 ST: Daniel Da Prato
-Danny Collins | Safeties
-Nick Monroe | Cornerbacks
-Brian Callahan | Run Game Coordinator / Offensive Line
-Eric Koehler | Tight Ends Coach
-Mariano Sori-Marin | Linebackers Coach
-C.J. Robbins | Defensive Line Coach
-Isaac Fruechte | Wide Receivers Coach
-Mohamed Ibrahim | Running Backs Coach
-Steve Stanard | Rush Ends Coach
-Matt Limegrover | Assistant Offensive Line Coach
-Keegan O'Hara | Assistant Quarterbacks Coach
-Nick Faus | Assistant Wide Receivers Coach
-Travis Moore | Assistant Defensive Line Coach
-Christian Pawola | Assistant Defensive Backs Coach
-Bryan Nardo | Senior Defensive Assistant
-Brian Sheehan | Senior Offensive Assistant / Game Management
-Mike Shula | Offensive Assistant
-Caleb Richardson | Offensive Line Assistant
-Micah Strahan | Special Teams Assistant
-Kody Schutzman | Defensive Quality Control
-Brandon Bostick | Offensive Analyst
-Karter Johnson | Offensive Analyst
-Mike Scott | Defensive Analyst
+Brian Callahan | Run game coordinator/offensive line
+Eric Koehler | Tight ends
+Mariano Sori-Marin | Linebackers
+C.J. Robbins | Defensive line
+Isaac Fruechte | Wide receivers
+Mohamed Ibrahim | Running backs
+Steve Stanard | Rush ends
+Matt Limegrover | Assistant offensive line
+Keegan O'Hara | Assistant quarterbacks
+Nick Faus | Assistant wide receivers
+Travis Moore | Assistant defensive line
+Christian Pawola | Assistant defensive backs
+Bryan Nardo | Senior defensive assistant
+Mike Shula | Offensive assistant

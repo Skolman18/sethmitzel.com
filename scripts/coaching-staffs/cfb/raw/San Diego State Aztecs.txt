@@ -1,26 +1,5 @@
 HC: Sean Lewis
 OC: Matt Johnson
 DC: Demetrius Sumler
-ST: Zac Barton
-Matt Johnson | (quarterbacks)
-Matthew Middleton | Pass Game Coordinator (wide receivers)
-Bill O'Boyle | Run Game Coordinator (offensive line)
-C.J. McGorisk | Def. Pass Game Coordinator (secondary)
-Scott White | Def. Run Game Coordinator (linebackers)
-Colin Ferrell | Assistant Coach (EDGEs)
-Darian Hagan | Assistant Coach (running backs)
-David Lose | Assistant Coach (defensive line)
-Ryan Lindley | Senior Offensive Analyst (tight ends)
-Tyler Sutton | Senior Defensive Analyst (nickels)
-Pierre Cormier | Special Teams Analyst
-Sam Brenner | Assistant Football Strength & Conditioning Coach
-Chris Gordert | Assistant Football Strength & Conditioning Coach
-Parker Houston | Offensive Quality Control
-AJ Cooper | Defensive Quality Control
-Brandon Brooks | Defensive Graduate Assistant
-Isaac Kresge | Offensive Graduate Assistant
-Ruben Pena | Assistant AD, Football Chief of Staff
-Kate Gladheim | Football Operations Coordinator
-CJ Pollard | Football Recruiting Coordinator
-Spencer Gorgulho | Football Recruiting Coordinator
-Justin Truong | Football Recruiting Communications Coordinator
+ST: -
+Zac Barton | Associate head coach

@@ -1,39 +1,4 @@
 HC: Brian Hartline
 OC: Tim Beck
 DC: Josh Aldridge
-ST: Chad Creamer
-Josh Aldridge | Inside Linebackers
-Sean Binckes | Tight Ends Coach
-Elijah Brooks | Running Backs Coach
-Chad Creamer | Outside Linebackers Coach
-Mike Hartline | Quarterbacks Coach
-Keith Jones Jr. | Defensive Line Coach
-Antwaine Richardson | Stars Coach/Assistant DBs Coach
-James Rowe | Cornerbacks Coach
-Mike Sollenne | Run Game Coordinator/Offensive Line Coach
-Danny Verpaele | Safeties Coach
-Myles White | Wide Receivers Coach
-Zach Cole | Chief of Staff
-Jes Hryn | Executive Assistant to the Head Coach/Recruiting
-LaRiyah Petty | On-Campus Recruiting Coordinator–Defense
-Antonio Turner | Head Strength & Conditioning Coach
-EJ Foster | Assistant Strength & Conditioning Coach
-Jacob Hillmann | Assistant Strength & Conditioning Coach
-Ed Sykes | Assistant Strength & Conditioning Coach
-Ben Ledwon | Sports Science Coordinator
-D.J. Ford | Defensive Analyst - Defensive Backs
-Dylan Foster | Offensive Analyst - Offensive Line
-Dave Gotsch | Special Teams Analyst
-Chance Harris | Offensive Analyst – Running Backs
-K.J. Hill | Offensive Analyst - Wide Receivers
-Darren Hiller | Senior Lead Analyst
-Trey Holtz | Assistant Quarterbacks Coach
-Lawrence Johnson | Assistant Defensive Line Coach
-Alex Krutsch | Assistant Special Teams Coach
-Eric Ponio | Assistant Linebackers Coach
-Kriss Proctor | Assistant Wide Receivers Coach
-Justin Stolberg | Assistant Tight Ends Coach
-Garrison Walker | Defensive Analyst - Defensive Line
-Lorenzo Wilkins | Defensive Analyst - Linebackers
-Toby Wilson | Assistant Offensive Line Coach
-Will Shields | Scouting Strategy Coordinator
+ST: -

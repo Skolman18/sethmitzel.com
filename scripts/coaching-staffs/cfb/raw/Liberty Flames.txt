@@ -1,34 +1,4 @@
 HC: Jamey Chadwell
 OC: Newland Isaac
 DC: Shawn Quinn
-ST: Dylan Lewellyn
-Newland Isaac | Running Backs Coach
-Tony Washington | Pass Game Coordinator/Wide Receivers Coach
-Malcolm Dixon | Quarterback Coach
-Bill Durkin | Offensive Line Coach
-Cody Ladutko | Tight Ends Coach
-Shawn Quinn | Outside Linebackers Coach
-Cory Peoples | Defensive Pass Game Coordinator/Safeties Coach
-Teddy Gallagher | Linebacker Coach
-Skylor Magee | Defensive Line Coach
-Dino Waites | Cornerbacks Coach
-Darius Buck | Assistant Cornerbacks Coach
-Slade Carroll | Assistant Running Back Coach
-LaDonte Harris | Assistant Wide Receiver Coach
-Adam Hollifield | Assistant Offensive Line Coach
-Zack Johnson | Assistant Secondary Coach
-Josh Miller | Assistant Defensive Line and Jacks Coach
-Leland Ready | Assistant Quarterbacks Coach
-Jacob Brock | Graduate Assistant Offense
-Major Hawkins | Graduate Assistant Offense
-Jeff Gunter | Graduate Assistant Defense
-Ty Young | Graduate Assistant Defense
-Corey Miller | Assistant Athletic Performance Coach (FB)
-Jacob Saulnier | Assistant Athletic Performance Coach (FB)
-Chris Terry | Assistant Athletic Performance Coach (FB)
-Tersoo Uhaa | Assistant Athletic Performance Coach (FB)
-Brad Queen | Associate AD/Chief of Staff
-Cameron Hall | Defensive Recruiting Coordinator
-Jane DeGuire | Transition Coordinator
-Nik Kostarelos | Offensive Recruiting Coordinator
-Tim Dixon | Equipment Operations Coordinator
+ST: -

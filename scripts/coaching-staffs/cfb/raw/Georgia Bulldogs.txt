@@ -1,47 +1,13 @@
 HC: Kirby Smart
 OC: Mike Bobo
-DC: Travaris Robinson & Glenn Schumann
+DC: Travaris Robinson
 ST: Kirk Benedict
-Mike Bobo | Quarterbacks Coach
-James Coley | Assistant Coach - Wide Receivers
-Josh Crawford | Assistant Coach - Running Backs
-Todd Hartley | Assistant Head Coach - Tight Ends
-Larry Knight | Assistant Coach - Outside Linebackers
-Phil Rauscher | Assistant Coach - Offensive Line
-Travaris Robinson | Safeties Coach
-Glenn Schumann | Inside Linebackers
-Tray Scott | Assistant Coach - Defensive Line
-Andrew Thacker | Assistant Coach - Nickels/Stars
-Donte Williams | Associate Head Coach - Defensive Backs
-Bryson Allen-Williams | Assistant Quality Control - Defense
-Lonnie Brown | Senior Associate Director, Strength & Conditioning
-Jimmy Brumbaugh | Defensive Quality Control
-Luc Cornier | Assistant Quality Control - Offense
-Jaylin Dickerson | Assistant Quality Control - Defense
-Robert Edwards | Offensive Assistant
-Warren Ericson | Quality Control - Offense
-Brandon Gilbert | Associate Director, Strength & Conditioning
-DeMontae Haigler | Assistant Director - Strength & Conditioning
-Jalen Harris | Assistant Quality Control - Offense
-Brenden Harrison | Coordinator of Athletic Equipment
-Joe Heffernan | Assistant Quality Control - Defense
-Hailey Hunter | Football Operations Coordinator
-Jaden Hunter | Assistant Quality Control - Defense
-Mark Johnson | Assistant Quality Control - Offense
-Edward King | Associate Director, Speed & Conditioning
-Javier King | Assistant Quality Control - Special Teams
-Edmund Kugbila | Quality Control Coordinator
-John Lilly | Senior Offensive Assistant
-Garrett Murphy | Defensive Quality Control
-Tyler Phelps | Assistant Quality Control - Offense
-Adam Ray | Special Teams Analyst
-Gordon Redfield-Gale | Assistant Quality Control - Defense
-Stacy Searels | Senior Offensive Assistant
-Scott Sinclair | Director of Strength & Conditioning
-Mo Smith | Assistant Quality Control - Defense
-Brandon Streeter | Quarterbacks Coach
-Brandon Webster | Football Video Coordinator
-David Whitlow | Assistant Quality Control - Offense
-Caden Williams | Analyst
-Javon Wims | Assistant Quality Control - Offense
-Darius Zorin | Assistant Quality Control - Special Teams
+Josh Crawford | Running Backs
+James Coley | Wide Receivers
+Todd Hartley | Tight Ends
+Phil Rauscher | Offensive Line
+Tray Scott | Defensive Line
+Larry Knight | Outside Linebackers
+Donte Williams | Defensive Backs
+Andrew Thacker | Nickelbacks
+Stacy Searels | Offensive Analyst

@@ -1,23 +1,15 @@
 HC: Tony Elliott
-OC: Des Kitchings
+OC: Desmond Kitchings
 DC: John Rudzinski
 ST: Keith Gaither
-Des Kitchings | Tight Ends
-Keith Gaither | Running Backs
-Kevin Downing | Associate Head Coach/Defensive Line Specialist
+Kevin Downing | Associate head coach/defensive tackles
 Mike Adams | Linebackers
 ShaDon Brown | Cornerbacks
-Curome Cox | Safeties/Defensive Passing Game Coordinator
+Curome Cox | Defensive passing game coordinator/safeties
 Taylor Lamb | Quarterbacks
-Adam Mims | Wide Receivers
-Joey Orck | Offensive Line
-Chris Slade | Defensive Ends
-Patrick Ashford | Assistant Tight Ends Coach
-Kam Butler | Assistant Defensive Line Coach
-Jonathan Celestin | Assistant Defensive Backs Coach
-Coy DeWeese | Assistant Linebackers Coach
-Davis Lewandowski | Assistant Wide Receivers Coach
-Isaiah Macklin | Assistant Running Backs Coach
-Landon Martin | Assistant Offensive Line Coach
-Drew Meyer | Assistant Special Teams Coach
-Mike Moore | Assistant Defensive Line Coach
+Adam Mims | Wide receivers
+Joey Orck | Offensive line
+Chris Slade | Defensive ends
+Jonathan Celestin | Assistant defensive backs
+Coy DeWeese | Assistant linebackers
+Mike Moore | Assistant defensive line

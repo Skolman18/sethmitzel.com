@@ -1,23 +1,4 @@
 HC: Troy Calhoun
 OC: Mike Thiessen
 DC: Steve Russ
-ST: Tim Horton
-Marc Bacote | Tight Ends
-Jake Campbell | Running Backs/Slot Receivers
-Larry Hart | Defensive Ends
-Charlie Jackson | Associate Head Coach/Defensive Backs
-Ken Lamendola | Inside Linebackers
-Steed Lobotzke | Offensive Line
-Matt McGettigan | Director of Speed - Strength & Conditioning
-Alex Means | Defensive Line
-Brett Skene | Specialists/Assistant Offensive Line
-Taylor Stubblefield | Wide Receivers Coach
-Mike Thiessen | Off. Coordinator, Quarterbacks
-Mookie Carlile | Safeties
-Brett Nethery | Assistant Strength and Conditioning Coach
-John Rehfeld | Assistant Strength and Conditioning Coach
-Jackson Bradfield | Assistant Strength and Conditioning Coach
-Lt. Col. Josh Clayton | Graduate Assistant
-Noah Meyer | Assistant Strength and Conditioning Coach
-Morgan Jackson | Executive Assistant to the Head Coach/ Football Office Manager
-Jonathan Camer | Director of Scouting and Assistant Recruiting Coordinator
+ST: -

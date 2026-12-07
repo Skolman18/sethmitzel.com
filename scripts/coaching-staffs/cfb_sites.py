@@ -83,22 +83,25 @@ PATHS = ['/sports/football/coaches', '/sports/football/roster/coaches', '/sports
          '/sports/fball/coaches', '/sports/m-footbl/coaches', '/sports/football/roster/season/2026/staff',
          '/sports/football/roster/staff']
 
-KEEP = re.compile(r'coach|coordinator|analyst|quality control|\bqc\b|graduate assistant|\bga\b|strength|conditioning|consultant|'
-                  r'quarterbacks|running backs|wide receivers|receivers|tight ends|offensive line|defensive line|linebackers|'
-                  r'cornerbacks|safeties|secondary|defensive backs|special teams|nickel|edge|outside linebackers|inside linebackers|'
-                  r'defensive ends|defensive tackles|offensive tackles|chief of staff|offensive assistant|defensive assistant|'
-                  r'senior advisor|senior adviser|assistant to the head coach|player development coach|pass rush|run game|pass game', re.I)
-DROP = re.compile(r'operations|recruit|personnel|creative|video|equipment|trainer|athletic training|sports medicine|medicine|'
-                  r'nutrition|dietitian|psycholog|mental|chaplain|communications|media|social|marketing|administrative|admin\.?\b|'
-                  r'executive assistant|office|scouting|on-campus|camps|director of football|director of player|player personnel|'
-                  r'general manager|\bgm\b|roster|compliance|academic|event|travel|facilities|community|branding|graphic|photograph|'
-                  r'student assistant|student manager|intern\b|internship|equipment|scout|nil\b|revenue|collective|alumni|'
-                  r'sport science|sports science|performance analyst|data|recovery|massage|physical therap|team physician|doctor', re.I)
+# a football coaching job: a position, side of the ball, coordinator role, analyst / QC, strength staff
+FOOTBALL = re.compile(r"quarterback|running back|wide receiver|receivers?\b|tight end|offensive|defensive|special teams|linebacker|"
+                      r"cornerback|safet|secondary|nickel|edge|\bline\b|tackles|defensive ends|\bends\b|backs\b|offense|defense|"
+                      r"run game|pass game|passing game|pass rush|kick|punt|specialists?\b|perimeter|slot|\bstars?\b|quality control|"
+                      r"\bqc\b|analyst|strength|conditioning|chief of staff|football|senior advis|consultant|special assistant to the head coach|"
+                      r"\b(?:ol|dl|db|lb|qb|wr|te|rb|olb|ilb)s?\b", re.I)
+# never football coaching staff, even on a football page
+HARD = re.compile(r"executive assistant|administrative|admin\b|event|marketing|creative|equipment|video|nutrition|dietitian|athletic train|"
+                  r"sports medicine|physician|communications|media|social|ticket|compliance|academic|operations|personnel|scouting|"
+                  r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|diving|gymnastics|rowing|"
+                  r"wrestling|lacrosse|hockey|beach|cross country|bowling|equestrian|rifle|cheer|dance|spirit|band\b|facilit|"
+                  r"associate athletic director|athletic director|deputy ad|senior associate ad|\bad\b|revenue|nil\b|collective|"
+                  r"photograph|graphic|content|brand|psycholog|chaplain|massage|travel|camps|alumni|community|director of coaching video", re.I)
+GENERIC = re.compile(r"^(?:volunteer |student )?(?:assistant|associate head|assistant head|graduate|coaching) ?(?:coach|assistant)?(?:\s*/\s*\w+)?$", re.I)
 NAME = re.compile(r"^[A-Z][A-Za-z'’.\-]+(?:\s+[A-Za-z'’.\-]+){1,4}$")
 
 
 def clean(s):
-    s = re.sub(r'/{2,}', '/', (s or '').replace('\xa0', ' '))
+    s = re.sub(r'(?:\s*/\s*){2,}', '/', (s or '').replace('\xa0', ' '))
     return re.sub(r'\s+', ' ', s).strip(' -–|,')
 
 
@@ -106,15 +109,20 @@ def good(name, title):
     name, title = clean(name), strip_sponsor(clean(title))
     if not name or not title or len(title) > 120 or not NAME.match(name) or len(name) > 40:
         return None
+    if re.search(r'\b(?:coach|bio|view|staff|roster|full)\b', name, re.I):
+        return None
     if name.lower() in title.lower() or title.lower() in ('bio', 'full bio', 'view bio', 'email', 'phone'):
         return None
-    if DROP.search(title) and not re.search(r'coach|coordinator|strength', title, re.I):
+    if is_hc(title):
+        return name, title
+    pos = FOOTBALL.search(title)
+    if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant", title, re.I)):
         return None
-    if re.search(r'director', title, re.I) and not re.search(r'strength|conditioning|coach|coordinator', title, re.I):
-        return None
-    if not KEEP.search(title):
-        return None
-    return name, title
+    if pos:
+        return name, title
+    if GENERIC.match(title):
+        return name, title + '\u2063'          # marked generic; kept only on football-only pages (see parse)
+    return None
 
 
 def from_json(html):
@@ -173,7 +181,11 @@ def parse(html):
         g = good(n, t)
         if g and g[0] not in seen:
             seen.add(g[0]); rows.append(g)
-    return rows
+    # plain "Assistant Coach" titles only count on a page that is clearly football-only
+    generic = [r for r in rows if r[1].endswith('\u2063')]
+    if len(generic) > 3:
+        rows = [r for r in rows if not r[1].endswith('\u2063')]
+    return [(n, t.rstrip('\u2063')) for n, t in rows]
 
 
 def norm(n):
@@ -294,7 +306,8 @@ def main():
         if not hcs and old_hc and any(norm(n) == norm(old_hc) for n, _ in rows):
             hcs = [old_hc]
         need = min(2, len(known))
-        if len(rows) < 8 or not hcs:
+        hc_known = head.get('HC') == 'VACANT' or bool(ov.get(team, {}).get('HC'))
+        if len(rows) < 8 or not (hcs or hc_known):
             log.append(f'KEPT  {team}: only {len(rows)} coaches read{"" if hcs else ", no head coach"} at {url}'); continue
         if ov_n < need:
             log.append(f'KEPT  {team}: page at {url} lists none of the coaches we know are there ({ov_n} of {len(known)}); not trusted'); continue
