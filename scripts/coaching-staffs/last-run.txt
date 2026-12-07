@@ -1,28 +1,6 @@
-2026-12-07T05:39:47.166135Z
-FBS Illinois State Redbirds: head coach - -> Brock Spack
-FBS Indiana State Sycamores: head coach - -> Curt Mallory
-FBS Murray State Racers: head coach - -> Jody Wright
-FBS North Dakota Fighting Hawks: head coach - -> Eric Schmidt
-FBS Northern Iowa Panthers: head coach - -> Todd Stepsis
-FBS South Dakota Coyotes: head coach - -> Matt Vitzthum
-FBS South Dakota State Jackrabbits: head coach - -> Dan Jackson
-FBS Southern Illinois Salukis: head coach - -> Nick Hill
-FBS Youngstown State Penguins: head coach - -> Doug Phillips
-FBS Cal Poly Mustangs: head coach - -> Tim Skipper
-FBS Eastern Washington Eagles: head coach - -> Aaron Best
-FBS Idaho Vandals: head coach - -> Thomas Ford
-FBS Idaho State Bengals: head coach - -> Cody Hawkins
-FBS Montana Grizzlies: head coach - -> Bobby Kennedy
-FBS Montana State Bobcats: head coach - -> Brent Vigen
-FBS Northern Arizona Lumberjacks: head coach - -> Brian Wright
-FBS Northern Colorado Bears: head coach - -> Ed Lamb
-FBS Portland State Vikings: head coach - -> Chris Fisk
-FBS Southern Utah Thunderbirds: head coach - -> DeLane Fitzgerald
-FBS UC Davis Aggies: head coach - -> Tim Plough
-FBS Utah Tech Trailblazers: head coach - -> Lance Anderson
-FBS Weber State Wildcats: head coach - -> Eric Kjar
-FBS: 50 schools changed
-cfb sites: 150 of 160 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-07T05:45:08.259463Z
+FBS: 29 schools changed
+cfb sites: 149 of 160 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   f'{dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC: {updated} of {len(teams)} schools updated from official sites\n' + '\n'.join(log) + '\n')
 
 build: dup Tim Beck ['South Florida Bulls', 'Vanderbilt Commodores'] 

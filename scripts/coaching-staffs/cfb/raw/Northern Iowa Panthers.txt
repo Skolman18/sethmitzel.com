@@ -2,10 +2,6 @@ HC: Todd Stepsis
 OC: -
 DC: Al Smith
 ST: Michael McCourt
-Claire Campbell | Assistant Football
-Jeff Jones | Head Football Athletic Performance Coach
-Rachel Ronan | Strength & Conditioning Coach
-Justin Peine | Strength & Conditioning Coach
 Al Smith | Linebackers
 Michael McCourt | Running Backs
 Nate Thompson | Tight Ends
@@ -16,3 +12,9 @@ Christian Nussbaum | Defensive Line
 Kevin Hodges | Cornerbacks
 Riley Van Wyhe | Defensive Ends
 Jax Ostroski | Assistant Offensive Line
+Jeff Jones | Head Football Athletic Performance Coach
+Justin Peine | Strength & Conditioning Coach
+Meghan Ward | Football
+Claire Campbell | Assistant Football
+Alexander Santana | Defensive Analyst / Linebackers
+Bennett Seelen | Offensive Analyst

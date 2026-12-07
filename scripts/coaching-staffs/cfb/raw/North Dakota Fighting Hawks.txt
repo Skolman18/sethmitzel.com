@@ -2,10 +2,6 @@ HC: Eric Schmidt
 OC: Danny Freund
 DC: -
 ST: Shawn Kostich
-Derek Stein | Director, Strength and Conditioning
-Kenzie Stuart | Assistant Strength & Conditioning
-Jessica Givens | Assistant Strength & Conditioning
-Brendan Fox | Assistant Strength & Conditioning
 Gordie Haug | Assistant Head Coach/Run Game Coordinator/Tight Ends
 Danny Freund | Assistant Coach/Quarterbacks
 Shawn Kostich | Assistant Coach/Nickels
@@ -15,6 +11,5 @@ Jon Anderson | Assistant Coach/Edges
 Keaton Wilkerson | Assistant Coach/Safeties
 Ben Watkins | Assistant Coach/Linebackers
 Tyson Maeva | Assistant Coach/Defensive Line
-K.J. Maye | Assistant Coach/Wide Receivers
 D.J. Davis | Assistant Coach/Running Backs
-Jean-Philippe Lamoureux | Coaching Analyst
+K.J. Maye | Assistant Coach/Wide Receivers
