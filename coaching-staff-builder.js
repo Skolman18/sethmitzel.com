@@ -251,7 +251,7 @@
     $('#csb-teambar').classList.toggle('has-team', !!t);
     document.querySelector('[data-act="load-current"]').disabled = !t;
   }
-  function render() { renderTeam(); renderStaff(); renderBank(); }
+  function render() { renderTeam(); renderStaff(); renderBank(); renderSuggest(); }
 
   // ---------- Hire modal ----------
   function openHire(c, role) {
@@ -316,6 +316,7 @@
       if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
       if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
+      if (act === 'sug-more') { sugPage++; renderSuggest(); return; }
       if (act === 'find') { findFor(el.dataset.role); return; }
       if (act === 'load-current') { if (!view.team) return; if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
       if (act === 'clear') { if (!filled()) return; arm(el, 'clear', 'Tap again to clear', () => { staff = blank(); save(); render(); toast('Staff cleared'); }); return; }
@@ -378,6 +379,107 @@
     const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
     try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy on this browser'); }
     t.remove();
+  }
+
+  // ---------- Suggested coaches ----------
+  // Only real, checkable links: coaches on the same staff right now, or coaches whose Wikipedia coaching
+  // careers put them on the same team in the same seasons. Anyone else shown is labeled as a top candidate
+  // from a published list, never as a connection.
+  let HIST = null, histTried = false, sugPage = 0, sugSig = '';
+  function loadHistory() {
+    if (histTried) return; histTried = true;
+    const none = { careers: {}, pages: {} };
+    fetch('coaching-history.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : none).then(d => { HIST = d && d.careers ? d : none; renderSuggest(); }).catch(() => { HIST = none; renderSuggest(); });
+  }
+  const curKey = c => c.src === 'nfl' ? 'NFL:' + c.team : c.src === 'cfb' ? c.team : null;
+  const keyName = k => k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].full : k.slice(4)) : school(k);
+  const yrs = (a, b) => a === b ? String(a) : `${a}–${String(b).slice(-2)}`;
+  function stops(c) {
+    const out = [];
+    const car = HIST && HIST.careers[c.n];
+    if (car) car.forEach(([k, a, b]) => out.push([k, a, b]));
+    const ck = curKey(c);
+    if (ck) out.push([ck, 2026, 2026]);
+    return out;
+  }
+  function links(anchor, c) {
+    const found = [];
+    if (anchor.src !== 'former' && anchor.src === c.src && anchor.team === c.team) {
+      found.push({ score: 100, text: `On the ${c.src === 'nfl' ? T[c.team].name : school(c.team)} staff with ${anchor.n} now`, src: 'staff' });
+    }
+    const A = stops(anchor), B = stops(c);
+    const seen = new Set();
+    A.forEach(([k, a1, a2]) => B.forEach(([k2, b1, b2]) => {
+      if (k !== k2) return;
+      const lo = Math.max(a1, b1), hi = Math.min(a2, b2);
+      if (lo > hi) return;
+      if (lo === 2026 && found.some(f => f.src === 'staff')) return;
+      const id = k + lo + hi;
+      if (seen.has(id)) return; seen.add(id);
+      const recent = Math.max(0, 12 - (2026 - hi));
+      found.push({ score: 40 + (hi - lo + 1) * 6 + recent * 3, text: `With ${anchor.n} at ${keyName(k)}, ${yrs(lo, hi)}`, src: 'wiki', lo, hi });
+    }));
+    return found;
+  }
+  function suggestions() {
+    const anchors = TOP.filter(r => r !== 'STC' && staff[r]).map(r => ({ r, c: who(staff[r]) }));
+    if (!anchors.length) return { anchors, list: [] };
+    const ids = new Set(anchors.map(a => a.c.id));
+    const names = new Set(anchors.map(a => a.c.n));
+    const list = [];
+    Object.values(COACH).forEach(c => {
+      if (ids.has(c.id) || names.has(c.n) || onStaff(c.id)) return;
+      let best = null, all = [];
+      anchors.forEach(({ c: a }) => links(a, c).forEach(l => { all.push(l); if (!best || l.score > best.score) best = l; }));
+      if (best) list.push({ c, score: best.score + Math.min(all.length - 1, 3) * 8 + (D.hot && D.hot.list[c.n] ? 15 : 0), why: all.sort((x, y) => y.score - x.score).slice(0, 2), hot: D.hot && D.hot.list[c.n] });
+    });
+    list.sort((a, b) => b.score - a.score || a.c.n.localeCompare(b.c.n));
+    // after the connected coaches, the published top-candidate list (labeled as such)
+    if (D.hot) {
+      const have = new Set(list.map(x => x.c.n));
+      Object.entries(D.hot.list).forEach(([n, kind]) => {
+        if (have.has(n) || names.has(n)) return;
+        const c = Object.values(COACH).find(x => x.n === n && x.src !== 'former') || Object.values(COACH).find(x => x.n === n);
+        if (!c || onStaff(c.id)) return;
+        list.push({ c, score: 0, why: [], hot: kind, filler: true });
+      });
+    }
+    return { anchors, list };
+  }
+  function renderSuggest() {
+    const box = $('#csb-suggest');
+    if (!D) return;
+    const { anchors, list } = suggestions();
+    const sig = anchors.map(a => a.c.id).join('|');
+    if (sig !== sugSig) { sugSig = sig; sugPage = 0; }
+    let h = `<div class="csb-panel-head csb-sug-head"><h2>Suggested coaches</h2>`;
+    if (!anchors.length) {
+      box.innerHTML = h + `</div><p class="csb-sug-empty">Pick a head coach, offensive coordinator or defensive coordinator and you’ll get coaches with a real connection to them: guys on their staff now or who coached with them before.</p>`;
+      return;
+    }
+    if (!HIST) loadHistory();
+    const pages = Math.max(1, Math.ceil(list.length / 3));
+    if (sugPage >= pages) sugPage = 0;
+    const show = list.slice(sugPage * 3, sugPage * 3 + 3);
+    h += `<span class="csb-sug-for">Based on ${anchors.map(a => `<b>${esc(a.c.n)}</b>`).join(', ')}</span>
+      ${pages > 1 ? `<button class="csb-btn csb-btn-line csb-btn-sm" data-act="sug-more">More <span>${sugPage + 1}/${pages}</span></button>` : ''}</div>
+      <div class="csb-sug-row">${show.map(({ c, why, hot, filler }) => {
+        const tags = why.map(w => `<li class="${w.src}">${esc(w.text)}</li>`).join('');
+        const hotTag = hot ? `<li class="hot">${hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'}</li>` : '';
+        const srcs = [];
+        if (why.some(w => w.src === 'wiki') && HIST) {
+          [c.n, ...anchors.map(a => a.c.n)].forEach(n => { if (HIST.pages[n] && why.some(w => w.src === 'wiki' && (n === c.n || w.text.includes(n)))) srcs.push(`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(HIST.pages[n].replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(n)}</a>`); });
+        }
+        return `<div class="csb-sug${filler ? ' is-filler' : ''}">
+          <div class="csb-sug-top"><span class="csb-from">${origin(c)}</span></div>
+          <b class="csb-name">${esc(c.n)}</b>
+          <ul class="csb-sug-why">${tags}${hotTag}</ul>
+          ${srcs.length ? `<small class="csb-sug-src">Careers: ${srcs.join(' · ')}</small>` : ''}
+          <button class="csb-hire" data-hire="${esc(c.id)}">Add to staff</button>
+        </div>`;
+      }).join('')}</div>
+      ${HIST ? '' : '<p class="csb-note csb-sug-note">Loading coaching histories…</p>'}`;
+    box.innerHTML = h;
   }
 
   // ---------- Accounts (same usernames as the Playoff Predictor, stored in Supabase) ----------

@@ -48,9 +48,12 @@ SITES = {
     'SF': '49ers.com', 'TB': 'buccaneers.com', 'TEN': 'tennesseetitans.com', 'WAS': 'commanders.com',
 }
 # Front-office/support titles left out of the coach bank (same rule used when the files were first made).
-SKIP_TITLE = re.compile(r'nutrition|sports science|performance science|performance analy|player development|coaching operations|'
+SKIP_TITLE = re.compile(r'nutrition|sports medicine|vice president|performance science|performance analy|player development|coaching operations|'
                         r'family services|administration|research|engineer|liaison|security|video|equipment|athletic train|'
                         r'reconditioning|performance therap|football information|team relationships|special projects', re.I)
+
+
+TITLE_WORD = re.compile(r'coach|coordinator|assistant|quality|linebacker|receiver|quarterback|line|backs|ends|teams|safeties|secondary|strength|director|analyst|fellow|chief|game|senior|offens|defens|special|nickel|corner', re.I)
 
 
 def norm(s):
@@ -93,6 +96,8 @@ def parse_nfl(html, path):
         texts = [t for t in texts if not re.fullmatch(r'(biography|bio|read more|view bio|more)', t, re.I) and len(t) < 90]
         key = norm(slug)
         name = next((t for t in texts if norm(t) == key or (len(norm(t)) > 4 and norm(t) in key) or (len(key) > 4 and key in norm(t) and len(t.split()) <= 4)), None)
+        if not name:   # slug didn't match (e.g. "frank-smith-2"): take the first string that looks like a person's name
+            name = next((t for t in texts if re.fullmatch(r"[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]+){1,3}(?: (?:Jr\.|Sr\.|II|III|IV))?", t) and not TITLE_WORD.search(t)), None)
         if not name:
             continue
         rest = [t for t in texts if t != name and not re.fullmatch(r'[\d\s#]+', t)]
@@ -111,11 +116,12 @@ def update_nfl():
         rows = scrape_nfl(team, host)
         rows = [(n, t) for n, t in rows if not SKIP_TITLE.search(t)]
         has_hc = any(re.fullmatch(r'head coach', t.strip(), re.I) for _, t in rows)
-        if len(rows) < 15 or not has_hc:
-            log(f'NFL {team}: kept old file (found {len(rows)} coaches, head coach {"yes" if has_hc else "no"})')
-            continue
-        new = ''.join(f'{n} | {t}\n' for n, t in rows)
         old = f.read_text() if f.exists() else ''
+        old_n = len([l for l in old.splitlines() if '|' in l])
+        if len(rows) < max(15, int(old_n * 0.85)) or not has_hc:
+            log(f'NFL {team}: kept old file (found {len(rows)} coaches vs {old_n} before, head coach {"yes" if has_hc else "no"})')
+            continue
+        new = ''.join(f'{n} | {re.sub(r"\s*/\s*", "/", t)}\n' for n, t in rows)
         if new != old:
             f.write_text(new); changed += 1
             log(f'NFL {team}: updated ({len(rows)} coaches)')
@@ -130,17 +136,19 @@ API = 'https://en.wikipedia.org/w/api.php'
 def wiki_pages(titles):
     """title -> (final title, wikitext) for existing pages, following redirects."""
     out = {}
-    for i in range(0, len(titles), 50):
-        chunk = titles[i:i + 50]
-        for attempt in range(3):
+    for i in range(0, len(titles), 20):
+        chunk = titles[i:i + 20]
+        for attempt in range(4):
             try:
-                r = S.get(API, params={'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main',
-                                       'titles': '|'.join(chunk), 'redirects': 1, 'format': 'json', 'formatversion': 2},
-                          headers=WIKI_UA, timeout=60)
+                r = S.post(API, data={'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main',
+                                      'titles': '|'.join(chunk), 'redirects': 1, 'format': 'json', 'formatversion': 2, 'maxlag': 5},
+                           headers=WIKI_UA, timeout=60)
                 d = r.json()
+                if 'error' in d:
+                    raise ValueError(d['error'].get('code'))
                 break
             except Exception as e:
-                log(f'  wiki retry {attempt}: {e!r}'); time.sleep(3)
+                log(f'  wiki retry {attempt}: HTTP {getattr(r, "status_code", "?")} {e!r} {getattr(r, "text", "")[:120]!r}'); time.sleep(5 * (attempt + 1))
         else:
             continue
         q = d.get('query', {})
@@ -155,7 +163,7 @@ def wiki_pages(titles):
             while orig in back:
                 orig = back[orig]
             out[orig] = (p['title'], p['revisions'][0]['slots']['main']['content'])
-        time.sleep(0.3)
+        time.sleep(1.0)
     return out
 
 
@@ -207,12 +215,30 @@ def plain(v):
 
 
 def names_in(v):
+    """People named in an infobox value. Someone marked as gone ("first ten games", "fired") is dropped;
+    an interim keeps an "(interim)" tag."""
     v = re.sub(r'<br\s*/?>', '\n', v, flags=re.I)
+    v = plain(v)
     out = []
-    for part in re.split(r'\n|;|\s&\s|\sand\s', plain(v)):
-        part = re.sub(r'\(.*?\)', '', part).strip(' ,*')
-        if part and len(part.split()) <= 5 and not re.search(r'\d', part):
-            out.append(part)
+    # split on separators that are NOT inside parentheses
+    parts, depth, cur = [], 0, ''
+    for ch in v + '\n':
+        if ch == '(':
+            depth += 1
+        elif ch == ')':
+            depth = max(0, depth - 1)
+        if depth == 0 and ch in '\n;&':
+            parts.append(cur); cur = ''
+        else:
+            cur += ch
+    for part in parts:
+        notes = ' '.join(re.findall(r'\(([^()]*)\)', part)).lower()
+        name = re.sub(r'\([^()]*\)', '', part).strip(' ,*')
+        if re.search(r'first|until|through week|fired|resigned|dismissed|left|games? \d|weeks? \d|former', notes):
+            continue
+        if not name or len(name.split()) > 5 or re.search(r'\d', name):
+            continue
+        out.append(name + (' (interim)' if 'interim' in notes else ''))
     return out
 
 

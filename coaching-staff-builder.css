@@ -283,3 +283,31 @@
   .csb-save-btns { margin-left: 48px; }
   .csb-save-btns .csb-btn-sm { padding: 9px 14px; }
 }
+
+/* ---- suggested coaches ---- */
+.csb-suggest { margin-top: 20px; border-top: 4px solid var(--red); }
+.csb-sug-head { flex-wrap: wrap; }
+.csb-sug-for { font-size: .82rem; color: var(--mute); margin-right: auto; margin-left: 6px; }
+.csb-sug-for b { color: var(--ink); }
+.csb-sug-head .csb-btn span { color: var(--mute); margin-left: 4px; }
+.csb-sug-empty { margin: 0; padding: 16px; color: var(--ink2); font-size: .9rem; line-height: 1.5; }
+.csb-sug-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 14px 16px 16px; }
+.csb-sug { border: 1px solid var(--line); border-top: 3px solid var(--team); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.csb-sug .csb-name { font-size: 1.2rem; }
+.csb-sug-why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.csb-sug-why li { font-size: .8rem; line-height: 1.35; padding-left: 18px; position: relative; color: var(--ink2); }
+.csb-sug-why li::before { content: "✓"; position: absolute; left: 0; top: 0; color: #1f7a3b; font-weight: 800; }
+.csb-sug-why li.hot::before { content: "★"; color: var(--red); }
+.csb-sug-src { font-size: .72rem; color: var(--mute); }
+.csb-sug-src a { color: var(--mute); }
+.csb-sug .csb-hire { align-self: flex-start; margin-top: 4px; }
+.csb-sug.is-filler { border-top-color: #c9cacc; }
+.csb-sug-note { padding: 0 16px 14px; }
+@media (max-width: 760px) {
+  .csb-suggest { margin-top: 12px; }
+  .csb[data-pane="bank"] .csb-suggest { display: none; }
+  .csb-sug-for { flex-basis: 100%; margin: 4px 0 0; order: 3; }
+  .csb-sug-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; padding: 12px; scrollbar-width: none; }
+  .csb-sug-row::-webkit-scrollbar { display: none; }
+  .csb-sug { flex: 0 0 82%; scroll-snap-align: start; }
+}
