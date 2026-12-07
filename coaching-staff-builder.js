@@ -675,13 +675,21 @@
     x.fillStyle = lum(pc2) > .45 ? '#151516' : '#fff'; x.fillText(lbl, pad + 14, y + (tall ? 38 : 30));
     y += tall ? 70 : 52;
     x.fillStyle = ink; const big = tall ? 150 : 112;
-    // leave room for the cutout on the right (estimated from the full header height)
-    const hcPhotoW = (hcImg && !tall) ? Math.round((tall ? 210 : 130) + (tall ? 70 : 52) + big * .95 + (tall ? 50 : 34)) : 0;
+    // leave room for the cutout (estimated: full header height, top near the canvas top)
+    const hcPhotoW = (hcImg && !tall) ? Math.round((tall ? 210 : 130) + (tall ? 70 : 52) + big * .95 + (tall ? 50 : 34) + headerTop - 12) : 0;
     const hcTxt = fit(x, hcName.toUpperCase(), W - pad * 2 - (hcPhotoW ? hcPhotoW + 24 : 0), `800 {s}px ${C}`, big, 60);
     const hs = parseInt((x.font.match(/(\d+)px/) || [0, big])[1], 10);
     x.fillText(hcTxt, pad - 4, y + hs * .86);
     y += hs * .95 + (tall ? 50 : 34);
-    if (hcImg && !tall) { const ph = y - headerTop; x.drawImage(hcImg, W - pad - ph, y - ph, ph, ph); }
+    // cutout: bigger than the header, bottom on the sheet edge, centered in the
+    // gap between the end of the name and the right edge
+    if (hcImg && !tall) {
+      x.font = `800 ${hs}px ${C}`;
+      const nameEnd = pad - 4 + x.measureText(hcTxt).width;
+      const availL = nameEnd + 40, availR = W - pad;
+      const pw = Math.min(y - 12, availR - availL);
+      if (pw >= 60) { const px = availL + Math.max(0, (availR - availL - pw) / 2); x.drawImage(hcImg, px, y - pw, pw, pw); }
+    }
     // white sheet with coordinators + staff
     const sheetY = y, sheetH = H - y - (tall ? 190 : wide ? 74 : 130);
     x.fillStyle = '#fff'; x.fillRect(pad, sheetY, W - pad * 2, sheetH);
