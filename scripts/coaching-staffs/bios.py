@@ -175,7 +175,8 @@ def role_fmt(r):
     for pat, full in ABBR:
         r = re.sub(pat, full, r)
     r = re.sub(r'^(?:a|an|the|its|his|team\'s|the team\'s|club\'s)\s+', '', r, flags=re.I)
-    r = re.sub(r"^(?:team's|club's)\s+", '', r, flags=re.I)
+    r = re.sub(r"^(?:[A-Z][\w.&-]*\s){0,3}?[\w.&-]+['’]s\s+(?=\w)", '', r)      # "School's ...", "Sacramento State's ..."
+    r = re.sub(r"^(?:team|club|school|program)['’]s\s+", '', r, flags=re.I)
     if not r or len(r) > 80 or not ROLE_WORD.search(r):
         return ''
     r = r[:1].upper() + r[1:].lower()
@@ -472,9 +473,11 @@ def main():
                 if not car:
                     gurl = 'https://grokipedia.com/page/' + n.replace(' ', '_')
                     h = fetch(S, gurl)
-                    if h and re.search(r'football', h[:200000], re.I) and re.search(re.escape(n.split()[-1]), h):
+                    nick = next((k for k, a in NICK.items() if a == ('LA' if t == 'LAR' else t)), '')
+                    # same name, different person is common: the page must name his current team and read as a coach's
+                    if h and re.search(r'football', h[:200000], re.I) and re.search(r'\bcoach', h, re.I) and nick and re.search(r'\b' + re.escape(nick) + r'\b', h):
                         car = from_grok_html(h, teams, n)
-                        if car:
+                        if len(car) >= 2:
                             url, how = gurl, 'grok'
                 cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': t}
                 got += bool(car)
@@ -521,7 +524,8 @@ def main():
     added = 0
     for n, v in cache.items():
         if n in people and v.get('car') and not careers.get(n):
-            careers[n] = v['car']
+            car = [[k, a, b, role_fmt(r) or r] for k, a, b, r in v['car']]
+            careers[n] = car
             bios[n] = v['src']
             added += 1
     hist['bios'] = bios

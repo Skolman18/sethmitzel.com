@@ -437,9 +437,12 @@
   const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="Info on ${esc(c.n)}">Info</button>`;
   const WIKI_SUM = {};
   function stints(c) {
-    const car = HIST && HIST.careers[c.n];
+    let car = HIST && HIST.careers[c.n];
     if (!car || !car.length) return [];
     const m = [];
+    // a bio often stops at last season: put his current job on top when the list doesn't already have it
+    const ck = c.src !== 'former' && curKey(c);
+    if (ck && !car.some(([k, a, b]) => k === ck && b >= 2026)) car = [...car, [ck, 2026, 2026, c.t || '']];
     // one row per job: same team AND same role back to back merge into one span
     car.slice().sort((a, b) => a[1] - b[1] || a[2] - b[2]).forEach(([k, a, b, r]) => {
       const l = m[m.length - 1];
