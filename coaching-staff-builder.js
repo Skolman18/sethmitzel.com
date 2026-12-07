@@ -240,6 +240,7 @@
       return slotsLeft ? c.r : (coordFor && openTop(coordFor) ? coordFor : null);
     }
     if (c.r === 'HC') return null;
+    if (riseHC(c.n) && lvl(c.r) >= 3 && openTop('HC')) return 'HC';
     if (c.r === 'OC' || c.r === 'DC') return openTop(c.r) ? c.r : null;
     if (c.r === 'STC') return null;
     if (coordFor && openTop(coordFor) && lvl(c.r) >= 2) return coordFor;
@@ -353,6 +354,14 @@
     return { list, more: 0, search: false };
   }
   const TOPC = () => (D.hot && D.hot.top) || { list: [] };
+  // Tom Pelissero's Rising Young Coaches lists (2027 names reported so far, plus his full 2026 list):
+  // a boost in suggestions and the firm, and position coaches on it are treated as ready to step up
+  const RISE = n => (D.hot && D.hot.rising && D.hot.rising.list[n] && D.hot.rising.list[n].k) || null;
+  const RISE_WHY = { cand27: 'On Tom Pelissero’s 2027 Rising Young Coaches list', cand26: 'A young head coach candidate on Tom Pelissero’s 2026 list',
+    watch: 'On Tom Pelissero’s rising coaches to watch list (2026)', college: 'Named by Tom Pelissero among college coaches on the NFL radar (2026)' };
+  const RISE_PTS = { cand27: 30, cand26: 18, watch: 14, college: 14 };
+  const riseWhy = n => RISE_WHY[RISE(n)] || '';
+  const riseHC = n => RISE(n) === 'cand27' || RISE(n) === 'cand26';
   function topList() {
     const pick = n => Object.values(COACH).find(c => c.n === n && c.src === 'nfl') || Object.values(COACH).find(c => c.n === n && c.src === 'former') || Object.values(COACH).find(c => c.n === n);
     return TOPC().list.map(e => pick(e.n)).filter(Boolean);
@@ -446,6 +455,7 @@
     const side = sideOf(c);
     const facts = [];
     if (hot) facts.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On Sports Illustrated’s 2027 head coach candidate list' : 'On Sports Illustrated’s 2027 coordinator candidate list'));
+    if (riseWhy(c.n)) facts.push(riseWhy(c.n));
     if (beenHC(c) && c.r !== 'HC') facts.push('Has been a head coach');
     if (side === 'O') facts.push('Offensive background'); else if (side === 'D') facts.push('Defensive background'); else if (side === 'S') facts.push('Special teams background');
     if (c.src === 'nfl' && NON_CALLERS.has(c.n)) facts.push(`Has the coordinator title but doesn’t call plays for the ${T[c.team].name}`);
@@ -946,8 +956,8 @@
       if (!all.length) return;
       all.sort((x, y) => y.score - x.score);
       const who2 = new Set(all.map(l => l.text.replace(/^.*with | at .*$| now$/g, '')));
-      const score = all[0].score + (who2.size - 1) * 12 + (ROLE_BONUS[c.r] || 0) + (D.hot && D.hot.list[c.n] ? 12 : 0);
-      const item = { c, as, score: score + (TOP.includes(as) ? 10 : 0), why: all.slice(0, 2), hot: D.hot && D.hot.list[c.n] };
+      const score = all[0].score + (who2.size - 1) * 12 + (ROLE_BONUS[c.r] || 0) + (D.hot && D.hot.list[c.n] ? 12 : 0) + (RISE_PTS[RISE(c.n)] || 0) / 2;
+      const item = { c, as, score: score + (TOP.includes(as) ? 10 : 0), why: all.slice(0, 2), hot: D.hot && D.hot.list[c.n], rise: RISE(c.n) };
       (all.some(l => l.src === 'wiki') ? past : now).push(item);
     });
     const by = (a, b) => b.score - a.score || a.c.n.localeCompare(b.c.n);
@@ -968,6 +978,20 @@
         const as = targetRole(c);
         if (!as) return;
         list.push({ c, as, score: 0, why: [], hot: kind, filler: true });
+      });
+    }
+    if (D.hot && D.hot.rising) {
+      // then Pelissero's rising coaches nobody on the staff knows, newest list first
+      const have = new Set(list.map(x => x.c.n));
+      const order = { cand27: 0, cand26: 1, watch: 2, college: 3 };
+      Object.keys(D.hot.rising.list).sort((a, b) => order[RISE(a)] - order[RISE(b)] || a.localeCompare(b)).forEach(n => {
+        if (have.has(n) || names.has(n) || onNames.has(n)) return;
+        const c = Object.values(COACH).find(x => x.n === n && x.src !== 'former');
+        if (!c || onStaff(c.id)) return;
+        const as = targetRole(c);
+        if (!as) return;
+        have.add(n);
+        list.push({ c, as, score: 0, why: [], rise: RISE(n), filler: true });
       });
     }
     const skip = skipped();
@@ -999,9 +1023,10 @@
     const pages = list.length > 3;
     h += `<span class="csb-sug-for"></span>
       ${pages ? `<button class="csb-btn csb-btn-line csb-btn-sm" data-act="sug-more">Show 3 more</button>` : ''}</div>${chips}
-      <div class="csb-sug-row">${show.map(({ c, as, why, hot, filler }) => {
+      <div class="csb-sug-row">${show.map(({ c, as, why, hot, rise, filler }) => {
         const tags = why.map(w => `<li class="${w.src}">${esc(w.text)}</li>`).join('');
         const hotTag = hot ? `<li class="hot">${hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list'}</li>` : '';
+        const riseTag = rise ? `<li class="hot">${esc(RISE_WHY[rise])}</li>` : '';
         const srcs = [];
         if (why.some(w => w.src === 'wiki') && HIST) {
           [c.n, ...anchors.map(a => a.c.n)].forEach(n => { if (HIST.pages[n] && why.some(w => w.src === 'wiki' && (n === c.n || w.text.includes(n)))) srcs.push(`<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(HIST.pages[n].replace(/ /g, '_'))}" target="_blank" rel="noopener">${esc(n)}</a>`); });
@@ -1011,7 +1036,7 @@
           <div class="csb-sug-top"><span class="csb-from">${origin(c)}</span></div>
           <b class="csb-name">${esc(c.n)}${infoBtn(c)}</b>
           <span class="csb-sug-as">Would join as <b>${esc(ROLE[as].n)}</b></span>
-          <ul class="csb-sug-why">${tags}${hotTag}</ul>
+          <ul class="csb-sug-why">${tags}${hotTag}${riseTag}</ul>
           ${srcs.length ? `<small class="csb-sug-src">Careers: ${srcs.join(' · ')}</small>` : ''}
           <button class="csb-hire" data-hire="${esc(c.id)}" data-as="${as}">Add to staff</button>
         </div>`;
@@ -1024,6 +1049,8 @@
   // Owners often bring in an executive search firm to run a head coach search. The "firm" here ranks real,
   // hire-able candidates from the data on this page, then builds the staff around the head coach you pick.
   const SIDE = {   // offensive or defensive background for head coaches whose current title doesn't show it
+    // NFL pass game coordinators listed without a unit who coach the defense
+    'Ephraim Banda': 'D', 'Danny Breyer': 'D', 'George Edwards': 'D',
     'Nick Saban': 'D', 'Urban Meyer': 'O', 'Jon Gruden': 'O', 'Mike Tomlin': 'D', 'Sean McDermott': 'D', 'Pete Carroll': 'D', 'Bill Cowher': 'D',
     'Tony Dungy': 'D', 'Bruce Arians': 'O', 'Jimmy Johnson': 'D', 'Mike Holmgren': 'O', 'Tom Coughlin': 'O', 'Doug Pederson': 'O', 'Mike Zimmer': 'D',
     'Wade Phillips': 'D', 'Rex Ryan': 'D', 'Lovie Smith': 'D', 'Brian Kelly': 'O', 'Jimbo Fisher': 'O', 'Bob Stoops': 'D', 'Jim Tressel': 'O',
@@ -1044,6 +1071,9 @@
   const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any', n: String(store.get('csb:firmN') || 12) }, hc: null, picks: {}, order: [], hist: [], finalists: null };
   const roleSide = r => ({ OC: 'O', DC: 'D', STC: 'S' })[r] || ({ off: 'O', def: 'D', st: 'S' })[(ROLE[r] || {}).g] || '';
   const sideOf = c => SIDE[c.n] || roleSide(c.r);
+  // a game coordinator's title says which side he's on ("Pass Game Coordinator/Safeties" is defense)
+  const titleSide = c => SIDE[c.n] || (/safet|corner|secondary|defens|linebacker|\bDBs?\b|nickel|pass rush/i.test(c.t || '') ? 'D'
+    : /quarterback|receiver|tight end|running back|offens|\bQBs?\b|\bWRs?\b|\bTEs?\b|\bRBs?\b/i.test(c.t || '') ? 'O' : '');
   // retired long ago: the firm lists them only if nobody better fits
   const RETIRED = new Set(['Nick Saban', 'Bill Cowher', 'Tony Dungy', 'Jimmy Johnson', 'Mike Holmgren', 'Tom Coughlin', 'Bob Stoops', 'Jim Tressel', 'Steve Spurrier', 'Mack Brown', 'Bruce Arians', 'Wade Phillips', 'Urban Meyer', 'Jon Gruden', 'Rex Ryan', 'Lovie Smith', 'Mike Zimmer']);
   const beenHC = c => c.r === 'HC' || EX_NFL_HC.has(c.n) || (c.src === 'former' && /head coach/i.test(c.t));
@@ -1065,6 +1095,7 @@
     const add = c => { if (c && !pool.has(c.n)) pool.set(c.n, c); };
     const find = n => Object.values(COACH).find(x => x.n === n && x.src === 'nfl') || Object.values(COACH).find(x => x.n === n && x.src === 'cfb') || Object.values(COACH).find(x => x.n === n);
     Object.keys((D.hot || {}).list || {}).forEach(n => add(find(n)));
+    Object.keys(((D.hot || {}).rising || {}).list || {}).filter(riseHC).forEach(n => add(find(n)));
     COLLEGE_HC.forEach(n => add(find(n)));
     D.former.forEach(([n, , r]) => { if (r === 'HC') add(COACH[`f:${n}`]); });
     EX_NFL_HC.forEach(n => add(find(n)));
@@ -1077,6 +1108,7 @@
       let s = 0;
       if (hot === 'hc') { s += 34; why.push((D.hot.why && D.hot.why[c.n]) || 'On Sports Illustrated’s 2027 head coach candidate list'); }
       else if (hot === 'co') s += 6;
+      if (RISE(c.n) === 'cand27') { s += 26; why.push(RISE_WHY.cand27); } else if (RISE(c.n) === 'cand26') { s += 12; why.push(RISE_WHY.cand26); }
       if (c.src === 'former') { s += /Super Bowl|national title/i.test(c.t) ? 26 : 8; if (RETIRED.has(c.n)) { s -= 40; why.push('Retired; would take some convincing'); } }
       if (COLLEGE_HC.includes(c.n)) { s += 22; }
       if (EX_NFL_HC.has(c.n)) { s += 8; why.push('Has been an NFL head coach'); }
@@ -1133,8 +1165,9 @@
         const side = sideOf(c);
         if (side !== want) return;
         if (role === 'STC' ? !['STC', 'AST', 'STQC', 'DQC', 'OQC'].includes(c.r) || c.r === 'STC' && c.src === 'nfl' && c.team !== view.team : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
-        if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb' && !COLLEGE_HC.includes(c.n)) return;
-      } else if (!(POS_GROUP[role] || [role]).includes(c.r)
+        if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb') return;   // college head coaches are pitched as NFL head coaches, not coordinators
+      } else if (['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) && roleSide(role) && titleSide(c) && titleSide(c) !== roleSide(role)) return;
+      else if (!(POS_GROUP[role] || [role]).includes(c.r)
         && !(c.src === 'cfb' && ['OC', 'DC'].includes(c.r) && CFB_COORD_POS[role] && CFB_COORD_POS[role].test(c.t))) return;
       let best = null, why = [];
       const consider = (a, w) => links(a, c).forEach(l => { const sc = l.score * w; if (!best || sc > best.sc) best = Object.assign({ sc }, l); });
@@ -1146,15 +1179,20 @@
       if (role === 'STC' && (c.r === 'DQC' || c.r === 'OQC')) s -= 10;
       const hot = D.hot && D.hot.list[c.n];
       if (hot) { s += hot === 'hc' ? 30 : 24; why.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On SI’s 2027 head coach candidate list' : 'On SI’s 2027 coordinator candidate list')); }
+      const rise = RISE(c.n);
+      // a head coach candidate is a step-up hire, not a position coach: no boost for position jobs
+      if (rise && (TOP.includes(role) || !riseHC(c.n))) { s += RISE_PTS[rise]; why.push(RISE_WHY[rise]); }
+      else if (rise) s -= 10;
       s += lvl(c.r) * 5 + (c.r === role ? 12 : 0);
-      if (TOP.includes(role) && lvl(c.r) < 3) s -= 30;          // position coach to coordinator is a big jump
+      // position coach to coordinator is a big jump, unless the league's insiders already have him rising
+      if (TOP.includes(role) && lvl(c.r) < 3) s -= rise && rise !== 'college' ? 8 : 30;
       const prog = c.src === 'cfb' ? TOP_PROGRAMS.indexOf(school(c.team)) : -1;
       if (c.src === 'nfl') s += 10;
       else if (c.src === 'cfb') { const tm = D.cfb.find(t => t.t === c.team); s += prog >= 0 ? 14 - prog * 0.3 : tm && BIG_CONF.has(tm.c) ? 2 : -10; }
       else if (RETIRED.has(c.n)) s -= 40;
       // with no shared history and no buzz, only offer proven fits: an NFL coach at this job (or above), or a
       // coach at a top college program. Never pad the list with random names.
-      if (!best && !hot) {
+      if (!best && !hot && !rise) {
         const nflFit = c.src === 'nfl' && (TOP.includes(role) ? lvl(c.r) >= 3 : c.r === role || lvl(c.r) >= 2);
         const cfbFit = c.src === 'cfb' && prog >= 0 && (TOP.includes(role) ? ['OC', 'DC', 'STC', 'HC'].includes(c.r) : true);
         const formerFit = c.src === 'former' && !RETIRED.has(c.n);
@@ -1518,7 +1556,7 @@
     LOCAL_NAMES = new Set((m && m.local) || []);
     if (infoFor) renderInfo();
   }).catch(() => {});
-  fetch('coaching-staffs.json?v=1').then(r => r.json()).then(init).catch(() => {
+  fetch('coaching-staffs.json?v=2').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
 })();

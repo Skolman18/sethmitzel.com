@@ -1,315 +1,826 @@
 {
-"source": "Sports Illustrated's 2027 head coach & coordinator candidates list (Conor Orr)",
-"list": {
-"Mike Tomlin": "hc",
-"Sean McDermott": "hc",
-"Klayton Adams": "hc",
-"Brian Flores": "hc",
-"Jeff Ulbrich": "hc",
-"Tommy Rees": "hc",
-"Grant Udinski": "hc",
-"Anthony Campanile": "hc",
-"Declan Doyle": "hc",
-"David Blough": "hc",
-"Nate Scheelhaase": "hc",
-"Brad Idzik": "hc",
-"Drew Petzing": "hc",
-"Klay Kubiak": "hc",
-"Dan Pitcher": "hc",
-"Vance Joseph": "hc",
-"Matt Nagy": "hc",
-"Aden Durde": "hc",
-"Antwaan Randle El": "hc",
-"Kliff Kingsbury": "hc",
-"Nick Caley": "hc",
-"Matt Daniels": "hc",
-"Chris Horton": "hc",
-"Marcus Freeman": "hc",
-"Bob Chesney": "hc",
-"Kelvin Sheppard": "hc",
-"Patrick Graham": "hc",
-"Chris Shula": "hc",
-"Jim Schwartz": "co",
-"Davis Webb": "co",
-"Press Taylor": "co",
-"Andrew Janocko": "co",
-"Mike Bajakian": "co",
-"Scott Tolzien": "co",
-"Mike Kafka": "co",
-"Spencer Whipple": "co",
-"Hank Fraley": "co",
-"Jerry Schuplinski": "co",
-"Alex Tanney": "co",
-"Bo Hardegree": "co",
-"Drew Wilkins": "co",
-"Connor Senger": "co",
-"Jake Peetz": "co",
-"Charlie Weis Jr.": "co",
-"Jason Witten": "co",
-"Jeff Stoutland": "co",
-"Chris Partridge": "co",
-"Leonard Hankerson": "co",
-"Chris Foerster": "co",
-"Joe Graves": "co",
-"Jason Vrable": "co",
-"Thomas Brown": "co",
-"Dino Vasso": "co",
-"Dave Aranda": "co",
-"J.T. Barrett": "co",
-"Arthur Smith": "co",
-"Scottie Montgomery": "co",
-"Tem Lukabu": "co",
-"Justin Rascati": "co",
-"K.J. Wright": "co",
-"Robert Livingston": "co",
-"Isaac Shewmaker": "co",
-"Greg Williams": "co",
-"Ephraim Banda": "co",
-"Jason Tarver": "co",
-"Charlie Bullen": "co",
-"Tyler Santucci": "co",
-"Aaron Whitecotton": "co",
-"Mike Bercovici": "co",
-"D.J. Williams": "co",
-"Joe Kasper": "co",
-"Cam Turner": "co",
-"Steve Shimko": "co",
-"Ashton Grant": "co",
-"Noah Pauley": "co",
-"Zack Grossi": "co",
-"Raheem Morris": "hc"
-},
-"why": {
-"Raheem Morris": "Named by Bleacher Report (Dec. 4, 2026) among coordinators likely to draw head coaching interest"
-},
-"checked": "2026-12-06: SI 2027 list (Dec. 1) and Bleacher Report coordinator list (Dec. 4)",
-"top": {
-"asof": "Dec. 6, 2026",
-"note": "Ranked by how many outlets name him as a 2027 head coach candidate. No sportsbook has posted odds on specific hires yet; those open once jobs come open.",
-"sources": [
-[
-"SI (Conor Orr), Dec. 1",
-"https://www.si.com/top-nfl-head-coaching-candidates-2027-digital-cover"
-],
-[
-"Bleacher Report, Dec. 4",
-"https://bleacherreport.com/articles/25540973-10-nfl-coordinators-who-are-likely-draw-head-coaching-interest-2027"
-],
-[
-"Last Word on Sports, Dec. 4",
-"https://lastwordonsports.com/nfl/2026/12/04/nfl-coaching-carousel"
-],
-[
-"Cover 4 Quarters, Nov. 19",
-"https://cover4quarters.substack.com/p/top-eight-nfl-head-coaching-candidates-anthony-campanile-brian-flores-chris-shula-grant-udinski"
-],
-[
-"NGSC Sports",
-"https://ngscsports.com/2027-nfl-head-coaching-candidates-whos-next/"
-],
-[
-"FanSided",
-"https://fansided.com/nfl/early-2027-nfl-coaching-candidates-and-where-they-could-land"
-]
-],
-"list": [
-{
-"n": "Brian Flores",
-"why": "Vikings DC; former Dolphins head coach",
-"by": [
-"SI",
-"Bleacher Report",
-"FanSided",
-"Cover 4 Quarters",
-"NGSC Sports",
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Grant Udinski",
-"why": "Jaguars OC; pulled out of head coach interviews last year to stay",
-"by": [
-"SI",
-"Bleacher Report",
-"FanSided",
-"Cover 4 Quarters",
-"Last Word on Sports",
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Mike Tomlin",
-"why": "Former Steelers head coach; 19 years without a losing season",
-"by": [
-"SI",
-"NGSC Sports",
-"Last Word on Sports",
-"Frascella",
-"Yardbarker"
-],
-"odds": null
-},
-{
-"n": "Anthony Campanile",
-"why": "Jaguars DC; one of the NFL’s most disruptive defenses",
-"by": [
-"SI",
-"Bleacher Report",
-"Cover 4 Quarters",
-"NGSC Sports (ESPN’s Ben Solak)",
-"Last Word on Sports"
-],
-"odds": null
-},
-{
-"n": "Sean McDermott",
-"why": "Former Bills head coach",
-"by": [
-"SI",
-"NGSC Sports",
-"Last Word on Sports",
-"Frascella",
-"Yardbarker"
-],
-"odds": null
-},
-{
-"n": "Chris Shula",
-"why": "Rams DC",
-"by": [
-"SI",
-"Bleacher Report",
-"Cover 4 Quarters"
-],
-"odds": null
-},
-{
-"n": "Klay Kubiak",
-"why": "49ers OC",
-"by": [
-"SI",
-"Bleacher Report",
-"FanSided"
-],
-"odds": null
-},
-{
-"n": "Declan Doyle",
-"why": "Ravens OC; calling plays for the first time",
-"by": [
-"SI",
-"FanSided",
-"NGSC Sports"
-],
-"odds": null
-},
-{
-"n": "Nate Scheelhaase",
-"why": "Rams OC; interviewed with five teams last year",
-"by": [
-"SI",
-"Bleacher Report",
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Brad Idzik",
-"why": "Panthers OC; offense jumped from 27th to 8th",
-"by": [
-"SI",
-"Bleacher Report",
-"Cover 4 Quarters"
-],
-"odds": null
-},
-{
-"n": "Raheem Morris",
-"why": "49ers DC; former Falcons and Buccaneers head coach",
-"by": [
-"Bleacher Report"
-],
-"odds": null
-},
-{
-"n": "Klayton Adams",
-"why": "Cowboys OC",
-"by": [
-"SI",
-"Bleacher Report"
-],
-"odds": null
-},
-{
-"n": "Dan Pitcher",
-"why": "Bengals OC",
-"by": [
-"SI",
-"Bleacher Report"
-],
-"odds": null
-},
-{
-"n": "Drew Petzing",
-"why": "Lions OC",
-"by": [
-"SI",
-"Cover 4 Quarters"
-],
-"odds": null
-},
-{
-"n": "Vance Joseph",
-"why": "Broncos DC; former Broncos head coach",
-"by": [
-"SI",
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Kliff Kingsbury",
-"why": "Rams assistant head coach; former Cardinals head coach",
-"by": [
-"SI",
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Davis Webb",
-"why": "Broncos OC",
-"by": [
-"Frascella"
-],
-"odds": null
-},
-{
-"n": "Jeff Ulbrich",
-"why": "Falcons DC; interim head coach experience with the Jets",
-"by": [
-"SI"
-],
-"odds": null
-},
-{
-"n": "Tommy Rees",
-"why": "Falcons OC",
-"by": [
-"SI"
-],
-"odds": null
-},
-{
-"n": "Jim Leonhard",
-"why": "Bills DC",
-"by": [
-"Cover 4 Quarters"
-],
-"odds": null
-}
-]
-}
+ "source": "Sports Illustrated's 2027 head coach & coordinator candidates list (Conor Orr)",
+ "list": {
+  "Mike Tomlin": "hc",
+  "Sean McDermott": "hc",
+  "Klayton Adams": "hc",
+  "Brian Flores": "hc",
+  "Jeff Ulbrich": "hc",
+  "Tommy Rees": "hc",
+  "Grant Udinski": "hc",
+  "Anthony Campanile": "hc",
+  "Declan Doyle": "hc",
+  "David Blough": "hc",
+  "Nate Scheelhaase": "hc",
+  "Brad Idzik": "hc",
+  "Drew Petzing": "hc",
+  "Klay Kubiak": "hc",
+  "Dan Pitcher": "hc",
+  "Vance Joseph": "hc",
+  "Matt Nagy": "hc",
+  "Aden Durde": "hc",
+  "Antwaan Randle El": "hc",
+  "Kliff Kingsbury": "hc",
+  "Nick Caley": "hc",
+  "Matt Daniels": "hc",
+  "Chris Horton": "hc",
+  "Marcus Freeman": "hc",
+  "Bob Chesney": "hc",
+  "Kelvin Sheppard": "hc",
+  "Patrick Graham": "hc",
+  "Chris Shula": "hc",
+  "Jim Schwartz": "co",
+  "Davis Webb": "co",
+  "Press Taylor": "co",
+  "Andrew Janocko": "co",
+  "Mike Bajakian": "co",
+  "Scott Tolzien": "co",
+  "Mike Kafka": "co",
+  "Spencer Whipple": "co",
+  "Hank Fraley": "co",
+  "Jerry Schuplinski": "co",
+  "Alex Tanney": "co",
+  "Bo Hardegree": "co",
+  "Drew Wilkins": "co",
+  "Connor Senger": "co",
+  "Jake Peetz": "co",
+  "Charlie Weis Jr.": "co",
+  "Jason Witten": "co",
+  "Jeff Stoutland": "co",
+  "Chris Partridge": "co",
+  "Leonard Hankerson": "co",
+  "Chris Foerster": "co",
+  "Joe Graves": "co",
+  "Jason Vrable": "co",
+  "Thomas Brown": "co",
+  "Dino Vasso": "co",
+  "Dave Aranda": "co",
+  "J.T. Barrett": "co",
+  "Arthur Smith": "co",
+  "Scottie Montgomery": "co",
+  "Tem Lukabu": "co",
+  "Justin Rascati": "co",
+  "K.J. Wright": "co",
+  "Robert Livingston": "co",
+  "Isaac Shewmaker": "co",
+  "Greg Williams": "co",
+  "Ephraim Banda": "co",
+  "Jason Tarver": "co",
+  "Charlie Bullen": "co",
+  "Tyler Santucci": "co",
+  "Aaron Whitecotton": "co",
+  "Mike Bercovici": "co",
+  "D.J. Williams": "co",
+  "Joe Kasper": "co",
+  "Cam Turner": "co",
+  "Steve Shimko": "co",
+  "Ashton Grant": "co",
+  "Noah Pauley": "co",
+  "Zack Grossi": "co",
+  "Raheem Morris": "hc"
+ },
+ "why": {
+  "Raheem Morris": "Named by Bleacher Report (Dec. 4, 2026) among coordinators likely to draw head coaching interest",
+  "Bill Belichick": "Tom Pelissero (Dec. 2026): NFL interest in Belichick for 2027 is 'very real'"
+ },
+ "checked": "2026-12-06: SI 2027 list (Dec. 1) and Bleacher Report coordinator list (Dec. 4)",
+ "top": {
+  "asof": "Dec. 6, 2026",
+  "note": "Ranked by how many outlets name him as a 2027 head coach candidate. No sportsbook has posted odds on specific hires yet; those open once jobs come open.",
+  "sources": [
+   [
+    "SI (Conor Orr), Dec. 1",
+    "https://www.si.com/top-nfl-head-coaching-candidates-2027-digital-cover"
+   ],
+   [
+    "Bleacher Report, Dec. 4",
+    "https://bleacherreport.com/articles/25540973-10-nfl-coordinators-who-are-likely-draw-head-coaching-interest-2027"
+   ],
+   [
+    "Last Word on Sports, Dec. 4",
+    "https://lastwordonsports.com/nfl/2026/12/04/nfl-coaching-carousel"
+   ],
+   [
+    "Cover 4 Quarters, Nov. 19",
+    "https://cover4quarters.substack.com/p/top-eight-nfl-head-coaching-candidates-anthony-campanile-brian-flores-chris-shula-grant-udinski"
+   ],
+   [
+    "NGSC Sports",
+    "https://ngscsports.com/2027-nfl-head-coaching-candidates-whos-next/"
+   ],
+   [
+    "FanSided",
+    "https://fansided.com/nfl/early-2027-nfl-coaching-candidates-and-where-they-could-land"
+   ],
+   "https://tompelissero.substack.com/p/rising-coaches-list-2027-nfl-hiring-cycle-coaching-carousel"
+  ],
+  "list": [
+   {
+    "n": "Brian Flores",
+    "why": "Vikings DC; former Dolphins head coach",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "FanSided",
+     "Cover 4 Quarters",
+     "NGSC Sports",
+     "Frascella",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Grant Udinski",
+    "why": "Jaguars OC; pulled out of head coach interviews last year to stay",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "FanSided",
+     "Cover 4 Quarters",
+     "Last Word on Sports",
+     "Frascella",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Mike Tomlin",
+    "why": "Former Steelers head coach; 19 years without a losing season",
+    "by": [
+     "SI",
+     "NGSC Sports",
+     "Last Word on Sports",
+     "Frascella",
+     "Yardbarker",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Anthony Campanile",
+    "why": "Jaguars DC; one of the NFL’s most disruptive defenses",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "Cover 4 Quarters",
+     "NGSC Sports (ESPN’s Ben Solak)",
+     "Last Word on Sports",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Sean McDermott",
+    "why": "Former Bills head coach",
+    "by": [
+     "SI",
+     "NGSC Sports",
+     "Last Word on Sports",
+     "Frascella",
+     "Yardbarker",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Chris Shula",
+    "why": "Rams DC",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "Cover 4 Quarters"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Klay Kubiak",
+    "why": "49ers OC",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "FanSided"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Declan Doyle",
+    "why": "Ravens OC; calling plays for the first time",
+    "by": [
+     "SI",
+     "FanSided",
+     "NGSC Sports"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Nate Scheelhaase",
+    "why": "Rams OC; interviewed with five teams last year",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "Frascella"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Brad Idzik",
+    "why": "Panthers OC; offense jumped from 27th to 8th",
+    "by": [
+     "SI",
+     "Bleacher Report",
+     "Cover 4 Quarters"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Raheem Morris",
+    "why": "49ers DC; former Falcons and Buccaneers head coach",
+    "by": [
+     "Bleacher Report"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Klayton Adams",
+    "why": "Cowboys OC",
+    "by": [
+     "SI",
+     "Bleacher Report"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Dan Pitcher",
+    "why": "Bengals OC",
+    "by": [
+     "SI",
+     "Bleacher Report"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Drew Petzing",
+    "why": "Lions OC",
+    "by": [
+     "SI",
+     "Cover 4 Quarters",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Vance Joseph",
+    "why": "Broncos DC; former Broncos head coach",
+    "by": [
+     "SI",
+     "Frascella",
+     "Pelissero (The Sweep)"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Kliff Kingsbury",
+    "why": "Rams assistant head coach; former Cardinals head coach",
+    "by": [
+     "SI",
+     "Frascella"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Davis Webb",
+    "why": "Broncos OC",
+    "by": [
+     "Frascella"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Jeff Ulbrich",
+    "why": "Falcons DC; interim head coach experience with the Jets",
+    "by": [
+     "SI"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Tommy Rees",
+    "why": "Falcons OC",
+    "by": [
+     "SI"
+    ],
+    "odds": null
+   },
+   {
+    "n": "Jim Leonhard",
+    "why": "Bills DC",
+    "by": [
+     "Cover 4 Quarters"
+    ],
+    "odds": null
+   }
+  ]
+ },
+ "rising": {
+  "asof": "2026-12-07",
+  "by": "Tom Pelissero",
+  "note": "Tom Pelissero's Rising Young Coaches lists. The 2027 list (The Sweep, Nov. 19, 2026) is paywalled; only the names reported publicly are marked 2027. The rest come from his free 2026 list on NFL.com: 24 candidates, coaches to watch in future years, and college coaches on the NFL radar.",
+  "sources": [
+   "https://tompelissero.substack.com/p/rising-coaches-list-2027-nfl-hiring-cycle-coaching-carousel",
+   "https://www.nfl.com/news/2026-nfl-head-coach-hiring-cycle-24-young-candidates-to-know",
+   "https://detroitsportsnation.com/tom-pelissero-detroit-lions-coaches-2027-head-coaching-candidates/richardknight/detroit-lions/11/20/2026/509230/",
+   "https://www.yardbarker.com/nfl/articles/tom_pelissero_believes_jaguars_oc_grant_udinski_could_be_the_nfls_next_big_head_coaching_hire/s1_13132_44588582"
+  ],
+  "list": {
+   "J.T. Barrett": {
+    "k": "watch"
+   },
+   "Jim Dray": {
+    "k": "watch"
+   },
+   "Cannon Matthews": {
+    "k": "watch"
+   },
+   "Press Taylor": {
+    "k": "watch"
+   },
+   "Jordan Kovacs": {
+    "k": "watch"
+   },
+   "Brad Kragthorpe": {
+    "k": "watch"
+   },
+   "Bobby Babich": {
+    "k": "watch"
+   },
+   "Lou Ayeni": {
+    "k": "watch"
+   },
+   "Jim Leonhard": {
+    "k": "watch"
+   },
+   "Zach Strief": {
+    "k": "watch"
+   },
+   "Ephraim Banda": {
+    "k": "watch"
+   },
+   "Brandon Lynch": {
+    "k": "watch"
+   },
+   "Tommy Rees": {
+    "k": "watch"
+   },
+   "Kevin Carberry": {
+    "k": "watch"
+   },
+   "Bryan McClendon": {
+    "k": "watch"
+   },
+   "Thaddeus Lewis": {
+    "k": "watch"
+   },
+   "Jordan Somerville": {
+    "k": "watch"
+   },
+   "Israel Woolfork": {
+    "k": "watch"
+   },
+   "Connor Senger": {
+    "k": "watch"
+   },
+   "Drew Terrell": {
+    "k": "watch"
+   },
+   "Patrick Toney": {
+    "k": "watch"
+   },
+   "NaVorro Bowman": {
+    "k": "watch"
+   },
+   "Dylan Roney": {
+    "k": "watch"
+   },
+   "Joe Bleymaier": {
+    "k": "watch"
+   },
+   "Connor Embree": {
+    "k": "watch"
+   },
+   "David Girardi": {
+    "k": "watch"
+   },
+   "Dan Williams": {
+    "k": "watch"
+   },
+   "Tom Manning": {
+    "k": "watch"
+   },
+   "Tony Sparano Jr.": {
+    "k": "watch"
+   },
+   "Alex Tanney": {
+    "k": "watch"
+   },
+   "Cam Turner": {
+    "k": "watch"
+   },
+   "David Blough": {
+    "k": "watch"
+   },
+   "Tommy Donatell": {
+    "k": "watch"
+   },
+   "Brian Johnson": {
+    "k": "watch"
+   },
+   "Tavita Pritchard": {
+    "k": "watch"
+   },
+   "Klayton Adams": {
+    "k": "watch"
+   },
+   "Dave Borgonzi": {
+    "k": "watch"
+   },
+   "Ken Dorsey": {
+    "k": "watch"
+   },
+   "Steve Shimko": {
+    "k": "watch"
+   },
+   "Lunda Wells": {
+    "k": "watch"
+   },
+   "Austin Clark": {
+    "k": "watch"
+   },
+   "Brian Duker": {
+    "k": "watch"
+   },
+   "Bobby Slowik": {
+    "k": "watch"
+   },
+   "Michael Clay": {
+    "k": "watch"
+   },
+   "Parks Frazier": {
+    "k": "watch"
+   },
+   "Joe Kasper": {
+    "k": "watch"
+   },
+   "Christian Parker": {
+    "k": "watch"
+   },
+   "Kevin Koger": {
+    "k": "watch"
+   },
+   "Mike Rutenberg": {
+    "k": "watch"
+   },
+   "D.J. Williams": {
+    "k": "watch"
+   },
+   "Marquice Williams": {
+    "k": "watch"
+   },
+   "T.J. Yates": {
+    "k": "watch"
+   },
+   "Shane Bowen": {
+    "k": "watch"
+   },
+   "Charlie Bullen": {
+    "k": "watch"
+   },
+   "Chad Hall": {
+    "k": "watch"
+   },
+   "Tim Kelly": {
+    "k": "watch"
+   },
+   "Shea Tierney": {
+    "k": "watch"
+   },
+   "Heath Farwell": {
+    "k": "watch"
+   },
+   "Spencer Whipple": {
+    "k": "watch"
+   },
+   "Grant Udinski": {
+    "k": "cand27"
+   },
+   "John Van Dam": {
+    "k": "watch"
+   },
+   "Chris Banjo": {
+    "k": "watch"
+   },
+   "Tanner Engstrand": {
+    "k": "watch"
+   },
+   "Chris Harris": {
+    "k": "watch"
+   },
+   "Scott Turner": {
+    "k": "watch"
+   },
+   "Shaun Dion Hamilton": {
+    "k": "watch"
+   },
+   "Tyler Roehl": {
+    "k": "watch"
+   },
+   "Derrick Ansley": {
+    "k": "watch"
+   },
+   "DeMarcus Covington": {
+    "k": "watch"
+   },
+   "Ryan Downard": {
+    "k": "watch"
+   },
+   "Sean Duggan": {
+    "k": "watch"
+   },
+   "Luke Getsy": {
+    "k": "watch"
+   },
+   "Sean Mannion": {
+    "k": "watch"
+   },
+   "Mike Bercovici": {
+    "k": "watch"
+   },
+   "AC Carter": {
+    "k": "watch"
+   },
+   "Jonathan Cooley": {
+    "k": "watch"
+   },
+   "Brad Idzik": {
+    "k": "watch"
+   },
+   "Ashton Grant": {
+    "k": "watch"
+   },
+   "Zak Kuhr": {
+    "k": "watch"
+   },
+   "Jeremy Springer": {
+    "k": "watch"
+   },
+   "Rob Leonard": {
+    "k": "watch"
+   },
+   "Luke Steckel": {
+    "k": "watch"
+   },
+   "Derius Swinton II": {
+    "k": "watch"
+   },
+   "Joe Coniglio": {
+    "k": "watch"
+   },
+   "Aubrey Pleasant": {
+    "k": "watch"
+   },
+   "Donald D'Alesio": {
+    "k": "watch"
+   },
+   "Chris Horton": {
+    "k": "watch"
+   },
+   "Tyler Santucci": {
+    "k": "watch"
+   },
+   "Daniel Stern": {
+    "k": "watch"
+   },
+   "Travis Switzer": {
+    "k": "watch"
+   },
+   "Chase Haslett": {
+    "k": "watch"
+   },
+   "T.J. Paganetti": {
+    "k": "watch"
+   },
+   "Scott Tolzien": {
+    "k": "watch"
+   },
+   "Jay Harbaugh": {
+    "k": "watch"
+   },
+   "Jeff Howard": {
+    "k": "watch"
+   },
+   "Andrew Janocko": {
+    "k": "watch"
+   },
+   "Justin Outten": {
+    "k": "watch"
+   },
+   "Jake Peetz": {
+    "k": "watch"
+   },
+   "Karl Scott": {
+    "k": "watch"
+   },
+   "Gerald Alexander": {
+    "k": "watch"
+   },
+   "Scott McCurley": {
+    "k": "watch"
+   },
+   "Nick Caley": {
+    "k": "watch"
+   },
+   "Jerrod Johnson": {
+    "k": "watch"
+   },
+   "Frank Ross": {
+    "k": "watch"
+   },
+   "Dino Vasso": {
+    "k": "watch"
+   },
+   "Ben Bloom": {
+    "k": "watch"
+   },
+   "Bo Hardegree": {
+    "k": "watch"
+   },
+   "Nick Holz": {
+    "k": "watch"
+   },
+   "Luke Stocker": {
+    "k": "watch"
+   },
+   "Dennard Wilson": {
+    "k": "watch"
+   },
+   "Matt Daniels": {
+    "k": "watch"
+   },
+   "Marcus Dixon": {
+    "k": "watch"
+   },
+   "Michael Hutchings": {
+    "k": "watch"
+   },
+   "Chris Kuper": {
+    "k": "watch"
+   },
+   "Chris O'Hara": {
+    "k": "watch"
+   },
+   "Jordan Traylor": {
+    "k": "watch"
+   },
+   "Ray Brown": {
+    "k": "watch"
+   },
+   "Leonard Hankerson": {
+    "k": "watch"
+   },
+   "Klay Kubiak": {
+    "k": "watch"
+   },
+   "Ross Douglas": {
+    "k": "college"
+   },
+   "Steve Gregory": {
+    "k": "college"
+   },
+   "Cortez Hankton": {
+    "k": "college"
+   },
+   "Brian Hartline": {
+    "k": "college"
+   },
+   "Eric Henderson": {
+    "k": "college"
+   },
+   "Robert Livingston": {
+    "k": "college"
+   },
+   "D'Anton Lynn": {
+    "k": "college"
+   },
+   "Brennan Marion": {
+    "k": "college"
+   },
+   "Lincoln Riley": {
+    "k": "college"
+   },
+   "Cory Robinson": {
+    "k": "college"
+   },
+   "Glenn Schumann": {
+    "k": "college"
+   },
+   "Sam Siefkes": {
+    "k": "college"
+   },
+   "Jay Valai": {
+    "k": "college"
+   },
+   "Al Washington": {
+    "k": "college"
+   },
+   "Charlie Weis Jr.": {
+    "k": "college"
+   },
+   "Chandler Whitmer": {
+    "k": "college"
+   },
+   "Joe Brady": {
+    "k": "cand26"
+   },
+   "Thomas Brown": {
+    "k": "cand26"
+   },
+   "Anthony Campanile": {
+    "k": "cand27"
+   },
+   "Jim Bob Cooter": {
+    "k": "cand26"
+   },
+   "Declan Doyle": {
+    "k": "cand26"
+   },
+   "Ejiro Evero": {
+    "k": "cand26"
+   },
+   "Marcus Freeman": {
+    "k": "cand26"
+   },
+   "Josh Grizzard": {
+    "k": "cand26"
+   },
+   "Mike Kafka": {
+    "k": "cand27"
+   },
+   "Klint Kubiak": {
+    "k": "cand26"
+   },
+   "Mike LaFleur": {
+    "k": "cand26"
+   },
+   "Nate Scheelhaase": {
+    "k": "cand26"
+   },
+   "Chris Shula": {
+    "k": "cand26"
+   },
+   "Jesse Minter": {
+    "k": "cand26"
+   },
+   "Kevin Patullo": {
+    "k": "cand26"
+   },
+   "Drew Petzing": {
+    "k": "cand27"
+   },
+   "Nick Rallis": {
+    "k": "cand26"
+   },
+   "Dan Pitcher": {
+    "k": "cand26"
+   },
+   "Zac Robinson": {
+    "k": "cand26"
+   },
+   "Kelvin Sheppard": {
+    "k": "cand27"
+   },
+   "Frank Smith": {
+    "k": "cand26"
+   },
+   "Adam Stenavich": {
+    "k": "cand26"
+   },
+   "Bubba Ventrone": {
+    "k": "cand26"
+   },
+   "Davis Webb": {
+    "k": "cand26"
+   },
+   "Mike Hodges": {
+    "k": "watch"
+   },
+   "Zachary Orr": {
+    "k": "watch"
+   },
+   "P. J. Fleck": {
+    "k": "college"
+   },
+   "G. J. Kinne": {
+    "k": "college"
+   }
+  }
+ }
 }
