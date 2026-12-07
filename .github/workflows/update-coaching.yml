@@ -19,6 +19,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4
       - run: python scripts/coaching-staffs/update.py
+      - run: python scripts/coaching-staffs/bios.py --merge-only   # keep careers found in team bios / Grokipedia
       - name: Commit if changed
         run: |
           git add coaching-staffs.json coaching-history.json scripts/coaching-staffs || true

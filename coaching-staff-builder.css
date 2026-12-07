@@ -756,3 +756,6 @@ html.csb-lock, html.csb-lock body { overflow: hidden; overscroll-behavior: none;
   .csb-tc-face { height: auto; overflow: visible; }
   .csb-tc-car, .csb-tc-back { flex: none; overflow: visible; max-height: none; transform: none; }
 }
+
+.csb-tc-from { display: block; margin: 6px 12px 0; font-size: .72rem; color: #8a8c90; text-decoration: underline; text-underline-offset: 2px; }
+.csb-tc-from:hover { color: var(--red); }

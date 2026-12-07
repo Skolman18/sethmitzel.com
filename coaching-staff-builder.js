@@ -505,6 +505,7 @@
             <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} yrs</em>` : ''}</div>
             ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2, r]) => `<li>${stintLogo(k)}<div><b>${esc(keyName(k))}</b>${r ? `<small>${esc(r)}</small>` : ''}</div><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
               : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
+            ${list.length && HIST && HIST.bios && HIST.bios[c.n] ? `<a class="csb-tc-from" href="${esc(HIST.bios[c.n])}" target="_blank" rel="noopener">${/grokipedia/.test(HIST.bios[c.n]) ? 'Career from Grokipedia ›' : 'Career from his team bio ›'}</a>` : ''}
           </section>
           <section class="csb-tc-face csb-tc-back" aria-label="About">
             <div class="csb-tc-head"><span>Scouting report</span></div>
