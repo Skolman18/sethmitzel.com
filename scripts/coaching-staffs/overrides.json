@@ -1,0 +1,22 @@
+{
+  "Maryland Terrapins": {"HC": {"name": "Lance Taylor", "replaces": ["Mike Locksley", "Aazaar Abdul-Rahim (interim)", "Aazaar Abdul-Rahim"]}},
+  "NC State Wolfpack": {"HC": {"name": "Philip Rivers", "replaces": ["Dave Doeren", "Todd Goebbel (interim)", "Todd Goebbel"]}},
+  "Baylor Bears": {"HC": {"name": "Jeff Traylor", "replaces": ["Dave Aranda", "Joe Klanderman (interim)", "Joe Klanderman"]}},
+  "Florida State Seminoles": {"HC": {"name": "Glenn Schumann", "replaces": ["Mike Norvell"]}},
+  "TCU Horned Frogs": {"HC": {"name": "Jason Eck", "replaces": ["Sonny Dykes", "Sonny Dykes & Andy Avalos", "Andy Avalos"]}},
+  "Akron Zips": {"HC": {"name": "Tim Tyrrell", "replaces": ["Joe Moorhead"]}},
+  "Cincinnati Bearcats": {"HC": {"name": "Jay Hill", "replaces": ["Scott Satterfield", "Nic Cardwell"]}},
+  "New Mexico State Aggies": {"HC": {"name": "Philip Vigil", "replaces": ["Tony Sanchez"]}},
+  "UTSA Roadrunners": {"HC": {"name": "Zach Kittley", "replaces": ["Jeff Traylor"]}},
+  "California Golden Bears": {"HC": {"name": "Ron Rivera", "replaces": ["Tosh Lupoi"]}},
+  "Northern Illinois Huskies": {"HC": {"name": "Pete Rossomando", "replaces": ["Rob Harley", "Thomas Hammock"]}},
+  "Arkansas State Red Wolves": {"HC": {"name": "Colby Carthel", "replaces": ["Butch Jones"]}},
+  "Colorado State Rams": {"HC": {"name": "VACANT", "replaces": ["Jim L. Mora", "Jim Mora"]}},
+  "Michigan Wolverines": {"HC": {"name": "VACANT", "replaces": ["Kyle Whittingham"]}},
+  "Florida Atlantic Owls": {"HC": {"name": "VACANT", "replaces": ["Zach Kittley"]}},
+  "New Mexico Lobos": {"HC": {"name": "VACANT", "replaces": ["Jason Eck"]}},
+  "Sam Houston Bearkats": {"HC": {"name": "VACANT", "replaces": ["Phil Longo"]}},
+  "Eastern Michigan Eagles": {"HC": {"name": "VACANT", "replaces": ["Chris Creighton"]}},
+  "UTEP Miners": {"HC": {"name": "VACANT", "replaces": ["Scotty Walden"]}},
+  "Western Michigan Broncos": {"HC": {"name": "Walt Bell (interim)", "replaces": ["Lance Taylor"]}}
+}

@@ -112,7 +112,7 @@ for ti,tm in enumerate(out['cfb']):
         where.setdefault(n,[]).append((pri.get(r,5),ti,i))
 drop=set()
 for n,lst in where.items():
-    if len(lst)>1 and n in ('Tim Beck','Matt Barnes','Sean Cronin'):
+    if len(lst)>1 and n in ('Tim Beck','Matt Barnes','Sean Cronin','Marcus Woodson'):
         lst.sort(); 
         for _,ti,i in lst[1:]: drop.add((ti,i))
         print('dup',n,[out['cfb'][ti]['t'] for _,ti,_ in lst])
@@ -120,6 +120,7 @@ for ti,tm in enumerate(out['cfb']):
     tm['s']=[x for i,x in enumerate(tm['s']) if (ti,i) not in drop]
 
 out['former']=[[n,j,r] for n,j,r in json.load(open(f'{B}/former.json'))]
+out['hot']=json.load(open(f'{B}/hot.json'))
 json.dump(out,open(str(pathlib.Path(__file__).parents[2]/'coaching-staffs.json'),'w'),separators=(',',':'),ensure_ascii=False)
 print('nfl',sum(len(v) for v in out['nfl'].values()),'cfb',sum(len(t['s']) for t in out['cfb']),'former',len(out['former']))
 from collections import Counter

@@ -1,39 +1,197 @@
 [
-["Nick Saban","Former Alabama & LSU head coach (7 national titles); retired after 2023","HC"],
-["Urban Meyer","Former Ohio State & Florida head coach (3 national titles); last coached Jaguars 2021","HC"],
-["Jon Gruden","Former Raiders & Buccaneers head coach (Super Bowl XXXVII)","HC"],
-["Mike Tomlin","Former Steelers head coach, 2007–2025 (Super Bowl XLIII)","HC"],
-["Sean McDermott","Former Bills head coach, 2017–2025","HC"],
-["Pete Carroll","Former Raiders, Seahawks & USC head coach (Super Bowl XLVIII)","HC"],
-["Bill Cowher","Former Steelers head coach, 1992–2006 (Super Bowl XL)","HC"],
-["Tony Dungy","Former Colts & Buccaneers head coach (Super Bowl XLI)","HC"],
-["Bruce Arians","Former Buccaneers & Cardinals head coach (Super Bowl LV)","HC"],
-["Jimmy Johnson","Former Cowboys & Miami head coach (2 Super Bowls)","HC"],
-["Mike Holmgren","Former Packers & Seahawks head coach (Super Bowl XXXI)","HC"],
-["Tom Coughlin","Former Giants & Jaguars head coach (2 Super Bowls)","HC"],
-["Doug Pederson","Former Jaguars & Eagles head coach (Super Bowl LII)","HC"],
-["Mike Zimmer","Former Vikings head coach; Cowboys DC in 2024","DC"],
-["Wade Phillips","Former Cowboys, Bills & Broncos head coach; longtime NFL defensive coordinator","DC"],
-["Rex Ryan","Former Jets & Bills head coach","HC"],
-["Lovie Smith","Former Bears & Texans head coach","HC"],
-["Brian Kelly","Former LSU & Notre Dame head coach","HC"],
-["Jimbo Fisher","Former Texas A&M & Florida State head coach (2013 national title)","HC"],
-["Bob Stoops","Former Oklahoma head coach (2000 national title)","HC"],
-["Jim Tressel","Former Ohio State head coach (2002 national title)","HC"],
-["Steve Spurrier","Former Florida & South Carolina head coach (1996 national title)","HC"],
-["Mack Brown","Former North Carolina & Texas head coach (2005 national title)","HC"],
-["Gus Malzahn","Former Auburn & UCF head coach; Florida State OC in 2025","OC"],
-["Kyle Whittingham","Former Michigan & Utah head coach; let go by Michigan Dec. 6, 2026","HC"],
-["Mike Norvell","Former Florida State & Memphis head coach; let go Nov. 2026","HC"],
-["Sonny Dykes","Former TCU & SMU head coach; let go Nov. 2026","HC"],
-["Dave Aranda","Former Baylor head coach; let go Oct. 2026","HC"],
-["Mike Locksley","Former Maryland head coach; let go Oct. 2026","HC"],
-["Dave Doeren","Former NC State head coach; let go Oct. 2026","HC"],
-["Scott Satterfield","Former Cincinnati, Louisville & App State head coach; let go Nov. 2026","HC"],
-["Tosh Lupoi","Former Cal head coach; parted ways Nov. 2026","DC"],
-["Butch Jones","Former Arkansas State, Tennessee & Cincinnati head coach; let go Nov. 2026","HC"],
-["Chris Creighton","Former Eastern Michigan head coach; let go Nov. 2026","HC"],
-["Joe Moorhead","Former Akron & Mississippi State head coach; stepped down Nov. 2026","OC"],
-["Phil Longo","Former Sam Houston head coach; let go Oct. 2026","OC"],
-["Scotty Walden","Former UTEP head coach; let go Nov. 2026","HC"]
+[
+"Nick Saban",
+"Former Alabama & LSU head coach (7 national titles); retired after 2023",
+"HC"
+],
+[
+"Urban Meyer",
+"Former Ohio State & Florida head coach (3 national titles); last coached Jaguars 2021",
+"HC"
+],
+[
+"Jon Gruden",
+"Former Raiders & Buccaneers head coach (Super Bowl XXXVII)",
+"HC"
+],
+[
+"Mike Tomlin",
+"Former Steelers head coach, 2007–2025 (Super Bowl XLIII)",
+"HC"
+],
+[
+"Sean McDermott",
+"Former Bills head coach, 2017–2025",
+"HC"
+],
+[
+"Pete Carroll",
+"Former Raiders, Seahawks & USC head coach (Super Bowl XLVIII)",
+"HC"
+],
+[
+"Bill Cowher",
+"Former Steelers head coach, 1992–2006 (Super Bowl XL)",
+"HC"
+],
+[
+"Tony Dungy",
+"Former Colts & Buccaneers head coach (Super Bowl XLI)",
+"HC"
+],
+[
+"Bruce Arians",
+"Former Buccaneers & Cardinals head coach (Super Bowl LV)",
+"HC"
+],
+[
+"Jimmy Johnson",
+"Former Cowboys & Miami head coach (2 Super Bowls)",
+"HC"
+],
+[
+"Mike Holmgren",
+"Former Packers & Seahawks head coach (Super Bowl XXXI)",
+"HC"
+],
+[
+"Tom Coughlin",
+"Former Giants & Jaguars head coach (2 Super Bowls)",
+"HC"
+],
+[
+"Doug Pederson",
+"Former Jaguars & Eagles head coach (Super Bowl LII)",
+"HC"
+],
+[
+"Mike Zimmer",
+"Former Vikings head coach; Cowboys DC in 2024",
+"DC"
+],
+[
+"Wade Phillips",
+"Former Cowboys, Bills & Broncos head coach; longtime NFL defensive coordinator",
+"DC"
+],
+[
+"Rex Ryan",
+"Former Jets & Bills head coach",
+"HC"
+],
+[
+"Lovie Smith",
+"Former Bears & Texans head coach",
+"HC"
+],
+[
+"Brian Kelly",
+"Former LSU & Notre Dame head coach",
+"HC"
+],
+[
+"Jimbo Fisher",
+"Former Texas A&M & Florida State head coach (2013 national title)",
+"HC"
+],
+[
+"Bob Stoops",
+"Former Oklahoma head coach (2000 national title)",
+"HC"
+],
+[
+"Jim Tressel",
+"Former Ohio State head coach (2002 national title)",
+"HC"
+],
+[
+"Steve Spurrier",
+"Former Florida & South Carolina head coach (1996 national title)",
+"HC"
+],
+[
+"Mack Brown",
+"Former North Carolina & Texas head coach (2005 national title)",
+"HC"
+],
+[
+"Gus Malzahn",
+"Former Auburn & UCF head coach; Florida State OC in 2025",
+"OC"
+],
+[
+"Kyle Whittingham",
+"Former Michigan & Utah head coach; let go by Michigan Dec. 6, 2026",
+"HC"
+],
+[
+"Mike Norvell",
+"Former Florida State & Memphis head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Sonny Dykes",
+"Former TCU & SMU head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Dave Aranda",
+"Former Baylor head coach; let go Oct. 2026",
+"HC"
+],
+[
+"Mike Locksley",
+"Former Maryland head coach; let go Oct. 2026",
+"HC"
+],
+[
+"Dave Doeren",
+"Former NC State head coach; let go Oct. 2026",
+"HC"
+],
+[
+"Scott Satterfield",
+"Former Cincinnati, Louisville & App State head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Tosh Lupoi",
+"Former Cal head coach; parted ways Nov. 2026",
+"DC"
+],
+[
+"Butch Jones",
+"Former Arkansas State, Tennessee & Cincinnati head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Chris Creighton",
+"Former Eastern Michigan head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Joe Moorhead",
+"Former Akron & Mississippi State head coach; stepped down Nov. 2026",
+"OC"
+],
+[
+"Phil Longo",
+"Former Sam Houston head coach; let go Oct. 2026",
+"OC"
+],
+[
+"Scotty Walden",
+"Former UTEP head coach; let go Nov. 2026",
+"HC"
+],
+[
+"Jim Schwartz",
+"Former Browns, Eagles & Titans defensive coordinator; Lions head coach 2009–13",
+"DC"
+],
+[
+"Jeff Stoutland",
+"Former Eagles offensive line coach & run game coordinator",
+"OL"
+]
 ]

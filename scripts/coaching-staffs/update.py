@@ -1,0 +1,458 @@
+"""Refresh the Coaching Staff Builder data, then rebuild coaching-staffs.json and coaching-history.json.
+
+Runs in GitHub Actions (.github/workflows/update-coaching.yml). Every step is defensive: if a source
+can't be read or looks wrong, the files already in the repo are kept for that team.
+
+1. NFL staffs: each team's official coaches page -> nfl/<TEAM>.txt ("Name | Title" per line).
+2. FBS: head coach and coordinators from each school's Wikipedia season article infobox -> cfb/raw/<School>.txt
+   (assistants are kept). overrides.json holds coaching-carousel moves Wikipedia hasn't caught up on yet.
+3. Coaching careers (for "Suggested coaches"): every coach's Wikipedia infobox -> coaching-history.json.
+   A coach only gets a career if a Wikipedia article for him is found AND it names his current team,
+   so two coaches who share a name aren't mixed up.
+4. build.py -> coaching-staffs.json
+A run log goes to last-run.txt.
+"""
+import datetime as dt
+import json
+import pathlib
+import re
+import sys
+import time
+
+import requests
+from bs4 import BeautifulSoup
+
+HERE = pathlib.Path(__file__).parent
+ROOT = HERE.parents[1]
+LOG = []
+UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
+WIKI_UA = {'User-Agent': 'sethmitzel.com coaching staff builder (github.com/sethmitzel; contact via site)'}
+S = requests.Session()
+
+
+def log(*a):
+    line = ' '.join(str(x) for x in a)
+    print(line, flush=True)
+    LOG.append(line)
+
+
+# ---------------------------------------------------------------- NFL official coaches pages
+SITES = {
+    'ARI': 'azcardinals.com', 'ATL': 'atlantafalcons.com', 'BAL': 'baltimoreravens.com', 'BUF': 'buffalobills.com',
+    'CAR': 'panthers.com', 'CHI': 'chicagobears.com', 'CIN': 'bengals.com', 'CLE': 'clevelandbrowns.com',
+    'DAL': 'dallascowboys.com', 'DEN': 'denverbroncos.com', 'DET': 'detroitlions.com', 'GB': 'packers.com',
+    'HOU': 'houstontexans.com', 'IND': 'colts.com', 'JAX': 'jaguars.com', 'KC': 'chiefs.com',
+    'LAC': 'chargers.com', 'LAR': 'therams.com', 'LV': 'raiders.com', 'MIA': 'miamidolphins.com',
+    'MIN': 'vikings.com', 'NE': 'patriots.com', 'NO': 'neworleanssaints.com', 'NYG': 'giants.com',
+    'NYJ': 'newyorkjets.com', 'PHI': 'philadelphiaeagles.com', 'PIT': 'steelers.com', 'SEA': 'seahawks.com',
+    'SF': '49ers.com', 'TB': 'buccaneers.com', 'TEN': 'tennesseetitans.com', 'WAS': 'commanders.com',
+}
+# Front-office/support titles left out of the coach bank (same rule used when the files were first made).
+SKIP_TITLE = re.compile(r'nutrition|sports science|performance science|performance analy|player development|coaching operations|'
+                        r'family services|administration|research|engineer|liaison|security|video|equipment|athletic train|'
+                        r'reconditioning|performance therap|football information|team relationships|special projects', re.I)
+
+
+def norm(s):
+    return re.sub(r'[^a-z]', '', s.lower())
+
+
+def scrape_nfl(team, host):
+    for path in ('/team/coaches-roster/', '/team/coaches/'):
+        try:
+            r = S.get(f'https://www.{host}{path}', headers=UA, timeout=30)
+        except Exception as e:
+            log(f'  {team}: {path} failed {e!r}'); continue
+        if r.status_code != 200:
+            log(f'  {team}: {path} HTTP {r.status_code}'); continue
+        rows = parse_nfl(r.text, path)
+        if rows:
+            return rows
+        log(f'  {team}: {path} parsed 0 rows (len {len(r.text)})')
+    return []
+
+
+def parse_nfl(html, path):
+    soup = BeautifulSoup(html, 'html.parser')
+    links = [a for a in soup.find_all('a', href=True) if re.search(r'/team/coaches(?:-roster)?/[a-z0-9-]+/?$', a['href'].split('?')[0])]
+    rows, seen = [], set()
+    for a in links:
+        slug = a['href'].split('?')[0].rstrip('/').split('/')[-1]
+        if slug in seen or slug in ('coaches-roster', 'coaches'):
+            continue
+        # climb to the smallest box around this coach that holds no other coach's link
+        box = a
+        while box.parent is not None:
+            others = [x for x in box.parent.find_all('a', href=True) if x is not a and re.search(r'/team/coaches(?:-roster)?/[a-z0-9-]+/?$', x['href'].split('?')[0]) and x['href'].split('?')[0].rstrip('/').split('/')[-1] != slug]
+            if others:
+                break
+            box = box.parent
+            if box.name in ('body', 'html'):
+                break
+        texts = [t.strip() for t in box.stripped_strings if t.strip()]
+        texts = [t for t in texts if not re.fullmatch(r'(biography|bio|read more|view bio|more)', t, re.I) and len(t) < 90]
+        key = norm(slug)
+        name = next((t for t in texts if norm(t) == key or (len(norm(t)) > 4 and norm(t) in key) or (len(key) > 4 and key in norm(t) and len(t.split()) <= 4)), None)
+        if not name:
+            continue
+        rest = [t for t in texts if t != name and not re.fullmatch(r'[\d\s#]+', t)]
+        title = rest[0] if rest else ''
+        if not title or len(title) > 80:
+            continue
+        seen.add(slug)
+        rows.append((name, title))
+    return rows
+
+
+def update_nfl():
+    changed = 0
+    for team, host in SITES.items():
+        f = HERE / 'nfl' / f'{team}.txt'
+        rows = scrape_nfl(team, host)
+        rows = [(n, t) for n, t in rows if not SKIP_TITLE.search(t)]
+        has_hc = any(re.fullmatch(r'head coach', t.strip(), re.I) for _, t in rows)
+        if len(rows) < 15 or not has_hc:
+            log(f'NFL {team}: kept old file (found {len(rows)} coaches, head coach {"yes" if has_hc else "no"})')
+            continue
+        new = ''.join(f'{n} | {t}\n' for n, t in rows)
+        old = f.read_text() if f.exists() else ''
+        if new != old:
+            f.write_text(new); changed += 1
+            log(f'NFL {team}: updated ({len(rows)} coaches)')
+        time.sleep(0.5)
+    log(f'NFL: {changed} teams changed')
+
+
+# ---------------------------------------------------------------- Wikipedia helpers
+API = 'https://en.wikipedia.org/w/api.php'
+
+
+def wiki_pages(titles):
+    """title -> (final title, wikitext) for existing pages, following redirects."""
+    out = {}
+    for i in range(0, len(titles), 50):
+        chunk = titles[i:i + 50]
+        for attempt in range(3):
+            try:
+                r = S.get(API, params={'action': 'query', 'prop': 'revisions', 'rvprop': 'content', 'rvslots': 'main',
+                                       'titles': '|'.join(chunk), 'redirects': 1, 'format': 'json', 'formatversion': 2},
+                          headers=WIKI_UA, timeout=60)
+                d = r.json()
+                break
+            except Exception as e:
+                log(f'  wiki retry {attempt}: {e!r}'); time.sleep(3)
+        else:
+            continue
+        q = d.get('query', {})
+        back = {}
+        for m in q.get('normalized', []) + q.get('redirects', []):
+            back[m['to']] = back.get(m['from'], m['from'])
+        for p in q.get('pages', []):
+            if p.get('missing') or not p.get('revisions'):
+                continue
+            src = p['title']
+            orig = src
+            while orig in back:
+                orig = back[orig]
+            out[orig] = (p['title'], p['revisions'][0]['slots']['main']['content'])
+        time.sleep(0.3)
+    return out
+
+
+def infobox(text):
+    """The first {{Infobox ...}} block as text (balanced braces)."""
+    i = text.find('{{Infobox')
+    if i < 0:
+        i = text.find('{{infobox')
+    if i < 0:
+        return ''
+    depth, j = 0, i
+    while j < len(text) - 1:
+        if text[j:j + 2] == '{{':
+            depth += 1; j += 2; continue
+        if text[j:j + 2] == '}}':
+            depth -= 1; j += 2
+            if depth == 0:
+                return text[i:j]
+            continue
+        j += 1
+    return text[i:]
+
+
+def params(box):
+    """param name -> raw value (top-level only)."""
+    out, cur = {}, None
+    depth = 0
+    for line in box.split('\n')[1:]:
+        m = re.match(r'^\s*\|\s*([A-Za-z0-9_ ]+?)\s*=(.*)$', line) if depth == 0 else None
+        if m:
+            cur = m.group(1).strip().lower().replace(' ', '_')
+            out[cur] = m.group(2)
+        elif cur:
+            out[cur] += '\n' + line
+        depth += line.count('{{') - line.count('}}')
+        depth = max(depth, 0)
+    return out
+
+
+def plain(v):
+    v = re.sub(r'<ref[^>]*/>', '', v)
+    v = re.sub(r'<ref[^>]*>.*?</ref>', '', v, flags=re.S)
+    v = re.sub(r'<!--.*?-->', '', v, flags=re.S)
+    v = re.sub(r'\[\[(?:[^|\]]*\|)?([^\]]*)\]\]', r'\1', v)
+    v = re.sub(r'\{\{(?:nowrap|nobr)\|([^{}]*)\}\}', r'\1', v)
+    v = re.sub(r'\{\{[^{}]*\}\}', '', v)
+    v = re.sub(r"'''?", '', v)
+    return v.strip()
+
+
+def names_in(v):
+    v = re.sub(r'<br\s*/?>', '\n', v, flags=re.I)
+    out = []
+    for part in re.split(r'\n|;|\s&\s|\sand\s', plain(v)):
+        part = re.sub(r'\(.*?\)', '', part).strip(' ,*')
+        if part and len(part.split()) <= 5 and not re.search(r'\d', part):
+            out.append(part)
+    return out
+
+
+# ---------------------------------------------------------------- FBS head coaches + coordinators
+FIELDS = {'HC': ['head_coach', 'coach'], 'OC': ['off_coach', 'cooff_coach1', 'cooff_coach2', 'cooff_coach3'],
+          'DC': ['def_coach', 'codef_coach1', 'codef_coach2', 'codef_coach3'], 'ST': ['st_coach', 'sp_coach', 'special_teams_coach', 'stc']}
+
+
+def season_year():
+    t = dt.date.today()
+    return t.year if t.month >= 3 else t.year - 1
+
+
+def read_raw(f):
+    head, rest = {}, []
+    for l in f.read_text().splitlines():
+        m = re.match(r'^(HC|OC|DC|ST):\s*(.*)$', l)
+        if m:
+            head[m.group(1)] = m.group(2).strip()
+        elif l.strip():
+            rest.append(l)
+    return head, rest
+
+
+def update_cfb():
+    teams = [l.split('|')[0] for l in (HERE / 'cfb' / 'teams.txt').read_text().splitlines()]
+    ov = json.loads((HERE / 'overrides.json').read_text())
+    yr = season_year()
+    titles = [f'{yr} {t} football team' for t in teams] + [f'{yr - 1} {t} football team' for t in teams]
+    pages = wiki_pages(titles)
+    heads = {}
+    for t in teams:
+        page = pages.get(f'{yr} {t} football team') or pages.get(f'{yr - 1} {t} football team')
+        if not page:
+            log(f'FBS {t}: no season article'); continue
+        p = params(infobox(page[1]))
+        got = {}
+        for k, keys in FIELDS.items():
+            ppl = []
+            for kk in keys:
+                if kk in p:
+                    ppl += names_in(p[kk])
+            if ppl:
+                got[k] = ' & '.join(dict.fromkeys(ppl))
+        heads[t] = got
+    # anyone who is a head coach somewhere can't also be listed as another school's coordinator
+    current_hc = set()
+    for t in teams:
+        h, _ = read_raw(HERE / 'cfb' / 'raw' / f'{t}.txt')
+        hc = heads.get(t, {}).get('HC') or h.get('HC', '')
+        o = ov.get(t, {}).get('HC')
+        if o and (not hc or hc in o.get('replaces', [])):
+            hc = o['name']
+        current_hc.add(re.sub(r'\s*\(interim\)', '', hc))
+    changed = 0
+    for t in teams:
+        f = HERE / 'cfb' / 'raw' / f'{t}.txt'
+        head, rest = read_raw(f)
+        new = dict(head)
+        for k, v in heads.get(t, {}).items():
+            if k != 'HC':
+                v = ' & '.join(x for x in v.split(' & ') if x not in current_hc or x == new.get('HC'))
+                if not v:
+                    continue
+            new[k] = v
+        for k, o in ov.get(t, {}).items():   # carousel moves Wikipedia hasn't caught up on
+            if not new.get(k) or new.get(k) in o.get('replaces', []) or new.get(k) == o['name']:
+                new[k] = o['name']
+            else:
+                log(f'FBS {t}: override for {k} ({o["name"]}) skipped; Wikipedia now says {new.get(k)}')
+        if new != head:
+            if new.get('HC') != head.get('HC'):
+                log(f'FBS {t}: head coach {head.get("HC")} -> {new.get("HC")}')
+            f.write_text('\n'.join(f'{k}: {new.get(k) or "-"}' for k in ('HC', 'OC', 'DC', 'ST')) + '\n' + '\n'.join(rest) + ('\n' if rest else ''))
+            changed += 1
+    log(f'FBS: {changed} schools changed')
+
+
+# ---------------------------------------------------------------- careers for Suggested coaches
+NFL_NAMES = {
+    'ARI': ['Arizona Cardinals', 'Phoenix Cardinals', 'St. Louis Cardinals (football)'], 'ATL': ['Atlanta Falcons'],
+    'BAL': ['Baltimore Ravens'], 'BUF': ['Buffalo Bills'], 'CAR': ['Carolina Panthers'], 'CHI': ['Chicago Bears'],
+    'CIN': ['Cincinnati Bengals'], 'CLE': ['Cleveland Browns'], 'DAL': ['Dallas Cowboys'], 'DEN': ['Denver Broncos'],
+    'DET': ['Detroit Lions'], 'GB': ['Green Bay Packers'], 'HOU': ['Houston Texans'], 'IND': ['Indianapolis Colts', 'Baltimore Colts'],
+    'JAX': ['Jacksonville Jaguars'], 'KC': ['Kansas City Chiefs'], 'LV': ['Las Vegas Raiders', 'Oakland Raiders', 'Los Angeles Raiders'],
+    'LAC': ['Los Angeles Chargers', 'San Diego Chargers'], 'LA': ['Los Angeles Rams', 'St. Louis Rams'], 'MIA': ['Miami Dolphins'],
+    'MIN': ['Minnesota Vikings'], 'NE': ['New England Patriots'], 'NO': ['New Orleans Saints'], 'NYG': ['New York Giants'],
+    'NYJ': ['New York Jets'], 'PHI': ['Philadelphia Eagles'], 'PIT': ['Pittsburgh Steelers'], 'SF': ['San Francisco 49ers'],
+    'SEA': ['Seattle Seahawks'], 'TB': ['Tampa Bay Buccaneers'], 'TEN': ['Tennessee Titans', 'Tennessee Oilers', 'Houston Oilers'],
+    'WAS': ['Washington Commanders', 'Washington Redskins', 'Washington Football Team'],
+}
+NFL_KEY = {n.lower(): a for a, ns in NFL_NAMES.items() for n in ns}
+
+
+def team_key(target):
+    t = target.split('#')[0].strip()
+    t = re.sub(r'^\d{4}(–\d{2,4})?\s+', '', t)          # "2019 Ohio State Buckeyes football team"
+    t = re.sub(r'\s+(season|football team|football)$', '', t)
+    t = re.sub(r'\s+(season|football team|football)$', '', t)
+    t = re.sub(r'\s*\(.*?\)$', '', t)
+    low = t.lower()
+    if low in NFL_KEY:
+        return 'NFL:' + NFL_KEY[low]
+    for k, a in NFL_KEY.items():
+        if low.endswith(k):
+            return 'NFL:' + a
+    return t
+
+
+YEAR = r'(\d{4})'
+
+
+def years(s):
+    s = re.sub(r'\{\{\s*(?:nfly|cfby|afly|cfly|ncaafby|year)\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s, flags=re.I)
+    s = plain(s)
+    now = dt.date.today().year
+    m = re.search(r'(\d{4})\s*[–—-]\s*(present|\d{4}|\d{2})', s)
+    if m:
+        a = int(m.group(1)); b = m.group(2)
+        b = now if b == 'present' else int(b) if len(b) == 4 else int(str(a)[:2] + b)
+        return a, b
+    m = re.search(r'(?<!\d)(\d{4})(?!\d)', s)
+    if m:
+        return int(m.group(1)), int(m.group(1))
+    return None
+
+
+def career(box):
+    """[[teamKey, start, end, role note], ...] coaching stops only."""
+    p = params(box)
+    out = []
+    # college coach infobox: coach_yearsN + coach_teamN
+    for k, v in p.items():
+        m = re.fullmatch(r'coach_years(\d+)', k)
+        if m and f'coach_team{m.group(1)}' in p:
+            y = years(v)
+            tv = p[f'coach_team{m.group(1)}']
+            link = re.search(r'\[\[([^|\]]+)', tv)
+            if y and link:
+                note = re.search(r'\(([^)]*)\)\s*$', plain(tv))
+                out.append([team_key(link.group(1)), y[0], y[1], note.group(1) if note else ''])
+    if out:
+        return out
+    # NFL biography style: lists of "* [[Team]] (2017–2020) (role)" under a coaching heading
+    mode = None
+    for k, v in p.items():
+        if re.search(r'player|draft|college|high_school|highschool|stat', k) and 'coach' not in k:
+            continue
+        if 'coach' in k or 'coaching' in k:
+            mode = 'coach'
+        elif k in ('pastteams', 'teams', 'past_teams'):
+            mode = None
+        else:
+            continue
+        for line in v.split('\n'):
+            low = plain(line).lower()
+            if re.search(r'as (a )?coach|coaching', low) and not re.search(r'\[\[', line):
+                mode = 'coach'; continue
+            if re.search(r'as (a |an )?(player|executive|administrator|scout)', low) and not re.search(r'\[\[', line):
+                mode = 'other'; continue
+            if mode != 'coach':
+                continue
+            link = re.search(r'\[\[([^|\]]+)', line)
+            y = years(line[link.end():] if link else line)
+            if link and y:
+                rest = plain(line[link.end():])
+                note = re.findall(r'\(([^)]*)\)', rest)
+                note = [n for n in note if not re.search(r'\d{4}', n)]
+                out.append([team_key(link.group(1)), y[0], y[1], note[-1] if note else ''])
+    return out
+
+
+def build_history():
+    data = json.loads((ROOT / 'coaching-staffs.json').read_text())
+    people = {}   # name -> list of words that must appear in his article (his current team)
+    for a, rows in data['nfl'].items():
+        for n, _, _ in rows:
+            people.setdefault(n, set()).update([NFL_NAMES['LA' if a == 'LA' else a][0].split()[-1]])
+    for tm in data['cfb']:
+        w = tm['t'].split()
+        keys = {tm['t'], ' '.join(w[:-1]) if len(w) > 2 else w[0]}
+        for n, _, _ in tm['s']:
+            people.setdefault(n, set()).update(keys)
+    for n, _, _ in data['former']:
+        people.setdefault(n, set()).add('*')
+    names = sorted(people)
+    cands = []
+    for n in names:
+        cands += [f'{n} (American football)', f'{n} (American football coach)', f'{n} (coach)', n]
+    pages = wiki_pages(cands)
+    hist, src, miss = {}, {}, 0
+    for n in names:
+        need = people[n]
+        got = None
+        for c in (f'{n} (American football)', f'{n} (American football coach)', f'{n} (coach)', n):
+            pg = pages.get(c)
+            if not pg:
+                continue
+            title, text = pg
+            if 'may refer to' in text[:3000] or '{{disambiguation' in text.lower() or '{{hndis' in text.lower():
+                continue
+            box = infobox(text)
+            if not box or 'coach' not in box.lower():
+                continue
+            body = text.lower()
+            if '*' not in need and not any(w.lower() in body for w in need if len(w) > 2):
+                continue   # a different person with the same name
+            car = career(box)
+            if car:
+                got = (title, car)
+                break
+        if got:
+            hist[n] = got[1]
+            src[n] = got[0]
+        else:
+            miss += 1
+    out = {'built': dt.date.today().isoformat(), 'careers': hist, 'pages': src}
+    (ROOT / 'coaching-history.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False))
+    log(f'Careers: {len(hist)} of {len(names)} coaches matched to a Wikipedia article with a coaching career ({miss} not found)')
+    for n in ('Andy Reid', 'Kevin O\'Connell', 'Kirby Smart', 'Ryan Day', 'Dave Toub'):
+        if n in hist:
+            log(f'  sample {n}: {hist[n][:6]}')
+
+
+def main():
+    what = sys.argv[1:] or ['nfl', 'cfb', 'build', 'history']
+    import subprocess
+    try:
+        if 'nfl' in what:
+            update_nfl()
+        if 'cfb' in what:
+            update_cfb()
+        if 'build' in what:
+            r = subprocess.run([sys.executable, str(HERE / 'build.py')], capture_output=True, text=True)
+            log('build:', (r.stdout.strip().splitlines() or [''])[0][:120], r.stderr[-400:])
+        if 'history' in what:
+            build_history()
+    finally:
+        (HERE / 'last-run.txt').write_text(dt.datetime.utcnow().isoformat() + 'Z\n' + '\n'.join(LOG) + '\n')
+
+
+if __name__ == '__main__':
+    main()
