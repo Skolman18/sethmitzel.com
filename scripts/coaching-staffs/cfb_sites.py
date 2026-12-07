@@ -116,7 +116,7 @@ def good(name, title):
     if is_hc(title):
         return name, title
     pos = FOOTBALL.search(title)
-    if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant", title, re.I)):
+    if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant|creative|content|equipment|media|marketing|event", title, re.I)):
         return None
     if pos:
         return name, title

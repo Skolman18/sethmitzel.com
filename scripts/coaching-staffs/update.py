@@ -535,6 +535,9 @@ def main():
             update_nfl()
         if 'cfb' in what:
             update_cfb()
+            # full staffs from each school's official site (head coaches stay with the carousel-tracked data)
+            r = subprocess.run([sys.executable, str(HERE / 'cfb_sites.py')], capture_output=True, text=True, timeout=900)
+            log('cfb sites:', (r.stdout.strip().splitlines() or [''])[0][:120], r.stderr[-300:])
         if 'build' in what:
             r = subprocess.run([sys.executable, str(HERE / 'build.py')], capture_output=True, text=True)
             log('build:', (r.stdout.strip().splitlines() or [''])[0][:120], r.stderr[-400:])
