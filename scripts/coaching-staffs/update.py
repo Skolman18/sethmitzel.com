@@ -374,6 +374,7 @@ YEAR = r'(\d{4})'
 def years(s):
     """(start, end) from things like '({{nfly|1992}}{{snd}}{{nfly|1997}})', '2008–2015', '2016–present', '2019'."""
     s = re.sub(r'\{\{\s*(?:snd|ndash|spaced ndash|spnd|–)\s*\}\}|&ndash;|&mdash;', '–', s, flags=re.I)
+    s = re.sub(r'\{\{\s*[A-Za-z]+y\s*\|\s*(\d{4})\s*\|\s*(\d{4})[^}]*\}\}', r'\1–\2', s)   # {{nfly|1992|1998}}
     s = re.sub(r'\{\{\s*[A-Za-z]+y\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s)      # {{nfly|1992}}, {{cfby|2008}}, {{afly|...}}
     s = re.sub(r'\{\{\s*(?:year|nfl year|cfb year)\s*\|\s*(\d{4})[^}]*\}\}', r'\1', s, flags=re.I)
     s = plain(s)
@@ -389,48 +390,51 @@ def years(s):
     return min(ys), end
 
 
-def career(box):
-    """[[teamKey, start, end, role note], ...] coaching stops only."""
-    p = params(box)
+def coach_params(text):
+    """The infobox params that hold a coaching career, plus a display-name -> link map for unlinked mentions."""
+    p = params(infobox(text))
+    keep = {k: v for k, v in p.items() if re.search(r'coach', k) and not re.search(r'record|title|team$|current', k)}
+    alias = {}
+    for tgt, disp in re.findall(r'\[\[([^|\]#]+)(?:\|([^\]]+))?\]\]', text[:60000]):
+        if disp and re.search(r'football|season|Bills|Bears|Chiefs|Packers', tgt):
+            alias.setdefault(disp.strip(), tgt.strip())
+    return keep, alias
+
+
+def career(p, alias):
+    """[[teamKey, start, end, note], ...] coaching stops only."""
     out = []
-    # college coach infobox: coach_yearsN + coach_teamN
-    for k, v in p.items():
+    for k, v in p.items():                       # college coach infobox: coach_yearsN + coach_teamN
         m = re.fullmatch(r'coach_years(\d+)', k)
         if m and f'coach_team{m.group(1)}' in p:
             y = years(v)
             tv = p[f'coach_team{m.group(1)}']
             link = re.search(r'\[\[([^|\]]+)', tv)
-            if y and link:
+            tgt = link.group(1) if link else alias.get(re.sub(r'\(.*', '', plain(tv)).strip())
+            if y and tgt:
                 note = re.search(r'\(([^)]*)\)\s*$', plain(tv))
-                out.append([team_key(link.group(1)), y[0], y[1], note.group(1) if note else ''])
+                out.append([team_key(tgt), y[0], y[1], note.group(1) if note else ''])
     if out:
         return out
-    # NFL biography style: lists of "* [[Team]] (2017–2020) (role)" under a coaching heading
-    mode = None
-    for k, v in p.items():
-        if re.search(r'player|draft|college|high_school|highschool|stat', k) and 'coach' not in k:
-            continue
-        if 'coach' in k or 'coaching' in k:
-            mode = 'coach'
-        elif k in ('pastteams', 'teams', 'past_teams'):
-            mode = None
-        else:
+    for k, v in p.items():                       # NFL biography style lists under past_coaching
+        if not re.search(r'coach', k) or re.search(r'years|team\d', k):
             continue
         for line in v.split('\n'):
-            low = plain(line).lower()
-            if re.search(r'as (a )?coach|coaching', low) and not re.search(r'\[\[', line):
-                mode = 'coach'; continue
-            if re.search(r'as (a |an )?(player|executive|administrator|scout)', low) and not re.search(r'\[\[', line):
-                mode = 'other'; continue
-            if mode != 'coach':
+            if not line.lstrip().startswith('*') or line.lstrip().startswith('**'):
                 continue
             link = re.search(r'\[\[([^|\]]+)', line)
-            y = years(line[link.end():] if link else line)
-            if link and y:
-                rest = plain(line[link.end():])
-                note = re.findall(r'\(([^)]*)\)', rest)
-                note = [n for n in note if not re.search(r'\d{4}', n)]
-                out.append([team_key(link.group(1)), y[0], y[1], note[-1] if note else ''])
+            if link:
+                tgt, after = link.group(1), line[link.end():]
+            else:
+                txt = plain(line).lstrip('* ')
+                tgt = alias.get(re.split(r'\s*\(', txt)[0].strip())
+                after = line
+            y = years(after)
+            if tgt and y:
+                rest = plain(after)
+                note = [n for n in re.findall(r'\(([^)]*)\)', rest) if not re.search(r'\d{4}', n)]
+                role = re.split(r'<br|\n', after)[-1] if '<br' in after else ''
+                out.append([team_key(tgt), y[0], y[1], plain(role)[:40] or (note[-1] if note else '')])
     return out
 
 
@@ -451,7 +455,7 @@ def build_history():
     cache_f = HERE / 'wiki-cache.json'
     cache = json.loads(cache_f.read_text()) if cache_f.exists() else {}
     today = dt.date.today()
-    fresh = lambda n: n in cache and cache[n].get('v') == 2 and (today - dt.date.fromisoformat(cache[n]['checked'])).days < 30
+    fresh = lambda n: n in cache and cache[n].get('v') == 3 and (today - dt.date.fromisoformat(cache[n]['checked'])).days < 30
     prio = {}
     for a, rows in data['nfl'].items():
         for n, _, r in rows:
@@ -491,17 +495,24 @@ def build_history():
                     continue
                 if '*' not in need and not any(w.lower() in low for w in need if len(w) > 2):
                     continue   # a different person with the same name
-                car = career(box)
+                raw, alias = coach_params(text)
+                car = career(raw, alias)
                 if car:
-                    got = (title, car)
+                    got = (title, raw, alias)
                     break
-            cache[n] = {'title': got[0] if got else '', 'career': got[1] if got else [], 'checked': today.isoformat(), 'v': 2}
+            cache[n] = {'title': got[0] if got else '', 'raw': got[1] if got else {}, 'alias': {k: v for k, v in (got[2] if got else {}).items() if len(k) < 40},
+                        'checked': today.isoformat(), 'v': 3}
             done += 1
         if i % 200 == 0:
             log(f'  checked {done}/{len(todo)}')
     cache_f.write_text(json.dumps(cache, separators=(',', ':'), ensure_ascii=False))
-    hist = {n: v['career'] for n, v in cache.items() if v['career'] and n in people}
-    src = {n: v['title'] for n, v in cache.items() if v['career'] and n in people}
+    hist, src = {}, {}
+    for n, v in cache.items():
+        if n in people and v.get('raw'):
+            car = career(v['raw'], v.get('alias', {}))   # re-parsed every run, so parser fixes apply without refetching
+            if car:
+                hist[n] = [c[:3] for c in car]
+                src[n] = v['title']
     out = {'built': today.isoformat(), 'careers': hist, 'pages': src}
     (ROOT / 'coaching-history.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False))
     log(f'Careers: {len(hist)} of {len(people)} coaches have a Wikipedia coaching career on file')
