@@ -1,1 +1,5 @@
-Merged 1087 careers from team bios / Grokipedia into coaching-history.json (2531 of 4749 coaches now have a career on file)
+NFL: 2 coaches without a Wikipedia career to look up
+  ARI: 30 bio links, 0/1 careers found
+  DET: 29 bio links, 1/1 careers found
+College: 0 coaches without a Wikipedia career to look up
+Merged 1086 careers from team bios / Grokipedia into coaching-history.json (2530 of 4749 coaches now have a career on file)
