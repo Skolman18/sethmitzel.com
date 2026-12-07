@@ -401,40 +401,95 @@ def coach_params(text):
     return keep, alias
 
 
+ABBR = [(r'\bHC\b', 'Head coach'), (r'\bAHC\b', 'Assistant head coach'), (r'\bOC\b', 'Offensive coordinator'), (r'\bDC\b', 'Defensive coordinator'),
+        (r'\bSTC?\b', 'Special teams coordinator'), (r'\bco-OC\b', 'Co-offensive coordinator'), (r'\bco-DC\b', 'Co-defensive coordinator'),
+        (r'\bGA\b', 'Graduate assistant'), (r'\bDQC\b', 'Defensive quality control'), (r'\bOQC\b', 'Offensive quality control'), (r'\bQC\b', 'Quality control'),
+        (r'\bDA\b', 'Defensive assistant'), (r'\bOA\b', 'Offensive assistant'), (r'\bPGC\b', 'Passing game coordinator'), (r'\bRGC\b', 'Run game coordinator'),
+        (r'\bQB\b', 'Quarterbacks'), (r'\bRB\b', 'Running backs'), (r'\bWR\b', 'Wide receivers'), (r'\bTE\b', 'Tight ends'), (r'\bOL\b', 'Offensive line'),
+        (r'\bDL\b', 'Defensive line'), (r'\bLB\b', 'Linebackers'), (r'\bOLB\b', 'Outside linebackers'), (r'\bILB\b', 'Inside linebackers'),
+        (r'\bDB\b', 'Defensive backs'), (r'\bCB\b', 'Cornerbacks'), (r'\bS\b', 'Safeties'), (r'\bDE\b', 'Defensive ends'), (r'\bDT\b', 'Defensive tackles'),
+        (r'\bST\b', 'Special teams'), (r'\basst\.?', 'assistant'), (r'\badmin\.?', 'administrative')]
+JOB_WORDS = re.compile(r'coach|coordinator|assistant|graduate|analyst|quality control', re.I)
+
+
+def role_text(r):
+    """'/>Wide receivers coach' -> 'Wide receivers coach'; 'DQC' -> 'Defensive quality control'."""
+    r = plain(re.sub(r'^\s*/?>', '', r or '')).strip(' ,;:/')
+    r = re.sub(r'^\s*/?>', '', r).strip()
+    r = re.sub(r'[{}]+', '', r).strip(' ,;:/')
+    r = re.sub(r'\s*efn\|.*$', '', r).strip()                   # footnote templates
+
+    for pat, full in ABBR:
+        r = re.sub(pat, full, r)
+    r = re.sub(r'\s+', ' ', r).strip()
+    r = {'G.A.': 'Graduate assistant', 'Line': 'Line coach'}.get(r, r)
+    if re.fullmatch(r'[A-Z.]{1,5}|[A-Z][a-z]?|[–—-]', r):    # leftovers after expanding: a state code ("TX"), a stray initial
+        return ''
+    r = r[:1].upper() + r[1:].lower()                        # 'Assistant Offensive line' -> 'Assistant offensive line'
+    r = re.sub(r'\b(nfl|qb|ii|iii)\b', lambda m: m.group(1).upper(), r)
+    return r[:70]
+
+
 def career(p, alias):
-    """[[teamKey, start, end, note], ...] coaching stops only."""
-    out = []
-    for k, v in p.items():                       # college coach infobox: coach_yearsN + coach_teamN
-        m = re.fullmatch(r'coach_years(\d+)', k)
-        if m and f'coach_team{m.group(1)}' in p:
-            y = years(v)
-            tv = p[f'coach_team{m.group(1)}']
-            link = re.search(r'\[\[([^|\]]+)', tv)
-            tgt = link.group(1) if link else alias.get(re.sub(r'\(.*', '', plain(tv)).strip())
-            if y and tgt:
-                note = re.search(r'\(([^)]*)\)\s*$', plain(tv))
-                out.append([team_key(tgt), y[0], y[1], note.group(1) if note else ''])
+    """[[teamKey, start, end, role], ...] coaching stops only."""
+    out, seen = [], {}
+    def resolve(tv):
+        """The team a line is about: first non-job wiki link, else a team named in plain text."""
+        for tgt, disp in re.findall(r'\[\[([^|\]#]+)(?:\|([^\]]+))?\]\]', tv):
+            if not JOB_WORDS.search(tgt):
+                seen[(disp or tgt).strip()] = tgt.strip()
+                return tgt.strip()
+        name = re.split(r'\s*\(', plain(tv).lstrip('* '))[0].strip()
+        if not name or JOB_WORDS.search(name):
+            return None
+        if name.lower() in NFL_KEY:
+            return name
+        return seen.get(name) or alias.get(name)
+    keys = sorted((int(m.group(1)), k) for k in p for m in [re.fullmatch(r'coach_years(\d+)', k)] if m)
+    for i, k in keys:                            # college coach infobox: coach_yearsN + coach_teamN
+        tv = p.get(f'coach_team{i}')
+        if not tv:
+            continue
+        y = years(p[k]); tgt = resolve(tv)
+        if y and tgt:
+            note = re.search(r'\(([^)]*)\)\s*$', plain(tv))
+            # Wikipedia's college-coach box marks assistant jobs in parentheses; an unmarked job is a head coaching job
+            rl = role_text(note.group(1)) if note else ('' if re.search(r'high school|\bHS\b|academy|baseball|basketball', tgt + tv, re.I) else 'Head coach')
+            out.append([team_key(tgt), y[0], y[1], rl])
     if out:
         return out
     for k, v in p.items():                       # NFL biography style lists under past_coaching
         if not re.search(r'coach', k) or re.search(r'years|team\d', k):
             continue
-        for line in v.split('\n'):
+        v = re.sub(r'\{\{\s*(?:ubl|unbulleted list|plainlist|flatlist)\s*\|', '', v, flags=re.I)   # list templates wrap some lines
+        lines = v.split('\n')
+        for li, line in enumerate(lines):
             if not line.lstrip().startswith('*') or line.lstrip().startswith('**'):
                 continue
-            link = re.search(r'\[\[([^|\]]+)', line)
-            if link:
-                tgt, after = link.group(1), line[link.end():]
+            subs = []                             # "** Quarterbacks coach (1997–1998)" lines under this team
+            for nxt in lines[li + 1:]:
+                if not nxt.lstrip().startswith('**'):
+                    break
+                subs.append(nxt.lstrip().lstrip('*'))
+            if subs:
+                line = line + ''.join('<br />' + x for x in subs)
+            parts = re.split(r'<br\s*/?>', line)
+            head = parts[0]
+            tgt = resolve(head)
+            y = years(head) or years(line)
+            if not (tgt and y) or JOB_WORDS.search(tgt):
+                continue
+            roles = [x for x in parts[1:] if plain(x).strip()]
+            dated = [(years(x), x) for x in roles]
+            if len(roles) > 1 and all(d for d, _ in dated):     # "Tight ends coach (1992–1996)" / "Quarterbacks coach (1997–1998)"
+                for d, x in dated:
+                    out.append([team_key(tgt), d[0], d[1], role_text(re.sub(r'\(.*?\)', '', x))])
             else:
-                txt = plain(line).lstrip('* ')
-                tgt = alias.get(re.split(r'\s*\(', txt)[0].strip())
-                after = line
-            y = years(after)
-            if tgt and y and not re.search(r'coach|coordinator|assistant|graduate', tgt, re.I):
-                rest = plain(after)
-                note = [n for n in re.findall(r'\(([^)]*)\)', rest) if not re.search(r'\d{4}', n)]
-                role = re.split(r'<br|\n', after)[-1] if '<br' in after else ''
-                out.append([team_key(tgt), y[0], y[1], plain(role)[:40] or (note[-1] if note else '')])
+                rl = ' / '.join(role_text(re.sub(r'\((?:[^)]*\d{4}[^)]*)\)', '', x)) for x in roles) if roles else ''
+                if not rl:
+                    note = [n for n in re.findall(r'\(([^)]*)\)', plain(head)) if not re.search(r'\d{4}', n)]
+                    rl = role_text(note[-1]) if note else ''
+                out.append([team_key(tgt), y[0], y[1], rl])
     return out
 
 
@@ -468,6 +523,8 @@ def build_history():
     for n, _, _ in data['former']:
         prio[n] = min(prio.get(n, 9), 1)
     todo = sorted((n for n in people if not fresh(n)), key=lambda n: (prio.get(n, 9), n))
+    if '--offline' in sys.argv:       # rebuild from the cache only (parser changes), no lookups
+        todo = []
     log(f'Careers: {len(todo)} coaches to look up ({len(people) - len(todo)} cached)')
     t0 = time.time()
     done = 0
@@ -511,7 +568,7 @@ def build_history():
         if n in people and v.get('raw'):
             car = career(v['raw'], v.get('alias', {}))   # re-parsed every run, so parser fixes apply without refetching
             if car:
-                hist[n] = [c[:3] for c in car]
+                hist[n] = [c[:4] for c in car]
                 src[n] = v['title']
     out = {'built': today.isoformat(), 'careers': hist, 'pages': src}
     (ROOT / 'coaching-history.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False))

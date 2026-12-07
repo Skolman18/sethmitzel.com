@@ -357,13 +357,17 @@
   function render() { renderTeam(); renderStaff(); renderBank(); renderSuggest(); }
 
   // ---------- Coach info card ----------
-  const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="About ${esc(c.n)}" title="About ${esc(c.n)}">i</button>`;
+  const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="Info on ${esc(c.n)}">Info</button>`;
   const WIKI_SUM = {};
   function stints(c) {
     const car = HIST && HIST.careers[c.n];
     if (!car || !car.length) return [];
     const m = [];
-    car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });
+    // one row per job: same team AND same role back to back merge into one span
+    car.slice().sort((a, b) => a[1] - b[1] || a[2] - b[2]).forEach(([k, a, b, r]) => {
+      const l = m[m.length - 1];
+      if (l && l[0] === k && (l[3] || '') === (r || '') && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b, r || '']);
+    });
     return m.filter(([k]) => !/coach|coordinator|assistant|graduate|analyst|quality control/i.test(k)).reverse();
   }
   function openInfo(c) {
@@ -423,7 +427,7 @@
             <div class="csb-tc-art"><span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
             <div class="csb-tc-plate"><b id="csb-i-name">${esc(c.n)}</b><span>${esc(title)}${team && title ? ' · ' : ''}${esc(team)}</span></div>
             <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} yrs</em>` : ''}</div>
-            ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2]) => `<li>${stintLogo(k)}<b>${esc(keyName(k))}</b><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
+            ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2, r]) => `<li>${stintLogo(k)}<div><b>${esc(keyName(k))}</b>${r ? `<small>${esc(r)}</small>` : ''}</div><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
               : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
           </section>
           <section class="csb-tc-face csb-tc-back" aria-label="About">
