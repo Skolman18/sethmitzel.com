@@ -427,8 +427,8 @@
       }
       if (act === 'sug-more') { sugShown.forEach(id => sugSeen.add(id)); sugShown = []; renderSuggest(); return; }
       if (act === 'find') { findFor(el.dataset.role); return; }
-      if (act === 'load-current') { if (!view.team) return; if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
-      if (act === 'clear') { if (!filled()) return; arm(el, 'clear', 'Tap again to clear', () => { staff = blank(); save(); render(); toast('Staff cleared'); }); return; }
+      if (act === 'load-current') { if (!view.team) { toast('Pick an NFL team first'); $('#csb-team').focus(); return; } if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
+      if (act === 'clear') { if (!filled()) { toast('Your staff is already empty'); return; } arm(el, 'clear', 'Tap again to clear', () => { staff = blank(); save(); render(); toast('Staff cleared'); }); return; }
       if (act === 'copy') { copy(staffText()); return; }
       if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select')) openHire(COACH[el.dataset.coach]);
     });
@@ -1010,6 +1010,7 @@
         return;
       }
       const u = f.u.value.trim(), pw = f.p.value;
+      if (!u || !pw) { acct.msg = 'Enter a username and password.'; renderAcct(); return; }
       acctAction(async () => {
         const r = await rpc(kind === 'up' ? 'pp_signup' : 'pp_login', { p_username: u, p_password: pw });
         acct.token = r.token; acct.user = r.username;
