@@ -1214,7 +1214,7 @@
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  fetch('coaching-photos.json?v=1').then(r => r.ok ? r.json() : {}).then(m => {
+  fetch('coaching-photos.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
     PHOTOS = (m && m.photos) || {};
     if (infoFor) renderInfo();
   }).catch(() => {});
