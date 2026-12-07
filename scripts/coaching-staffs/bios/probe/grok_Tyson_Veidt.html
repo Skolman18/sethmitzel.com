@@ -1,0 +1,818 @@
+<!DOCTYPE html><html lang="en" class="dark"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><meta name="color-scheme" content="dark light"><meta name="theme-color" content="#121212"><title>Article Not Found â Grokipedia</title><meta name="description" content="Grokipedia is an open source, comprehensive collection of all knowledge."><link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="/favicon.ico"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="manifest" href="/manifest.json"><!-- OG --><meta property="og:title" content="Article Not Found â Grokipedia"><meta property="og:description" content="Grokipedia is an open source, comprehensive collection of all knowledge."><meta property="og:site_name" content="Grokipedia"><meta property="og:locale" content="en_US"><meta property="og:type" content="website"><meta property="og:image" content="https://grokipedia.com/og/home.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="2400"><meta property="og:image:height" content="1260"><meta property="og:image:alt" content="Grokipedia â a home for all knowledge"><!-- Twitter --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@Grokipedia"><meta name="twitter:title" content="Article Not Found â Grokipedia"><meta name="twitter:description" content="Grokipedia is an open source, comprehensive collection of all knowledge."><meta name="twitter:image" content="https://grokipedia.com/og/home.png"><meta name="twitter:image:alt" content="Grokipedia â a home for all knowledge"><meta name="robots" content="noindex, follow"><!-- Schema.org WebSite structured data (for sitelinks search box) --><!-- Theme: apply synchronously before first paint to prevent flash --><script nonce="apetGH7ifSAJTF0lg3bArQ==">
+      (function(){
+        var html = document.documentElement;
+        var t = localStorage.getItem('theme');
+        if (t === 'light') html.classList.remove('dark');
+        else if (t === 'dark') html.classList.add('dark');
+        else {
+          // system preference
+          if (window.matchMedia('(prefers-color-scheme: light)').matches) {
+            html.classList.remove('dark');
+          } else {
+            html.classList.add('dark');
+          }
+        }
+        // The browser's address bar follows the page's own theme, which can
+        // differ from the system one once the reader has toggled it.
+        var bar = document.querySelector('meta[name="theme-color"]');
+        function syncBar() { if (bar) bar.setAttribute('content', html.classList.contains('dark') ? '#121212' : '#fafafa'); }
+        syncBar();
+        new MutationObserver(syncBar).observe(html, { attributes: true, attributeFilter: ['class'] });
+      })();
+    </script><!-- Article links built in the browser use the server's encoder --><script nonce="apetGH7ifSAJTF0lg3bArQ==">window.__articlePath = function (slug) {
+  return '/page/' + encodeURIComponent(slug).replace(/%(?:24|26|2B|2C|3A|3B|3D|40)/g, function (e) { return decodeURIComponent(e); });
+};</script><!-- KaTeX CSS for server-rendered math: render-blocking and third-party, so only where math appears --><link rel="stylesheet" href="/_astro/activity.j4fYbclQ.css">
+<link rel="stylesheet" href="/_astro/activity.BnLhFEZj.css">
+<link rel="stylesheet" href="/_astro/_slug_.DQIajNq-.css">
+<style>.footer-g{opacity:.045}.dark .footer-g{opacity:.06}.site-footer .footer-link{transition:color .16s var(--ease-standard)}.site-footer .footer-link:hover{color:hsl(var(--fg-primary))}.site-footer .footer-link:hover svg{opacity:1}
+</style></head> <body class="flex h-[100svh] w-full flex-col bg-surface-base text-fg-primary antialiased" data-auth="0"> <!-- Analytics: UAS + page views + action events (~400 bytes gzipped) --> <script nonce="apetGH7ifSAJTF0lg3bArQ==">
+    (function(){
+      var t0=Date.now(),active=0,idle=false,last=t0,thr=0;
+      var mob=window.innerWidth<768?1:0;
+      var auth=document.body.getAttribute('data-auth')==='1'?1:0;
+
+      // Referrer classification (bucketed to avoid cardinality explosion)
+      var ref=document.referrer,r='direct';
+      if(ref){try{var h=new URL(ref).hostname;
+        if(/google\./i.test(h))r='google';
+        else if(/bing\./i.test(h))r='bing';
+        else if(/duckduckgo\./i.test(h))r='duckduckgo';
+        else if(/x\.com|twitter\.com/i.test(h))r='x';
+        else if(/reddit\.com/i.test(h))r='reddit';
+        else if(/claude\.ai|anthropic/i.test(h))r='claude';
+        else if(/chatgpt\.com|openai/i.test(h))r='chatgpt';
+        else if(/grokipedia\.com/i.test(h))r='internal';
+        else r='other';
+      }catch(e){r='other';}}
+
+      // Browser language (primary, 2-letter code)
+      var lang=(navigator.language||'').slice(0,2).toLowerCase()||'unknown';
+
+      function tick(){
+        var n=Date.now();
+        if(n-thr<200)return;thr=n;
+        if(!idle)active+=n-last;
+        last=n;idle=false;
+      }
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden){tick();idle=true;}else{last=Date.now();idle=false;}
+      });
+      ['click','scroll','keydown','touchstart'].forEach(function(e){
+        document.addEventListener(e,tick,{passive:true,capture:true});
+      });
+      addEventListener('pagehide',function(){
+        tick();
+        var p=location.pathname,s=p.indexOf('/page/')===0?p.slice(6):p;
+        var perf=performance.getEntriesByType&&performance.getEntriesByType('navigation');
+        var lt=perf&&perf[0]?perf[0].loadEventEnd/1000:0;
+        // Auto-translate detection: Chrome/Edge add class "translated-*" and change html lang
+        var docLang=document.documentElement.lang||'';
+        var translated=(docLang&&docLang!=='en'&&
+          document.documentElement.className.indexOf('translated')!==-1)?docLang:'';
+        navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify({
+          s:s,p:p,a:Math.round(active/1000),d:Math.round((Date.now()-t0)/1000),
+          l:Math.round(lt*100)/100,u:auth,m:mob,
+          r:r,lang:lang,translated:translated
+        })],{type:'application/json'}));
+      });
+      // Global event tracker for discrete actions
+      window.__ev=function(e,q){
+        navigator.sendBeacon('/api/ev',new Blob([JSON.stringify({e:e,q:q||'',m:mob})],{type:'application/json'}));
+      };
+    })();
+    </script> <header id="site-header" data-transparent="0" class="site-header fixed top-0 z-50 h-14 w-full"> <div class="mx-auto flex h-full w-full max-w-[1440px] items-center gap-3 overflow-visible px-4 sm:px-6"> <!-- Left: wordmark --> <div class="flex min-w-0 flex-1 items-center"> <a href="/" class="header-logo inline-flex items-center rounded-md py-1 pr-2 hover:opacity-80" aria-label="Grokipedia home"> <span class="wordmark inline-flex items-end whitespace-nowrap text-fg-primary" style="height:28px" aria-label="Grokipedia"> <svg viewBox="104 100 1488 436" width="96" height="28" fill="currentColor" role="img" aria-hidden="true" class="block shrink-0"> <path d="M442.218 143.111L415.107 216H410.218L419.107 165.333C423.107 140 399.996 128 361.773 128C303.107 128 261.773 142.222 219.996 188.889C176.885 236 150.218 308 150.218 351.556C150.218 400 179.551 429.778 231.551 429.778C263.107 429.778 290.662 421.778 306.662 409.333C310.662 406.667 312.44 403.111 314.662 395.556L351.551 303.556C354.662 295.111 351.551 293.778 344.44 293.778H289.773L291.551 286.222H422.662L420.885 293.778H402.218C396.44 293.778 391.996 295.111 390.218 300L349.329 406.667C317.773 419.111 272.885 435.556 230.662 435.556C156.44 435.556 109.773 397.333 109.773 342.667C109.773 296.889 141.773 237.333 193.329 189.778C242.662 144.444 296.44 120 355.996 120C394.218 120 423.996 128.889 442.218 143.111Z"></path> <path d="M426.665 270.673L424.442 268.006C439.998 250.673 453.776 240.006 474.22 234.228C480.442 232.006 486.22 233.784 486.22 237.339C486.22 241.339 483.553 250.228 480.442 259.561L466.665 301.339C479.998 270.673 503.998 232.006 535.553 232.006C547.553 232.006 559.553 237.784 559.553 247.561C559.553 255.561 551.553 269.339 542.665 269.784C536.887 269.784 533.776 266.228 531.553 259.117C529.331 252.895 526.665 252.895 520.442 252.895C496.887 252.895 477.331 293.784 463.998 325.339L431.109 410.228H404.887L454.22 266.228C456.442 259.561 458.22 252.895 452.442 252.895C447.553 252.895 435.998 260.895 426.665 270.673Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M634.664 231.555C668.442 231.555 688.886 250.666 688.886 287.11C688.886 342.666 634.664 412.444 581.775 412.444C546.664 412.444 527.553 393.332 527.553 357.332C527.553 299.11 580.886 231.555 634.664 231.555ZM634.664 238.221C602.664 238.221 559.553 318.221 559.553 372.444C559.553 395.555 568.886 406.221 585.331 406.221C617.775 406.221 658.664 329.777 658.664 272.888C658.664 251.11 651.553 238.221 634.664 238.221Z"></path> <path d="M673.775 410.223L762.22 144.89C764.442 136.89 763.109 133.334 755.553 133.334C751.109 133.334 745.331 134.668 739.553 136.001L738.664 132.89L797.331 108.445H799.998C795.109 120.001 791.109 133.779 787.109 146.223L731.109 310.668C747.998 289.334 760.886 270.668 777.331 254.668C792.442 239.556 807.553 231.556 824.887 231.556C835.998 231.556 844.887 236.89 844.887 245.334C844.887 254.668 834.22 261.334 817.775 268.001C816.442 261.334 815.109 254.223 812.442 249.334C810.664 244.89 807.998 244.001 803.553 244.001C790.22 244.001 766.22 275.556 747.109 304.001C762.664 324.445 779.553 369.779 805.775 412.001C834.664 460.89 875.998 521.334 919.998 521.334C953.775 521.334 983.109 504.445 1006.22 472.445L1008.89 474.668C985.331 512.89 952.886 529.779 914.22 529.779C864.442 529.779 828.886 493.779 797.331 439.556C772.886 397.334 751.998 347.112 737.775 319.112L728.886 315.556L701.331 410.223H673.775Z"></path> <path d="M849.332 270.223L847.11 267.112C865.332 246.223 887.999 232.445 897.777 232.445C902.666 232.445 905.777 235.112 905.777 238.667C905.777 242.223 903.11 250.667 901.332 256.89L864.444 383.112C862.221 391.112 862.221 396.001 866.666 396.001C874.221 396.001 886.221 380.001 897.332 364.89L900.888 367.556C881.777 397.778 863.11 411.556 848.888 411.556C839.11 411.556 835.555 405.334 835.555 397.334C835.555 392.001 837.777 383.112 839.999 377.334L876.444 264.89C879.11 256.89 878.666 252.89 874.666 252.89C870.666 252.89 860.888 259.556 849.332 270.223ZM910.221 153.334C919.11 158.223 926.221 165.778 926.221 173.778C926.221 184.445 917.332 192.001 907.555 192.001C896.888 192.001 891.11 184.89 891.11 176.001C891.11 167.556 898.666 159.112 910.221 153.334Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M879.105 474.666L880.439 471.555C884.439 470.221 886.661 467.999 888.439 461.332L942.217 267.11C944.883 259.11 944.883 252.888 940.883 252.888C936.439 252.888 927.55 260.444 920.883 269.777L917.772 267.11C933.328 248.444 955.994 232.444 972.883 232.444C975.994 232.444 978.217 232.888 979.55 234.221L962.661 293.332C987.105 249.332 1007.11 231.555 1030.66 231.555C1056.88 231.555 1067.11 249.777 1067.11 277.332C1067.11 316.444 1051.99 356.444 1029.33 381.777C1009.77 403.555 991.105 412.444 967.994 412.444C954.217 412.444 943.55 407.555 932.439 401.777L914.661 460.444C911.994 468.444 913.772 470.666 923.55 472.444L924.883 475.999C909.772 472.444 895.105 471.555 879.105 474.666ZM973.772 279.999C987.994 254.221 1001.77 242.221 1015.99 242.221C1031.11 242.221 1038.22 254.221 1038.22 275.999C1038.22 331.999 1005.77 404.444 973.772 404.444C951.105 404.444 936.439 397.332 936.439 386.666C936.439 372.888 953.772 308.888 973.772 279.999Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1180.88 361.777L1183.55 364.444C1162.66 394.666 1138.22 411.999 1111.11 411.999C1083.11 411.999 1067.99 391.999 1067.99 357.332C1067.99 301.332 1119.55 231.555 1167.55 231.555C1187.55 231.555 1201.77 241.777 1201.77 258.221C1201.77 288.444 1159.55 315.555 1099.55 324.888C1097.77 335.999 1096.88 346.221 1096.88 357.332C1096.88 382.666 1107.99 394.666 1127.99 394.666C1145.77 394.666 1160.44 387.11 1180.88 361.777ZM1100.88 319.555C1149.77 311.555 1175.11 284.444 1175.11 253.332C1175.11 243.555 1169.77 238.221 1161.77 238.221C1142.66 238.221 1112.88 272.444 1100.88 319.555Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1293.33 231.556C1304.89 231.556 1313.78 234.668 1324.44 237.334L1351.11 146.668C1354.22 136.001 1352 133.334 1344.89 133.334C1340 133.334 1333.33 134.668 1329.33 136.001L1328 132.89L1386.22 108.445H1388.89C1383.56 123.112 1379.11 140.445 1374.67 154.223L1310.22 380.001C1308 387.556 1306.67 396.001 1312 396.001C1319.11 396.001 1330.22 381.334 1340.89 364.89L1344 367.556C1325.78 396.89 1308 412.001 1293.78 412.001C1282.67 412.001 1276 405.334 1277.78 395.112C1278.67 388.001 1282.22 376.001 1284.44 368.001L1292.44 340.445C1272.44 384.001 1246.67 412.001 1224 412.001C1201.78 412.001 1191.11 395.556 1191.11 371.556C1191.11 314.668 1248 231.556 1293.33 231.556ZM1293.33 239.112C1260.89 239.112 1219.11 319.556 1219.11 367.112C1219.11 386.223 1225.78 396.001 1238.67 396.001C1264.89 396.001 1296.44 340.001 1312.44 288.89C1316.44 277.779 1320.89 261.779 1320.89 255.556C1320.89 245.334 1309.33 239.112 1293.33 239.112Z"></path> <path d="M1368 270.223L1365.77 267.112C1384 246.223 1406.66 232.445 1416.44 232.445C1421.33 232.445 1424.44 235.112 1424.44 238.667C1424.44 242.223 1421.77 250.667 1420 256.89L1383.11 383.112C1380.89 391.112 1380.89 396.001 1385.33 396.001C1392.89 396.001 1404.89 380.001 1416 364.89L1419.55 367.556C1400.44 397.778 1381.77 411.556 1367.55 411.556C1357.77 411.556 1354.22 405.334 1354.22 397.334C1354.22 392.001 1356.44 383.112 1358.66 377.334L1395.11 264.89C1397.77 256.89 1397.33 252.89 1393.33 252.89C1389.33 252.89 1379.55 259.556 1368 270.223ZM1428.89 153.334C1437.77 158.223 1444.89 165.778 1444.89 173.778C1444.89 184.445 1436 192.001 1426.22 192.001C1415.55 192.001 1409.77 184.89 1409.77 176.001C1409.77 167.556 1417.33 159.112 1428.89 153.334Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1536.44 231.555C1552.89 231.555 1565.78 237.777 1583.55 235.11L1546.22 379.555C1542.67 390.666 1543.11 395.999 1548 395.999C1555.55 395.999 1570.22 377.332 1582.67 362.221L1585.78 363.999C1565.33 395.555 1546.67 411.999 1532.89 411.999C1522.22 411.999 1516.44 406.221 1517.78 395.555C1518.67 388.444 1522.67 375.11 1525.78 365.777L1534.22 339.999C1512.89 385.777 1487.55 411.999 1461.33 411.999C1439.55 411.999 1426.67 396.888 1426.67 371.999C1426.67 313.777 1486.22 231.555 1536.44 231.555ZM1529.78 239.11C1497.33 239.11 1454.67 320.888 1454.67 370.221C1454.67 387.11 1460.89 395.999 1472.89 395.999C1499.11 395.999 1531.11 339.555 1546.22 290.666C1551.11 275.555 1555.11 260.888 1555.11 254.666C1555.11 243.999 1546.22 239.11 1529.78 239.11Z"></path> </svg>  </span> </a> </div> <!-- Centre: inline search (md+) â a typeahead menu opens under the field --> <div class="hidden min-w-0 flex-[1.4] justify-center md:flex"> <form id="header-search" action="/search" method="get" role="search" autocomplete="off" class="header-search-wrap relative w-full max-w-[400px]"> <label for="header-search-input" class="header-search group flex h-9 cursor-text items-center gap-2.5 rounded-full pl-3.5 pr-3 text-[14px] text-fg-tertiary"> <svg class="h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"> <circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4.2-4.2" stroke-linecap="round"></path> </svg> <input id="header-search-input" name="q" type="text" placeholder="Search" spellcheck="false" aria-label="Search Grokipedia" aria-autocomplete="list" aria-controls="header-search-menu" aria-expanded="false" class="h-full min-w-0 flex-1 bg-transparent text-fg-primary outline-none placeholder:text-fg-tertiary"> <span class="type-hint shrink-0 opacity-0 transition-opacity duration-base group-hover:opacity-100 group-focus-within:opacity-0" data-kbd>âK</span> <button type="button" class="header-search-clear icon-btn hidden h-6 w-6 shrink-0 -mr-1.5" aria-label="Clear search" tabindex="-1"> <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg> </button> </label> <div id="header-search-menu" class="search-dropdown menu absolute left-0 right-0 top-full z-50 mt-2 hidden flex-col p-1.5" role="listbox"></div> </form> </div> <!-- Right: theme Â· contribute Â· account --> <div class="flex flex-1 shrink-0 items-center justify-end gap-1 whitespace-nowrap"> <a href="/suggest" class="pill pill-tertiary pill-sm hidden !text-fg-secondary hover:!text-fg-primary sm:inline-flex">Suggest article</a> <button id="theme-toggle-desktop" class="icon-btn theme-toggle h-8 w-8" aria-label="Toggle theme" title="Toggle theme"> <span class="relative block h-[18px] w-[18px]"> <svg class="theme-icon-sun absolute inset-0 h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" viewBox="0 0 24 24"> <circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2M12 19.5v2M4.28 4.28l1.42 1.42M18.3 18.3l1.42 1.42M2.5 12h2M19.5 12h2M4.28 19.72l1.42-1.42M18.3 5.7l1.42-1.42"></path> </svg> <svg class="theme-icon-moon absolute inset-0 h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" viewBox="0 0 24 24"> <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"></path> </svg> </span> </button> <a href="/search" class="icon-btn h-8 w-8 md:hidden" aria-label="Search"> <svg class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"> <circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4.2-4.2" stroke-linecap="round"></path> </svg> </a> <a href="https://accounts.x.ai/check-login?redirect=grokipedia-com&return_to=%2Fpage%2FTyson_Veidt" rel="nofollow" class="pill pill-primary pill-sm ml-1">Sign in</a> </div> </div> </header>  <script nonce="apetGH7ifSAJTF0lg3bArQ==">
+  (function () {
+    // The theme flips in one frame: `theme-switching` suspends every colour
+    // transition (header background, buttons, chipsâ¦) so nothing lags the body.
+    var switchTimer;
+    function toggleTheme() {
+      var html = document.documentElement;
+      var isDark = html.classList.contains('dark');
+      html.classList.add('theme-switching');
+      if (isDark) {
+        html.classList.remove('dark');
+        localStorage.setItem('theme', 'light');
+      } else {
+        html.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+      clearTimeout(switchTimer);
+      switchTimer = setTimeout(function () { html.classList.remove('theme-switching'); }, 60);
+    }
+    document.querySelectorAll('.theme-toggle').forEach(function (b) {
+      b.addEventListener('click', toggleTheme);
+    });
+
+    // Hairline once the page has scrolled.
+    var header = document.getElementById('site-header');
+    function onScroll() {
+      if (!header) return;
+      header.setAttribute('data-scrolled', window.scrollY > 8 ? '1' : '0');
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // showLogo="after-hero": the hero wordmark fades out over the 40px before it
+    // reaches the bar, so it never slides under it, then the nav wordmark takes over.
+    function watchHeroWordmark() {
+      if (!header || header.getAttribute('data-logo-hidden') !== '1') return;
+      var hero = document.querySelector('[data-hero-wordmark]');
+      // .rise holds the link's opacity, so the fade goes on the mark inside it.
+      var mark = hero && hero.querySelector('.wordmark');
+      if (!mark) {
+        header.setAttribute('data-logo-hidden', '0');
+        return;
+      }
+      function update() {
+        var fade = Math.min(1, Math.max(0, (hero.getBoundingClientRect().top - header.offsetHeight) / 40));
+        mark.style.opacity = String(fade);
+        hero.inert = fade === 0;
+        header.setAttribute('data-logo-hidden', fade > 0 ? '1' : '0');
+      }
+      update();
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchHeroWordmark);
+    else watchHeroWordmark();
+
+    // âK focuses the inline search when present, otherwise opens the search page.
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        var field = document.getElementById('header-search-input');
+        if (field) { field.focus(); field.select(); }
+        else window.location.href = '/search';
+      }
+    });
+
+    // Inline typeahead under the header field.
+    (function () {
+      var form = document.getElementById('header-search');
+      var input = document.getElementById('header-search-input');
+      var menu = document.getElementById('header-search-menu');
+      if (!form || !input || !menu) return;
+      var clear = form.querySelector('.header-search-clear');
+      var results = [], selected = -1, seq = 0, timer = null, visible = false, dismissed = false, closeTimer = null, renderedFor = '';
+
+      function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+      function stripMd(s) { return String(s || '').replace(/\*\*/g, ''); }
+      function highlight(title, q) {
+        var plain = stripMd(title);
+        if (!q) return esc(plain);
+        var i = plain.toLowerCase().indexOf(q.toLowerCase());
+        if (i < 0) return esc(plain);
+        return esc(plain.slice(0, i)) + '<span class="text-fg-primary font-medium">' + esc(plain.slice(i, i + q.length)) + '</span>' + esc(plain.slice(i + q.length));
+      }
+      function syncFilled() { form.setAttribute('data-filled', input.value ? '1' : '0'); }
+      function show() {
+        clearTimeout(closeTimer);
+        menu.classList.remove('is-closing', 'hidden');
+        menu.classList.add('flex');
+        visible = true;
+        form.setAttribute('data-open', '1');
+        input.setAttribute('aria-expanded', 'true');
+      }
+      function hide() {
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        form.removeAttribute('data-open');
+        if (!visible) return;
+        visible = false;
+        menu.classList.add('is-closing');
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () { menu.classList.add('hidden'); menu.classList.remove('flex', 'is-closing'); menu.innerHTML = ''; renderedFor = ''; }, 150);
+      }
+      // Selection changes toggle attributes on existing rows â no re-render, no flicker.
+      function applySelection() {
+        var opts = menu.querySelectorAll('[role="option"]');
+        opts.forEach(function (o, i) { o.setAttribute('aria-selected', i === selected ? 'true' : 'false'); });
+        if (selected >= 0 && opts[selected]) input.setAttribute('aria-activedescendant', opts[selected].id);
+        else input.removeAttribute('aria-activedescendant');
+      }
+      // Rows are rebuilt only when the result set changes.
+      function render() {
+        var q = input.value.trim();
+        if (!q || !results.length) { hide(); return; }
+        var key = q + '\u0000' + results.map(function (r) { return r.slug; }).join('|');
+        if (key !== renderedFor) {
+          var html = '<div class="flex flex-col gap-0.5">';
+          results.forEach(function (r, i) {
+            html += '<a id="hs-opt-' + i + '" href="' + esc(window.__articlePath(r.slug)) + '" class="menu-item flex h-10 items-center gap-3 rounded-xl px-3 text-fg-secondary" role="option" aria-selected="false" data-index="' + i + '">' +
+              '<svg class="h-4 w-4 flex-shrink-0 text-fg-tertiary" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>' +
+              '<span class="min-w-0 truncate text-[14px]">' + highlight(r.title, q) + '</span>' +
+              '<svg class="ml-auto h-3 w-3 flex-shrink-0 text-fg-tertiary" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>' +
+            '</a>';
+          });
+          html += '</div>';
+          html += '<a id="hs-opt-' + results.length + '" href="/search?q=' + encodeURIComponent(q) + '" class="menu-item mt-1 flex h-9 items-center justify-between rounded-xl px-3 text-[13px] text-fg-secondary" role="option" aria-selected="false" data-index="' + results.length + '">' +
+            '<span>Search for â' + esc(q) + 'â</span><span class="type-hint">Enter</span></a>';
+          menu.innerHTML = html;
+          renderedFor = key;
+        }
+        applySelection();
+        show();
+      }
+      // Typeahead, falling back to full-text search when the typeahead backend
+      // is failing (it goes down independently), so suggestions keep working.
+      function suggest(q) {
+        return fetch('/api/typeahead?v=2&query=' + encodeURIComponent(q) + '&limit=6')
+          .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+          .then(function (d) { if (!Array.isArray(d.results)) throw new Error('bad'); return d.results; })
+          .catch(function () {
+            return fetch('/api/full-text-search?query=' + encodeURIComponent(q) + '&limit=6&offset=0')
+              .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+              .then(function (d) { return Array.isArray(d.results) ? d.results : null; })
+              .catch(function () { return null; }); // both backends failing: keep what we have
+          });
+      }
+      function fetchTypeahead(q, isRetry) {
+        var my = ++seq;
+        suggest(q)
+          .then(function (list) {
+            if (my !== seq || dismissed) return;
+            if (list === null) {
+              // Backends flapping: try this query once more shortly, if it is still what's typed.
+              if (!isRetry) setTimeout(function () { if (input.value.trim() === q) fetchTypeahead(q, true); }, 700);
+              return;
+            }
+            var next = list.slice(0, 6);
+            var changed = next.map(function (r) { return r.slug; }).join('|') !== results.map(function (r) { return r.slug; }).join('|');
+            results = next;
+            if (changed) selected = -1;
+            render();
+          }).catch(function () {});
+      }
+      input.addEventListener('input', function () {
+        dismissed = false;
+        syncFilled();
+        var q = input.value.trim();
+        clearTimeout(timer);
+        if (!q) { results = []; hide(); return; }
+        timer = setTimeout(function () { fetchTypeahead(q); }, 60);
+      });
+      input.addEventListener('focus', function () { if (input.value.trim() && results.length && !dismissed) render(); });
+      input.addEventListener('blur', function () { setTimeout(hide, 120); });
+      input.addEventListener('keydown', function (e) {
+        var total = results.length ? results.length + 1 : 0;
+        if (e.key === 'ArrowDown' && total) { e.preventDefault(); selected = (selected + 1) % total; applySelection(); }
+        else if (e.key === 'ArrowUp' && total) { e.preventDefault(); selected = (selected - 1 + total) % total; applySelection(); }
+        else if (e.key === 'Enter') {
+          if (selected >= 0 && selected < results.length) { e.preventDefault(); window.location.href = window.__articlePath(results[selected].slug); }
+          // otherwise the form submits to /search?q=
+        }
+        else if (e.key === 'Escape') { dismissed = true; hide(); input.blur(); }
+      });
+      menu.addEventListener('mousedown', function (e) { e.preventDefault(); }); // keep focus so blur doesn't race the click
+      menu.addEventListener('mouseover', function (e) {
+        var opt = e.target.closest && e.target.closest('[role="option"]');
+        if (!opt) return;
+        var i = parseInt(opt.getAttribute('data-index'), 10);
+        if (i !== selected) { selected = i; applySelection(); }
+      });
+      menu.addEventListener('mouseleave', function () { selected = -1; applySelection(); });
+      if (clear) {
+        clear.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        clear.addEventListener('click', function () { input.value = ''; results = []; syncFilled(); hide(); input.focus(); });
+      }
+      syncFilled();
+    })();
+
+    document.getElementById('header-suggest-btn')?.addEventListener('click', function () {
+      if (window.__toggleEditMode) window.__toggleEditMode();
+      else if (window.__openContributeModal) window.__openContributeModal();
+    });
+
+    var umBtn = document.getElementById('user-menu-btn');
+    var umMenu = document.getElementById('user-menu');
+    var umWrap = document.getElementById('user-menu-wrap');
+    if (umBtn && umMenu) {
+      var umTimer = null;
+      var umReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function umOpen() { return !umMenu.classList.contains('hidden') && !umMenu.classList.contains('is-closing'); }
+      function openUserMenu() {
+        clearTimeout(umTimer);
+        umMenu.classList.remove('is-closing', 'hidden');
+        umBtn.setAttribute('aria-expanded', 'true');
+      }
+      function closeUserMenu() {
+        if (umMenu.classList.contains('hidden') || umMenu.classList.contains('is-closing')) return;
+        umBtn.setAttribute('aria-expanded', 'false');
+        if (umReduce) { umMenu.classList.add('hidden'); return; }
+        umMenu.classList.add('is-closing');
+        umTimer = setTimeout(function () { umMenu.classList.add('hidden'); umMenu.classList.remove('is-closing'); }, 150);
+      }
+      umBtn.setAttribute('aria-haspopup', 'menu');
+      umBtn.setAttribute('aria-expanded', 'false');
+      umBtn.addEventListener('click', function () {
+        if (umOpen()) closeUserMenu(); else openUserMenu();
+      });
+      document.addEventListener('click', function (e) {
+        if (umWrap && !umWrap.contains(e.target)) closeUserMenu();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && umOpen()) { closeUserMenu(); umBtn.focus({ preventScroll: true }); }
+      });
+    }
+  })();
+</script><main class="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center px-4 pb-24 pt-32 sm:px-6"><p class="type-label rise mb-4" style="--i:0">Not yet written</p><h1 class="type-display rise mb-4 text-[44px] text-fg-primary sm:text-[56px]" style="--i:1">Tyson Veidt</h1><p class="rise mb-8 max-w-[440px] text-[16px] leading-6 text-fg-secondary" style="--i:2">
+Grokipedia doesn't have an article with this title yet. Search for it, or suggest it and Grok will write it.
+</p><div class="rise flex flex-wrap gap-2" style="--i:3"><a href="/search?q=Tyson%20Veidt" class="pill pill-primary">Search for âTyson Veidtâ</a><a href="/suggest?q=Tyson%20Veidt" class="pill pill-outlined">Suggest this article</a><a href="/" class="pill pill-tertiary">Home</a></div></main><!-- shrink-0: with overflow hidden a flex item's min-height drops to 0 and the page's column flex would collapse the footer --><footer class="site-footer relative z-10 w-full shrink-0 overflow-hidden">  <svg class="footer-g pointer-events-none absolute -bottom-[40px] right-[3%] h-[300px] w-auto text-fg-primary md:-bottom-[14%] md:h-[110%]" viewBox="104 112 344 330" fill="currentColor" aria-hidden="true"> <path d="M442.218 143.111L415.107 216H410.218L419.107 165.333C423.107 140 399.996 128 361.773 128C303.107 128 261.773 142.222 219.996 188.889C176.885 236 150.218 308 150.218 351.556C150.218 400 179.551 429.778 231.551 429.778C263.107 429.778 290.662 421.778 306.662 409.333C310.662 406.667 312.44 403.111 314.662 395.556L351.551 303.556C354.662 295.111 351.551 293.778 344.44 293.778H289.773L291.551 286.222H422.662L420.885 293.778H402.218C396.44 293.778 391.996 295.111 390.218 300L349.329 406.667C317.773 419.111 272.885 435.556 230.662 435.556C156.44 435.556 109.773 397.333 109.773 342.667C109.773 296.889 141.773 237.333 193.329 189.778C242.662 144.444 296.44 120 355.996 120C394.218 120 423.996 128.889 442.218 143.111Z"></path> </svg> <div class="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-6"> <div class="border-t border-border-l1 pb-6 pt-10"> <div class="grid gap-8 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] md:gap-6"> <!-- Brand column --> <div class="flex flex-col items-start gap-3"> <a href="/" class="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Grokipedia home"> <span class="wordmark inline-flex items-end whitespace-nowrap text-fg-primary !text-fg-tertiary" style="height:30px" aria-label="Grokipedia"> <svg viewBox="104 100 1488 436" width="102" height="30" fill="currentColor" role="img" aria-hidden="true" class="block shrink-0"> <path d="M442.218 143.111L415.107 216H410.218L419.107 165.333C423.107 140 399.996 128 361.773 128C303.107 128 261.773 142.222 219.996 188.889C176.885 236 150.218 308 150.218 351.556C150.218 400 179.551 429.778 231.551 429.778C263.107 429.778 290.662 421.778 306.662 409.333C310.662 406.667 312.44 403.111 314.662 395.556L351.551 303.556C354.662 295.111 351.551 293.778 344.44 293.778H289.773L291.551 286.222H422.662L420.885 293.778H402.218C396.44 293.778 391.996 295.111 390.218 300L349.329 406.667C317.773 419.111 272.885 435.556 230.662 435.556C156.44 435.556 109.773 397.333 109.773 342.667C109.773 296.889 141.773 237.333 193.329 189.778C242.662 144.444 296.44 120 355.996 120C394.218 120 423.996 128.889 442.218 143.111Z"></path> <path d="M426.665 270.673L424.442 268.006C439.998 250.673 453.776 240.006 474.22 234.228C480.442 232.006 486.22 233.784 486.22 237.339C486.22 241.339 483.553 250.228 480.442 259.561L466.665 301.339C479.998 270.673 503.998 232.006 535.553 232.006C547.553 232.006 559.553 237.784 559.553 247.561C559.553 255.561 551.553 269.339 542.665 269.784C536.887 269.784 533.776 266.228 531.553 259.117C529.331 252.895 526.665 252.895 520.442 252.895C496.887 252.895 477.331 293.784 463.998 325.339L431.109 410.228H404.887L454.22 266.228C456.442 259.561 458.22 252.895 452.442 252.895C447.553 252.895 435.998 260.895 426.665 270.673Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M634.664 231.555C668.442 231.555 688.886 250.666 688.886 287.11C688.886 342.666 634.664 412.444 581.775 412.444C546.664 412.444 527.553 393.332 527.553 357.332C527.553 299.11 580.886 231.555 634.664 231.555ZM634.664 238.221C602.664 238.221 559.553 318.221 559.553 372.444C559.553 395.555 568.886 406.221 585.331 406.221C617.775 406.221 658.664 329.777 658.664 272.888C658.664 251.11 651.553 238.221 634.664 238.221Z"></path> <path d="M673.775 410.223L762.22 144.89C764.442 136.89 763.109 133.334 755.553 133.334C751.109 133.334 745.331 134.668 739.553 136.001L738.664 132.89L797.331 108.445H799.998C795.109 120.001 791.109 133.779 787.109 146.223L731.109 310.668C747.998 289.334 760.886 270.668 777.331 254.668C792.442 239.556 807.553 231.556 824.887 231.556C835.998 231.556 844.887 236.89 844.887 245.334C844.887 254.668 834.22 261.334 817.775 268.001C816.442 261.334 815.109 254.223 812.442 249.334C810.664 244.89 807.998 244.001 803.553 244.001C790.22 244.001 766.22 275.556 747.109 304.001C762.664 324.445 779.553 369.779 805.775 412.001C834.664 460.89 875.998 521.334 919.998 521.334C953.775 521.334 983.109 504.445 1006.22 472.445L1008.89 474.668C985.331 512.89 952.886 529.779 914.22 529.779C864.442 529.779 828.886 493.779 797.331 439.556C772.886 397.334 751.998 347.112 737.775 319.112L728.886 315.556L701.331 410.223H673.775Z"></path> <path d="M849.332 270.223L847.11 267.112C865.332 246.223 887.999 232.445 897.777 232.445C902.666 232.445 905.777 235.112 905.777 238.667C905.777 242.223 903.11 250.667 901.332 256.89L864.444 383.112C862.221 391.112 862.221 396.001 866.666 396.001C874.221 396.001 886.221 380.001 897.332 364.89L900.888 367.556C881.777 397.778 863.11 411.556 848.888 411.556C839.11 411.556 835.555 405.334 835.555 397.334C835.555 392.001 837.777 383.112 839.999 377.334L876.444 264.89C879.11 256.89 878.666 252.89 874.666 252.89C870.666 252.89 860.888 259.556 849.332 270.223ZM910.221 153.334C919.11 158.223 926.221 165.778 926.221 173.778C926.221 184.445 917.332 192.001 907.555 192.001C896.888 192.001 891.11 184.89 891.11 176.001C891.11 167.556 898.666 159.112 910.221 153.334Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M879.105 474.666L880.439 471.555C884.439 470.221 886.661 467.999 888.439 461.332L942.217 267.11C944.883 259.11 944.883 252.888 940.883 252.888C936.439 252.888 927.55 260.444 920.883 269.777L917.772 267.11C933.328 248.444 955.994 232.444 972.883 232.444C975.994 232.444 978.217 232.888 979.55 234.221L962.661 293.332C987.105 249.332 1007.11 231.555 1030.66 231.555C1056.88 231.555 1067.11 249.777 1067.11 277.332C1067.11 316.444 1051.99 356.444 1029.33 381.777C1009.77 403.555 991.105 412.444 967.994 412.444C954.217 412.444 943.55 407.555 932.439 401.777L914.661 460.444C911.994 468.444 913.772 470.666 923.55 472.444L924.883 475.999C909.772 472.444 895.105 471.555 879.105 474.666ZM973.772 279.999C987.994 254.221 1001.77 242.221 1015.99 242.221C1031.11 242.221 1038.22 254.221 1038.22 275.999C1038.22 331.999 1005.77 404.444 973.772 404.444C951.105 404.444 936.439 397.332 936.439 386.666C936.439 372.888 953.772 308.888 973.772 279.999Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1180.88 361.777L1183.55 364.444C1162.66 394.666 1138.22 411.999 1111.11 411.999C1083.11 411.999 1067.99 391.999 1067.99 357.332C1067.99 301.332 1119.55 231.555 1167.55 231.555C1187.55 231.555 1201.77 241.777 1201.77 258.221C1201.77 288.444 1159.55 315.555 1099.55 324.888C1097.77 335.999 1096.88 346.221 1096.88 357.332C1096.88 382.666 1107.99 394.666 1127.99 394.666C1145.77 394.666 1160.44 387.11 1180.88 361.777ZM1100.88 319.555C1149.77 311.555 1175.11 284.444 1175.11 253.332C1175.11 243.555 1169.77 238.221 1161.77 238.221C1142.66 238.221 1112.88 272.444 1100.88 319.555Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1293.33 231.556C1304.89 231.556 1313.78 234.668 1324.44 237.334L1351.11 146.668C1354.22 136.001 1352 133.334 1344.89 133.334C1340 133.334 1333.33 134.668 1329.33 136.001L1328 132.89L1386.22 108.445H1388.89C1383.56 123.112 1379.11 140.445 1374.67 154.223L1310.22 380.001C1308 387.556 1306.67 396.001 1312 396.001C1319.11 396.001 1330.22 381.334 1340.89 364.89L1344 367.556C1325.78 396.89 1308 412.001 1293.78 412.001C1282.67 412.001 1276 405.334 1277.78 395.112C1278.67 388.001 1282.22 376.001 1284.44 368.001L1292.44 340.445C1272.44 384.001 1246.67 412.001 1224 412.001C1201.78 412.001 1191.11 395.556 1191.11 371.556C1191.11 314.668 1248 231.556 1293.33 231.556ZM1293.33 239.112C1260.89 239.112 1219.11 319.556 1219.11 367.112C1219.11 386.223 1225.78 396.001 1238.67 396.001C1264.89 396.001 1296.44 340.001 1312.44 288.89C1316.44 277.779 1320.89 261.779 1320.89 255.556C1320.89 245.334 1309.33 239.112 1293.33 239.112Z"></path> <path d="M1368 270.223L1365.77 267.112C1384 246.223 1406.66 232.445 1416.44 232.445C1421.33 232.445 1424.44 235.112 1424.44 238.667C1424.44 242.223 1421.77 250.667 1420 256.89L1383.11 383.112C1380.89 391.112 1380.89 396.001 1385.33 396.001C1392.89 396.001 1404.89 380.001 1416 364.89L1419.55 367.556C1400.44 397.778 1381.77 411.556 1367.55 411.556C1357.77 411.556 1354.22 405.334 1354.22 397.334C1354.22 392.001 1356.44 383.112 1358.66 377.334L1395.11 264.89C1397.77 256.89 1397.33 252.89 1393.33 252.89C1389.33 252.89 1379.55 259.556 1368 270.223ZM1428.89 153.334C1437.77 158.223 1444.89 165.778 1444.89 173.778C1444.89 184.445 1436 192.001 1426.22 192.001C1415.55 192.001 1409.77 184.89 1409.77 176.001C1409.77 167.556 1417.33 159.112 1428.89 153.334Z"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M1536.44 231.555C1552.89 231.555 1565.78 237.777 1583.55 235.11L1546.22 379.555C1542.67 390.666 1543.11 395.999 1548 395.999C1555.55 395.999 1570.22 377.332 1582.67 362.221L1585.78 363.999C1565.33 395.555 1546.67 411.999 1532.89 411.999C1522.22 411.999 1516.44 406.221 1517.78 395.555C1518.67 388.444 1522.67 375.11 1525.78 365.777L1534.22 339.999C1512.89 385.777 1487.55 411.999 1461.33 411.999C1439.55 411.999 1426.67 396.888 1426.67 371.999C1426.67 313.777 1486.22 231.555 1536.44 231.555ZM1529.78 239.11C1497.33 239.11 1454.67 320.888 1454.67 370.221C1454.67 387.11 1460.89 395.999 1472.89 395.999C1499.11 395.999 1531.11 339.555 1546.22 290.666C1551.11 275.555 1555.11 260.888 1555.11 254.666C1555.11 243.999 1546.22 239.11 1529.78 239.11Z"></path> </svg> <span class="inline-block w-0 overflow-visible whitespace-nowrap" aria-hidden="true" style="padding-bottom:7px"><span class="type-display-light ml-[0.5em] italic text-fg-tertiary" style="font-size:8px; font-weight: 300; letter-spacing: 0;">v0.3</span></span> </span> </a> <p class="max-w-[320px] text-[13px] leading-[1.5] text-fg-secondary">
+An open, comprehensive collection of all knowledge â written and fact-checked by Grok, corrected by the people who read it.
+</p> <div class="article-counter type-hint flex items-baseline gap-1.5 opacity-0 transition-opacity duration-slow ease-standard mt-1" aria-live="polite"> <span class="article-counter-value type-figure text-[13px] font-medium text-fg-primary">0</span> <span>articles</span> </div> <script nonce="apetGH7ifSAJTF0lg3bArQ==">
+(function() {
+  if (window.__articleCounterLoaded) return;
+  window.__articleCounterLoaded = true;
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function countUp(el, target) {
+    if (reduce || target < 1000) { el.textContent = target.toLocaleString(); return; }
+    var start = performance.now();
+    var dur = 1100;
+    var from = Math.floor(target * 0.985);
+    function frame(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var e = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(from + (target - from) * e).toLocaleString();
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  fetch('/api/stats')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var count = Number(data.totalPages || 0);
+      document.querySelectorAll('.article-counter').forEach(function(el) {
+        el.style.opacity = '1';
+        countUp(el.querySelector('.article-counter-value'), count);
+      });
+    })
+    .catch(function() {});
+})();
+</script>  </div> <!-- Link columns --> <div> <h3 class="type-hint mb-2.5 !font-medium !text-fg-primary">Read</h3> <ul class="flex flex-col gap-1.5" role="list"> <li> <a href="/#most-read" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> Most read  </a> </li><li> <a href="/search" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> Search  </a> </li><li> <a href="/live" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> Live edits  </a> </li><li> <a href="/page/Grokipedia" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> About Grokipedia  </a> </li> </ul> </div><div> <h3 class="type-hint mb-2.5 !font-medium !text-fg-primary">Contribute</h3> <ul class="flex flex-col gap-1.5" role="list"> <li> <a href="/suggest" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> Suggest an article  </a> </li><li> <a href="/activity" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary"> Your activity  </a> </li><li> <a href="https://x.ai/contact" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary" target="_blank" rel="noopener noreferrer"> Report a problem <svg class="h-3 w-3 opacity-0 transition-opacity duration-base" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg> </a> </li> </ul> </div><div> <h3 class="type-hint mb-2.5 !font-medium !text-fg-primary">SpaceXAI</h3> <ul class="flex flex-col gap-1.5" role="list"> <li> <a href="https://grok.com" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary" target="_blank" rel="noopener noreferrer"> Grok <svg class="h-3 w-3 opacity-0 transition-opacity duration-base" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg> </a> </li><li> <a href="https://x.ai" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary" target="_blank" rel="noopener noreferrer"> x.ai <svg class="h-3 w-3 opacity-0 transition-opacity duration-base" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg> </a> </li><li> <a href="https://status.x.ai" class="footer-link inline-flex items-center gap-1 text-[13px] text-fg-secondary" target="_blank" rel="noopener noreferrer"> Service status <svg class="h-3 w-3 opacity-0 transition-opacity duration-base" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg> </a> </li> </ul> </div> </div> <!-- Legal strip --> <div class="mt-8 flex flex-col gap-2 border-t border-border-l1 pt-4 text-[12px] text-fg-tertiary md:flex-row md:items-center md:justify-between"> <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5"> <span>Â© 2026 SpaceXAI</span> <a href="https://x.ai/legal/terms-of-service" class="footer-link" target="_blank" rel="noopener noreferrer">Terms of service</a><a href="https://x.ai/legal/privacy-policy" class="footer-link" target="_blank" rel="noopener noreferrer">Privacy policy</a><a href="https://x.ai/legal/acceptable-use-policy" class="footer-link" target="_blank" rel="noopener noreferrer">Acceptable use</a> </div> <div class="inline-flex items-center gap-1.5"> <svg class="h-3 w-3" viewBox="0 0 33 33" fill="currentColor" aria-hidden="true"> <path d="M13.237 21.041l11.082-8.19a.75.75 0 0 1 1.578.379c1.363 3.289.754 7.242-1.957 9.955-2.71 2.714-6.482 3.31-9.93 1.954l-3.765 1.745c5.401 3.697 11.96 2.783 16.059-1.324 3.25-3.255 4.258-7.692 3.316-11.693l.009.008C27.965 7.998 29.666 5.65 33.15.845 33.232.73 33.314.617 33.397.5l-4.586 4.59v-.014L13.234 21.044z"></path> <path d="M10.95 23.031c-3.877-3.707-3.208-9.446.1-12.755 2.446-2.45 6.454-3.449 9.952-1.98l3.758-1.737a12.5 12.5 0 0 0-2.54-1.386c-4.5-1.854-9.887-.931-13.545 2.728-3.518 3.523-4.625 8.94-2.725 13.561 1.42 3.454-.906 5.898-3.25 8.363-.83.874-1.664 1.749-2.335 2.674L10.947 23.034z"></path> </svg> <span>Fact-checked by Grok</span> </div> </div> </div> </div> </footer>  <script nonce="apetGH7ifSAJTF0lg3bArQ==">
+      // Icon buttons pop on click; data-motion picks a per-icon animation.
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.icon-btn');
+        if (!btn) return;
+        btn.removeAttribute('data-pop');
+        void btn.offsetWidth;
+        btn.setAttribute('data-pop', '1');
+        setTimeout(function () { btn.removeAttribute('data-pop'); }, 700);
+      }, true);
+    </script> <!-- Edit modal: suggest an edit to this article (new articles go through /suggest) --> <div id="contribute-backdrop" class="fixed inset-0 z-[70] bg-black/30 backdrop-blur-[2px] hidden"></div> <div id="contribute-modal" class="fixed inset-0 z-[71] flex items-start justify-center overflow-y-auto p-4 pt-[max(24px,9vh)] hidden" data-page-slug data-page-title="Article Not Found"> <div class="menu contribute-panel flex max-h-[calc(100vh-max(48px,18vh))] w-full max-w-[900px] flex-col overflow-hidden !rounded-[24px]" data-contribute-inner role="dialog" aria-modal="true" aria-labelledby="contribute-title"> <div class="contribute-view flex min-h-0 flex-1 flex-col" data-contribute-view="form"> <!-- Header --> <div class="flex items-start justify-between gap-6 px-7 pt-7"> <div class="min-w-0"> <h2 id="contribute-title" class="type-display !text-[28px] text-fg-primary">Suggest an edit</h2> <p id="contribute-desc" class="mt-1.5 text-[14px] leading-[1.5] text-fg-secondary">Spotted something off? Help us get it right.</p> </div> <button data-contribute-close class="icon-btn -mr-2 -mt-1 h-8 w-8 shrink-0" aria-label="Close"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg> </button> </div> <!-- Body --> <div class="min-h-0 flex-1 overflow-y-auto px-7 pb-2 pt-6"> <form id="contribute-edit-form" class="flex flex-col gap-5"> <div class="grid gap-7 md:grid-cols-[minmax(0,1fr)_260px] md:gap-8"> <!-- Editor --> <div class="flex min-w-0 flex-col gap-3"> <div class="flex items-baseline justify-between gap-3"> <label class="type-label !text-fg-primary" data-edit-proposed-label>Passage</label> <div class="flex items-center gap-3"> <button type="button" data-edit-reset class="type-hint link-quiet hidden">Reset</button> <button type="button" data-edit-context-clear class="type-hint link-quiet hidden">Edit something else</button> </div> </div> <div class="passage-surface"> <textarea data-edit-proposed rows="4" placeholder="Paste or write the corrected text, or just describe the fix on the right" class="passage-editor" spellcheck="true"></textarea> </div> <div data-edit-status class="type-hint flex items-center gap-2 px-1"> <span data-edit-status-dot class="inline-block h-1.5 w-1.5 rounded-full bg-fg-tertiary/60"></span> <span data-edit-status-text>No changes yet â edit the text above, or select just the words to change.</span> </div> <div data-edit-preview-wrap class="hidden"> <p data-edit-preview class="diff-text rounded-[12px] border border-border-l1 bg-surface-l1 px-4 py-3 text-[14px] leading-[1.7] text-fg-primary"></p> </div> </div> <!-- Reason and sources --> <div class="flex flex-col gap-5"> <div class="flex flex-col gap-2"> <div class="flex items-center justify-between"> <label class="type-label !text-fg-primary">Why this change?</label> <span data-edit-summary-count class="text-xs text-fg-tertiary"></span> </div> <textarea data-edit-summary rows="4" maxlength="1500" placeholder="What was wrong, and what's the correct information?" class="field w-full resize-none"></textarea> </div> <div> <div class="mb-2 flex items-baseline justify-between"> <label class="type-label !text-fg-primary">Sources <span class="font-normal text-fg-tertiary">(optional)</span></label> <span data-edit-evidence-count class="type-hint hidden"></span> </div> <div data-edit-evidence-scroll class="sources-scroll" data-fade="none"> <div data-edit-evidence-list class="flex flex-col gap-2"> <div class="source-row" data-source-row> <input data-edit-evidence type="url" placeholder="https://example.com/source" class="field w-full"> </div> </div> </div> <button type="button" data-edit-add-evidence class="mt-3 flex items-center gap-1 text-sm text-fg-secondary transition-colors hover:text-fg-primary"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+Add another source
+</button> </div> <p class="type-hint !text-[12.5px] !leading-[1.5]">Change only what's wrong and keep the rest as it was. A source lets Grok verify the fix.</p> </div> </div> <button type="submit" data-edit-submit disabled class="hidden">Submit edit</button> </form> <p data-contribute-status class="mt-3 hidden text-center text-sm"></p> </div> <!-- Footer --> <div class="flex items-center justify-between gap-3 border-t border-border-l1 px-5 py-4"> <span class="type-hint hidden sm:block">Missing a whole topic? <a href="/suggest" class="text-fg-secondary underline decoration-fg-primary/25 underline-offset-2 transition-colors hover:text-fg-primary">Suggest an article</a></span> <div class="flex items-center gap-2"> <button type="button" data-contribute-cancel class="pill pill-tertiary !text-fg-secondary hover:!text-fg-primary">Cancel</button> <button type="button" id="contribute-submit" class="pill pill-primary" disabled>Submit edit</button> </div> </div> </div> <!-- Sign-in view: shown in place of the form when submitting needs an account
+             (signed out, or the session ended). The draft is kept in localStorage. --> <div class="contribute-view contribute-auth" data-contribute-view="auth" hidden> <button data-contribute-close class="icon-btn absolute right-5 top-5 h-8 w-8" aria-label="Close"> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg> </button> <div class="contribute-auth-mark" aria-hidden="true"> <svg viewBox="0 0 72 72" width="72" height="72"> <circle class="contribute-auth-track" cx="36" cy="36" r="33" pathLength="100"></circle> <circle class="contribute-auth-ring" cx="36" cy="36" r="33" pathLength="100"></circle> </svg> <svg class="contribute-auth-g" viewBox="104 112 344 330" width="30" height="30"><path d="M442.218 143.111L415.107 216H410.218L419.107 165.333C423.107 140 399.996 128 361.773 128C303.107 128 261.773 142.222 219.996 188.889C176.885 236 150.218 308 150.218 351.556C150.218 400 179.551 429.778 231.551 429.778C263.107 429.778 290.662 421.778 306.662 409.333C310.662 406.667 312.44 403.111 314.662 395.556L351.551 303.556C354.662 295.111 351.551 293.778 344.44 293.778H289.773L291.551 286.222H422.662L420.885 293.778H402.218C396.44 293.778 391.996 295.111 390.218 300L349.329 406.667C317.773 419.111 272.885 435.556 230.662 435.556C156.44 435.556 109.773 397.333 109.773 342.667C109.773 296.889 141.773 237.333 193.329 189.778C242.662 144.444 296.44 120 355.996 120C394.218 120 423.996 128.889 442.218 143.111Z" fill="currentColor"></path></svg> </div> <h2 class="type-display !text-[26px] text-fg-primary" data-auth-title>Sign in to submit</h2> <p class="mt-2 max-w-[400px] text-[14.5px] leading-[1.55] text-fg-secondary" data-auth-copy>Your edit is saved on this device. Sign in and it'll be right here when you're back.</p> <div class="mt-6 flex flex-wrap items-center justify-center gap-2"> <a data-auth-signin href="#" class="pill pill-primary">Sign in</a> <button type="button" data-auth-back class="pill pill-tertiary !text-fg-secondary hover:!text-fg-primary">Back to the edit</button> </div> <p class="type-hint mt-5" data-auth-saved> <svg class="-mt-px mr-1 inline-block" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Draft saved
+</p> </div> </div> </div>  <script nonce="apetGH7ifSAJTF0lg3bArQ==">
+    (function(){
+      var backdrop = document.getElementById('contribute-backdrop');
+      var modal = document.getElementById('contribute-modal');
+      if (!backdrop || !modal) return;
+      var pageSlug = modal.getAttribute('data-page-slug') || '';
+      var pageTitle = modal.getAttribute('data-page-title') || '';
+      var titleEl = document.getElementById('contribute-title');
+      var descEl = document.getElementById('contribute-desc');
+      var statusEl = modal.querySelector('[data-contribute-status]');
+      var sharedSubmit = document.getElementById('contribute-submit');
+      var editForm = document.getElementById('contribute-edit-form');
+      var editSummary = modal.querySelector('[data-edit-summary]');
+      var editSummaryCount = modal.querySelector('[data-edit-summary-count]');
+      var editProposed = modal.querySelector('[data-edit-proposed]');
+      var editProposedLabel = modal.querySelector('[data-edit-proposed-label]');
+      var editSubmit = modal.querySelector('[data-edit-submit]');
+      var editEvidenceList = modal.querySelector('[data-edit-evidence-list]');
+      var editPreviewWrap = modal.querySelector('[data-edit-preview-wrap]');
+      var editPreview = modal.querySelector('[data-edit-preview]');
+      var editStatus = modal.querySelector('[data-edit-status]');
+      var editStatusText = modal.querySelector('[data-edit-status-text]');
+      var editReset = modal.querySelector('[data-edit-reset]');
+      var editCtxClear = modal.querySelector('[data-edit-context-clear]');
+      var signedIn = document.body.getAttribute('data-auth') === '1';
+      var accountUrl = 'https://accounts.x.ai';
+      var editContext = { originalContent: '', sectionTitle: '', editStartHeader: '', editEndHeader: '' };
+      var panelEl = modal.querySelector('[data-contribute-inner]');
+      var formView = modal.querySelector('[data-contribute-view="form"]');
+      var authView = modal.querySelector('[data-contribute-view="auth"]');
+      var authTitle = modal.querySelector('[data-auth-title]');
+      var authCopy = modal.querySelector('[data-auth-copy]');
+      var authSignin = modal.querySelector('[data-auth-signin]');
+      var authBack = modal.querySelector('[data-auth-back]');
+      var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var signInHref = accountUrl + '/check-login?redirect=grokipedia-com&return_to=' + encodeURIComponent(location.pathname);
+      authSignin.setAttribute('href', signInHref);
+
+      // ââ Draft kept across the sign-in round trip (30 minutes, this article only) ââ
+      var DRAFT_KEY = 'grokipedia-edit-draft';
+      var DRAFT_TTL = 30 * 60 * 1000;
+      function saveDraft() {
+        var evidence = [];
+        editEvidenceList.querySelectorAll('[data-edit-evidence]').forEach(function (inp) { if (inp.value.trim()) evidence.push(inp.value.trim()); });
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify({
+            slug: pageSlug, summary: editSummary.value, proposed: editProposed.value, evidence: evidence, context: editContext, at: Date.now(),
+          }));
+        } catch (e) {}
+      }
+      function takeDraft() {
+        try {
+          var raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return null;
+          var d = JSON.parse(raw);
+          if (!d || d.slug !== pageSlug || Date.now() - d.at > DRAFT_TTL) { if (d && Date.now() - d.at > DRAFT_TTL) localStorage.removeItem(DRAFT_KEY); return null; }
+          localStorage.removeItem(DRAFT_KEY);
+          return d;
+        } catch (e) { return null; }
+      }
+      function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+      // ââ Form â sign-in view, with the panel's height eased between them ââ
+      var viewTimer = null, settleTimer = null;
+      function setView(name) {
+        clearTimeout(viewTimer); clearTimeout(settleTimer);
+        panelEl.style.height = '';
+        [formView, authView].forEach(function (v) { v.removeAttribute('data-leaving'); v.removeAttribute('data-entering'); v.removeAttribute('data-settled'); });
+        formView.hidden = name !== 'form';
+        authView.hidden = name !== 'auth';
+        panelEl.setAttribute('data-view', name);
+      }
+      function switchView(name) {
+        var from = name === 'auth' ? formView : authView;
+        var to = name === 'auth' ? authView : formView;
+        if (!to.hidden && from.hidden) return;
+        clearTimeout(viewTimer); clearTimeout(settleTimer);
+        var h0 = panelEl.getBoundingClientRect().height;
+        panelEl.style.transition = 'none';
+        panelEl.style.height = h0 + 'px';
+        from.setAttribute('data-leaving', '1');
+        var go = function () {
+          from.hidden = true; from.removeAttribute('data-leaving');
+          to.hidden = false; to.removeAttribute('data-settled');
+          panelEl.style.height = 'auto';
+          panelEl.setAttribute('data-view', name);
+          var h1 = panelEl.getBoundingClientRect().height;
+          panelEl.setAttribute('data-view', name === 'auth' ? 'form' : 'auth');
+          panelEl.style.height = h0 + 'px';
+          void panelEl.offsetHeight;
+          panelEl.style.transition = '';
+          if (!reduceMotion) to.setAttribute('data-entering', '1');
+          panelEl.style.height = h1 + 'px';
+          panelEl.setAttribute('data-view', name);
+          var done = function (e) {
+            if (e && (e.target !== panelEl || e.propertyName !== 'height')) return;
+            panelEl.style.height = '';
+            panelEl.removeEventListener('transitionend', done);
+          };
+          panelEl.addEventListener('transitionend', done);
+          viewTimer = setTimeout(done, reduceMotion ? 0 : 480);
+          settleTimer = setTimeout(function () { to.removeAttribute('data-entering'); to.setAttribute('data-settled', '1'); }, reduceMotion ? 0 : 1300);
+          if (name === 'auth') authSignin.focus({ preventScroll: true });
+          else (editContext.originalContent ? editProposed : editSummary).focus({ preventScroll: true });
+        };
+        if (reduceMotion) go(); else viewTimer = setTimeout(go, 150);
+      }
+      function showAuthRequired(reason) {
+        saveDraft();
+        var what = editContext.originalContent ? 'edit' : 'suggestion';
+        var where = pageTitle ? ' to ' + pageTitle : '';
+        if (reason === 'expired') {
+          authTitle.textContent = 'Your session ended';
+          authCopy.textContent = 'Nothing is lost â your ' + what + where + ' is saved on this device. Sign in again and it will be right here.';
+        } else {
+          authTitle.textContent = 'Sign in to submit';
+          authCopy.textContent = 'Your ' + what + where + ' is saved on this device. Sign in and it will be right here when you are back.';
+        }
+        switchView('auth');
+      }
+      authBack.addEventListener('click', function () { switchView('form'); });
+
+      // ââ Word-level diff (mirrors lib/word-diff.ts) ââ
+      function wordDiff(before, after) {
+        var a = before.trim().split(/\s+/).filter(Boolean).slice(0, 400);
+        var b = after.trim().split(/\s+/).filter(Boolean).slice(0, 400);
+        var n = a.length, m = b.length, ops = [];
+        var push = function (t, w) { var l = ops[ops.length - 1]; if (l && l.type === t) l.text += ' ' + w; else ops.push({ type: t, text: w }); };
+        if (!n && !m) return ops;
+        if (!n) return [{ type: 'ins', text: b.join(' ') }];
+        if (!m) return [{ type: 'del', text: a.join(' ') }];
+        var lcs = []; for (var i = 0; i <= n; i++) lcs.push(new Uint16Array(m + 1));
+        for (var i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+        var i = 0, j = 0;
+        while (i < n && j < m) { if (a[i] === b[j]) { push('equal', a[i]); i++; j++; } else if (lcs[i + 1][j] >= lcs[i][j + 1]) { push('del', a[i]); i++; } else { push('ins', b[j]); j++; } }
+        while (i < n) push('del', a[i++]);
+        while (j < m) push('ins', b[j++]);
+        return ops;
+      }
+      function escHtml(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+      // A deletion immediately followed by an insertion is one replacement.
+      function countChanges(ops) {
+        var n = 0;
+        for (var i = 0; i < ops.length; i++) {
+          if (ops[i].type === 'equal') continue;
+          n++;
+          if (ops[i].type === 'del' && ops[i + 1] && ops[i + 1].type === 'ins') i++;
+        }
+        return n;
+      }
+      // Collapse long unchanged stretches to "â¦" with a few words of context on each side.
+      function compactOps(ops) {
+        var CONTEXT = 6, MIN_GAP = 14;
+        return ops.map(function (op, i) {
+          if (op.type !== 'equal') return op;
+          var words = op.text.split(' ');
+          var first = i === 0, last = i === ops.length - 1;
+          if (first && words.length > CONTEXT) return { type: 'equal', text: words.slice(-CONTEXT).join(' '), gapBefore: true };
+          if (last && words.length > CONTEXT) return { type: 'equal', text: words.slice(0, CONTEXT).join(' '), gapAfter: true };
+          if (!first && !last && words.length > MIN_GAP) return { type: 'equal', text: words.slice(0, CONTEXT).join(' ') + ' â¦ ' + words.slice(-CONTEXT).join(' ') };
+          return op;
+        });
+      }
+
+      // ââ Live status + preview ââ
+      function updatePreview() {
+        var original = (editContext.originalContent || '').trim();
+        var proposed = editProposed.value.trim();
+        if (!original) {
+          editStatus.classList.add('hidden');
+          editPreviewWrap.classList.add('hidden');
+          editReset.classList.add('hidden');
+          return;
+        }
+        editStatus.classList.remove('hidden');
+        var changed = proposed && proposed !== original;
+        editReset.classList.toggle('hidden', !changed);
+        editStatus.setAttribute('data-changed', changed ? '1' : '0');
+        if (!changed) {
+          editStatusText.textContent = proposed ? 'No changes yet â edit the text above, or select just the words to change.' : 'The passage is empty â this would remove it.';
+          editPreviewWrap.classList.add('hidden');
+          return;
+        }
+        var ops = wordDiff(original, proposed);
+        var n = countChanges(ops);
+        editStatusText.textContent = n + (n === 1 ? ' change' : ' changes') + ' â this is what Grok will review:';
+        editPreview.innerHTML = compactOps(ops).map(function (op) {
+          var t = escHtml(op.text) + ' ';
+          if (op.type === 'equal') return (op.gapBefore ? '<span class="text-fg-tertiary">â¦ </span>' : '') + '<span>' + t + '</span>' + (op.gapAfter ? '<span class="text-fg-tertiary">â¦</span>' : '');
+          return op.type === 'del' ? '<del>' + t + '</del>' : '<ins>' + t + '</ins>';
+        }).join('');
+        editPreviewWrap.classList.remove('hidden');
+      }
+      function autosize() {
+        editProposed.style.height = 'auto';
+        editProposed.style.height = Math.min(window.innerHeight * 0.44, Math.max(96, editProposed.scrollHeight)) + 'px';
+      }
+      editProposed.addEventListener('input', function () { autosize(); updatePreview(); });
+      editReset.addEventListener('click', function () {
+        editProposed.value = editContext.originalContent || '';
+        autosize(); updatePreview(); editProposed.focus();
+      });
+      editCtxClear.addEventListener('click', function () {
+        closeModal();
+        if (window.__toggleEditMode && !document.documentElement.hasAttribute('data-edit-mode')) window.__toggleEditMode();
+      });
+
+      function setEditContext(text, section) {
+        if (text) {
+          editProposedLabel.textContent = section ? 'Passage Â· ' + section : 'Passage';
+          editProposed.placeholder = '';
+          editCtxClear.classList.remove('hidden');
+        } else {
+          editProposedLabel.textContent = 'Corrected text (optional)';
+          editProposed.placeholder = 'Paste or write the corrected text, or just describe the fix on the right';
+          editCtxClear.classList.add('hidden');
+        }
+        autosize();
+        updatePreview();
+      }
+
+      // The footer's Submit mirrors the form's (hidden) submit button.
+      function syncSubmit() {
+        sharedSubmit.disabled = editSubmit.disabled;
+        sharedSubmit.textContent = editSubmit.textContent;
+      }
+      new MutationObserver(syncSubmit).observe(editSubmit, { attributes: true, childList: true, characterData: true, subtree: true });
+      sharedSubmit.addEventListener('click', function() {
+        if (editForm.requestSubmit) editForm.requestSubmit(); else editForm.dispatchEvent(new Event('submit', { cancelable: true }));
+      });
+      // â/Ctrl+Enter submits from either field.
+      modal.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !sharedSubmit.disabled) { e.preventDefault(); sharedSubmit.click(); }
+      });
+
+      function openModal(options) {
+        options = options || {};
+        if (!pageSlug) { window.location.href = '/suggest'; return; }
+        editSummary.value = '';
+        editSummaryCount.textContent = '';
+        editProposed.value = options.selectedText || '';
+        editSubmit.disabled = true;
+        editSubmit.textContent = signedIn ? 'Submit edit' : 'Sign in to submit';
+        editEvidenceList.innerHTML = sourceRowHtml(false);
+        requestAnimationFrame(updateSourcesFade);
+        editContext = {
+          originalContent: options.selectedText || '',
+          sectionTitle: options.sectionTitle || '',
+          editStartHeader: options.editStartHeader || '',
+          editEndHeader: options.editEndHeader || '',
+        };
+        setEditContext(editContext.originalContent, editContext.sectionTitle);
+        statusEl.classList.add('hidden');
+        setView('form');
+
+        var restore = options.restore;
+        if (restore) {
+          editSummary.value = restore.summary || '';
+          editProposed.value = restore.proposed || '';
+          var urls = (restore.evidence || []).length ? restore.evidence : [''];
+          editEvidenceList.innerHTML = urls.map(function (_, i) { return sourceRowHtml(i > 0); }).join('');
+          editEvidenceList.querySelectorAll('[data-edit-evidence]').forEach(function (inp, i) { inp.value = urls[i] || ''; });
+          requestAnimationFrame(updateSourcesFade);
+          statusEl.textContent = 'Draft restored â pick up where you left off.';
+          statusEl.className = 'mt-3 text-center text-sm text-fg-secondary fade-in';
+          statusEl.classList.remove('hidden');
+        }
+
+        var onPassage = !!editContext.originalContent;
+        titleEl.textContent = onPassage ? 'Edit passage' : 'Suggest an edit';
+        descEl.textContent = onPassage
+          ? (pageTitle || 'This article') + (editContext.sectionTitle ? ' Â· ' + editContext.sectionTitle : '') + ' â rewrite the text, say why, and Grok reviews it.'
+          : (pageTitle ? 'Spotted something off in ' + pageTitle + '? ' : 'Spotted something off? ') + 'Describe the fix, or pick a passage with edit mode.';
+        if (restore) { editSummary.dispatchEvent(new Event('input')); editProposed.dispatchEvent(new Event('input')); }
+        syncSubmit();
+
+        clearTimeout(closeTimer);
+        modal.removeAttribute('data-closing');
+        backdrop.removeAttribute('data-closing');
+        backdrop.classList.remove('hidden');
+        modal.classList.remove('hidden');
+        modal.setAttribute('data-open', '1');
+        document.body.style.overflow = 'hidden';
+        if(window.__ev)window.__ev('edit_open', pageSlug);
+
+        if (onPassage) { editProposed.focus(); editProposed.setSelectionRange(editProposed.value.length, editProposed.value.length); }
+        else editSummary.focus();
+        // The editor can only measure itself once the dialog is visible.
+        requestAnimationFrame(autosize);
+      }
+
+      var closeTimer = null;
+      function closeModal() {
+        if (modal.classList.contains('hidden') || modal.getAttribute('data-closing') === '1') return;
+        modal.removeAttribute('data-open');
+        modal.setAttribute('data-closing', '1');
+        backdrop.setAttribute('data-closing', '1');
+        document.body.style.overflow = '';
+        document.dispatchEvent(new CustomEvent('grokipedia:contribute-closed'));
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
+          backdrop.classList.add('hidden');
+          modal.classList.add('hidden');
+          modal.removeAttribute('data-closing');
+          backdrop.removeAttribute('data-closing');
+        }, reduce ? 0 : 190);
+      }
+
+      window.__openContributeModal = openModal;
+      if (signedIn && pageSlug) {
+        var draft = takeDraft();
+        if (draft && (draft.summary || draft.proposed)) {
+          setTimeout(function () {
+            var ctx = draft.context || {};
+            openModal({ selectedText: ctx.originalContent || '', sectionTitle: ctx.sectionTitle || '', editStartHeader: ctx.editStartHeader || '', editEndHeader: ctx.editEndHeader || '', restore: draft });
+          }, 500);
+        }
+      }
+      // New articles go through the full page.
+      window.__openSuggestArticle = function(initialTopic) { window.location.href = '/suggest' + (initialTopic ? '?q=' + encodeURIComponent(initialTopic) : ''); };
+
+      modal.querySelectorAll('[data-contribute-close], [data-contribute-cancel]').forEach(function(btn) {
+        btn.addEventListener('click', closeModal);
+      });
+      modal.addEventListener('click', function(e) {
+        var inner = modal.querySelector('[data-contribute-inner]');
+        if (inner && !inner.contains(e.target)) closeModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+      });
+
+      function updateEditCounters() {
+        var len = editSummary.value.length;
+        editSummaryCount.textContent = len > 0 ? (1500 - len) : '';
+        editSubmit.disabled = len === 0 || len > 1500;
+      }
+      editSummary.addEventListener('input', updateEditCounters);
+
+      var evidenceScroll = modal.querySelector('[data-edit-evidence-scroll]');
+      var evidenceCount = modal.querySelector('[data-edit-evidence-count]');
+      function sourceRowHtml(withRemove) {
+        return '<div class="source-row" data-source-row' + (withRemove ? ' data-enter="1"' : '') + '>' +
+          '<input data-edit-evidence type="url" placeholder="https://example.com/source" class="field w-full" />' +
+          (withRemove ? '<button type="button" class="source-remove" data-source-remove aria-label="Remove source"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' : '') +
+        '</div>';
+      }
+      // The list grows smoothly up to three rows, then scrolls.
+      var ROW = 44, GAP = 8, INSET = 8, MAX_ROWS = 3;
+      function syncSourcesHeight() {
+        var n = editEvidenceList.querySelectorAll('[data-source-row]:not([data-leaving])').length;
+        var shown = Math.min(MAX_ROWS, Math.max(1, n));
+        evidenceScroll.style.height = (shown * ROW + (shown - 1) * GAP + INSET) + 'px';
+      }
+      function updateSourcesFade() {
+        syncSourcesHeight();
+        var max = evidenceScroll.scrollHeight - evidenceScroll.clientHeight;
+        var fade = max <= 2 ? 'none' : evidenceScroll.scrollTop <= 2 ? 'bottom' : evidenceScroll.scrollTop >= max - 2 ? 'top' : 'both';
+        evidenceScroll.setAttribute('data-fade', fade);
+        var n = editEvidenceList.querySelectorAll('[data-source-row]:not([data-leaving])').length;
+        evidenceCount.textContent = n > 3 ? n + ' sources' : '';
+        evidenceCount.classList.toggle('hidden', n <= 3);
+      }
+      evidenceScroll.addEventListener('scroll', updateSourcesFade, { passive: true });
+      modal.querySelector('[data-edit-add-evidence]').addEventListener('click', function() {
+        editEvidenceList.insertAdjacentHTML('beforeend', sourceRowHtml(true));
+        var row = editEvidenceList.lastElementChild;
+        var inp = row.querySelector('input');
+        updateSourcesFade();
+        setTimeout(function () {
+          evidenceScroll.scrollTop = evidenceScroll.scrollHeight;
+          inp.focus({ preventScroll: true });
+          updateSourcesFade();
+        }, 320);
+        setTimeout(function () { row.removeAttribute('data-enter'); }, 340);
+      });
+      editEvidenceList.addEventListener('click', function (e) {
+        var rm = e.target.closest && e.target.closest('[data-source-remove]');
+        if (!rm) return;
+        var row = rm.closest('[data-source-row]');
+        row.setAttribute('data-leaving', '1');
+        row.style.height = row.offsetHeight + 'px';
+        void row.offsetHeight;
+        row.style.height = '0px';
+        updateSourcesFade();
+        setTimeout(function () { row.remove(); updateSourcesFade(); }, 270);
+      });
+
+      editForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var summary = editSummary.value.trim();
+        if (!summary || !pageSlug) return;
+        if (!signedIn) { showAuthRequired('signed-out'); return; }
+        if(window.__ev)window.__ev('edit_submit', pageSlug);
+        editSubmit.disabled = true;
+        editSubmit.textContent = 'Submittingâ¦';
+        statusEl.classList.add('hidden');
+
+        var evidence = [];
+        editEvidenceList.querySelectorAll('[data-edit-evidence]').forEach(function(inp) {
+          var url = inp.value.trim();
+          if (url) evidence.push({ url: url });
+        });
+
+        fetch('/api/create-edit-request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            slug: pageSlug,
+            type: 1,
+            summary: summary,
+            originalContent: editContext.originalContent,
+            proposedContent: editProposed.value.trim(),
+            sectionTitle: editContext.sectionTitle,
+            editStartHeader: editContext.editStartHeader,
+            editEndHeader: editContext.editEndHeader,
+            supportingEvidence: evidence,
+          })
+        })
+        .then(function(r) { return r.json().catch(function () { return {}; }).then(function(d) { return { ok: r.ok, status: r.status, data: d }; }); })
+        .then(function(res) {
+          if (res.ok && res.data.success) {
+            clearDraft();
+            closeModal();
+            document.dispatchEvent(new CustomEvent('grokipedia:edit-submitted'));
+          } else if (res.status === 401 || res.status === 403) {
+            editSubmit.disabled = false;
+            editSubmit.textContent = 'Submit edit';
+            showAuthRequired('expired');
+          } else {
+            statusEl.textContent = res.data.error || 'Something went wrong.';
+            statusEl.className = 'text-sm text-center mt-3 text-fg-secondary';
+            statusEl.classList.remove('hidden');
+            editSubmit.disabled = false;
+            editSubmit.textContent = 'Submit edit';
+          }
+        })
+        .catch(function() {
+          statusEl.textContent = 'Network error. Please try again.';
+          statusEl.className = 'text-sm text-center mt-3 text-fg-secondary';
+          statusEl.classList.remove('hidden');
+          editSubmit.disabled = false;
+          editSubmit.textContent = 'Submit edit';
+        });
+      });
+    })();
+    </script>  </body></html><!-- Keep at the top level: Astro only hoists styles outside expressions into
+     <head>. Emitted inline after the article, the entrance animation would
+     start only after the article had already painted. -->
