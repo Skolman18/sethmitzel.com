@@ -98,7 +98,7 @@
     else if (blocked(p.id)) btn = `<button class="cb-p-btn" disabled title="Federal anti-nepotism law">Barred</button>`;
     else if (target) btn = `<button class="cb-p-btn" data-pick="${p.id}">${at === target ? "Seated" : "Nominate"}</button>`;
     else btn = `<button class="cb-p-btn${at ? " alt" : ""}" data-nom="${p.id}">${at ? "Move" : "Nominate"}</button>`;
-    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name">${esc(p.name)}${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
+    return `<div class="cb-person${at ? " is-used" : ""}${isPres ? " is-pres" : ""}">${medal(p)}<div class="cb-p-txt"><div class="cb-p-name"><button class="cb-namebtn" data-info="${p.id}">${esc(p.name)}</button>${p.st ? `<span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</div><div class="cb-p-title">${esc(p.title)}</div>${why ? `<div class="cb-p-why">${esc(why)}</div>` : ""}${at ? `<span class="cb-p-seat">${isPres ? "" : "Nominated: " + esc(SEAT[at].s)}</span>` : ""}</div>${btn}</div>`;
   }
   function renderBank() {
     $("#cb-tabs").innerHTML = BANK_TABS.map((t) => `<button data-tab="${t.id}" class="${t.id === tab ? "on" : ""}" role="tab"${t.long ? ` title="${t.long}"` : ""}>${esc(t.t)}</button>`).join("");
@@ -155,7 +155,7 @@
         const h = cab()[sid], mine = h === id;
         return `<button class="cb-sug-seat${mine ? " on" : ""}" data-sugseat="${sid}" data-sugid="${id}"${mine ? " disabled" : ""} title="${h && !mine ? "Replaces " + esc(BY_ID[h].name) : ""}">${esc(SEAT[sid].s)}${h && !mine ? "<i>taken</i>" : ""}</button>`;
       }).join("");
-      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<b class="cb-sug-name">${esc(x.name)}</b><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span>${why ? `<p class="cb-sug-why">${esc(why)}</p>` : ""}${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}${btns ? `<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div>` : `<span class="cb-sug-lbl cb-sug-barred">Informal adviser only</span>`}</article>`;
+      return `<article class="cb-sug-card${at ? " is-used" : ""}">${circle ? `<span class="cb-sug-circle">${esc(circle)}</span>` : ""}<button class="cb-namebtn cb-sug-name" data-info="${x.id}">${esc(x.name)}</button><span class="cb-sug-title">${esc(x.title)}${x.st ? " · " + x.st : ""}</span>${why ? `<p class="cb-sug-why">${esc(why)}</p>` : ""}${at ? `<span class="cb-sug-at">Nominated: ${esc(SEAT[at].s)}</span>` : ""}${btns ? `<span class="cb-sug-lbl">Could serve as</span><div class="cb-sug-seats">${btns}</div>` : `<span class="cb-sug-lbl cb-sug-barred">Informal adviser only</span>`}</article>`;
     }).join("");
     box.innerHTML = `<div class="cb-panel-head cb-sug-head"><h2>Suggested Picks</h2><span class="cb-sug-for">${sugSeat ? `Best picks for ${esc(SEAT[sugSeat].t)} · ${shown.filter((c) => !seatOf(c[0])).length} available` : `People with real ties to President ${esc(p.name)} · ${open} still available`}</span><label class="cb-sug-pos"><span>Position</span><select id="cb-sug-pos"><option value="">All positions</option>${GROUPS.map((g) => `<optgroup label="${esc(g.t)}">${SEATS.filter((x) => x.g === g.id).map((x) => `<option value="${x.id}"${x.id === sugSeat ? " selected" : ""}>${esc(x.t)}${cab()[x.id] ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")}</select></label><button class="cb-sug-toggle" data-act="sug-toggle" aria-expanded="${sugOpen}">${sugOpen ? "Hide" : "Show"}</button></div>${sugOpen && !shown.length ? `<p class="cb-sug-empty">${st.pres === "custom" ? "Connections are built for the candidates in the field. Pick a position above to see the best fits for it." : "No close connections on file yet. Pick a position above to see the best fits for it."}</p>` : ""}${sugOpen && shown.length ? chips + `<div class="cb-scroll cb-sug-scroll"><button class="cb-arrow l" data-scroll="-1" aria-label="Scroll left" hidden>‹</button><div class="cb-sug-row">${cards}</div><button class="cb-arrow r" data-scroll="1" aria-label="Scroll right" hidden>›</button></div>` : ""}`;
     requestAnimationFrame(arrows);
@@ -218,6 +218,83 @@
     const top = grid.getBoundingClientRect().top + window.scrollY - tabs.offsetHeight - 8;
     if (window.scrollY > top) window.scrollTo(0, top);
   }
+
+  // ---------- profile cards ----------
+  const WIKI_SUM = {};
+  const GRP_NAME = { adm: "Trump administration", sen: "U.S. Senate", house: "U.S. House", gov: "Governors", former: "Former official", out: "Outside government" };
+  // why this person fits a seat, built from their record when there's no hand-written line
+  const REASONS = {
+    mil: [/veteran|army|navy|marine|air force|west point|pilot|green beret|seal|joint chiefs|military|guard/i, "Military service background"],
+    law: [/prosecutor|attorney general|lawyer|u\.s\. attorney|judge|justice|solicitor general|litigator|fbi|counsel/i, "Legal and law-enforcement background"],
+    money: [/ceo|hedge|bank|investor|wall street|executive|business|finance|economist|treasur|founder|capital|dealer|developer|cantor|bridgewater|carlyle/i, "Business and finance background"],
+    energy: [/oil|energy|fracking|natural resources|interior|utilit|bakken|public service commission/i, "Energy and natural resources background"],
+    health: [/physician|doctor|surgeon|health|medic|nih|fda|maha|pediatric/i, "Medical and health background"],
+    world: [/foreign|ambassador|intelligence|diplomat|national security|envoy|u\.n\.|state department|secretary of state|negotiat/i, "Foreign-policy and national security background"],
+    border: [/immigration|border|ice\b|homeland|law enforcement/i, "Immigration and security background"],
+    school: [/school|education|professor|teacher|universit|theorist/i, "Education background"],
+    ops: [/chief of staff|campaign|strategist|press|communications|host|commentator|spokes/i, "Political operations background"],
+    farm: [/farm|agricultur|rancher/i, "Farm and agriculture background"],
+    gov: [/governor/i, "Has run a state government"],
+  };
+  const SEAT_REASONS = { defense: ["mil", "world"], va: ["mil"], ag: ["law"], counsel: ["law"], treasury: ["money"], nec: ["money"], omb: ["money", "gov"], commerce: ["money"], sba: ["money"], ustr: ["money", "world"],
+    energy: ["energy", "money"], interior: ["energy", "gov"], epa: ["energy"], hhs: ["health"], state: ["world"], un: ["world"], nsa: ["world", "mil"], dni: ["world", "law"], cia: ["world", "mil"],
+    dhs: ["border", "law", "mil"], edu: ["school", "gov"], chief: ["ops", "gov"], press: ["ops"], agri: ["farm", "gov"], hud: ["gov", "money"], dot: ["gov", "money"], labor: ["gov"], vp: ["gov", "world"] };
+  // why this person fits a seat, built from their record and profile
+  function reasonFor(p, sid) {
+    const s = SEAT[sid], t = p.title.toLowerCase(), word = s.s.toLowerCase();
+    if (cab()[sid] === p.id) return "Holds this seat in your Cabinet now";
+    if (CURRENT[sid] === p.id) return "Holds this job in the Trump administration today";
+    if (/^fmr\./.test(t) && (t.includes(word) || t.includes(s.t.toLowerCase()))) return "Has already done this job";
+    const text = `${p.title} ${QUAL[p.id] || ""}`;
+    const keys = SEAT_REASONS[sid] || (s.fit ? s.fit.split(" ").flatMap((x) => SEAT_REASONS[x] || []) : []);
+    const hit = keys.map((k) => REASONS[k]).find(([re]) => re.test(text));
+    const cur = Object.keys(CURRENT).find((k) => CURRENT[k] === p.id && k !== sid);
+    const parts = [];
+    if (hit) parts.push(hit[1]);
+    if (cur) parts.push(`in the Cabinet today as ${SEAT[cur].s}`);
+    else if (/senator|senate/.test(t)) parts.push("senator who knows the confirmation process");
+    else if (/congress|house/.test(t) && !hit) parts.push("member of Congress who has worked on these issues");
+    else if (p.grp === "gov" && !hit) parts.push("has run a state government");
+    if (parts.length) { const r = parts.join(" · "); return r[0].toUpperCase() + r.slice(1); }
+    return p.grp === "out" ? "Brings outside experience to this area" : "Record lines up with this job";
+  }
+  function openInfo(pid) {
+    const p = BY_ID[pid]; if (!p) return;
+    infoFor = pid; renderInfo(); $("#cb-info").hidden = false;
+    const page = WIKI[pid] || p.name;
+    if (!WIKI_SUM[page]) {
+      WIKI_SUM[page] = "loading";
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page.replace(/ /g, "_"))}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { WIKI_SUM[page] = j && j.type !== "disambiguation" && j.extract && j.extract.includes(p.name.split(" ").pop().replace(/[^A-Za-zÀ-ÿ-]/g, "")) ? { text: j.extract, url: j.content_urls && j.content_urls.desktop.page } : "none"; if (infoFor === pid) renderInfo(); })
+        .catch(() => { WIKI_SUM[page] = "none"; if (infoFor === pid) renderInfo(); });
+    }
+  }
+  let infoFor = null;
+  function renderInfo() {
+    const p = BY_ID[infoFor]; if (!p) return;
+    const page = WIKI[p.id] || p.name, sum = WIKI_SUM[page];
+    const at = seatOf(p.id), pres = presPerson();
+    const tie = (CONNECTIONS[st.pres] || []).find((c) => c[0] === p.id);
+    const other = Object.keys(CONNECTIONS).filter((k) => k !== st.pres && CONNECTIONS[k].some((c) => c[0] === p.id)).map((k) => BY_ID[k].name);
+    const seats = SEATS.filter((s) => fitsSeat(p, s.id));
+    const tieSeats = tie && tie[2] ? tie[2].split(" ") : [];
+    seats.sort((a, b) => (tieSeats.includes(b.id) - tieSeats.includes(a.id)));
+    const bio = sum === "loading" || !sum ? `<p class="cb-i-muted">Loading background…</p>` : sum === "none" ? "" : `<p>${esc(sum.text)}</p>${sum.url ? `<a class="cb-i-src" href="${esc(sum.url)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}`;
+    const fitRows = blocked(p.id) ? `<p class="cb-i-warn">Federal anti-nepotism law bars a president from appointing a relative to the Cabinet. Could only advise informally.</p>` :
+      seats.length ? seats.map((s) => { const h = cab()[s.id]; const mine = h === p.id; return `<div class="cb-i-fit"><div><b>${esc(s.t)}</b><span>${esc(reasonFor(p, s.id))}${h && !mine ? ` · now held by ${esc(BY_ID[h].name)}` : ""}</span></div>${p.id === st.pres ? "" : `<button class="cb-sug-seat${mine ? " on" : ""}" data-sugseat="${s.id}" data-sugid="${p.id}"${mine ? " disabled" : ""}>${mine ? "Seated" : h ? "Swap in" : "Nominate"}</button>`}</div>`; }).join("") : `<p class="cb-i-muted">No obvious seat — you can still nominate anywhere.</p>`;
+    $("#cb-info-body").innerHTML = `
+      <p class="cb-eyebrow">${esc(GRP_NAME[p.grp])}${p.id === st.pres ? " · The President" : at ? " · Nominated: " + esc(SEAT[at].s) : ""}</p>
+      <h3 class="cb-i-name">${esc(p.name)}</h3>
+      <p class="cb-i-title">${esc(p.title)}${p.st ? ` · <span class="cb-p-st${p.party === "D" ? " d" : p.party === "I" ? " i" : ""}">${["sen", "house", "gov"].includes(p.grp) ? p.party + "-" : ""}${p.st}</span>` : ""}</p>
+      ${QUAL[p.id] ? `<p class="cb-i-qual">${esc(QUAL[p.id])}</p>` : ""}
+      ${tie ? `<div class="cb-i-sec"><h4>Ties to President ${esc(pres.name)}</h4><p class="cb-sug-why">${esc(tie[1])}</p>${tie[3] ? `<span class="cb-sug-circle">${esc(tie[3])}</span>` : ""}</div>` : ""}
+      <div class="cb-i-sec"><h4>Background</h4>${bio}</div>
+      <div class="cb-i-sec"><h4>Why they fit</h4>${fitRows}</div>
+      ${other.length ? `<p class="cb-i-also">Also tied to ${other.map(esc).join(", ")}</p>` : ""}
+      ${!blocked(p.id) && p.id !== st.pres ? `<div class="cb-m-btns">${at ? `<button class="cb-btn cb-btn-gold" data-act="info-replace">Replace in this seat</button>` : ""}<button class="cb-btn cb-btn-plain" data-nom="${p.id}">${at ? "Move to another seat…" : "Nominate to another seat…"}</button></div>` : ""}`;
+  }
+  const closeInfo = () => { $("#cb-info").hidden = true; infoFor = null; };
 
   // ---------- adding a position ----------
   function openAdd() {
@@ -340,22 +417,25 @@
   // ---------- events ----------
   document.addEventListener("click", (e) => {
     const t = e.target.closest("button, [data-seat], [data-pres]");
-    if (!t) { if (e.target.id === "cb-modal") closeModal(); return; }
+    if (!t) { if (e.target.id === "cb-modal") closeModal(); if (e.target.id === "cb-info") closeInfo(); return; }
     const d = t.dataset;
     if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
     if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
-    if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); return; }
+    if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); if (infoFor) renderInfo(); return; }
     if (d.delpos) { e.stopPropagation(); st.extras[st.pres] = extras().filter((x) => x.id !== d.delpos); delete cab()[d.delpos]; if (target === d.delpos) target = null; if (sugSeat === d.delpos) sugSeat = ""; save(); renderAll(); return toast("Position removed"); }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
-    if (d.seat) return setTarget(target === d.seat ? null : d.seat);
+    if (d.info) { e.stopPropagation(); return openInfo(d.info); }
+    if (d.seat) { if (cab()[d.seat] && target !== d.seat) return openInfo(cab()[d.seat]); return setTarget(target === d.seat ? null : d.seat); }
     if (d.tab) { tab = d.tab; const keep = $("#cb-tabs").scrollLeft; renderBank(); $("#cb-tabs").scrollLeft = keep; t.isConnected || $(`#cb-tabs [data-tab="${tab}"]`).scrollIntoView({ block: "nearest", inline: "nearest" }); $("#cb-list").scrollTop = 0; return; }
     if (d.pane) return pane(d.pane);
     if (d.pick) { const s = target; seat(s, d.pick); target = null; renderSeats(); renderBank(); if (window.matchMedia("(max-width: 760px)").matches) pane("cab"); return; }
-    if (d.nom) return openModal(d.nom);
+    if (d.nom) { closeInfo(); return openModal(d.nom); }
     switch (d.act) {
       case "close": return closeModal();
       case "addpos": return openAdd();
+      case "info-close": return closeInfo();
+      case "info-replace": { const s = seatOf(infoFor); closeInfo(); return setTarget(s); }
       case "add-close": $("#cb-add").hidden = true; return;
       case "add-confirm": return confirmAdd();
       case "sug-toggle": sugOpen = !sugOpen; try { localStorage.setItem("cb-sug", sugOpen ? "1" : "0"); } catch (e) {} return renderSug();
@@ -380,7 +460,7 @@
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
+    if (e.key === "Escape") { if (!$("#cb-info").hidden) closeInfo(); else if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
   });
   $("#cb-m-seat").addEventListener("change", note);

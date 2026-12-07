@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="cabinet-builder.css?v=9">
+<link rel="stylesheet" href="cabinet-builder.css?v=10">
 </head>
 <body class="cb-page">
 <header class="cb-top">
@@ -124,6 +124,14 @@
   </div>
 </div>
 
+<!-- Profile card -->
+<div class="cb-modal cb-info" id="cb-info" hidden>
+  <div class="cb-modal-card cb-info-card" role="dialog" aria-modal="true" aria-label="Profile">
+    <button class="cb-x" data-act="info-close" aria-label="Close">×</button>
+    <div id="cb-info-body"></div>
+  </div>
+</div>
+
 <!-- Add a position -->
 <div class="cb-modal" id="cb-add" hidden>
   <div class="cb-modal-card" role="dialog" aria-modal="true" aria-labelledby="cb-add-h">
@@ -162,6 +170,7 @@
 <div class="cb-toast" id="cb-toast" role="status"></div>
 
 <script src="cabinet-builder-data.js?v=7"></script>
-<script src="cabinet-builder.js?v=10"></script>
+<script src="cabinet-builder-bios.js?v=1"></script>
+<script src="cabinet-builder.js?v=12"></script>
 </body>
 </html>
