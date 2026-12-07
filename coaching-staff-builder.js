@@ -433,7 +433,7 @@
               : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
           </section>
           <section class="csb-tc-face csb-tc-back" aria-label="About">
-            <div class="csb-tc-head"><span>Scouting report</span>${photo ? `<img class="csb-tc-photo-sm" src="${photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
+            <div class="csb-tc-head"><span>Scouting report</span></div>
             ${facts.length ? `<ul class="csb-tc-tags">${facts.map(f => `<li${/Illustrated|Bleacher/.test(f) ? ' class="hot"' : ''}>${esc(f)}</li>`).join('')}</ul>` : ''}
             ${bio}
             ${page && sum && sum !== 'loading' && sum !== 'none' ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
