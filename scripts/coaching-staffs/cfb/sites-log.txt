@@ -1,4 +1,4 @@
-2026-12-07 03:36 UTC: 12 of 138 schools updated from official sites
+2026-12-07 03:40 UTC: 12 of 138 schools updated from official sites
 KEPT  Air Force Falcons: error NameError: name 'KEEP' is not defined
 KEPT  Akron Zips: error NameError: name 'KEEP' is not defined
 KEPT  Alabama Crimson Tide: error NameError: name 'KEEP' is not defined
@@ -160,9 +160,9 @@ NOTE  UAB Blazers: site lists Rip Scherer as head coach; kept Alex Mortensen
 NOTE  Washington Huskies: site lists Allie Banducci as head coach; kept Jedd Fisch
 NOTE  West Virginia Mountaineers: site lists Isaac Miller as head coach; kept Rich Rodriguez
 OK    Arkansas State Red Wolves: 21 coaches from https://astateredwolves.com/sports/football/coaches
-OK    Florida Atlantic Owls: 20 coaches from https://fausports.com/sports/football/roster
+OK    Florida Atlantic Owls: 17 coaches from https://fausports.com/sports/football/coaches
 OK    Florida Gators: 51 coaches from https://floridagators.com/sports/football/coaches
-OK    Houston Cougars: 30 coaches from https://uhcougars.com/sports/football/roster
+OK    Houston Cougars: 27 coaches from https://uhcougars.com/sports/football/coaches
 OK    Illinois Fighting Illini: 36 coaches from https://fightingillini.com/sports/football/staff
 OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/coaches
 OK    Middle Tennessee Blue Raiders: 25 coaches from https://goblueraiders.com/sports/football/coaches
