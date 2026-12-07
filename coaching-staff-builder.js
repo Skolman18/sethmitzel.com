@@ -197,23 +197,15 @@
     'Joe Judge', 'Dennis Allen', 'Gus Bradley', 'Steve Spagnuolo', 'Vance Joseph', 'Mike Pettine', 'Brian Callahan', 'Dom Capers', 'Raheem Morris',
     'Matt Eberflus', 'Jonathan Gannon', 'Brian Flores', 'Kliff Kingsbury', 'Todd Monken', 'Arthur Smith', 'Jim Schwartz', 'Mike Zimmer', 'Wade Phillips']);
   function realism(c, role) {
+    // college coaches are free agents to the NFL: any college coach, head coaches included, can take any NFL job
+    if (c.src === 'cfb') return '';
     const r = lvl(role), hot = D.hot && D.hot.list[c.n];
     if (MARQUEE.has(c.n) && role !== 'HC') return `${c.n} would only come back as a head coach`;
-    if (c.src === 'cfb' && c.r === 'HC' && role === 'HC' && /FCS/.test(c.conf || '') && hot !== 'hc')
-      return `${c.n} is an FCS head coach; that's not a jump teams make straight to an NFL head coaching job`;
-    if (c.src === 'cfb' && c.r === 'HC') {
-      if (TOP_COLLEGE_HC.has(c.n) && role !== 'HC') return `${c.n} wouldn't leave his head coaching job at ${school(c.team)} for anything less than an NFL head coaching job`;
-      if (r < 4) return `${c.n} is the head coach at ${school(c.team)}; he'd only leave to run a staff or call plays`;
-    }
     if (c.src === 'former' && c.r === 'HC' && r < 4) return `${c.n} has been a head coach; he'd only come back as a head coach or coordinator`;
     if (EX_HC_ASST.has(c.n) && r < 3) return `${c.n} has been a head coach; a position coach job isn't realistic`;
     if (c.src === 'former' && c.r !== 'HC' && r < lvl(c.r)) return `${c.n} last worked as a ${ROLE[c.r] ? ROLE[c.r].n.toLowerCase() : 'coordinator'}; that would be a step down`;
-    // big jumps that don't happen
-    if (role === 'HC' && hot !== 'hc' && !beenHC(c)) {
-      if (c.src === 'cfb') return `College assistants don't get hired straight into NFL head coaching jobs`;
-      if (lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
-    }
-    if ((role === 'OC' || role === 'DC') && c.src === 'cfb' && lvl(c.r) < 3 && c.r !== 'HC') return `A college position coach wouldn't be hired straight in as an NFL coordinator`;
+    // NFL to NFL: a position coach doesn't jump straight to head coach
+    if (role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
     return '';
   }
   function blockReason(c, role, always) {
@@ -296,7 +288,7 @@
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
       </div>
-      <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL contract rules, no lateral moves, and only jobs a coach would actually take' : 'Realistic hiring off: anyone can be hired for any job'}</span>
+      <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL-to-NFL moves must be promotions; college coaches can take any job' : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">
         <div class="csb-sec-label">Head coach</div>
