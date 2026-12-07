@@ -2,14 +2,14 @@ HC: Kirby Smart
 OC: Mike Bobo
 DC: Travaris Robinson & Glenn Schumann
 ST: Kirk Benedict
-Mike Bobo | John and Alice Sands - Quarterbacks Coach
+Mike Bobo | Quarterbacks Coach
 James Coley | Assistant Coach - Wide Receivers
 Josh Crawford | Assistant Coach - Running Backs
 Todd Hartley | Assistant Head Coach - Tight Ends
 Larry Knight | Assistant Coach - Outside Linebackers
 Phil Rauscher | Assistant Coach - Offensive Line
 Travaris Robinson | Safeties Coach
-Glenn Schumann | Fain & Billy Slaughter - Inside Linebackers
+Glenn Schumann | Inside Linebackers
 Tray Scott | Assistant Coach - Defensive Line
 Andrew Thacker | Assistant Coach - Nickels/Stars
 Donte Williams | Associate Head Coach - Defensive Backs
@@ -34,7 +34,6 @@ Javier King | Assistant Quality Control - Special Teams
 Edmund Kugbila | Quality Control Coordinator
 John Lilly | Senior Offensive Assistant
 Garrett Murphy | Defensive Quality Control
-Hunter Parker | Coordinator of Football Administration
 Tyler Phelps | Assistant Quality Control - Offense
 Adam Ray | Special Teams Analyst
 Gordon Redfield-Gale | Assistant Quality Control - Defense
@@ -44,6 +43,6 @@ Mo Smith | Assistant Quality Control - Defense
 Brandon Streeter | Quarterbacks Coach
 Brandon Webster | Football Video Coordinator
 David Whitlow | Assistant Quality Control - Offense
+Caden Williams | Analyst
 Javon Wims | Assistant Quality Control - Offense
 Darius Zorin | Assistant Quality Control - Special Teams
-Matt Lucas | Rehabilitation Coordinator - Football

@@ -2,11 +2,11 @@ HC: Jake Dickert
 OC: Rob Ezell & Dan Enos
 DC: Scottie Hazelton & Freddie Banks
 ST: Nick Whitworth
-Justin Kramer | Baker Family Assistant Head Coach
+Justin Kramer | Assistant Head Coach
 Dan Enos | Quarterbacks
 Jared Kaster | Offensive Line
 Effrem Reed | Running Backs
-Dyrell Roberts | The Balogh Family Football Assistant Coach for Wide Receivers
+Dyrell Roberts | Football Assistant Coach for Wide Receivers
 Wesley Beschorner | Tight Ends
 Freddie Banks | Safeties
 Peter Kaligis | Defensive Tackles
@@ -27,4 +27,3 @@ Tarik Muse | Assistant Strength and Conditioning Coach
 David Terrebonne | Assistant Strength and Conditioning Coach
 Brent Vernon | Chief of Staff
 Giovanni Contreras | Assistant Video Coordinator
-Nick Lott | Coordinator of Football Creative Content

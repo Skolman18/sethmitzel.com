@@ -1,42 +1,12 @@
-## Rice Owls
-/sports/football/coaches -> https://riceowls.com/sports/football/coaches: 970567 bytes, 28 rows, 3 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://riceowls.com/sports/football/roster/coaches: 519252 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://riceowls.com/sports/football/roster: 2847793 bytes, 28 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://riceowls.com/sports/football/staff: 1035036 bytes, 25 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://riceowls.com/sports/fball/coaches: 439529 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://riceowls.com/sports/m-footbl/coaches: 439538 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-  Scott Abell | Dunlevie Family Head Football Coach
-  Wayne Lineburg | Assistant Head Coach/Tight Ends
-  Vince Munch | Offensive Coordinator/Offensive Line
-  Jon Kay | Defensive Coordinator
-  Porter Abell | Pass Game Coordinator/Quarterbacks
-  Austin Eisenhofer | Run Game Coordinator/Inside Receivers
-  Mark Hogan | Linebackers/Special Teams Coordinator
-  Brian Brown | Outside Receivers
-  Kerry Cooks | Safeties
-  Tevin Madison | Cornerbacks
-  Eli Rasheed | Defensive Line
-  Johnathan Wilson | Running Backs
-  Clay Davie | Assistant Offensive Line
-  Tafon Mainsah | Assistant Safeties
-  Nick Schrage | Assistant Special Teams
-  Mario Magana Jr. | Defensive Graduate Assistant
-  Kyle Persons | Defensive Graduate Assistant
-  Izeya Floyd | Offensive Graduate Assistant
-  Eli Turner Jr | Offensive Graduate Assistant
-  Lew Caralla | Head Strength & Conditioning Coach
-  Corey Bell | Associate Strength & Conditioning Coach
-  Colin Belvin | Assistant Strength & Conditioning Coach / Director of Football Sports Science
-  Gage Gambrell | Assistant Strength & Conditioning Coach
-  Sydney Davis | Director of Internal Operations/Assistant to the Head Coach
-  Ryan Haworth | Video Coordinator
 ## Temple Owls
 /sports/football/coaches -> https://owlsports.com/sports/football/coaches: 1044119 bytes, 25 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://owlsports.com/sports/football/roster/coaches: 602444 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://owlsports.com/sports/football/roster: 2894299 bytes, 25 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://owlsports.com/sports/football/staff: 2313137 bytes, 110 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://owlsports.com/sports/fball/coaches: 531838 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://owlsports.com/sports/m-footbl/coaches: 531848 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/roster/coaches -> https://owlsports.com/sports/football/roster/coaches: 602443 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://owlsports.com/sports/football/roster: 2894072 bytes, 25 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://owlsports.com/sports/football/staff: 2313664 bytes, 114 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
+/sports/fball/coaches -> https://owlsports.com/sports/fball/coaches: 532367 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://owlsports.com/sports/m-footbl/coaches: 532376 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+https://owlsports.com/sports/football/roster/season/2026/staff: HTTP 404
+/sports/football/roster/staff -> https://owlsports.com/sports/football/roster/staff: 602436 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   K.C. Keeler | Head Coach
   Henry Baker | Assistant Head Coach / Interim Defensive Coordinator / Cornerbacks
   Keith Dudzinski | Linebackers
@@ -65,10 +35,12 @@
 ## UTSA Roadrunners
 https://goutsa.com/sports/football/coaches: HTTP 404
 https://goutsa.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://goutsa.com/sports/football/roster: 2054019 bytes, 28 rows, 2 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://goutsa.com/sports/football/roster: 2054020 bytes, 28 rows, 2 known, markers=__NUXT,wmt,<table
 https://goutsa.com/sports/football/staff: HTTP 404
 https://goutsa.com/sports/fball/coaches: HTTP 404
 https://goutsa.com/sports/m-footbl/coaches: HTTP 404
+https://goutsa.com/sports/football/roster/season/2026/staff: HTTP 404
+https://goutsa.com/sports/football/roster/staff: HTTP 404
   Jess Loepp | Defensive Coordinator/Safeties
   Rick Bowie | Offensive Coordinator
   Kurt Traylor | Run Game Coordinator/Offensive Line
@@ -94,68 +66,6 @@ https://goutsa.com/sports/m-footbl/coaches: HTTP 404
   Shawn Lewis | Player Development Coordinator
   Alex Nicasio | Football Video Coordinator
   Allison Maguire | Football Creative Coordinator
-## Boston College Eagles
-/sports/football/coaches -> https://bceagles.com/sports/football/coaches: 1122449 bytes, 26 rows, 2 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://bceagles.com/sports/football/roster/coaches: 521590 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://bceagles.com/sports/football/roster: 3599419 bytes, 26 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://bceagles.com/sports/football/staff: 1359050 bytes, 26 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://bceagles.com/sports/fball/coaches: 414856 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://bceagles.com/sports/m-footbl/coaches: 414867 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-  Bill O'Brien | Gregory P. Barber ’69 and Family Head Coach/ Edward F. Connelly Offensive Coordinator
-  Ted Roof | Kevin T. Fee Family Defensive Coordinator
-  Matt Thurin | Special Teams Coordinator/Safeties
-  Ben Albert | Defensive Line
-  Kurt Anderson | Offensive Line
-  Joe Dailey | Wide Receivers
-  Jonathan DiBiaso | Matt and Rebecca Carroll Family Quarterbacks Coach
-  Mike Hart | Running Backs
-  Jules Montinar | Defensive Backs
-  Dan O'Brien | Linebackers
-  Karmichael Dunbar | Assistant Strength & Conditioning
-  Tevin Geddis | Assistant Strength & Conditioning
-  Tim Jackson | Assistant Strength & Conditioning
-  Steve Tatekawa | Assistant Strength & Conditioning
-  Rob Chudzinski | Senior Offensive Analyst
-  Nick McGriff | Special Teams Analyst
-  Brent Alexander | Defensive Analyst
-  Tito Pasqualoni | Defensive Analyst
-  Jashon Cornell | Defensive Analyst
-  Ryan Finck | Offensive Analyst
-  Andrew Sartori | Offensive Analyst
-  Eli Kosanovich | Offensive Analyst
-  Andrew Breiner | Offensive Analyst
-  Tanner Brandimarte | Offensive Graduate Assistant
-  Dominic Cuono | Defensive Graduate Assistant
-## California Golden Bears
-/sports/football/coaches -> https://calbears.com/sports/football/coaches: 1348667 bytes, 36 rows, 19 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://calbears.com/sports/football/roster/coaches: 699662 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://calbears.com/sports/football/roster: 3849007 bytes, 36 rows, 19 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://calbears.com/sports/football/staff: 3464843 bytes, 148 rows, 19 known, markers=s-person-card,sidearm,__NUXT,firstName
-  Ron Rivera | Travers Family Head Football Coach
-  Nick Rolovich | Offensive Coordinator
-  Michael Hutchings | Defensive Coordinator
-  Jordan Somerville | Offensive Coordinator
-  Zach Tinker | Special Teams Coordinator
-  Ike Hilliard | Wide Receivers/Co-Offensive Coordinator
-  Steve Haunga | Tight Ends/Run Game Coordinator
-  Keith Bhonapha | Associate Head Coach/Running Backs
-  Pat McCann | Offensive Pass Game Coordinator
-  Famika Anae | Offensive Line
-  Da'Von Brown | Defensive Backs/Co-Defensive Coordinator
-  Keith Heyward | Defensive Pass Game Coordinator
-  Darrion Daniels | Defensive Line/Pass Rush Specialist
-  Bryan Barraza | Edge
-  Bob Gregory | Inside Linebackers
-  Connor Boyd | Safeties
-  Jeff McDaniels | Assistant Quarterbacks
-  Geoff McArthur | Assistant Wide Receivers
-  Mike Saffell | Assistant To Offensive Coordinator
-  Ryan Barry | Assistant To Defensive Coordinator
-  Eddy McGilvra | Assistant Defensive Line
-  Lorenzo Alexander | Assistant Edge
-  Sione Ta'ufo'ou | Assistant Inside Linebackers
-  Duke DaRe | Assistant Defensive Backs
-  Rahul Shrestha | Assistant Running Backs
 ## Georgia Tech Yellow Jackets
 https://ramblinwreck.com/sports/football/coaches: HTTP 404
 https://ramblinwreck.com/sports/football/roster/coaches: HTTP 404
@@ -163,6 +73,8 @@ https://ramblinwreck.com/sports/football/roster: HTTP 404
 https://ramblinwreck.com/sports/football/staff: HTTP 404
 https://ramblinwreck.com/sports/fball/coaches: HTTP 404
 https://ramblinwreck.com/sports/m-footbl/coaches: HTTP 404
+https://ramblinwreck.com/sports/football/roster/season/2026/staff: HTTP 404
+https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 ## Miami Hurricanes
 /sports/football/coaches -> https://miamihurricanes.com/sports/football/roster#staff: 1583215 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://miamihurricanes.com/sports/football/roster/coaches: HTTP 404
@@ -170,53 +82,27 @@ https://miamihurricanes.com/sports/football/roster/coaches: HTTP 404
 https://miamihurricanes.com/sports/football/staff: HTTP 404
 https://miamihurricanes.com/sports/fball/coaches: HTTP 404
 https://miamihurricanes.com/sports/m-footbl/coaches: HTTP 404
+https://miamihurricanes.com/sports/football/roster/season/2026/staff: HTTP 404
+https://miamihurricanes.com/sports/football/roster/staff: HTTP 404
 
-## Pittsburgh Panthers
-/sports/football/coaches -> https://pittsburghpanthers.com/sports/football/coaches: 1071832 bytes, 26 rows, 3 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://pittsburghpanthers.com/sports/football/roster/coaches: 385573 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://pittsburghpanthers.com/sports/football/roster: 3509191 bytes, 26 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://pittsburghpanthers.com/sports/football/staff: 2666167 bytes, 102 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName
-  Pat Narduzzi | Chris Bickell '97 Head Football Coach
-  Harlon Barnett | Safeties/Assistant Head Coach
-  Cory Sanders | Defensive Coordinator
-  Kade Bell | Offensive Coordinator / Quarterbacks
-  Mike Priefer | Special Teams Coordinator
-  Joe Bowen | Linebackers/Run Game Coordinator
-  Archie Collins | Secondary
-  Tim Daoust | Defensive Line
-  Jeremy Darveau | Offensive Line
-  Brent Davis | Tight Ends
-  Lindsey Lamar | Running Backs
-  JJ Laster | Wide Receivers
-  Michael Stacchiotti | Head Strength and Conditioning Coach
-  Mike Priefer Jr. | Assistant Special Teams/STAR
-  Michael Craig | Senior Defensive Assistant
-  Trent Turknett | Offensive Quality Control
-  Mike Fuhrman | Defensive Quality Control
-  Jacob Floyd | Offensive Assistant
-  LaVonne Gauthney | Offensive Assistant
-  Collin Geier | Defensive Assistant
-  Malik Hollings | Defensive Assistant
-  Blake Robles | Senior Analyst
-  Sam Medlock | Assistant Strength and Conditioning Coach (FB)
-  Michael Ray | Assistant Strength and Conditioning Coach (FB)
-  Parker Showers | Assistant Strength and Conditioning Coach (FB)
 ## Stanford Cardinal
 https://gostanford.com/sports/football/coaches: HTTP 404
 https://gostanford.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://gostanford.com/sports/football/roster: 2328053 bytes, 21 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://gostanford.com/sports/football/roster: 2328054 bytes, 21 rows, 0 known, markers=__NUXT,wmt
 https://gostanford.com/sports/football/staff: HTTP 404
 https://gostanford.com/sports/fball/coaches: HTTP 404
 https://gostanford.com/sports/m-footbl/coaches: HTTP 404
+https://gostanford.com/sports/football/roster/season/2026/staff: HTTP 404
+https://gostanford.com/sports/football/roster/staff: HTTP 404
   Nate Kaczor | Special Teams Coordinator
   Malcolm Agnew | Running Backs
-  Brian Bratton | The Krishnamurthi Wide Receivers Coach
+  Brian Bratton | Wide Receivers Coach
   Nate Byham | Tight Ends
   Keli'i Kekuewa | Offensive Line
-  Brian Lindgren | Kevin M. Hogan Quarterbacks Coach • Passing Game Coordinator
+  Brian Lindgren | Quarterbacks Coach • Passing Game Coordinator
   Jamey Mosley | Defensive Line
   Andy Thompson | Inside Linebackers
-  Kodi Whitfield | Couch Family Safeties Coach
+  Kodi Whitfield | Safeties Coach
   Tsuyoshi Kawata | Offensive Quality Control Analyst
   Sean Davis | Assistant - Tight Ends
   Dylan Cruz | Assistant - Wide Receivers
@@ -229,72 +115,15 @@ https://gostanford.com/sports/m-footbl/coaches: HTTP 404
   Ryan Burns | Special Assistant to the Head Coach
   Adonis Ables | Assistant Sports Performance Coach
   Bryan Schultz | Football Alumni Coordinator
-## Virginia Cavaliers
-https://virginiasports.com/sports/football/coaches: HTTP 404
-https://virginiasports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://virginiasports.com/sports/football/roster: 2817183 bytes, 21 rows, 14 known, markers=__NUXT,wmt
-https://virginiasports.com/sports/football/staff: HTTP 404
-https://virginiasports.com/sports/fball/coaches: HTTP 404
-https://virginiasports.com/sports/m-footbl/coaches: HTTP 404
-  Tony Elliott | The Fralin Family Head Football Coach
-  Des Kitchings | Offensive Coordinator/Tight Ends
-  John Rudzinski | Defensive Coordinator
-  Keith Gaither | Special Teams Coordinator/Running Backs
-  Kevin Downing | Associate Head Coach/Defensive Line Specialist
-  Mike Adams | Linebackers
-  ShaDon Brown | Cornerbacks
-  Curome Cox | Safeties/Defensive Passing Game Coordinator
-  Taylor Lamb | Quarterbacks
-  Adam Mims | Wide Receivers
-  Joey Orck | Offensive Line
-  Chris Slade | Defensive Ends
-  Patrick Ashford | Assistant Tight Ends Coach
-  Kam Butler | Assistant Defensive Line Coach
-  Jonathan Celestin | Assistant Defensive Backs Coach
-  Coy DeWeese | Assistant Linebackers Coach
-  Davis Lewandowski | Assistant Wide Receivers Coach
-  Isaiah Macklin | Assistant Running Backs Coach
-  Landon Martin | Assistant Offensive Line Coach
-  Drew Meyer | Assistant Special Teams Coach
-  Mike Moore | Assistant Defensive Line Coach
-## Arizona State Sun Devils
-/sports/football/coaches -> https://thesundevils.com/sports/football/roster#coaches: 2332022 bytes, 24 rows, 2 known, markers=sidearm,__NUXT,wmt
-https://thesundevils.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://thesundevils.com/sports/football/roster: 2332022 bytes, 24 rows, 2 known, markers=sidearm,__NUXT,wmt
-https://thesundevils.com/sports/football/staff: HTTP 404
-https://thesundevils.com/sports/fball/coaches: HTTP 404
-https://thesundevils.com/sports/m-footbl/coaches: HTTP 404
-  Kenny Dillingham | Swette Family Endowed Football Coach
-  Hines Ward | Associate Head Coach, Wide Receivers
-  Brian Ward | Defensive Coordinator
-  Jack Nudo | Special Teams Coordinator
-  Bryan Carrington | Assistant Head Coach / Def. Passing Game Coordinator
-  A.J. Cooper | Assistant Coach, Linebackers / Run Game Coordinator
-  Diron Reynolds | Assistant Coach, Defensive Line
-  Shaun Aguano | Assistant Coach, Running Backs
-  Saga Tuitele | Assistant Coach, Offensive Line
-  Jason Mohns | Assistant Coach, Tight Ends
-  Jeremy Platt | Assistant Quarterbacks Coach
-  Trenton Bourguet | Assistant Wide Receivers Coach
-  Omar Farman | Assistant Coach, Assistant Tight Ends
-  Ty Barrett | Assistant Coach, Offensive Line
-  Vince Amey | Assistant Coach, Assistant Defensive Line
-  Corey Chamblin | Senior Offensive Analyst
-  George Hicks | Assistant Defensive Backs Coach
-  Grant O’Brien | Assistant Linebackers Coach
-  Demetrice Martin | Senior Defensive Assistant
-  Michael Scifres | Specialists Coach
-  Leif Fautanu | Defensive Analyst
-  Colby Kitson | Quality Control, Running Backs
-  Cannen Siegel | Quality Control, Defensive Backs
-  Travis Ward | Quality Control, Offensive Line
 ## Baylor Bears
 /sports/football/coaches -> https://baylorbears.com/sports/football/coaches: 1237691 bytes, 22 rows, 2 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://baylorbears.com/sports/football/roster/coaches: 710360 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://baylorbears.com/sports/football/roster: 3481180 bytes, 22 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://baylorbears.com/sports/football/staff: 2798005 bytes, 89 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
+/sports/football/roster/coaches -> https://baylorbears.com/sports/football/roster/coaches: 710361 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://baylorbears.com/sports/football/roster: 3481179 bytes, 22 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://baylorbears.com/sports/football/staff: 2797957 bytes, 89 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName
 /sports/fball/coaches -> https://baylorbears.com/sports/fball/coaches: 631869 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://baylorbears.com/sports/m-footbl/coaches: 631880 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://baylorbears.com/sports/m-footbl/coaches: 631879 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+https://baylorbears.com/sports/football/roster/season/2026/staff: HTTP 404
+/sports/football/roster/staff -> https://baylorbears.com/sports/football/roster/staff: 710351 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Joe Klanderman | Interim Head Coach | Defensive Coordinator (Safeties)
   Khenon Hall | Associate Head Coach (Running Backs)
   Jake Spavital | Offensive Coordinator (Quarterbacks)
@@ -320,10 +149,7 @@ https://thesundevils.com/sports/m-footbl/coaches: HTTP 404
 ## Cincinnati Bearcats
 https://gobearcats.com/sports/football/coaches: HTTP 404
 https://gobearcats.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://gobearcats.com/sports/football/roster: 2405131 bytes, 24 rows, 10 known, markers=__NUXT,wmt
-https://gobearcats.com/sports/football/staff: HTTP 404
-https://gobearcats.com/sports/fball/coaches: HTTP 404
-https://gobearcats.com/sports/m-footbl/coaches: HTTP 404
+/sports/football/roster -> https://gobearcats.com/sports/football/roster: 2405131 bytes, 23 rows, 10 known, markers=__NUXT,wmt
   Nate Woody | Defensive Coordinator
   Mark Speir | Assistant Head Coach
   Cortney Braswell | Co-Defensive Coordinator / Inside Linebackers
@@ -347,106 +173,18 @@ https://gobearcats.com/sports/m-footbl/coaches: HTTP 404
   Mitch Marotti | Football Operations & Security Coordinator
   Robo Williams | Assistant Football Sports Performance Coach
   Scott Ethington | Assistant Football Sports Performance Coach
-  Bailey Chudner | Applied Sport Science Coordinator (Football)
-## Colorado Buffaloes
-/sports/football/coaches -> https://cubuffs.com/sports/football/coaches: 1513513 bytes, 38 rows, 5 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://cubuffs.com/sports/football/roster/coaches: 956201 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://cubuffs.com/sports/football/roster: 3855417 bytes, 38 rows, 5 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://cubuffs.com/sports/football/staff: 1709714 bytes, 38 rows, 5 known, markers=sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://cubuffs.com/sports/fball/coaches: 870057 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://cubuffs.com/sports/m-footbl/coaches: 870068 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-  Brennan Marion | Offensive Coordinator/Quarterbacks
-  Chris Marve | Defensive Coordinator/Linebackers
-  Vonn Bell | Safeties Coach
-  Dante Carter | Defensive Line Coach
-  Rashad Davis | Wide Receivers Coach
-  Aaron Fletcher | Cornerbacks Coach
-  Andre Gurode | Offensive Line Coach
-  Andre' Hart | Assistant Linebackers Coach
-  George Hegamin | Offensive Line Coach
-  George Helow | Defensive Ends Coach
-  Johnnie Mack | Running Backs Coach
-  Kevin Mathis | Nickels Coach
-  Josh Niblett | Tight Ends Coach
-  Gunnar White | Offensive Line Coach
-  Clancy Pendergast | Senior Defensive Analyst
-  Xavier Adibi | Defensive Analyst/Defensive Ends
-  Oliver Clear | Defensive Analyst/Cornerbacks
-  Grant Hammer | Offensive Analyst/Offensive Line
-  Justin Houlihan | Offensive Analyst/Quarterbacks
-  Kenny Ingram | Defensive Analyst/Defensive Tackles
-  Pierson Prioleau | Defensive Analyst/Safeties
-  AJ Smith | Offensive Analyst/Quarterbacks
-  Joc Upton | Offensive Analyst/Running Backs
-  Kyle Wagner | Offensive Analyst/Tight Ends
-  Jordan Griffin | Graduate Assistant/Defense
-## Illinois Fighting Illini
-/sports/football/coaches -> https://fightingillini.com/sports/2015/6/13/football_coaches: 834974 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster/coaches -> https://fightingillini.com/sports/football/roster/coaches: 860527 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://fightingillini.com/sports/football/roster: 3108900 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://fightingillini.com/sports/football/staff: 1865304 bytes, 34 rows, 21 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://fightingillini.com/sports/fball/coaches: 782292 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
-/sports/m-footbl/coaches -> https://fightingillini.com/sports/m-footbl/coaches: 782303 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
-  Bret Bielema | Douglas C. and Linda M. Mills Endowed Head Football Coach
-  Barry Lunney Jr. | Offensive Coordinator
-  Chris Hurd | Special Teams Coordinator
-  Ronnie Bradford | Secondary Coach
-  Roger Cooper | Inside Linebackers Coach
-  Jared Elliott | Tight Ends Coach
-  Mike Linehan | Defensive Ends Coach
-  Archie McDaniel | Outside Linebackers Coach
-  Bart Miller | Offensive Line Coach
-  Mike Neu | Pass Game Coordinator
-  Corey Parker | Defensive Backs Coach
-  Artur Sitkowski | Quarterbacks Coach
-  Justin Stepp | Wide Receivers Coach
-  Jordan Thomas | Defensive Line Coach/Run Game Coordinator
-  Tyrone Wheatley | Running Backs Coach
-  Ben Miller | Senior Head Coach Analyst & Roster Revenue Share
-  Danny Cameron | Senior Offensive Analyst/Assistant Running Backs Coach
-  Mark Farley | Senior Offensive Assistant
-  Myers Hendrickson | Senior Defensive Analyst/Assistant Secondary Coach
-  Harper Cole | Assistant Wide Receivers Coach
-  Matt Ellerbrock | Assistant Linebackers Coach
-  DeShawn Haney | Assistant Tight Ends Coach
-  Robby Hauck | Assistant Defensive Backs Coach
-  Steven Koch | Assistant Special Teams Coach
-  Alex Panos | Assistant Defensive Line Coach
-## Iowa Hawkeyes
-https://hawkeyesports.com/sports/football/coaches: HTTP 404
-https://hawkeyesports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://hawkeyesports.com/sports/football/roster: 2778755 bytes, 17 rows, 3 known, markers=__NUXT,wmt
-https://hawkeyesports.com/sports/football/staff: HTTP 404
-https://hawkeyesports.com/sports/fball/coaches: HTTP 404
-https://hawkeyesports.com/sports/m-footbl/coaches: HTTP 404
-  Head Coach Kirk Ferentz | Coaching Staff
-  Kirk Ferentz | Moon Family Head Football Coach
-  Chris Polizzi | Special Teams Coordinator
-  Jon Budmayr | Wide Receivers
-  Billy VandeMerkt | Quarterbacks Coach
-  Tom Moore | Senior Consultant to the Head Coach/Offensive Advisor
-  Jason Manson | Senior Analyst/Assistant Quarterbacks
-  Shane Viilo | Senior Analyst/Assistant Linebackers
-  Tyler Parker | Senior Analyst/Assistant Secondary
-  Brock Sherman | Senior Analyst/Asst. Special Teams Coordinator
-  Kevin Spencer | Senior Consultant to the Special Teams Coordinator
-  Mike Grant | Senior Analyst/Assistant Tight Ends
-  Mac McLeran | Analyst/Linebackers
-  Brian Smith | Analyst/Secondary
-  Jack Plumb | Analyst/Offensive Line
-  Kyle Hazell | Analyst/Wide Receivers
-  Stetson McIlravy | Analyst/Special Teams
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784599 bytes, 22 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124487 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://umterps.com/sports/football/roster: 4202538 bytes, 22 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 2081614 bytes, 18 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1784599 bytes, 20 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124461 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://umterps.com/sports/football/roster: 4202538 bytes, 20 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://umterps.com/sports/football/staff: 2081280 bytes, 16 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
 /sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056087 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056096 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056097 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
+/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124479 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Lance Taylor | Head Coach
   Alana Tauber | Director of Head Coach Operations
   Carson Mitchell | Director of Coaching Operations & Analytics
-  Alex Kramer | Coordinator of Football Operations & Player Development
   Ryan Davis | Director of Football Strength and Conditioning
   Chandler Wachholtz | Associate Strength and Conditioning Coach for Football
   Ben Reynolds | Assistant Strength & Conditioning Coach (Football)
@@ -462,41 +200,8 @@ https://hawkeyesports.com/sports/m-footbl/coaches: HTTP 404
   Chris Beatty | Offensive Assistant
   David Sobczak | Offensive Assistant
   Cameron Lyons | Special Teams Assistant
-  Jimmy Schloeder | Coordinator of Player Personnel
   Scott Hayward | Video Coordinator
   Garvey Biggers | Assistant Video Coordinator
-## Michigan Wolverines
-/sports/football/coaches -> https://mgoblue.com/sports/football/coaches: 1814776 bytes, 26 rows, 20 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://mgoblue.com/sports/football/roster/coaches: 1323929 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://mgoblue.com/sports/football/roster: 1682741 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://mgoblue.com/sports/football/staff: 1905188 bytes, 24 rows, 20 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://mgoblue.com/sports/fball/coaches: 1248408 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
-/sports/m-footbl/coaches -> https://mgoblue.com/sports/m-footbl/coaches: 1248420 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
-  Kyle Whittingham | J. Ira and Nicki Harris Family Head Football Coach
-  Jim Harding | Assistant Head Coach/Donald C. Graham Offensive Line Coach
-  Jason Beck | Sanford Robertson Offensive Coordinator, Robert McCollum Family Quarterbacks Coach
-  Kerry Coombs | Special Teams Coordinator
-  Jay Hill | Matt and Nicole Lester Family Defensive Coordinator
-  Eli Alford | Offensive Assistant
-  Tony Alford | Off. Run Game Coordinator/Running Backs
-  Larry Black | Defensive Tackles
-  Luke Bottari | Offensive Assistant
-  Garrett Clawson | Assistant Special Teams
-  David Denham | Assistant Defensive Line
-  Koy Detmer | Quarterbacks
-  Jernaro Gilford Sr. | Cornerbacks
-  Marques Hagans | Assistant Wide Receivers
-  Brad Hawkins | Assistant Safeties
-  Eddie Heckard | Assistant Cornerbacks
-  Fred Jackson | Assistant Running Backs
-  Brian Knorr | Assistant Special Teams
-  Mike Lynch | Assistant Offensive Line
-  Tyler McLaurin | Assistant Linebackers
-  Ali'i Niumatalolo | Assistant Tight Ends
-  Lewis Powell | Run Game Coordinator/Defensive Ends
-  Micah Simon | Wide Receivers
-  Alex Whittingham | Linebackers
-  Tyler Stockton | Safeties
 ## Northwestern Wildcats
 https://nusports.com/sports/football/coaches: HTTP 404
 https://nusports.com/sports/football/roster/coaches: HTTP 404
@@ -504,78 +209,22 @@ https://nusports.com/sports/football/roster/coaches: HTTP 404
 https://nusports.com/sports/football/staff: HTTP 404
 https://nusports.com/sports/fball/coaches: HTTP 404
 https://nusports.com/sports/m-footbl/coaches: HTTP 404
+https://nusports.com/sports/football/roster/season/2026/staff: HTTP 404
+https://nusports.com/sports/football/roster/staff: HTTP 404
   Bob Bicknell | Co-Offensive Coordinator (Tight Ends)
   Tim Drevno | Offensive Line Coach
   Joe Montag | Defensive Assistant
   Ean Deno | Director of Internal Relations/Assistant to the Head Coach
   Alec Kass | Strength & Conditioning Assistant
-## UCLA Bruins
-https://uclabruins.com/sports/football/coaches: HTTP 404
-https://uclabruins.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://uclabruins.com/sports/football/roster: 2534050 bytes, 28 rows, 13 known, markers=__NUXT,wmt,<table
-https://uclabruins.com/sports/football/staff: HTTP 404
-https://uclabruins.com/sports/fball/coaches: HTTP 404
-https://uclabruins.com/sports/m-footbl/coaches: HTTP 404
-  Bob Chesney | Angelo M. Mazzone III UCLA Head Football Coach
-  Dean Kennedy | Assistant Coach, Offensive Coordinator
-  Colin Hitschler | Assistant Coach, Defensive Coordinator
-  Drew Canan | Assistant Coach, Special Teams Coordinator/Tight Ends
-  Sam Daniels | Assistant Coach, Defensive Ends
-  Anthony DiMichele | Assistant Coach, Safeties
-  Colin Lockett | Assistant Coach, Wide Receivers
-  Gabe Lynn | Assistant Coach, Nickels
-  Chris Smith | Assistant Coach, Offensive Line/Run Game Coordinator
-  Vic So'oto | Assistant Coach, Linebackers
-  A.J. Steward | Assistant Coach, Running Backs
-  Legi Suiaunoa | Assistant Coach, Defensive Line
-  Eddie Whitley Jr. | Assistant Coach, Defensive Backs
-  Jon Boyer | Assistant Quarterbacks Coach
-  Mike Cordova | Assistant Tight Ends Coach
-  Chris Monfiletto | Assistant Special Teams Coordinator/Specialist Coach
-  Scott Brisson | Senior Offensive Analyst
-  Matthew Biondi | Offensive Analyst, Quarterbacks
-  Jacob Dobbs | Defensive Analyst, Linebackers
-  Ukoh Essang | Defensive Analyst, Defensive Line
-  Justice Seales | Defensive Analyst, Safeties
-  Todd Centeio | Graduate Assistant
-  TJ Lynn | Graduate Assistant
-  Stone Mannello | Graduate Assistant
-  Dillon Trainer | Graduate Assistant
-## USC Trojans
-/sports/football/coaches -> https://usctrojans.com/sports/football/coaches: 1631739 bytes, 23 rows, 17 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://usctrojans.com/sports/football/roster/coaches: 890814 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://usctrojans.com/sports/football/roster: 4324613 bytes, 23 rows, 17 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://usctrojans.com/sports/football/staff: 2181423 bytes, 110 rows, 17 known, markers=sidearm,__NUXT,firstName,<table
-  Lincoln Riley | C. & J. Elerding Head Football Coach
-  Mike Ekeler | Special Teams Coordinator / Linebackers Coach
-  Paul Gonzales | Safeties Coach / Defensive Pass Game Coordinator
-  Zach Hanson | Offensive Line Coach / Run Game Coordinator
-  Luke Huard | Offensive Coordinator / Quarterbacks Coach
-  Anthony Jones Jr. | Assistant Head Coach for Offense / Running Backs Coach
-  Skyler Jones | Defensive Tackles Coach
-  Shaun Nua | Defensive End Coach
-  Gary Patterson | Defensive Coordinator
-  Trovon Reed | Cornerbacks Coach
-  Chad Savage | Tight Ends / Inside Receivers Coach / Pass Game Coordinator
-  Dennis Simmons | Assistant Head Coach / Co-Offensive Coordinator / Wide Receivers Coach
-  Sam Carter | Assistant Secondary Coach / Nickels
-  Asante Das | Offensive Analyst
-  Ryan Dougherty | Co-Special Teams Coordinator / Specialists Coach
-  AJ Howard | Outside Linebackers Coach
-  Spencer Jones | Offensive Analyst / Quarterbacks
-  Noah Knoell | Special Teams / Defensive Analyst
-  John McDonell | Senior Offensive Analyst / Offensive Line
-  Chris Meyers | Run Game Specialist / Assistant Offensive Line and Tight Ends Coach
-  Lee Morris | Offensive Analyst
-  Dakota Prukop | Defensive Analyst / Defensive Game Strategy Specialist
-  Rob Ryan | Assistant Head Coach for Defense
 ## New Mexico State Aggies
-/sports/football/coaches -> https://nmstatesports.com/sports/football/coaches: 351947 bytes, 20 rows, 2 known, markers=sidearm,roster/coaches,<table
+/sports/football/coaches -> https://nmstatesports.com/sports/football/coaches: 351949 bytes, 20 rows, 2 known, markers=sidearm,roster/coaches,<table
 https://nmstatesports.com/sports/football/roster/coaches: HTTP 404
 /sports/football/roster -> https://nmstatesports.com/sports/football/roster: 2373729 bytes, 21 rows, 2 known, markers=sidearm,roster/coaches,<table
 /sports/football/staff -> https://nmstatesports.com/sports/football/staff: 589752 bytes, 66 rows, 1 known, markers=sidearm,<table
 https://nmstatesports.com/sports/fball/coaches: HTTP 404
 https://nmstatesports.com/sports/m-footbl/coaches: HTTP 404
+https://nmstatesports.com/sports/football/roster/season/2026/staff: HTTP 404
+/sports/football/roster/staff -> https://nmstatesports.com/sports/football/roster: 2373729 bytes, 21 rows, 2 known, markers=sidearm,roster/coaches,<table
   Tony Sanchez | Head Coach
   Joe Morris | Defensive Coordinator/Defensive Ends/Jacks
   David Yost | Offensive Coordinator/Quarterbacks
@@ -597,54 +246,35 @@ https://nmstatesports.com/sports/m-footbl/coaches: HTTP 404
   Tyler Moore | Assistant Strength & Conditioning Coach
   Shevaun Judon | Executive Assistant to Head Football Coach
   Full Bio | Head Coach
-## Notre Dame Fighting Irish
-https://fightingirish.com/sports/football/coaches: HTTP 404
-https://fightingirish.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://fightingirish.com/sports/football/roster: 2901390 bytes, 11 rows, 11 known, markers=__NUXT,wmt,<table
-https://fightingirish.com/sports/football/staff: HTTP 404
-https://fightingirish.com/sports/fball/coaches: HTTP 404
-https://fightingirish.com/sports/m-footbl/coaches: HTTP 404
-  Marcus Freeman | Dick Corbett Head Football Coach
-  Chris Ash | Bob Hinton Defensive Coordinator
-  Mike Denbrock | John and Bobbie Arlotta Family Offensive Coordinator/Tight Ends Coach
-  Marty Biagi | Ron and Janet Klimisch Special Teams Coordinator/Assistant Defensive Backs Coach
-  Mike Brown | Wide Receivers Coach
-  Gino Guidugli | Bob and Leslie Mohr Family Quarterbacks Coach/Pass Game Coordinator
-  Aaron Henry | Co-Defensive Coordinator/Pat and Jana Eilers Defensive Backs Coach
-  Brian Jean-Mary | Linebackers Coach/Run Game Coordinator
-  Charlie Partridge | Peter Schivarelli Defensive Line Coach
-  Joe Rudolph | Joe Moore Offensive Line Coach
-  Ja'Juan Seider | Associate Head Coach and Running Backs Coach
-## Bowling Green Falcons
-/sports/football/coaches -> https://bgsufalcons.com/sports/football/coaches: 1033223 bytes, 16 rows, 8 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://bgsufalcons.com/sports/football/roster/coaches: 600867 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://bgsufalcons.com/sports/football/roster: 3062197 bytes, 16 rows, 8 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://bgsufalcons.com/sports/football/staff: 1088953 bytes, 16 rows, 8 known, markers=s-person-card,sidearm,__NUXT,firstName
-/sports/fball/coaches -> https://bgsufalcons.com/sports/fball/coaches: 508638 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://bgsufalcons.com/sports/m-footbl/coaches: 508648 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-  Eddie George | Mike and Jan Wilcox Head Football Coach
-  Joe Bowden | Defensive Coordinator/Linebackers
-  Greg Froelich | Special Teams Coordinator
-  Dewayne Alexander | Assistant Head Coach/Tight Ends
-  Jaylon Bowden | Assistant Coach (Safeties)
-  Josh Crawford | Assistant Coach (Running Backs)
-  Bruce Johnson | Assistant Coach (Wide Receivers)
-  Richard McNutt | Pass Game Coordinator/Secondary
-  Clyde Simmons | Assistant Coach (Defensive Line)
-  Lorenzo Styles | Senior Analyst/Defensive Line
-  Brian White | Senior Analyst/Running Backs
-  Scott Stolz | Defensive Quality Control
-  Christopher Contratto | Special Teams Analyst
-  Chris Fenelon | Head Football Strength & Conditioning Coach
-  Wil Rankin | Associate Head Football Strength & Conditioning Coach
-  Dillon Weithman | Football Video Coordinator
+## Sam Houston Bearkats
+/sports/football/coaches -> https://gobearkats.com/sports/football/coaches: 1099572 bytes, 22 rows, 18 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+  Eric Raisbeck | Co-Interim HC / Special Teams Coordinator
+  Freddie Aughtry-Lindsay | Co-Interim HC / Defensive Coordinator
+  Zack Patterson | Offensive Coordinator
+  Damien Adams | Defensive Tackles
+  Jack Bicknell | Offensive Line
+  Dovonte Edwards | Safeties
+  Gary McGraw | Cornerbacks
+  Issac Mooring | Edges
+  Antonio Williams | Running Backs
+  Keyan Williams | Wide Receivers
+  Mike Reed | Chief of Staff
+  Blair Vaughan | Head Football Strength & Conditioning
+  Andrew Hacker | Strength & Conditioning
+  Jorge Betancourth | Equipment Coordinator
+  Kayla Zimkin | Recruiting Coordinator
+  Tyler Zvorsky | Video Coordinator
+  Noah Gutierrez | On-Campus Recruiting Coordinator
+  Knox Kadum | Offensive Analyst - QBs
+  Kashian Scrivens | Defensive Analyst
+  Matt Bergin | Offensive GA
+  RJ Bendert | Defensive GA
+  Luke Ferdinand | Offensive GA
 ## Eastern Michigan Eagles
-/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030115 bytes, 11 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
-/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606766 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014727 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088427 bytes, 22 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531624 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531631 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 1030114 bytes, 11 rows, 0 known, markers=sidearm,__NUXT,firstName,<table
+/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606767 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://emueagles.com/sports/football/roster: 3014728 bytes, 11 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/staff -> https://emueagles.com/sports/football/staff: 1088426 bytes, 22 rows, 3 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
   Kasey Teegardin | Assistant Head Coach
   Antreal Allen | Assistant Coach
   Erik Campbell | Assistant Coach
@@ -667,38 +297,6 @@ https://fightingirish.com/sports/m-footbl/coaches: HTTP 404
   SaRodorick Thompson | Offensive Assistant
   Earl Shumake | Defensive Analyst
   Jonas Waskosky | Offensive Assistant
-## Colorado State Rams
-/sports/football/coaches -> https://csurams.com/sports/football/coaches: 984031 bytes, 31 rows, 2 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://csurams.com/sports/football/roster/coaches: 489243 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://csurams.com/sports/football/roster: 2319605 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/football/staff -> https://csurams.com/sports/football/staff: 1059210 bytes, 26 rows, 2 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://csurams.com/sports/fball/coaches: 426536 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://csurams.com/sports/m-footbl/coaches: 426545 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-  Colton Bosnos | Interim Co-Head Coach / Associate A.D. / Football Chief of Staff
-  Kyle Krantz | Interim Co-Head Coach / Special Teams Coordinator / Jacks
-  Pryce Tracy | Offensive Coordinator
-  Christian Pace | Associate Head Coach / Run Game Coordinator / Offensive Line
-  Kenny McClendon | Assistant Head Coach / Co-Defensive Coordinator / Defensive Line
-  Matty Ah You | Nickelbacks
-  Drew Anderson | Assistant Wide Receivers
-  Miles Fishback | Assistant Quarterbacks
-  Jordan Frost-Dixon | Linebackers
-  Brayden Herdic | Safeties
-  David Hill | Running Backs
-  Luke Hyde | Assistant Offensive Line
-  Rante Jones | Assistant Cornerbacks
-  Isiah Lee | Assistant Defensive Line
-  Trent Matthews | Cornerbacks
-  Jackson Mitchell | Assistant Special Teams / Assistant Jacks
-  Matt Mitchell | Passing Game Coordinator / Quarterbacks
-  Trey Mora | Assistant Quarterbacks
-  Jagger Pagano | Assistant Running Backs
-  Kort Shankweiler | Senior Offensive Analyst / Assistant Offensive Line
-  Beau Sidwell | Assistant Tight Ends
-  Cam Smith | Assistant Defensive Backs
-  William Vlachos | Senior Defensive Analyst
-  Pat Welsh | Tight Ends
-  Caleb Wilson | Wide Receivers
 ## Arkansas Razorbacks
 https://arkansasrazorbacks.com/sports/football/coaches: HTTP 404
 https://arkansasrazorbacks.com/sports/football/roster/coaches: HTTP 404
@@ -706,6 +304,8 @@ https://arkansasrazorbacks.com/sports/football/roster: HTTP 404
 https://arkansasrazorbacks.com/sports/football/staff: HTTP 404
 https://arkansasrazorbacks.com/sports/fball/coaches: HTTP 404
 https://arkansasrazorbacks.com/sports/m-footbl/coaches: HTTP 404
+https://arkansasrazorbacks.com/sports/football/roster/season/2026/staff: HTTP 404
+https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 ## Auburn Tigers
 https://auburntigers.com/sports/football/coaches: HTTP 404
 https://auburntigers.com/sports/football/roster/coaches: HTTP 404
@@ -713,6 +313,8 @@ https://auburntigers.com/sports/football/roster/coaches: HTTP 404
 https://auburntigers.com/sports/football/staff: HTTP 404
 https://auburntigers.com/sports/fball/coaches: HTTP 404
 https://auburntigers.com/sports/m-footbl/coaches: HTTP 404
+https://auburntigers.com/sports/football/roster/season/2026/staff: HTTP 404
+https://auburntigers.com/sports/football/roster/staff: HTTP 404
 
 ## Vanderbilt Commodores
 https://vucommodores.com/sports/football/coaches: HTTP 404
@@ -721,6 +323,8 @@ https://vucommodores.com/sports/football/roster/coaches: HTTP 404
 https://vucommodores.com/sports/football/staff: HTTP 404
 https://vucommodores.com/sports/fball/coaches: HTTP 404
 https://vucommodores.com/sports/m-footbl/coaches: HTTP 404
+https://vucommodores.com/sports/football/roster/season/2026/staff: HTTP 404
+https://vucommodores.com/sports/football/roster/staff: HTTP 404
   Jerry Kill | Chief Consultant to the Head Coach • Senior Offensive Advisor
   Tim Beck | Offensive Coordinator
   Steve Gregory | Defensive Coordinator
@@ -746,28 +350,3 @@ https://vucommodores.com/sports/m-footbl/coaches: HTTP 404
   Jackson Lampley | Assistant Offensive Line Coach
   Adetokunbo Ogundeji | Assistant Defensive Line Coach
   Isaiah Richardson | Assistant Safeties Coach
-## Old Dominion Monarchs
-https://odusports.com/sports/football/coaches: HTTP 404
-https://odusports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://odusports.com/sports/football/roster: 1994111 bytes, 18 rows, 3 known, markers=sidearm,__NUXT,wmt,<table
-https://odusports.com/sports/football/staff: HTTP 404
-https://odusports.com/sports/fball/coaches: HTTP 404
-https://odusports.com/sports/m-footbl/coaches: HTTP 404
-  Ricky Rahne | Thurmond Family ODU Head Football Coach
-  Blake Seiler | Defensive Coordinator/Inside Linebackers
-  Kody Cook | Quarterbacks/Offensive Coordinator
-  Kevin Smith | Special Teams Coordinator/Outside Linebackers
-  Victor Irokansi | Defensive Line
-  Tony Lucas | Running Backs/Assistant Head Coach
-  Michael Smith | Wide Receivers
-  Phil Serchia | Offensive Line/Run Game Coordinator
-  Remington Rebstock | Assistant Defensive Coordinator/Safeties
-  Kresean Reed | Cornerbacks
-  Ryan Wilson | Tight Ends
-  Jonathan Ceh | Chief of Staff
-  Eric Baumgartner | Senior Defensive Analyst
-  Shane Baker | Assistant Special Teams Coordinator
-  Mike Johnson | Assistant Defensive Backs
-  Diante Vines | Assistant Wide Receivers
-  Shane Smith | Assistant Offensive Line
-  Wendell Mitchem | Football Video Coordinator
