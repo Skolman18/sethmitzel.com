@@ -564,6 +564,27 @@
     if (c.src === 'former') return 'Former coach';
     return `From ${c.src === 'nfl' ? T[c.team].full : school(c.team)}`;
   }
+  // Keep the head-coach name to two lines max: shrink it until the longest
+  // word fits the text column — never a mid-word break, never a third row.
+  function fitProgramName() {
+    const h = document.querySelector('.csb-ps-hc h2');
+    if (!h) return;
+    const box = h.parentElement;
+    const words = h.textContent.trim().split(/\s+/);
+    h.style.fontSize = '';
+    h.style.whiteSpace = 'nowrap';
+    let size = parseFloat(getComputedStyle(h).fontSize) || 16;
+    const floor = 18;
+    while (size > floor) {
+      const widest = Math.max.apply(null, words.map(w => { h.textContent = w; return h.scrollWidth; }));
+      if (widest <= box.clientWidth) break;
+      size -= 1; h.style.fontSize = size + 'px';
+    }
+    h.textContent = words.join(' ');
+    h.style.whiteSpace = '';
+    while (size > floor && h.offsetHeight > size * .92 * 2 + 1) { size -= 1; h.style.fontSize = size + 'px'; }
+  }
+  window.addEventListener('resize', () => { const p = document.getElementById('csb-prog'); if (p && !p.hidden) fitProgramName(); });
   function openProgram() {
     const t = T[view.team];
     if (!filled()) { toast('Hire at least one coach first'); return; }
@@ -602,6 +623,7 @@
     $('#csb-prog').hidden = false;
     document.body.classList.add('csb-wiz-on');
     $('.csb-prog-scroll').scrollTop = 0;
+    fitProgramName();
   }
   // ---------- Share the finished staff: a picture sized for each platform + a link back here ----------
   const SHARE = {

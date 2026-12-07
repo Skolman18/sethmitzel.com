@@ -719,7 +719,7 @@
   .csb-share-grid { grid-template-columns: repeat(2, 1fr); }
   .csb-prog-print { display: none; }
 }
-@media (max-width: 760px) { .csb-ps-hc h2 { font-size: clamp(1.9rem, 10.5vw, 3.2rem); overflow-wrap: anywhere; } }
+@media (max-width: 760px) { .csb-ps-hc h2 { font-size: clamp(1.9rem, 10.5vw, 3.2rem); } }
 
 /* coach bank: top candidates */
 .csb-top-row { align-items: center; }
