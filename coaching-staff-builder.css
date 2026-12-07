@@ -661,3 +661,18 @@
   .csb-ps-col li span { white-space: nowrap; }
   .csb-ps-col li b { white-space: normal; }
 }
+
+/* search firm: finalist count + re-run */
+.csb-prefs.csb-prefs-n { grid-template-columns: repeat(5, 1fr); }
+.csb-prefs-n .csb-pref { text-align: center; align-items: center; }
+.csb-prefs-n .csb-pref b { font-size: 1.35rem; }
+.csb-reroll { margin-top: 12px; }
+@media (max-width: 760px) { .csb-prefs.csb-prefs-n { grid-template-columns: repeat(5, 1fr); gap: 6px; } .csb-prefs-n .csb-pref { padding: 10px 4px; } .csb-prefs-n .csb-pref small { font-size: .62rem; } }
+
+/* finished staff: close in the upper left */
+.csb-prog-x { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: #fff; cursor: pointer; padding: 8px 10px 8px 4px;
+  font: 800 .88rem/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; }
+.csb-prog-x span { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #4a4c50; font: 400 1.7rem/1 var(--body); }
+.csb-prog-x:hover span, .csb-prog-x:focus-visible span { background: var(--red); border-color: var(--red); }
+.csb-prefs-n .csb-pref { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; min-height: 64px; text-align: center; }
+.csb-prefs-n .csb-pref small { margin: 0; text-align: center; font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; }

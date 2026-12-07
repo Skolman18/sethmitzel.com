@@ -823,7 +823,7 @@
   // assistants on NFL staffs now who have been NFL head coaches
   const EX_NFL_HC = new Set(['Matt Nagy', 'Brian Daboll', 'Nathaniel Hackett', 'Mike McDaniel', 'Adam Gase', 'Frank Reich', 'John Fox', 'Mike McCoy',
     'Joe Judge', 'Dennis Allen', 'Gus Bradley', 'Steve Spagnuolo', 'Vance Joseph', 'Mike Pettine', 'Brian Callahan', 'Dom Capers', 'Raheem Morris', 'Matt Eberflus', 'Jonathan Gannon']);
-  const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any' }, hc: null, picks: {}, order: [], hist: [] };
+  const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any', n: String(store.get('csb:firmN') || 12) }, hc: null, picks: {}, order: [], hist: [], finalists: null };
   const roleSide = r => ({ OC: 'O', DC: 'D', STC: 'S' })[r] || ({ off: 'O', def: 'D', st: 'S' })[(ROLE[r] || {}).g] || '';
   const sideOf = c => SIDE[c.n] || roleSide(c.r);
   // retired long ago: the firm lists them only if nobody better fits
@@ -873,7 +873,19 @@
       out.push({ c, s, why: [...new Set(why)].slice(0, 3) });
     });
     out.sort((a, b) => b.s - a.s || a.c.n.localeCompare(b.c.n));
-    return out.slice(0, 10);
+    // a fresh slate every search: draw the finalists at random from the strongest fits, weighted toward
+    // the better ones, then show them ranked
+    const n = Math.max(4, Math.min(20, parseInt(P.n, 10) || 12));
+    const bag = out.slice(0, Math.max(n * 2, n + 8));
+    const top = bag.length ? bag[0].s : 0;
+    const pick = [];
+    while (pick.length < n && bag.length) {
+      const w = bag.map(x => Math.exp((x.s - top) / 22));
+      let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+      while (i < bag.length - 1 && (r -= w[i]) > 0) i++;
+      pick.push(bag.splice(i, 1)[0]);
+    }
+    return pick.sort((a, b) => b.s - a.s);
   }
 
   // OC / DC / ST / position options built around the head coach (and anyone already picked)
@@ -966,7 +978,7 @@
     const body = $('#csb-wiz-body');
     const idx = Math.max(0, STEPS.indexOf(st));
     $('#csb-wiz-bar').style.width = st === 'start' ? '0' : `${Math.round(idx / (STEPS.length - 1) * 100)}%`;
-    $('.csb-wiz-back').style.visibility = wiz.hist.length ? 'visible' : 'hidden';
+    $('#csb-wiz .csb-wiz-back').style.visibility = wiz.hist.length ? 'visible' : 'hidden';
     const title = { start: 'Coaching Staff Builder', team: 'Search firm', prefs: 'Search firm', hc: 'Head coach finalists', done: 'Your new staff' }[st] || 'Building the staff';
     $('#csb-wiz-title').textContent = title;
     $('#csb-wiz').classList.toggle('is-start', st === 'start');   // start screen floats over the blurred builder
@@ -975,7 +987,7 @@
       h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
         <div class="csb-choice">
           <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>Pick a team and hire every coach on your own from all 32 NFL staffs, every FBS staff and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
-          <button class="csb-choice-card is-firm" data-wiz="firm"><span class="csb-choice-k">Option 2</span><b>Hire a search firm</b><p>Tell the firm what you want in a head coach. They bring you 10 finalists, then line up coordinator and position coach options around the one you hire.</p><span class="csb-choice-go">Bring in the firm ›</span></button>
+          <button class="csb-choice-card is-firm" data-wiz="firm"><span class="csb-choice-k">Option 2</span><b>Hire a search firm</b><p>Tell the firm what you want in a head coach. They bring you a slate of finalists (12 unless you pick a different number), then line up coordinator and position coach options around the one you hire.</p><span class="csb-choice-go">Bring in the firm ›</span></button>
         </div>`;
     } else if (st === 'team') {
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 1</span><h2>Which team hired the firm?</h2></div>
@@ -998,13 +1010,17 @@
           ${opt('exp', 'first', 'Rising star', 'First-time head coach')}
           ${opt('exp', 'any', 'Either', '')}
         </div></div>
+        <div class="csb-prefs-sec"><h3>How many finalists?</h3><div class="csb-prefs csb-prefs-n">
+          ${['6', '8', '10', '12', '15'].map(v => opt('n', v, v, v === '12' ? 'Default' : '')).join('')}
+        </div></div>
         <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-wiz="search">Start the search ›</button></div>`;
     } else if (st === 'hc') {
-      const list = hcCandidates();
+      const list = wiz.finalists || (wiz.finalists = hcCandidates());
       const P = wiz.prefs;
       const brief = [P.side === 'O' ? 'an offensive mind' : P.side === 'D' ? 'a defensive mind' : '', P.type === 'ceo' ? 'a CEO type' : P.type === 'scheme' ? 'a hands-on schemer' : '', P.exp === 'proven' ? 'with head coaching experience' : P.exp === 'first' ? 'ready for his first shot' : ''].filter(Boolean).join(', ');
-      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 3 · Firm report</span><h2>Our 10 head coach finalists${t ? ` for the ${esc(t.name)}` : ''}</h2>
-          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? ' under NFL rules: no head coaches under contract with other teams' : ''}. Ranked by fit.</p></div>
+      h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 3 · Firm report</span><h2>Our ${list.length} head coach finalists${t ? ` for the ${esc(t.name)}` : ''}</h2>
+          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? ' under NFL rules: no head coaches under contract with other teams' : ''}. Ranked by fit. Every search turns up a different slate.</p>
+          <button class="csb-btn csb-btn-line csb-reroll" data-wiz="reroll">↻ Run the search again</button></div>
         <div class="csb-wlist">${list.map((x, i) => `<div class="csb-wrank"><span class="csb-wnum">${i + 1}</span>${card(x, 'pickhc', 'Hire')}</div>`).join('') || '<p class="csb-note">No one fits all of that. Go back and loosen a preference.</p>'}</div>`;
     } else if (TOP.includes(st) || POS_STEPS.includes(st)) {
       const role = st, hc = staff.HC ? who(staff.HC) : null;
@@ -1045,8 +1061,9 @@
         view.team = el.dataset.team; view.nflTeam = view.team; $('#csb-team').value = view.team;
         load(); store.set('csb:team', view.team); renderFilter(); render(); wizGo('prefs'); return;
       }
-      if (a === 'pref') { wiz.prefs[el.dataset.k] = el.dataset.v; renderWiz(); return; }
-      if (a === 'search') { wizGo('hc'); return; }
+      if (a === 'pref') { wiz.prefs[el.dataset.k] = el.dataset.v; if (el.dataset.k === 'n') store.set('csb:firmN', +el.dataset.v); wiz.finalists = null; renderWiz(); return; }
+      if (a === 'search') { wiz.finalists = hcCandidates(); wizGo('hc'); return; }
+      if (a === 'reroll') { wiz.finalists = hcCandidates(); renderWiz(); toast('New slate of finalists'); return; }
       if (a === 'pickhc') {
         const c = COACH[el.dataset.id];
         if (c && hire(c, 'HC')) wizGo('OC');
