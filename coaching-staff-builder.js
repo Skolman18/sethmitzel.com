@@ -158,10 +158,17 @@
     QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
   const lvl = k => LEVEL[k] || 1;
   // NFL coordinators who don't call plays in 2026 (their head coach does). For them, the same title WITH play-calling is a promotion.
-  const NON_CALLERS = new Set(['Nate Scheelhaase', 'Klay Kubiak', 'Press Taylor', 'Pete Carmichael', 'Wes Phillips', 'Grant Udinski',
-    'Adam Stenavich', 'Jim Bob Cooter', 'Nathaniel Hackett', 'Brian Angelichio', 'Travis Switzer', 'Doug Nussmeier', 'Eric Bieniemy',
-    'Klayton Adams', 'Andrew Janocko', 'Dan Pitcher', 'Drew Petzing', 'Davis Webb',
-    'Gus Bradley', 'Brian Duker', 'Anthony Weaver', 'Aden Durde', 'Matt Burke']);
+  // Every other NFL OC and DC calls plays, so another OC/DC job is a lateral move he can't make.
+  // Checked Dec. 6, 2026 against ESPN's 2026 play-caller list, Acme Packing Company's list of the 18 head coaches who call
+  // offense, and reporting on head coaches who call defense (Macdonald, Minter, Saleh, Glenn, Hafley; Ryans since October).
+  // Calling plays (not on this list): Davis Webb (DEN), Drew Petzing (DET), Brad Idzik (CAR, since midseason).
+  const NON_CALLERS = new Set([
+    'Nate Scheelhaase', 'Klay Kubiak', 'Press Taylor', 'Pete Carmichael', 'Wes Phillips', 'Grant Udinski', 'Adam Stenavich',
+    'Jim Bob Cooter', 'Nathaniel Hackett', 'Brian Angelichio', 'Travis Switzer', 'Doug Nussmeier', 'Eric Bieniemy', 'Klayton Adams',
+    'Andrew Janocko', 'Dan Pitcher',
+    'Aden Durde', 'Anthony Weaver', 'Gus Bradley', 'Brian Duker', 'Sean Duggan', 'Matt Burke']);
+  // a passing / run game coordinator elsewhere can come over to run that position room (common, not blocked)
+  const COORD_TO_POS = { PGC: ['QB', 'WR', 'TE'], RGC: ['RB', 'OL', 'TE'], DPGC: ['DB', 'CB', 'S', 'NB'], DRGC: ['DL', 'EDGE', 'LB', 'ILB'] };
   let rulesOn = store.get('csb:rules') !== false;
   // why a role is off-limits for this coach, or '' if he can take it
   // Realism: big-name head coaches only come back as head coaches, sitting college head coaches only leave for
@@ -193,8 +200,8 @@
     if ((role === 'OC' || role === 'DC') && c.src === 'cfb' && lvl(c.r) < 3 && c.r !== 'HC') return `A college position coach wouldn't be hired straight in as an NFL coordinator`;
     return '';
   }
-  function blockReason(c, role) {
-    if (!rulesOn || !c || c.team === view.team && c.src === 'nfl') return '';
+  function blockReason(c, role, always) {
+    if ((!rulesOn && !always) || !c || c.team === view.team && c.src === 'nfl') return '';
     const real = realism(c, role);
     if (real) return real;
     if (c.src !== 'nfl') return '';
@@ -203,9 +210,13 @@
     if (role === 'HC') return '';
     if ((role === 'OC' || role === 'DC') && role === cur) return NON_CALLERS.has(c.n) ? '' : `${c.n} already calls plays as the ${T[c.team].name}' ${ROLE[cur].n.toLowerCase()}; that's a lateral move`;
     if (lvl(role) > lvl(cur)) return '';
+    if ((COORD_TO_POS[cur] || []).includes(role)) return '';     // a game coordinator taking over his position room is a normal hire
+    if (role === cur || lvl(role) === lvl(cur)) return `${c.n} already coaches ${ROLE[cur] ? ROLE[cur].n.toLowerCase() : 'that job'} for the ${T[c.team].name}; that's a lateral move they can block`;
     return `Lateral move: the ${T[c.team].name} can block it`;
   }
-  const canTake = (c, role) => !blockReason(c, role);
+  // suggestions, the search firm and 'would join as' always follow the hiring rules, even with the switch off
+  const canTake = (c, role) => !blockReason(c, role, true);
+  const canHireByHand = (c, role) => !blockReason(c, role);
   const anyRole = c => D.roles.some(r => canTake(c, r.k));
   // the job a suggested coach would realistically come over for
   function targetRole(c) {
@@ -216,7 +227,7 @@
     const stepUp = { OL: 'RGC', RB: 'RGC', TE: 'RGC', QB: 'PGC', WR: 'PGC', SOA: 'PGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC', PRS: 'DRGC',
       DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', SDA: 'DPGC' }[c.r];
     const head = { AQB: 'QB', ARB: 'RB', AWR: 'WR', ATE: 'TE', AOL: 'OL', ADL: 'DL', ALB: 'LB', ADB: 'DB' }[c.r];
-    if (c.src !== 'nfl' || c.team === view.team || !rulesOn) {
+    if (c.src !== 'nfl' || c.team === view.team) {
       if (TOP.includes(c.r)) return openTop(c.r) ? c.r : (c.r !== 'HC' || !coordFor) ? null : null;
       return slotsLeft ? c.r : (coordFor && openTop(coordFor) ? coordFor : null);
     }
@@ -513,7 +524,7 @@
   function openHire(c, role) {
     pending = c;
     let def = role || c.r || 'OA';
-    if (!canTake(c, def)) def = targetRole(c) || D.roles.map(r => r.k).filter(k => canTake(c, k)).sort((a, b) => lvl(a) - lvl(b))[0] || def;
+    if (!canHireByHand(c, def)) def = targetRole(c) || D.roles.map(r => r.k).filter(k => canHireByHand(c, k)).sort((a, b) => lvl(a) - lvl(b))[0] || def;
     $('#csb-m-who').innerHTML = `<b id="csb-m-name">${esc(c.n)}${infoBtn(c)}</b><span class="csb-from">${origin(c)}</span>`;
     $('#csb-m-role').outerHTML = roleSelect(def, 'id="csb-m-role"', { coach: c });
     updNote();
@@ -651,7 +662,7 @@
       z.classList.remove('csb-over');
       if (!c) return;
       const r = z.dataset.drop;
-      if (TOP.includes(r) && canTake(c, r)) hire(c, r);
+      if (TOP.includes(r) && canHireByHand(c, r)) hire(c, r);
       else if (TOP.includes(r)) openHire(c, r);
       else openHire(c, TOP.includes(c.r) ? null : c.r);
     });
@@ -901,8 +912,13 @@
   }
 
   // OC / DC / ST / position options built around the head coach (and anyone already picked)
-  const POS_GROUP = { QB: ['QB', 'AQB'], RB: ['RB', 'ARB'], WR: ['WR', 'AWR'], TE: ['TE', 'ATE'], OL: ['OL', 'AOL'], DL: ['DL', 'ADL', 'EDGE', 'PRS'],
-    LB: ['LB', 'ILB', 'EDGE', 'ALB'], DB: ['DB', 'CB', 'S', 'NB', 'ADB'] };
+  // who a position-coach search looks at: that position's coaches and assistants, the matching game coordinator,
+  // and (college) coordinators who coach that room. Another NFL team's coach at the same job is lateral and is
+  // filtered out by the hiring rules.
+  const POS_GROUP = { QB: ['QB', 'AQB', 'PGC'], RB: ['RB', 'ARB', 'RGC'], WR: ['WR', 'AWR', 'PGC'], TE: ['TE', 'ATE', 'RGC', 'PGC'], OL: ['OL', 'AOL', 'RGC'],
+    DL: ['DL', 'ADL', 'EDGE', 'PRS', 'DRGC'], LB: ['LB', 'ILB', 'EDGE', 'ALB', 'DRGC'], DB: ['DB', 'CB', 'S', 'NB', 'ADB', 'DPGC'] };
+  const CFB_COORD_POS = { QB: /quarterback/i, WR: /receiver/i, TE: /tight end/i, RB: /running back/i, OL: /offensive line/i,
+    DL: /defensive line|tackles|defensive ends/i, LB: /linebacker/i, DB: /secondary|safet|cornerback|defensive back/i };
   const BIG_CONF = new Set(['SEC', 'Big Ten', 'ACC', 'Big 12', 'Independent']);
   // programs whose assistants NFL teams actually poach, roughly by recent results
   const TOP_PROGRAMS = ['Ohio State', 'Georgia', 'Indiana', 'Oregon', 'Texas', 'Notre Dame', 'Alabama', 'Penn State', 'Michigan', 'Ole Miss',
@@ -923,7 +939,8 @@
         if (side !== want) return;
         if (role === 'STC' ? !['STC', 'AST', 'STQC', 'DQC', 'OQC'].includes(c.r) || c.r === 'STC' && c.src === 'nfl' && c.team !== view.team : (lvl(c.r) < 2 || ['SC', 'SOA', 'SDA'].includes(c.r) && c.r !== role)) return;
         if (role !== 'STC' && c.r === 'HC' && c.src === 'cfb' && !COLLEGE_HC.includes(c.n)) return;
-      } else if (!(POS_GROUP[role] || [role]).includes(c.r)) return;
+      } else if (!(POS_GROUP[role] || [role]).includes(c.r)
+        && !(c.src === 'cfb' && ['OC', 'DC'].includes(c.r) && CFB_COORD_POS[role] && CFB_COORD_POS[role].test(c.t))) return;
       let best = null, why = [];
       const consider = (a, w) => links(a, c).forEach(l => { const sc = l.score * w; if (!best || sc > best.sc) best = Object.assign({ sc }, l); });
       if (hc) consider(hc, 1.5);
