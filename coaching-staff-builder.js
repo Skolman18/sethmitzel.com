@@ -59,19 +59,22 @@
   let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json)
   let LOCAL_NAMES = new Set();         // coaches whose cutout lives in coaching-photos-local.json
   let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout in the local file (photos.json "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
-  let LOCAL_PHOTOS = null, LOCAL_LOADING = false;
+  let LOCAL_PHOTOS = null, LOCAL_LOADING = false, LOCAL_PROMISE = null;
   // Lazy-load the locally cut-out headshots (166 coaches the team CDN refuses to
   // background-remove). Fetched only when one of those cards opens, then merged
-  // into PHOTOS as data URIs and the card re-renders.
+  // into PHOTOS as data URIs and the card re-renders. Returns a promise so the
+  // share-image renderer can await it.
   function loadLocalPhotos() {
-    if (LOCAL_PHOTOS || LOCAL_LOADING) return;
+    if (LOCAL_PHOTOS) return Promise.resolve(LOCAL_PHOTOS);
+    if (LOCAL_PROMISE) return LOCAL_PROMISE;
     LOCAL_LOADING = true;
-    fetch('coaching-photos-local.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
+    LOCAL_PROMISE = fetch('coaching-photos-local.json?v=2').then(r => r.ok ? r.json() : {}).then(m => {
       LOCAL_PHOTOS = (m && m.photos) || {};
       Object.assign(PHOTOS, LOCAL_PHOTOS);
       if (infoFor) renderInfo();
       if (!$('#csb-prog').hidden) openProgram();   // a local-list HC's photo pops in once loaded
     }).catch(() => {}).finally(() => { LOCAL_LOADING = false; });
+    return LOCAL_PROMISE;
   }
   const COACH = {};                       // id -> coach
   const view = { team: '', src: 'nfl', nflTeam: '', conf: 'All', cfbTeam: '', q: '', pane: 'staff' };
@@ -626,6 +629,16 @@
     const pc = t ? t.bg : '#151516', pc2 = t ? t.bg2 : '#d00000', ink = t && lum(t.bg) > .4 ? '#151516' : '#ffffff';
     const lg = t ? await loadImg(logoDark(t.a)) || await loadImg(logo(t.a)) : null;
     const tall = F.kind === 'tall', wide = F.kind === 'wide';
+    const hc = staff.HC ? who(staff.HC) : null;
+    const hcName = hc ? hc.n : 'Open';
+    // head coach cutout for the header: on the right, standing on the sheet edge
+    // (wide + card formats only — tall formats have no room beside the name)
+    let hcImg = null;
+    if (hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n))) {
+      if (LOCAL_NAMES.has(hc.n)) await loadLocalPhotos();
+      const hcSrc = PHOTOS[hc.n] || '';
+      if (hcSrc) hcImg = await loadImg(hcSrc);
+    }
     const pad = Math.round(W * (wide ? .045 : .07));
     // background: team gradient, stripes, logo watermark
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, pc); g.addColorStop(1, '#0c0c0d');
@@ -635,8 +648,8 @@
     x.restore();
     if (lg) { x.save(); x.globalAlpha = .12; const s = tall ? W * 1.05 : H * 1.25; x.drawImage(lg, W - s * .72, (tall ? H * .02 : -s * .12), s, s); x.restore(); }
     // header
-    let y = pad + (tall ? 70 : 10);
-    const hcName = staff.HC ? who(staff.HC).n : 'Open';
+    const headerTop = pad + (tall ? 70 : 10);
+    let y = headerTop;
     const kick = `${new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear()} COACHING STAFF`;
     if (lg) x.drawImage(lg, pad, y - 6, tall ? 120 : 84, tall ? 120 : 84);
     const lx = pad + (lg ? (tall ? 140 : 100) : 0);
@@ -649,10 +662,13 @@
     x.fillStyle = lum(pc2) > .45 ? '#151516' : '#fff'; x.fillText(lbl, pad + 14, y + (tall ? 38 : 30));
     y += tall ? 70 : 52;
     x.fillStyle = ink; const big = tall ? 150 : 112;
-    const hcTxt = fit(x, hcName.toUpperCase(), W - pad * 2, `800 {s}px ${C}`, big, 60);
+    // leave room for the cutout on the right (estimated from the full header height)
+    const hcPhotoW = (hcImg && !tall) ? Math.round((tall ? 210 : 130) + (tall ? 70 : 52) + big * .95 + (tall ? 50 : 34)) : 0;
+    const hcTxt = fit(x, hcName.toUpperCase(), W - pad * 2 - (hcPhotoW ? hcPhotoW + 24 : 0), `800 {s}px ${C}`, big, 60);
     const hs = parseInt((x.font.match(/(\d+)px/) || [0, big])[1], 10);
     x.fillText(hcTxt, pad - 4, y + hs * .86);
     y += hs * .95 + (tall ? 50 : 34);
+    if (hcImg && !tall) { const ph = y - headerTop; x.drawImage(hcImg, W - pad - ph, y - ph, ph, ph); }
     // white sheet with coordinators + staff
     const sheetY = y, sheetH = H - y - (tall ? 190 : wide ? 74 : 130);
     x.fillStyle = '#fff'; x.fillRect(pad, sheetY, W - pad * 2, sheetH);
