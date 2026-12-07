@@ -2,10 +2,20 @@ HC: Tim Polasek
 OC: Dan Larson
 DC: Grant Olson
 ST: Carlton Littlejohn
-Eric Amoako | Cornerbacks
-Joe Beschorner | Quarterbacks
-Dylan Chmura | Offensive line
-Steve Crutchley | Wide receivers
-Devin Klieman | Safeties
-Kody Morgan | Defensive tackles
-Sam Ojuri | Running backs
+Dan Larson | Tight Ends and Fullbacks
+Grant Olson | Linebackers
+Carlton Littlejohn | Defensive Ends
+Eric Amoako | Cornerbacks Coach
+Joe Beschorner | Quarterbacks Coach
+Dylan Chmura | Offensive Line Coach
+Steve Crutchley | Wide Receivers Coach
+Devin Klieman | Safeties Coach
+Kody Morgan | Defensive Tackles Coach
+Sam Ojuri | Running Backs Coach
+Taylor Lucas | Offensive Quality Control
+Tony Moonen | Defensive Quality Control
+Brett Bostad | Offensive Analyst
+Trae Tetzlaff | Offensive Analyst
+David Wienke | Defensive Analyst
+Marcus Williams | Defensive Analyst
+Owen Johnson | Strength and Conditioning Graduate Assistant

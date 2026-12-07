@@ -1,12 +1,14 @@
 HC: Lance Leipold
-OC: Andy Kotelnicki & Matt Lubick
-DC: D. K. McDonald
+OC: Matt Lubick
+DC: D.K. McDonald
 ST: Taiwo Onatolu
-Jim Zebrowski | Pass game coordinator
-Chris Simpson | Linebackers
-Jonathan Wallace | Running backs
-Daryl Agpalsa | Offensive line
-Joe Dineen | Defensive ends
-Jim Panagos | Defensive tackles
-Terrence Samuel | Wide receivers
-Brandon Shelby | Defensive backs
+Andy Kotelnicki | Associate Head Coach
+Jim Zebrowski | Passing Game Coordinator - Quarterbacks
+Matt Lubick | Tight Ends
+Chris Simpson | Assistant Head Coach - Linebackers
+Jonathan Wallace | Assistant Head Coach - Running Backs
+Daryl Agpalsa | Assistant Coach - Offensive Line
+Joe Dineen | Assistant Coach - Defensive Ends
+Jim Panagos | Assistant Coach - Defensive Tackles
+Terrence Samuel | Assistant Coach - Wide Receivers
+Brandon Shelby | Assistant Coach - Defensive Backs

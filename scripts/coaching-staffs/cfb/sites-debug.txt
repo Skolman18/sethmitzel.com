@@ -1,0 +1,32 @@
+## Michigan Wolverines
+/sports/football/coaches: 1814777 bytes, 26 rows, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/coaches/: 1814776 bytes, 26 rows, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches: 1323928 bytes, 0 rows, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster: 1682741 bytes, 0 rows, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/staff: 1905188 bytes, 24 rows, markers=s-person-card,sidearm,__NUXT,firstName
+/staff-directory: 1249475 bytes, 1 rows, markers=s-person-card,sidearm,__NUXT,<table
+  Kyle Whittingham | J. Ira and Nicki Harris Family Head Football Coach
+  Jim Harding | Assistant Head Coach/Donald C. Graham Offensive Line Coach
+  Jason Beck | Sanford Robertson Offensive Coordinator, Robert McCollum Family Quarterbacks Coach
+  Kerry Coombs | Special Teams Coordinator
+  Jay Hill | Matt and Nicole Lester Family Defensive Coordinator
+  Eli Alford | Offensive Assistant
+  Tony Alford | Off. Run Game Coordinator/Running Backs
+  Larry Black | Defensive Tackles
+  Luke Bottari | Offensive Assistant
+  Garrett Clawson | Assistant Special Teams
+  David Denham | Assistant Defensive Line
+  Koy Detmer | Quarterbacks
+  Jernaro Gilford Sr. | Cornerbacks
+  Marques Hagans | Assistant Wide Receivers
+  Brad Hawkins | Assistant Safeties
+  Eddie Heckard | Assistant Cornerbacks
+  Fred Jackson | Assistant Running Backs
+  Brian Knorr | Assistant Special Teams
+  Mike Lynch | Assistant Offensive Line
+  Tyler McLaurin | Assistant Linebackers
+  Ali'i Niumatalolo | Assistant Tight Ends
+  Lewis Powell | Run Game Coordinator/Defensive Ends
+  Micah Simon | Wide Receivers
+  Alex Whittingham | Linebackers
+  Tyler Stockton | Safeties
