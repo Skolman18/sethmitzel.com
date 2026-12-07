@@ -60,14 +60,28 @@
   let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout (manifest "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
   let LOCAL_FILES = {};                // coach name -> photos/<slug>.webp, for the locally cut-out headshots (photos/manifest.json)
   const LOCAL_IMG = {};                // coach name -> promise of his cutout URL once it has loaded ('' if it failed)
+  const LOCAL_JSON = {};               // split data-URI file -> promise of its parsed contents (fetched once per file)
   // The locally cut-out headshots (the coaches the team CDN won't background-remove) are one small webp
   // each, fetched only when a card that shows one opens. The promise resolves once that one image has
   // loaded, so the share-image renderer can await a single coach. A missing file resolves to '' and the
   // card simply renders without a photo.
+  // The 3613 college cutouts live instead in split data-URI JSONs (coaching-photos-local3..33.json),
+  // ~120 coaches per file: loading one fetches that whole file (cached per file), merges its photos
+  // into PHOTOS, and resolves with just this coach's data URI.
   function loadLocalPhoto(name) {
     if (!name || !LOCAL_FILES[name]) return Promise.resolve(PHOTOS[name] || '');
     if (LOCAL_IMG[name]) return LOCAL_IMG[name];
     const src = LOCAL_FILES[name];
+    if (src.indexOf('.json') !== -1) {
+      if (!LOCAL_JSON[src]) LOCAL_JSON[src] = fetch(src).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+      LOCAL_IMG[name] = LOCAL_JSON[src].then(m => {
+        Object.assign(PHOTOS, (m && m.photos) || {});
+        if (infoFor && infoFor.n === name) renderInfo();
+        if (!$('#csb-prog').hidden && staff.HC && who(staff.HC).n === name) renderProgram();   // the HC's photo pops in once loaded
+        return PHOTOS[name] || '';
+      });
+      return LOCAL_IMG[name];
+    }
     LOCAL_IMG[name] = new Promise(res => {
       const i = new Image();
       i.onload = () => {
@@ -1753,8 +1767,8 @@
   }).catch(() => {});
   // headshot URLs, then the small manifest of local cutout files (name -> photos/<slug>.webp)
   Promise.all([
-    fetch('coaching-photos.json?v=5').then(r => r.ok ? r.json() : {}).catch(() => ({})),
-    fetch('photos/manifest.json?v=1').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch('coaching-photos.json?v=6').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch('photos/manifest.json?v=2').then(r => r.ok ? r.json() : {}).catch(() => ({})),
   ]).then(([m, lm]) => {
     PHOTOS = Object.assign((m && m.photos) || {}, PHOTOS);    // keep any local cutout that already loaded
     LOCAL_FILES = (lm && lm.files) || {};
