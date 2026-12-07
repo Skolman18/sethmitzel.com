@@ -717,3 +717,15 @@
   .csb-prog-print { display: none; }
 }
 @media (max-width: 760px) { .csb-ps-hc h2 { font-size: clamp(1.9rem, 10.5vw, 3.2rem); overflow-wrap: anywhere; } }
+
+/* coach bank: top candidates */
+.csb-top-row { align-items: center; }
+.csb-top-rank { flex: none; width: 34px; height: 34px; display: grid; place-items: center; margin-right: 10px; background: var(--team, #151516); color: var(--team-ink, #fff);
+  font: 800 1rem/1 var(--cond); }
+.csb-top-row:nth-child(-n+4) .csb-top-rank { background: var(--red); color: #fff; }
+.csb-top-by { color: #8a8c90 !important; font-size: .72rem !important; }
+.csb-top-block { color: #a35a00 !important; font-size: .72rem !important; }
+#csb-filter .csb-note a { color: var(--ink2); }
+@media (max-width: 760px) { #csb-src { overflow-x: auto; flex-wrap: nowrap; } #csb-src button { white-space: nowrap; } }
+.csb-src-short { display: none; }
+@media (max-width: 760px) { .csb-src-long { display: none; } .csb-src-short { display: inline; } #csb-src { overflow: visible; } }

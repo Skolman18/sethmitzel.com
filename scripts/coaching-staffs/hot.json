@@ -82,5 +82,234 @@
 "why": {
 "Raheem Morris": "Named by Bleacher Report (Dec. 4, 2026) among coordinators likely to draw head coaching interest"
 },
-"checked": "2026-12-06: SI 2027 list (Dec. 1) and Bleacher Report coordinator list (Dec. 4)"
+"checked": "2026-12-06: SI 2027 list (Dec. 1) and Bleacher Report coordinator list (Dec. 4)",
+"top": {
+"asof": "Dec. 6, 2026",
+"note": "Ranked by how many outlets name him as a 2027 head coach candidate. No sportsbook has posted odds on specific hires yet; those open once jobs come open.",
+"sources": [
+[
+"SI (Conor Orr), Dec. 1",
+"https://www.si.com/top-nfl-head-coaching-candidates-2027-digital-cover"
+],
+[
+"Bleacher Report, Dec. 4",
+"https://bleacherreport.com/articles/25540973-10-nfl-coordinators-who-are-likely-draw-head-coaching-interest-2027"
+],
+[
+"Last Word on Sports, Dec. 4",
+"https://lastwordonsports.com/nfl/2026/12/04/nfl-coaching-carousel"
+],
+[
+"Cover 4 Quarters, Nov. 19",
+"https://cover4quarters.substack.com/p/top-eight-nfl-head-coaching-candidates-anthony-campanile-brian-flores-chris-shula-grant-udinski"
+],
+[
+"NGSC Sports",
+"https://ngscsports.com/2027-nfl-head-coaching-candidates-whos-next/"
+],
+[
+"FanSided",
+"https://fansided.com/nfl/early-2027-nfl-coaching-candidates-and-where-they-could-land"
+]
+],
+"list": [
+{
+"n": "Brian Flores",
+"why": "Vikings DC; former Dolphins head coach",
+"by": [
+"SI",
+"Bleacher Report",
+"FanSided",
+"Cover 4 Quarters",
+"NGSC Sports",
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Grant Udinski",
+"why": "Jaguars OC; pulled out of head coach interviews last year to stay",
+"by": [
+"SI",
+"Bleacher Report",
+"FanSided",
+"Cover 4 Quarters",
+"Last Word on Sports",
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Mike Tomlin",
+"why": "Former Steelers head coach; 19 years without a losing season",
+"by": [
+"SI",
+"NGSC Sports",
+"Last Word on Sports",
+"Frascella",
+"Yardbarker"
+],
+"odds": null
+},
+{
+"n": "Anthony Campanile",
+"why": "Jaguars DC; one of the NFL’s most disruptive defenses",
+"by": [
+"SI",
+"Bleacher Report",
+"Cover 4 Quarters",
+"NGSC Sports (ESPN’s Ben Solak)",
+"Last Word on Sports"
+],
+"odds": null
+},
+{
+"n": "Sean McDermott",
+"why": "Former Bills head coach",
+"by": [
+"SI",
+"NGSC Sports",
+"Last Word on Sports",
+"Frascella",
+"Yardbarker"
+],
+"odds": null
+},
+{
+"n": "Chris Shula",
+"why": "Rams DC",
+"by": [
+"SI",
+"Bleacher Report",
+"Cover 4 Quarters"
+],
+"odds": null
+},
+{
+"n": "Klay Kubiak",
+"why": "49ers OC",
+"by": [
+"SI",
+"Bleacher Report",
+"FanSided"
+],
+"odds": null
+},
+{
+"n": "Declan Doyle",
+"why": "Ravens OC; calling plays for the first time",
+"by": [
+"SI",
+"FanSided",
+"NGSC Sports"
+],
+"odds": null
+},
+{
+"n": "Nate Scheelhaase",
+"why": "Rams OC; interviewed with five teams last year",
+"by": [
+"SI",
+"Bleacher Report",
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Brad Idzik",
+"why": "Panthers OC; offense jumped from 27th to 8th",
+"by": [
+"SI",
+"Bleacher Report",
+"Cover 4 Quarters"
+],
+"odds": null
+},
+{
+"n": "Raheem Morris",
+"why": "49ers DC; former Falcons and Buccaneers head coach",
+"by": [
+"Bleacher Report"
+],
+"odds": null
+},
+{
+"n": "Klayton Adams",
+"why": "Cowboys OC",
+"by": [
+"SI",
+"Bleacher Report"
+],
+"odds": null
+},
+{
+"n": "Dan Pitcher",
+"why": "Bengals OC",
+"by": [
+"SI",
+"Bleacher Report"
+],
+"odds": null
+},
+{
+"n": "Drew Petzing",
+"why": "Lions OC",
+"by": [
+"SI",
+"Cover 4 Quarters"
+],
+"odds": null
+},
+{
+"n": "Vance Joseph",
+"why": "Broncos DC; former Broncos head coach",
+"by": [
+"SI",
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Kliff Kingsbury",
+"why": "Rams assistant head coach; former Cardinals head coach",
+"by": [
+"SI",
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Davis Webb",
+"why": "Broncos OC",
+"by": [
+"Frascella"
+],
+"odds": null
+},
+{
+"n": "Jeff Ulbrich",
+"why": "Falcons DC; interim head coach experience with the Jets",
+"by": [
+"SI"
+],
+"odds": null
+},
+{
+"n": "Tommy Rees",
+"why": "Falcons OC",
+"by": [
+"SI"
+],
+"odds": null
+},
+{
+"n": "Jim Leonhard",
+"why": "Bills DC",
+"by": [
+"Cover 4 Quarters"
+],
+"odds": null
+}
+]
+}
 }

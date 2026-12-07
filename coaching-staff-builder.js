@@ -328,11 +328,19 @@
           <select id="csb-conf" aria-label="Conference">${confs.map(c => `<option${c === view.conf ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
           <select id="csb-school" aria-label="School">${teams.map(t => `<option value="${esc(t.t)}"${t.t === view.cfbTeam ? ' selected' : ''}>${esc(school(t.t))}</option>`).join('')}</select>
         </div>`;
+    } else if (view.src === 'top') {
+      const T2 = TOPC();
+      f.innerHTML = `<p class="csb-note">${esc(T2.note || '')} Sources: ${(T2.sources || []).map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`;
     } else f.innerHTML = '<p class="csb-note">Coaches not on an NFL or college sideline right now, from all-time greats to coaches let go this season.</p>';
   }
   function bankRows() {
     const q = view.q.trim().toLowerCase();
     let list;
+    if (view.src === 'top') {                 // the 20 head coach candidates, in rank order
+      list = topList();
+      if (q) { const words = q.split(/\s+/); list = list.filter(c => words.every(w => c.key.includes(w))); }
+      return { list, more: 0, search: false };
+    }
     if (q) {
       const words = q.split(/\s+/);
       list = Object.values(COACH).filter(c => c.src === view.src && words.every(w => c.key.includes(w)));
@@ -344,9 +352,29 @@
     else list = D.former.map(([n]) => COACH[`f:${n}`]);
     return { list, more: 0, search: false };
   }
+  const TOPC = () => (D.hot && D.hot.top) || { list: [] };
+  function topList() {
+    const pick = n => Object.values(COACH).find(c => c.n === n && c.src === 'nfl') || Object.values(COACH).find(c => c.n === n && c.src === 'former') || Object.values(COACH).find(c => c.n === n);
+    return TOPC().list.map(e => pick(e.n)).filter(Boolean);
+  }
   function renderBank() {
     const { list, more, search } = bankRows();
     let head = '';
+    if (view.src === 'top') {
+      const info = new Map(TOPC().list.map((e, i) => [e.n, Object.assign({ rank: i + 1 }, e)]));
+      const rows = list.map(c => {
+        const e = info.get(c.n) || {}, on = onStaff(c.id), block = blockReason(c, 'HC', true);
+        return `<div class="csb-row csb-top-row${on ? ' is-on' : ''}" draggable="${on ? 'false' : 'true'}" data-coach="${esc(c.id)}" data-as="HC">
+            <span class="csb-top-rank">${e.rank}</span>
+            <span class="csb-row-main"><b>${esc(c.n)}</b><small>${esc(e.why || c.t)}</small>
+              <small class="csb-top-by">Named by ${esc((e.by || []).join(', '))}${e.odds ? ` · Odds ${esc(e.odds)}` : ''}</small>
+              ${block ? `<small class="csb-top-block">${esc(block)}</small>` : ''}</span>
+            ${infoBtn(c)}${on ? '<span class="csb-on">✓ On staff</span>' : `<button class="csb-hire" data-hire="${esc(c.id)}" data-as="HC">Hire</button>`}
+          </div>`;
+      }).join('');
+      $('#csb-list').innerHTML = `<div class="csb-list-head csb-list-head-s"><b>Top 20 head coach candidates</b><span>as of ${esc(TOPC().asof || '')}</span></div>` + (rows || '<p class="csb-note">No candidates match that search.</p>');
+      return;
+    }
     if (!search && view.src === 'nfl') {
       const t = T[view.nflTeam];
       head = `<div class="csb-list-head" style="--tc:${t.bg}"><img src="${logo(t.a)}" alt=""><b>${esc(t.full)}</b><span>${list.length} coaches</span></div>`;
@@ -786,7 +814,7 @@
       if (act === 'load-current') { if (!view.team) { toast('Pick an NFL team first'); $('#csb-team').focus(); return; } if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
       if (act === 'clear') { if (!filled()) { toast('Your staff is already empty'); return; } arm(el, 'clear', 'Tap again to clear', () => { staff = blank(); save(); render(); toast('Staff cleared'); }); return; }
       if (act === 'copy') { copy(staffText()); return; }
-      if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select')) openHire(COACH[el.dataset.coach]);
+      if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select, a')) openHire(COACH[el.dataset.coach], el.dataset.as);
     });
     $('#csb-modal').addEventListener('click', e => { if (e.target.id === 'csb-modal') closeHire(); });
     $('#csb-share').addEventListener('click', e => { if (e.target.id === 'csb-share') closeShare(); });
