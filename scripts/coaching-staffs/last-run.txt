@@ -1,4 +1,4 @@
-2026-12-07T02:08:57.522681Z
+2026-12-07T02:27:09.504961Z
 NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
   CHI: /team/coaches-roster/ HTTP 404
 NFL DEN: kept old file (found 17 coaches vs 28 before, head coach yes)
@@ -9,19 +9,7 @@ NFL MIN: kept old file (found 21 coaches vs 28 before, head coach yes)
 NFL: 0 teams changed
 FBS: 0 schools changed
 build: dup Sean Cronin ['Central Michigan Chippewas', 'Army Black Knights'] 
-Careers: 2219 coaches to look up (0 cached)
-  checked 10/2219
-  checked 210/2219
-  checked 410/2219
-  checked 610/2219
-  checked 810/2219
-  checked 1010/2219
-  checked 1210/2219
-  checked 1410/2219
-  checked 1610/2219
-  checked 1810/2219
-  checked 2010/2219
-  checked 2210/2219
+Careers: 0 coaches to look up (2219 cached)
 Careers: 1226 of 2219 coaches have a Wikipedia coaching career on file
   sample Andy Reid: [['BYU Cougars', 1982, 1982], ['San Francisco State Gators', 1983, 1985], ['Northern Arizona Lumberjacks', 1986, 1986], ['UTEP Miners', 1987, 1988], ['Missouri Tigers', 1989, 1991], ['NFL:GB', 1992, 1998], ['NFL:PHI', 1999, 2012], ['NFL:KC', 2013, 2026]]
   sample Kevin O'Connell: [['NFL:CLE', 2015, 2015], ['NFL:SF', 2016, 2016], ['NFL:WAS', 2017, 2019], ['NFL:LA', 2020, 2021], ['NFL:MIN', 2022, 2026]]
