@@ -1,4 +1,18 @@
-HC: -
-OC: -
-DC: -
-ST: -
+HC: Chris Fisk
+OC: Matt Adkins
+DC: Grant Torgerson
+ST: Jared Gallatin
+Grant Torgerson | Associate/Linebackers
+Matt Adkins | Quarterbacks Coach
+Jared Gallatin | Safeties
+Alex Kastens | Offensive Line Coach/Run Game Coordinator
+Patrick Belony | Defensive Line Coach
+Kiante Goudeau | Cornerbacks Coach
+Caleb Moore | Wide Receivers Coach
+Dominick Mazotti | Tight Ends Coach
+Nick Kernaghan | Defensive Quality Control/Assistant Defensive Line
+Chase Coalson | Defensive Quality Control
+Travis Fenton | Offensive Quality Control
+Kaedin Steindorf | Specialists Coach
+Chase Harrington | Student Assistant
+Alec Olson | Football Strength and Conditioning Coach

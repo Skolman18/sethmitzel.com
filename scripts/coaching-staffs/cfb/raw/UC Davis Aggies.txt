@@ -1,4 +1,17 @@
-HC: -
-OC: -
-DC: -
-ST: -
+HC: Tim Plough
+OC: Paul Shelton
+DC: Matt Coombs
+ST: Cody vonAppen
+Taylor Chapatte | Assistant Coach (Tight Ends)
+Mike Cody | Assistant Coach (Offensive Line)
+Evan Hicks | Assistant Coach (Safeties)
+Austin Taylor | Assistant Coach (Inside Linebackers)
+Jerry Brady | Defensive Line Coach
+DuMaurier Jordan | Assistant Coach (Cornerbacks)
+Vavae Malepeai | Assistant Coach (Running Backs)
+Matt Kitchen | Chief of Staff
+Chad Larkin | Defensive Quality Control/Assistant Edge Rushers
+Drew Amaral | Special Teams Quality Control
+George Moreno | Defense Quality Control/Assistant Defensive Backs
+Nate Rutchena | Offense Quality Control/Assistant Tight Ends
+Matthew Lawson | Offense Quality Control/Assistant Offensive Line

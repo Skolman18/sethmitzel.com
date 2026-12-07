@@ -1,4 +1,22 @@
-HC: -
-OC: -
-DC: -
-ST: -
+HC: Bobby Kennedy
+OC: Brent Pease
+DC: Eric Sanders
+ST: Chris White
+Eric Sanders | Linebackers
+Wes Nurse | Safeties / Recruiting Coordinator
+Dominic Daste | Running Backs
+Jaylen Johnson | Defensive Line / Run Game Coord.
+Kim McCloud | Cornerbacks
+Brent Myers | Offensive Line
+Eric Price | Wide Receivers
+Nic Roger | Linebackers
+Dan Ryan | Football Strength Coach
+Kent Baer | Senior Defensive Analyst
+Brayton Boyer | Special Teams Student Assistant
+Chris Kolarevic | Defensive Quality Control / Defensive Backs Assistant
+Jaden Miller | Strength & Conditioning Graduate Assistant
+Cole Olson | Offensive Student Assistant
+Dave Sandau | Defensive Quality Control / Defensive Line Assistant
+Ross Sangalang | Strength & Conditioning Graduate Assistant
+Dalton Sneed | Offensive Analyst / Wide Receivers Assistant
+Tanner Sneed | Offensive Quality Control / Offensive Line Assistant

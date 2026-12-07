@@ -1,4 +1,19 @@
-HC: -
-OC: -
-DC: -
+HC: Brent Vigen
+OC: Pete Sterbick
+DC: Bobby Daly
 ST: -
+Pete Sterbick | Quarterbacks
+Jody Owens | Linebackers/Assistant Head Coach
+Nick Jean-Baptiste | Defensive Line
+Bryan Shepherd | Safeties/Pass Game Coordinator
+Matt Smith | Offensive Line
+Jordan Walsh | Tight Ends
+Josh Firm | Running Backs
+James Price | Wide Receivers
+Jordan Lee | Cornerbacks
+Jesse Moser | Assistant Offensive Line
+Jake Sype | Assistant Wide Receivers
+Nolan Askelson | Assistant Defensive Line
+Sean Herrin | Director of Football Strength & Conditioning
+Derek Jones | Assistant Strength Coach
+Jerry Anderson | Director of Football Administration

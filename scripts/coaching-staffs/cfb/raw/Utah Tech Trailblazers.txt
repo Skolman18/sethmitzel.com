@@ -1,4 +1,20 @@
-HC: -
-OC: -
-DC: -
-ST: -
+HC: Lance Anderson
+OC: Greg Stevens
+DC: Ray Clark
+ST: Kyan Brumfield
+Greg Stevens | QB Coach
+Ray Clark | Defensive Backs Coach
+McKel Brumfield | Assistant Offensive Line Coach
+Jamison Clark | Tight Ends Coach / Recruiting Coordinator
+Jake Hiltscher | Defensive Analyst
+Karl Kumpin | Assistant Wide Receivers Coach
+Blaine Monkres | Running Backs Coach
+Ben Robertson | Inside Linebackers Coach
+Kris Sweet | Offensive Line Coach
+Vae Tata | Defensive Line Coach
+Teilor Tuioti | Outside Linebackers Coach
+CJ Turner | Wide Receivers Coach
+Braden Jorenby | Director of Football Performance
+Josh Fullmer | Football (Head)
+Erin Harold | Football (Assistant)
+Alexa Martin | Football (Assistant)

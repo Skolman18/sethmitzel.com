@@ -1,4 +1,22 @@
-HC: -
-OC: -
-DC: -
-ST: -
+HC: Dan Jackson
+OC: Eric Eidsness
+DC: Brian Bergstrom
+ST: Isaiah Jackson
+Eric Eidsness | Quarterbacks Coach
+Mike Bangtson | Run Game Coordinator/Offensive Line Coach
+Vince Benedetto | Tight Ends Coach
+Luke Bengtson | Pass Game Coordinator/Wide Receivers Coach
+Zane Busekist | Linebackers Coach
+Deontae Cooper | Running Backs Coach/Recruiting Coordinator
+Logan McCormick | Defensive Run Game Coordinator/Defensive Line Coach
+Marcus McLin | Defensive Pass Game Coordinator/Defensive Backs Coach
+Nathan Morris | Director of Football Performance
+Caleb Baker | Assistant Offensive Line Coach
+Kobe Clayborne | Assistant Linebackers Coach
+DyShawn Gales | Assistant Defensive Backs Coach
+Emmitt Grossbard | Assistant Special Teams Coach
+Cade Haberman | Assistant Defensive Line Coach
+Noah Kent | Assistant Defensive Backs Coach
+Jade Lawrence | Assistant Linebackers Coach
+CJ Pickrel | Assistant Quarterbacks Coach
+Noah Vedral | Assistant Wide Receivers Coach
