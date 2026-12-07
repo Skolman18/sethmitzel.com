@@ -355,7 +355,7 @@ def write_team(team, best, note, ov, log):
                 continue
             if n in header_people:
                 t = strip_coord(t)
-                if not t or not KEEP.search(t):
+                if not t or not FOOTBALL.search(t):
                     continue
             lines.append(f'{n} | {t}')
         f.write_text('\n'.join(f'{k}: {new.get(k) or "-"}' for k in ('HC', 'OC', 'DC', 'ST')) + '\n' + '\n'.join(lines) + '\n')
