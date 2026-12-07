@@ -57,30 +57,93 @@
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
   let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json)
-  let LOCAL_NAMES = new Set();         // coaches whose cutout lives in coaching-photos-local.json
-  let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout in the local file (photos.json "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
-  let LOCAL_PHOTOS = null, LOCAL_LOADING = false, LOCAL_PROMISE = null;
-  // Lazy-load the locally cut-out headshots (166 coaches the team CDN refuses to
-  // background-remove). Fetched only when one of those cards opens, then merged
-  // into PHOTOS as data URIs and the card re-renders. Returns a promise so the
-  // share-image renderer can await it.
-  function loadLocalPhotos() {
-    if (LOCAL_PHOTOS) return Promise.resolve(LOCAL_PHOTOS);
-    if (LOCAL_PROMISE) return LOCAL_PROMISE;
-    LOCAL_LOADING = true;
-    // Local cutouts live in two files (the push tool caps a single upload well
-    // below the combined size): the original 173 plus the four-staffs batch.
-    LOCAL_PROMISE = Promise.all([
-      fetch('coaching-photos-local.json?v=3').then(r => r.ok ? r.json() : {}),
-      fetch('coaching-photos-local2.json?v=1').then(r => r.ok ? r.json() : {}),
-    ]).then(([m1, m2]) => {
-      LOCAL_PHOTOS = Object.assign({}, (m1 && m1.photos) || {}, (m2 && m2.photos) || {});
-      Object.assign(PHOTOS, LOCAL_PHOTOS);
-      if (infoFor) renderInfo();
-      if (!$('#csb-prog').hidden) openProgram();   // a local-list HC's photo pops in once loaded
-    }).catch(() => {}).finally(() => { LOCAL_LOADING = false; });
-    return LOCAL_PROMISE;
+  let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout (manifest "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
+  let LOCAL_FILES = {};                // coach name -> photos/<slug>.webp, for the locally cut-out headshots (photos/manifest.json)
+  const LOCAL_IMG = {};                // coach name -> promise of his cutout URL once it has loaded ('' if it failed)
+  // The locally cut-out headshots (the coaches the team CDN won't background-remove) are one small webp
+  // each, fetched only when a card that shows one opens. The promise resolves once that one image has
+  // loaded, so the share-image renderer can await a single coach. A missing file resolves to '' and the
+  // card simply renders without a photo.
+  function loadLocalPhoto(name) {
+    if (!name || !LOCAL_FILES[name]) return Promise.resolve(PHOTOS[name] || '');
+    if (LOCAL_IMG[name]) return LOCAL_IMG[name];
+    const src = LOCAL_FILES[name];
+    LOCAL_IMG[name] = new Promise(res => {
+      const i = new Image();
+      i.onload = () => {
+        PHOTOS[name] = src; res(src);
+        if (infoFor && infoFor.n === name) renderInfo();
+        if (!$('#csb-prog').hidden && staff.HC && who(staff.HC).n === name) renderProgram();   // the HC's photo pops in once loaded
+      };
+      i.onerror = () => res('');
+      i.src = src;
+    });
+    return LOCAL_IMG[name];
   }
+  // a coach whose cutout is one of the local files (NFL coaches, plus the listed non-NFL ones)
+  const hasLocal = c => !!c && !!LOCAL_FILES[c.n] && (c.src === 'nfl' || EXTRA_NAMES.has(c.n));
+
+  // ---------- Dialogs: focus moves in, Tab stays in, focus goes back to whatever opened it ----------
+  // DLG is the stack of open dialogs, the top one last. Each remembers the element that opened it (plus a selector
+  // for it, since the staff panel re-renders and the original button may be gone by the time the dialog closes).
+  const DLG = [];
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  const focusables = root => [...root.querySelectorAll(FOCUSABLE)].filter(el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  function selectorFor(el) {
+    if (!el || el === document.body || !el.getAttribute) return '';
+    if (el.id) return '#' + CSS.escape(el.id);
+    // every data-* attribute together pins down the same control after a re-render (data-wiz="pref" + data-k + data-v)
+    const data = [...el.attributes].filter(a => a.name.startsWith('data-') && a.name !== 'data-f').map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+    const cls = el.classList[0] ? '.' + CSS.escape(el.classList[0]) : '';     // two "Finish staff" buttons: the class tells them apart
+    return data ? el.tagName.toLowerCase() + cls + data : '';
+  }
+  function focusInto(el, prefer) {
+    const target = (prefer && el.contains(prefer) && prefer) || focusables(el)[0] || el.querySelector('[role="dialog"]') || el;
+    if (target.matches('[role="dialog"]') || target === el) target.setAttribute('tabindex', '-1');   // focusable by script, not by Tab
+    target.focus({ preventScroll: true });
+  }
+  // trigger: the control that opened it, when a re-render may already have replaced it (Finish staff)
+  function dlgOpen(el, prefer, trigger) {
+    if (!el) return;
+    if (DLG.some(d => d.el === el)) { if (!el.contains(document.activeElement)) focusInto(el, prefer); return; }   // already open: re-render
+    const from = trigger || (document.activeElement && document.activeElement !== document.body ? document.activeElement : null);
+    DLG.push({ el, from, sel: selectorFor(from) });
+    focusInto(el, prefer);
+  }
+  // quiet: closing on the way to another dialog (the program replacing the search firm); don't move focus
+  function dlgClose(el, quiet) {
+    const i = DLG.findIndex(d => d.el === el);
+    if (i < 0) return;
+    const [d] = DLG.splice(i, 1);
+    if (quiet) return;
+    let back = d.from && document.contains(d.from) && d.from.getClientRects().length ? d.from : null;
+    if (!back && d.sel) back = [...document.querySelectorAll(d.sel)].find(x => x.getClientRects().length) || null;
+    const top = DLG[DLG.length - 1];
+    if (back && top && !top.el.contains(back)) back = null;          // never hand focus to something behind a dialog
+    if (back) back.focus({ preventScroll: true });
+    else if (top) focusInto(top.el);
+  }
+  // after a dialog re-renders its own content, put focus back on the same control (or the first one)
+  function refocus(el, sel) {
+    if (!DLG.length || DLG[DLG.length - 1].el !== el || el.contains(document.activeElement)) return;
+    const again = sel && [...el.querySelectorAll(sel)].find(x => x.getClientRects().length);
+    if (again) again.focus({ preventScroll: true }); else focusInto(el);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || !DLG.length) return;
+    const top = DLG[DLG.length - 1].el, list = focusables(top);
+    if (!list.length) { e.preventDefault(); focusInto(top); return; }
+    const first = list[0], last = list[list.length - 1], at = document.activeElement;
+    if (!top.contains(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+    if (e.shiftKey && (at === first || at === top || !list.includes(at) && at.matches('[role="dialog"]'))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+  });
+  // focus can't wander behind the top dialog (a click on the page behind, or a re-render that drops focus)
+  document.addEventListener('focusin', e => {
+    if (!DLG.length) return;
+    const top = DLG[DLG.length - 1].el;
+    if (!top.contains(e.target)) focusInto(top);
+  });
   const COACH = {};                       // id -> coach
   const view = { team: '', src: 'nfl', nflTeam: '', conf: 'All', cfbTeam: '', q: '', pane: 'staff' };
   let staff = blank();
@@ -125,6 +188,7 @@
     if (TOP.includes(role)) {
       const prev = staff[role];
       staff[role] = snap(c);
+      if (role === 'HC' && hasLocal(c)) loadLocalPhoto(c.n);   // his cutout is ready when the finished staff opens
       toast(prev ? `${c.n} replaces ${who(prev).n} as ${ROLE[role].n}` : `${c.n} hired as ${ROLE[role].n}`);
     } else {
       if (staff.slots.length >= MAX_SLOTS) { toast('That’s a big staff. Release someone first.'); return false; }
@@ -282,8 +346,8 @@
   function topCard(r, big) {
     const x = staff[r];
     const label = ROLE[r].n;
-    if (!x) return `<div class="csb-slot csb-open${big ? ' csb-big' : ''}" data-drop="${r}" data-act="find" data-role="${r}">
-        <span class="csb-role">${label}</span><span class="csb-open-txt">+ Hire</span></div>`;
+    if (!x) return `<button type="button" class="csb-slot csb-open${big ? ' csb-big' : ''}" data-drop="${r}" data-act="find" data-role="${r}" aria-label="${esc(label)}: open. Find a coach">
+        <span class="csb-role">${label}</span><span class="csb-open-txt">+ Hire</span></button>`;
     const c = who(x);
     return `<div class="csb-slot${big ? ' csb-big' : ''}" data-drop="${r}">
         <div class="csb-slot-top">${rolePick(r, `data-move="${r}"`, COACH[x.id])}<button class="csb-x" data-release="${r}" aria-label="Release ${esc(c.n)}">×</button></div>
@@ -319,7 +383,7 @@
       }).join('')}</div></div>`;
     });
     const left = SLOTS - staff.slots.length;
-    if (staff.slots.length < MAX_SLOTS) h += `<div class="csb-slot csb-open csb-addbar" data-drop="slot" data-act="find" data-role=""><span class="csb-open-txt">+ Add a coach</span><span class="csb-left">${left > 0 ? `${left} template spot${left === 1 ? '' : 's'} open · add as many as you want` : 'Add as many as you want'}</span></div>`;
+    if (staff.slots.length < MAX_SLOTS) h += `<button type="button" class="csb-slot csb-open csb-addbar" data-drop="slot" data-act="find" data-role=""><span class="csb-open-txt">+ Add a coach</span><span class="csb-left">${left > 0 ? `${left} template spot${left === 1 ? '' : 's'} open · add as many as you want` : 'Add as many as you want'}</span></button>`;
     if (n) h += `<button class="csb-finish-big" data-act="finish">Finish staff <span>See the full roster ›</span></button>`;
     h += '</div>';
     $('#csb-staff').innerHTML = h;
@@ -456,6 +520,7 @@
     infoFor = c; infoFlip = false; renderInfo();
     lockPage(true);   // the page behind stays put while the card is up
     $('#csb-info').hidden = false;
+    dlgOpen($('#csb-info'));
     const page = HIST && HIST.pages[c.n];
     if (page && !WIKI_SUM[page]) {
       WIKI_SUM[page] = 'loading';
@@ -491,7 +556,7 @@
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
     const photo = (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
-    if (!photo && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) && (LOCAL_NAMES.has(c.n) || EXTRA_NAMES.has(c.n))) loadLocalPhotos();
+    if (!photo && hasLocal(c)) loadLocalPhoto(c.n);
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -504,6 +569,7 @@
     };
     const years = list.length ? Math.min(2026, Math.max(...list.map(x => x[2]))) - Math.min(...list.map(x => x[1])) + 1 : 0;
     const bio = !page ? '' : sum === 'loading' || !sum ? '<p class="csb-tc-muted">Loading…</p>' : sum === 'none' ? '' : `<p>${esc(sum)}</p>`;
+    const keep = $('#csb-info-body').contains(document.activeElement) ? selectorFor(document.activeElement) : '';   // a re-render keeps focus where it was
     $('#csb-info-body').innerHTML = `
       <div class="csb-tc${infoFlip ? ' is-flipped' : ''}" style="--tc:${color}">
         <div class="csb-tc-inner">
@@ -527,6 +593,7 @@
         <button class="csb-tc-flip" data-act="info-flip">${infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report'}</button>
         <p class="csb-tc-hint">Tap the card to flip it</p>
       </div>`;
+    if (keep) refocus($('#csb-info'), keep);
   }
   let infoFlip = false;
   let _sid = null;
@@ -554,7 +621,7 @@
       window.scrollTo(0, lockY); lockY = null;
     }
   }
-  function closeInfo() { $('#csb-info').hidden = true; infoFor = null; lockPage(false); }
+  function closeInfo() { $('#csb-info').hidden = true; infoFor = null; lockPage(false); dlgClose($('#csb-info')); }
 
   // ---------- Finished staff: a game-program style roster ----------
   const PROG_GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Staff & support']];
@@ -585,12 +652,22 @@
     while (size > floor && h.offsetHeight > size * .92 * 2 + 1) { size -= 1; h.style.fontSize = size + 'px'; }
   }
   window.addEventListener('resize', () => { const p = document.getElementById('csb-prog'); if (p && !p.hidden) fitProgramName(); });
-  function openProgram() {
-    const t = T[view.team];
+  function openProgram(trigger) {
     if (!filled()) { toast('Hire at least one coach first'); return; }
+    renderProgram();
+    $('#csb-wiz').hidden = true;
+    dlgClose($('#csb-wiz'), true);
+    $('#csb-prog').hidden = false;
+    document.body.classList.add('csb-wiz-on');
+    $('.csb-prog-scroll').scrollTop = 0;
+    fitProgramName();
+    dlgOpen($('#csb-prog'), null, trigger);
+  }
+  function renderProgram() {
+    const t = T[view.team];
     const hc = staff.HC ? who(staff.HC) : null;
     const hcPhoto = hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) ? (PHOTOS[hc.n] || '') : '';
-    if (!hcPhoto && hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) && (LOCAL_NAMES.has(hc.n) || EXTRA_NAMES.has(hc.n))) loadLocalPhotos();
+    if (!hcPhoto && hasLocal(hc)) loadLocalPhoto(hc.n);
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
     const row = x => { const c = who(x), r = ROLE[x.role] ? ROLE[x.role].n : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
@@ -619,11 +696,7 @@
         ${groups.length ? `<section class="csb-ps-cols">${groups.map(([name, l]) => `<div class="csb-ps-col"><h3>${name}</h3><ul>${l.map(row).join('')}</ul></div>`).join('')}</section>` : ''}
         <footer class="csb-ps-foot"><span>${filled()} coaches</span><span>Built at sethmitzel.com</span></footer>
       </article>`;
-    $('#csb-wiz').hidden = true;
-    $('#csb-prog').hidden = false;
-    document.body.classList.add('csb-wiz-on');
-    $('.csb-prog-scroll').scrollTop = 0;
-    fitProgramName();
+    if (!$('#csb-prog').hidden) fitProgramName();   // a re-render (the HC's photo arrived) keeps the name sized
   }
   // ---------- Share the finished staff: a picture sized for each platform + a link back here ----------
   const SHARE = {
@@ -666,12 +739,11 @@
     // (wide + card formats only — tall formats have no room beside the name)
     let hcImg = null;
     if (hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n))) {
-      if (LOCAL_NAMES.has(hc.n) || EXTRA_NAMES.has(hc.n)) await loadLocalPhotos();
+      if (hasLocal(hc)) await loadLocalPhoto(hc.n);    // just this one coach's cutout
       const hcSrc = PHOTOS[hc.n] || '';
-      // data: URIs never taint a canvas, so they must NOT load with crossOrigin
-      // (a CORS-mode load of a data: URL fails in some browsers and the photo
-      // silently never draws); https: photos (the team CDN) need crossOrigin
-      // to stay untainted.
+      // data: URIs never taint a canvas and must NOT load with crossOrigin (a CORS-mode load of a data: URL fails in
+      // some browsers); the local cutouts are same-origin files and the team CDN photos are cross-origin, and both
+      // load with crossOrigin so the canvas stays exportable.
       if (hcSrc) hcImg = await new Promise(res => { const i = new Image(); if (!hcSrc.startsWith('data:')) i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = hcSrc; });
     }
     const pad = Math.round(W * (wide ? .045 : .07));
@@ -800,10 +872,10 @@
     else { try { await navigator.clipboard.writeText(url); } catch (e) { /* no clipboard */ } note(`Picture saved for ${F.name}. Post it from your phone; the link to build a staff is copied.`); }
   }
   async function downloadSize(k) { const cv = await drawShare(k); const b = await toBlob(cv); if (b) download(b, `${(T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-')}-coaching-staff-${k}.png`); }
-  const openShare = () => { $('#csb-share-prev').hidden = true; $('#csb-share').hidden = false; };
-  const closeShare = () => { $('#csb-share').hidden = true; };
+  const openShare = () => { $('#csb-share-prev').hidden = true; $('#csb-share').hidden = false; dlgOpen($('#csb-share')); };
+  const closeShare = () => { $('#csb-share').hidden = true; dlgClose($('#csb-share')); };
 
-  function closeProgram() { $('#csb-prog').hidden = true; document.body.classList.remove('csb-wiz-on'); }
+  function closeProgram() { $('#csb-prog').hidden = true; document.body.classList.remove('csb-wiz-on'); dlgClose($('#csb-prog')); }
 
   // ---------- Hire modal ----------
   function openHire(c, role) {
@@ -814,7 +886,7 @@
     $('#csb-m-role').outerHTML = roleSelect(def, 'id="csb-m-role"', { coach: c });
     updNote();
     $('#csb-modal').hidden = false;
-    $('#csb-m-role').focus();
+    dlgOpen($('#csb-modal'), $('#csb-m-role'));
   }
   function updNote() {
     const r = $('#csb-m-role').value;
@@ -833,7 +905,7 @@
     else if (!TOP.includes(r)) n = staff.slots.length < SLOTS ? `${SLOTS - staff.slots.length} template spots left; you can add more past that.` : `He’ll be coach number ${filled() + 1} on your staff.`;
     $('#csb-m-note').textContent = n;
   }
-  const closeHire = () => { $('#csb-modal').hidden = true; pending = null; };
+  const closeHire = () => { $('#csb-modal').hidden = true; pending = null; dlgClose($('#csb-modal')); };
 
   let toastT;
   function toast(msg) {
@@ -859,19 +931,34 @@
     $('#csb').dataset.pane = p;
   }
 
+  // the address bar follows the team: ?team=PIT, replaced in place (no new history entries); other params stay
+  function syncURL() {
+    try {
+      const u = new URL(location.href);
+      if (view.team) u.searchParams.set('team', view.team); else u.searchParams.delete('team');
+      if (u.href !== location.href) history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* file:// or an old browser: the page still works, the URL just doesn't update */ }
+  }
+
   // ---------- Events ----------
   function bind() {
     $('#csb-team').addEventListener('change', e => {
       view.team = e.target.value;
       if (view.team) view.nflTeam = view.team;
-      load(); store.set('csb:team', view.team); renderFilter(); render();
+      load(); store.set('csb:team', view.team); renderFilter(); render(); syncURL();
     });
     document.addEventListener('click', e => {
       const el = e.target.closest('button, [data-act], [data-hire], .csb-row');
       if (!el) return;
       if (el.dataset.info) { openInfo(COACH[el.dataset.info]); return; }
       if (el.dataset.act === 'info-close') { closeInfo(); return; }
-      if (el.dataset.act === 'finish') { if ($('#csb-wiz') && !$('#csb-wiz').hidden) wizClose(); render(); openProgram(); return; }
+      if (el.dataset.act === 'finish') {
+        const inWiz = $('#csb-wiz') && !$('#csb-wiz').hidden && $('#csb-wiz').contains(el);
+        // from the firm's last step, closing the firm hands back the button that opened it; that one gets focus after the program
+        const trig = inWiz && DLG.length ? DLG[DLG.length - 1].from : el;
+        if (inWiz) { $('#csb-wiz').hidden = true; document.body.classList.remove('csb-wiz-on'); store.set('csb:started', Date.now()); dlgClose($('#csb-wiz'), true); }
+        render(); openProgram(trig); return;
+      }
       if (el.dataset.act === 'prog-close') { closeProgram(); return; }
       if (el.dataset.act === 'prog-print') { window.print(); return; }
       if (el.dataset.act === 'prog-copy') { copy(staffText()); return; }
@@ -888,7 +975,7 @@
       const act = el.dataset.act;
       if (act === 'acct' || act === 'acct-close' || act === 'acct-out') return;
       if (act === 'close-modal') { closeHire(); return; }
-      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) { loadLocalPhotos(); closeHire(); } return; }
+      if (act === 'confirm-hire') { if (pending && hire(pending, $('#csb-m-role').value)) closeHire(); return; }
       if (act === 'rules') { rulesOn = !rulesOn; store.set('csb:rules', rulesOn); render(); toast(rulesOn ? 'Realistic hiring on' : 'Realistic hiring off: anyone can be hired for anything'); return; }
       if (el.dataset.skip) {
         const k = skipped(); k.add(el.dataset.skip); store.set(dismissKey(), [...k]);
@@ -917,7 +1004,18 @@
       if (e.target.id === 'csb-info') { closeInfo(); return; }
       if (e.target.closest('.csb-tc-inner') && !e.target.closest('a, button')) flipInfo();
     });
-    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#csb-share').hidden) closeShare(); else if (!$('#csb-info').hidden) closeInfo(); else if (!$('#csb-modal').hidden) closeHire(); else if (!$('#csb-prog').hidden) closeProgram(); });
+    // Escape closes the top dialog only, never two stacked ones at once
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || !DLG.length) return;
+      const top = DLG[DLG.length - 1].el.id;
+      e.preventDefault();
+      if (top === 'csb-share') closeShare();
+      else if (top === 'csb-info') closeInfo();
+      else if (top === 'csb-modal') closeHire();
+      else if (top === 'csb-acct') { acct.open = false; renderAcct(); }
+      else if (top === 'csb-prog') closeProgram();
+      else if (top === 'csb-wiz') { wizClose(); render(); }
+    });
     document.addEventListener('change', e => {
       const s = e.target;
       if (s.id === 'csb-m-role') updNote();
@@ -957,11 +1055,16 @@
       else openHire(c, TOP.includes(c.r) ? null : c.r);
     });
   }
+  // an open staff spot: jump to the coach bank, filtered to that job (the role name in the search box)
   function findFor(role) {
     showPane('bank');
     const q = $('#csb-q');
-    if (role) { q.value = ''; view.q = ''; }
+    const want = role && ROLE[role] ? ROLE[role].n.toLowerCase() : '';
+    q.value = want; view.q = want;
+    if (view.src === 'top') { view.src = 'nfl'; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b.dataset.src === 'nfl')); renderFilter(); }
+    renderBank();
     q.focus({ preventScroll: true });
+    if (want) q.select();
     $('#csb-bank').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function copy(text) {
@@ -970,7 +1073,8 @@
     else fallback(text, done);
   }
   function fallback(text, done) {
-    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    const t = document.createElement('textarea'); t.value = text;
+    (DLG.length ? DLG[DLG.length - 1].el : document.body).appendChild(t); t.select();   // inside an open dialog, so focus stays in it
     try { document.execCommand('copy'); done(); } catch (e) { toast('Could not copy on this browser'); }
     t.remove();
   }
@@ -1294,8 +1398,10 @@
   const POS_STEPS = ['QB', 'RB', 'WR', 'TE', 'OL', 'DL', 'LB', 'DB'];
   const STEPS = ['start', 'team', 'prefs', 'hc', 'OC', 'DC', 'STC', ...POS_STEPS, 'done'];
 
-  function wizOpen(step) { $('#csb-wiz').hidden = false; document.body.classList.add('csb-wiz-on'); wizGo(step || 'start', true); }
-  function wizClose() { $('#csb-wiz').hidden = true; document.body.classList.remove('csb-wiz-on'); store.set('csb:started', Date.now()); }
+  // onLoad: the start screen that greets a visit. Focus goes to the dialog itself (no ring drawn on a card nobody
+  // picked yet); the first Tab lands on the first choice.
+  function wizOpen(step, onLoad) { $('#csb-wiz').hidden = false; document.body.classList.add('csb-wiz-on'); wizGo(step || 'start', true); dlgOpen($('#csb-wiz'), onLoad ? $('#csb-wiz') : null); }
+  function wizClose() { $('#csb-wiz').hidden = true; document.body.classList.remove('csb-wiz-on'); store.set('csb:started', Date.now()); dlgClose($('#csb-wiz')); }
   function wizGo(step, fresh) {
     if (!fresh && wiz.step !== step) wiz.hist.push(wiz.step);
     if (fresh) wiz.hist = [];
@@ -1329,6 +1435,9 @@
     const title = { start: 'Coaching Staff Builder', team: 'Search firm', prefs: 'Search firm', hc: 'Head coach finalists', done: 'Your new staff' }[st] || 'Building the staff';
     $('#csb-wiz-title').textContent = title;
     $('#csb-wiz').classList.toggle('is-start', st === 'start');   // start screen floats over the blurred builder
+    // same step re-rendered (a preference picked): keep focus on that control; a new step starts at its top
+    const keep = st === renderWiz.last && body.contains(document.activeElement) ? selectorFor(document.activeElement) : '';
+    renderWiz.last = st;
     let h = '';
     if (st === 'start') {
       h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
@@ -1390,6 +1499,9 @@
         <div class="csb-wiz-foot"><button class="csb-btn csb-btn-red csb-wiz-next" data-act="finish">See the finished staff ›</button><button class="csb-btn csb-btn-line" data-wiz="close">Keep building</button></div>`;
     }
     body.innerHTML = h;
+    const wz = $('#csb-wiz'), onTop = DLG.length && DLG[DLG.length - 1].el === wz;
+    if (keep) refocus(wz, keep);
+    else if (onTop && !wz.hidden && !wz.contains(document.activeElement)) { const f = focusables(body)[0]; if (f) f.focus({ preventScroll: true }); else focusInto(wz); }
   }
   function bindWiz() {
     document.addEventListener('click', e => {
@@ -1406,7 +1518,7 @@
       if (a === 'firm') { wizGo(view.team ? 'prefs' : 'team'); return; }
       if (a === 'pickteam') {
         view.team = el.dataset.team; view.nflTeam = view.team; $('#csb-team').value = view.team;
-        load(); store.set('csb:team', view.team); renderFilter(); render(); wizGo('prefs'); return;
+        load(); store.set('csb:team', view.team); renderFilter(); render(); syncURL(); wizGo('prefs'); return;
       }
       if (a === 'pref') { wiz.prefs[el.dataset.k] = el.dataset.v; if (el.dataset.k === 'n') store.set('csb:firmN', +el.dataset.v); wiz.finalists = null; renderWiz(); return; }
       if (a === 'search') { wiz.finalists = hcCandidates(); wizGo('hc'); return; }
@@ -1495,7 +1607,8 @@
     renderAcctBtn();
     const box = $('#csb-acct');
     box.hidden = !acct.open;
-    if (!acct.open) return;
+    if (!acct.open) { dlgClose(box); return; }
+    const keep = $('#csb-acct-body').contains(document.activeElement) ? (document.activeElement.name ? `[name="${CSS.escape(document.activeElement.name)}"]` : selectorFor(document.activeElement)) : '';
     const msg = acct.msg ? `<p class="csb-acct-msg">${esc(acct.msg)}</p>` : '';
     let h;
     if (!acct.token) {
@@ -1532,6 +1645,8 @@
         }).join('')}</ul>` : '<p class="csb-note">No named staffs yet. Name the one on screen above to keep it.</p>'}`;
     }
     $('#csb-acct-body').innerHTML = h;
+    if (!DLG.some(d => d.el === box)) dlgOpen(box, acct.token ? null : box.querySelector('input'));
+    else refocus(box, keep);
   }
   async function acctAction(fn) {
     acct.busy = true; acct.msg = ''; renderAcct();
@@ -1541,7 +1656,6 @@
   function openAcct() {
     acct.open = true; acct.msg = ''; renderAcct();
     if (acct.token) acctAction(refreshList);
-    const f = document.querySelector('#csb-acct input'); if (f && !acct.token) f.focus();
   }
   function bindAcct() {
     document.addEventListener('submit', e => {
@@ -1592,7 +1706,7 @@
         $('#csb-team').value = view.team;
         if (view.team) view.nflTeam = view.team;
         staff = Object.assign(blank(), x.data, { slots: (x.data.slots || []).slice(0, MAX_SLOTS) });
-        save(); renderFilter(); render(); showPane('staff');
+        save(); renderFilter(); render(); showPane('staff'); syncURL();
         acct.open = false; renderAcct();
         toast(`Opened “${x.name}”`);
         return;
@@ -1613,7 +1727,6 @@
       }
     });
     $('#csb-acct').addEventListener('click', e => { if (e.target.id === 'csb-acct') { acct.open = false; renderAcct(); } });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && acct.open) { acct.open = false; renderAcct(); } });
   }
 
   // ---------- Start ----------
@@ -1622,13 +1735,15 @@
     const sel = $('#csb-team');
     sel.innerHTML = '<option value="">Choose an NFL team…</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
     const saved = store.get('csb:team'), linked = (new URLSearchParams(location.search).get('team') || '').toUpperCase();
-    view.team = T[linked] ? linked : T[saved] ? saved : '';      // a shared link opens on the sharer's team
+    view.team = T[linked] ? linked : T[saved] ? saved : '';      // ?team= wins over the last team picked on this device
     sel.value = view.team;
     view.nflTeam = view.team || 'ARI';
     view.cfbTeam = D.cfb[0].t;
     $('#csb-asof').textContent = d.asof ? `Staffs as of ${d.asof}` : '';
     load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
-    if (!location.search.includes('nowiz')) wizOpen('start');
+    // a ?team= link opens straight into that team's staff; otherwise the start screen asks how to build
+    if (!location.search.includes('nowiz') && !T[linked]) wizOpen('start', true);
+    if (T[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
     if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r) => hire(COACH[id], r), COACH };
   }
@@ -1636,12 +1751,16 @@
     CFB_ID = (m && m.ids) || {};
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  fetch('coaching-photos.json?v=5').then(r => r.ok ? r.json() : {}).then(m => {
-    PHOTOS = (m && m.photos) || {};
-    LOCAL_NAMES = new Set((m && m.local) || []);
-    EXTRA_NAMES = new Set((m && m.extra) || []);
+  // headshot URLs, then the small manifest of local cutout files (name -> photos/<slug>.webp)
+  Promise.all([
+    fetch('coaching-photos.json?v=5').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+    fetch('photos/manifest.json?v=1').then(r => r.ok ? r.json() : {}).catch(() => ({})),
+  ]).then(([m, lm]) => {
+    PHOTOS = Object.assign((m && m.photos) || {}, PHOTOS);    // keep any local cutout that already loaded
+    LOCAL_FILES = (lm && lm.files) || {};
+    EXTRA_NAMES = new Set([...((m && m.extra) || []), ...((lm && lm.extra) || [])]);
     if (infoFor) renderInfo();
-  }).catch(() => {});
+  });
   fetch('coaching-staffs.json?v=4').then(r => r.json()).then(init).catch(() => {
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });

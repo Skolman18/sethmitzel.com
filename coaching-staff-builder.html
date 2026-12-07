@@ -7,6 +7,21 @@
   <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>NFL Coaching Staff Builder — Seth Mitzel</title>
 <meta name="description" content="Pick an NFL team and build its coaching staff from every NFL staff, every FBS staff, the Missouri Valley and Big Sky FCS staffs, and a bank of former coaches.">
+<link rel="canonical" href="https://sethmitzel.com/coaching-staff-builder.html">
+<!-- Link previews (a shared link shows a card, not a bare URL). The page stays noindex above. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seth Mitzel">
+<meta property="og:title" content="NFL Coaching Staff Builder">
+<meta property="og:description" content="Pick an NFL team and build its coaching staff from every NFL staff, every FBS staff and the best former coaches. Build yours and share it.">
+<meta property="og:url" content="https://sethmitzel.com/coaching-staff-builder.html">
+<meta property="og:image" content="https://sethmitzel.com/og-coaching-staff.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The NFL Coaching Staff Builder: a team's full coaching staff with the coach bank beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NFL Coaching Staff Builder">
+<meta name="twitter:description" content="Pick an NFL team and build its coaching staff from every NFL staff, every FBS staff and the best former coaches.">
+<meta name="twitter:image" content="https://sethmitzel.com/og-coaching-staff.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -14,7 +29,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=118">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=41">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=42">
 </head>
 <body class="csb-page">
 <header class="csb-top">
@@ -113,7 +128,7 @@
     <div id="csb-info-body"></div>
   </div>
 </div>
-<div class="csb-prog" id="csb-prog" hidden>
+<div class="csb-prog" id="csb-prog" role="dialog" aria-modal="true" aria-label="Your finished staff" hidden>
   <div class="csb-prog-bar">
     <button class="csb-prog-x" data-act="prog-close" aria-label="Close the finished staff"><span aria-hidden="true">×</span> Close</button>
     <div class="csb-prog-acts"><button class="csb-btn csb-prog-share" data-act="share-open">Share</button><button class="csb-btn csb-btn-line" data-act="prog-copy">Copy</button><button class="csb-btn csb-btn-line csb-prog-print" data-act="prog-print">Print</button></div>
@@ -136,7 +151,7 @@
     <div class="csb-share-prev" id="csb-share-prev" hidden></div>
   </div>
 </div>
-<div class="csb-wiz" id="csb-wiz" hidden>
+<div class="csb-wiz" id="csb-wiz" role="dialog" aria-modal="true" aria-labelledby="csb-wiz-title" hidden>
   <div class="csb-wiz-top">
     <button class="csb-wiz-back" data-wiz="back" aria-label="Back">‹ Back</button>
     <div class="csb-wiz-title" id="csb-wiz-title"></div>
@@ -147,6 +162,6 @@
 </div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=53"></script>
+<script src="coaching-staff-builder.js?v=54"></script>
 </body>
 </html>

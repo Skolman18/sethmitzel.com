@@ -760,3 +760,18 @@ html.csb-lock, html.csb-lock body { overflow: hidden; overscroll-behavior: none;
 
 .csb-tc-from { display: block; margin: 6px 12px 0; font-size: .72rem; color: #8a8c90; text-decoration: underline; text-underline-offset: 2px; }
 .csb-tc-from:hover { color: var(--red); }
+
+/* ---------- open staff spots are real buttons (keyboard + screen readers); they look exactly like the old boxes ---------- */
+button.csb-slot { width: 100%; box-sizing: border-box; font: inherit; color: inherit; text-align: left; -webkit-appearance: none; appearance: none; }
+button.csb-slot:focus-visible { outline: 2px solid var(--team-acc, var(--red)); outline-offset: 2px; border-color: var(--red); background: #fff6f6; }
+/* a dialog that holds focus itself (nothing picked yet) draws no ring around the whole screen */
+.csb-modal:focus, .csb-wiz:focus, .csb-prog:focus, [role="dialog"]:focus { outline: none; }
+
+/* ---------- phones: the footer scrolls clear of the bottom tab bar; the staff count clears the logo watermark ---------- */
+@media (max-width: 760px) {
+  .csb-page { --csb-tabs-h: 56px; }
+  .csb-mtabs { box-sizing: border-box; min-height: calc(var(--csb-tabs-h) + env(safe-area-inset-bottom)); }
+  .csb { padding-bottom: calc(var(--csb-tabs-h) + env(safe-area-inset-bottom)); }
+  .csb-themed .csb-staff-head::after { width: 84px; height: 84px; right: -18px; }
+  .csb-themed .csb-staff-head .csb-count { margin-right: 58px; }
+}
