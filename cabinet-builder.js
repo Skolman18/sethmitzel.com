@@ -244,7 +244,7 @@
     const s = SEAT[sid], t = p.title.toLowerCase(), word = s.s.toLowerCase();
     if (cab()[sid] === p.id) return "Holds this seat in your Cabinet now";
     if (CURRENT[sid] === p.id) return "Holds this job in the Trump administration today";
-    if (/^fmr\./.test(t) && (t.includes(word) || t.includes(s.t.toLowerCase()))) return "Has already done this job";
+    if (/^fmr\./.test(t) && t.includes(s.t.toLowerCase())) return "Has already done this job";
     const text = `${p.title} ${QUAL[p.id] || ""}`;
     const keys = SEAT_REASONS[sid] || (s.fit ? s.fit.split(" ").flatMap((x) => SEAT_REASONS[x] || []) : []);
     const hit = keys.map((k) => REASONS[k]).find(([re]) => re.test(text));
@@ -296,6 +296,88 @@
       ${!blocked(p.id) && p.id !== st.pres ? `<div class="cb-m-btns">${at ? `<button class="cb-btn cb-btn-gold" data-act="info-replace">Replace in this seat</button>` : ""}<button class="cb-btn cb-btn-plain" data-nom="${p.id}">${at ? "Move to another seat…" : "Nominate to another seat…"}</button></div>` : ""}`;
   }
   const closeInfo = () => { $("#cb-info").hidden = true; infoFor = null; };
+
+  // ---------- consulting firm ----------
+  const CONFIRMED = /secretary|director|ambassador|administrator|commissioner|chair of|attorney general|solicitor general|trade representative|under secretary|governor of the federal/i;
+  // score one person for one seat under a firm's weights; returns the score and the reasons behind it
+  function vet(p, sid, firm) {
+    const s = SEAT[sid], w = firm.w, t = p.title, why = [];
+    let sc = 0;
+    const fit = fitsSeat(p, sid);
+    const tie = (CONNECTIONS[st.pres] || []).find((c) => c[0] === p.id);
+    const tieFits = tie && tie[2] && (tie[2].split(" ").includes(sid) || (s.fit && s.fit.split(" ").some((x) => tie[2].split(" ").includes(x))));
+    if (!fit && !tieFits) return null;
+    if (fit) { sc += w.fit; const r = reasonFor(p, sid); if (!/^Holds this|^Has already|^Brings outside|^Record lines/.test(r)) r.split(" · ").forEach((x) => why.push(x.charAt(0).toUpperCase() + x.slice(1))); }
+    if (tie) { sc += tieFits ? w.tie : w.tie / 3; why.unshift(`Tie to you: ${tie[1]}`); }
+    if (CURRENT[sid] === p.id) { sc += w.cur; why.unshift("Already does this job today — no learning curve"); }
+    const dept = s.t.replace(/^Secretary of (the )?/, "").replace(/^Director of (the )?/, "");
+    if (/^Deputy (Secretary|Attorney General|Director)/.test(t) && (t.includes(dept) || (sid === "ag" && /Attorney General/.test(t)))) { sc += w.dep; why.unshift("The No. 2 in that department — already knows the building"); }
+    if (/^Fmr\./.test(t) && t.includes(s.t)) { sc += w.past; why.unshift("Has done this exact job before"); }
+    if (P25[p.id]) { sc += w.p25; if (w.p25 > 0) why.push(`Project 2025: ${P25[p.id]}`); }
+    if (p.grp === "sen" && /^Senator/.test(t)) { sc += w.sen; if (w.sen > 10) why.push("Sitting senator — the Senate rarely rejects one of its own"); }
+    if (p.party && p.party !== "R") { sc += w.xparty; if (w.xparty > 0) why.push("Shows you're willing to reach across the aisle"); }
+    if (p.grp === "out") { sc += w.out; if (w.out > 10) why.push("Real-world experience from outside Washington"); }
+    if (/governor/i.test(t) || /governor/i.test(QUAL[p.id] || "")) sc += w.gov;
+    if (QUAL[p.id]) sc += w.prof;
+    if (/elect|leaving office/i.test(t)) sc -= 12; // just elected to something else
+    const conf = sid === "vp" ? "None needed — the running mate is elected with you" : p.grp === "sen" && /^Senator/.test(t) ? "Easy — a sitting senator" : CONFIRMED.test(t) ? "Smooth — confirmed by the Senate before" : P25[p.id] ? "Contested — expect a fight over Project 2025" : p.party && p.party !== "R" ? "Bipartisan — Democrats likely on board" : "Moderate — a first-time nominee";
+    const list = [...new Set(why)].slice(0, 3);
+    if (QUAL[p.id]) list.push(`Track record: ${QUAL[p.id]}`);
+    return { p, sc, why: list, conf };
+  }
+  // the firm's slate: best available person per seat, no one recommended twice
+  function slate(firm, scope) {
+    const used = new Set(Object.values(cab())); used.add(st.pres);
+    const seats = SEATS.filter((s) => (scope === "all" ? true : !cab()[s.id]) && (s.g !== "ww" || scope === "all"));
+    const picks = [];
+    seats.forEach((s) => {
+      const pool = PEOPLE.filter((p) => !blocked(p.id) && p.id !== st.pres && (scope === "all" ? cab()[s.id] === p.id || !used.has(p.id) : !used.has(p.id)))
+        .map((p) => vet(p, s.id, firm)).filter(Boolean).sort((a, b) => b.sc - a.sc);
+      if (!pool.length) return;
+      picks.push({ s, top: pool[0], alts: pool.slice(1, 3) });
+      used.add(pool[0].p.id);
+    });
+    return picks;
+  }
+  let firm = null, firmScope = "open", firmPicks = [];
+  function openFirms() {
+    $("#cb-firm-list").innerHTML = FIRMS.map((f) => `<button class="cb-firm" data-firm="${f.id}"><span class="cb-firm-tag">${esc(f.tag)}</span><b>${esc(f.name)}</b><span>${esc(f.pitch)}</span></button>`).join("");
+    $("#cb-firms").hidden = false;
+  }
+  function sentence(r, s) {
+    const lead = `Sir, we recommend ${r.p.name} for ${s.t}.`;
+    if (!r.why.length) return lead + ` ${r.p.name.split(" ").pop()} has the right background for the job.`;
+    const w = r.why.map((x) => x.replace(/^His |^Her /, "").replace(/\.$/, ""));
+    const last = w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0];
+    return `${lead} We think so because ${r.p.name.split(" ").pop()} ${last.replace(/^(he|she) /i, "")}.`;
+  }
+  function renderMemo() {
+    const p = presPerson();
+    firmPicks = slate(firm, firmScope);
+    const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    const rows = firmPicks.map(({ s, top, alts }) => {
+      const now = cab()[s.id], same = now === top.p.id;
+      return `<article class="cb-memo-rec">
+        <div class="cb-memo-seat">${esc(s.t)}${now && !same ? ` <i>· now ${esc(BY_ID[now].name)}</i>` : ""}</div>
+        <h4><button class="cb-namebtn" data-info="${top.p.id}">${esc(top.p.name)}</button></h4>
+        <div class="cb-memo-who">${esc(top.p.title)}</div>
+        <p class="cb-memo-text">${same ? `Sir, we'd keep ${esc(top.p.name)} in this seat. Here's why:` : `Sir, we recommend ${esc(top.p.name)} for ${esc(s.t)}. Here's why:`}</p>
+        <ul class="cb-memo-why">${(top.why.length ? top.why : ["Right background for the job"]).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="cb-memo-meta"><span>Confirmation: ${esc(top.conf)}</span></div>
+        <div class="cb-memo-acts">${same ? `<span class="cb-memo-done">In place</span>` : `<button class="cb-btn cb-btn-gold" data-accept="${s.id}" data-pid="${top.p.id}">Take the advice</button>`}
+          ${alts.length ? `<span class="cb-memo-alt">Also vetted: ${alts.map((a) => `<button class="cb-namebtn" data-info="${a.p.id}">${esc(a.p.name)}</button>`).join(", ")}</span>` : ""}</div>
+      </article>`;
+    }).join("");
+    $("#cb-memo-body").innerHTML = `<div class="cb-memo">
+      <div class="cb-memo-head"><p class="cb-eyebrow">Confidential</p><h2>Memorandum for the President</h2>
+        <dl><dt>To</dt><dd>President ${esc(p.name)}</dd><dt>From</dt><dd>${esc(firm.name)} · ${esc(firm.tag)}</dd><dt>Date</dt><dd>${today}</dd><dt>Re</dt><dd>${firmScope === "all" ? "Second opinion on every seat" : "Recommended nominations for open seats"}</dd></dl></div>
+      <div class="cb-memo-scope"><button data-scope="open" class="${firmScope === "open" ? "on" : ""}">Open seats</button><button data-scope="all" class="${firmScope === "all" ? "on" : ""}">Second opinion on every seat</button></div>
+      ${firmPicks.length ? `<p class="cb-memo-intro">Mr. President, we vetted ${PEOPLE.length} people against ${firmPicks.length} ${firmPicks.length === 1 ? "seat" : "seats"}. ${esc(firm.pitch)} Here is who we'd send to the Senate.</p>${rows}` : `<p class="cb-memo-intro">Mr. President, every seat is filled. Ask us for a second opinion on every seat if you'd like us to review your picks.</p>`}
+    </div>`;
+    $("#cb-memo-all").hidden = !firmPicks.some(({ s, top }) => cab()[s.id] !== top.p.id);
+  }
+  function hireFirm(id) { firm = FIRMS.find((f) => f.id === id); $("#cb-firms").hidden = true; renderMemo(); $("#cb-memo").hidden = false; document.body.style.overflow = "hidden"; $("#cb-memo .cb-done-scroll").scrollTop = 0; }
+  const closeMemo = () => { $("#cb-memo").hidden = true; document.body.style.overflow = ""; };
 
   // ---------- adding a position ----------
   function openAdd() {
@@ -426,6 +508,9 @@
     if (d.sugseat) { seat(d.sugseat, d.sugid); target = null; renderSeats(); renderBank(); if (infoFor) renderInfo(); return; }
     if (d.delpos) { e.stopPropagation(); st.extras[st.pres] = extras().filter((x) => x.id !== d.delpos); delete cab()[d.delpos]; if (target === d.delpos) target = null; if (sugSeat === d.delpos) sugSeat = ""; save(); renderAll(); return toast("Position removed"); }
     if (d.remove) { e.stopPropagation(); const n = BY_ID[cab()[d.remove]].name; delete cab()[d.remove]; save(); renderSeats(); renderBank(); return toast(`${n} withdrawn`); }
+    if (d.firm) return hireFirm(d.firm);
+    if (d.scope) { firmScope = d.scope; return renderMemo(); }
+    if (d.accept) { seat(d.accept, d.pid); target = null; renderSeats(); renderBank(); return renderMemo(); }
     if (d.info) { e.stopPropagation(); return openInfo(d.info); }
     if (d.seat) { if (cab()[d.seat] && target !== d.seat) return openInfo(cab()[d.seat]); return setTarget(target === d.seat ? null : d.seat); }
     if (d.tab) { tab = d.tab; const keep = $("#cb-tabs").scrollLeft; renderBank(); $("#cb-tabs").scrollLeft = keep; t.isConnected || $(`#cb-tabs [data-tab="${tab}"]`).scrollIntoView({ block: "nearest", inline: "nearest" }); $("#cb-list").scrollTop = 0; return; }
@@ -454,6 +539,11 @@
         return toast(Object.values(CURRENT).includes(st.pres) ? "Today's Cabinet is in — your president's old seat is open" : "Today's Cabinet is in. Start making changes.");
       }
       case "finish": return renderDone();
+      case "firms": return openFirms();
+      case "firms-close": $("#cb-firms").hidden = true; return;
+      case "memo-close": return closeMemo();
+      case "memo-switch": closeMemo(); return openFirms();
+      case "memo-all": { let n = 0; firmPicks.forEach(({ s, top }) => { if (cab()[s.id] !== top.p.id && !blocked(top.p.id)) { const old = seatOf(top.p.id); if (old) delete cab()[old]; cab()[s.id] = top.p.id; n++; } }); save(); renderSeats(); renderBank(); renderMemo(); return toast(`${n} nomination${n === 1 ? "" : "s"} sent to the Senate`); }
       case "done-close": $("#cb-done").hidden = true; document.body.style.overflow = ""; return;
       case "copy": return copyText(listText());
       case "print": return window.print();
@@ -461,7 +551,7 @@
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { if (!$("#cb-info").hidden) closeInfo(); else if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
+    if (e.key === "Escape") { if (!$("#cb-info").hidden) closeInfo(); else if (!$("#cb-firms").hidden) $("#cb-firms").hidden = true; else if (!$("#cb-memo").hidden) closeMemo(); else if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
   });
   $("#cb-m-seat").addEventListener("change", note);

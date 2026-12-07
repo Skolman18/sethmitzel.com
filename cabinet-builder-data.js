@@ -72,6 +72,25 @@ const EXTRA_PRESETS = [
 /* Federal anti-nepotism law (5 U.S.C. 3110) bars a president from appointing relatives to these jobs. */
 const RELATIVES = { desantis: ["casey"] };
 
+/* Consulting firms (made up) you can hire to vet people and recommend picks. Each weighs things differently:
+   fit = right background, tie = ties to the president, cur = already does the job, dep = No. 2 in that department,
+   past = has done the job before, p25 = Project 2025 ties, sen = sitting senator, xparty = not a Republican,
+   out = private sector, gov = governor/executive, prof = well-known record. */
+const FIRMS = [
+  { id: "potomac", name: "Lafayette Square Advisors", tag: "Experience first",
+    pitch: "Old Washington hands. They want people who have run the building before and can get confirmed.",
+    w: { fit: 30, tie: 10, cur: 30, dep: 22, past: 22, p25: 0, sen: 10, xparty: 0, out: -5, gov: 12, prof: 6 } },
+  { id: "firstprinciples", name: "First Principles Personnel", tag: "Loyalty first",
+    pitch: "Movement conservatives. They want people who share your agenda and will carry it out on day one.",
+    w: { fit: 24, tie: 40, cur: 10, dep: 8, past: 6, p25: 25, sen: 4, xparty: -40, out: 0, gov: 4, prof: 4 } },
+  { id: "senatemath", name: "Hart & Russell Strategies", tag: "Confirmation first",
+    pitch: "Senate whisperers. They pick people the Senate already knows and won't fight over.",
+    w: { fit: 26, tie: 6, cur: 18, dep: 12, past: 20, p25: -15, sen: 30, xparty: -12, out: -10, gov: 8, prof: 6 } },
+  { id: "mainstreet", name: "Main Street Talent Partners", tag: "Outsiders first",
+    pitch: "Executive recruiters. They bring in builders and CEOs from outside Washington.",
+    w: { fit: 28, tie: 10, cur: 0, dep: 0, past: 4, p25: 0, sen: -8, xparty: 0, out: 30, gov: 14, prof: 8 } },
+];
+
 const BANK_TABS = [
   { id: "all", t: "All" },
   { id: "adm", t: "Admin", long: "Administration" },
@@ -289,9 +308,9 @@ const PEOPLE_RAW = [
   ["white", "Dana White", "CEO of the UFC", "NV", "out", "press commerce"],
   ["carlson", "Tucker Carlson", "Commentator; host of The Tucker Carlson Show", "ME", "out", "vp press", "I"],
   ["rowe", "Mike Rowe", "TV host; founder of the mikeroweWORKS Foundation", "CA", "out", "labor"],
-  ["wrigley", "Drew Wrigley", "North Dakota Attorney General", "ND", "out", "ag"],
+  ["wrigley", "Drew Wrigley", "North Dakota Attorney General", "ND", "gov", "ag"],
   // ---- added for President connections ----
-  ["uthmeier", "James Uthmeier", "Attorney General of Florida", "FL", "out", "ag counsel chief"],
+  ["uthmeier", "James Uthmeier", "Attorney General of Florida", "FL", "gov", "ag counsel chief"],
   ["ladapo", "Joseph Ladapo", "Florida Surgeon General", "FL", "out", "hhs"],
   ["nunez", "Jeanette Nuñez", "President of Florida International University; fmr. Lt. Governor of Florida", "FL", "former", "edu hud"],
   ["corcoran", "Richard Corcoran", "Fmr. Florida Education Commissioner", "FL", "former", "edu"],

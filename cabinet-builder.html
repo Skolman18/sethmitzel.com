@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="cabinet-builder.css?v=11">
+<link rel="stylesheet" href="cabinet-builder.css?v=13">
 </head>
 <body class="cb-page">
 <header class="cb-top">
@@ -73,6 +73,7 @@
           <button class="cb-btn cb-btn-line" data-act="change">Change president</button>
           <button class="cb-btn cb-btn-line" data-act="current">Start from today's Cabinet</button>
           <button class="cb-btn cb-btn-line" data-act="clear">Clear</button>
+          <button class="cb-btn cb-btn-line" data-act="firms">Hire consultants</button>
           <button class="cb-btn cb-btn-gold" data-act="finish">Finish Cabinet</button>
         </div>
       </div>
@@ -124,6 +125,28 @@
   </div>
 </div>
 
+<!-- Pick a consulting firm -->
+<div class="cb-modal" id="cb-firms" hidden>
+  <div class="cb-modal-card cb-firms-card" role="dialog" aria-modal="true" aria-labelledby="cb-firms-h">
+    <button class="cb-x" data-act="firms-close" aria-label="Close">×</button>
+    <h3 class="cb-add-h" id="cb-firms-h">Hire a Transition Firm</h3>
+    <p class="cb-add-sub">They'll vet the whole candidate bank and send you a memo with who to nominate and why. Each firm has its own philosophy. (Made-up firms.)</p>
+    <div id="cb-firm-list"></div>
+  </div>
+</div>
+
+<!-- The firm's memo -->
+<div class="cb-done cb-memo-wrap" id="cb-memo" role="dialog" aria-modal="true" aria-label="Consultants' memo" hidden>
+  <div class="cb-done-bar">
+    <button class="cb-done-x" data-act="memo-close">× Close</button>
+    <div class="cb-done-acts">
+      <button class="cb-btn cb-btn-line" data-act="memo-switch">Try another firm</button>
+      <button class="cb-btn cb-btn-gold" id="cb-memo-all" data-act="memo-all">Take all their advice</button>
+    </div>
+  </div>
+  <div class="cb-done-scroll"><div id="cb-memo-body"></div></div>
+</div>
+
 <!-- Profile card -->
 <div class="cb-modal cb-info" id="cb-info" hidden>
   <div class="cb-modal-card cb-info-card" role="dialog" aria-modal="true" aria-label="Profile">
@@ -169,8 +192,8 @@
 
 <div class="cb-toast" id="cb-toast" role="status"></div>
 
-<script src="cabinet-builder-data.js?v=11"></script>
+<script src="cabinet-builder-data.js?v=14"></script>
 <script src="cabinet-builder-bios.js?v=5"></script>
-<script src="cabinet-builder.js?v=13"></script>
+<script src="cabinet-builder.js?v=17"></script>
 </body>
 </html>
