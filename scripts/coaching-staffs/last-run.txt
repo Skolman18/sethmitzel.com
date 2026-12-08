@@ -1,25 +1,6 @@
-2026-12-07T23:55:56.100396Z
-NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
-  CHI: /team/coaches-roster/ HTTP 404
-NFL DEN: kept old file (found 17 coaches vs 28 before, head coach yes)
-NFL HOU: kept old file (found 16 coaches vs 26 before, head coach yes)
-  LAC: kept Mike McDaniel (Offensive Coordinator); not found on the page
-NFL LAC: updated (29 coaches)
-NFL MIA: kept old file (found 25 coaches vs 27 before, head coach no)
-NFL MIN: kept old file (found 21 coaches vs 28 before, head coach yes)
-  SEA: kept Brian Fleury (Offensive Coordinator); not found on the page
-NFL: 1 teams changed
-FBS: 28 schools changed
-cfb sites: 151 of 160 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+2026-12-08T16:48:00.912746Z
+FBS: 29 schools changed
+cfb sites: 152 of 161 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   f'{dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC: {updated} of {len(teams)} schools updated from official sites\n' + '\n'.join(log) + '\n')
 
 build: dup Tim Beck ['South Florida Bulls', 'Vanderbilt Commodores'] 
-Careers: 16 coaches to look up (4766 cached)
-  checked 10/16
-Careers: 1478 of 4782 coaches have a Wikipedia coaching career on file
-  sample Andy Reid: [['BYU Cougars', 1982, 1982, 'Graduate assistant'], ['San Francisco State Gators', 1983, 1985, 'Offensive line coach'], ['Northern Arizona Lumberjacks', 1986, 1986, 'Offensive line coach'], ['UTEP Miners', 1987, 1988, 'Offensive line coach'], ['Missouri Tigers', 1989, 1991, 'Offensive line coach'], ['NFL:GB', 1992, 1996, 'Assistant offensive line & tight ends coach'], ['NFL:GB', 1997, 1998, 'Quarterbacks coach & assistant head coach'], ['NFL:PHI', 1999, 2012, 'Head coach'], ['NFL:KC', 2013, 2026, 'Head coach']]
-  sample Kevin O'Connell: [['NFL:CLE', 2015, 2015, 'Quarterbacks coach'], ['NFL:SF', 2016, 2016, 'Special projects'], ['NFL:WAS', 2017, 2017, 'Quarterbacks coach'], ['NFL:WAS', 2018, 2018, 'Quarterbacks coach & passing game coordinator'], ['NFL:WAS', 2019, 2019, 'Offensive coordinator'], ['NFL:LA', 2020, 2021, 'Offensive coordinator'], ['NFL:MIN', 2022, 2026, 'Head coach']]
-  sample Kirby Smart: [['Georgia Bulldogs', 1999, 1999, 'Administrative assistant'], ['Valdosta State Blazers', 2000, 2000, 'Defensive backs coach'], ['Valdosta State Blazers', 2001, 2001, 'Defensive coordinator'], ['Florida State Seminoles', 2002, 2003, 'Graduate assistant'], ['LSU Tigers', 2004, 2004, 'Defensive backs coach'], ['Georgia Bulldogs', 2005, 2005, 'Running backs coach'], ['NFL:MIA', 2006, 2006, 'Safeties coach'], ['Alabama Crimson Tide', 2007, 2007, 'Assistant head coach / defensive backs coach'], ['Alabama Crimson Tide', 2008, 2015, 'Defensive coordinator'], ['Georgia Bulldogs', 2016, 2026, 'Head coach']]
-  sample Ryan Day: [['New Hampshire Wildcats', 2002, 2002, 'Tight ends'], ['Boston College Eagles', 2003, 2004, 'Graduate assistant'], ['Florida Gators', 2005, 2005, 'Graduate assistant'], ['Temple Owls', 2006, 2006, 'Wide receivers'], ['Boston College Eagles', 2007, 2011, 'Wide receivers'], ['Temple Owls', 2012, 2012, 'Offensive coordinator/wide receivers'], ['Boston College Eagles', 2013, 2014, 'Offensive coordinator/quarterbacks'], ['NFL:PHI', 2015, 2015, 'Quarterbacks'], ['NFL:SF', 2016, 2016, 'Quarterbacks'], ['Ohio State Buckeyes', 2017, 2017, 'Co-offensive coordinator/quarterbacks'], ['Ohio State Buckeyes', 2018, 2018, 'Offensive coordinator/quarterbacks/acting head coach'], ['Ohio State Buckeyes', 2019, 2026, 'Head coach']]
-  sample Dave Toub: [['UTEP Miners', 1986, 1986, 'Graduate assistant'], ['UTEP Miners', 1987, 1988, 'Strength and conditioning coach'], ['Missouri Tigers', 1989, 1997, 'Strength and conditioning coach'], ['Missouri Tigers', 1998, 2000, 'Defensive line coach'], ['NFL:PHI', 2001, 2001, 'Special teams & quality control coach'], ['NFL:CHI', 2004, 2004, 'Special teams coordinator'], ['NFL:KC', 2013, 2013, 'Special teams coordinator'], ['NFL:KC', 2018, 2026, 'Assistant head coach & special teams coordinator']]
-  sample Drew Petzing: [['Harvard Crimson', 2009, 2009, 'Volunteer student assistant'], ['Boston College Eagles', 2010, 2011, 'Graduate assistant'], ['Yale Bulldogs', 2012, 2012, 'Outside linebackers coach'], ['NFL:CLE', 2013, 2013, 'Football operations intern'], ['NFL:MIN', 2014, 2015, 'Offensive assistant'], ['NFL:MIN', 2016, 2017, 'Assistant wide receivers coach'], ['NFL:MIN', 2018, 2018, 'Assistant quarterbacks coach'], ['NFL:MIN', 2019, 2019, 'Wide receivers coach'], ['NFL:CLE', 2020, 2021, 'Tight ends coach'], ['NFL:CLE', 2022, 2022, 'Quarterbacks coach'], ['NFL:ARI', 2023, 2025, 'Offensive coordinator'], ['NFL:DET', 2026, 2026, 'Offensive coordinator']]

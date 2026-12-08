@@ -1,4 +1,4 @@
-2026-12-07 23:55 UTC: 151 of 160 schools updated from official sites
+2026-12-08 16:48 UTC: 152 of 161 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
@@ -37,7 +37,7 @@ NOTE  West Virginia Mountaineers: site lists Isaac Miller as head coach; kept Ri
 NOTE  Youngstown State Penguins: site lists Mike Tomczak as head coach; kept Doug Phillips
 OK    Air Force Falcons: 21 coaches from https://goairforcefalcons.com/sports/football/coaches
 OK    Akron Zips: 12 coaches from https://gozips.com/sports/football/coaches
-OK    Alabama Crimson Tide: 15 coaches from https://rolltide.com/sports/football/coaches
+OK    Alabama Crimson Tide: 14 coaches from https://rolltide.com/sports/football/coaches
 OK    Appalachian State Mountaineers: 26 coaches from https://appstatesports.com/sports/football/coaches
 OK    Arizona State Sun Devils: 25 coaches from https://thesundevils.com/sports/football/coaches
 OK    Arizona Wildcats: 28 coaches from https://arizonawildcats.com/sports/football/coaches
@@ -60,8 +60,9 @@ OK    Coastal Carolina Chanticleers: 27 coaches from https://goccusports.com/spo
 OK    Colorado Buffaloes: 37 coaches from https://cubuffs.com/sports/football/coaches
 OK    Colorado State Rams: 31 coaches from https://csurams.com/sports/football/coaches
 OK    Delaware Fightin' Blue Hens: 18 coaches from https://bluehens.com/sports/football/coaches
+OK    Drake Bulldogs: 15 coaches from https://godrakebulldogs.com/sports/football/coaches
 OK    Duke Blue Devils: 27 coaches from https://goduke.com/sports/football/coaches
-OK    East Carolina Pirates: 21 coaches from https://ecupirates.com/sports/football/coaches
+OK    East Carolina Pirates: 19 coaches from https://ecupirates.com/sports/football/coaches
 OK    Eastern Washington Eagles: 14 coaches from https://goeags.com/sports/football/coaches
 OK    FIU Panthers: 17 coaches from https://fiusports.com/sports/football/coaches
 OK    Florida Atlantic Owls: 17 coaches from https://fausports.com/sports/football/coaches
@@ -83,7 +84,7 @@ OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/
 OK    Jacksonville State Gamecocks: 32 coaches from https://jsugamecocksports.com/sports/football/coaches
 OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football/coaches
 OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
-OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
+OK    Kansas State Wildcats: 42 coaches from https://kstatesports.com/sports/football/roster
 OK    Kennesaw State Owls: 20 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
 OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
@@ -139,7 +140,7 @@ OK    SMU Mustangs: 36 coaches from https://smumustangs.com/sports/football/coac
 OK    Sacramento State Hornets: 25 coaches from https://hornetsports.com/sports/football/coaches
 OK    Sam Houston Bearkats: 18 coaches from https://gobearkats.com/sports/football/coaches
 OK    San Diego State Aztecs: 26 coaches from https://goaztecs.com/sports/football/roster
-OK    San Jose State Spartans: 18 coaches from https://sjsuspartans.com/sports/football/roster
+OK    San Jose State Spartans: 17 coaches from https://sjsuspartans.com/sports/football/roster
 OK    South Alabama Jaguars: 22 coaches from https://usajaguars.com/sports/football/coaches
 OK    South Carolina Gamecocks: 13 coaches from https://gamecocksonline.com/sports/football/roster
 OK    South Dakota Coyotes: 19 coaches from https://goyotes.com/sports/football/coaches
@@ -151,7 +152,7 @@ OK    Southern Utah Thunderbirds: 17 coaches from https://suutbirds.com/sports/f
 OK    Stanford Cardinal: 27 coaches from https://gostanford.com/sports/football/roster
 OK    Syracuse Orange: 38 coaches from https://cuse.com/sports/football/coaches
 OK    TCU Horned Frogs: 31 coaches from https://gofrogs.com/sports/football/coaches
-OK    Temple Owls: 24 coaches from https://owlsports.com/sports/football/coaches
+OK    Temple Owls: 26 coaches from https://owlsports.com/sports/football/coaches
 OK    Tennessee Volunteers: 43 coaches from https://utsports.com/sports/football/coaches
 OK    Texas A&M Aggies: 41 coaches from https://12thman.com/sports/football/roster
 OK    Texas Longhorns: 39 coaches from https://texaslonghorns.com/sports/football/coaches
