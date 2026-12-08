@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+    <title>Privacy Policy — Mortgage Planning Platform</title>
+    <meta name="description" content="Privacy policy for the Mortgage Planning Platform at sethmitzel.com: what is stored, what is never stored, and how to export or delete your data." />
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      /* Back to the site home — matches the mortgage calculator shell. */
+      .back-home-bar { display: block; background: #121e53; color: #fff; font-family: 'Inter', system-ui, sans-serif; font-size: 14px; font-weight: 600; padding: 11px 16px; text-decoration: none; }
+      .back-home-bar:hover { background: #1a2a6b; }
+      body { margin: 0; font-family: 'Inter', system-ui, sans-serif; color: #1a1a2e; background: #fff; line-height: 1.6; }
+      main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+      h1 { font-size: 28px; margin: 0 0 4px; }
+      h2 { font-size: 19px; margin: 32px 0 8px; }
+      h3 { font-size: 16px; margin: 20px 0 6px; }
+      p, li { font-size: 15px; }
+      .meta { color: #555; font-size: 14px; margin: 0 0 24px; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+      th, td { text-align: left; padding: 8px 10px; border: 1px solid #ddd; vertical-align: top; }
+      th { background: #f2f4fa; }
+      ul { padding-left: 20px; }
+    </style>
+  </head>
+  <body>
+    <a href="./" class="back-home-bar">&larr; Back to Home</a>
+    <main>
+      <h1>Privacy Policy &mdash; Mortgage Planning Platform</h1>
+      <p class="meta"><strong>Effective:</strong> December 8, 2026 &middot; <strong>Product:</strong> the Mortgage Planning Platform at sethmitzel.com/mortgage.html &middot; <strong>Owner:</strong> Seth Mitzel (sethmitzel.com)</p>
+
+      <p>Plain version first: this tool helps you plan a mortgage. You can use the whole calculator without an account, and when you do, nothing you type leaves your browser. If you create an account so you can save your work, we store only the mortgage details you enter &mdash; never your Social Security number, bank or lender account numbers, lender logins, or mortgage statements.</p>
+
+      <h2>Two ways to use it</h2>
+
+      <h3>Guests &mdash; no account, nothing leaves your browser</h3>
+      <ul>
+        <li>You can use the full calculator without signing in or creating an account.</li>
+        <li>Your inputs (home price, down payment, rate, term, taxes, insurance, extra payments, scenarios) are kept in your own browser&rsquo;s local storage, under one versioned key (<code>mortgage-platform/v1</code>). Nothing is sent to any server.</li>
+        <li>Clearing your browser data erases it. We cannot see it, recover it, or delete it for you &mdash; it was never on our side.</li>
+        <li>If you later create an account, you will be offered a one-click import of your browser-saved work into your first saved mortgage. It never merges or overwrites silently &mdash; you choose.</li>
+      </ul>
+
+      <h3>Signed-in users &mdash; your data is saved to your account</h3>
+      <p>Creating an account is optional, and is only needed to save mortgages, scenarios, and payment history across devices.</p>
+      <p><strong>What we store, and why:</strong></p>
+      <table>
+        <tr><th>What</th><th>Why</th></tr>
+        <tr><td>Account email and display name</td><td>To identify your account, sign you in, and send password-reset emails</td></tr>
+        <tr><td>Mortgage inputs (purchase price, down payment, rate, term, start and first-payment dates, property tax, homeowners insurance, PMI, HOA)</td><td>So your saved mortgages load the way you left them</td></tr>
+        <tr><td>Extra-payment rules (monthly, annual, biweekly, lump-sum, per-year)</td><td>So your payoff plans are saved</td></tr>
+        <tr><td>Scenarios (named what-if copies of a mortgage)</td><td>So your comparisons are saved</td></tr>
+        <tr><td>Payment records (actual payments you log: date, principal/interest/escrow/extra split, late fees, notes, verified balances)</td><td>So your actual-vs-planned tracking works</td></tr>
+        <tr><td>Home-value assumptions (current estimated value, appreciation assumptions)</td><td>So your equity projections are saved</td></tr>
+      </table>
+      <p><strong>What we never ask for or store:</strong> Social Security numbers, bank or lender account numbers, lender usernames or passwords, mortgage statements or documents, income, or credit information. The product never asks for any of these. Do not send them to us.</p>
+      <p><strong>What we never store at all:</strong> schedules, payoff dates, interest totals, and equity projections are recomputed in your browser every time from the inputs above. They are outputs, not stored data.</p>
+
+      <h2>Where your data lives</h2>
+      <ul>
+        <li>Signed-in data lives in a Supabase Postgres database, in a dedicated project (<code>sethmitzel-mortgage</code>) used only for this product &mdash; never mixed with any other project on the site.</li>
+        <li>Row-level security (RLS) is enabled on every table: you can only read, change, or delete rows that belong to your account. Anonymous (not signed in) access gets nothing.</li>
+        <li>Passwords are handled by Supabase Auth. We never see or store your password. Optional authenticator-app (TOTP) two-factor sign-in is offered; it is not required.</li>
+      </ul>
+
+      <h2>Export and deletion</h2>
+      <ul>
+        <li><strong>Export:</strong> download all of your data as JSON from your account settings at any time. This is your backup and your way out &mdash; the data is yours.</li>
+        <li><strong>Delete your account:</strong> in account settings, choose delete account. You will be prompted to export your data first. Deleting removes your profile and all of your mortgages, rules, scenarios, payment records, and home-value assumptions. There is no recovery after deletion.</li>
+        <li><strong>Can&rsquo;t sign in to delete?</strong> Contact the site owner through sethmitzel.com and ask for your account to be deleted. We will confirm the request belongs to you before acting on it.</li>
+      </ul>
+
+      <h2>Logs</h2>
+      <p>Database and auth logs are kept for 7 days (the Supabase Pro retention period), then dropped. They exist to spot abuse and fix sign-in problems, not to profile you.</p>
+
+      <h2>Analytics</h2>
+      <p>None that sends your financial inputs anywhere. The calculator runs no third-party analytics that receive mortgage data. If that ever changes, this policy will be updated first.</p>
+
+      <h2>Estimates, not advice</h2>
+      <p>Everything the tool shows is a planning estimate, not a loan offer, not underwriting, and not financial advice. Verify rates, payoff figures, and prepayment rules with your lender.</p>
+
+      <h2>Changes to this policy</h2>
+      <p>The date at the top changes when this policy changes. Material changes will be noted in the app. Continued use after a change means you accept the updated policy.</p>
+    </main>
+  </body>
+</html>

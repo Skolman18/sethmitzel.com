@@ -1,0 +1,146 @@
+# Phase 2 Runbook — Backend & Auth Foundation (Supabase)
+
+**Product:** Mortgage Planning Platform, sethmitzel.com/mortgage.html
+**Repo:** `Skolman18/sethmitzel.com`, `main` branch (direct-to-main pushes authorized)
+**Date written:** December 8, 2026
+**Status:** READY TO RUN once the owner confirms. Nothing in this runbook creates a Supabase project, enables billing, or touches an existing project until the owner says go.
+
+**Decision that shapes this runbook:** guest mode is KEPT. Anyone can use the full calculator without an account; sign-in is required only to save mortgages, scenarios, and payment history. There is no sign-in gate on the calculator itself. (The owner first picked account-gated, then corrected it the same day.)
+
+**Source documents:** the plan at `~/workspace/your_files/mortgage-platform-audit-plan.md` (§3.0, §3 Phase 2, §4, Persistence design) and the draft schema at `mortgage/sql/phase2-schema-draft.sql`.
+
+**Blocker, read first:** as of December 8, 2026, the only SQL in the repo is the **draft** `mortgage/sql/phase2-schema-draft.sql` — marked DO NOT APPLY, with its RLS policies commented out. Step (e) below needs the finished migration files from the schema worker (expected at `mortgage/sql/migrations/NNN_*.sql`). If those files do not exist yet, stop at step (d) and wait. Do not apply the draft.
+
+---
+
+## (a) Create the Supabase project
+
+1. Sign in at https://supabase.com/dashboard. **Expect a Google 2-Step approval prompt on your phone** — the dashboard sign-in needed it for the EasyToGive fix on December 8, 2026, and it will need it again here.
+2. New project → name: `sethmitzel-mortgage`.
+3. **Dedicated project. Never co-mingle** mortgage data with the polls project (`sethmitzel-polls`) or any other project.
+4. Region: **US East (N. Virginia)**. It is the closest Supabase region to the product's users, and the region **cannot be changed after creation** — pick it once, pick it right.
+5. Database password: **you supply it.** Make it long and random (password manager generated). Store it in your password manager. It is needed again for the backup test in step (h). **Never put it in the repo, in a chat message, or in any file that gets committed.**
+6. Wait for provisioning to finish, then confirm the project opens and the SQL Editor loads. Note the project ref (the short string in the project URL) — you will need it for the Google OAuth callback in step (d) and the app keys in step (g).
+
+## (b) Upgrade to Pro — $25/month
+
+1. In the new project: **Settings → Billing → Upgrade to Pro** (or the "Upgrade" prompt on the project overview). Confirm the plan shows **Pro, $25/mo**.
+2. **Confirm spend caps stay ON.** Settings → Billing → usage/spend-cap section: the cap must remain enabled. Pro has spend caps on by default — check that nobody has turned them off. The cap is what keeps a usage spike from becoming a surprise bill.
+3. What the $25 buys, and why it is required from day one:
+   - **No 1-week inactivity pause.** Free projects pause after 1 week idle and serve nothing until resumed. A public product cannot pause.
+   - **Daily backups, kept 7 days.** Free has no automatic backups.
+   - **100,000 monthly active users**, 8 GB database disk, 100 GB storage, 250 GB egress — far above this product's likely use for a long time.
+   - The owner already runs two active projects (polls, EasyToGive) — the Free plan's limit. A third project means Pro from the start.
+4. Record the billing date and the card on file. The bill is the owner's, $25/mo, for as long as the product runs.
+
+## (c) Custom SMTP for auth emails
+
+The Free auth-email cap (about 2/hour) is too low for a real product — password resets and confirmation emails would silently fail. Set up a real sender before anyone signs up.
+
+1. Dashboard → **Authentication → Configuration → SMTP Settings** → enable **Custom SMTP**.
+2. You need these from your email provider (whichever provider you already use for the site — e.g. your domain mail or a transactional sender):
+   - SMTP host (e.g. `smtp.example.com`)
+   - Port (587 with TLS is the usual one)
+   - Username and password (or API key, depending on provider)
+   - Sender email address and sender name (what users see as the "from")
+3. Enter them, save, and send the test email Supabase offers. Confirm it arrives.
+4. If you do not have an SMTP sender yet, that is a separate small setup — pick one, verify the sender address/domain first, then come back to this step. Do not launch sign-up on the Free email cap.
+
+## (d) Auth configuration
+
+1. Dashboard → **Authentication → Configuration → Providers**:
+   - **Email:** enabled. Confirm-email **on** (users must verify their address before signing in). Secure email change **on**.
+   - **Google:** enabled. This needs a Google Cloud Console step:
+     1. https://console.cloud.google.com → create (or open) a project → APIs & Services → Credentials → Create OAuth client ID (Web application).
+     2. Authorized redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback` (use the project ref from step (a)).
+     3. Copy the client ID and client secret into Supabase (Auth → Providers → Google) and save.
+     4. Test it once with your own Google account before launch.
+   - Leave other providers off.
+2. Dashboard → **Authentication → Policies** (password settings):
+   - Minimum password length: **8 characters or more** (match or exceed the polls project's 16+ standard where practical — do not go below 8).
+   - Turn **on leaked-password protection** (checks new passwords against known breaches). This is a toggle in the same screen.
+3. **TOTP MFA:** Dashboard → **Authentication → Configuration → MFA** (or Auth → MFA, depending on dashboard layout) → enable **TOTP** (authenticator app).
+   - Policy, per the owner's decision: **offer MFA, do not require it** for all users at launch. It follows the polls project's proven pattern (password + authenticator-app code, AAL2 for sensitive actions such as account deletion). Revisit requiring it only if the product ever stores statements or handles money movement.
+4. **Site URL / redirect URLs:** Authentication → Configuration → URL Configuration → Site URL = `https://sethmitzel.com`. Add redirect URLs for `https://sethmitzel.com/mortgage.html` (and `https://sethmitzel.com/privacy.html` if auth emails ever link there). Wrong redirect URLs are the most common reason confirmation emails land users on an error page — check them before launch.
+
+## (e) Apply the migrations
+
+**Do not start this step until the migration files exist** (see the blocker at the top). The draft file `mortgage/sql/phase2-schema-draft.sql` is **not** a migration — do not apply it.
+
+1. Confirm the files are in the repo at `mortgage/sql/migrations/`, in numeric order (e.g. `001_profiles.sql`, `002_mortgages.sql`, … plus the RLS policy migration and the `handle_new_user()` trigger). Read each file once before applying — know what it creates.
+2. Apply them **in order**, one of two ways (pick one, use it for all files):
+   - **SQL Editor (simplest):** Dashboard → SQL Editor → New query → paste file contents → Run. Repeat per file, in order. Confirm each run reports success before moving on.
+   - **Supabase CLI:** `supabase link --project-ref <ref>` then `supabase db push` from the repo. Only if the CLI is already set up; the SQL Editor is fine for a first launch.
+3. After all files are applied, verify in the SQL Editor:
+   ```sql
+   select table_name from information_schema.tables
+   where table_schema = 'public'
+   order by table_name;
+   ```
+   Expect: `profiles`, `mortgages`, `extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions` (plus any audit table the schema worker added).
+4. Verify the `handle_new_user()` trigger exists and fires: create a test account (step (f) does this anyway) and check a `profiles` row appears for it.
+5. **Never hand-edit the schema in the dashboard without committing the matching file.** The repo files are the source of truth; the dashboard is where they get applied.
+
+## (f) Run the RLS positive + negative tests
+
+Do not skip this. A policy wrong in the permissive direction is a data leak, and this owner has already been flagged three times for exactly that failure on EasyToGive (`public.rate_limits`, Oct 6 / Nov 3 / Dec 8, 2026).
+
+1. Run the full checklist in `mortgage/docs/rls-checklist.md` — every box, in order.
+2. Minimum proof before launch:
+   - **Positive:** test account A signs in, creates a mortgage, reads it back.
+   - **Negative, second account:** test account B signs in and gets **zero rows** when querying A's mortgages (and every child table).
+   - **Negative, anon:** with no session, a REST call to any table returns **zero rows / permission denied**.
+3. If any negative test returns another user's data, **stop. Do not deploy.** Fix the policy, re-run the whole checklist, and only then continue.
+4. Record the test date, the two test accounts used, and the result in the checklist file or a short note in `mortgage/docs/`.
+
+## (g) Wire the app keys, rebuild, redeploy, turn on sign-in
+
+1. Dashboard → **Settings → API**: copy the **Project URL** and the **anon public key**. (Never use the service-role key in the app — it bypasses RLS.)
+2. Set them as build-time environment variables in `mortgage/` (Vite bakes them into the bundle at build time; they are not read at runtime):
+   - `VITE_SUPABASE_URL` = the Project URL
+   - `VITE_SUPABASE_ANON_KEY` = the anon public key
+3. Rebuild from `mortgage/`: `npm run build`. Confirm the build succeeds and the tests pass (`npm test`).
+4. The build outputs a new hashed bundle in `assets/` and updates the `mortgage.html` script tag. Commit the rebuilt bundle + shell + any app changes to `main` and push. GitHub Pages deploys in ~1–2.5 minutes.
+5. **Verify the live render** at https://sethmitzel.com/mortgage.html — do not trust the commit alone. Confirm:
+   - The calculator still works exactly as before for a guest (no account, no sign-in prompt blocking use).
+   - The **sign-in button is visible** and the **guest banner** explains guest data lives only in this browser.
+   - Sign-up, sign-in, sign-out, and password reset all work end to end with a real email.
+   - A guest can use the calculator, then sign up and be offered the one-click import of their local state — and nothing merges silently.
+6. **What this step does NOT do:** it does not gate the calculator behind sign-in. Sign-in is optional and required only to save mortgages, scenarios, and payment history. Guest mode stays.
+
+## (h) Backup / restore verification
+
+Do this before launch, not after the first real user signs up.
+
+1. Dashboard → **Database → Backups**: confirm Pro daily backups are listed and a backup exists. If the list is empty, wait a day and check again — do not launch without a confirmed backup.
+2. **Test restore to a scratch project:**
+   1. Create a throwaway Supabase project (any name, e.g. `mortgage-restore-test`; Free tier is fine for this — it will be deleted).
+   2. From your own machine, dump the live project: `pg_dump` with the database password from step (a) (connection string from Dashboard → Settings → Database).
+   3. Restore the dump into the scratch project (`psql` or `pg_restore`, matching the dump format).
+   4. Verify in the scratch project: all six tables exist, row counts match the live project, and RLS is enabled on every table.
+   5. **Delete the scratch project.** It holds a copy of real user data — do not leave it lying around.
+3. Document the restore steps you actually used (commands + result) in a short note under `mortgage/docs/` — the next restore should not depend on memory.
+4. Ongoing: spot-check Database → Backups monthly. A backup nobody has ever restored from is a hope, not a plan.
+
+---
+
+## Who does what
+
+### Already prepared (no owner action needed)
+- Phase 1: real source, framework-free engine, 156 passing tests, live calculator.
+- Draft schema (`mortgage/sql/phase2-schema-draft.sql`) — design only, not applied.
+- This runbook, the privacy policy (`mortgage/docs/privacy-policy.md` + `privacy.html`), and the RLS checklist (`mortgage/docs/rls-checklist.md`).
+
+### The owner personally must do
+- [ ] Create the `sethmitzel-mortgage` project (step a) — needs your Supabase account + phone 2-Step approval.
+- [ ] Supply and store the database password (step a).
+- [ ] Upgrade to Pro, $25/mo, and confirm spend caps stay ON (step b).
+- [ ] Supply SMTP credentials from your email provider (step c).
+- [ ] Create the Google OAuth client and paste in the ID/secret (step d).
+- [ ] Confirm the migration files exist, then apply them (step e) — or confirm who does.
+- [ ] Create the two test accounts and run the RLS negative tests (step f).
+- [ ] Approve the final live check: guest calculator works, sign-in button + guest banner present, sign-up/reset work (step g).
+- [ ] Run the backup restore test to a scratch project and delete the scratch project (step h).
+
+### Still blocked on project creation
+- Everything from step (a) onward. No Supabase project exists for this product yet, no billing is enabled, no migrations are applied, and no auth is configured. The docs above are the complete preparation; the project itself is the first real step.
