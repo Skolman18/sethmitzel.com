@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="cabinet-builder.css?v=15">
+<link rel="stylesheet" href="cabinet-builder.css?v=16">
 </head>
 <body class="cb-page">
 <header class="cb-top">
@@ -39,7 +39,8 @@
 
 <main class="cb" id="cb">
   <!-- Step 1: choose the president -->
-  <section class="cb-pick" id="cb-pick" hidden>
+  <section class="cb-pick" id="cb-pick" role="dialog" aria-modal="true" aria-labelledby="cb-pick-h1" hidden>
+    <button class="cb-pick-x" id="cb-pick-close" data-act="pick-close" aria-label="Close" hidden>×</button>
     <div class="cb-pick-hero">
       <div class="cb-wrap">
         <p class="cb-eyebrow" id="cb-pick-eyebrow">Step one</p>
@@ -199,6 +200,6 @@
 
 <script src="cabinet-builder-data.js?v=16"></script>
 <script src="cabinet-builder-bios.js?v=7"></script>
-<script src="cabinet-builder.js?v=21"></script>
+<script src="cabinet-builder.js?v=22"></script>
 </body>
 </html>

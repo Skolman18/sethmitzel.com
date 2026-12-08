@@ -17,16 +17,17 @@
   const save = () => { try { localStorage.setItem("cb1", JSON.stringify(st)); } catch (e) {} };
   let tab = "all", q = "", party = "", target = null, pending = null;
 
-  const cab = () => (st.cabs[st.pres] ||= {});
+  const BLANK = {}; // shown blurred behind the start screen before anyone is picked
+  const cab = () => (st.pres ? (st.cabs[st.pres] ||= {}) : BLANK);
   st.extras ||= {};
-  const extras = () => (st.extras[st.pres] ||= []);
+  const extras = () => (st.pres ? (st.extras[st.pres] ||= []) : []);
   // put this president's added positions into the seat list
   function syncExtras() {
     for (let i = SEATS.length - 1; i >= 0; i--) if (SEATS[i].g === "extra") { delete SEAT[SEATS[i].id]; SEATS.splice(i, 1); }
     const at = SEATS.findIndex((s) => s.g === "ww");
     extras().forEach((x, k) => { const s = Object.assign({ g: "extra" }, x); SEATS.splice(at + k, 0, s); SEAT[s.id] = s; });
   }
-  const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out", party: st.custom.party || "R" } : BY_ID[st.pres]);
+  const presPerson = () => (!st.pres ? { id: "", name: "—", title: "Pick a party to begin", st: "", grp: "out", party: "R" } : st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out", party: st.custom.party || "R" } : BY_ID[st.pres]);
   const seatOf = (pid) => Object.keys(cab()).find((k) => cab()[k] === pid);
   const initials = (n) => n.replace(/^(Gen\.|Adm\.)\s+/, "").replace(/\b(Jr\.|Sr\.|III|II)\b/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
   const medal = () => "";
@@ -62,11 +63,15 @@
     if (st.custom && (st.custom.party || "R") === pickParty) { $("#cb-wi-name").value = st.custom.name; $("#cb-wi-state").value = st.custom.st || ""; }
     else { $("#cb-wi-name").value = ""; $("#cb-wi-state").value = ""; }
   }
+  // the start screen floats over the blurred builder, like the coach builder
   function show(step) {
-    $("#cb-pick").hidden = step !== "pick";
-    $("#cb-build").hidden = step !== "build";
-    if (step === "pick") renderPick(); else renderAll();
-    window.scrollTo(0, 0);
+    const pick = step === "pick";
+    $("#cb-build").hidden = false;
+    renderAll();
+    $("#cb-pick").hidden = !pick;
+    document.body.classList.toggle("cb-picking", pick);
+    if (pick) { renderPick(); $("#cb-pick").scrollTop = 0; $("#cb-pick-close").hidden = !st.pres; }
+    else window.scrollTo(0, 0);
   }
   function choosePres(id) {
     st.pres = id;
@@ -522,7 +527,7 @@
     const t = e.target.closest("button, [data-seat], [data-pres]");
     if (!t) { if (e.target.id === "cb-modal") closeModal(); if (e.target.id === "cb-info") closeInfo(); return; }
     const d = t.dataset;
-    if (d.party) { pickParty = d.party; renderPick(); return window.scrollTo(0, 0); }
+    if (d.party) { pickParty = d.party; renderPick(); $("#cb-pick").scrollTop = 0; return; }
     if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
     if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
@@ -549,7 +554,8 @@
       case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); if (!$("#cb-memo").hidden) renderMemo(); return; }
       case "untarget": target = null; renderSeats(); renderBank(); return;
       case "change": pickParty = st.pres ? presSide() : null; return show("pick");
-      case "backparty": pickParty = null; renderPick(); return window.scrollTo(0, 0);
+      case "backparty": pickParty = null; renderPick(); $("#cb-pick").scrollTop = 0; return;
+      case "pick-close": if (st.pres) show("build"); return;
       case "clear":
         if (Object.keys(cab()).length && confirm("Clear every seat in this Cabinet?")) { st.cabs[st.pres] = {}; target = null; save(); renderAll(); toast("Cabinet cleared"); }
         return;
@@ -573,7 +579,7 @@
     }
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { if (!$("#cb-info").hidden) closeInfo(); else if (!$("#cb-firms").hidden) $("#cb-firms").hidden = true; else if (!$("#cb-memo").hidden) closeMemo(); else if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
+    if (e.key === "Escape") { if (!$("#cb-pick").hidden && st.pres) show("build"); else if (!$("#cb-info").hidden) closeInfo(); else if (!$("#cb-firms").hidden) $("#cb-firms").hidden = true; else if (!$("#cb-memo").hidden) closeMemo(); else if (!$("#cb-modal").hidden) closeModal(); else if (!$("#cb-done").hidden) { $("#cb-done").hidden = true; document.body.style.overflow = ""; } else if (target) { target = null; renderSeats(); renderBank(); } }
     if ((e.key === "Enter" || e.key === " ") && e.target.matches("div.cb-seat")) { e.preventDefault(); e.target.click(); }
   });
   $("#cb-m-seat").addEventListener("change", note);

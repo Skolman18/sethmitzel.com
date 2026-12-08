@@ -462,3 +462,25 @@
   .cb-party { min-height: 150px; padding: 26px 18px; }
   .cb-pick.is-d .cb-pres-card { border-left-color: #1f4fa3; }
 }
+
+/* ---- start screen floats over the blurred builder (like the coach builder) ---- */
+.cb-pick { position: fixed; inset: 0; z-index: 45; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(11, 27, 51, .42); -webkit-backdrop-filter: blur(14px) saturate(.85); backdrop-filter: blur(14px) saturate(.85); animation: cb-fade .25s ease-out; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .cb-pick { background: rgba(11, 27, 51, .82); } }
+body.cb-picking { overflow: hidden; }
+.cb-pick .cb-pick-hero { background: transparent; border-bottom: 0; padding: 64px 0 8px; }
+.cb-pick .cb-pick-hero h1, .cb-pick .cb-lede { text-shadow: 0 2px 18px rgba(0,0,0,.5); }
+.cb-pick .cb-lede { color: #e6eaf2; }
+.cb-pick > .cb-wrap { max-width: 980px; }
+.cb-pick .cb-party { border: 0; box-shadow: 0 22px 50px rgba(0,0,0,.38), 0 2px 6px rgba(0,0,0,.2); animation: cb-rise .35s cubic-bezier(.2,.7,.2,1) both; }
+.cb-pick .cb-party-d { animation-delay: .06s; }
+.cb-pick .cb-party:hover { transform: translateY(-4px); box-shadow: 0 28px 60px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.2); }
+.cb-pick .cb-pres-card { box-shadow: 0 12px 30px rgba(0,0,0,.28); border-color: transparent; animation: cb-rise .3s ease-out both; }
+.cb-pick .cb-writein { box-shadow: 0 12px 30px rgba(0,0,0,.28); border-color: transparent; }
+.cb-pick .cb-backparty { color: var(--gold-l) !important; }
+.cb-pick-x { position: fixed; top: 14px; right: 18px; z-index: 2; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.4); background: rgba(11,27,51,.5); color: #fff !important; font: 400 1.6rem/1 var(--serif) !important; cursor: pointer; }
+.cb-pick-x:hover { border-color: var(--gold); color: var(--gold) !important; }
+@keyframes cb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cb-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cb-pick, .cb-pick .cb-party, .cb-pick .cb-pres-card { animation: none; } }
+@media (max-width: 760px) { .cb-pick .cb-pick-hero { padding: 54px 0 4px; } .cb-pick-x { top: 10px; right: 10px; } }
