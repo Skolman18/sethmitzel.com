@@ -39,12 +39,12 @@ describe('Phase 3 tabs', () => {
 
   it('shows not-yet-built sections as disabled Planned tabs, not dead buttons', () => {
     renderApp();
-    for (const id of ['extra', 'equity', 'scenarios', 'refinance', 'payments']) {
+    for (const id of ['equity', 'scenarios', 'refinance', 'payments']) {
       const tab = screen.getByTestId(`tab-${id}`);
       expect(tab.disabled).toBe(true);
       expect(tab.textContent).toMatch(/Planned/);
     }
-    for (const id of ['overview', 'calculator', 'schedule', 'yearly']) {
+    for (const id of ['overview', 'calculator', 'schedule', 'yearly', 'extra']) {
       expect(screen.getByTestId(`tab-${id}`).disabled).toBe(false);
     }
   });

@@ -1,4 +1,4 @@
-import { monthlyPayment, buildSchedule } from '../engine/mortgage-engine.js';
+import { monthlyPayment, applyExtraPayments } from '../engine/mortgage-engine.js';
 import { formatMoney, formatMoneyCents, formatRate, dollarsToCents, centsToDollars } from './format.js';
 
 /**
@@ -6,10 +6,14 @@ import { formatMoney, formatMoneyCents, formatRate, dollarsToCents, centsToDolla
  * selector in the schedule panel is the only scenario switcher; these cards
  * do not switch anything, they only reflect the active scenario with a
  * "Current" marker). "Same loan amount & fees."
+ *
+ * Phase 4: the 15/30 cards apply the Extra Payment Planner's rule set
+ * (extraRules, engine shape) so they agree with the rest of the page —
+ * the old single-annual-extra input is gone; the plan is the rule set.
  */
-export function CompareCards({ loanCents, rate, termYears, escrowPlusPmiDollars, pmiCents, taxCents, insuranceCents, homePriceCents, extraAnnualCents, armEnabled, armSchedule, armRate, activeCard }) {
+export function CompareCards({ loanCents, rate, termYears, escrowPlusPmiDollars, pmiCents, taxCents, insuranceCents, homePriceCents, extraRules, startDate, armEnabled, armSchedule, armRate, activeCard }) {
   const scenarios = [15, 30].map((term) => {
-    const schedule = buildSchedule({
+    const schedule = applyExtraPayments({
       principalCents: loanCents,
       annualRatePct: rate,
       termYears: term,
@@ -17,10 +21,9 @@ export function CompareCards({ loanCents, rate, termYears, escrowPlusPmiDollars,
       insuranceAnnualCents: insuranceCents,
       pmiMonthlyCents: pmiCents,
       homePriceCents,
-      extraAnnualCents,
       arm: null,
-      startDate: undefined,
-    });
+      startDate,
+    }, extraRules ?? []);
     const monthlyTotalDollars = centsToDollars(monthlyPayment(loanCents, rate, term * 12)) + escrowPlusPmiDollars;
     return { term, schedule, monthlyTotalDollars };
   });

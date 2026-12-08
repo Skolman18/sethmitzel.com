@@ -9,7 +9,7 @@ const TABS = [
   { id: 'calculator', label: 'Calculator', built: true },
   { id: 'schedule', label: 'Payment Schedule', built: true },
   { id: 'yearly', label: 'Yearly Breakdown', built: true },
-  { id: 'extra', label: 'Extra Payments', built: false },
+  { id: 'extra', label: 'Extra Payments', built: true },
   { id: 'equity', label: 'Equity', built: false },
   { id: 'scenarios', label: 'Scenarios', built: false },
   { id: 'refinance', label: 'Refinance & Tools', built: false },

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { guestInputsToMortgageRow, guestInputsToExtraRule, importGuestState } from './importGuestState.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, importGuestState } from './importGuestState.js';
 
 // Mock Supabase client: records inserts, returns a canned mortgage id.
 function mockClient({ insertError = null, ruleError = null } = {}) {
@@ -66,18 +66,58 @@ describe('guestInputsToMortgageRow', () => {
   });
 });
 
-describe('guestInputsToExtraRule', () => {
-  it('maps annual extra to the kind=annual, month 12 rule', () => {
-    expect(guestInputsToExtraRule('mortgage-1', INPUTS)).toEqual({
+describe('guestInputsToExtraRules', () => {
+  it('maps annual extra to the kind=annual, month 12 rule (simple mode)', () => {
+    expect(guestInputsToExtraRules('mortgage-1', INPUTS)).toEqual([{
       mortgage_id: 'mortgage-1',
       kind: 'annual',
       amount_cents: 100000,
       month_of_year: 12,
-    });
+    }]);
   });
 
-  it('returns null when no extra principal is set', () => {
-    expect(guestInputsToExtraRule('mortgage-1', { ...INPUTS, extra: 0 })).toBeNull();
+  it('returns [] when no extra principal is set', () => {
+    expect(guestInputsToExtraRules('mortgage-1', { ...INPUTS, extra: 0 })).toEqual([]);
+  });
+
+  it('maps a full planner rule set to DB rows, preferring it over `extra`', () => {
+    const inputs = {
+      ...INPUTS,
+      extra: 1000, // stale mirror: the rule set wins
+      startDate: '2026-12-01',
+      extraRules: [
+        { id: 'a', kind: 'monthly', amount: 200, startMonth: 1, endMonth: 60 },
+        { id: 'b', kind: 'biweekly', startMonth: null, endMonth: null },
+        { id: 'c', kind: 'per-year', year: 2, amount: 250, lump: 1000, lumpMonth: 3 },
+        { id: 'd', kind: 'lump', amount: 5000, date: '2027-06-15' },
+      ],
+    };
+    expect(guestInputsToExtraRules('mortgage-1', inputs)).toEqual([
+      { mortgage_id: 'mortgage-1', kind: 'monthly', amount_cents: 20000, start_month: 1, end_month: 60 },
+      { mortgage_id: 'mortgage-1', kind: 'biweekly', amount_cents: 0 },
+      { mortgage_id: 'mortgage-1', kind: 'per-year', amount_cents: 25000, loan_year: 2, lump_cents: 100000, month_of_year: 3 },
+      { mortgage_id: 'mortgage-1', kind: 'lump', amount_cents: 500000, start_month: 7 },
+    ]);
+  });
+});
+
+describe('dbRowsToUiRules', () => {
+  it('round-trips DB rows back to UI rules', () => {
+    const rows = [
+      { kind: 'monthly', amount_cents: 20000, start_month: 1, end_month: 60, month_of_year: null, loan_year: null, lump_cents: null },
+      { kind: 'annual', amount_cents: 100000, start_month: null, end_month: null, month_of_year: 6, loan_year: null, lump_cents: null },
+      { kind: 'biweekly', amount_cents: 0, start_month: null, end_month: null, month_of_year: null, loan_year: null, lump_cents: null },
+      { kind: 'per-year', amount_cents: 25000, start_month: null, end_month: null, month_of_year: 3, loan_year: 2, lump_cents: 100000 },
+      { kind: 'lump', amount_cents: 500000, start_month: 7, end_month: null, month_of_year: null, loan_year: null, lump_cents: null },
+    ];
+    const ui = dbRowsToUiRules(rows, '2026-12-01');
+    expect(ui[0]).toMatchObject({ kind: 'monthly', amount: 200, startMonth: 1, endMonth: 60 });
+    expect(ui[1]).toMatchObject({ kind: 'annual', amount: 1000, month: 6 });
+    expect(ui[2]).toMatchObject({ kind: 'biweekly' });
+    expect(ui[3]).toMatchObject({ kind: 'per-year', year: 2, amount: 250, lump: 1000, lumpMonth: 3 });
+    expect(ui[4]).toMatchObject({ kind: 'lump', amount: 5000, date: '2027-06-01' });
+    expect(dbRowsToUiRules([], '2026-12-01')).toEqual([]);
+    expect(dbRowsToUiRules(null, '2026-12-01')).toEqual([]);
   });
 });
 

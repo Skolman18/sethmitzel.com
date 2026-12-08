@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck, BadgeCheck, Landmark, CircleDollarSign, SlidersHorizontal, CalendarDays } from 'lucide-react';
-import { monthlyPayment, buildSchedule, yearlyBreakdown, firstPaymentDateFor } from './engine/mortgage-engine.js';
+import { monthlyPayment, applyExtraPayments, extraPlanSummary, yearlyBreakdown, firstPaymentDateFor } from './engine/mortgage-engine.js';
 import { Field } from './components/Field.jsx';
 import { MoneyInput } from './components/MoneyInput.jsx';
 import { SuffixInput } from './components/SuffixInput.jsx';
@@ -9,7 +9,9 @@ import { CompareCards } from './components/CompareCards.jsx';
 import { Dashboard } from './components/Dashboard.jsx';
 import { MonthlySchedule } from './components/MonthlySchedule.jsx';
 import { YearlyBreakdown } from './components/YearlyBreakdown.jsx';
+import { ExtraPayments } from './components/ExtraPayments.jsx';
 import { Tabs } from './components/Tabs.jsx';
+import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule } from './lib/extraPlan.js';
 import { clampNumber, formatMoney, formatMoneyCents, dollarsToCents, centsToDollars } from './components/format.js';
 // Phase 2 — auth foundation (guest mode kept). Everything below is inert
 // while AUTH_ENABLED is false: no sign-in button, no guest banner, no
@@ -50,6 +52,11 @@ function defaultInputs() {
     startDate,
     firstPaymentDate: firstPaymentDateFor(startDate),
     homeValue: 425000,
+    // Phase 4 — the Extra Payment Planner rule set (UI rules, dollars +
+    // ISO dates; see extraPlan.js). `extra` is the simple-mode mirror:
+    // the annual amount when the rules are exactly one annual rule, else
+    // 0. The Calculator tab's annual input edits the rules, not `extra`.
+    extraRules: [],
   };
 }
 const DEFAULTS = defaultInputs();
@@ -65,7 +72,17 @@ export default function App() {
   // Phase 1 defaults untouched, and nothing is ever saved.
   const [inputs, setInputs] = useState(() => {
     if (!AUTH_ENABLED || typeof window === 'undefined') return DEFAULTS;
-    return loadGuestInputs(window.localStorage, DEFAULTS) ?? DEFAULTS;
+    const loaded = loadGuestInputs(window.localStorage, DEFAULTS) ?? DEFAULTS;
+    // Phase 3 saved state has only `extra` (annual dollars), no rule set:
+    // adopt it as the simple-mode annual rule so nothing is lost.
+    if (loaded.extraRules.length === 0 && loaded.extra > 0) {
+      return {
+        ...loaded,
+        extraRules: [makeUiRule('annual', { amount: loaded.extra, month: 12 })],
+      };
+    }
+    // Keep the simple-mode mirror honest with the loaded rule set.
+    return { ...loaded, extra: simpleAnnualAmount(loaded.extraRules) };
   });
   // Auth screens: null (closed) | 'signin' | 'signup' | 'reset' |
   // 'new-password' | 'mfa'. The calculator is never blocked by these —
@@ -184,6 +201,14 @@ export default function App() {
   }, []);
 
   const set = (key, value) => setInputs((prev) => ({ ...prev, [key]: value }));
+  // Phase 4 — replace the planner rule set and keep the simple-mode
+  // `extra` mirror in sync (annual amount when the set is exactly one
+  // annual rule, else 0). Every schedule in the app derives from these
+  // rules, so the planner, Calculator, chart, dashboard, and both
+  // schedule views always agree.
+  const setExtraRules = (newRules) => {
+    setInputs((prev) => ({ ...prev, extraRules: newRules, extra: simpleAnnualAmount(newRules) }));
+  };
   const setStartDate = (value) => {
     setInputs((prev) => ({
       ...prev,
@@ -239,17 +264,22 @@ export default function App() {
     return { termYears: inputs.term, annualRatePct: inputs.rate, arm: null };
   }, [scenario, inputs.term, inputs.rate, inputs.armEnabled, inputs.armRate, armParams]);
 
-  // Active schedule (with extra) and its no-extra baseline for the same scenario.
-  const activeSchedule = useMemo(
-    () => buildSchedule({ ...baseInput, ...activeParams, extraAnnualCents: dollarsToCents(inputs.extra) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, activeParams, inputs.extra],
+  // Phase 4 — engine rules for the planner (cents/months), derived from
+  // the UI rule set. The active schedule (with plan) and its no-extra
+  // baseline come from one extraPlanSummary call so the planner, hero,
+  // at-a-glance, compare cards, chart, dashboard, and both schedule views
+  // all run on the same two schedules.
+  const engineRules = useMemo(
+    () => uiRulesToEngineRules(inputs.extraRules, inputs.startDate),
+    [inputs.extraRules, inputs.startDate],
   );
-  const activeBaseline = useMemo(
-    () => buildSchedule({ ...baseInput, ...activeParams, extraAnnualCents: 0 }),
+  const extraSummary = useMemo(
+    () => extraPlanSummary({ ...baseInput, ...activeParams }, engineRules),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, activeParams],
+    [baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, activeParams, engineRules],
   );
+  const activeSchedule = extraSummary.plan;
+  const activeBaseline = extraSummary.baseline;
   const activeYearly = useMemo(
     () =>
       yearlyBreakdown({
@@ -260,20 +290,22 @@ export default function App() {
     [activeSchedule, inputs.homeValue],
   );
 
-  // ARM schedule (with extra, current term) for the compare card.
+  // ARM schedule (with the extra-payment plan, current term) for the compare card.
   const armSchedule = useMemo(
     () =>
       inputs.armEnabled
-        ? buildSchedule({
-            ...baseInput,
-            termYears: inputs.term,
-            annualRatePct: inputs.armRate,
-            extraAnnualCents: dollarsToCents(inputs.extra),
-            arm: armParams,
-          })
+        ? applyExtraPayments(
+            {
+              ...baseInput,
+              termYears: inputs.term,
+              annualRatePct: inputs.armRate,
+              arm: armParams,
+            },
+            engineRules,
+          )
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [inputs.armEnabled, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, inputs.term, inputs.armRate, inputs.extra, armParams],
+    [inputs.armEnabled, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, inputs.term, inputs.armRate, engineRules, armParams],
   );
 
   // Hero: P&I for the ACTIVE scenario (initial payment for ARM) + escrow + PMI.
@@ -548,17 +580,58 @@ export default function App() {
               <div className="section-label">
                 <CircleDollarSign size={14} /> Payoff strategy
               </div>
-              <div className="field-grid">
-                <Field id="annual-extra" label="Annual extra principal" hint="Paid once at month 12">
-                  <MoneyInput id="annual-extra" value={inputs.extra} onChange={(value) => set('extra', value)} step={250} />
-                </Field>
-                <div className="field">
-                  <label htmlFor="annual-extra">Payment cadence</label>
-                  <div className="switchline">
-                    <span>Applied every 12 months, starting after year one. Extra principal cannot exceed the remaining balance.</span>
+              {isSimpleAnnualPlan(inputs.extraRules) || inputs.extraRules.length === 0 ? (
+                <div className="field-grid">
+                  <Field id="annual-extra" label="Annual extra principal" hint="Paid once at month 12">
+                    <MoneyInput
+                      id="annual-extra"
+                      value={inputs.extra}
+                      onChange={(value) => {
+                        // Simple mode: the annual input IS the plan (one
+                        // annual rule). Keep the planner's month when the
+                        // plan is already a single annual rule.
+                        const month = isSimpleAnnualPlan(inputs.extraRules)
+                          ? inputs.extraRules[0].month ?? 12
+                          : 12;
+                        setExtraRules(value > 0 ? [makeUiRule('annual', { amount: value, month })] : []);
+                      }}
+                      step={250}
+                    />
+                  </Field>
+                  <div className="field">
+                    <label htmlFor="annual-extra">Payment cadence</label>
+                    <div className="switchline">
+                      <span>
+                        Applied every 12 months, starting after year one. Extra principal cannot exceed the
+                        remaining balance. For monthly, biweekly, lump-sum, or per-year plans, use the{' '}
+                        <button type="button" className="auth-link-btn" onClick={() => setTab('extra')}>
+                          Extra Payments tab
+                        </button>
+                        .
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                <div className="field-grid">
+                  <div className="field full">
+                    <div className="switchline">
+                      <span>
+                        You&rsquo;re using a custom extra-payment plan: <strong>{describePlan(inputs.extraRules)}</strong>.
+                        Edit it on the{' '}
+                        <button type="button" className="auth-link-btn" onClick={() => setTab('extra')}>
+                          Extra Payments tab
+                        </button>
+                        , or{' '}
+                        <button type="button" className="auth-link-btn" onClick={() => setExtraRules([])}>
+                          switch back to the simple annual extra
+                        </button>
+                        .
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="section-label">
                 <SlidersHorizontal size={14} /> Compare an adjustable rate
@@ -719,7 +792,7 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {!invalid && inputs.extra > 0 ? (
+                {!invalid && inputs.extraRules.length > 0 ? (
                   <>
                     <div className="baseline-note" data-testid="summary-baseline-comparison">
                       <strong>Baseline (no extra principal):</strong> total principal &amp; interest{' '}
@@ -728,7 +801,7 @@ export default function App() {
                       {activeBaseline.payoffDateLabel}.
                     </div>
                     <div className="savings-strip" data-testid="summary-extra-savings">
-                      <span>With {formatMoney(inputs.extra)} extra principal each year</span>
+                      <span>With your extra-payment plan — {describePlan(inputs.extraRules)}</span>
                       <strong>{formatMoneyCents(interestSavedCents)} less interest</strong>
                       <em>{soonerLabel} sooner</em>
                     </div>
@@ -754,7 +827,8 @@ export default function App() {
                       taxCents={dollarsToCents(inputs.tax)}
                       insuranceCents={dollarsToCents(inputs.insurance)}
                       homePriceCents={dollarsToCents(inputs.price)}
-                      extraAnnualCents={dollarsToCents(inputs.extra)}
+                      extraRules={engineRules}
+                      startDate={inputs.startDate}
                       armEnabled={inputs.armEnabled}
                       armSchedule={armSchedule}
                       armRate={inputs.armRate}
@@ -779,7 +853,7 @@ export default function App() {
                     <span className="legend-item">
                       <i className="legend-dot" /> Scheduled
                     </span>
-                    {inputs.extra > 0 ? (
+                    {inputs.extraRules.length > 0 ? (
                       <span className="legend-item">
                         <i className="legend-dot extra" /> With extra
                       </span>
@@ -787,7 +861,7 @@ export default function App() {
                   </div>
                 </div>
                 {!invalid ? (
-                  <BalanceChart standard={activeBaseline} accelerated={activeSchedule} showExtra={inputs.extra > 0} />
+                  <BalanceChart standard={activeBaseline} accelerated={activeSchedule} showExtra={inputs.extraRules.length > 0} />
                 ) : null}
               </section>
             </div>
@@ -837,6 +911,21 @@ export default function App() {
                 <YearlyBreakdown rows={activeYearly} monthly={activeSchedule.monthly} scenarioKey={scenarioValue} />
               )}
             </section>
+          </div>
+        ) : null}
+
+        {tab === 'extra' ? (
+          <div className="results-column">
+            <ExtraPayments
+              rules={inputs.extraRules}
+              onRulesChange={setExtraRules}
+              startDate={inputs.startDate}
+              termYears={inputs.term}
+              summary={invalid ? null : extraSummary}
+              homeValueCents={dollarsToCents(inputs.homeValue)}
+              monthlyPiCents={heroPiCents}
+              invalid={invalid}
+            />
           </div>
         ) : null}
 

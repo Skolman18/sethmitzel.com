@@ -181,3 +181,53 @@ annual rate is **clamped to 0**, matching the current app.
 
 (Year-end balances are the December balances of the Dec-2026-start schedule.)
 Appreciation never changes the mortgage balance (tested at −5%, 0%, 2%, 10%).
+
+## Phase 4 goldens — Extra Payment Planner
+
+Default loan ($340,000, 6.625%, 30 yr, start 2026-12-01) unless noted.
+Baseline for every comparison: 360 payments, payoff Dec 2056, total
+interest $443,740.62.
+
+### Monthly extra — $200/mo
+
+- Payoff **284 months (Aug 2050)**, interest saved **$110,616.34**, 76
+  payments eliminated, total extra contributed **$56,600.00**.
+
+### Monthly extra — $500/mo (start 2026-12-08)
+
+- Payoff **220 months (Apr 2045)**, interest saved **$196,414.47**,
+  total extra contributed **$109,500.00**.
+
+### Annual extra — $1,000 every December (start 2026-12-08)
+
+- Payoff **324 months (Dec 2053)**, interest saved **$52,987.40**,
+  total extra contributed **$26,000.00** (26 payments: the 27th
+  December extra never fires because the regular payment finishes
+  the loan in month 324 first).
+
+### Biweekly — half the $2,177.06 payment every 14 days
+
+- Start 2026-12-01: payoff **286 months (Oct 2050)**, interest saved
+  **$108,292.98**, 74 payments eliminated, total extra **$54,426.50**
+  (50 months with a third due date × $1,088.53). First-year extras land
+  in months 1, 7, and 12.
+- Start 2026-12-08: payoff **287 months (Nov 2050)**, interest saved
+  **$106,228.72**, 73 payments eliminated — the 14-day cadence anchors
+  on the start day, so the start day moves the result by a month.
+- Biweekly for year 1 only: total extra **$3,265.59** (3 × $1,088.53),
+  payoff 350 months. A late start day (Dec 20) gives no extra in month 1
+  (only one due date that month) and still pays off in 286 months.
+
+### Lump sum — $5,000 in month 7 (start 2026-12-08)
+
+- Payoff **345 months (Sep 2055)**, interest saved **$28,546.19**,
+  total extra contributed **$5,000.00**.
+
+### Per-year — $100/mo yr 1, $500/mo + $1,000 lump (Jun) yr 2, $250/mo yr 3 (start 2026-12-01)
+
+- Payoff **330 months (Jun 2054)**, total interest **$388,015.91**,
+  total extra contributed **$11,200.00** ($1,200 + $7,000 + $3,000).
+  Month 18 (year 2, June) carries $1,500: $500 monthly + $1,000 lump.
+- Two-year variant ($100/mo yr 1, $500/mo + $1,000 lump Jun yr 2;
+  start 2026-12-08): payoff **337 months (Jan 2055)**, interest saved
+  **$42,822.35**, total extra **$8,200.00**.

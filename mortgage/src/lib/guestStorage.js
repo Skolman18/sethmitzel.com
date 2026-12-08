@@ -19,6 +19,7 @@
 // break the calculator.
 
 import { GUEST_STORAGE_KEY } from './authConfig.js';
+import { sanitizeUiRules } from './extraPlan.js';
 
 // The calculator input keys, with the validation each one gets on load.
 // Ranges mirror the UI clamps in App.jsx (rate 0–25, ARM cap follows the
@@ -44,6 +45,11 @@ const INPUT_SPEC = {
   startDate: { kind: 'date' },
   firstPaymentDate: { kind: 'date' },
   homeValue: { kind: 'number', min: 0 },
+  // Phase 4 — the Extra Payment Planner rule set (UI rules, dollars +
+  // ISO dates; see extraPlan.js). Sanitized as a whole, never per-key:
+  // a corrupt entry falls back to no extra payments, never to a
+  // half-loaded plan.
+  extraRules: { kind: 'rules' },
 };
 
 function isValidISODate(value) {
@@ -56,6 +62,7 @@ function isValidISODate(value) {
 function sanitizeValue(key, value, fallback) {
   const spec = INPUT_SPEC[key];
   if (!spec) return fallback;
+  if (spec.kind === 'rules') return sanitizeUiRules(value);
   if (spec.kind === 'boolean') return typeof value === 'boolean' ? value : fallback;
   if (spec.kind === 'enum') return spec.values.includes(value) ? value : fallback;
   if (spec.kind === 'date') return isValidISODate(value) ? value : fallback;

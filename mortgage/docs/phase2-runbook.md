@@ -122,6 +122,30 @@ Do this before launch, not after the first real user signs up.
 3. Document the restore steps you actually used (commands + result) in a short note under `mortgage/docs/` — the next restore should not depend on memory.
 4. Ongoing: spot-check Database → Backups monthly. A backup nobody has ever restored from is a hope, not a plan.
 
+## Phase 4 check (once the project exists)
+
+Phase 4 adds a migration (`20261208130000_extra_payment_kinds.sql`) and a
+full planner rule set to the signed-in save/load path. Apply it with the
+other migrations in step (e), then verify, with the two test accounts
+from step (f):
+
+1. Sign in as A, set a biweekly plan and a per-year plan (two rows) on
+   the Extra Payments tab, wait for autosave, sign out, sign back in:
+   both plans load back exactly.
+2. Sign in as B: B sees no trace of A's rules (the owner policy on
+   `extra_payment_rules` already covers the new kinds — no new policy —
+   but verify it anyway).
+3. Sign in as A, switch the plan to monthly $200: the old biweekly and
+   per-year rows are gone (replaced wholesale) and exactly one monthly
+   row remains.
+4. In the SQL Editor, confirm the new check constraints reject bad rows:
+   a biweekly row with `amount_cents > 0`, a per-year row without
+   `loan_year`, and a `kind = 'weekly'` row must all fail.
+5. The RLS negative-test seed (`mortgage/supabase/tests/rls-negative-tests.sql`)
+   still inserts only monthly/annual rows (its per-user counts depend on
+   that). Do not add biweekly/per-year rows to the seed without updating
+   the expected counts in the same file.
+
 ---
 
 ## Who does what

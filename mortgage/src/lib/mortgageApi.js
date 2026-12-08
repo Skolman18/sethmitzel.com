@@ -3,7 +3,8 @@
 // This is the account tier of the plan's Persistence design: a signed-in
 // user's mortgage (inputs + loan start / first-payment dates + manual
 // current home value) lives in their Supabase `mortgages` row, with the
-// single annual-extra input as an `extra_payment_rules` row and the
+// Extra Payment Planner's full rule set as `extra_payment_rules` rows
+// (Phase 4: monthly / annual / biweekly / lump / per-year) and the
 // manual home value as a `home_value_assumptions` row. Derived data
 // (schedules, rollups, projections) is NEVER stored — the engine
 // recomputes it client-side from these inputs.
@@ -27,19 +28,23 @@
 //   first save creates the row from it.
 // - ARM settings are not in the Phase 2 schema, so they are NOT saved
 //   to the account — they stay local-only.
-// - The extra rule is replaced wholesale on save (delete + insert when
-//   extra > 0): the single annual-extra input is the whole rule set in
-//   Phase 3, so a stale rule must not survive an edit to $0.
+// - The extra rules are replaced wholesale on save (delete + insert the
+//   full planner rule set): the planner is the whole rule set in Phase 4,
+//   so stale rules must not survive an edit that removes them.
 
 import { centsToDollars, dollarsToCents } from '../components/format.js';
-import { guestInputsToMortgageRow, guestInputsToExtraRule } from './importGuestState.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules } from './importGuestState.js';
+import { simpleAnnualAmount } from './extraPlan.js';
 
 // DB row (+ child rows) -> calculator inputs (dollars). `defaults` fills
 // anything the schema does not store (ARM fields) and anything missing.
-// Pure — safe to unit test.
-export function mortgageRowToInputs(row, extraRule, homeValueRow, defaults) {
+// `extraRules` are the full planner rule set as DB rows (or null); the
+// simple-mode `extra` dollars are derived from them when they are exactly
+// one annual rule, else 0.
+export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults) {
   if (!row || typeof row !== 'object') throw new Error('mortgageRowToInputs: no mortgage row');
   const priceCents = Number(row.purchase_price_cents);
+  const uiRules = Array.isArray(extraRules) ? dbRowsToUiRules(extraRules, row.start_date ?? defaults.startDate) : [];
   return {
     ...defaults,
     price: centsToDollars(priceCents),
@@ -49,8 +54,8 @@ export function mortgageRowToInputs(row, extraRule, homeValueRow, defaults) {
     tax: centsToDollars(Number(row.annual_tax_cents)),
     insurance: centsToDollars(Number(row.annual_insurance_cents)),
     pmi: centsToDollars(Number(row.monthly_pmi_cents)),
-    extra:
-      extraRule && extraRule.kind === 'annual' ? centsToDollars(Number(extraRule.amount_cents)) : 0,
+    extra: simpleAnnualAmount(uiRules),
+    extraRules: uiRules,
     startDate: row.start_date ?? defaults.startDate,
     firstPaymentDate: row.first_payment_date ?? defaults.firstPaymentDate,
     homeValue: homeValueRow
@@ -80,7 +85,6 @@ export async function loadUserMortgage(client, userId, defaults) {
     .select('*')
     .eq('mortgage_id', row.id);
   if (rulesError) throw rulesError;
-  const extraRule = (rules || []).find((r) => r.kind === 'annual') ?? null;
 
   const { data: values, error: valuesError } = await client
     .from('home_value_assumptions')
@@ -91,18 +95,18 @@ export async function loadUserMortgage(client, userId, defaults) {
 
   return {
     mortgageId: row.id,
-    inputs: mortgageRowToInputs(row, extraRule, values && values[0], defaults),
+    inputs: mortgageRowToInputs(row, rules || [], values && values[0], defaults),
   };
 }
 
-async function replaceExtraRule(client, mortgageId, inputs) {
+async function replaceExtraRules(client, mortgageId, inputs) {
   const { error: deleteError } = await client
     .from('extra_payment_rules')
     .delete()
     .eq('mortgage_id', mortgageId);
   if (deleteError) throw deleteError;
-  const rule = guestInputsToExtraRule(mortgageId, inputs);
-  if (rule) {
+  const rules = guestInputsToExtraRules(mortgageId, inputs);
+  for (const rule of rules) {
     const { error: insertError } = await client.from('extra_payment_rules').insert(rule);
     if (insertError) throw insertError;
   }
@@ -154,7 +158,7 @@ export async function saveUserMortgage(client, userId, inputs, mortgageId = null
     if (error) throw error;
     id = data.id;
   }
-  await replaceExtraRule(client, id, inputs);
+  await replaceExtraRules(client, id, inputs);
   await upsertHomeValue(client, id, inputs);
   return id;
 }

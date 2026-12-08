@@ -62,6 +62,7 @@ const DEFAULTS = {
   startDate: '2026-12-08',
   firstPaymentDate: '2027-01-01',
   homeValue: 425000,
+  extraRules: [],
 };
 
 const ROW = {
@@ -83,7 +84,7 @@ describe('mortgageRowToInputs', () => {
   it('maps a saved row back to calculator dollars, with dates and home value', () => {
     const inputs = mortgageRowToInputs(
       ROW,
-      { kind: 'annual', amount_cents: 100000, month_of_year: 12 },
+      [{ kind: 'annual', amount_cents: 100000, month_of_year: 12 }],
       { current_value_cents: 45000000 },
       DEFAULTS,
     );
@@ -100,14 +101,35 @@ describe('mortgageRowToInputs', () => {
       firstPaymentDate: '2027-01-01',
       homeValue: 450000,
     });
+    expect(inputs.extraRules).toHaveLength(1);
+    expect(inputs.extraRules[0]).toMatchObject({ kind: 'annual', amount: 1000, month: 12 });
     // ARM is not stored: it falls back to the local defaults.
     expect(inputs.armEnabled).toBe(false);
   });
 
+  it('maps a full planner rule set; simple-mode `extra` is 0 for non-annual plans', () => {
+    const inputs = mortgageRowToInputs(
+      ROW,
+      [
+        { kind: 'monthly', amount_cents: 20000, start_month: null, end_month: null },
+        { kind: 'biweekly', amount_cents: 0, start_month: null, end_month: null },
+        { kind: 'per-year', amount_cents: 25000, loan_year: 2, lump_cents: 100000, month_of_year: 3 },
+      ],
+      null,
+      DEFAULTS,
+    );
+    expect(inputs.extra).toBe(0);
+    expect(inputs.extraRules).toHaveLength(3);
+    expect(inputs.extraRules[0]).toMatchObject({ kind: 'monthly', amount: 200 });
+    expect(inputs.extraRules[1]).toMatchObject({ kind: 'biweekly' });
+    expect(inputs.extraRules[2]).toMatchObject({ kind: 'per-year', year: 2, amount: 250, lump: 1000, lumpMonth: 3 });
+  });
+
   it('falls back to the purchase price for home value and to defaults for missing dates', () => {
-    const inputs = mortgageRowToInputs({ ...ROW, start_date: null, first_payment_date: null }, null, null, DEFAULTS);
+    const inputs = mortgageRowToInputs({ ...ROW, start_date: null, first_payment_date: null }, [], null, DEFAULTS);
     expect(inputs.homeValue).toBe(425000);
     expect(inputs.extra).toBe(0);
+    expect(inputs.extraRules).toEqual([]);
     expect(inputs.startDate).toBe(DEFAULTS.startDate);
     expect(inputs.firstPaymentDate).toBe(DEFAULTS.firstPaymentDate);
   });
@@ -132,6 +154,7 @@ describe('loadUserMortgage', () => {
     const loaded = await loadUserMortgage(client, 'user-1', DEFAULTS);
     expect(loaded.mortgageId).toBe('mortgage-1');
     expect(loaded.inputs.extra).toBe(1000);
+    expect(loaded.inputs.extraRules).toHaveLength(1);
     expect(loaded.inputs.homeValue).toBe(450000);
     expect(loaded.inputs.startDate).toBe('2026-12-08');
   });
@@ -158,6 +181,26 @@ describe('saveUserMortgage', () => {
     expect(calls.some((c) => c.table === 'extra_payment_rules' && c.op === 'delete')).toBe(true);
     // Extra is 0: the old rule is deleted and no new one is inserted.
     expect(calls.some((c) => c.table === 'extra_payment_rules' && c.op === 'insert')).toBe(false);
+  });
+
+  it('saves a full planner rule set (monthly + biweekly + per-year)', async () => {
+    const { client, calls } = mockClient();
+    const inputs = {
+      ...DEFAULTS,
+      extra: 0,
+      extraRules: [
+        { id: 'a', kind: 'monthly', amount: 200, startMonth: null, endMonth: null },
+        { id: 'b', kind: 'biweekly', startMonth: null, endMonth: null },
+        { id: 'c', kind: 'per-year', year: 2, amount: 250, lump: 1000, lumpMonth: 3 },
+      ],
+    };
+    const id = await saveUserMortgage(client, 'user-1', inputs, 'mortgage-1');
+    expect(id).toBe('mortgage-1');
+    const ruleInserts = calls.filter((c) => c.table === 'extra_payment_rules' && c.op === 'insert');
+    expect(ruleInserts).toHaveLength(3);
+    expect(ruleInserts.map((c) => c.row.kind)).toEqual(['monthly', 'biweekly', 'per-year']);
+    expect(ruleInserts[1].row.amount_cents).toBe(0); // biweekly: derived
+    expect(ruleInserts[2].row.loan_year).toBe(2);
   });
 
   it('throws when the mortgage insert fails', async () => {

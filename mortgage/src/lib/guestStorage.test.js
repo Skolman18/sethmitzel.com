@@ -35,6 +35,7 @@ const DEFAULTS = {
   startDate: '2026-12-08',
   firstPaymentDate: '2027-01-01',
   homeValue: 425000,
+  extraRules: [],
 };
 
 describe('guestStorage round-trip', () => {
@@ -135,5 +136,28 @@ describe('guestStorage round-trip', () => {
     expect(bad.firstPaymentDate).toBe(DEFAULTS.firstPaymentDate);
     expect(bad.homeValue).toBe(0); // clamped to min 0
     expect(sanitizeGuestInputs({ ...DEFAULTS, term: 7.5 }, DEFAULTS).term).toBe(DEFAULTS.term);
+  });
+
+  it('Phase 4 extraRules round-trip; bad rules are dropped, never crash the load', () => {
+    const rules = [
+      { id: 'a', kind: 'monthly', amount: 200, startMonth: null, endMonth: null },
+      { id: 'b', kind: 'biweekly', startMonth: 1, endMonth: 60 },
+      { id: 'c', kind: 'per-year', year: 2, amount: 250, lump: 1000, lumpMonth: 3 },
+      { id: 'd', kind: 'lump', amount: 5000, date: '2027-06-15' },
+    ];
+    saveGuestInputs(storage, { ...DEFAULTS, extraRules: rules });
+    expect(loadGuestInputs(storage, DEFAULTS).extraRules).toEqual(rules);
+
+    const bad = sanitizeGuestInputs(
+      { ...DEFAULTS, extraRules: [{ kind: 'weekly', amount: 100 }, { kind: 'monthly', amount: -5 }, 'junk', null] },
+      DEFAULTS,
+    );
+    expect(bad.extraRules).toEqual([]);
+    expect(sanitizeGuestInputs({ ...DEFAULTS, extraRules: 'not an array' }, DEFAULTS).extraRules).toEqual([]);
+    // A Phase 3 save has no extraRules key at all: loads as no plan.
+    const { extraRules: _dropped, ...legacyInputs } = DEFAULTS;
+    const legacy = sanitizeGuestInputs({ ...legacyInputs, extra: 1000 }, DEFAULTS);
+    expect(legacy.extraRules).toEqual([]);
+    expect(legacy.extra).toBe(1000);
   });
 });

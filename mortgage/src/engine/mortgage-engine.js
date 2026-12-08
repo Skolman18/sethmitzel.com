@@ -40,6 +40,20 @@
  * - Extra principal is applied AFTER the regular principal in its month,
  *   capped at the remaining balance, and each rule fires at most once
  *   per month, so an extra is never counted twice.
+ * - Biweekly (Phase 4): the borrower pays half the regular monthly P&I
+ *   every 14 days, starting on the loan start date. The regular monthly
+ *   payment covers two half-payments; in a calendar month where THREE
+ *   biweekly due dates fall, the third half-payment is extra principal
+ *   (half the CURRENT payment that month, so it tracks ARM re-amortization).
+ *   A 365-day year holds 26 or 27 due dates depending on alignment, so
+ *   the count is computed explicitly from the 14-day cadence — never
+ *   approximated as one extra monthly payment per year. Months with fewer
+ *   than two due dates (possible only in the first month, when the start
+ *   day is late) contribute no extra, never a negative one.
+ * - Per-year (Phase 4): a rule covers one loan year (year 1 = months
+ *   1-12). It pays a monthly extra in every month of that year and,
+ *   optionally, one lump sum in a chosen month of that year (default
+ *   month 12).
  * - ARM: after the fixed period, at the first month of each adjustment
  *   interval the rate moves by changePp, clamped to [0, lifetimeCapPct],
  *   and the payment is re-amortized over the remaining term. The
@@ -216,6 +230,7 @@ function normalizeScheduleInput(input) {
     arm: validateArm(input.arm ?? null),
     startYear: start.year,
     startMonth0: start.month0,
+    startDay: start.day,
   };
 }
 
@@ -225,15 +240,19 @@ function normalizeExtraRule(rule, index) {
   if (rule === null || typeof rule !== 'object') {
     throw new RangeError(`${where} must be an object`);
   }
-  if (!['annual', 'monthly', 'lump'].includes(rule.kind)) {
-    throw new RangeError(`${where}.kind must be 'annual', 'monthly' or 'lump', got ${rule.kind}`);
+  if (!['annual', 'monthly', 'lump', 'biweekly', 'per-year'].includes(rule.kind)) {
+    throw new RangeError(
+      `${where}.kind must be 'annual', 'monthly', 'lump', 'biweekly' or 'per-year', got ${rule.kind}`,
+    );
   }
-  const amountCents = toCents(rule.amountCents, `${where}.amountCents`);
+  // Biweekly rules derive their amount from the schedule's regular payment
+  // (half of it), so amountCents is optional and ignored when given.
+  const amountCents = toCents(rule.amountCents ?? 0, `${where}.amountCents`);
   if (amountCents < 0) {
     throw new RangeError(`${where}.amountCents must be >= 0, got ${rule.amountCents}`);
   }
-  const startMonth = rule.startMonth === undefined ? null : Number(rule.startMonth);
-  const endMonth = rule.endMonth === undefined ? null : Number(rule.endMonth);
+  const startMonth = rule.startMonth === undefined || rule.startMonth === null ? null : Number(rule.startMonth);
+  const endMonth = rule.endMonth === undefined || rule.endMonth === null ? null : Number(rule.endMonth);
   if (startMonth !== null && (!Number.isInteger(startMonth) || startMonth < 1)) {
     throw new RangeError(`${where}.startMonth must be a positive integer, got ${rule.startMonth}`);
   }
@@ -258,16 +277,74 @@ function normalizeExtraRule(rule, index) {
     }
     out.month = month;
   }
+  if (rule.kind === 'per-year') {
+    const year = Number(rule.year);
+    if (!Number.isInteger(year) || year < 1) {
+      throw new RangeError(`${where}.year must be a positive integer for per-year rules, got ${rule.year}`);
+    }
+    out.year = year;
+    const lumpCents = toCents(rule.lumpCents ?? 0, `${where}.lumpCents`);
+    if (lumpCents < 0) {
+      throw new RangeError(`${where}.lumpCents must be >= 0, got ${rule.lumpCents}`);
+    }
+    out.lumpCents = lumpCents;
+    const lumpMonth = rule.lumpMonth === undefined ? 12 : Number(rule.lumpMonth);
+    if (!Number.isInteger(lumpMonth) || lumpMonth < 1 || lumpMonth > 12) {
+      throw new RangeError(
+        `${where}.lumpMonth must be an integer 1-12 for per-year rules, got ${rule.lumpMonth}`,
+      );
+    }
+    out.lumpMonth = lumpMonth;
+  }
   return out;
 }
 
-/** Does a normalized rule fire in absolute month m (1-based)? */
-function ruleAppliesInMonth(rule, m) {
-  if (rule.startMonth !== null && m < rule.startMonth) return false;
-  if (rule.endMonth !== null && m > rule.endMonth) return false;
-  if (rule.kind === 'monthly') return true;
-  if (rule.kind === 'annual') return ((m - 1) % 12) + 1 === rule.month;
-  return m === rule.month; // lump
+/**
+ * Biweekly due-date counts per payment month: how many 14-day due dates
+ * fall in each calendar month of the loan, starting on the loan start
+ * date. counts[m - 1] is the count for payment month m (1-based). A year
+ * holds 26 or 27 due dates depending on alignment — the count is explicit,
+ * never approximated.
+ */
+function biweeklyCountsInMonths(startYear, startMonth0, startDay, months) {
+  const counts = new Array(months).fill(0);
+  const first = Date.UTC(startYear, startMonth0, startDay);
+  const FORTNIGHT_MS = 14 * 24 * 60 * 60 * 1000;
+  for (let k = 0; ; k += 1) {
+    const d = new Date(first + k * FORTNIGHT_MS);
+    const idx = (d.getUTCFullYear() - startYear) * 12 + (d.getUTCMonth() - startMonth0);
+    if (idx >= months) break;
+    if (idx >= 0) counts[idx] += 1;
+  }
+  return counts;
+}
+
+/**
+ * Extra principal (float dollars) a normalized rule contributes in
+ * absolute month m (1-based). ctx: { halfPaymentDollars, biweeklyCount }.
+ * Returns 0 when the rule does not fire in this month. Biweekly: the
+ * regular monthly payment covers two half-payments; each due date beyond
+ * two in the month is an extra half-payment.
+ */
+function extraForRuleInMonth(rule, m, ctx) {
+  if (rule.startMonth !== null && m < rule.startMonth) return 0;
+  if (rule.endMonth !== null && m > rule.endMonth) return 0;
+  if (rule.kind === 'monthly') return rule.amountCents / 100;
+  if (rule.kind === 'annual') {
+    return ((m - 1) % 12) + 1 === rule.month ? rule.amountCents / 100 : 0;
+  }
+  if (rule.kind === 'lump') return m === rule.month ? rule.amountCents / 100 : 0;
+  if (rule.kind === 'biweekly') {
+    return Math.max(0, ctx.biweeklyCount - 2) * ctx.halfPaymentDollars;
+  }
+  // per-year: monthly extra in every month of that loan year, plus the
+  // year's lump sum in its chosen month.
+  if (Math.ceil(m / 12) !== rule.year) return 0;
+  let due = rule.amountCents / 100;
+  if (rule.lumpCents > 0 && ((m - 1) % 12) + 1 === rule.lumpMonth) {
+    due += rule.lumpCents / 100;
+  }
+  return due;
 }
 
 /** Standard amortizing payment Sl() in float dollars (plan §1.4). */
@@ -377,6 +454,11 @@ function buildWithRules(norm, extraRules) {
   let payment = slPayment(principalD, initialRate, months);
   const escrowD = (taxD + insuranceD) / 12;
   const fixedMonths = norm.arm ? norm.arm.fixedYears * 12 : 0;
+  // Biweekly due-date counts, computed once from the 14-day cadence
+  // anchored at the loan start date (only when a biweekly rule exists).
+  const biweeklyCounts = extraRules.some((r) => r.kind === 'biweekly')
+    ? biweeklyCountsInMonths(norm.startYear, norm.startMonth0, norm.startDay, months)
+    : null;
 
   let balance = principalD;
   const floatRows = [];
@@ -404,8 +486,12 @@ function buildWithRules(norm, extraRules) {
     let extra = 0;
     for (const rule of extraRules) {
       if (balance <= 0) break;
-      if (ruleAppliesInMonth(rule, m)) {
-        const applied = Math.min(balance, rule.amountCents / 100);
+      const due = extraForRuleInMonth(rule, m, {
+        halfPaymentDollars: payment / 2,
+        biweeklyCount: biweeklyCounts ? biweeklyCounts[m - 1] : 0,
+      });
+      if (due > 0) {
+        const applied = Math.min(balance, due);
         balance -= applied;
         extra += applied;
       }
@@ -473,10 +559,16 @@ export function buildSchedule(input) {
 
 /**
  * Schedule with arbitrary extra-payment rules. extraRules:
- *   [{ kind: 'annual' | 'monthly' | 'lump', amountCents,
+ *   [{ kind: 'annual' | 'monthly' | 'lump' | 'biweekly' | 'per-year',
+ *      amountCents,
  *      month? (annual: month-of-year 1-12, default 12; lump: absolute
  *      month, required unless startMonth is given),
- *      startMonth?, endMonth? }]
+ *      startMonth?, endMonth?,
+ *      // biweekly: amountCents is ignored — the extra is half the
+ *      // regular payment in months with a third biweekly due date.
+ *      // per-year: year (required, 1-based loan year), amountCents is
+ *      // the monthly extra for that year, lumpCents? (default 0) is a
+ *      // one-time lump in lumpMonth? (1-12, default 12) of that year. }]
  * NOTE: extraRules REPLACE any extraAnnualCents in baseInput — they are
  * not added to it — so an extra is never counted twice.
  */
@@ -487,6 +579,32 @@ export function applyExtraPayments(baseInput, extraRules) {
   }
   const rules = extraRules.map((r, i) => normalizeExtraRule(r, i));
   return buildWithRules(norm, rules);
+}
+
+/**
+ * Baseline-vs-plan comparison for the Extra Payment Planner. baseInput
+ * is the loan WITHOUT extras (any extraAnnualCents on it is ignored for
+ * the baseline); extraRules are the plan. Returns { baseline, plan,
+ * interestSavedCents, monthsSaved, paymentsEliminated, totalExtraCents,
+ * payoffDateISO, payoffDateLabel } — everything the results panel needs,
+ * all from the one engine so the planner reconciles with the schedule
+ * and Overview tabs.
+ */
+export function extraPlanSummary(baseInput, extraRules) {
+  const baseline = buildSchedule({ ...baseInput, extraAnnualCents: 0 });
+  const plan = applyExtraPayments(baseInput, extraRules);
+  const totalExtraCents = plan.monthly.reduce((s, r) => s + r.extraCents, 0);
+  const monthsSaved = Math.max(0, baseline.payoffMonths - plan.payoffMonths);
+  return {
+    baseline,
+    plan,
+    interestSavedCents: Math.max(0, baseline.totalInterestCents - plan.totalInterestCents),
+    monthsSaved,
+    paymentsEliminated: monthsSaved,
+    totalExtraCents,
+    payoffDateISO: plan.payoffDateISO,
+    payoffDateLabel: plan.payoffDateLabel,
+  };
 }
 
 /**
