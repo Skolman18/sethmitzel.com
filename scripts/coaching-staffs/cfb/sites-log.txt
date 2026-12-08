@@ -1,9 +1,9 @@
-2026-12-08 16:48 UTC: 152 of 161 schools updated from official sites
+2026-12-08 22:00 UTC: 152 of 161 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
-KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (0 of 3); not trusted
+KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/roster lists none of the coaches we know are there (1 of 12); not trusted
 KEPT  Miami Hurricanes: only 0 coaches read, no head coach at https://miamihurricanes.com/sports/football/coaches
 KEPT  Northwestern Wildcats: only 10 coaches read, no head coach at https://nusports.com/sports/football/roster
@@ -84,7 +84,7 @@ OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/
 OK    Jacksonville State Gamecocks: 32 coaches from https://jsugamecocksports.com/sports/football/coaches
 OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football/coaches
 OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
-OK    Kansas State Wildcats: 42 coaches from https://kstatesports.com/sports/football/roster
+OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
 OK    Kennesaw State Owls: 20 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
 OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
@@ -111,7 +111,7 @@ OK    NC State Wolfpack: 20 coaches from https://gopack.com/sports/football/coac
 OK    Navy Midshipmen: 22 coaches from https://navysports.com/sports/football/coaches
 OK    Nebraska Cornhuskers: 24 coaches from https://huskers.com/sports/football/roster
 OK    Nevada Wolf Pack: 26 coaches from https://nevadawolfpack.com/sports/football/coaches
-OK    New Mexico Lobos: 20 coaches from https://golobos.com/sports/football/roster
+OK    New Mexico Lobos: 19 coaches from https://golobos.com/sports/football/roster
 OK    New Mexico State Aggies: 22 coaches from https://nmstatesports.com/sports/football/coaches
 OK    North Carolina Tar Heels: 14 coaches from https://goheels.com/sports/football/coaches
 OK    North Dakota Fighting Hawks: 12 coaches from https://fightinghawks.com/sports/football/coaches
@@ -178,7 +178,7 @@ OK    Utah Utes: 26 coaches from https://utahutes.com/sports/football/coaches
 OK    Vanderbilt Commodores: 45 coaches from https://vucommodores.com/sports/football/roster
 OK    Virginia Cavaliers: 21 coaches from https://virginiasports.com/sports/football/roster
 OK    Wake Forest Demon Deacons: 30 coaches from https://godeacs.com/sports/football/coaches
-OK    Washington Huskies: 34 coaches from https://gohuskies.com/sports/football/coaches
+OK    Washington Huskies: 31 coaches from https://gohuskies.com/sports/football/coaches
 OK    Washington State Cougars: 25 coaches from https://wsucougars.com/sports/football/roster
 OK    Weber State Wildcats: 22 coaches from https://weberstatesports.com/sports/football/coaches
 OK    West Virginia Mountaineers: 24 coaches from https://wvusports.com/sports/football/coaches
