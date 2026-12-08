@@ -110,14 +110,15 @@ updated to the new hashed filenames. Old bundles are left in `assets/`
 ## Live verification (Dec 8, 2026)
 
 Built with NO env vars, so the live build is the config-off state.
-Pushed as commit `<hash>` (N files via the GitHub connector
+Pushed as commit `6c64b117569174fed4c2e3411f23df8f99ea7c94` (23 files via the GitHub connector
 snapshot-push); Pages deployed the new bundle within ~2.5 minutes.
 
 Verified against the LIVE bytes: the deployed `mortgage.html`
-(cache-busted fetch) references `assets/index-<hash>.js` +
-`index-<hash>.css`, and the downloaded live bundle is SHA-256
-identical (`<sha>`) to the build output (N bytes); the live CSS
-matches too (`<sha>`).
+(cache-busted fetch) references `assets/index-Dd_MHFO4.js` +
+`index-D9OJEUR5.css`, and the downloaded live bundle is SHA-256
+identical (`54c31fc196791cf6f1aaa6695cbebc6744538a8b63bade2a4eff56419f6ac106`)
+to the build output (595,528 bytes); the live CSS matches too
+(`d9ef53f59c38555d0a62ca5825531d3039e40eb8b54a762e411a7452d6c04516`).
 Live-browser rendering (to be confirmed by the coordinator — this
 worker has no live browser): Scenarios tab enabled, base row $2,177 /
 $2,752 / $443,741 / Dec 2056 with Year 5 balance $318,731 and equity
