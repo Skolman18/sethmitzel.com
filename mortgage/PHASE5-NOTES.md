@@ -117,18 +117,22 @@ updated to the new hashed filenames. Old bundles are left in `assets/`
 ## Live verification (Dec 8, 2026)
 
 Built with NO env vars, so the live build is the config-off state.
-Pushed as commit `<hash>` (N files via the GitHub connector
-snapshot-push); Pages deployed the new bundle within ~2 minutes.
+Pushed as commit `e0506a78793cd0c16d59ccb0106626bdc63a31fa` (26 files via
+the GitHub connector snapshot-push); Pages deployed the new bundle
+within ~2.5 minutes.
 
 Verified against the LIVE bytes: the deployed `mortgage.html`
-(cache-busted fetch) references `assets/index-<hash>.js` +
-`index-<hash>.css`, and the downloaded live bundle is SHA-256
-identical (`<sha256>…`) to the build output. Live-browser rendering
-(to be confirmed by the coordinator — this worker has no live browser):
-Equity tab enabled, defaults $425,000 / $340,000 / $85,000 equity,
-Year 1 $437,750 / $336,289 / $101,461, Year 30 $1,031,587, chart with
-three lines, disclaimer present, calculator defaults unchanged
-($2,752/mo total, $2,177 P&I, $340,000 loan, Dec 2056 payoff).
+(cache-busted fetch) references `assets/index-D7W2W1NQ.js` +
+`index-BO1ouhSw.css`, and the downloaded live bundle is SHA-256
+identical (`b4c6a9c0a219600bf31496be0cebc9ba2adee1b5ae57939cd6a3865df2921888`)
+to the build output (572,580 bytes); the live CSS matches too
+(`f084287428bf2600d66487e425a8ef94ab4880255f59734a5619d6ecda7359ad`).
+Live-browser rendering (to be confirmed by the coordinator — this
+worker has no live browser): Equity tab enabled, defaults $425,000 /
+$340,000 / $85,000 equity, Year 1 $437,750 / $336,289 / $101,461,
+Year 30 $1,031,587, chart with three lines, disclaimer present,
+calculator defaults unchanged ($2,752/mo total, $2,177 P&I, $340,000
+loan, Dec 2056 payoff).
 
 ## Still blocked on project creation (unchanged from Phase 2/3/4)
 
