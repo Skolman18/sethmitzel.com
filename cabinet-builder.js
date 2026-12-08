@@ -601,7 +601,7 @@
 
   // ---------- start ----------
   pane("cab");
-  const ok = st.pres && (st.pres === "custom" ? st.custom : BY_ID[st.pres]);
+  const ok = st.pres && (st.pres === "custom" ? st.custom : BY_ID[st.pres] && (PRESIDENTS.includes(st.pres) || PRESIDENTS_D.includes(st.pres)));
   const params = new URLSearchParams(location.search);
   if (params.get("pres") && (PRESIDENTS.includes(params.get("pres")) || PRESIDENTS_D.includes(params.get("pres")))) choosePres(params.get("pres"));
   else { if (ok) pickParty = presSide(); show(ok ? "build" : "pick"); }

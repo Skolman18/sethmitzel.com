@@ -42,7 +42,7 @@ const GROUPS = [
   { id: "ww", t: "The West Wing", note: "Optional — not part of the Cabinet count" },
 ];
 
-const PRESIDENTS_D = ["kharris", "ossoff", "ocasiocortez", "newsom", "buttigieg", "mkelly", "shapiro", "beshear", "pritzker", "booker", "whitmer", "wmoore", "emanuel", "gallego", "khanna", "cmurphy"];
+const PRESIDENTS_D = ["newsom", "kharris", "buttigieg", "ossoff", "khanna", "booker", "shapiro", "mkelly", "gallego", "wmoore", "fain", "vanhollen", "klobuchar", "emanuel", "beshear", "pritzker", "slotkin", "landrieu", "elsayed", "sherrill"];
 const PRESIDENTS = ["vance", "rubio", "desantis", "rfk", "haley", "cruz", "paul", "jkennedy", "hegseth", "youngkin", "massie", "burgum", "christie", "kemp", "mccormick", "carlson", "mcentee"];
 
 /* Positions a president can legally add on his own (no act of Congress).
@@ -356,7 +356,7 @@ const PEOPLE_RAW = [
   ["markey", "Ed Markey", "Senator", "MA", "sen", "epa", "D"],
   ["peters", "Gary Peters", "Senator", "MI", "sen", "dhs", "D"],
   ["slotkin", "Elissa Slotkin", "Senator", "MI", "sen", "cia dni defense", "D"],
-  ["klobuchar", "Amy Klobuchar", "Senator", "MN", "sen", "ag", "D"],
+  ["klobuchar", "Amy Klobuchar", "Senator; Minnesota Governor-elect", "MN", "sen", "ag", "D"],
   ["tsmith", "Tina Smith", "Senator", "MN", "sen", "agri", "D"],
   ["cortezmasto", "Catherine Cortez Masto", "Senator", "NV", "sen", "ag dhs", "D"],
   ["rosen", "Jacky Rosen", "Senator", "NV", "sen", "commerce", "D"],
@@ -497,6 +497,13 @@ const PEOPLE_RAW = [
   ["hook", "Brian Hook", "Fmr. U.S. Special Representative for Iran", "", "former", "state nsa"],
   ["mizelle", "Chad Mizelle", "Fmr. Justice Department chief of staff", "FL", "former", "ag counsel"],
   ["kharris", "Kamala Harris", "Fmr. Vice President; 2024 Democratic nominee", "CA", "former", "vp ag state", "D"],
+  ["fain", "Shawn Fain", "President of the United Auto Workers", "MI", "out", "labor", "D"],
+  ["landrieu", "Mitch Landrieu", "Fmr. Mayor of New Orleans; fmr. White House infrastructure coordinator", "LA", "former", "dot hud chief", "D"],
+  ["jbedwards", "John Bel Edwards", "Fmr. Governor of Louisiana", "LA", "former", "va hud", "D"],
+  ["pmurphy", "Phil Murphy", "Fmr. Governor of New Jersey; fmr. Ambassador to Germany", "NJ", "former", "treasury state", "D"],
+  ["nessel", "Dana Nessel", "Michigan Attorney General", "MI", "out", "ag", "D"],
+  ["mcmorrow", "Mallory McMorrow", "Michigan State Senator", "MI", "out", "edu", "D"],
+  ["jsu", "Julie Su", "Fmr. Acting Secretary of Labor", "CA", "former", "labor", "D"],
   ["omalleydillon", "Jen O'Malley Dillon", "Democratic strategist; chaired Harris's 2024 campaign", "", "out", "chief", "D"],
   ["abrams", "Stacey Abrams", "Voting-rights activist; fmr. Georgia House Democratic leader", "GA", "out", "dhs", "D"],
   ["mamdani", "Zohran Mamdani", "Mayor of New York City", "NY", "out", "hud", "D"],
@@ -1429,6 +1436,60 @@ const CONNECTIONS = {
   cmurphy: [
     ["blumenthal", "Connecticut's other senator", "ag va", "Connecticut"],
     ["lamont", "Connecticut governor", "commerce", "Connecticut"],
+  ],
+  fain: [
+    ["bsanders", "His closest ally in Washington; rallied with the UAW through the 2023 strike", "labor hhs", "Labor movement"],
+    ["ocasiocortez", "Progressive ally on the picket lines", "labor", "Labor movement"],
+    ["tlaib", "Represents Detroit; marched with striking UAW members", "labor", "Michigan"],
+    ["dingell", "Auto-country congresswoman and longtime UAW ally", "commerce", "Michigan"],
+    ["jsu", "Acting Labor secretary during the 2023 Big Three strike", "labor", "Labor movement"],
+    ["mwalsh", "Fmr. union leader and Labor secretary", "labor", "Labor movement"],
+    ["sobrien", "Fellow union president; Teamsters chief", "labor", "Labor movement"],
+    ["deluzio", "Pro-union Rust Belt Democrat", "commerce labor", "Labor movement"],
+  ],
+  vanhollen: [
+    ["wmoore", "Maryland governor", "hud", "Maryland"],
+    ["alsobrooks", "Maryland's other senator", "hud", "Maryland"],
+    ["raskin", "Fellow Maryland Democrat and close ally", "ag", "Maryland"],
+    ["cmurphy", "Fellow Foreign Relations Committee Democrat", "state nsa", "Senate colleagues"],
+  ],
+  klobuchar: [
+    ["walz", "The governor she is succeeding", "edu va", "Minnesota"],
+    ["tsmith", "Her Senate partner from Minnesota", "agri hhs", "Minnesota"],
+    ["flanagan", "Minnesota senator-elect", "edu", "Minnesota"],
+    ["craig", "Minnesota Democratic congresswoman", "agri", "Minnesota"],
+    ["buttigieg", "2020 rival; both quit and endorsed Biden the same night", "dot", "2020 race"],
+  ],
+  slotkin: [
+    ["peters", "Michigan's senior senator, whose seat is opening", "dhs", "Michigan"],
+    ["benson", "Michigan's governor-elect", "dhs ag", "Michigan"],
+    ["elsayed", "Michigan senator-elect", "hhs", "Michigan"],
+    ["dingell", "Michigan congresswoman", "commerce", "Michigan"],
+    ["sherrill", "Fellow national-security Democrat from the 2018 class", "defense", "Class of 2018"],
+    ["spanberger", "Fellow ex-CIA officer from the 2018 class", "cia dni", "Class of 2018"],
+    ["crow", "Fellow national-security Democrat from the 2018 class", "va defense", "Class of 2018"],
+    ["houlahan", "Fellow veteran Democrat from the 2018 class", "defense", "Class of 2018"],
+  ],
+  landrieu: [
+    ["buttigieg", "Ran infrastructure-law rollout alongside him at Transportation", "dot", "Biden White House"],
+    ["zients", "Fellow senior Biden White House official", "chief omb", "Biden White House"],
+    ["trottenberg", "Worked infrastructure law with him", "dot", "Biden White House"],
+    ["jbedwards", "Louisiana's last Democratic governor", "va hud", "Louisiana"],
+  ],
+  elsayed: [
+    ["bsanders", "Endorsed both of his statewide runs", "labor hhs", "Progressive allies"],
+    ["ocasiocortez", "Backed his 2018 run for governor", "labor", "Progressive allies"],
+    ["tlaib", "Detroit-area progressive ally", "labor", "Michigan"],
+    ["fain", "Fellow Michigan progressive and labor ally", "labor", "Michigan"],
+    ["slotkin", "His Michigan Senate partner", "cia dni defense", "Michigan"],
+  ],
+  sherrill: [
+    ["pmurphy", "Her predecessor as New Jersey governor", "treasury state", "New Jersey"],
+    ["booker", "New Jersey senator", "ag", "New Jersey"],
+    ["akim", "New Jersey senator", "state nsa", "New Jersey"],
+    ["gottheimer", "New Jersey congressman", "treasury", "New Jersey"],
+    ["spanberger", "Fellow national-security Democrat from the 2018 class, now Virginia governor", "dhs cia", "Class of 2018"],
+    ["slotkin", "Fellow national-security Democrat from the 2018 class", "cia dni", "Class of 2018"],
   ],
   mccormick: [
     ["pompeo", "West Point classmate, class of 1986", "state defense"],

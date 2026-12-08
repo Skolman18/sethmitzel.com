@@ -3,6 +3,7 @@
    QUAL: why someone is qualified, in one line. Anyone without a line gets one built from their record (current job, governor, senator, etc.). */
 
 const WIKI = {
+  fain: "Shawn Fain", vanhollen: "Chris Van Hollen", klobuchar: "Amy Klobuchar", slotkin: "Elissa Slotkin", landrieu: "Mitch Landrieu", elsayed: "Abdul El-Sayed", sherrill: "Mikie Sherrill", jbedwards: "John Bel Edwards", pmurphy: "Phil Murphy", nessel: "Dana Nessel", mcmorrow: "Mallory McMorrow", jsu: "Julie Su",
   kharris: "Kamala Harris", omalleydillon: "Jen O'Malley Dillon", abrams: "Stacey Abrams", mamdani: "Zohran Mamdani", bonta: "Rob Bonta", oleary: "Ann O'Leary", lsmith: "Lis Smith", schmuhl: "Mike Schmuhl", trottenberg: "Polly Trottenberg", adavis: "Austin Davis", jcoleman: "Jacqueline Coleman", gilchrist: "Garlin Gilchrist", axelrod: "David Axelrod", amiller: "Aruna Miller", ocasiocortez: "Alexandria Ocasio-Cortez", khanna: "Ro Khanna", newsom: "Gavin Newsom", buttigieg: "Pete Buttigieg", shapiro: "Josh Shapiro", beshear: "Andy Beshear", pritzker: "J. B. Pritzker", booker: "Cory Booker", whitmer: "Gretchen Whitmer", gallego: "Ruben Gallego", ossoff: "Jon Ossoff", emanuel: "Rahm Emanuel",
   jgruters: "Joe Gruters", jsessions: "Jeff Sessions",
   jmiller: "Jason Miller (communications strategist)", roe: "Jeff Roe", urban: "David Urban (lobbyist)", holmes: "Josh Holmes (political strategist)", pryan: "Paul Ryan", card: "Andrew Card", mleavitt: "Mike Leavitt", tthompson: "Tommy Thompson", daniels: "Mitch Daniels", scalia: "Eugene Scalia", acosta: "Alexander Acosta", wross: "Wilbur Ross", sessions: "Jeff Sessions", mcmaster2: "H. R. McMaster", jkelly: "John F. Kelly", coats: "Dan Coats", wilkie: "Robert Wilkie", shanahan2: "Patrick M. Shanahan", tprice: "Tom Price (American politician)", spicer: "Sean Spicer", austin: "Lloyd Austin", mwalsh: "Marty Walsh", jsullivan: "Jake Sullivan", burns: "William J. Burns (diplomat)", haines: "Avril Haines", tai: "Katherine Tai", mcdonough: "Denis McDonough", gates: "Robert Gates", fleischer: "Ari Fleischer", jennings: "Scott Jennings", gruters: "Joe Gruters", whatley: "Michael Whatley", hicks: "Hope Hicks", lcheney: "Liz Cheney", jebbush: "Jeb Bush",
@@ -65,6 +66,18 @@ const WIKI = {
 };
 
 const QUAL = {
+  fain: "UAW president who led the 2023 stand-up strike against all three Detroit automakers.",
+  vanhollen: "Maryland senator on the Foreign Relations and Appropriations committees; fmr. House Budget ranking member.",
+  klobuchar: "Four-term senator and Senate Democratic leadership member; fmr. Hennepin County attorney; Minnesota governor-elect.",
+  slotkin: "Michigan senator; fmr. CIA analyst and Pentagon official who served three tours in Iraq.",
+  landrieu: "Two-term New Orleans mayor and Louisiana lieutenant governor who ran the rollout of the 2021 infrastructure law.",
+  elsayed: "Physician and epidemiologist; ran Detroit's health department and Wayne County's health office before winning a Senate seat.",
+  sherrill: "New Jersey governor; fmr. Navy helicopter pilot, federal prosecutor and four-term congresswoman.",
+  jbedwards: "Two-term Louisiana governor and West Point graduate who served as an Army Ranger.",
+  pmurphy: "Two-term New Jersey governor, fmr. ambassador to Germany and Goldman Sachs executive.",
+  nessel: "Michigan's attorney general since 2019.",
+  mcmorrow: "Michigan state senator and 2026 U.S. Senate candidate.",
+  jsu: "Ran the Labor Department as acting secretary through the 2023 auto strike; fmr. California labor secretary.",
   kharris: "Former vice president, senator and California attorney general; the 2024 Democratic nominee.",
   omalleydillon: "Ran Biden's 2020 campaign, served as White House deputy chief of staff and chaired Harris's 2024 run.",
   abrams: "Former Georgia House minority leader who built the state's Democratic voter-registration machine.",
