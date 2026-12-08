@@ -386,3 +386,44 @@ body {
   .equity-panel { padding: 18px 16px; }
   .equity-milestones { grid-template-columns: 1fr 1fr; gap: 10px; }
 }
+
+/* =====================================================================
+ * Phase 6 — Scenario Comparison.
+ * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
+ * The comparison table reuses .schedule-table; the scenario column is
+ * the only left-aligned one after the first (inherited). Preset cards
+ * are plain bordered buttons, never dead buttons: the refinance preset
+ * is disabled and labeled "Coming with Phase 7".
+ * ===================================================================== */
+
+.scenario-panel { padding: 21px 22px; }
+.scenario-intro { color: #5d6e83; font-size: 13px; line-height: 1.6; margin: 4px 0 14px; }
+.scenario-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+.scenario-action-btn { color: #fff; background: #173f70; border: 1px solid #173f70; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.scenario-action-btn:hover { background: #121e53; }
+.scenario-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; display: grid; }
+.scenario-preset { color: #203b5e; background: #fcfdfe; border: 1px solid #d8e1ea; border-radius: 10px; padding: 12px; font-size: 13px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+.scenario-preset:hover { border-color: #173f70; }
+.scenario-preset strong { font-size: 13px; }
+.scenario-preset span { color: #5d6e83; font-size: 12px; line-height: 1.45; }
+.scenario-preset em { color: #728196; font-size: 11px; font-style: normal; font-weight: 700; }
+.scenario-preset-planned { opacity: 0.65; cursor: not-allowed; }
+.scenario-notice { color: #203b5e; background: #eef4fa; border: 1px solid #cfdeec; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; }
+.scenario-year-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; font-weight: 600; color: #203b5e; }
+.scenario-year-row select { color: #405772; background: #fff; border: 1px solid #d8e1ea; border-radius: 7px; padding: 7px 28px 7px 10px; font-size: 12px; }
+.scenario-table { min-width: 1080px; }
+.scenario-sub { color: #728196; font-size: 11px; font-weight: 400; margin-top: 3px; white-space: normal; line-height: 1.45; }
+.scenario-invalid { color: #9a3412; font-size: 11px; font-weight: 600; margin-top: 4px; white-space: normal; line-height: 1.45; }
+.scenario-invalid-cell { color: #9a3412; }
+.scenario-row-actions { white-space: nowrap; }
+.scenario-editor { border-top: 1px solid #e8edf1; margin-top: 18px; padding-top: 16px; }
+.scenario-plan-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #445971; background: #f8fafc; border: 1px solid #e8edf1; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .scenario-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .scenario-panel { padding: 18px 16px; }
+  .scenario-presets { grid-template-columns: 1fr; }
+}

@@ -11,7 +11,7 @@ const TABS = [
   { id: 'yearly', label: 'Yearly Breakdown', built: true },
   { id: 'extra', label: 'Extra Payments', built: true },
   { id: 'equity', label: 'Equity', built: true },
-  { id: 'scenarios', label: 'Scenarios', built: false },
+  { id: 'scenarios', label: 'Scenarios', built: true },
   { id: 'refinance', label: 'Refinance & Tools', built: false },
   { id: 'payments', label: 'Payments & Reports', built: false },
 ];

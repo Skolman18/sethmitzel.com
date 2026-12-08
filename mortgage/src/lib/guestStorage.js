@@ -21,6 +21,7 @@
 import { GUEST_STORAGE_KEY } from './authConfig.js';
 import { sanitizeUiRules } from './extraPlan.js';
 import { sanitizeAppreciationPerYear } from './equityAssumptions.js';
+import { sanitizeScenarios } from './scenarios.js';
 
 // The calculator input keys, with the validation each one gets on load.
 // Ranges mirror the UI clamps in App.jsx (rate 0–25, ARM cap follows the
@@ -56,6 +57,9 @@ const INPUT_SPEC = {
   // to [-10, 20]; the per-year map is sanitized as a whole.
   appreciationRate: { kind: 'number', min: -10, max: 20 },
   appreciationPerYear: { kind: 'equityPerYear' },
+  // Phase 6 — named scenario copies (see scenarios.js). Sanitized as a
+  // whole; a corrupt entry falls back to no scenarios.
+  scenarios: { kind: 'scenarios' },
 };
 
 function isValidISODate(value) {
@@ -69,6 +73,7 @@ function sanitizeValue(key, value, fallback) {
   const spec = INPUT_SPEC[key];
   if (!spec) return fallback;
   if (spec.kind === 'rules') return sanitizeUiRules(value);
+  if (spec.kind === 'scenarios') return sanitizeScenarios(value);
   if (spec.kind === 'equityPerYear') return sanitizeAppreciationPerYear(value);
   if (spec.kind === 'boolean') return typeof value === 'boolean' ? value : fallback;
   if (spec.kind === 'enum') return spec.values.includes(value) ? value : fallback;

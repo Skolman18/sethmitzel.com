@@ -26,6 +26,7 @@
 import { dollarsToCents } from '../components/format.js';
 import { uiRulesToEngineRules, engineRulesToUiRules } from './extraPlan.js';
 import { appreciationToDbRules, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
+import { scenarioToDbRow } from './scenarios.js';
 
 // Map one UI rule to its extra_payment_rules DB row (Phase 4 migration
 // 20261208130000 adds the 'biweekly' and 'per-year' kinds plus the
@@ -160,6 +161,16 @@ export function guestInputsToHomeValueRow(mortgageId, inputs) {
   };
 }
 
+// The named scenario copies for the imported mortgage, as `scenarios`
+// rows (Phase 6). A guest's scenarios travel with the import, so signing
+// in does not silently drop them. Returns [] when the guest had none.
+export function guestInputsToScenarioRows(mortgageId, inputs) {
+  const startDate = inputs.startDate ?? new Date().toISOString().slice(0, 10);
+  return (Array.isArray(inputs.scenarios) ? inputs.scenarios : []).map((scn) =>
+    scenarioToDbRow(mortgageId, scn, startDate),
+  );
+}
+
 // Creates the mortgage row (+ extra rules when applicable) and returns the
 // new mortgage id. Throws the Supabase error on failure — the caller
 // shows it and leaves the guest's local copy untouched.
@@ -175,6 +186,12 @@ export async function importGuestState(client, userId, inputs) {
   for (const rule of rules) {
     const { error: ruleError } = await client.from('extra_payment_rules').insert(rule);
     if (ruleError) throw ruleError;
+  }
+
+  const scenarioRows = guestInputsToScenarioRows(mortgage.id, inputs);
+  for (const row of scenarioRows) {
+    const { error: scenarioError } = await client.from('scenarios').insert(row);
+    if (scenarioError) throw scenarioError;
   }
 
   const { error: valueError } = await client

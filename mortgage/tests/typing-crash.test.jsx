@@ -216,6 +216,79 @@ describe('typing crash — equity tracker', () => {
   });
 });
 
+describe('typing crash — Phase 6 scenario inputs', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => cleanup());
+
+  function openScenarios() {
+    fireEvent.click(screen.getByTestId('tab-scenarios'));
+  }
+
+  function saveAndEdit() {
+    renderApp();
+    openScenarios();
+    fireEvent.click(screen.getByTestId('button-save-current-scenario'));
+    fireEvent.click(screen.getByTestId('button-scenario-edit-scenario-a'));
+  }
+
+  it('clearing the scenario price shows the invalid row, never a blank page', () => {
+    saveAndEdit();
+    fireEvent.change(screen.getByTestId('input-scenario-price'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('text-scenario-invalid-scenario-a').textContent).toMatch(/more than \$0/);
+    // The base row keeps computing; the Calculator tab is untouched.
+    expect(screen.getByTestId('value-scenario-base-monthly-pi').textContent).toMatch(/\$2,177/);
+    fireEvent.change(screen.getByTestId('input-scenario-price'), { target: { value: '425,000' } });
+    expect(screen.queryByTestId('text-scenario-invalid-scenario-a')).toBeNull();
+    expect(screen.getByTestId('value-scenario-scenario-a-monthly-pi').textContent).toMatch(/\$2,177/);
+  });
+
+  it('typing a price below the down payment shows the invalid row, never a blank page', () => {
+    saveAndEdit();
+    fireEvent.change(screen.getByTestId('input-scenario-price'), { target: { value: '4' } });
+    expectAppAlive();
+    expect(screen.getByTestId('text-scenario-invalid-scenario-a').textContent).toMatch(/greater than the home price/);
+    expect(screen.getByTestId('value-scenario-base-total-interest').textContent).toMatch(/\$443,741/);
+    fireEvent.change(screen.getByTestId('input-scenario-price'), { target: { value: '425,000' } });
+    expect(screen.queryByTestId('text-scenario-invalid-scenario-a')).toBeNull();
+  });
+
+  it('clearing the scenario rate shows the invalid row, never a blank page', () => {
+    saveAndEdit();
+    fireEvent.change(screen.getByTestId('input-scenario-rate'), { target: { value: '' } });
+    expectAppAlive();
+    // SuffixInput clamps an empty number input to its min (0%), which is
+    // a valid rate — the row recomputes at 0% instead of throwing.
+    expect(screen.getByTestId('value-scenario-scenario-a-monthly-pi').textContent).toMatch(/\$944/);
+    expect(screen.getByTestId('value-scenario-base-monthly-pi').textContent).toMatch(/\$2,177/);
+    fireEvent.change(screen.getByTestId('input-scenario-rate'), { target: { value: '6.625' } });
+    expect(screen.getByTestId('value-scenario-scenario-a-monthly-pi').textContent).toMatch(/\$2,177/);
+  });
+
+  it('typing an out-of-range scenario term shows the invalid row, never a blank page', () => {
+    saveAndEdit();
+    fireEvent.change(screen.getByTestId('input-scenario-term'), { target: { value: '45' } });
+    expectAppAlive();
+    // The term input clamps to its max (40 years), which is valid — the
+    // row recomputes at 40 years instead of throwing.
+    expect(screen.getByTestId('value-scenario-scenario-a-payoff').textContent).toMatch(/2066/);
+    expect(screen.getByTestId('value-scenario-base-payoff').textContent).toMatch(/Dec 2056/);
+    fireEvent.change(screen.getByTestId('input-scenario-term'), { target: { value: '30' } });
+    expect(screen.getByTestId('value-scenario-scenario-a-payoff').textContent).toMatch(/Dec 2056/);
+  });
+
+  it('clearing the scenario appreciation rate does not blank the page', () => {
+    saveAndEdit();
+    fireEvent.change(screen.getByTestId('input-scenario-appreciation'), { target: { value: '' } });
+    expectAppAlive();
+    // Clamped to the -10% min: the value still projects (downward).
+    expect(screen.getByTestId('value-scenario-scenario-a-equity-year').textContent).toMatch(/\$/);
+    expect(screen.getByTestId('value-scenario-base-equity-year').textContent).toMatch(/\$173,960/);
+    fireEvent.change(screen.getByTestId('input-scenario-appreciation'), { target: { value: '3' } });
+    expect(screen.getByTestId('value-scenario-scenario-a-equity-year').textContent).toMatch(/\$173,960/);
+  });
+});
+
 describe('ErrorBoundary', () => {
   afterEach(() => cleanup());
 

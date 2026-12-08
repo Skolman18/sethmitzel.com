@@ -175,6 +175,43 @@ accounts from step (f):
    `home_value_assumptions` rows; if rows are added to the seed later,
    update the expected per-user counts in the same file.
 
+## Phase 6 check (once the project exists)
+
+Phase 6 adds NO migration: scenarios live in the existing `scenarios`
+table (`20261208120000_tables.sql`), with the full snapshot — price,
+down, rate, term, tax, insurance, PMI, extra-payment rules, and the
+appreciation assumption — in the free-form `overrides` jsonb column
+(`{ purchase_price_cents, down_payment_cents, annual_rate, term_years,
+annual_tax_cents, annual_insurance_cents, monthly_pmi_cents,
+extra_payment_rules: [ { kind, amount_cents, ... } ],
+appreciation_rules: { default_percent, per_year: { "1": 2.0 } } }`).
+The app now WRITES that table on autosave (delete + insert the full
+set, like the extra rules) and READS it back on load, and the guest →
+account import now inserts the rows too (previously the import saved
+no scenario rows at all). Verify, with the two test accounts from
+step (f):
+
+1. Sign in as A, save the current loan as a scenario and apply the
+   "15 vs 30" preset, wait for autosave, sign out, sign back in: the
+   scenarios load back exactly (names, 15-year term, the captured
+   extra plan and appreciation), and the 15-year row shows $197,332
+   total interest and Dec 2041 payoff.
+2. Sign in as B: B sees no trace of A's scenarios (the owner policy
+   on `scenarios` already covers it — no new policy — but verify it
+   anyway).
+3. Sign in as A, rename a scenario to a name A already uses: the UI
+   refuses with a clear message and the row is unchanged (the unique
+   constraint on `(mortgage_id, name)` must also hold — a duplicate
+   insert in the SQL Editor must fail).
+4. In the SQL Editor, confirm the table rejects bad rows: a row with
+   a `mortgage_id` that does not exist must fail on the foreign key,
+   and deleting A's mortgage must delete its scenarios (ON DELETE
+   CASCADE).
+5. The RLS negative-test seed
+   (`mortgage/supabase/tests/rls-negative-tests.sql`) does not insert
+   `scenarios` rows; if rows are added to the seed later, update the
+   expected per-user counts in the same file.
+
 ---
 
 ## Who does what

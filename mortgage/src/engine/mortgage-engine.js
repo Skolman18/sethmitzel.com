@@ -769,6 +769,134 @@ export function compareScenarios(baseInput, scenarios) {
 }
 
 /**
+ * Scenario comparison with balance/equity in a selected year (Phase 6).
+ * Extends compareScenarios: each scenario may carry its own extra-payment
+ * plan (engine rules) and its own home-value base for the equity side,
+ * and every entry reports the balance and equity at `compareYear`.
+ *
+ * baseInput: a buildSchedule input. It may ALSO carry `extraRules`
+ * (engine rules, as applyExtraPayments takes) — when present they are the
+ * base plan; otherwise baseInput.extraAnnualCents is used, exactly as in
+ * buildSchedule. The base is the ORIGINAL mortgage; scenarios are copies
+ * merged over it and never mutate it.
+ * scenarios: [{ name, overrides?, extraRules?, homeValueCents?,
+ *   appreciationPct?, appreciationByYear? }]
+ *   overrides are buildSchedule input keys merged over baseInput
+ *   (principalCents, annualRatePct, termYears, tax/insurance/PMI cents,
+ *   homePriceCents, startDate). extraRules (when present, even []) REPLACE
+ *   any extraAnnualCents in the merged input — an empty array means
+ *   explicitly no extra payments. homeValueCents is the projection base
+ *   for that scenario's equity (defaults to options.homeValueCents).
+ *   appreciationPct / appreciationByYear (when present) are that
+ *   scenario's own appreciation assumption; otherwise the options'
+ *   assumption is used. The base always uses the options' assumption.
+ * options: { homeValueCents (required-ish: defaults to
+ *   baseInput.homePriceCents), appreciationPct=0, appreciationByYear=null,
+ *   compareYear=5 }.
+ * Each entry: { name, monthlyPaymentCents, monthlyTotalCents (P&I +
+ * escrow + first month's PMI), totalPrincipalCents, totalInterestCents,
+ * interestSavedCents, extraContributedCents, payoffDateISO,
+ * payoffDateLabel, payoffMonths, yearsSaved, compareYear,
+ * balanceAtYearCents, homeValueAtYearCents, equityAtYearCents }.
+ * Balance/equity use the Phase 5 equityProjection over the schedule's
+ * yearly balances, so the comparison agrees with the Equity tab: when
+ * compareYear is past a scenario's payoff, the balance is $0 and the
+ * value keeps appreciating. Appreciation NEVER changes the balance.
+ */
+export function scenarioComparison(baseInput, scenarios, options = {}) {
+  if (!Array.isArray(scenarios)) throw new RangeError('scenarios must be an array');
+  if (baseInput === null || typeof baseInput !== 'object') {
+    throw new RangeError('baseInput must be an object');
+  }
+  const baseHomeValue = toCents(
+    options.homeValueCents ?? baseInput.homePriceCents ?? baseInput.principalCents,
+    'options.homeValueCents',
+  );
+  if (baseHomeValue <= 0) {
+    throw new RangeError(`options.homeValueCents must be > 0, got ${options.homeValueCents}`);
+  }
+  const ap = Number(options.appreciationPct ?? 0);
+  if (!Number.isFinite(ap)) {
+    throw new RangeError(`options.appreciationPct must be a finite number, got ${options.appreciationPct}`);
+  }
+  const perYearMap = normalizeAppreciationByYear(options.appreciationByYear ?? null);
+  const perYear = Object.fromEntries(perYearMap);
+  const compareYear = Number(options.compareYear ?? 5);
+  if (!Number.isInteger(compareYear) || compareYear < 1) {
+    throw new RangeError(`options.compareYear must be a positive integer, got ${options.compareYear}`);
+  }
+  const baseRules = Array.isArray(baseInput.extraRules)
+    ? baseInput.extraRules.map((r, i) => normalizeExtraRule(r, i))
+    : null;
+  const base = baseRules ? applyExtraPayments(baseInput, baseRules) : buildSchedule(baseInput);
+  const baseEntry = entryForScenario('Base', base, baseHomeValue, ap, perYear, compareYear, base);
+
+  const entries = [baseEntry];
+  for (const scenario of scenarios) {
+    if (!scenario || typeof scenario !== 'object' || typeof scenario.name !== 'string') {
+      throw new RangeError('each scenario must be an object with a string name');
+    }
+    const input = { ...baseInput, ...(scenario.overrides ?? {}) };
+    const sched = Array.isArray(scenario.extraRules)
+      ? applyExtraPayments(input, scenario.extraRules)
+      : buildSchedule(input);
+    const valueBase = scenario.homeValueCents === undefined || scenario.homeValueCents === null
+      ? baseHomeValue
+      : toCents(scenario.homeValueCents, `scenario ${scenario.name} homeValueCents`);
+    if (valueBase <= 0) {
+      throw new RangeError(`scenario ${scenario.name} homeValueCents must be > 0`);
+    }
+    const scnAp = scenario.appreciationPct === undefined || scenario.appreciationPct === null
+      ? ap
+      : Number(scenario.appreciationPct);
+    if (!Number.isFinite(scnAp)) {
+      throw new RangeError(`scenario ${scenario.name} appreciationPct must be a finite number`);
+    }
+    const scnPerYear = scenario.appreciationByYear === undefined || scenario.appreciationByYear === null
+      ? perYear
+      : Object.fromEntries(normalizeAppreciationByYear(scenario.appreciationByYear));
+    entries.push(entryForScenario(scenario.name, sched, valueBase, scnAp, scnPerYear, compareYear, base));
+  }
+  return entries;
+}
+
+function entryForScenario(name, sched, valueBaseCents, ap, perYear, compareYear, base) {
+  const balances = sched.yearly.map((y) => ({ year: y.year, balanceCents: y.endingCents }));
+  // Past payoff the balance is $0 and the value keeps appreciating —
+  // pad with zero-balance years so equityProjection reaches compareYear.
+  let lastYear = balances.length > 0 ? balances[balances.length - 1].year : new Date().getFullYear();
+  while (balances.length < compareYear) {
+    lastYear += 1;
+    balances.push({ year: lastYear, balanceCents: 0 });
+  }
+  const proj = equityProjection({
+    yearlyBalances: balances,
+    homeValueCents: valueBaseCents,
+    appreciationPct: ap,
+    appreciationByYear: perYear,
+    originalPrincipalCents: sched.totalPrincipalCents,
+  });
+  const atYear = proj[compareYear - 1];
+  return {
+    name,
+    monthlyPaymentCents: sched.monthlyPaymentCents,
+    monthlyTotalCents: sched.monthlyPaymentCents + sched.escrowMonthlyCents + sched.monthly[0].pmiCents,
+    totalPrincipalCents: sched.totalPrincipalCents,
+    totalInterestCents: sched.totalInterestCents,
+    interestSavedCents: base.totalInterestCents - sched.totalInterestCents,
+    extraContributedCents: sched.monthly.reduce((s, r) => s + r.extraCents, 0),
+    payoffDateISO: sched.payoffDateISO,
+    payoffDateLabel: sched.payoffDateLabel,
+    payoffMonths: sched.payoffMonths,
+    yearsSaved: Math.round(((base.payoffMonths - sched.payoffMonths) / 12) * 100) / 100,
+    compareYear,
+    balanceAtYearCents: atYear.balanceCents,
+    homeValueAtYearCents: atYear.homeValueCents,
+    equityAtYearCents: atYear.equityCents,
+  };
+}
+
+/**
  * Refinance comparison. All amounts in cents; rates in percent.
  * totalInterestRemaining assumes the current payment stays constant for the
  * remaining term (payment x remainingMonths - balance); it differs from an

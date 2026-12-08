@@ -271,3 +271,29 @@ never fires (year 45 at 20% leaves year 30 at $1,031,586.55).
 Appreciation — uniform or per-year, positive or negative — never
 changes the balance column (tested at −5%, 0%, 2%, 10% and with
 mixed per-year overrides).
+
+## Phase 6 goldens — Scenario Comparison (`scenarioComparison`)
+
+Default loan, compare year 5, home value $425,000, appreciation 3%.
+Monthly total = P&I + escrow ($575) + first month's PMI ($0 at 20%
+down, $112 at 10% down). Interest saved and years saved are measured
+against the Base row. Balance/equity at year 5 use the Phase 5 equity
+projection, so they agree with the Equity tab.
+
+| Scenario | Monthly P&I | Total / mo | Total interest | Interest saved | Extra paid | Payoff | Years saved | Balance yr 5 | Equity yr 5 |
+|---|---|---|---|---|---|---|---|---|---|
+| Base | $2,177.06 | $2,752.06 | $443,740.62 | $0 | $0 | Dec 2056 | 0 | $318,731.16 | $173,960.32 |
+| 15-year | $2,985.18 | $3,560.18 | $197,332.19 | $246,408.43 | $0 | Dec 2041 | 15 | $261,433.50 | $231,257.98 |
+| Rate 5.625% | $1,957.23 | $2,532.23 | $364,603.44 | $79,137.18 | $0 | Dec 2056 | 0 | $314,882.77 | $177,808.71 |
+| Down 10% | $2,449.19 | $3,136.19 | $499,208.19 | −$55,467.57 | $0 | Dec 2056 | 0 | $358,572.56 | $134,118.92 |
+| Monthly $200 extra | $2,177.06 | $2,752.06 | $333,124.28 | $110,616.34 | $56,600 | Aug 2050 | 6.33 | $304,550.71 | $188,140.77 |
+| Price −10% | $1,959.35 | $2,534.35 | $399,366.55 | $44,374.07 | $0 | Dec 2056 | 0 | $286,858.05 | $156,564.28 |
+
+Also pinned: compare year 1 — Base $336,288.97 / $101,461.03,
+15-year $326,291.57 / $111,458.43. Compare year 30 — past the 15-year
+payoff the balance is $0 and the value keeps appreciating to
+$1,031,586.55 (both rows). Per-year overrides (3% base, Year 1 at 0%,
+Year 2 at 6%): year-5 value $492,273.51, equity $173,542.35. A scenario
+with its own 0% appreciation: year-5 value stays $425,000.00. An empty
+`extraRules` array on a scenario clears the base's $1,000/yr annual
+extra (base keeps $2,600 extra, scenario $0).

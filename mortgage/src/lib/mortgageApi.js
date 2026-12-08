@@ -7,7 +7,9 @@
 // (Phase 4: monthly / annual / biweekly / lump / per-year) and the
 // manual home value + Equity Tracker appreciation assumptions as a
 // `home_value_assumptions` row (Phase 5: current_value_cents +
-// appreciation_rules jsonb). Derived data
+// appreciation_rules jsonb), plus the named Scenario Comparison copies
+// as `scenarios` rows (Phase 6: overrides jsonb — no new migration,
+// the column is free-form). Derived data
 // (schedules, rollups, projections) is NEVER stored — the engine
 // recomputes it client-side from these inputs.
 //
@@ -35,9 +37,10 @@
 //   so stale rules must not survive an edit that removes them.
 
 import { centsToDollars } from '../components/format.js';
-import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, guestInputsToHomeValueRow } from './importGuestState.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, guestInputsToHomeValueRow, guestInputsToScenarioRows } from './importGuestState.js';
 import { simpleAnnualAmount } from './extraPlan.js';
 import { dbRulesToAppreciation, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
+import { dbRowToScenario, scenarioToDbRow } from './scenarios.js';
 
 // DB row (+ child rows) -> calculator inputs (dollars). `defaults` fills
 // anything the schema does not store (ARM fields) and anything missing.
@@ -46,8 +49,9 @@ import { dbRulesToAppreciation, DEFAULT_APPRECIATION_RATE } from './equityAssump
 // one annual rule, else 0. `homeValueRow` is the home_value_assumptions
 // row (or null); its appreciation_rules jsonb carries the Phase 5
 // assumption set — when the row is missing or its rules are corrupt, the
-// base rate falls back to the app default.
-export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults) {
+// base rate falls back to the app default. `scenarioRows` are the
+// scenarios-table rows (or null); each becomes a Phase 6 scenario copy.
+export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults, scenarioRows = null) {
   if (!row || typeof row !== 'object') throw new Error('mortgageRowToInputs: no mortgage row');
   const priceCents = Number(row.purchase_price_cents);
   const uiRules = Array.isArray(extraRules) ? dbRowsToUiRules(extraRules, row.start_date ?? defaults.startDate) : [];
@@ -72,6 +76,9 @@ export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults) {
       : centsToDollars(priceCents),
     appreciationRate: appreciation.rate,
     appreciationPerYear: appreciation.perYear,
+    scenarios: Array.isArray(scenarioRows)
+      ? scenarioRows.map((r) => dbRowToScenario(r, row.start_date ?? defaults.startDate, defaults))
+      : defaults.scenarios ?? [],
   };
 }
 
@@ -104,9 +111,15 @@ export async function loadUserMortgage(client, userId, defaults) {
     .limit(1);
   if (valuesError) throw valuesError;
 
+  const { data: scenarios, error: scenariosError } = await client
+    .from('scenarios')
+    .select('*')
+    .eq('mortgage_id', row.id);
+  if (scenariosError) throw scenariosError;
+
   return {
     mortgageId: row.id,
-    inputs: mortgageRowToInputs(row, rules || [], values && values[0], defaults),
+    inputs: mortgageRowToInputs(row, rules || [], values && values[0], defaults, scenarios || []),
   };
 }
 
@@ -147,6 +160,19 @@ async function upsertHomeValue(client, mortgageId, inputs) {
   }
 }
 
+async function replaceScenarios(client, mortgageId, inputs) {
+  const { error: deleteError } = await client
+    .from('scenarios')
+    .delete()
+    .eq('mortgage_id', mortgageId);
+  if (deleteError) throw deleteError;
+  const rows = guestInputsToScenarioRows(mortgageId, inputs);
+  for (const row of rows) {
+    const { error: insertError } = await client.from('scenarios').insert(row);
+    if (insertError) throw insertError;
+  }
+}
+
 // Save the calculator inputs to the user's account. When mortgageId is
 // null the user has no saved mortgage yet, so one is created. Returns
 // the mortgage id. Throws on failure — the caller shows the error and
@@ -171,5 +197,6 @@ export async function saveUserMortgage(client, userId, inputs, mortgageId = null
   }
   await replaceExtraRules(client, id, inputs);
   await upsertHomeValue(client, id, inputs);
+  await replaceScenarios(client, id, inputs);
   return id;
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { guestInputsToMortgageRow, guestInputsToExtraRules, guestInputsToHomeValueRow, dbRowsToUiRules, importGuestState } from './importGuestState.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, guestInputsToHomeValueRow, guestInputsToScenarioRows, dbRowsToUiRules, importGuestState } from './importGuestState.js';
 
 // Mock Supabase client: records inserts, returns a canned mortgage id.
 function mockClient({ insertError = null, ruleError = null } = {}) {
@@ -168,6 +168,38 @@ describe('importGuestState', () => {
     expect(inserts).toHaveLength(2);
     expect(inserts[0].table).toBe('mortgages');
     expect(inserts[1].table).toBe('home_value_assumptions');
+  });
+
+  it('imports the guest scenarios as scenarios rows', async () => {
+    const { client, inserts } = mockClient();
+    const scenario = {
+      id: 's-1',
+      name: '15-year',
+      price: 425000,
+      down: 85000,
+      rate: 6.625,
+      term: 15,
+      tax: 5100,
+      insurance: 1800,
+      pmi: 112,
+      extraRules: [],
+      appreciationRate: 3,
+      appreciationPerYear: {},
+    };
+    const id = await importGuestState(client, 'user-1', { ...INPUTS, scenarios: [scenario] });
+    expect(id).toBe('mortgage-1');
+    expect(inserts).toHaveLength(4);
+    expect(inserts[2]).toMatchObject({
+      table: 'scenarios',
+      row: { mortgage_id: 'mortgage-1', name: '15-year' },
+    });
+    expect(inserts[2].row.overrides.term_years).toBe(15);
+    expect(inserts[3].table).toBe('home_value_assumptions');
+  });
+
+  it('guestInputsToScenarioRows returns [] with no scenarios', () => {
+    expect(guestInputsToScenarioRows('mortgage-1', INPUTS)).toEqual([]);
+    expect(guestInputsToScenarioRows('mortgage-1', { ...INPUTS, scenarios: null })).toEqual([]);
   });
 
   it('throws the Supabase error and inserts nothing else on mortgage failure', async () => {

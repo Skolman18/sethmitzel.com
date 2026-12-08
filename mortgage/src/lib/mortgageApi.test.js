@@ -4,7 +4,7 @@ import { mortgageRowToInputs, loadUserMortgage, saveUserMortgage } from './mortg
 
 // Minimal chainable Supabase query mock: .select().eq().eq().order().limit()
 // resolves to canned rows; inserts/updates/deletes record their calls.
-function mockClient({ mortgages = [], rules = [], values = [], errorOn = null } = {}) {
+function mockClient({ mortgages = [], rules = [], values = [], scenarios = [], errorOn = null } = {}) {
   const calls = [];
   const terminal = (result) => ({
     // .single() after .select() on an insert, and .limit() on a select.
@@ -15,7 +15,7 @@ function mockClient({ mortgages = [], rules = [], values = [], errorOn = null } 
     // Real Supabase query builders are thenable, so `await` on a chain
     // without a terminal .limit()/.single() still resolves to rows.
     const rowsFor = () =>
-      table === 'mortgages' ? mortgages : table === 'extra_payment_rules' ? rules : values;
+      table === 'mortgages' ? mortgages : table === 'extra_payment_rules' ? rules : table === 'scenarios' ? scenarios : values;
     const q = {
       then: (resolve) => resolve({ data: rowsFor(), error: null }),
       select: () => q,
@@ -35,7 +35,7 @@ function mockClient({ mortgages = [], rules = [], values = [], errorOn = null } 
       eq: () => q,
       order: () => q,
       limit: () => {
-        const rows = table === 'mortgages' ? mortgages : table === 'extra_payment_rules' ? rules : values;
+        const rows = table === 'mortgages' ? mortgages : table === 'extra_payment_rules' ? rules : table === 'scenarios' ? scenarios : values;
         return Promise.resolve({ data: rows, error: null });
       },
     };
@@ -157,6 +157,44 @@ describe('mortgageRowToInputs', () => {
     expect(noRow.appreciationPerYear).toEqual({});
   });
 
+  it('maps scenario rows to UI scenario copies', () => {
+    const inputs = mortgageRowToInputs(
+      ROW,
+      [],
+      null,
+      DEFAULTS,
+      [{
+        id: 's-1',
+        name: '15-year',
+        overrides: {
+          purchase_price_cents: 42500000,
+          down_payment_cents: 8500000,
+          annual_rate: 6.625,
+          term_years: 15,
+          annual_tax_cents: 510000,
+          annual_insurance_cents: 180000,
+          monthly_pmi_cents: 0,
+          extra_payment_rules: [{ kind: 'monthly', amountCents: 20000, startMonth: null, endMonth: null }],
+          appreciation_rules: { default_percent: 2, per_year: { 1: 0 } },
+        },
+      }],
+    );
+    expect(inputs.scenarios).toHaveLength(1);
+    expect(inputs.scenarios[0]).toMatchObject({
+      id: 's-1',
+      name: '15-year',
+      price: 425000,
+      term: 15,
+      appreciationRate: 2,
+    });
+    expect(inputs.scenarios[0].extraRules[0]).toMatchObject({ kind: 'monthly', amount: 200 });
+  });
+
+  it('falls back to no scenarios when no scenario rows exist', () => {
+    expect(mortgageRowToInputs(ROW, [], null, DEFAULTS).scenarios).toEqual([]);
+    expect(mortgageRowToInputs(ROW, [], null, DEFAULTS, null).scenarios).toEqual([]);
+  });
+
   it('throws with no row', () => {
     expect(() => mortgageRowToInputs(null, null, null, DEFAULTS)).toThrow();
   });
@@ -180,6 +218,26 @@ describe('loadUserMortgage', () => {
     expect(loaded.inputs.extraRules).toHaveLength(1);
     expect(loaded.inputs.homeValue).toBe(450000);
     expect(loaded.inputs.startDate).toBe('2026-12-08');
+  });
+
+  it('loads the saved scenario copies with the mortgage', async () => {
+    const { client } = mockClient({
+      mortgages: [ROW],
+      scenarios: [{
+        id: 's-1',
+        name: '15-year',
+        overrides: {
+          purchase_price_cents: 42500000,
+          down_payment_cents: 8500000,
+          annual_rate: 6.625,
+          term_years: 15,
+          extra_payment_rules: [],
+        },
+      }],
+    });
+    const loaded = await loadUserMortgage(client, 'user-1', DEFAULTS);
+    expect(loaded.inputs.scenarios).toHaveLength(1);
+    expect(loaded.inputs.scenarios[0]).toMatchObject({ id: 's-1', name: '15-year', term: 15 });
   });
 });
 
@@ -236,6 +294,42 @@ describe('saveUserMortgage', () => {
     expect(ruleInserts.map((c) => c.row.kind)).toEqual(['monthly', 'biweekly', 'per-year']);
     expect(ruleInserts[1].row.amount_cents).toBe(0); // biweekly: derived
     expect(ruleInserts[2].row.loan_year).toBe(2);
+  });
+
+  it('saves the scenario copies wholesale (delete + insert) on update', async () => {
+    const { client, calls } = mockClient();
+    const scenario = {
+      id: 's-1',
+      name: '15-year',
+      price: 425000,
+      down: 85000,
+      rate: 6.625,
+      term: 15,
+      tax: 5100,
+      insurance: 1800,
+      pmi: 112,
+      extraRules: [],
+      appreciationRate: 3,
+      appreciationPerYear: {},
+    };
+    const id = await saveUserMortgage(client, 'user-1', { ...DEFAULTS, scenarios: [scenario] }, 'mortgage-1');
+    expect(id).toBe('mortgage-1');
+    expect(calls.some((c) => c.table === 'scenarios' && c.op === 'delete')).toBe(true);
+    const scenarioInserts = calls.filter((c) => c.table === 'scenarios' && c.op === 'insert');
+    expect(scenarioInserts).toHaveLength(1);
+    expect(scenarioInserts[0].row).toMatchObject({
+      mortgage_id: 'mortgage-1',
+      name: '15-year',
+      overrides: { term_years: 15 },
+    });
+    expect(scenarioInserts[0].row.overrides.purchase_price_cents).toBe(42_500_000);
+  });
+
+  it('deletes stale scenarios when the user has none left', async () => {
+    const { client, calls } = mockClient();
+    await saveUserMortgage(client, 'user-1', { ...DEFAULTS, scenarios: [] }, 'mortgage-1');
+    expect(calls.some((c) => c.table === 'scenarios' && c.op === 'delete')).toBe(true);
+    expect(calls.some((c) => c.table === 'scenarios' && c.op === 'insert')).toBe(false);
   });
 
   it('throws when the mortgage insert fails', async () => {

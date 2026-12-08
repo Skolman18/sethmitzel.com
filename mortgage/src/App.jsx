@@ -11,6 +11,7 @@ import { MonthlySchedule } from './components/MonthlySchedule.jsx';
 import { YearlyBreakdown } from './components/YearlyBreakdown.jsx';
 import { ExtraPayments } from './components/ExtraPayments.jsx';
 import { Equity } from './components/Equity.jsx';
+import { Scenarios } from './components/Scenarios.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule, isValidISODate } from './lib/extraPlan.js';
 import { DEFAULT_APPRECIATION_RATE } from './lib/equityAssumptions.js';
@@ -64,6 +65,10 @@ function defaultInputs() {
     // per-year overrides keyed by 1-based loan year. Default 3%.
     appreciationRate: DEFAULT_APPRECIATION_RATE,
     appreciationPerYear: {},
+    // Phase 6 — named scenario copies of the loan (see scenarios.js).
+    // Guests persist them in the versioned key; signed-in users in the
+    // `scenarios` table. Editing a scenario never touches these inputs.
+    scenarios: [],
   };
 }
 const DEFAULTS = defaultInputs();
@@ -987,6 +992,17 @@ export default function App() {
               onAppreciationPerYearChange={(value) => set('appreciationPerYear', value)}
               termYears={inputs.term}
               firstPaymentDate={inputs.firstPaymentDate}
+              invalid={blocked}
+            />
+          </div>
+        ) : null}
+
+        {tab === 'scenarios' ? (
+          <div className="results-column">
+            <Scenarios
+              scenarios={inputs.scenarios}
+              onScenariosChange={(scenarios) => set('scenarios', scenarios)}
+              base={inputs}
               invalid={blocked}
             />
           </div>

@@ -38,6 +38,7 @@ const DEFAULTS = {
   extraRules: [],
   appreciationRate: 3,
   appreciationPerYear: {},
+  scenarios: [],
 };
 
 describe('guestStorage round-trip', () => {
