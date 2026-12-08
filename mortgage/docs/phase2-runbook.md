@@ -146,6 +146,35 @@ from step (f):
    that). Do not add biweekly/per-year rows to the seed without updating
    the expected counts in the same file.
 
+## Phase 5 check (once the project exists)
+
+Phase 5 adds NO migration: the Equity Tracker's assumption set lives in
+the existing `home_value_assumptions.appreciation_rules` jsonb column
+(`{ default_percent, per_year: { "1": 2.0, "2": 4.0 } }`, per the Phase 2
+migration `20261208120000_tables.sql`). The app now WRITES that column
+on autosave (previously it wrote `{}`) and READS it back on load, and
+the guest → account import now inserts the row too (previously the
+import saved no home-value row at all). Verify, with the two test
+accounts from step (f):
+
+1. Sign in as A, set the appreciation to 2% with a Year 1 override of
+   0% on the Equity tab, wait for autosave, sign out, sign back in:
+   the 2% rate and the Year 1 override load back exactly, and the
+   Year 1 milestone shows $425,000.
+2. Sign in as B: B sees no trace of A's assumption row (the owner
+   policy on `home_value_assumptions` already covers it — no new
+   policy — but verify it anyway).
+3. Sign in as A, change the rate to 4% and remove the override: the
+   row updates in place (one row per mortgage — the unique
+   constraint on `mortgage_id` must hold; a second row must fail).
+4. In the SQL Editor, confirm the column rejects bad rows: a
+   `current_value_cents <= 0` insert must fail, and a second row for
+   the same `mortgage_id` must fail on the unique constraint.
+5. The RLS negative-test seed
+   (`mortgage/supabase/tests/rls-negative-tests.sql`) does not insert
+   `home_value_assumptions` rows; if rows are added to the seed later,
+   update the expected per-user counts in the same file.
+
 ---
 
 ## Who does what

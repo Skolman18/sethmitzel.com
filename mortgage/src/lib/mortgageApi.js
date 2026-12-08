@@ -5,7 +5,9 @@
 // current home value) lives in their Supabase `mortgages` row, with the
 // Extra Payment Planner's full rule set as `extra_payment_rules` rows
 // (Phase 4: monthly / annual / biweekly / lump / per-year) and the
-// manual home value as a `home_value_assumptions` row. Derived data
+// manual home value + Equity Tracker appreciation assumptions as a
+// `home_value_assumptions` row (Phase 5: current_value_cents +
+// appreciation_rules jsonb). Derived data
 // (schedules, rollups, projections) is NEVER stored — the engine
 // recomputes it client-side from these inputs.
 //
@@ -32,19 +34,26 @@
 //   full planner rule set): the planner is the whole rule set in Phase 4,
 //   so stale rules must not survive an edit that removes them.
 
-import { centsToDollars, dollarsToCents } from '../components/format.js';
-import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules } from './importGuestState.js';
+import { centsToDollars } from '../components/format.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, guestInputsToHomeValueRow } from './importGuestState.js';
 import { simpleAnnualAmount } from './extraPlan.js';
+import { dbRulesToAppreciation, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
 
 // DB row (+ child rows) -> calculator inputs (dollars). `defaults` fills
 // anything the schema does not store (ARM fields) and anything missing.
 // `extraRules` are the full planner rule set as DB rows (or null); the
 // simple-mode `extra` dollars are derived from them when they are exactly
-// one annual rule, else 0.
+// one annual rule, else 0. `homeValueRow` is the home_value_assumptions
+// row (or null); its appreciation_rules jsonb carries the Phase 5
+// assumption set — when the row is missing or its rules are corrupt, the
+// base rate falls back to the app default.
 export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults) {
   if (!row || typeof row !== 'object') throw new Error('mortgageRowToInputs: no mortgage row');
   const priceCents = Number(row.purchase_price_cents);
   const uiRules = Array.isArray(extraRules) ? dbRowsToUiRules(extraRules, row.start_date ?? defaults.startDate) : [];
+  const appreciation = homeValueRow
+    ? dbRulesToAppreciation(homeValueRow.appreciation_rules)
+    : { rate: defaults.appreciationRate ?? DEFAULT_APPRECIATION_RATE, perYear: defaults.appreciationPerYear ?? {} };
   return {
     ...defaults,
     price: centsToDollars(priceCents),
@@ -61,6 +70,8 @@ export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults) {
     homeValue: homeValueRow
       ? centsToDollars(Number(homeValueRow.current_value_cents))
       : centsToDollars(priceCents),
+    appreciationRate: appreciation.rate,
+    appreciationPerYear: appreciation.perYear,
   };
 }
 
@@ -119,11 +130,11 @@ async function upsertHomeValue(client, mortgageId, inputs) {
     .eq('mortgage_id', mortgageId)
     .limit(1);
   if (selectError) throw selectError;
-  const valueRow = {
-    mortgage_id: mortgageId,
-    current_value_cents: dollarsToCents(inputs.homeValue),
-    appreciation_rules: {},
-  };
+  // Phase 5: the row carries the Equity Tracker assumption set (base
+  // rate + per-year overrides) in appreciation_rules, not just the
+  // current value. The shape is the Phase 2 migration's jsonb — no new
+  // migration. guestInputsToHomeValueRow owns the mapping.
+  const valueRow = guestInputsToHomeValueRow(mortgageId, inputs);
   if (existing && existing[0]) {
     const { error: updateError } = await client
       .from('home_value_assumptions')

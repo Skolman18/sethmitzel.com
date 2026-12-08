@@ -8,8 +8,11 @@ import { formatMoneyCents, formatMonthLabel } from './format.js';
  * rows (from the schedule's monthly rows, sliced per year — the same
  * rows the Payment Schedule tab shows).
  *
- * Estimated home value assumes no appreciation (flat manual value):
- * appreciation modeling is Phase 5. The note below the table says so.
+ * Estimated home value grows from the manual current value at the
+ * appreciation assumption set on the Equity tab (Phase 5): the Yearly
+ * Breakdown, the Extra Payments yearly table, and the Equity tab all
+ * use the same assumption, so their equity figures agree. Appreciation
+ * never changes the balance.
  */
 export function YearlyBreakdown({ rows, monthly, scenarioKey }) {
   const [expanded, setExpanded] = useState(() => new Set());
@@ -102,10 +105,11 @@ export function YearlyBreakdown({ rows, monthly, scenarioKey }) {
         </table>
       </div>
       <div className="disclaimer">
-        <strong>About these estimates:</strong> Estimated home value is your manual value held flat — no appreciation
-        is assumed yet; appreciation modeling arrives in a later phase. Equity is estimated value minus ending
-        balance. Scheduled payments are principal + interest; total paid also includes extra principal and estimated
-        housing costs (taxes, insurance, PMI), which are excluded from the loan balance.
+        <strong>About these estimates:</strong> Estimated home value starts at your manual current value and grows
+        at your appreciation assumption from the Equity tab — appreciation is an assumption, not a guarantee, and
+        it never changes the mortgage balance. Equity is estimated value minus ending balance. Scheduled payments
+        are principal + interest; total paid also includes extra principal and estimated housing costs (taxes,
+        insurance, PMI), which are excluded from the loan balance.
       </div>
     </div>
   );

@@ -36,6 +36,8 @@ const DEFAULTS = {
   firstPaymentDate: '2027-01-01',
   homeValue: 425000,
   extraRules: [],
+  appreciationRate: 3,
+  appreciationPerYear: {},
 };
 
 describe('guestStorage round-trip', () => {
@@ -159,5 +161,24 @@ describe('guestStorage round-trip', () => {
     const legacy = sanitizeGuestInputs({ ...legacyInputs, extra: 1000 }, DEFAULTS);
     expect(legacy.extraRules).toEqual([]);
     expect(legacy.extra).toBe(1000);
+  });
+
+  it('Phase 5 appreciation keys round-trip; bad overrides fall back safely', () => {
+    const inputs = { ...DEFAULTS, appreciationRate: 2, appreciationPerYear: { 1: 0, 2: 6 } };
+    saveGuestInputs(storage, inputs);
+    expect(loadGuestInputs(storage, DEFAULTS)).toEqual(inputs);
+
+    const bad = sanitizeGuestInputs(
+      { ...DEFAULTS, appreciationRate: 99, appreciationPerYear: { 0: 3, x: 3, 1: 'high', 2: 99 } },
+      DEFAULTS,
+    );
+    expect(bad.appreciationRate).toBe(20); // clamped to the UI max
+    expect(bad.appreciationPerYear).toEqual({ 2: 20 }); // bad rows dropped, rate clamped
+    expect(sanitizeGuestInputs({ ...DEFAULTS, appreciationPerYear: 'not an object' }, DEFAULTS).appreciationPerYear).toEqual({});
+    // A Phase 4 save has no appreciation keys: loads as the 3% default.
+    const { appreciationRate: _r, appreciationPerYear: _p, ...legacyInputs } = DEFAULTS;
+    const legacy = sanitizeGuestInputs(legacyInputs, DEFAULTS);
+    expect(legacy.appreciationRate).toBe(3);
+    expect(legacy.appreciationPerYear).toEqual({});
   });
 });

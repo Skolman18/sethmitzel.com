@@ -54,6 +54,12 @@
  *   1-12). It pays a monthly extra in every month of that year and,
  *   optionally, one lump sum in a chosen month of that year (default
  *   month 12).
+ * - Per-year appreciation (Phase 5): equityProjection accepts an optional
+ *   appreciationByYear map { loanYear (1-based) -> percent } that overrides
+ *   the uniform appreciationPct for those years; other years use the
+ *   uniform rate. The value compounds once per year from the base home
+ *   value. Appreciation NEVER changes the mortgage balance — it only
+ *   moves the value (and therefore equity) side.
  * - ARM: after the fixed period, at the first month of each adjustment
  *   interval the rate moves by changePp, clamped to [0, lifetimeCapPct],
  *   and the payment is re-amortized over the remaining term. The
@@ -654,13 +660,17 @@ export function yearlySummary(monthlyRows) {
  * balances, years 1..N in order (the `year` is carried through as a label).
  * homeValueCents is the value at purchase; appreciationPct compounds once
  * per year and NEVER changes the mortgage balance.
+ * appreciationByYear (optional): { loanYear (1-based) -> percent } — a
+ * per-year rate overrides appreciationPct for that year only; every other
+ * year uses appreciationPct. The value compounds from the base home value
+ * through each year's own rate.
  * originalPrincipalCents (optional): when given, principalReductionCents is
  * measured from origination; otherwise it is measured from the first
  * balance supplied (and is 0 for that first row).
  * Returns per-year [{ year, homeValueCents, balanceCents, equityCents,
  * principalReductionCents, appreciationCents }].
  */
-export function equityProjection({ yearlyBalances, homeValueCents, appreciationPct, originalPrincipalCents = null }) {
+export function equityProjection({ yearlyBalances, homeValueCents, appreciationPct, appreciationByYear = null, originalPrincipalCents = null }) {
   if (!Array.isArray(yearlyBalances) || yearlyBalances.length === 0) {
     throw new RangeError('yearlyBalances must be a non-empty array');
   }
@@ -670,14 +680,26 @@ export function equityProjection({ yearlyBalances, homeValueCents, appreciationP
   if (!Number.isFinite(ap)) {
     throw new RangeError(`appreciationPct must be a finite number, got ${appreciationPct}`);
   }
+  const perYear = normalizeAppreciationByYear(appreciationByYear);
   const baseline = originalPrincipalCents === null
     ? toCents(yearlyBalances[0].balanceCents, 'yearlyBalances[0].balanceCents')
     : toCents(originalPrincipalCents, 'originalPrincipalCents');
+  // With no per-year overrides the value is the exact Math.pow form the
+  // goldens pin; with overrides it is the running product of each year's
+  // own factor, rounded to cents once per year at the output boundary.
+  let factor = 1;
   return yearlyBalances.map((entry, i) => {
     const balance = toCents(entry.balanceCents, `yearlyBalances[${i}].balanceCents`);
     if (balance < 0) throw new RangeError(`yearlyBalances[${i}].balanceCents must be >= 0`);
     const yearsElapsed = i + 1;
-    const value = roundHalfAwayFromZero(homeValue * Math.pow(1 + ap / 100, yearsElapsed));
+    let value;
+    if (perYear.size === 0) {
+      value = roundHalfAwayFromZero(homeValue * Math.pow(1 + ap / 100, yearsElapsed));
+    } else {
+      const rate = perYear.has(yearsElapsed) ? perYear.get(yearsElapsed) : ap;
+      factor *= 1 + rate / 100;
+      value = roundHalfAwayFromZero(homeValue * factor);
+    }
     return {
       year: entry.year,
       homeValueCents: value,
@@ -687,6 +709,32 @@ export function equityProjection({ yearlyBalances, homeValueCents, appreciationP
       appreciationCents: value - homeValue,
     };
   });
+}
+
+/**
+ * Validate a per-year appreciation map: a plain object whose keys are
+ * 1-based loan years (positive integers) and whose values are finite
+ * percent numbers. Returns a Map keyed by loan year. null/undefined
+ * means "no overrides".
+ */
+function normalizeAppreciationByYear(appreciationByYear) {
+  if (appreciationByYear === null || appreciationByYear === undefined) return new Map();
+  if (typeof appreciationByYear !== 'object' || Array.isArray(appreciationByYear)) {
+    throw new RangeError('appreciationByYear must be an object mapping loan year -> percent');
+  }
+  const out = new Map();
+  for (const [key, raw] of Object.entries(appreciationByYear)) {
+    const year = Number(key);
+    if (!Number.isInteger(year) || year < 1) {
+      throw new RangeError(`appreciationByYear key must be a positive integer loan year, got ${key}`);
+    }
+    const rate = Number(raw);
+    if (!Number.isFinite(rate)) {
+      throw new RangeError(`appreciationByYear[${key}] must be a finite number, got ${raw}`);
+    }
+    out.set(year, rate);
+  }
+  return out;
 }
 
 /**
@@ -963,9 +1011,11 @@ export function dashboardSummary({
  * flat until then), balance as % of the original loan, and payments
  * remaining at year end. Appreciation NEVER changes the balance.
  *
- * input: { schedule, homeValueCents, appreciationPct=0 }.
+ * input: { schedule, homeValueCents, appreciationPct=0,
+ *   appreciationByYear=null } — per-year rates override appreciationPct
+ *   for those loan years (Phase 5); see equityProjection.
  */
-export function yearlyBreakdown({ schedule, homeValueCents, appreciationPct = 0 }) {
+export function yearlyBreakdown({ schedule, homeValueCents, appreciationPct = 0, appreciationByYear = null }) {
   if (!schedule || !Array.isArray(schedule.yearly) || schedule.yearly.length === 0) {
     throw new RangeError('schedule must be a buildSchedule result with yearly rows');
   }
@@ -980,6 +1030,7 @@ export function yearlyBreakdown({ schedule, homeValueCents, appreciationPct = 0 
     yearlyBalances: schedule.yearly.map((row) => ({ year: row.year, balanceCents: row.endingCents })),
     homeValueCents: homeValue,
     appreciationPct: ap,
+    appreciationByYear,
     originalPrincipalCents: loanCents,
   });
   const round2 = (x) => Math.round(x * 100) / 100;

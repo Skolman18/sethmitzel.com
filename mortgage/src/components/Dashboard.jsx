@@ -167,8 +167,8 @@ export function Dashboard({
           <label htmlFor="home-value">Current estimated home value</label>
           <MoneyInput id="home-value" value={homeValue} onChange={onHomeValueChange} step={5000} />
           <span className="field-hint">
-            Your estimate for today — appreciation modeling arrives in a later phase, so future values are not
-            projected from this yet.
+            Your estimate for today — future values grow from it at your appreciation assumption, set on the
+            Equity tab.
           </span>
         </div>
         <div className="field">

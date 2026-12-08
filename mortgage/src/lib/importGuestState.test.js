@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, importGuestState } from './importGuestState.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRules, guestInputsToHomeValueRow, dbRowsToUiRules, importGuestState } from './importGuestState.js';
 
 // Mock Supabase client: records inserts, returns a canned mortgage id.
 function mockClient({ insertError = null, ruleError = null } = {}) {
@@ -29,6 +29,9 @@ const INPUTS = {
   insurance: 1800,
   pmi: 112,
   extra: 1000,
+  homeValue: 450000,
+  appreciationRate: 2,
+  appreciationPerYear: { 1: 0, 2: 6 },
   armEnabled: false,
   armRate: 5.875,
   armFixed: 5,
@@ -121,22 +124,50 @@ describe('dbRowsToUiRules', () => {
   });
 });
 
+describe('guestInputsToHomeValueRow', () => {
+  it('maps the current value and appreciation set to the Phase 2 jsonb shape', () => {
+    expect(guestInputsToHomeValueRow('mortgage-1', INPUTS)).toEqual({
+      mortgage_id: 'mortgage-1',
+      current_value_cents: 45000000,
+      appreciation_rules: { default_percent: 2, per_year: { 1: 0, 2: 6 } },
+    });
+  });
+
+  it('falls back to the purchase price and the default 3% when unset', () => {
+    const { homeValue: _v, appreciationRate: _r, appreciationPerYear: _p, ...noValue } = INPUTS;
+    expect(guestInputsToHomeValueRow('mortgage-1', noValue)).toEqual({
+      mortgage_id: 'mortgage-1',
+      current_value_cents: 42500000,
+      appreciation_rules: { default_percent: 3, per_year: {} },
+    });
+  });
+});
+
 describe('importGuestState', () => {
-  it('inserts the mortgage row and the extra rule, returns the id', async () => {
+  it('inserts the mortgage row, the extra rule, and the home value row, returns the id', async () => {
     const { client, inserts } = mockClient();
     const id = await importGuestState(client, 'user-1', INPUTS);
     expect(id).toBe('mortgage-1');
-    expect(inserts).toHaveLength(2);
+    expect(inserts).toHaveLength(3);
     expect(inserts[0].table).toBe('mortgages');
     expect(inserts[1].table).toBe('extra_payment_rules');
     expect(inserts[1].row.mortgage_id).toBe('mortgage-1');
+    expect(inserts[2]).toEqual({
+      table: 'home_value_assumptions',
+      row: {
+        mortgage_id: 'mortgage-1',
+        current_value_cents: 45000000,
+        appreciation_rules: { default_percent: 2, per_year: { 1: 0, 2: 6 } },
+      },
+    });
   });
 
-  it('skips the extra rule when extra is 0', async () => {
+  it('skips the extra rule when extra is 0 but still saves the home value', async () => {
     const { client, inserts } = mockClient();
     await importGuestState(client, 'user-1', { ...INPUTS, extra: 0 });
-    expect(inserts).toHaveLength(1);
+    expect(inserts).toHaveLength(2);
     expect(inserts[0].table).toBe('mortgages');
+    expect(inserts[1].table).toBe('home_value_assumptions');
   });
 
   it('throws the Supabase error and inserts nothing else on mortgage failure', async () => {

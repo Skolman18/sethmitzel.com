@@ -359,3 +359,30 @@ body {
   .extra-lump-row .auth-btn { justify-self: start; }
   .extra-results-grid { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
 }
+
+/* =====================================================================
+ * Phase 5 — Home Equity Tracker.
+ * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
+ * Chart lines reuse the BalanceChart palette: balance navy #285582,
+ * home value green #2e7d5b, equity amber #a06a00.
+ * ===================================================================== */
+
+.equity-panel { padding: 21px 22px; }
+.equity-milestones { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; display: grid; }
+.equity-milestone { background: #fcfdfe; border: 1px solid #e1e8ee; border-radius: 10px; padding: 13px 12px; }
+.equity-milestone .metric-value { font-size: 18px; }
+.equity-milestone-lines { color: #5d6e83; margin-top: 9px; font-size: 11px; line-height: 1.6; }
+.equity-milestone-lines strong { color: #203b5e; }
+.chart-equity-value { fill: none; stroke: #2e7d5b; stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+.chart-equity { fill: none; stroke: #a06a00; stroke-width: 2.5px; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+.legend-dot.equity-value { background: #2e7d5b; }
+.legend-dot.equity { background: #a06a00; }
+
+@media (max-width: 900px) {
+  .equity-milestones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .equity-panel { padding: 18px 16px; }
+  .equity-milestones { grid-template-columns: 1fr 1fr; gap: 10px; }
+}

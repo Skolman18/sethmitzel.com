@@ -144,6 +144,78 @@ describe('typing crash — extra payments', () => {
   });
 });
 
+describe('typing crash — equity tracker', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => cleanup());
+
+  function openEquity() {
+    fireEvent.click(screen.getByTestId('tab-equity'));
+  }
+
+  it('clearing the home value on the Equity tab does not blank the page', () => {
+    renderApp();
+    openEquity();
+    fireEvent.change(screen.getByTestId('input-equity-home-value'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-equity-empty').textContent).toMatch(/greater than zero/);
+    // The empty state has no input of its own — restore the value from
+    // the Overview tab's shared home-value input.
+    fireEvent.click(screen.getByTestId('tab-overview'));
+    fireEvent.change(screen.getByTestId('input-home-value'), { target: { value: '425,000' } });
+    openEquity();
+    expect(screen.getByTestId('value-equity-current-equity').textContent).toMatch(/\$85,000/);
+  });
+
+  it('clearing the custom appreciation rate does not blank the page', () => {
+    renderApp();
+    openEquity();
+    fireEvent.change(screen.getByTestId('input-equity-appreciation-rate'), { target: { value: '' } });
+    expectAppAlive();
+    // Cleared rate reads as 0% — the value goes flat, the page stays up.
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$425,000/);
+    expect(screen.getByTestId('text-equity-assumption').textContent).toMatch(/Assuming 0% per year/);
+    fireEvent.change(screen.getByTestId('input-equity-appreciation-rate'), { target: { value: '3' } });
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$437,750/);
+  });
+
+  it('adding a per-year row and clearing its rate does not blank the page', () => {
+    renderApp();
+    openEquity();
+    fireEvent.click(screen.getByTestId('button-equity-year-add'));
+    fireEvent.change(screen.getByTestId('input-equity-rate-1'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$425,000/);
+    fireEvent.change(screen.getByTestId('input-equity-rate-1'), { target: { value: '3' } });
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$437,750/);
+  });
+
+  it('typing an out-of-term per-year year shows an error, never a blank page', () => {
+    renderApp();
+    openEquity();
+    fireEvent.click(screen.getByTestId('button-equity-year-add'));
+    fireEvent.change(screen.getByTestId('input-equity-year-1'), { target: { value: '45' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-equity-error').textContent).toMatch(/outside the 30-year loan/);
+    // The bad row is excluded from the projection: year 1 still grows at 3%.
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$437,750/);
+    fireEvent.change(screen.getByTestId('input-equity-year-45'), { target: { value: '1' } });
+    expect(screen.queryByTestId('status-equity-error')).toBeNull();
+  });
+
+  it('typing a negative per-year year does not blank the page', () => {
+    renderApp();
+    openEquity();
+    fireEvent.click(screen.getByTestId('button-equity-year-add'));
+    fireEvent.click(screen.getByTestId('button-equity-year-add'));
+    fireEvent.change(screen.getByTestId('input-equity-year-2'), { target: { value: '-3' } });
+    expectAppAlive();
+    // Clamped to year 1, which is already taken, so the keystroke is
+    // ignored and the row stays Year 2.
+    expect(screen.getByTestId('input-equity-year-2').value).toBe('2');
+    expect(screen.getByTestId('value-equity-year-1-value').textContent).toMatch(/\$437,750/);
+  });
+});
+
 describe('ErrorBoundary', () => {
   afterEach(() => cleanup());
 

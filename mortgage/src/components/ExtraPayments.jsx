@@ -27,10 +27,14 @@ import {
  * totals. Extra payments always go to principal.
  *
  * Props: { rules, onRulesChange, startDate, termYears, summary,
- *   homeValueCents, monthlyPiCents, invalid }.
+ *   homeValueCents, monthlyPiCents, invalid, appreciationRate,
+ *   appreciationPerYear }.
  * summary is extraPlanSummary's return ({ baseline, plan,
  * interestSavedCents, monthsSaved, paymentsEliminated, totalExtraCents,
  * payoffDateLabel }); it is null while the loan inputs are invalid.
+ * The yearly table's equity uses the shared appreciation assumption
+ * from the Equity tab (Phase 5), so it agrees with the Yearly
+ * Breakdown tab — appreciation never changes the balance.
  */
 
 const SHAPES = [
@@ -63,7 +67,7 @@ function updateRule(rules, id, patch) {
   return rules.map((r) => (r.id === id ? { ...r, ...patch } : r));
 }
 
-export function ExtraPayments({ rules, onRulesChange, startDate, termYears, summary, homeValueCents, monthlyPiCents, invalid }) {
+export function ExtraPayments({ rules, onRulesChange, startDate, termYears, summary, homeValueCents, monthlyPiCents, invalid, appreciationRate = 0, appreciationPerYear = {} }) {
   const shape = shapeOf(rules);
   const hasPlan = summary !== null && summary.totalExtraCents > 0;
   const firstError = useMemo(() => {
@@ -76,12 +80,22 @@ export function ExtraPayments({ rules, onRulesChange, startDate, termYears, summ
 
   const planYearly = useMemo(() => {
     if (!summary || !hasPlan) return null;
-    return yearlyBreakdown({ schedule: summary.plan, homeValueCents, appreciationPct: 0 });
-  }, [summary, hasPlan, homeValueCents]);
+    return yearlyBreakdown({
+      schedule: summary.plan,
+      homeValueCents,
+      appreciationPct: Number.isFinite(appreciationRate) ? appreciationRate : 0,
+      appreciationByYear: appreciationPerYear,
+    });
+  }, [summary, hasPlan, homeValueCents, appreciationRate, appreciationPerYear]);
   const baselineYearly = useMemo(() => {
     if (!summary || !hasPlan) return null;
-    return yearlyBreakdown({ schedule: summary.baseline, homeValueCents, appreciationPct: 0 });
-  }, [summary, hasPlan, homeValueCents]);
+    return yearlyBreakdown({
+      schedule: summary.baseline,
+      homeValueCents,
+      appreciationPct: Number.isFinite(appreciationRate) ? appreciationRate : 0,
+      appreciationByYear: appreciationPerYear,
+    });
+  }, [summary, hasPlan, homeValueCents, appreciationRate, appreciationPerYear]);
 
   if (invalid || !summary) {
     return (
@@ -473,8 +487,9 @@ export function ExtraPayments({ rules, onRulesChange, startDate, termYears, summ
             </table>
           </div>
           <p className="extra-form-note">
-            Balances are year-end; equity uses your current home value ({formatMoney(homeValueCents / 100)}) with no
-            appreciation assumed. The full monthly schedule and yearly breakdown on their tabs already reflect this plan.
+            Balances are year-end; equity uses your current home value ({formatMoney(homeValueCents / 100)}) grown
+            at your appreciation assumption from the Equity tab. The full monthly schedule and yearly breakdown on
+            their tabs already reflect this plan.
           </p>
         </div>
       ) : (

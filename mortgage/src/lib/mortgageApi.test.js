@@ -63,6 +63,8 @@ const DEFAULTS = {
   firstPaymentDate: '2027-01-01',
   homeValue: 425000,
   extraRules: [],
+  appreciationRate: 3,
+  appreciationPerYear: {},
 };
 
 const ROW = {
@@ -134,6 +136,27 @@ describe('mortgageRowToInputs', () => {
     expect(inputs.firstPaymentDate).toBe(DEFAULTS.firstPaymentDate);
   });
 
+  it('maps the appreciation assumption set from home_value_assumptions', () => {
+    const inputs = mortgageRowToInputs(
+      ROW,
+      [],
+      { current_value_cents: 45000000, appreciation_rules: { default_percent: 2, per_year: { 1: 0, 2: 6 } } },
+      DEFAULTS,
+    );
+    expect(inputs.homeValue).toBe(450000);
+    expect(inputs.appreciationRate).toBe(2);
+    expect(inputs.appreciationPerYear).toEqual({ 1: 0, 2: 6 });
+  });
+
+  it('falls back to the default 3% when the value row has no rules', () => {
+    const inputs = mortgageRowToInputs(ROW, [], { current_value_cents: 45000000 }, DEFAULTS);
+    expect(inputs.appreciationRate).toBe(3);
+    expect(inputs.appreciationPerYear).toEqual({});
+    const noRow = mortgageRowToInputs(ROW, [], null, DEFAULTS);
+    expect(noRow.appreciationRate).toBe(3);
+    expect(noRow.appreciationPerYear).toEqual({});
+  });
+
   it('throws with no row', () => {
     expect(() => mortgageRowToInputs(null, null, null, DEFAULTS)).toThrow();
   });
@@ -171,6 +194,18 @@ describe('saveUserMortgage', () => {
     expect(mortgageInsert.row.term_years).toBe(30);
     expect(calls.some((c) => c.table === 'extra_payment_rules' && c.op === 'insert')).toBe(true);
     expect(calls.some((c) => c.table === 'home_value_assumptions' && c.op === 'insert')).toBe(true);
+    const valueInsert = calls.find((c) => c.table === 'home_value_assumptions' && c.op === 'insert');
+    expect(valueInsert.row.current_value_cents).toBe(42500000);
+    // Phase 5: the default 3% assumption is written, not an empty object.
+    expect(valueInsert.row.appreciation_rules).toEqual({ default_percent: 3, per_year: {} });
+  });
+
+  it('saves a custom appreciation set with the home value', async () => {
+    const { client, calls } = mockClient({ values: [{ id: 'value-1' }] });
+    const inputs = { ...DEFAULTS, appreciationRate: 2, appreciationPerYear: { 1: 0, 2: 6 } };
+    await saveUserMortgage(client, 'user-1', inputs, 'mortgage-1');
+    const valueUpdate = calls.find((c) => c.table === 'home_value_assumptions' && c.op === 'update');
+    expect(valueUpdate.row.appreciation_rules).toEqual({ default_percent: 2, per_year: { 1: 0, 2: 6 } });
   });
 
   it('updates the existing mortgage and replaces the extra rule', async () => {

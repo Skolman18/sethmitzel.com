@@ -10,8 +10,10 @@ import { Dashboard } from './components/Dashboard.jsx';
 import { MonthlySchedule } from './components/MonthlySchedule.jsx';
 import { YearlyBreakdown } from './components/YearlyBreakdown.jsx';
 import { ExtraPayments } from './components/ExtraPayments.jsx';
+import { Equity } from './components/Equity.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule, isValidISODate } from './lib/extraPlan.js';
+import { DEFAULT_APPRECIATION_RATE } from './lib/equityAssumptions.js';
 import { clampNumber, formatMoney, formatMoneyCents, dollarsToCents, centsToDollars } from './components/format.js';
 // Phase 2 — auth foundation (guest mode kept). Everything below is inert
 // while AUTH_ENABLED is false: no sign-in button, no guest banner, no
@@ -57,6 +59,11 @@ function defaultInputs() {
     // the annual amount when the rules are exactly one annual rule, else
     // 0. The Calculator tab's annual input edits the rules, not `extra`.
     extraRules: [],
+    // Phase 5 — the Equity Tracker appreciation assumption (see
+    // equityAssumptions.js): the base annual rate, plus optional
+    // per-year overrides keyed by 1-based loan year. Default 3%.
+    appreciationRate: DEFAULT_APPRECIATION_RATE,
+    appreciationPerYear: {},
   };
 }
 const DEFAULTS = defaultInputs();
@@ -308,9 +315,14 @@ export default function App() {
             // Same >= 1-cent clamp the Dashboard uses: clearing the home
             // value box must not throw inside yearlyBreakdown.
             homeValueCents: Math.max(1, dollarsToCents(inputs.homeValue)),
-            appreciationPct: 0,
+            // Phase 5: the Yearly Breakdown's estimated value and equity
+            // now use the same appreciation assumption as the Equity tab,
+            // so every tab agrees. (ExtraPayments keeps its own call
+            // below, with the same assumption passed in.)
+            appreciationPct: Number.isFinite(inputs.appreciationRate) ? inputs.appreciationRate : 0,
+            appreciationByYear: inputs.appreciationPerYear,
           }),
-    [blocked, activeSchedule, inputs.homeValue],
+    [blocked, activeSchedule, inputs.homeValue, inputs.appreciationRate, inputs.appreciationPerYear],
   );
 
   // ARM schedule (with the extra-payment plan, current term) for the compare card.
@@ -955,6 +967,26 @@ export default function App() {
               summary={blocked ? null : extraSummary}
               homeValueCents={Math.max(1, dollarsToCents(inputs.homeValue))}
               monthlyPiCents={heroPiCents}
+              invalid={blocked}
+              appreciationRate={inputs.appreciationRate}
+              appreciationPerYear={inputs.appreciationPerYear}
+            />
+          </div>
+        ) : null}
+
+        {tab === 'equity' ? (
+          <div className="results-column">
+            <Equity
+              schedule={activeSchedule}
+              loanCents={dollarsToCents(loan)}
+              homeValue={inputs.homeValue}
+              onHomeValueChange={(value) => set('homeValue', value)}
+              appreciationRate={inputs.appreciationRate}
+              onAppreciationRateChange={(value) => set('appreciationRate', value)}
+              appreciationPerYear={inputs.appreciationPerYear}
+              onAppreciationPerYearChange={(value) => set('appreciationPerYear', value)}
+              termYears={inputs.term}
+              firstPaymentDate={inputs.firstPaymentDate}
               invalid={blocked}
             />
           </div>

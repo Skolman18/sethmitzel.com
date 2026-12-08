@@ -4,8 +4,9 @@
 // offered — never forced — a one-click import of their local calculator
 // state into their first saved mortgage. Nothing merges silently and
 // nothing is overwritten: the import creates ONE new `mortgages` row plus
-// the matching `extra_payment_rules` rows, and only after the user clicks
-// "Save to my account". The guest's local copy is cleared only after the
+// the matching `extra_payment_rules` rows and the `home_value_assumptions`
+// row (Phase 5: current value + appreciation assumptions), and only after
+// the user clicks "Save to my account". The guest's local copy is cleared only after the
 // import succeeds.
 //
 // Table/column names follow the draft schema
@@ -24,6 +25,7 @@
 
 import { dollarsToCents } from '../components/format.js';
 import { uiRulesToEngineRules, engineRulesToUiRules } from './extraPlan.js';
+import { appreciationToDbRules, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
 
 // Map one UI rule to its extra_payment_rules DB row (Phase 4 migration
 // 20261208130000 adds the 'biweekly' and 'per-year' kinds plus the
@@ -141,6 +143,23 @@ export function guestInputsToExtraRules(mortgageId, inputs) {
   }];
 }
 
+// The home value + appreciation assumptions for the imported mortgage,
+// as a home_value_assumptions DB row. Phase 5: the guest's current
+// estimated value and their Equity Tracker assumption set (base rate +
+// per-year overrides) travel with the import, so signing in does not
+// silently drop them. Falls back to the purchase price and the default
+// 3% rate when the guest never set them.
+export function guestInputsToHomeValueRow(mortgageId, inputs) {
+  return {
+    mortgage_id: mortgageId,
+    current_value_cents: dollarsToCents(inputs.homeValue ?? inputs.price),
+    appreciation_rules: appreciationToDbRules({
+      rate: inputs.appreciationRate ?? DEFAULT_APPRECIATION_RATE,
+      perYear: inputs.appreciationPerYear ?? {},
+    }),
+  };
+}
+
 // Creates the mortgage row (+ extra rules when applicable) and returns the
 // new mortgage id. Throws the Supabase error on failure — the caller
 // shows it and leaves the guest's local copy untouched.
@@ -157,5 +176,11 @@ export async function importGuestState(client, userId, inputs) {
     const { error: ruleError } = await client.from('extra_payment_rules').insert(rule);
     if (ruleError) throw ruleError;
   }
+
+  const { error: valueError } = await client
+    .from('home_value_assumptions')
+    .insert(guestInputsToHomeValueRow(mortgage.id, inputs));
+  if (valueError) throw valueError;
+
   return mortgage.id;
 }

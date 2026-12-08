@@ -231,3 +231,43 @@ interest $443,740.62.
 - Two-year variant ($100/mo yr 1, $500/mo + $1,000 lump Jun yr 2;
   start 2026-12-08): payoff **337 months (Jan 2055)**, interest saved
   **$42,822.35**, total extra **$8,200.00**.
+
+## Phase 5 goldens — Home Equity Tracker
+
+Default loan ($340,000, 6.625%, 30 yr, start 2026-12-01) with a current
+estimated home value of $425,000. Balances are the active schedule's
+year-end balances (months 1–12 end Nov 2027 for a Dec-2026 start — NOT
+the December balances in the plan §1.5 equity table, which used month
+13/61/121 balances; the two tables differ by one month of principal,
+e.g. year 1 $336,288.97 here vs $335,968.51 there). The Equity tab
+labels years by loan year with the calendar year the year ends in.
+
+### 3% appreciation (default)
+
+| Year | Home value | Balance | Equity | Principal reduction | Appreciation |
+|---|---|---|---|---|---|
+| 1 (2027) | $437,750.00 | $336,288.97 | $101,461.03 | $3,711.03 | $12,750.00 |
+| 5 (2031) | $492,691.48 | $318,731.16 | $173,960.32 | $21,268.84 | $67,691.48 |
+| 10 (2036) | $571,164.46 | $289,136.86 | $282,027.60 | $50,863.14 | $146,164.46 |
+| 15 (2041) | $662,136.15 | $247,958.17 | $414,177.98 | $92,041.83 | $237,136.15 |
+| 20 (2046) | $767,597.27 | $190,660.50 | $576,936.77 | $149,339.50 | $342,597.27 |
+| 30 (2056) | $1,031,586.55 | $0.00 | $1,031,586.55 | $340,000.00 | $606,586.55 |
+
+Split vs today (year 1): equity up $16,461.03 — $3,711.03 from paying
+down the loan, $12,750.00 from home value growth. At 0%: year 1 value
+$425,000.00, equity $88,711.03. At 5%: year 1 value $446,250.00.
+
+### Per-year overrides — 3% base, Year 1 at 0%, Year 2 at 6%
+
+| Year | Home value | Balance | Equity |
+|---|---|---|---|
+| 1 (2027) | $425,000.00 | $336,288.97 | $88,711.03 |
+| 2 (2028) | $450,500.00 | $332,324.49 | $118,175.51 |
+| 3 (2029) | $464,015.00 | $328,089.23 | $135,925.77 |
+| 5 (2031) | $492,273.51 | $318,731.16 | $173,542.35 |
+
+Year 1 at −5%: value $403,750.00. An override beyond the loan term
+never fires (year 45 at 20% leaves year 30 at $1,031,586.55).
+Appreciation — uniform or per-year, positive or negative — never
+changes the balance column (tested at −5%, 0%, 2%, 10% and with
+mixed per-year overrides).
