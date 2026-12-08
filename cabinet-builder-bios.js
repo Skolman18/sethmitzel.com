@@ -3,6 +3,7 @@
    QUAL: why someone is qualified, in one line. Anyone without a line gets one built from their record (current job, governor, senator, etc.). */
 
 const WIKI = {
+  kharris: "Kamala Harris", omalleydillon: "Jen O'Malley Dillon", abrams: "Stacey Abrams", mamdani: "Zohran Mamdani", bonta: "Rob Bonta", oleary: "Ann O'Leary", lsmith: "Lis Smith", schmuhl: "Mike Schmuhl", trottenberg: "Polly Trottenberg", adavis: "Austin Davis", jcoleman: "Jacqueline Coleman", gilchrist: "Garlin Gilchrist", axelrod: "David Axelrod", amiller: "Aruna Miller", ocasiocortez: "Alexandria Ocasio-Cortez", khanna: "Ro Khanna", newsom: "Gavin Newsom", buttigieg: "Pete Buttigieg", shapiro: "Josh Shapiro", beshear: "Andy Beshear", pritzker: "J. B. Pritzker", booker: "Cory Booker", whitmer: "Gretchen Whitmer", gallego: "Ruben Gallego", ossoff: "Jon Ossoff", emanuel: "Rahm Emanuel",
   jgruters: "Joe Gruters", jsessions: "Jeff Sessions",
   jmiller: "Jason Miller (communications strategist)", roe: "Jeff Roe", urban: "David Urban (lobbyist)", holmes: "Josh Holmes (political strategist)", pryan: "Paul Ryan", card: "Andrew Card", mleavitt: "Mike Leavitt", tthompson: "Tommy Thompson", daniels: "Mitch Daniels", scalia: "Eugene Scalia", acosta: "Alexander Acosta", wross: "Wilbur Ross", sessions: "Jeff Sessions", mcmaster2: "H. R. McMaster", jkelly: "John F. Kelly", coats: "Dan Coats", wilkie: "Robert Wilkie", shanahan2: "Patrick M. Shanahan", tprice: "Tom Price (American politician)", spicer: "Sean Spicer", austin: "Lloyd Austin", mwalsh: "Marty Walsh", jsullivan: "Jake Sullivan", burns: "William J. Burns (diplomat)", haines: "Avril Haines", tai: "Katherine Tai", mcdonough: "Denis McDonough", gates: "Robert Gates", fleischer: "Ari Fleischer", jennings: "Scott Jennings", gruters: "Joe Gruters", whatley: "Michael Whatley", hicks: "Hope Hicks", lcheney: "Liz Cheney", jebbush: "Jeb Bush",
   dans: "Paul Dans", chretien: "Spencer Chretien", cmiller: "Christopher C. Miller", skinner: "Kiron Skinner", severino: "Roger Severino", burke: "Lindsey Burke", berry: "Jonathan Berry (lawyer)", gunasekara: "Mandy Gunasekara", mcnamee: "Bernard McNamee", pendley: "William Perry Pendley", bakst: "Daren Bakst", furchtgott: "Diana Furchtgott-Roth", btucker: "Brooks Tucker", dkirk: "Dennis Kirk", ghamilton: "Gene Hamilton",
@@ -64,6 +65,33 @@ const WIKI = {
 };
 
 const QUAL = {
+  kharris: "Former vice president, senator and California attorney general; the 2024 Democratic nominee.",
+  omalleydillon: "Ran Biden's 2020 campaign, served as White House deputy chief of staff and chaired Harris's 2024 run.",
+  abrams: "Former Georgia House minority leader who built the state's Democratic voter-registration machine.",
+  mamdani: "Democratic socialist who won the 2025 New York City mayoral race.",
+  bonta: "California's attorney general, appointed by Newsom in 2021 and then elected.",
+  oleary: "Newsom's first chief of staff and a longtime Clinton policy adviser.",
+  lsmith: "Senior adviser on Buttigieg's 2020 campaign; known for media-first strategy.",
+  schmuhl: "Managed Buttigieg's mayoral and 2020 presidential campaigns.",
+  trottenberg: "Buttigieg's deputy at Transportation and former New York City transportation commissioner.",
+  adavis: "Shapiro's lieutenant governor and running mate.",
+  jcoleman: "Former teacher and Beshear's lieutenant governor.",
+  gilchrist: "Software engineer who served as Whitmer's lieutenant governor.",
+  axelrod: "Chief strategist on Obama's campaigns and senior adviser in the White House.",
+  amiller: "Civil engineer and Wes Moore's lieutenant governor.",
+  ossoff: "Documentary filmmaker and investigative journalist who won Georgia's 2021 Senate runoff; senator since.",
+  ocasiocortez: "Five-term New York congresswoman and the progressive movement's best-known voice.",
+  newsom: "Two-term California governor and former San Francisco mayor.",
+  mkelly: "Navy combat pilot and NASA astronaut; Arizona senator since 2020.",
+  shapiro: "Pennsylvania governor and former state attorney general.",
+  beshear: "Two-term Kentucky governor in a deep-red state and former Kentucky attorney general.",
+  pritzker: "Billionaire businessman and two-term Illinois governor.",
+  booker: "Former Newark mayor; New Jersey senator since 2013.",
+  whitmer: "Two-term Michigan governor and former state Senate Democratic leader.",
+  wmoore: "Army combat veteran, Rhodes Scholar and Robin Hood Foundation CEO; Maryland governor.",
+  gallego: "Marine combat veteran of Iraq; Arizona senator after five House terms.",
+  khanna: "Silicon Valley congressman and former Commerce Department official.",
+  cmurphy: "Connecticut senator known for gun-safety and foreign-policy work.",
   jgruters: "Florida legislator and early Trump ally who now runs the RNC.",
   jsessions: "Two decades in the Senate, then Trump's first attorney general.",
   lacivita: "Co-managed Trump's winning 2024 campaign; Marine veteran and longtime GOP operative.",

@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="cabinet-builder.css?v=14">
+<link rel="stylesheet" href="cabinet-builder.css?v=15">
 </head>
 <body class="cb-page">
 <header class="cb-top">
@@ -42,14 +42,19 @@
   <section class="cb-pick" id="cb-pick" hidden>
     <div class="cb-pick-hero">
       <div class="cb-wrap">
-        <p class="cb-eyebrow">Step one</p>
-        <h1>Choose Your President</h1>
-        <p class="cb-lede">Take anyone from the 2028 field, then fill every seat in the Cabinet.</p>
+        <p class="cb-eyebrow" id="cb-pick-eyebrow">Step one</p>
+        <h1 id="cb-pick-h1">Choose Your Party</h1>
+        <p class="cb-lede" id="cb-pick-lede">Pick a side, then pick your president from the 2028 field and fill every seat in the Cabinet.</p>
       </div>
     </div>
     <div class="cb-wrap">
+      <div class="cb-party-cards" id="cb-party-cards">
+        <button class="cb-party cb-party-r" data-party="R"><span class="cb-party-k">The Republican Field</span><b>Republican</b><span class="cb-party-n" id="cb-party-n-r"></span></button>
+        <button class="cb-party cb-party-d" data-party="D"><span class="cb-party-k">The Democratic Field</span><b>Democrat</b><span class="cb-party-n" id="cb-party-n-d"></span></button>
+      </div>
+      <button class="cb-backparty" id="cb-backparty" data-act="backparty" hidden>‹ Change party</button>
       <div class="cb-pres-grid" id="cb-pres-grid"></div>
-      <form class="cb-writein" id="cb-writein">
+      <form class="cb-writein" id="cb-writein" hidden>
         <label for="cb-wi-name">Or write in someone else</label>
         <div class="cb-writein-row">
           <input id="cb-wi-name" type="text" placeholder="Name" autocomplete="off" maxlength="40">
@@ -192,8 +197,8 @@
 
 <div class="cb-toast" id="cb-toast" role="status"></div>
 
-<script src="cabinet-builder-data.js?v=15"></script>
-<script src="cabinet-builder-bios.js?v=6"></script>
-<script src="cabinet-builder.js?v=20"></script>
+<script src="cabinet-builder-data.js?v=16"></script>
+<script src="cabinet-builder-bios.js?v=7"></script>
+<script src="cabinet-builder.js?v=21"></script>
 </body>
 </html>

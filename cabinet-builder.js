@@ -26,7 +26,7 @@
     const at = SEATS.findIndex((s) => s.g === "ww");
     extras().forEach((x, k) => { const s = Object.assign({ g: "extra" }, x); SEATS.splice(at + k, 0, s); SEAT[s.id] = s; });
   }
-  const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out" } : BY_ID[st.pres]);
+  const presPerson = () => (st.pres === "custom" ? st.custom && { id: "custom", name: st.custom.name, title: "Write-in", st: st.custom.st, grp: "out", party: st.custom.party || "R" } : BY_ID[st.pres]);
   const seatOf = (pid) => Object.keys(cab()).find((k) => cab()[k] === pid);
   const initials = (n) => n.replace(/^(Gen\.|Adm\.)\s+/, "").replace(/\b(Jr\.|Sr\.|III|II)\b/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).filter((c) => /[A-Za-z]/.test(c)).slice(0, 2).join("").toUpperCase();
   const medal = () => "";
@@ -39,12 +39,28 @@
   }
 
   // ---------- step 1: choose a president ----------
+  let pickParty = null;
+  const presSide = () => (st.pres === "custom" ? (st.custom && st.custom.party) || "R" : PRESIDENTS_D.includes(st.pres) ? "D" : "R");
   function renderPick() {
-    $("#cb-pres-grid").innerHTML = PRESIDENTS.map((id) => {
+    const chosen = !!pickParty;
+    $("#cb-party-cards").hidden = chosen;
+    $("#cb-backparty").hidden = !chosen;
+    $("#cb-writein").hidden = !chosen;
+    $("#cb-pres-grid").hidden = !chosen;
+    $("#cb-pick-eyebrow").textContent = chosen ? (pickParty === "D" ? "The Democratic field" : "The Republican field") : "Step one";
+    $("#cb-pick-h1").textContent = chosen ? "Choose Your President" : "Choose Your Party";
+    $("#cb-pick-lede").textContent = chosen ? "Take anyone from the 2028 field, then fill every seat in the Cabinet." : "Pick a side, then pick your president from the 2028 field and fill every seat in the Cabinet.";
+    $("#cb-party-n-r").textContent = `${PRESIDENTS.length} contenders`;
+    $("#cb-party-n-d").textContent = `${PRESIDENTS_D.length} contenders`;
+    document.querySelector(".cb-pick").classList.toggle("is-d", pickParty === "D");
+    if (!chosen) return;
+    const list = pickParty === "D" ? PRESIDENTS_D : PRESIDENTS;
+    $("#cb-pres-grid").innerHTML = list.map((id) => {
       const p = BY_ID[id]; const n = Object.keys(st.cabs[id] || {}).length;
       return `<button class="cb-pres-card" data-pres="${id}">${medal(p)}<span><b>${esc(p.name)}</b><small>${esc(p.title)}${p.st ? " · " + p.st : ""}</small>${n ? `<span class="cb-saved">Saved Cabinet · ${n} seat${n === 1 ? "" : "s"}</span>` : ""}</span></button>`;
     }).join("");
-    if (st.custom) { $("#cb-wi-name").value = st.custom.name; $("#cb-wi-state").value = st.custom.st || ""; }
+    if (st.custom && (st.custom.party || "R") === pickParty) { $("#cb-wi-name").value = st.custom.name; $("#cb-wi-state").value = st.custom.st || ""; }
+    else { $("#cb-wi-name").value = ""; $("#cb-wi-state").value = ""; }
   }
   function show(step) {
     $("#cb-pick").hidden = step !== "pick";
@@ -315,14 +331,16 @@
     const dept = s.t.replace(/^Secretary of (the )?/, "").replace(/^Director of (the )?/, "");
     if (/^Deputy (Secretary|Attorney General|Director)/.test(t) && (t.includes(dept) || (sid === "ag" && /Attorney General/.test(t)))) { sc += w.dep; why.unshift("The No. 2 in that department — already knows the building"); }
     if (/^Fmr\./.test(t) && t.includes(s.t)) { sc += w.past; why.unshift("Has done this exact job before"); }
-    if (P25[p.id]) { sc += w.p25; if (w.p25 > 0) why.push(`Project 2025: ${P25[p.id]}`); }
+    const side = presSide();
+    if (P25[p.id]) { if (side === "R") { sc += w.p25; if (w.p25 > 0) why.push(`Project 2025: ${P25[p.id]}`); } else sc -= Math.abs(w.p25) + 25; }
     if (p.grp === "sen" && /^Senator/.test(t)) { sc += w.sen; if (w.sen > 10) why.push("Sitting senator — the Senate rarely rejects one of its own"); }
-    if (p.party && p.party !== "R") { sc += w.xparty; if (w.xparty > 0) why.push("Shows you're willing to reach across the aisle"); }
+    const cross = side === "D" ? p.party === "R" : p.party !== "R";
+    if (cross) { sc += w.xparty; if (w.xparty > 0) why.push("Shows you're willing to reach across the aisle"); }
     if (p.grp === "out") { sc += w.out; if (w.out > 10) why.push("Real-world experience from outside Washington"); }
     if (/governor/i.test(t) || /governor/i.test(QUAL[p.id] || "")) sc += w.gov;
     if (QUAL[p.id]) sc += w.prof;
     if (/elect|leaving office/i.test(t)) sc -= 12; // just elected to something else
-    const conf = sid === "vp" ? "None needed — the running mate is elected with you" : p.grp === "sen" && /^Senator/.test(t) ? "Easy — a sitting senator" : CONFIRMED.test(t) ? "Smooth — confirmed by the Senate before" : P25[p.id] ? "Contested — expect a fight over Project 2025" : p.party && p.party !== "R" ? "Bipartisan — Democrats likely on board" : "Moderate — a first-time nominee";
+    const conf = sid === "vp" ? "None needed — the running mate is elected with you" : p.grp === "sen" && /^Senator/.test(t) ? "Easy — a sitting senator" : CONFIRMED.test(t) ? "Smooth — confirmed by the Senate before" : P25[p.id] ? "Contested — expect a fight over Project 2025" : (presSide() === "D" ? p.party === "R" : p.party !== "R") ? (presSide() === "D" ? "Bipartisan — Republicans likely on board" : "Bipartisan — Democrats likely on board") : "Moderate — a first-time nominee";
     const list = [...new Set(why)].slice(0, 3);
     if (QUAL[p.id]) list.push(`Track record: ${QUAL[p.id]}`);
     return { p, sc, why: list, conf };
@@ -343,7 +361,7 @@
   }
   let firm = null, firmScope = "open", firmPicks = [];
   function openFirms() {
-    $("#cb-firm-list").innerHTML = FIRMS.map((f) => `<button class="cb-firm" data-firm="${f.id}"><span class="cb-firm-tag">${esc(f.tag)}</span><b>${esc(f.name)}</b><span>${esc(f.pitch)}</span></button>`).join("");
+    $("#cb-firm-list").innerHTML = FIRMS.map((f) => `<button class="cb-firm" data-firm="${f.id}"><span class="cb-firm-tag">${esc(f.tag)}</span><b>${esc(f.name)}</b><span>${esc(presSide() === "D" && f.pitchD ? f.pitchD : f.pitch)}</span></button>`).join("");
     $("#cb-firms").hidden = false;
   }
   function sentence(r, s) {
@@ -374,7 +392,7 @@
       <div class="cb-memo-head"><p class="cb-eyebrow">Confidential</p><h2>Memorandum for the President</h2>
         <dl><dt>To</dt><dd>President ${esc(p.name)}</dd><dt>From</dt><dd>${esc(firm.name)} · ${esc(firm.tag)}</dd><dt>Date</dt><dd>${today}</dd><dt>Re</dt><dd>${firmScope === "all" ? "Second opinion on every seat" : "Recommended nominations for open seats"}</dd></dl></div>
       <div class="cb-memo-scope"><button data-scope="open" class="${firmScope === "open" ? "on" : ""}">Open seats</button><button data-scope="all" class="${firmScope === "all" ? "on" : ""}">Second opinion on every seat</button></div>
-      ${firmPicks.length ? `<p class="cb-memo-intro">Mr. President, we vetted ${PEOPLE.length} people against ${firmPicks.length} ${firmPicks.length === 1 ? "seat" : "seats"}. ${esc(firm.pitch)} Here is who we'd send to the Senate.</p>${rows}` : `<p class="cb-memo-intro">Mr. President, every seat is filled. Ask us for a second opinion on every seat if you'd like us to review your picks.</p>`}
+      ${firmPicks.length ? `<p class="cb-memo-intro">Mr. President, we vetted ${PEOPLE.length} people against ${firmPicks.length} ${firmPicks.length === 1 ? "seat" : "seats"}. ${esc(presSide() === "D" && firm.pitchD ? firm.pitchD : firm.pitch)} Here is who we'd send to the Senate.</p>${rows}` : `<p class="cb-memo-intro">Mr. President, every seat is filled. Ask us for a second opinion on every seat if you'd like us to review your picks.</p>`}
     </div>`;
     $("#cb-memo-all").hidden = !firmPicks.some(({ s, top }) => cab()[s.id] !== top.p.id);
   }
@@ -504,6 +522,7 @@
     const t = e.target.closest("button, [data-seat], [data-pres]");
     if (!t) { if (e.target.id === "cb-modal") closeModal(); if (e.target.id === "cb-info") closeInfo(); return; }
     const d = t.dataset;
+    if (d.party) { pickParty = d.party; renderPick(); return window.scrollTo(0, 0); }
     if (d.pres) { sugCircle = "all"; return choosePres(d.pres); }
     if (d.scroll) { const row = t.parentElement.children[1]; row.scrollBy({ left: +d.scroll * row.clientWidth * 0.8, behavior: "smooth" }); return; }
     if (d.circle) { sugCircle = d.circle; return renderSug(); }
@@ -529,7 +548,8 @@
       case "sug-toggle": sugOpen = !sugOpen; try { localStorage.setItem("cb-sug", sugOpen ? "1" : "0"); } catch (e) {} return renderSug();
       case "confirm": { seat($("#cb-m-seat").value, pending); closeModal(); target = null; renderSeats(); renderBank(); if (!$("#cb-memo").hidden) renderMemo(); return; }
       case "untarget": target = null; renderSeats(); renderBank(); return;
-      case "change": return show("pick");
+      case "change": pickParty = st.pres ? presSide() : null; return show("pick");
+      case "backparty": pickParty = null; renderPick(); return window.scrollTo(0, 0);
       case "clear":
         if (Object.keys(cab()).length && confirm("Clear every seat in this Cabinet?")) { st.cabs[st.pres] = {}; target = null; save(); renderAll(); toast("Cabinet cleared"); }
         return;
@@ -567,8 +587,9 @@
     const name = $("#cb-wi-name").value.trim().replace(/\s+/g, " ");
     if (!name) { $("#cb-wi-name").focus(); return toast("Type a name first"); }
     const stt = $("#cb-wi-state").value.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2);
-    if (st.custom && st.custom.name !== name) st.cabs.custom = {};
-    st.custom = { name, st: stt };
+    const party = pickParty || "R";
+    if (st.custom && (st.custom.name !== name || (st.custom.party || "R") !== party)) st.cabs.custom = {};
+    st.custom = { name, st: stt, party };
     choosePres("custom");
   });
 
@@ -576,6 +597,6 @@
   pane("cab");
   const ok = st.pres && (st.pres === "custom" ? st.custom : BY_ID[st.pres]);
   const params = new URLSearchParams(location.search);
-  if (params.get("pres") && PRESIDENTS.includes(params.get("pres"))) choosePres(params.get("pres"));
-  else show(ok ? "build" : "pick");
+  if (params.get("pres") && (PRESIDENTS.includes(params.get("pres")) || PRESIDENTS_D.includes(params.get("pres")))) choosePres(params.get("pres"));
+  else { if (ok) pickParty = presSide(); show(ok ? "build" : "pick"); }
 })();
