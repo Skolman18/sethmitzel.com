@@ -1,1 +1,4 @@
+NFL: 0 coaches without a Wikipedia career to look up
+College: 14 coaches without a Wikipedia career to look up
+  Drake Bulldogs: 19 bio links, 0/14 careers found
 Merged 1084 careers from team bios / Grokipedia into coaching-history.json (2526 of 4754 coaches now have a career on file)
