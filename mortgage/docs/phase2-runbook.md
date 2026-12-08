@@ -9,7 +9,7 @@
 
 **Source documents:** the plan at `~/workspace/your_files/mortgage-platform-audit-plan.md` (§3.0, §3 Phase 2, §4, Persistence design) and the draft schema at `mortgage/sql/phase2-schema-draft.sql`.
 
-**Blocker, read first:** as of December 8, 2026, the only SQL in the repo is the **draft** `mortgage/sql/phase2-schema-draft.sql` — marked DO NOT APPLY, with its RLS policies commented out. Step (e) below needs the finished migration files from the schema worker (expected at `mortgage/sql/migrations/NNN_*.sql`). If those files do not exist yet, stop at step (d) and wait. Do not apply the draft.
+**Blocker, read first:** as of December 8, 2026, the only SQL in the repo is the **draft** `mortgage/sql/phase2-schema-draft.sql` — marked DO NOT APPLY, with its RLS policies commented out. Step (e) below needs the finished migration files from the schema worker (in `mortgage/supabase/migrations/20261208*.sql`). If those files do not exist yet, stop at step (d) and wait. Do not apply the draft.
 
 ---
 
@@ -67,7 +67,7 @@ The Free auth-email cap (about 2/hour) is too low for a real product — passwor
 
 **Do not start this step until the migration files exist** (see the blocker at the top). The draft file `mortgage/sql/phase2-schema-draft.sql` is **not** a migration — do not apply it.
 
-1. Confirm the files are in the repo at `mortgage/sql/migrations/`, in numeric order (e.g. `001_profiles.sql`, `002_mortgages.sql`, … plus the RLS policy migration and the `handle_new_user()` trigger). Read each file once before applying — know what it creates.
+1. Confirm the files are in the repo at `mortgage/supabase/migrations/`, in numeric order (`20261208120000_tables.sql`, `20261208121000_functions_triggers.sql`, `20261208122000_rls.sql`, `20261208123000_security_events.sql`). Read each file once before applying — know what it creates.
 2. Apply them **in order**, one of two ways (pick one, use it for all files):
    - **SQL Editor (simplest):** Dashboard → SQL Editor → New query → paste file contents → Run. Repeat per file, in order. Confirm each run reports success before moving on.
    - **Supabase CLI:** `supabase link --project-ref <ref>` then `supabase db push` from the repo. Only if the CLI is already set up; the SQL Editor is fine for a first launch.
@@ -77,7 +77,7 @@ The Free auth-email cap (about 2/hour) is too low for a real product — passwor
    where table_schema = 'public'
    order by table_name;
    ```
-   Expect: `profiles`, `mortgages`, `extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions` (plus any audit table the schema worker added).
+   Expect: `profiles`, `mortgages`, `extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions`, `security_events`.
 4. Verify the `handle_new_user()` trigger exists and fires: create a test account (step (f) does this anyway) and check a `profiles` row appears for it.
 5. **Never hand-edit the schema in the dashboard without committing the matching file.** The repo files are the source of truth; the dashboard is where they get applied.
 

@@ -5,7 +5,7 @@
 
 **Scope:** run the full checklist before every deploy that touches RLS policies, adds or changes a table, or changes auth settings. A deploy that touches none of those does not need it — but if you are unsure, run it.
 
-**Tables in scope:** `profiles`, `mortgages`, `extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions` — plus any table added later. A new table is in scope the moment it is created.
+**Tables in scope:** `profiles`, `mortgages`, `extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions`, `security_events` — plus any table added later. A new table is in scope the moment it is created.
 
 ---
 
@@ -41,7 +41,7 @@ order by tablename, policyname;
 - [ ] `profiles`: the policy restricts to `id = auth.uid()` — a user owns exactly their own row.
 - [ ] `mortgages`: every policy restricts to `owner_id = auth.uid()`, for SELECT, INSERT, UPDATE, and DELETE (`using` and `with check` both).
 - [ ] Child tables (`extra_payment_rules`, `scenarios`, `payment_records`, `home_value_assumptions`): every policy resolves ownership **through the parent mortgage** (`exists (select 1 from public.mortgages m where m.id = <table>.mortgage_id and m.owner_id = auth.uid())`), for all operations, `using` and `with check` both.
-- [ ] Policies were reviewed **line-by-line against the migration files in `mortgage/sql/migrations/`**. The dashboard state and the repo files agree — if they differ, the repo files are the source of truth and the dashboard is wrong until re-applied.
+- [ ] Policies were reviewed **line-by-line against the migration files in `mortgage/supabase/migrations/`**. The dashboard state and the repo files agree — if they differ, the repo files are the source of truth and the dashboard is wrong until re-applied.
 
 ## 4. Positive test — user A can use their own data
 
@@ -74,7 +74,7 @@ With no session (signed out, fresh browser / `curl` with only the anon key):
 
 ## 8. Auth-failure audit log works (if created)
 
-- [ ] If the schema worker added a `security_events`-style audit log (following the polls project's `log_auth_attempt()` precedent), a failed sign-in attempt produces a log row. If no audit table exists yet, note that here and do not treat this box as passed.
+- [ ] The `security_events` audit log exists (migration `20261208123000_security_events.sql`, following the polls project's `log_auth_attempt()` precedent): a failed sign-in attempt produces a log row, and the SQL negative test (`mortgage/supabase/tests/rls-negative-tests.sql`) proves each user reads only their own events.
 
 ## 9. Record the run
 
