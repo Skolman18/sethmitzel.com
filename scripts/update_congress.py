@@ -191,8 +191,8 @@ def house_votes(year, start_after, max_misses=3):
         except Exception as e:
             print(f'  ! house {year} roll {n}: {e} (will retry next run)')
             break
-        if raw is None:
-            misses += 1
+        if raw is None or b'<rollcall-vote' not in raw[:2000]:
+            misses += 1  # 404, or the Clerk's "not found" HTML page
         else:
             misses, last = 0, n
             try:
@@ -274,7 +274,8 @@ def parse_senate_vote(xml_bytes, congress, session, num):
 
 def senate_votes(congress, session, start_after):
     menu_raw = fetch(f'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_{congress}_{session}.xml')
-    if menu_raw is None:
+    if menu_raw is None or b'<vote_summary' not in menu_raw[:3000]:
+        print('  Senate vote list not available yet')
         return [], start_after
     menu = parse_senate_menu(menu_raw)
     found, last = [], start_after
@@ -284,10 +285,14 @@ def senate_votes(congress, session, start_after):
         last = max(last, item['num'])
         if not parse_bill_id(item['issue']):
             continue  # nominations, amendments, motions
-        raw = fetch(f'https://www.senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/'
-                    f'vote_{congress}_{session}_{item["num"]:05d}.xml')
+        try:
+            raw = fetch(f'https://www.senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/'
+                        f'vote_{congress}_{session}_{item["num"]:05d}.xml')
+        except Exception as e:
+            print(f'  ! senate {session}-{item["num"]}: {e}')
+            raw = None
         v = None
-        if raw:
+        if raw and b'<roll_call_vote' in raw[:3000]:
             try:
                 v = parse_senate_vote(raw, congress, session, item['num'])
             except Exception as e:
@@ -569,6 +574,10 @@ def main():
     state = load_json(STATE_FILE, {})
     if state.get('congress') != CONGRESS:
         state = {'congress': CONGRESS, 'house': {}, 'senate': {}, 'votes': {}, 'info': {}}
+    if state.get('version', 1) < 2:  # v1 over-counted House rolls; rescan (votes de-dupe)
+        state['house'] = {}
+        state['version'] = 2
+    state.setdefault('info', {})
     votes_by_bill = state['votes']  # key -> list of vote dicts
     info_by_bill = state['info']    # key -> bill info from Congress.gov
     touched = set()
