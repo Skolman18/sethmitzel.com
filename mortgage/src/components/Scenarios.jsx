@@ -37,9 +37,11 @@ import { describePlan } from '../lib/extraPlan.js';
  * invalid row, never passed to the engine, so it can never blank the
  * page (the Dec 8 typing-crash rule, commit 43da7c2).
  *
- * Props: { scenarios, onScenariosChange, base, invalid }.
+ * Props: { scenarios, onScenariosChange, base, invalid, onOpenRefinance }.
  * `base` is the App inputs object (the original mortgage). `invalid`
  * is the App-level `blocked` flag (bad loan inputs / bad dates).
+ * `onOpenRefinance` switches to the Refinance tab (Phase 7) — the
+ * Refinance preset is navigation, not a scenario.
  */
 
 const COMPARE_YEARS = [1, 5, 10, 15, 20, 30];
@@ -59,7 +61,7 @@ function rowKey(row) {
   return String(row.name).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'scenario';
 }
 
-export function Scenarios({ scenarios = [], onScenariosChange, base, invalid }) {
+export function Scenarios({ scenarios = [], onScenariosChange, base, invalid, onOpenRefinance }) {
   const [compareYear, setCompareYear] = useState(5);
   const [selectedId, setSelectedId] = useState(null);
   const [notice, setNotice] = useState('');
@@ -142,6 +144,11 @@ export function Scenarios({ scenarios = [], onScenariosChange, base, invalid }) 
   };
 
   const applyPreset = (presetId) => {
+    // Phase 7: Refinance is not a scenario — it opens the Refinance tab.
+    if (presetId === 'refinance') {
+      if (onOpenRefinance) onOpenRefinance();
+      return;
+    }
     const built = buildPresetScenarios(presetId, base);
     const taken = new Set(scenarios.map((s) => s.name.trim().toLowerCase()));
     const fresh = [];
@@ -215,34 +222,18 @@ export function Scenarios({ scenarios = [], onScenariosChange, base, invalid }) 
       </div>
 
       <div className="scenario-presets" aria-label="Preset comparisons">
-        {PRESETS.map((preset) =>
-          preset.comingSoon ? (
-            <button
-              key={preset.id}
-              type="button"
-              className="scenario-preset scenario-preset-planned"
-              data-testid="button-preset-refinance"
-              disabled
-              aria-disabled="true"
-              title="Planned — coming with Phase 7"
-            >
-              <strong>{preset.label}</strong>
-              <span>{preset.hint} — compare your current loan with a new rate, term, and closing costs.</span>
-              <em>Coming with Phase 7</em>
-            </button>
-          ) : (
-            <button
-              key={preset.id}
-              type="button"
-              className="scenario-preset"
-              data-testid={`button-preset-${preset.id}`}
-              onClick={() => applyPreset(preset.id)}
-            >
-              <strong>{preset.label}</strong>
-              <span>{preset.hint}</span>
-            </button>
-          ),
-        )}
+        {PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            className="scenario-preset"
+            data-testid={`button-preset-${preset.id}`}
+            onClick={() => applyPreset(preset.id)}
+          >
+            <strong>{preset.label}</strong>
+            <span>{preset.hint}</span>
+          </button>
+        ))}
       </div>
 
       {notice ? (

@@ -12,15 +12,17 @@ import { YearlyBreakdown } from './components/YearlyBreakdown.jsx';
 import { ExtraPayments } from './components/ExtraPayments.jsx';
 import { Equity } from './components/Equity.jsx';
 import { Scenarios } from './components/Scenarios.jsx';
+import { RefinanceTools } from './components/RefinanceTools.jsx';
 import { Tabs } from './components/Tabs.jsx';
 import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule, isValidISODate } from './lib/extraPlan.js';
 import { DEFAULT_APPRECIATION_RATE } from './lib/equityAssumptions.js';
+import { DEFAULT_REFINANCE, DEFAULT_AFFORDABILITY, defaultTools } from './lib/toolInputs.js';
 import { clampNumber, formatMoney, formatMoneyCents, dollarsToCents, centsToDollars } from './components/format.js';
 // Phase 2 — auth foundation (guest mode kept). Everything below is inert
 // while AUTH_ENABLED is false: no sign-in button, no guest banner, no
 // local persistence, no import offer — the app behaves exactly as Phase 1.
 import { AUTH_ENABLED } from './lib/authConfig.js';
-import { loadGuestInputs, saveGuestInputs } from './lib/guestStorage.js';
+import { loadGuestInputs, saveGuestInputs, saveToolInputs } from './lib/guestStorage.js';
 import { supabase } from './lib/supabaseClient.js';
 import { loadUserMortgage, saveUserMortgage } from './lib/mortgageApi.js';
 import { useAuth } from './components/auth/AuthContext.jsx';
@@ -69,6 +71,14 @@ function defaultInputs() {
     // Guests persist them in the versioned key; signed-in users in the
     // `scenarios` table. Editing a scenario never touches these inputs.
     scenarios: [],
+    // Phase 7 — Refinance & Tools inputs (see toolInputs.js). Guests
+    // persist them in the versioned key; signed-in users keep them
+    // locally too — no Phase 2 table fits throwaway tool inputs, so the
+    // account save/load path ignores these keys and App preserves them
+    // across the account load (see below).
+    refinance: { ...DEFAULT_REFINANCE },
+    affordability: { ...DEFAULT_AFFORDABILITY },
+    tools: defaultTools(),
   };
 }
 const DEFAULTS = defaultInputs();
@@ -120,6 +130,11 @@ export default function App() {
   const [accountReady, setAccountReady] = useState(false);
   const [saveStatus, setSaveStatus] = useState('idle'); // idle | loading | saving | saved | error
   const lastSavedRef = useRef('');
+  // Phase 7 — latest inputs for the sign-in load merge below (the load
+  // effect closes over [user] only, so it reads the tool keys through
+  // this ref instead of a stale closure).
+  const inputsRef = useRef(inputs);
+  inputsRef.current = inputs;
 
   // Guest persistence, write side: guests only. Once signed in, the local
   // key is left alone — it holds the guest's pre-sign-in work for the
@@ -128,6 +143,20 @@ export default function App() {
     if (!AUTH_ENABLED || user || typeof window === 'undefined') return;
     saveGuestInputs(window.localStorage, inputs);
   }, [inputs, user]);
+
+  // Phase 7 — signed-in users keep their tool inputs locally too: the
+  // account save never writes them (no table fits), so the tool keys
+  // are merge-written into the versioned guest key. saveToolInputs
+  // touches only the tool keys of an existing entry and never creates
+  // one, so the import offer can never be triggered by tool use.
+  useEffect(() => {
+    if (!AUTH_ENABLED || !user || typeof window === 'undefined') return;
+    saveToolInputs(window.localStorage, {
+      refinance: inputs.refinance,
+      affordability: inputs.affordability,
+      tools: inputs.tools,
+    });
+  }, [inputs.refinance, inputs.affordability, inputs.tools, user]);
 
   // Signed-in load: on sign-in, fetch the user's saved mortgage (if any)
   // and adopt it. Never silently merges: the account row replaces the
@@ -147,9 +176,20 @@ export default function App() {
       .then((loaded) => {
         if (cancelled) return;
         if (loaded) {
-          setInputs(loaded.inputs);
+          // Phase 7: the account row carries no tool inputs — keep the
+          // ones already in state (guest-loaded or edited this session).
+          // The save baseline is the merged state, so adopting the row
+          // does not trigger a spurious autosave.
+          const prev = inputsRef.current;
+          const merged = {
+            ...loaded.inputs,
+            refinance: prev.refinance,
+            affordability: prev.affordability,
+            tools: prev.tools,
+          };
+          setInputs(merged);
           setMortgageId(loaded.mortgageId);
-          lastSavedRef.current = JSON.stringify(loaded.inputs);
+          lastSavedRef.current = JSON.stringify(merged);
         }
         setAccountReady(true);
         setSaveStatus(loaded ? 'saved' : 'idle');
@@ -194,9 +234,18 @@ export default function App() {
     try {
       const loaded = await loadUserMortgage(supabase, user.id, DEFAULTS);
       if (loaded) {
-        setInputs(loaded.inputs);
+        // Phase 7: keep the tool inputs already in state — the imported
+        // row carries none, and the local copy is already cleared.
+        const prev = inputsRef.current;
+        const merged = {
+          ...loaded.inputs,
+          refinance: prev.refinance,
+          affordability: prev.affordability,
+          tools: prev.tools,
+        };
+        setInputs(merged);
         setMortgageId(loaded.mortgageId);
-        lastSavedRef.current = JSON.stringify(loaded.inputs);
+        lastSavedRef.current = JSON.stringify(merged);
         setSaveStatus('saved');
       }
     } catch {
@@ -1003,6 +1052,34 @@ export default function App() {
               scenarios={inputs.scenarios}
               onScenariosChange={(scenarios) => set('scenarios', scenarios)}
               base={inputs}
+              invalid={blocked}
+              onOpenRefinance={() => setTab('refinance')}
+            />
+          </div>
+        ) : null}
+
+        {tab === 'refinance' ? (
+          <div className="results-column">
+            <RefinanceTools
+              refinance={inputs.refinance}
+              onRefinanceChange={(value) => set('refinance', value)}
+              affordability={inputs.affordability}
+              onAffordabilityChange={(value) => set('affordability', value)}
+              tools={inputs.tools}
+              onToolsChange={(value) => set('tools', value)}
+              baseInput={baseInput}
+              loanCents={dollarsToCents(loan)}
+              rate={inputs.rate}
+              termYears={inputs.term}
+              taxAnnualCents={dollarsToCents(inputs.tax)}
+              insuranceAnnualCents={dollarsToCents(inputs.insurance)}
+              pmiMonthlyCents={pmiMonthlyCents}
+              homePriceCents={dollarsToCents(inputs.price)}
+              downPayment={inputs.down}
+              firstPaymentDate={inputs.firstPaymentDate}
+              schedule={activeSchedule}
+              baseline={activeBaseline}
+              monthlyPiCents={heroPiCents}
               invalid={blocked}
             />
           </div>

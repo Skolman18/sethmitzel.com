@@ -905,10 +905,14 @@ function entryForScenario(name, sched, valueBaseCents, ap, perYear, compareYear,
  * breakEvenMonths is the ceiling of closingCosts / monthlySavings, or null
  * when the new payment is not lower (it never breaks even).
  * totalCostsCents = total interest on the new loan + closing costs.
+ * newTermMonths (optional, Phase 7): amortize the new loan over an exact
+ * month count instead of newTermYears — the "keep the remaining term"
+ * comparison calls refinance twice, once with the new term and once with
+ * newTermMonths = remainingMonths. When given it takes precedence.
  */
 export function refinance({
   currentBalanceCents, currentRatePct, currentPaymentCents, remainingMonths,
-  newRatePct, newTermYears, closingCostsCents,
+  newRatePct, newTermYears, newTermMonths, closingCostsCents,
 }) {
   const balance = toCents(currentBalanceCents, 'currentBalanceCents');
   if (balance <= 0) throw new RangeError(`currentBalanceCents must be > 0, got ${currentBalanceCents}`);
@@ -918,20 +922,28 @@ export function refinance({
   if (!Number.isInteger(rem) || rem < 1) {
     throw new RangeError(`remainingMonths must be a positive integer, got ${remainingMonths}`);
   }
-  const newTerm = Number(newTermYears);
-  if (!Number.isFinite(newTerm) || newTerm <= 0) {
-    throw new RangeError(`newTermYears must be > 0, got ${newTermYears}`);
-  }
-  const newTermMonths = newTerm * 12;
-  if (!Number.isInteger(newTermMonths)) {
-    throw new RangeError(`newTermYears must give a whole number of months, got ${newTermYears}`);
+  let newMonths;
+  if (newTermMonths !== undefined && newTermMonths !== null) {
+    newMonths = Number(newTermMonths);
+    if (!Number.isInteger(newMonths) || newMonths < 1) {
+      throw new RangeError(`newTermMonths must be a positive integer, got ${newTermMonths}`);
+    }
+  } else {
+    const newTerm = Number(newTermYears);
+    if (!Number.isFinite(newTerm) || newTerm <= 0) {
+      throw new RangeError(`newTermYears must be > 0, got ${newTermYears}`);
+    }
+    newMonths = newTerm * 12;
+    if (!Number.isInteger(newMonths)) {
+      throw new RangeError(`newTermYears must give a whole number of months, got ${newTermYears}`);
+    }
   }
   const closing = toNonNegativeCents(closingCostsCents ?? 0, 'closingCostsCents');
   clampRate(currentRatePct); // validated for shape; current rate does not enter the math
-  const newPayment = monthlyPayment(balance, newRatePct, newTermMonths);
+  const newPayment = monthlyPayment(balance, newRatePct, newMonths);
   const monthlySavings = currentPayment - newPayment;
   const totalInterestRemaining = currentPayment * rem - balance;
-  const totalInterestNew = newPayment * newTermMonths - balance;
+  const totalInterestNew = newPayment * newMonths - balance;
   return {
     newPaymentCents: newPayment,
     monthlySavingsCents: monthlySavings,
@@ -951,13 +963,16 @@ export function refinance({
  * taxAnnualCents / insuranceAnnualCents are treated as fixed annual
  * amounts for the target home (the price is unknown until solved, so they
  * cannot be priced as a rate). PMI and HOA are flat monthly amounts.
+ * maxMonthlyBudgetCents (optional, Phase 7): the buyer's own desired
+ * monthly housing budget — when given, it caps the affordable payment
+ * alongside the DTI caps, and bindingCap reports which one bound.
  * Returns { maxPurchasePriceCents, maxLoanCents, estimatedPaymentCents,
- * frontEndDTI, backEndDTI } (DTIs are ratios, e.g. 0.28).
+ * frontEndDTI, backEndDTI, bindingCap } (DTIs are ratios, e.g. 0.28).
  */
 export function affordability({
   grossAnnualIncomeCents, monthlyDebtsCents, downPaymentCents,
   annualRatePct, termYears, taxAnnualCents = 0, insuranceAnnualCents = 0,
-  pmiMonthlyCents = 0, hoaMonthlyCents = 0,
+  pmiMonthlyCents = 0, hoaMonthlyCents = 0, maxMonthlyBudgetCents = null,
 }) {
   const grossAnnual = toCents(grossAnnualIncomeCents, 'grossAnnualIncomeCents');
   if (grossAnnual <= 0) {
@@ -984,7 +999,16 @@ export function affordability({
   const grossMonthly = grossAnnual / 12;
   const frontCap = grossMonthly * 0.28;
   const backCap = grossMonthly * 0.36 - debts;
-  const maxHousing = Math.max(0, roundHalfAwayFromZero(Math.min(frontCap, backCap)));
+  const budget = maxMonthlyBudgetCents === null || maxMonthlyBudgetCents === undefined
+    ? null
+    : toNonNegativeCents(maxMonthlyBudgetCents, 'maxMonthlyBudgetCents');
+  const caps = { front: frontCap, back: backCap, budget: budget ?? Infinity };
+  const bindingCap = caps.front <= caps.back && caps.front <= caps.budget
+    ? 'front-end'
+    : caps.back <= caps.budget
+      ? 'back-end'
+      : 'budget';
+  const maxHousing = Math.max(0, roundHalfAwayFromZero(Math.min(frontCap, backCap, budget ?? Infinity)));
   const piPortion = maxHousing - escrow - pmi - hoa;
 
   let maxLoan = 0;
@@ -1005,6 +1029,7 @@ export function affordability({
     estimatedPaymentCents: estimatedPayment,
     frontEndDTI: round4(estimatedPayment / grossMonthly),
     backEndDTI: round4((estimatedPayment + debts) / grossMonthly),
+    bindingCap,
   };
 }
 
@@ -1242,4 +1267,168 @@ export function payoffTargetPayment({ principalCents, annualRatePct, termYears, 
   // DIFFERENCE up so the extra is always enough to hit the target month.
   const exactTargetCents = slPayment(principal / 100, rate, target) * 100;
   return Math.max(0, Math.ceil(exactTargetCents - standard));
+}
+
+/**
+ * PMI removal estimate, from a buildSchedule result.
+ *
+ * PMI is charged in a month when that month's BEGINNING balance exceeds
+ * 80% of the home value — the same rule the schedule itself uses, so
+ * this never disagrees with the schedule's own PMI column. The home
+ * value here is the ORIGINAL purchase price (the schedule's basis); a
+ * re-appraisal at today's value can remove PMI sooner, and the UI says
+ * so. Returns { pmiApplies, monthlyPmiCents, removalMonth (1-based loan
+ * month, 0 when already below 80%, null when never within the term),
+ * removalDateISO, removalDateLabel, monthsUntilRemoval, totalPmiCents
+ * (PMI paid until removal — 0 when already below) }.
+ */
+export function pmiRemovalEstimate({ schedule, homeValueCents }) {
+  if (!schedule || !Array.isArray(schedule.monthly) || schedule.monthly.length === 0) {
+    throw new RangeError('schedule must be a buildSchedule result with monthly rows');
+  }
+  const homeValue = toCents(homeValueCents, 'homeValueCents');
+  if (homeValue <= 0) throw new RangeError(`homeValueCents must be > 0, got ${homeValueCents}`);
+  const threshold = homeValue * 0.8;
+  const monthlyPmi = toCents(schedule.monthly[0].pmiCents ?? 0, 'schedule.monthly[0].pmiCents');
+  let removalIndex = -1;
+  let totalPmi = 0;
+  for (let i = 0; i < schedule.monthly.length; i += 1) {
+    const row = schedule.monthly[i];
+    // Beginning balance = ending balance + principal + extra paid
+    // that month (the yearlySummary convention).
+    const beginning = toCents(row.balanceCents, `monthly[${i}].balanceCents`)
+      + toCents(row.principalCents, `monthly[${i}].principalCents`)
+      + toCents(row.extraCents, `monthly[${i}].extraCents`);
+    if (beginning <= threshold) {
+      removalIndex = i;
+      break;
+    }
+    totalPmi += toCents(row.pmiCents, `monthly[${i}].pmiCents`);
+  }
+  const pmiApplies = monthlyPmi > 0;
+  if (!pmiApplies) {
+    // No PMI is charged at all (enough down, or $0 entered) — there is
+    // nothing to remove, even if the balance starts above 80%.
+    return {
+      pmiApplies: false, monthlyPmiCents: 0, removalMonth: 0,
+      removalDateISO: null, removalDateLabel: null, monthsUntilRemoval: 0, totalPmiCents: 0,
+    };
+  }
+  if (removalIndex === -1) {
+    return {
+      pmiApplies: true, monthlyPmiCents: monthlyPmi, removalMonth: null,
+      removalDateISO: null, removalDateLabel: null, monthsUntilRemoval: null, totalPmiCents: totalPmi,
+    };
+  }
+  const removalRow = schedule.monthly[removalIndex];
+  return {
+    pmiApplies: true,
+    monthlyPmiCents: monthlyPmi,
+    removalMonth: removalIndex + 1,
+    removalDateISO: removalRow.dateISO,
+    removalDateLabel: monthLabelFromISO(removalRow.dateISO),
+    monthsUntilRemoval: removalIndex,
+    totalPmiCents: totalPmi,
+  };
+}
+
+function monthLabelFromISO(iso) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  return `${MONTH_NAMES[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
+
+/**
+ * Recast (re-amortization) after a lump-sum principal payment: the
+ * borrower pays `lumpSumCents` toward principal now and the lender
+ * re-amortizes the smaller balance over the REMAINING term at the same
+ * rate — the term does not restart. Returns the new payment, the
+ * monthly saving, and the total-interest comparison (same
+ * payment × months − balance convention as refinance).
+ */
+export function recast({ balanceCents, annualRatePct, remainingMonths, lumpSumCents }) {
+  const balance = toCents(balanceCents, 'balanceCents');
+  if (balance <= 0) throw new RangeError(`balanceCents must be > 0, got ${balanceCents}`);
+  const rem = Number(remainingMonths);
+  if (!Number.isInteger(rem) || rem < 1) {
+    throw new RangeError(`remainingMonths must be a positive integer, got ${remainingMonths}`);
+  }
+  const lump = toNonNegativeCents(lumpSumCents ?? 0, 'lumpSumCents');
+  if (lump >= balance) {
+    throw new RangeError(`lumpSumCents must be less than balanceCents, got ${lumpSumCents}`);
+  }
+  const rate = clampRate(annualRatePct);
+  const oldPayment = monthlyPayment(balance, rate, rem);
+  const newBalance = balance - lump;
+  const newPayment = monthlyPayment(newBalance, rate, rem);
+  const totalInterestBefore = oldPayment * rem - balance;
+  const totalInterestAfter = newPayment * rem - newBalance;
+  return {
+    newBalanceCents: newBalance,
+    oldPaymentCents: oldPayment,
+    newPaymentCents: newPayment,
+    monthlySavingsCents: oldPayment - newPayment,
+    totalInterestBeforeCents: totalInterestBefore,
+    totalInterestAfterCents: totalInterestAfter,
+    interestSavedCents: totalInterestBefore - totalInterestAfter,
+  };
+}
+
+/**
+ * Closing costs + cash to close. `items` is a list of { name,
+ * amountCents } line items (lender fees, appraisal, title, recording,
+ * prepaid escrow — whatever the lender's estimate lists). Cash to close
+ * is down payment + closing costs − seller credits (credits never make
+ * cash to close negative in the result — a negative result is clamped
+ * to 0 and reported as-is would mislead; the caller shows the raw
+ * credits separately). All amounts in cents.
+ */
+export function closingCostEstimate({ items, downPaymentCents, sellerCreditsCents = 0 }) {
+  if (!Array.isArray(items)) throw new RangeError('items must be an array');
+  let closing = 0;
+  const lines = items.map((item, i) => {
+    if (!item || typeof item !== 'object') throw new RangeError(`items[${i}] must be an object`);
+    const amount = toNonNegativeCents(item.amountCents ?? 0, `items[${i}].amountCents`);
+    closing += amount;
+    return { name: String(item.name ?? `Item ${i + 1}`), amountCents: amount };
+  });
+  const down = toNonNegativeCents(downPaymentCents ?? 0, 'downPaymentCents');
+  const credits = toNonNegativeCents(sellerCreditsCents ?? 0, 'sellerCreditsCents');
+  return {
+    items: lines,
+    closingCostsCents: closing,
+    downPaymentCents: down,
+    sellerCreditsCents: credits,
+    cashToCloseCents: Math.max(0, down + closing - credits),
+  };
+}
+
+/**
+ * Property-tax increase simulator. The P&I payment does not change —
+ * only escrow does — so the impact is exactly the tax change spread
+ * over 12 months. Returns the old and new monthly escrow, the old and
+ * new total monthly payment (P&I + escrow + PMI), and the monthly and
+ * annual increase.
+ */
+export function taxIncreaseImpact({
+  taxAnnualCents, insuranceAnnualCents, pmiMonthlyCents = 0,
+  piMonthlyCents, newTaxAnnualCents,
+}) {
+  const tax = toNonNegativeCents(taxAnnualCents ?? 0, 'taxAnnualCents');
+  const insurance = toNonNegativeCents(insuranceAnnualCents ?? 0, 'insuranceAnnualCents');
+  const pmi = toNonNegativeCents(pmiMonthlyCents ?? 0, 'pmiMonthlyCents');
+  const pi = toCents(piMonthlyCents, 'piMonthlyCents');
+  if (pi < 0) throw new RangeError(`piMonthlyCents must be >= 0, got ${piMonthlyCents}`);
+  const newTax = toNonNegativeCents(newTaxAnnualCents, 'newTaxAnnualCents');
+  const oldEscrow = roundHalfAwayFromZero((tax + insurance) / 12);
+  const newEscrow = roundHalfAwayFromZero((newTax + insurance) / 12);
+  const oldTotal = pi + oldEscrow + pmi;
+  const newTotal = pi + newEscrow + pmi;
+  return {
+    oldEscrowMonthlyCents: oldEscrow,
+    newEscrowMonthlyCents: newEscrow,
+    oldTotalMonthlyCents: oldTotal,
+    newTotalMonthlyCents: newTotal,
+    monthlyIncreaseCents: newTotal - oldTotal,
+    annualIncreaseCents: (newTotal - oldTotal) * 12,
+  };
 }

@@ -5,11 +5,11 @@ import { AuthProvider } from '../src/components/auth/AuthContext.jsx';
 import App from '../src/App.jsx';
 
 // Phase 6 UI, config-off (no Supabase project yet): the Scenarios tab
-// is built and enabled; Refinance & Tools / Payments & Reports stay
-// disabled "Planned" tabs. Defaults: $425,000 / $340,000 at 6.625%,
-// 30 yr, 3% appreciation, start today (Dec 2026) — so the base row
-// reads $2,177 P&I / $2,752 total / $443,741 interest / Dec 2056, with
-// Year 5 balance $318,731 and equity $173,960.
+// is built and enabled; Payments & Reports stays a disabled "Planned"
+// tab (Refinance & Tools is built in Phase 7). Defaults: $425,000 /
+// $340,000 at 6.625%, 30 yr, 3% appreciation, start today (Dec 2026) —
+// so the base row reads $2,177 P&I / $2,752 total / $443,741 interest /
+// Dec 2056, with Year 5 balance $318,731 and equity $173,960.
 function renderApp() {
   return render(
     <AuthProvider>
@@ -34,12 +34,13 @@ describe('Phase 6 Scenarios tab', () => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => cleanup());
 
-  it('enables the Scenarios tab; Refinance / Payments stay Planned', () => {
+  it('enables the Scenarios tab; Payments stays Planned (Refinance is built in Phase 7)', () => {
     renderApp();
     const tab = screen.getByTestId('tab-scenarios');
     expect(tab.disabled).toBe(false);
     expect(tab.textContent).not.toMatch(/Planned/);
-    for (const id of ['refinance', 'payments']) {
+    expect(screen.getByTestId('tab-refinance').disabled).toBe(false);
+    for (const id of ['payments']) {
       const planned = screen.getByTestId(`tab-${id}`);
       expect(planned.disabled).toBe(true);
       expect(planned.textContent).toMatch(/Planned/);
@@ -109,12 +110,16 @@ describe('Phase 6 Scenarios tab', () => {
     expect(screen.queryAllByTestId('scenario-row-rate-5-63')).toHaveLength(1);
   });
 
-  it('the refinance preset is disabled and labeled coming with Phase 7, not a dead button', () => {
+  it('the refinance preset opens the Refinance tab (Phase 7), it does not build a scenario', () => {
     renderApp();
     openScenarios();
     const btn = screen.getByTestId('button-preset-refinance');
-    expect(btn.disabled).toBe(true);
-    expect(btn.textContent).toMatch(/Coming with Phase 7/);
+    expect(btn.disabled).toBe(false);
+    fireEvent.click(btn);
+    expect(screen.getByTestId('refinance-panel')).toBeTruthy();
+    expect(screen.getByTestId('tool-refinance')).toBeTruthy();
+    // No scenario was added by the navigation.
+    expect(screen.queryByTestId('scenario-row-scenario-a')).toBeNull();
   });
 
   it('saving the current loan, then editing it, never changes the original mortgage', () => {

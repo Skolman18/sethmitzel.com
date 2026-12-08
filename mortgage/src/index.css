@@ -392,8 +392,9 @@ body {
  * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
  * The comparison table reuses .schedule-table; the scenario column is
  * the only left-aligned one after the first (inherited). Preset cards
- * are plain bordered buttons, never dead buttons: the refinance preset
- * is disabled and labeled "Coming with Phase 7".
+ * are plain bordered buttons, never dead buttons: since Phase 7 the
+ * Refinance preset navigates to the Refinance tab instead of building
+ * scenarios.
  * ===================================================================== */
 
 .scenario-panel { padding: 21px 22px; }
@@ -426,4 +427,28 @@ body {
 @media (max-width: 700px) {
   .scenario-panel { padding: 18px 16px; }
   .scenario-presets { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+ * Phase 7 — Refinance & Tools.
+ * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
+ * The tool nav is a wrapping row of pill buttons (the active one is
+ * navy); every tool reuses .field-grid, .metric-grid, .schedule-table,
+ * .empty-state, and .disclaimer from the earlier phases. The closing
+ * -cost line items are a simple stacked editor, one row per item.
+ * ===================================================================== */
+
+.refinance-panel { padding: 21px 22px; }
+.tool-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.tool-nav-btn { color: #203b5e; background: #fcfdfe; border: 1px solid #d8e1ea; border-radius: 999px; padding: 7px 13px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tool-nav-btn:hover { border-color: #173f70; }
+.tool-nav-btn.active { color: #fff; background: #173f70; border-color: #173f70; }
+.closing-items { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.closing-item-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 10px; align-items: center; }
+.closing-item-row .input-wrap input { width: 100%; }
+
+@media (max-width: 700px) {
+  .refinance-panel { padding: 18px 16px; }
+  .closing-item-row { grid-template-columns: minmax(0, 1fr) 130px; }
+  .closing-item-row .auth-link-btn { grid-column: 1 / -1; justify-self: start; }
 }

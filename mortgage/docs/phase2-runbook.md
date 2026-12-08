@@ -212,6 +212,36 @@ step (f):
    `scenarios` rows; if rows are added to the seed later, update the
    expected per-user counts in the same file.
 
+## Phase 7 check (once the project exists)
+
+Phase 7 adds NO migration and NO new table: refinance / affordability /
+tool inputs are throwaway calculator state, not mortgage records. They
+persist in the versioned guest key (`mortgage-platform/v1`) for guests,
+and signed-in users keep them locally too — the account save/load path
+(`mortgageApi.js`, `importGuestState.js`) deliberately ignores the
+`refinance` / `affordability` / `tools` keys, and App preserves them
+across the account load instead of letting the row replace them. Verify,
+with the two test accounts from step (f):
+
+1. Sign in as A, set a refinance new rate of 4.5% and an affordability
+   budget of $2,000, wait, sign out, sign back in: the tool inputs are
+   still 4.5% / $2,000 (they were never written to the account, and the
+   account load did not reset them).
+2. Sign in as A with a pre-sign-in guest entry present: use a tool, then
+   confirm the guest key still holds A's guest mortgage numbers (the
+   signed-in tool write updates only the tool keys — it never overwrites
+   the entry or creates one).
+3. Sign in as B on a fresh device (no guest entry): use a tool, sign out,
+   sign back in — no import offer appears for the tool use alone (the
+   tool write never creates a guest entry).
+4. Guest flow: as a guest, set the refinance new rate, reload the page:
+   the value loads back from the versioned key (sanitized — a hand-edited
+   entry with a negative balance falls back to the defaults, never to a
+   crash).
+5. The RLS negative-test seed
+   (`mortgage/supabase/tests/rls-negative-tests.sql`) is untouched by
+   Phase 7 — no table was added, so no seed counts change.
+
 ---
 
 ## Who does what

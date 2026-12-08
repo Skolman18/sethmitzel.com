@@ -339,16 +339,16 @@ export const PRESETS = [
   { id: 'rates', label: 'Different rates', hint: 'Rate 1 point lower and 1 point higher' },
   { id: 'down', label: 'Different down payments', hint: '10% down vs 30% down' },
   { id: 'prices', label: 'Different prices', hint: 'Price 10% lower and 10% higher' },
-  // Refinance is NOT a preset: the Refinance tab arrives in Phase 7.
-  // It is rendered as a disabled "Coming with Phase 7" card, never as
-  // a button that looks functional but does nothing.
-  { id: 'refinance', label: 'Refinance', hint: 'Coming with Phase 7', comingSoon: true },
+  // Refinance is NOT a scenario preset: it opens the Refinance tab
+  // (Phase 7), where the new rate, term, and closing costs live.
+  { id: 'refinance', label: 'Refinance', hint: 'New rate, term, and closing costs — opens the Refinance tab' },
 ];
 
 /**
  * Build the scenarios for a preset, as UI scenarios (with ids) copied
  * from the current inputs. Returns [] for the refinance pseudo-preset
- * (it has no scenarios until Phase 7) and for unknown ids.
+ * (it opens the Refinance tab instead of building scenarios) and for
+ * unknown ids.
  */
 export function buildPresetScenarios(presetId, inputs) {
   const base = (name, patch) => {

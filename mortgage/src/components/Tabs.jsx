@@ -12,7 +12,7 @@ const TABS = [
   { id: 'extra', label: 'Extra Payments', built: true },
   { id: 'equity', label: 'Equity', built: true },
   { id: 'scenarios', label: 'Scenarios', built: true },
-  { id: 'refinance', label: 'Refinance & Tools', built: false },
+  { id: 'refinance', label: 'Refinance & Tools', built: true },
   { id: 'payments', label: 'Payments & Reports', built: false },
 ];
 

@@ -289,6 +289,148 @@ describe('typing crash — Phase 6 scenario inputs', () => {
   });
 });
 
+describe('typing crash — Phase 7 refinance & tools inputs', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => cleanup());
+
+  function openRefinance() {
+    fireEvent.click(screen.getByTestId('tab-refinance'));
+  }
+
+  function openTool(id) {
+    fireEvent.click(screen.getByTestId(`tool-nav-${id}`));
+  }
+
+  it('clearing the refinance balance shows the empty state, never a white page', () => {
+    renderApp();
+    openRefinance();
+    fireEvent.change(screen.getByTestId('input-refinance-balance'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-refinance-empty')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-refinance-balance'), { target: { value: '340,000' } });
+    expect(screen.getByTestId('value-refinance-new-payment').textContent).toMatch(/\$1,930/);
+  });
+
+  it('clearing the refinance payment shows the empty state, then restores', () => {
+    renderApp();
+    openRefinance();
+    fireEvent.change(screen.getByTestId('input-refinance-payment'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-refinance-empty')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-refinance-payment'), { target: { value: '2,177' } });
+    expect(screen.getByTestId('value-refinance-monthly-savings').textContent).toMatch(/\$247/);
+  });
+
+  it('clearing the new refinance rate clamps to 0% and still computes', () => {
+    renderApp();
+    openRefinance();
+    fireEvent.change(screen.getByTestId('input-refinance-new-rate'), { target: { value: '' } });
+    expectAppAlive();
+    // 0% over 30 years: payment = balance / 360.
+    expect(screen.getByTestId('value-refinance-new-payment').textContent).toMatch(/\$944/);
+    fireEvent.change(screen.getByTestId('input-refinance-new-rate'), { target: { value: '5.5' } });
+    expect(screen.getByTestId('value-refinance-new-payment').textContent).toMatch(/\$1,930/);
+  });
+
+  it('clearing the remaining months clamps to 1 and still computes', () => {
+    renderApp();
+    openRefinance();
+    fireEvent.change(screen.getByTestId('input-refinance-remaining'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-refinance-new-payment')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-refinance-remaining'), { target: { value: '360' } });
+    expect(screen.getByTestId('value-refinance-new-payment').textContent).toMatch(/\$1,930/);
+  });
+
+  it('clearing the affordability income shows the empty state, then restores', () => {
+    renderApp();
+    openRefinance();
+    openTool('affordability');
+    fireEvent.change(screen.getByTestId('input-afford-income'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-affordability-empty')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-afford-income'), { target: { value: '107,000' } });
+    expect(screen.getByTestId('value-afford-max-price').textContent).toMatch(/\$385,115/);
+  });
+
+  it('clearing the affordability budget means no cap — the estimate still shows', () => {
+    renderApp();
+    openRefinance();
+    openTool('affordability');
+    fireEvent.change(screen.getByTestId('input-afford-budget'), { target: { value: '2,000' } });
+    expect(screen.getByTestId('value-afford-max-price').textContent).toMatch(/\$307,548/);
+    fireEvent.change(screen.getByTestId('input-afford-budget'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-afford-max-price').textContent).toMatch(/\$385,115/);
+  });
+
+  it('clearing the payoff-target years clamps to 1 and still computes', () => {
+    renderApp();
+    openRefinance();
+    openTool('payoff-target');
+    fireEvent.change(screen.getByTestId('input-payoff-target-years'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-payoff-target-extra')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-payoff-target-years'), { target: { value: '20' } });
+    expect(screen.getByTestId('value-payoff-target-extra').textContent).toMatch(/\$383/);
+  });
+
+  it('clearing the recast lump shows the empty state, then restores', () => {
+    renderApp();
+    openRefinance();
+    openTool('recast');
+    fireEvent.change(screen.getByTestId('input-recast-lump'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('status-recast-empty')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('input-recast-lump'), { target: { value: '10,000' } });
+    expect(screen.getByTestId('value-recast-payment').textContent).toMatch(/\$2,113/);
+  });
+
+  it('clearing the new tax still computes (a $0 tax bill)', () => {
+    renderApp();
+    openRefinance();
+    openTool('tax');
+    fireEvent.change(screen.getByTestId('input-tax-new'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-tax-new-total').textContent).toMatch(/\$2,327/);
+    fireEvent.change(screen.getByTestId('input-tax-new'), { target: { value: '5,610' } });
+    expect(screen.getByTestId('value-tax-new-total').textContent).toMatch(/\$2,795/);
+  });
+
+  it('clearing a closing-cost amount drops that line to $0 and still totals', () => {
+    renderApp();
+    openRefinance();
+    openTool('closing');
+    fireEvent.change(screen.getByTestId('input-closing-amount-0'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-closing-total').textContent).toMatch(/\$3,500/);
+    fireEvent.change(screen.getByTestId('input-closing-amount-0'), { target: { value: '2,500' } });
+    expect(screen.getByTestId('value-closing-total').textContent).toMatch(/\$6,000/);
+  });
+
+  it('clearing the ARM simulator rate clamps to 0% and still computes', () => {
+    renderApp();
+    openRefinance();
+    openTool('arm');
+    fireEvent.change(screen.getByTestId('input-arm-tool-rate'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-arm-initial').textContent).toMatch(/\$944/);
+    fireEvent.change(screen.getByTestId('input-arm-tool-rate'), { target: { value: '5.875' } });
+    expect(screen.getByTestId('value-arm-initial').textContent).toMatch(/\$2,011/);
+  });
+
+  it('clearing the comparison rate clamps to 0% and still computes', () => {
+    renderApp();
+    openRefinance();
+    openTool('compare');
+    fireEvent.change(screen.getByTestId('input-compare-rate'), { target: { value: '' } });
+    expectAppAlive();
+    expect(screen.getByTestId('value-compare-1-payment').textContent).toMatch(/\$944/);
+    fireEvent.change(screen.getByTestId('input-compare-rate'), { target: { value: '5.625' } });
+    expect(screen.getByTestId('value-compare-1-payment').textContent).toMatch(/\$1,957/);
+  });
+});
+
 describe('ErrorBoundary', () => {
   afterEach(() => cleanup());
 

@@ -297,3 +297,96 @@ Year 2 at 6%): year-5 value $492,273.51, equity $173,542.35. A scenario
 with its own 0% appreciation: year-5 value stays $425,000.00. An empty
 `extraRules` array on a scenario clears the base's $1,000/yr annual
 extra (base keeps $2,600 extra, scenario $0).
+
+## Phase 7 goldens — Refinance & Tools
+
+### Refinance — engine goldens (exact $2,177.06 payment, tests/tools.test.js)
+
+Current $340,000 @ 6.625%, $2,177.06/mo, 360 mo left → new 5.5% / 30 yr / $5,000 costs:
+new payment $1,930.48, monthly savings $246.58, total interest remaining
+$443,741.60, total interest new $354,972.80, interest saved $88,768.80,
+break-even 21 months, total costs $359,972.80.
+
+### Refinance — keep the remaining term vs restart (year-5 loan)
+
+Current $318,731.16 @ 6.625%, $2,177.06/mo, 300 mo left → new 5.5%, $5,000 costs.
+Total interest staying: $334,386.84 either way.
+
+| Option | Monthly P&I | Total interest | Interest saved | Break-even |
+|---|---|---|---|---|
+| Restart, new 30-yr term | $1,809.72 | $332,768.04 | $1,618.80 | 14 mo |
+| Keep the remaining 300 mo | $1,957.29 | $268,455.84 | $65,931.00 | 23 mo |
+
+Restarting costs $64,312.20 more total interest than keeping the term, for
+$147.57/mo less payment. This is the comparison the tab shows next to the
+monthly savings — a lower payment is never presented without it.
+
+### Refinance — UI goldens (whole-dollar $2,177 payment, tests/phase7-ui.test.jsx)
+
+The Refinance tab's payment input stores whole dollars, like every other
+money input in the app, so its defaults use $2,177/mo rather than the exact
+$2,177.06: new payment $1,930.48, monthly savings $246.52, total interest
+remaining $443,720.00, total interest new $354,972.80, interest saved
+$88,747.20, break-even 21 months. The engine golden above is the exact-math
+pin; the UI golden is the whole-dollar-input pin. Both are tested.
+
+### Affordability — budget cap
+
+$107,000 gross, $537/mo debts, $85,000 down, 6.625%, 30 yr, tax $5,100,
+insurance $1,800, no PMI/HOA. Without a budget the front-end cap binds:
+max loan $300,115.12, max price $385,115.12, front-end DTI 0.28, back-end
+0.3402. With a $2,000/mo personal budget the budget binds instead: max loan
+$222,548.12, max price $307,548.12, estimated payment $2,000.00, front-end
+DTI 0.2243, back-end DTI 0.2845.
+
+### PMI removal — 10% down, $425,000 price, $112/mo PMI, Dec 2026 start
+
+PMI drops in loan month 97 (Dec 2034), after 96 months / $10,752 of PMI.
+At 20% down no PMI is charged, so there is nothing to remove.
+
+### Payoff target — default loan paid off in 20 years (240 mo)
+
+Extra $382.98/mo (already pinned in Tool goldens); applying it pays off
+Dec 2046, saves $169,334.54 of interest, contributes $91,912.34 extra.
+
+### Biweekly — default loan, Dec 8, 2026 start
+
+Half-payment $1,088.53 every 14 days; payoff Nov 2050, $106,228.72 saved,
+$54,426.50 extra contributed. (A Dec 1 start pays off Oct 2050 — the start
+day matters, see Phase 4 goldens.)
+
+### Recast — $10,000 lump on the default loan
+
+New balance $330,000, new payment $2,113.03 (was $2,177.06), $64.03/mo
+saved, $13,050.80 total interest saved. Same rate, same 360-month
+remaining term — the term does not restart.
+
+### Closing costs — default line items
+
+Origination $2,500 + Appraisal $600 + Title $1,200 + Recording $200 +
+Prepaid taxes & insurance $1,500 = $6,000 closing costs; cash to close
+$91,000 ($85,000 down + $6,000 closing − $0 credits).
+
+### Property-tax increase — $5,100 → $5,610/yr
+
+Escrow $575.00 → $617.50/mo; total $2,752.06 → $2,794.56/mo; +$42.50/mo,
++$510.00/yr. P&I never moves — only escrow does.
+
+### Rate & down-payment comparison — default loan
+
+| Option | Monthly P&I | Total interest | Interest saved |
+|---|---|---|---|
+| Current (6.625%, 20% down) | $2,177.06 | $443,740.62 | $0 |
+| Rate 5.625% | $1,957.23 | $364,603.44 | $79,137.18 |
+| Down 10% ($382,500 loan, PMI $112) | $2,449.19 | $499,208.19 | −$55,467.57 |
+
+### ARM simulator — default loan, 5.875% initial, 5 yr fixed, 12-mo interval, +0.25 pp, 11.875% cap
+
+Initial P&I $2,011.23; after the first adjustment (month 61, rate 6.125%)
+$2,059.50; highest payment $2,775.65; total interest $532,247.83 vs
+$443,740.62 fixed at 6.625%. Payoff Dec 2056 either way.
+
+### Interest summary — default loan
+
+Total interest $443,740.62; total principal & interest $783,740.62;
+interest is 130.5% of the $340,000 loan; average $14,791.35/yr.

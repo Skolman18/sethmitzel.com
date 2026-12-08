@@ -22,6 +22,7 @@ import { GUEST_STORAGE_KEY } from './authConfig.js';
 import { sanitizeUiRules } from './extraPlan.js';
 import { sanitizeAppreciationPerYear } from './equityAssumptions.js';
 import { sanitizeScenarios } from './scenarios.js';
+import { sanitizeRefinance, sanitizeAffordability, sanitizeTools } from './toolInputs.js';
 
 // The calculator input keys, with the validation each one gets on load.
 // Ranges mirror the UI clamps in App.jsx (rate 0–25, ARM cap follows the
@@ -60,6 +61,12 @@ const INPUT_SPEC = {
   // Phase 6 — named scenario copies (see scenarios.js). Sanitized as a
   // whole; a corrupt entry falls back to no scenarios.
   scenarios: { kind: 'scenarios' },
+  // Phase 7 — Refinance & Tools inputs (see toolInputs.js). Sanitized
+  // as a whole, like the rule set and the scenarios; a corrupt entry
+  // falls back to the tool defaults, never to a half-loaded state.
+  refinance: { kind: 'refinance' },
+  affordability: { kind: 'affordability' },
+  tools: { kind: 'tools' },
 };
 
 function isValidISODate(value) {
@@ -75,6 +82,9 @@ function sanitizeValue(key, value, fallback) {
   if (spec.kind === 'rules') return sanitizeUiRules(value);
   if (spec.kind === 'scenarios') return sanitizeScenarios(value);
   if (spec.kind === 'equityPerYear') return sanitizeAppreciationPerYear(value);
+  if (spec.kind === 'refinance') return sanitizeRefinance(value);
+  if (spec.kind === 'affordability') return sanitizeAffordability(value);
+  if (spec.kind === 'tools') return sanitizeTools(value);
   if (spec.kind === 'boolean') return typeof value === 'boolean' ? value : fallback;
   if (spec.kind === 'enum') return spec.values.includes(value) ? value : fallback;
   if (spec.kind === 'date') return isValidISODate(value) ? value : fallback;
@@ -107,6 +117,34 @@ export function saveGuestInputs(storage, inputs) {
     // Storage full / unavailable (private mode, quota): guest state is
     // best-effort. The calculator keeps working; nothing is lost that
     // the user cannot re-enter. Never throw from a save.
+  }
+}
+
+// Phase 7 — signed-in users keep their tool inputs locally too: no
+// Phase 2 table fits throwaway tool inputs, so the account save never
+// writes them, and the guest save effect skips signed-in users (it
+// would overwrite the pre-sign-in guest state the import offer reads).
+// This merge-write updates ONLY the tool keys of an EXISTING guest
+// entry, so it can never create a tools-only entry — a tools-only entry
+// would make the import offer appear for a user who never had guest
+// state. When no entry exists, signed-in tool inputs live in memory
+// for the session. Never throws.
+export function saveToolInputs(storage, toolInputs) {
+  try {
+    const raw = storage.getItem(GUEST_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.version !== 1 || typeof parsed.inputs !== 'object' || parsed.inputs === null) return;
+    storage.setItem(
+      GUEST_STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        savedAt: new Date().toISOString(),
+        inputs: { ...parsed.inputs, ...toolInputs },
+      }),
+    );
+  } catch {
+    // Best-effort, same as saveGuestInputs.
   }
 }
 

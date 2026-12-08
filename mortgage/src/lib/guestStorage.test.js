@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { saveGuestInputs, loadGuestInputs, hasGuestInputs, clearGuestInputs, sanitizeGuestInputs } from './guestStorage.js';
+import { saveGuestInputs, saveToolInputs, loadGuestInputs, hasGuestInputs, clearGuestInputs, sanitizeGuestInputs } from './guestStorage.js';
 import { GUEST_STORAGE_KEY } from './authConfig.js';
 
 // In-memory stand-in for localStorage (jsdom's localStorage is also
@@ -39,6 +39,26 @@ const DEFAULTS = {
   appreciationRate: 3,
   appreciationPerYear: {},
   scenarios: [],
+  refinance: {
+    balance: 340000, rate: 6.625, payment: 2177, remainingMonths: 360,
+    newRate: 5.5, newTerm: 30, closingCosts: 5000,
+  },
+  affordability: {
+    income: 107000, debts: 537, down: 85000, rate: 6.625, term: 30,
+    tax: 5100, insurance: 1800, pmi: 0, hoa: 0, budget: 0,
+  },
+  tools: {
+    payoffTargetYears: 20, recastLump: 10000,
+    closingItems: [
+      { name: 'Origination fee', amount: 2500 },
+      { name: 'Appraisal', amount: 600 },
+      { name: 'Title search & insurance', amount: 1200 },
+      { name: 'Recording fees', amount: 200 },
+      { name: 'Prepaid taxes & insurance', amount: 1500 },
+    ],
+    sellerCredits: 0, newTax: 5610, compareRate: 5.625, compareDownPct: 10,
+    armRate: 5.875, armFixed: 5, armInterval: 12, armChange: 0.25, armCap: 11.875,
+  },
 };
 
 describe('guestStorage round-trip', () => {
@@ -181,5 +201,56 @@ describe('guestStorage round-trip', () => {
     const legacy = sanitizeGuestInputs(legacyInputs, DEFAULTS);
     expect(legacy.appreciationRate).toBe(3);
     expect(legacy.appreciationPerYear).toEqual({});
+  });
+
+  it('Phase 7 tool keys round-trip; bad tool state falls back to the defaults', () => {
+    const inputs = {
+      ...DEFAULTS,
+      refinance: { ...DEFAULTS.refinance, newRate: 4.5, newTerm: 15 },
+      affordability: { ...DEFAULTS.affordability, budget: 2000 },
+      tools: { ...DEFAULTS.tools, payoffTargetYears: 15, recastLump: 25000 },
+    };
+    saveGuestInputs(storage, inputs);
+    expect(loadGuestInputs(storage, DEFAULTS)).toEqual(inputs);
+
+    const bad = sanitizeGuestInputs(
+      {
+        ...DEFAULTS,
+        refinance: { balance: -1, rate: 99, remainingMonths: 0 },
+        affordability: 'not an object',
+        tools: { payoffTargetYears: 99, closingItems: [{ name: '', amount: 1 }] },
+      },
+      DEFAULTS,
+    );
+    expect(bad.refinance.balance).toBe(0);
+    expect(bad.refinance.rate).toBe(25);
+    expect(bad.refinance.remainingMonths).toBe(1);
+    expect(bad.affordability).toEqual(DEFAULTS.affordability);
+    expect(bad.tools.payoffTargetYears).toBe(40);
+    expect(bad.tools.closingItems).toEqual(DEFAULTS.tools.closingItems);
+    // A Phase 6 save has no tool keys: loads as the tool defaults.
+    const { refinance: _rf, affordability: _af, tools: _t, ...legacyInputs } = DEFAULTS;
+    const legacy = sanitizeGuestInputs(legacyInputs, DEFAULTS);
+    expect(legacy.refinance).toEqual(DEFAULTS.refinance);
+    expect(legacy.affordability).toEqual(DEFAULTS.affordability);
+    expect(legacy.tools).toEqual(DEFAULTS.tools);
+  });
+
+  it('saveToolInputs updates only the tool keys of an existing entry, never creates one', () => {
+    // No entry yet: a signed-in user's tool edits create nothing (so the
+    // import offer can never be triggered by tool use).
+    saveToolInputs(storage, { refinance: { ...DEFAULTS.refinance, newRate: 4 } });
+    expect(storage.getItem(GUEST_STORAGE_KEY)).toBeNull();
+
+    // With an entry present, only the tool keys change.
+    saveGuestInputs(storage, DEFAULTS);
+    saveToolInputs(storage, { tools: { ...DEFAULTS.tools, recastLump: 25000 } });
+    const loaded = loadGuestInputs(storage, DEFAULTS);
+    expect(loaded.tools.recastLump).toBe(25000);
+    expect(loaded.price).toBe(DEFAULTS.price);
+    expect(loaded.refinance).toEqual(DEFAULTS.refinance);
+    // Corrupt entry: no-op, never throws.
+    storage.setItem(GUEST_STORAGE_KEY, 'not json');
+    expect(() => saveToolInputs(storage, { tools: DEFAULTS.tools })).not.toThrow();
   });
 });
