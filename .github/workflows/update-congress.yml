@@ -1,0 +1,43 @@
+name: Update Congress bills
+on:
+  schedule:
+    - cron: "17 11 * * *"   # every morning, about 5:17 a.m. Central
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/update_congress.py", ".github/workflows/update-congress.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: update-congress
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Pull new votes, bill details and CRS summaries
+        env:
+          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+        run: python scripts/update_congress.py
+      - name: Home-page screenshot (first run only)
+        run: |
+          if [ ! -f shot-congress.png ]; then
+            pip install playwright && python -m playwright install --with-deps chromium
+            python -m http.server 8765 >/dev/null 2>&1 &
+            sleep 2
+            python scripts/shots/congress_shot.py
+          fi
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add congress shot-congress.png 2>/dev/null || git add congress
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Congress bills"
+            git pull --rebase
+            git push
+          fi

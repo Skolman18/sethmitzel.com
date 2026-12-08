@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Congress Tracker — Seth Mitzel</title>
+<meta name="description" content="Every bill Congress votes on, explained in plain English with the official nonpartisan summary and the vote by party.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seth Mitzel">
+<meta property="og:title" content="Congress Tracker">
+<meta property="og:description" content="Every bill Congress votes on, in plain English.">
+<meta property="og:url" content="https://sethmitzel.com/congress.html">
+<meta property="og:image" content="https://sethmitzel.com/shot-congress.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="congress.css?v=1">
+</head>
+<body class="ct-page">
+<header class="ct-top">
+  <div class="ct-wrap ct-top-in">
+    <a class="ct-brand" href="./congress.html"><b>Congress Tracker</b><small>SethMitzel.com</small></a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a class="ct-hide-sm" href="./cabinet-builder.html">Cabinet</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="ct-hero">
+    <div class="ct-wrap">
+      <p class="ct-eyebrow" id="ct-congress">The 119th Congress</p>
+      <h1>Every Vote in Congress, in Plain English</h1>
+      <p class="ct-lede">Each bill the House or Senate votes on, with what it does, the key points, and how each party voted. No spin, just the facts.</p>
+      <div class="ct-stats" aria-live="polite">
+        <div class="ct-stat"><b id="ct-s-bills">—</b><span>Bills voted on</span></div>
+        <div class="ct-stat"><b id="ct-s-law">—</b><span>Became law</span></div>
+        <div class="ct-stat"><b id="ct-s-upd">—</b><span>Last updated</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ct-wrap">
+    <form class="ct-tools" id="ct-tools" role="search" onsubmit="return false">
+      <div class="ct-field ct-search">
+        <label for="ct-q">Search bills</label>
+        <input id="ct-q" type="search" placeholder="Name, number, or topic (e.g. H.R. 1, border, farm)" autocomplete="off">
+      </div>
+      <div class="ct-field">
+        <label for="ct-chamber">Chamber</label>
+        <select id="ct-chamber">
+          <option value="">House &amp; Senate</option>
+          <option value="House">House votes</option>
+          <option value="Senate">Senate votes</option>
+        </select>
+      </div>
+      <div class="ct-field">
+        <label for="ct-status">Status</label>
+        <select id="ct-status"><option value="">Any status</option></select>
+      </div>
+      <div class="ct-field">
+        <label for="ct-topic">Topic</label>
+        <select id="ct-topic"><option value="">All topics</option></select>
+      </div>
+      <div class="ct-toggle">
+        <label><input type="checkbox" id="ct-rules"> Show House rules (procedural votes that set up debate)</label>
+        <span class="ct-count" id="ct-count" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <div class="ct-list" id="ct-list"><div class="ct-loading">Loading bills…</div></div>
+    <button class="ct-btn ct-more" id="ct-more" hidden>Show more bills</button>
+
+    <section class="ct-about" aria-label="About this tracker">
+      <div>
+        <h3>What's here</h3>
+        <p>Every bill or resolution that got a recorded floor vote in the House or Senate this Congress. It updates every morning.</p>
+      </div>
+      <div>
+        <h3>Where summaries come from</h3>
+        <p>Summaries and key points come from the Congressional Research Service at the Library of Congress, which is nonpartisan. A new bill shows “summary pending” until CRS publishes one.</p>
+      </div>
+      <div>
+        <h3>Where votes come from</h3>
+        <p>Vote counts come straight from the Clerk of the House and the U.S. Senate. Every vote links to the official record.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="ct-foot">
+  <div class="ct-wrap"><p>© 2026 Seth Mitzel · Data: Congress.gov, Clerk of the House, U.S. Senate</p></div>
+</footer>
+<script src="congress.js?v=1"></script>
+<script>CT.list();</script>
+</body>
+</html>
