@@ -1,1 +1,5 @@
+NFL: 0 coaches without a Wikipedia career to look up
+College: 9 coaches without a Wikipedia career to look up
+  Eastern Washington Eagles: 20 bio links, 0/8 careers found
+  Florida Gators: 112 bio links, 0/1 careers found
 Merged 1085 careers from team bios / Grokipedia into coaching-history.json (2526 of 4744 coaches now have a career on file)
