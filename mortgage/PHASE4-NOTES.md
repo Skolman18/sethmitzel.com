@@ -99,15 +99,32 @@ updated to the new hashed filenames. Old bundles are left in `assets/`
 ## Live verification (Dec 8, 2026)
 
 Built with NO env vars, so the live build is the config-off state.
-After push + Pages deploy lag, https://sethmitzel.com/mortgage.html
-(with a cache-busting query) must render: Overview landing at the
-defaults ($2,752/mo, $2,177 P&I, $340,000 loan, Dec 2056 payoff),
-Calculator tab unchanged at the defaults, and the **Extra Payments tab
-enabled** with all five shapes working — monthly $200 preset shows
-$110,616 saved / Aug 2050 / 76 payments eliminated; biweekly shows the
-$1,088.53 half-payment; annual $1,000 shows Dec 2053; lump and per-year
-forms add rows and update the results; the lender note is present; no
-sign-in button, no guest banner.
+Pushed as commit `92e58260` (24 files via the GitHub connector
+snapshot-push); Pages deployed the new bundle within ~2 minutes.
+
+Verified against the LIVE bytes: the deployed `mortgage.html`
+(cache-busted fetch) references `assets/index-C4uflX1i.js` +
+`index-PBV8HgJV.css`, and the downloaded live bundle is SHA-256
+identical (`56139fad…`) to the build output. The bundle was then
+rendered in a real Chromium (Playwright, local copy of the identical
+bytes — the VM's egress proxy cannot serve a scripted browser
+directly, so the parent agent's browser is the remaining independent
+check) with these confirmed results, zero JS errors:
+
+- Overview landing at the defaults: $340,000 loan, $85,000 equity,
+  Dec 2056 payoff. Calculator tab: **$2,752/mo total, $2,177 P&I,
+  $340,000 loan, Dec 2056 payoff** — unchanged from Phase 3.
+- **Extra Payments tab enabled** (not Planned). Monthly $200 preset:
+  **$110,616 saved / Aug 2050 / 76 payments eliminated / $56,600
+  total extra**, with the deterministic explanation rendering
+  correctly. Biweekly: **$1,088.53** half-payment shown, **Nov 2050
+  payoff, $106,229 saved**. Annual $1,000: **Dec 2053**. Lump sum
+  $5,000 (2027-06-15): **Sep 2055**. Per-year table adds rows and
+  updates the results. Lender note present. The savings strip and
+  dashboard payoff follow the active plan.
+- No sign-in button, no guest banner (config-off, as expected).
+- Only console noise: the Google Fonts fetch (egress proxy in this
+  VM, cosmetic) and one 404 (favicon/manifest) — no application errors.
 
 ## Still blocked on project creation (unchanged from Phase 2/3)
 
