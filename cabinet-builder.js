@@ -86,8 +86,10 @@
     renderSug();
   }
 
+  const STATES = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" "));
   function matches(p) {
     if (!q) return true;
+    if (q.length === 2 && STATES.has(q.toUpperCase())) return p.st === q.toUpperCase(); // "ND" = everyone from North Dakota
     const hay = `${p.name} ${p.title} ${p.st} ${TAB_NAME[p.grp]}`.toLowerCase();
     return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
   }
