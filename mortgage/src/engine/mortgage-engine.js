@@ -1,0 +1,747 @@
+/**
+ * mortgage-engine.js — framework-free pure calculation engine for the
+ * mortgage planning platform (sethmitzel.com).
+ *
+ * ZERO dependencies. No React, no DOM, no I/O. All functions take plain
+ * inputs and return plain data; the UI never computes balances itself.
+ *
+ * =====================================================================
+ * CONVENTIONS (the whole file follows these; changing one changes the
+ * golden values in GOLDEN.md)
+ * =====================================================================
+ * - INTERFACE is integer cents: every money value that goes in or out
+ *   is integer cents; rates are percent numbers (e.g. 6.625 means
+ *   6.625%/yr); dates are ISO strings ('YYYY-MM-DD').
+ * - THE LOOP RUNS IN FLOAT DOLLARS, exactly like the decompiled vl()
+ *   in the plan §1.4 (the live app's own math). Money is converted to
+ *   integer cents ONLY at the output boundary, with round-half-away-
+ *   from-zero. This is what reproduces the live app's displayed totals
+ *   exactly (plan §1.5: total interest $443,740.62 on the default loan).
+ *   An earlier draft rounded each month's interest to the cent inside
+ *   the loop; that drifted the 30-year total interest to $443,739 —
+ *   $2 off the live app — so per-month cent rounding was rejected.
+ * - Monthly interest (float) = balance * annualRatePct / 1200, computed
+ *   on the actual balance each month. principal = payment - interest.
+ * - The regular payment is the standard amortizing payment Sl() in
+ *   float dollars; monthlyPayment() returns it rounded to whole cents.
+ *   The exact payment on the default loan is $2,177.0573, so it rounds
+ *   UP to $2,177.06 in every monthly row. That creates a documented
+ *   rounding seam (see below), not an error.
+ * - Final payment: the scheduled payment is capped at balance + interest
+ *   so the borrower never overpays; the loop stops when the balance
+ *   falls to $0.005 (the current app's threshold), so the loan always
+ *   reaches $0 at or before the end of term. Extra payments can shorten
+ *   the loan.
+ * - PMI is charged in a month when that month's BEGINNING balance exceeds
+ *   80% of the ORIGINAL home price (float comparison, as in vl()). It is
+ *   a flat user-entered monthly amount and is NEVER added to the balance.
+ * - Escrow = (taxAnnual + insuranceAnnual) / 12 per month. It is never
+ *   in the balance and never changes amortization.
+ * - Extra principal is applied AFTER the regular principal in its month,
+ *   capped at the remaining balance, and each rule fires at most once
+ *   per month, so an extra is never counted twice.
+ * - ARM: after the fixed period, at the first month of each adjustment
+ *   interval the rate moves by changePp, clamped to [0, lifetimeCapPct],
+ *   and the payment is re-amortized over the remaining term. The
+ *   monthlyPaymentCents reported by buildSchedule is the INITIAL payment
+ *   (same as the current app).
+ * - Payment dates are the 1st of each month starting from the start
+ *   month. startDate defaults to today. The payoff date follows the
+ *   current app's convention: start month + payoffMonths months, day 1
+ *   (i.e. the month after the final payment for a full-term loan).
+ * - THE ROUNDING SEAM: because each monthly row is rounded to cents
+ *   independently, the sum of the rounded rows can differ from the
+ *   displayed (float) totals by up to ~$1 on a 30-year loan — e.g. on
+ *   the default loan the 360 rounded payments sum to $783,741.60 while
+ *   the true total is $783,740.62, because $2,177.0573 rounds up to
+ *   $2,177.06 every month (98 cents over 360 months). Likewise a single
+ *   row's payment can differ from principal + interest by 1 cent. The
+ *   displayed totals are the exact §1.5 goldens; the rows are the exact
+ *   float loop rounded per row. Tests assert the seam stays within
+ *   these bounds instead of pretending it is zero.
+ * - Yearly rows are aggregated from the UNROUNDED float monthly rows
+ *   and then converted to cents, so the yearly table's column totals
+ *   match the displayed totals (within 1-2 cents). The public
+ *   yearlySummary() aggregates whatever rows it is given; given the
+ *   rounded monthly rows it agrees with the schedule's yearly rows to
+ *   within the same seam.
+ * - Validation: invalid inputs throw RangeError with a clear message
+ *   (principal <= 0, term <= 0 or non-integer months, home price <= 0,
+ *   negative tax / insurance / PMI / extra amounts, bad extra rules,
+ *   bad dates). A negative annual rate is clamped to 0, matching the
+ *   current app. Affordability uses standard 28% front-end / 36%
+ *   back-end DTI caps.
+ * =====================================================================
+ */
+
+const MONTH_NAMES = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+/** Round a finite number to integer cents, half away from zero. */
+export function roundHalfAwayFromZero(value) {
+  if (!Number.isFinite(value)) throw new RangeError(`roundHalfAwayFromZero: not finite: ${value}`);
+  return Math.sign(value) * Math.round(Math.abs(value));
+}
+
+/** Convert float dollars to integer cents (the output boundary). */
+function dollarsToCents(dollars) {
+  return roundHalfAwayFromZero(dollars * 100);
+}
+
+/** Coerce a money input to integer cents (rounds half away from zero). */
+function toCents(value, name) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new RangeError(`${name} must be a finite number, got ${value}`);
+  }
+  return roundHalfAwayFromZero(value);
+}
+
+function toNonNegativeCents(value, name) {
+  const cents = toCents(value, name);
+  if (cents < 0) throw new RangeError(`${name} must be >= 0, got ${value}`);
+  return cents;
+}
+
+/** Parse an ISO date ('YYYY-MM-DD') or null; returns { year, month0, day }. */
+function parseISODate(value, name) {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new RangeError(`${name} must be an ISO date 'YYYY-MM-DD', got ${value}`);
+  }
+  const year = Number(value.slice(0, 4));
+  const month0 = Number(value.slice(5, 7)) - 1;
+  const day = Number(value.slice(8, 10));
+  if (month0 < 0 || month0 > 11 || day < 1 || day > 31) {
+    throw new RangeError(`${name} is not a valid date: ${value}`);
+  }
+  return { year, month0, day };
+}
+
+function todayParts() {
+  const now = new Date();
+  return { year: now.getFullYear(), month0: now.getMonth(), day: now.getDate() };
+}
+
+/** Add n months to a (year, month0) pair. */
+function addMonths(year, month0, n) {
+  const total = year * 12 + month0 + n;
+  return { year: Math.floor(total / 12), month0: ((total % 12) + 12) % 12 };
+}
+
+function isoFirstOfMonth(year, month0) {
+  return `${String(year).padStart(4, '0')}-${String(month0 + 1).padStart(2, '0')}-01`;
+}
+
+function monthLabel(year, month0) {
+  return `${MONTH_NAMES[month0]} ${year}`;
+}
+
+function clampRate(ratePct) {
+  if (typeof ratePct !== 'number' || !Number.isFinite(ratePct)) {
+    throw new RangeError(`annualRatePct must be a finite number, got ${ratePct}`);
+  }
+  return Math.max(0, ratePct);
+}
+
+function validateArm(arm) {
+  if (arm === null || arm === undefined) return null;
+  if (typeof arm !== 'object') throw new RangeError('arm must be an object or null');
+  const { initialRatePct, fixedYears, adjustEveryMonths, changePp, lifetimeCapPct } = arm;
+  const fixed = Number(fixedYears);
+  if (!Number.isFinite(fixed) || fixed < 0) {
+    throw new RangeError(`arm.fixedYears must be a finite number >= 0, got ${fixedYears}`);
+  }
+  const interval = Number(adjustEveryMonths);
+  if (!Number.isInteger(interval) || interval < 1) {
+    throw new RangeError(`arm.adjustEveryMonths must be a positive integer, got ${adjustEveryMonths}`);
+  }
+  const cap = Number(lifetimeCapPct);
+  if (!Number.isFinite(cap) || cap < 0) {
+    throw new RangeError(`arm.lifetimeCapPct must be a finite number >= 0, got ${lifetimeCapPct}`);
+  }
+  const change = Number(changePp);
+  if (!Number.isFinite(change)) {
+    throw new RangeError(`arm.changePp must be a finite number, got ${changePp}`);
+  }
+  return {
+    initialRatePct: clampRate(initialRatePct),
+    fixedYears: fixed,
+    adjustEveryMonths: interval,
+    changePp: change,
+    lifetimeCapPct: cap,
+  };
+}
+
+/**
+ * Normalize + validate a buildSchedule/applyExtraPayments input.
+ * extraAnnualCents is accepted here but applyExtraPayments ignores it
+ * (its extraRules replace it — see that function).
+ */
+function normalizeScheduleInput(input) {
+  if (input === null || typeof input !== 'object') {
+    throw new RangeError('input must be an object');
+  }
+  const principalCents = toCents(input.principalCents, 'principalCents');
+  if (principalCents <= 0) {
+    throw new RangeError(`principalCents must be > 0, got ${input.principalCents}`);
+  }
+  const termYears = Number(input.termYears);
+  if (!Number.isFinite(termYears) || termYears <= 0) {
+    throw new RangeError(`termYears must be > 0, got ${input.termYears}`);
+  }
+  const months = termYears * 12;
+  if (!Number.isInteger(months)) {
+    throw new RangeError(`termYears must give a whole number of months, got ${input.termYears}`);
+  }
+  const homePriceCents = toCents(
+    input.homePriceCents === undefined ? input.principalCents : input.homePriceCents,
+    'homePriceCents',
+  );
+  if (homePriceCents <= 0) {
+    throw new RangeError(`homePriceCents must be > 0, got ${input.homePriceCents}`);
+  }
+  const start = parseISODate(input.startDate ?? null, 'startDate') ?? todayParts();
+  return {
+    principalCents,
+    annualRatePct: clampRate(input.annualRatePct),
+    termYears,
+    months,
+    taxAnnualCents: toNonNegativeCents(input.taxAnnualCents ?? 0, 'taxAnnualCents'),
+    insuranceAnnualCents: toNonNegativeCents(input.insuranceAnnualCents ?? 0, 'insuranceAnnualCents'),
+    pmiMonthlyCents: toNonNegativeCents(input.pmiMonthlyCents ?? 0, 'pmiMonthlyCents'),
+    homePriceCents,
+    extraAnnualCents: toNonNegativeCents(input.extraAnnualCents ?? 0, 'extraAnnualCents'),
+    arm: validateArm(input.arm ?? null),
+    startYear: start.year,
+    startMonth0: start.month0,
+  };
+}
+
+/** Validate one extra-payment rule; returns a normalized copy. */
+function normalizeExtraRule(rule, index) {
+  const where = `extraRules[${index}]`;
+  if (rule === null || typeof rule !== 'object') {
+    throw new RangeError(`${where} must be an object`);
+  }
+  if (!['annual', 'monthly', 'lump'].includes(rule.kind)) {
+    throw new RangeError(`${where}.kind must be 'annual', 'monthly' or 'lump', got ${rule.kind}`);
+  }
+  const amountCents = toCents(rule.amountCents, `${where}.amountCents`);
+  if (amountCents < 0) {
+    throw new RangeError(`${where}.amountCents must be >= 0, got ${rule.amountCents}`);
+  }
+  const startMonth = rule.startMonth === undefined ? null : Number(rule.startMonth);
+  const endMonth = rule.endMonth === undefined ? null : Number(rule.endMonth);
+  if (startMonth !== null && (!Number.isInteger(startMonth) || startMonth < 1)) {
+    throw new RangeError(`${where}.startMonth must be a positive integer, got ${rule.startMonth}`);
+  }
+  if (endMonth !== null && (!Number.isInteger(endMonth) || endMonth < 1)) {
+    throw new RangeError(`${where}.endMonth must be a positive integer, got ${rule.endMonth}`);
+  }
+  if (startMonth !== null && endMonth !== null && endMonth < startMonth) {
+    throw new RangeError(`${where}.endMonth (${rule.endMonth}) is before startMonth (${rule.startMonth})`);
+  }
+  const out = { kind: rule.kind, amountCents, startMonth, endMonth };
+  if (rule.kind === 'annual') {
+    const month = rule.month === undefined ? 12 : Number(rule.month);
+    if (!Number.isInteger(month) || month < 1 || month > 12) {
+      throw new RangeError(`${where}.month must be an integer 1-12 for annual rules, got ${rule.month}`);
+    }
+    out.month = month;
+  }
+  if (rule.kind === 'lump') {
+    const month = rule.month === undefined ? startMonth : Number(rule.month);
+    if (month === null || !Number.isInteger(month) || month < 1) {
+      throw new RangeError(`${where}.month must be a positive integer for lump rules, got ${rule.month}`);
+    }
+    out.month = month;
+  }
+  return out;
+}
+
+/** Does a normalized rule fire in absolute month m (1-based)? */
+function ruleAppliesInMonth(rule, m) {
+  if (rule.startMonth !== null && m < rule.startMonth) return false;
+  if (rule.endMonth !== null && m > rule.endMonth) return false;
+  if (rule.kind === 'monthly') return true;
+  if (rule.kind === 'annual') return ((m - 1) % 12) + 1 === rule.month;
+  return m === rule.month; // lump
+}
+
+/** Standard amortizing payment Sl() in float dollars (plan §1.4). */
+function slPayment(principalDollars, ratePct, n) {
+  const r = Math.max(0, ratePct) / 1200;
+  if (r === 0) return principalDollars / n;
+  return (principalDollars * r) / (1 - Math.pow(1 + r, -n));
+}
+
+/**
+ * Standard amortizing monthly P&I payment, in integer cents.
+ * Zero rate -> round(principal / n). Rounding is half away from zero.
+ */
+export function monthlyPayment(principalCents, annualRatePct, nPayments) {
+  const principal = toCents(principalCents, 'principalCents');
+  if (principal <= 0) {
+    throw new RangeError(`principalCents must be > 0, got ${principalCents}`);
+  }
+  const n = Number(nPayments);
+  if (!Number.isInteger(n) || n < 1) {
+    throw new RangeError(`nPayments must be a positive integer, got ${nPayments}`);
+  }
+  const rate = clampRate(annualRatePct);
+  return dollarsToCents(slPayment(principal / 100, rate, n));
+}
+
+/**
+ * Payoff date for a loan starting startDateISO that runs payoffMonths
+ * months: start month + payoffMonths months, day 1 — the current app's
+ * convention (today + N months, day 1). Returns { iso, label } where
+ * label is 'Mon YYYY'.
+ */
+export function payoffDate(startDateISO, payoffMonths) {
+  const n = Number(payoffMonths);
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError(`payoffMonths must be a non-negative integer, got ${payoffMonths}`);
+  }
+  const start = parseISODate(startDateISO ?? null, 'startDateISO') ?? todayParts();
+  const { year, month0 } = addMonths(start.year, start.month0, n);
+  return { iso: isoFirstOfMonth(year, month0), label: monthLabel(year, month0) };
+}
+
+/** Convert one float-dollar monthly row to integer cents (output boundary). */
+function monthlyRowToCents(row) {
+  return {
+    n: row.n,
+    dateISO: row.dateISO,
+    paymentCents: dollarsToCents(row.payment),
+    principalCents: dollarsToCents(row.principal),
+    interestCents: dollarsToCents(row.interest),
+    extraCents: dollarsToCents(row.extra),
+    pmiCents: dollarsToCents(row.pmi),
+    escrowCents: dollarsToCents(row.escrow),
+    balanceCents: dollarsToCents(row.balance),
+  };
+}
+
+/**
+ * Aggregate FLOAT monthly rows into yearly rows (12-month groups from the
+ * first payment month), converting to cents at the output boundary.
+ * `year` is the calendar year of the group's first month. paidCents is
+ * derived from the row's own rounded fields so each yearly row reconciles
+ * internally.
+ */
+function yearlySummaryFromFloat(floatRows) {
+  const yearly = [];
+  for (let i = 0; i < floatRows.length; i += 12) {
+    const group = floatRows.slice(i, i + 12);
+    const first = group[0];
+    const last = group[group.length - 1];
+    const principalCents = dollarsToCents(group.reduce((s, r) => s + r.principal, 0));
+    const interestCents = dollarsToCents(group.reduce((s, r) => s + r.interest, 0));
+    const extraCents = dollarsToCents(group.reduce((s, r) => s + r.extra, 0));
+    const housingCents = dollarsToCents(group.reduce((s, r) => s + r.pmi + r.escrow, 0));
+    yearly.push({
+      yearIndex: yearly.length + 1,
+      year: Number(first.dateISO.slice(0, 4)),
+      beginningCents: dollarsToCents(first.balance + first.principal + first.extra),
+      principalCents,
+      interestCents,
+      extraCents,
+      housingCents,
+      paidCents: principalCents + interestCents + extraCents + housingCents,
+      endingCents: dollarsToCents(last.balance),
+    });
+  }
+  return yearly;
+}
+
+/**
+ * Core schedule builder shared by buildSchedule and applyExtraPayments.
+ * `norm` is a normalized input; `extraRules` are normalized rules.
+ * The loop is the float-dollar vl() from plan §1.4; cents appear only
+ * at the output boundary. Each rule fires at most once per month and is
+ * capped at the remaining balance, so extra principal is never counted
+ * twice.
+ */
+function buildWithRules(norm, extraRules) {
+  const { months } = norm;
+  const principalD = norm.principalCents / 100;
+  const homePriceD = norm.homePriceCents / 100;
+  const taxD = norm.taxAnnualCents / 100;
+  const insuranceD = norm.insuranceAnnualCents / 100;
+  const pmiD = norm.pmiMonthlyCents / 100;
+  const initialRate = norm.arm ? norm.arm.initialRatePct : norm.annualRatePct;
+  let rate = initialRate;
+  let payment = slPayment(principalD, initialRate, months);
+  const escrowD = (taxD + insuranceD) / 12;
+  const fixedMonths = norm.arm ? norm.arm.fixedYears * 12 : 0;
+
+  let balance = principalD;
+  const floatRows = [];
+
+  for (let m = 1; m <= months && balance > 0.005; m += 1) {
+    const beginningBalance = balance;
+
+    // ARM adjustment: first month after the fixed period, then every interval.
+    if (
+      norm.arm
+      && m > fixedMonths
+      && (m - fixedMonths - 1) % norm.arm.adjustEveryMonths === 0
+    ) {
+      rate = Math.min(Math.max(rate + norm.arm.changePp, 0), norm.arm.lifetimeCapPct);
+      payment = slPayment(balance, rate, months - m + 1);
+    }
+
+    const interest = balance * (rate / 1200);
+    // Final payment is capped at balance + interest so the borrower never
+    // overpays and the balance never goes negative.
+    const scheduled = Math.min(balance + interest, payment);
+    const principalPart = Math.max(0, scheduled - interest);
+    balance -= principalPart;
+
+    let extra = 0;
+    for (const rule of extraRules) {
+      if (balance <= 0) break;
+      if (ruleAppliesInMonth(rule, m)) {
+        const applied = Math.min(balance, rule.amountCents / 100);
+        balance -= applied;
+        extra += applied;
+      }
+    }
+
+    const pmi = beginningBalance > homePriceD * 0.8 ? pmiD : 0;
+    const { year, month0 } = addMonths(norm.startYear, norm.startMonth0, m - 1);
+    floatRows.push({
+      n: m,
+      dateISO: isoFirstOfMonth(year, month0),
+      payment: scheduled,
+      principal: principalPart,
+      interest,
+      extra,
+      pmi,
+      escrow: escrowD,
+      balance,
+    });
+  }
+
+  const payoffMonths = floatRows.length;
+  const payoff = payoffDate(
+    isoFirstOfMonth(norm.startYear, norm.startMonth0),
+    payoffMonths,
+  );
+  const totalPI = floatRows.reduce((s, r) => s + r.payment, 0);
+  const totalExtra = floatRows.reduce((s, r) => s + r.extra, 0);
+  const totalPrincipal = floatRows.reduce((s, r) => s + r.principal + r.extra, 0);
+  const totalInterest = floatRows.reduce((s, r) => s + r.interest, 0);
+  const totalHousing = floatRows.reduce((s, r) => s + r.pmi + r.escrow, 0);
+
+  return {
+    monthlyPaymentCents: monthlyPayment(norm.principalCents, initialRate, months),
+    escrowMonthlyCents: dollarsToCents(escrowD),
+    payoffMonths,
+    payoffDateISO: payoff.iso,
+    payoffDateLabel: payoff.label,
+    totalPrincipalCents: dollarsToCents(totalPrincipal),
+    totalInterestCents: dollarsToCents(totalInterest),
+    totalPaidCents: dollarsToCents(totalPI + totalExtra + totalHousing),
+    totalHousingCents: dollarsToCents(totalHousing),
+    monthly: floatRows.map(monthlyRowToCents),
+    yearly: yearlySummaryFromFloat(floatRows),
+  };
+}
+
+/**
+ * Full amortization schedule for one mortgage.
+ * input: { principalCents, annualRatePct, termYears,
+ *   taxAnnualCents=0, insuranceAnnualCents=0, pmiMonthlyCents=0,
+ *   homePriceCents (= principalCents if omitted), extraAnnualCents=0,
+ *   arm=null | { initialRatePct, fixedYears, adjustEveryMonths, changePp,
+ *   lifetimeCapPct }, startDate=null (ISO; default today) }.
+ * The single annual extra is applied at month 12 of each year, after the
+ * regular principal, capped at the remaining balance — exactly the current
+ * app's behavior.
+ */
+export function buildSchedule(input) {
+  const norm = normalizeScheduleInput(input);
+  const rules = norm.extraAnnualCents > 0
+    ? [{ kind: 'annual', amountCents: norm.extraAnnualCents, month: 12, startMonth: null, endMonth: null }]
+    : [];
+  return buildWithRules(norm, rules);
+}
+
+/**
+ * Schedule with arbitrary extra-payment rules. extraRules:
+ *   [{ kind: 'annual' | 'monthly' | 'lump', amountCents,
+ *      month? (annual: month-of-year 1-12, default 12; lump: absolute
+ *      month, required unless startMonth is given),
+ *      startMonth?, endMonth? }]
+ * NOTE: extraRules REPLACE any extraAnnualCents in baseInput — they are
+ * not added to it — so an extra is never counted twice.
+ */
+export function applyExtraPayments(baseInput, extraRules) {
+  const norm = normalizeScheduleInput(baseInput);
+  if (!Array.isArray(extraRules)) {
+    throw new RangeError('extraRules must be an array');
+  }
+  const rules = extraRules.map((r, i) => normalizeExtraRule(r, i));
+  return buildWithRules(norm, rules);
+}
+
+/**
+ * Aggregate monthly rows (integer cents) into yearly rows (12-month
+ * groups from the first payment month). `year` is the calendar year of
+ * the group's first month.
+ * Returns [{ yearIndex, year, beginningCents, principalCents,
+ * interestCents, extraCents, housingCents, paidCents, endingCents }].
+ * Note: buildSchedule's own yearly rows are aggregated from the
+ * unrounded float rows so their column totals match the displayed
+ * totals; aggregating the rounded monthly rows with this function agrees
+ * to within the rounding seam (see the header comment).
+ */
+export function yearlySummary(monthlyRows) {
+  if (!Array.isArray(monthlyRows)) {
+    throw new RangeError('monthlyRows must be an array');
+  }
+  const yearly = [];
+  for (let i = 0; i < monthlyRows.length; i += 12) {
+    const group = monthlyRows.slice(i, i + 12);
+    const first = group[0];
+    const last = group[group.length - 1];
+    // paidCents is derived from the row's own fields so each yearly row
+    // reconciles internally (the sum of the rounded monthly payments can
+    // differ from it by the per-row rounding seam, up to 1c per month).
+    const principalCents = group.reduce((s, r) => s + r.principalCents, 0);
+    const interestCents = group.reduce((s, r) => s + r.interestCents, 0);
+    const extraCents = group.reduce((s, r) => s + r.extraCents, 0);
+    const housingCents = group.reduce((s, r) => s + r.pmiCents + r.escrowCents, 0);
+    yearly.push({
+      yearIndex: yearly.length + 1,
+      year: Number(first.dateISO.slice(0, 4)),
+      beginningCents: first.balanceCents + first.principalCents + first.extraCents,
+      principalCents,
+      interestCents,
+      extraCents,
+      housingCents,
+      paidCents: principalCents + interestCents + extraCents + housingCents,
+      endingCents: last.balanceCents,
+    });
+  }
+  return yearly;
+}
+
+/**
+ * Equity projection. yearlyBalances: [{ year, balanceCents }] — end-of-year
+ * balances, years 1..N in order (the `year` is carried through as a label).
+ * homeValueCents is the value at purchase; appreciationPct compounds once
+ * per year and NEVER changes the mortgage balance.
+ * originalPrincipalCents (optional): when given, principalReductionCents is
+ * measured from origination; otherwise it is measured from the first
+ * balance supplied (and is 0 for that first row).
+ * Returns per-year [{ year, homeValueCents, balanceCents, equityCents,
+ * principalReductionCents, appreciationCents }].
+ */
+export function equityProjection({ yearlyBalances, homeValueCents, appreciationPct, originalPrincipalCents = null }) {
+  if (!Array.isArray(yearlyBalances) || yearlyBalances.length === 0) {
+    throw new RangeError('yearlyBalances must be a non-empty array');
+  }
+  const homeValue = toCents(homeValueCents, 'homeValueCents');
+  if (homeValue <= 0) throw new RangeError(`homeValueCents must be > 0, got ${homeValueCents}`);
+  const ap = Number(appreciationPct);
+  if (!Number.isFinite(ap)) {
+    throw new RangeError(`appreciationPct must be a finite number, got ${appreciationPct}`);
+  }
+  const baseline = originalPrincipalCents === null
+    ? toCents(yearlyBalances[0].balanceCents, 'yearlyBalances[0].balanceCents')
+    : toCents(originalPrincipalCents, 'originalPrincipalCents');
+  return yearlyBalances.map((entry, i) => {
+    const balance = toCents(entry.balanceCents, `yearlyBalances[${i}].balanceCents`);
+    if (balance < 0) throw new RangeError(`yearlyBalances[${i}].balanceCents must be >= 0`);
+    const yearsElapsed = i + 1;
+    const value = roundHalfAwayFromZero(homeValue * Math.pow(1 + ap / 100, yearsElapsed));
+    return {
+      year: entry.year,
+      homeValueCents: value,
+      balanceCents: balance,
+      equityCents: value - balance,
+      principalReductionCents: baseline - balance,
+      appreciationCents: value - homeValue,
+    };
+  });
+}
+
+/**
+ * Compare scenarios against a base input. scenarios: [{ name, overrides }]
+ * merged over baseInput. The base is always the first entry, named 'Base'.
+ * yearsSaved is (basePayoffMonths - scenarioPayoffMonths) / 12, rounded to
+ * 2 decimals. interestSavedCents is base total interest minus the
+ * scenario's total interest (negative when a scenario costs more interest).
+ */
+export function compareScenarios(baseInput, scenarios) {
+  if (!Array.isArray(scenarios)) throw new RangeError('scenarios must be an array');
+  const base = buildSchedule(baseInput);
+  const toEntry = (name, sched) => ({
+    name,
+    monthlyPaymentCents: sched.monthlyPaymentCents,
+    totalPrincipalCents: sched.totalPrincipalCents,
+    totalInterestCents: sched.totalInterestCents,
+    interestSavedCents: base.totalInterestCents - sched.totalInterestCents,
+    extraContributedCents: sched.monthly.reduce((s, r) => s + r.extraCents, 0),
+    payoffDateISO: sched.payoffDateISO,
+    payoffMonths: sched.payoffMonths,
+    yearsSaved: Math.round(((base.payoffMonths - sched.payoffMonths) / 12) * 100) / 100,
+  });
+  const entries = [toEntry('Base', base)];
+  for (const scenario of scenarios) {
+    if (!scenario || typeof scenario !== 'object' || typeof scenario.name !== 'string') {
+      throw new RangeError('each scenario must be an object with a string name');
+    }
+    entries.push(toEntry(scenario.name, buildSchedule({ ...baseInput, ...(scenario.overrides ?? {}) })));
+  }
+  return entries;
+}
+
+/**
+ * Refinance comparison. All amounts in cents; rates in percent.
+ * totalInterestRemaining assumes the current payment stays constant for the
+ * remaining term (payment x remainingMonths - balance); it differs from an
+ * exact schedule's interest total by the final-payment remainder (a few
+ * dollars on a typical loan) — see GOLDEN.md.
+ * breakEvenMonths is the ceiling of closingCosts / monthlySavings, or null
+ * when the new payment is not lower (it never breaks even).
+ * totalCostsCents = total interest on the new loan + closing costs.
+ */
+export function refinance({
+  currentBalanceCents, currentRatePct, currentPaymentCents, remainingMonths,
+  newRatePct, newTermYears, closingCostsCents,
+}) {
+  const balance = toCents(currentBalanceCents, 'currentBalanceCents');
+  if (balance <= 0) throw new RangeError(`currentBalanceCents must be > 0, got ${currentBalanceCents}`);
+  const currentPayment = toCents(currentPaymentCents, 'currentPaymentCents');
+  if (currentPayment <= 0) throw new RangeError(`currentPaymentCents must be > 0, got ${currentPaymentCents}`);
+  const rem = Number(remainingMonths);
+  if (!Number.isInteger(rem) || rem < 1) {
+    throw new RangeError(`remainingMonths must be a positive integer, got ${remainingMonths}`);
+  }
+  const newTerm = Number(newTermYears);
+  if (!Number.isFinite(newTerm) || newTerm <= 0) {
+    throw new RangeError(`newTermYears must be > 0, got ${newTermYears}`);
+  }
+  const newTermMonths = newTerm * 12;
+  if (!Number.isInteger(newTermMonths)) {
+    throw new RangeError(`newTermYears must give a whole number of months, got ${newTermYears}`);
+  }
+  const closing = toNonNegativeCents(closingCostsCents ?? 0, 'closingCostsCents');
+  clampRate(currentRatePct); // validated for shape; current rate does not enter the math
+  const newPayment = monthlyPayment(balance, newRatePct, newTermMonths);
+  const monthlySavings = currentPayment - newPayment;
+  const totalInterestRemaining = currentPayment * rem - balance;
+  const totalInterestNew = newPayment * newTermMonths - balance;
+  return {
+    newPaymentCents: newPayment,
+    monthlySavingsCents: monthlySavings,
+    totalInterestRemainingCents: totalInterestRemaining,
+    totalInterestNewCents: totalInterestNew,
+    breakEvenMonths: monthlySavings > 0 ? Math.ceil(closing / monthlySavings) : null,
+    totalCostsCents: totalInterestNew + closing,
+    interestSavedCents: totalInterestRemaining - totalInterestNew,
+  };
+}
+
+/**
+ * Affordability estimate. Uses standard DTI caps — 28% front-end
+ * (housing payment / gross monthly income) and 36% back-end ((housing +
+ * other monthly debts) / gross monthly income) — as a planning estimate,
+ * NOT an underwriting decision; a lender's actual limits vary.
+ * taxAnnualCents / insuranceAnnualCents are treated as fixed annual
+ * amounts for the target home (the price is unknown until solved, so they
+ * cannot be priced as a rate). PMI and HOA are flat monthly amounts.
+ * Returns { maxPurchasePriceCents, maxLoanCents, estimatedPaymentCents,
+ * frontEndDTI, backEndDTI } (DTIs are ratios, e.g. 0.28).
+ */
+export function affordability({
+  grossAnnualIncomeCents, monthlyDebtsCents, downPaymentCents,
+  annualRatePct, termYears, taxAnnualCents = 0, insuranceAnnualCents = 0,
+  pmiMonthlyCents = 0, hoaMonthlyCents = 0,
+}) {
+  const grossAnnual = toCents(grossAnnualIncomeCents, 'grossAnnualIncomeCents');
+  if (grossAnnual <= 0) {
+    throw new RangeError(`grossAnnualIncomeCents must be > 0, got ${grossAnnualIncomeCents}`);
+  }
+  const debts = toNonNegativeCents(monthlyDebtsCents ?? 0, 'monthlyDebtsCents');
+  const down = toNonNegativeCents(downPaymentCents ?? 0, 'downPaymentCents');
+  const term = Number(termYears);
+  if (!Number.isFinite(term) || term <= 0) {
+    throw new RangeError(`termYears must be > 0, got ${termYears}`);
+  }
+  const n = term * 12;
+  if (!Number.isInteger(n)) {
+    throw new RangeError(`termYears must give a whole number of months, got ${termYears}`);
+  }
+  const rate = clampRate(annualRatePct);
+  const escrow = roundHalfAwayFromZero(
+    (toNonNegativeCents(taxAnnualCents ?? 0, 'taxAnnualCents')
+      + toNonNegativeCents(insuranceAnnualCents ?? 0, 'insuranceAnnualCents')) / 12,
+  );
+  const pmi = toNonNegativeCents(pmiMonthlyCents ?? 0, 'pmiMonthlyCents');
+  const hoa = toNonNegativeCents(hoaMonthlyCents ?? 0, 'hoaMonthlyCents');
+
+  const grossMonthly = grossAnnual / 12;
+  const frontCap = grossMonthly * 0.28;
+  const backCap = grossMonthly * 0.36 - debts;
+  const maxHousing = Math.max(0, roundHalfAwayFromZero(Math.min(frontCap, backCap)));
+  const piPortion = maxHousing - escrow - pmi - hoa;
+
+  let maxLoan = 0;
+  if (piPortion > 0) {
+    const r = rate / 1200;
+    maxLoan = r === 0
+      ? piPortion * n
+      : roundHalfAwayFromZero((piPortion * (1 - Math.pow(1 + r, -n))) / r);
+  }
+  const maxPurchase = maxLoan + down;
+  const estimatedPayment = maxLoan > 0
+    ? monthlyPayment(maxLoan, rate, n) + escrow + pmi + hoa
+    : escrow + pmi + hoa;
+  const round4 = (x) => Math.round(x * 10000) / 10000;
+  return {
+    maxPurchasePriceCents: maxPurchase,
+    maxLoanCents: maxLoan,
+    estimatedPaymentCents: estimatedPayment,
+    frontEndDTI: round4(estimatedPayment / grossMonthly),
+    backEndDTI: round4((estimatedPayment + debts) / grossMonthly),
+  };
+}
+
+/**
+ * Extra monthly principal needed to pay a loan off in targetPayoffMonths
+ * instead of its full term: the exact payment amortized over the target
+ * term minus the standard (whole-cent) payment, rounded UP to whole
+ * cents — rounding up guarantees the extra is enough to hit the target
+ * month (a plain difference of the two rounded payments can come up
+ * 1 cent short). A target at or beyond the full term needs no extra.
+ */
+export function payoffTargetPayment({ principalCents, annualRatePct, termYears, targetPayoffMonths }) {
+  const principal = toCents(principalCents, 'principalCents');
+  if (principal <= 0) throw new RangeError(`principalCents must be > 0, got ${principalCents}`);
+  const term = Number(termYears);
+  if (!Number.isFinite(term) || term <= 0) {
+    throw new RangeError(`termYears must be > 0, got ${termYears}`);
+  }
+  const fullMonths = term * 12;
+  if (!Number.isInteger(fullMonths)) {
+    throw new RangeError(`termYears must give a whole number of months, got ${termYears}`);
+  }
+  const target = Number(targetPayoffMonths);
+  if (!Number.isInteger(target) || target < 1) {
+    throw new RangeError(`targetPayoffMonths must be a positive integer, got ${targetPayoffMonths}`);
+  }
+  if (target >= fullMonths) return 0;
+  const rate = clampRate(annualRatePct);
+  const standard = monthlyPayment(principal, rate, fullMonths);
+  // The exact target payment is usually fractional cents; round the
+  // DIFFERENCE up so the extra is always enough to hit the target month.
+  const exactTargetCents = slPayment(principal / 100, rate, target) * 100;
+  return Math.max(0, Math.ceil(exactTargetCents - standard));
+}

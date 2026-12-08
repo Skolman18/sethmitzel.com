@@ -1,0 +1,183 @@
+# GOLDEN.md — Golden-test matrix for the mortgage engine (Phase 1)
+
+## How the golden values were obtained
+
+**Method: independent float reference, written from the plan §1.4 pseudocode.**
+`reference/float_reference.py` simulates the decompiled `vl()` / `Sl()` from
+the audit plan exactly as the live app runs them:
+
+- The loop runs in **float dollars** (Python `float` == IEEE-754 double, the
+  same arithmetic JS uses): payment `Sl(balance, rate, remaining)`,
+  monthly interest `balance * rate / 1200`, final payment capped at
+  `balance + interest`, loop stops when balance ≤ $0.005, PMI while the
+  month's beginning balance exceeds 80% of the original home price,
+  annual extra at month 12 after regular principal, ARM re-amortization
+  on adjustment months.
+- Money is converted to **integer cents only at the output boundary**
+  (round half away from zero). That is the same convention the UI stub
+  uses and the one the real engine follows.
+- The Vitest suite (`mortgage/tests/golden.test.js`) asserts the JS engine
+  reproduces these values **to the cent**.
+
+Regenerate: `python3 reference/float_reference.py` (no dependencies).
+All amounts below are in cents in the tests; dollars here for readability.
+
+## Comparison with plan §1.5 — exact match
+
+| Figure | §1.5 reference | Golden (this engine) | Verdict |
+|---|---|---|---|
+| Monthly P&I (30 yr) | $2,177.06 | $2,177.06 | ✓ exact |
+| Total P&I (30 yr) | $783,740.62 | $783,740.62 | ✓ exact |
+| Total interest (30 yr) | $443,740.62 | $443,740.62 | ✓ exact |
+| Monthly escrow | $575.00 | $575.00 | ✓ exact |
+| Total monthly (30 yr) | $2,752.06 | $2,752.06 | ✓ exact |
+| Monthly P&I (15 yr) | $2,985.18 | $2,985.18 | ✓ exact |
+| Total interest (15 yr) | $197,332.19 | $197,332.19 | ✓ exact |
+| Total monthly (15 yr) | $3,560.18 | $3,560.18 | ✓ exact |
+| +$1,000/yr extra | payoff 324 mo, interest $390,753, saves ~$52,987 | payoff 324 mo, interest $390,753.22, saves $52,987.40 | ✓ exact |
+| Payoff date (30 yr) | Dec 2056 | Dec 2056 | ✓ exact |
+
+## The rejected alternative (documented, not hidden)
+
+An earlier draft of this engine rounded each month's interest to the cent
+**inside** the loop (integer-cent arithmetic throughout). That drifted the
+30-year total interest to **$443,738.61 — $2.01 below the live app's
+$443,740.62** — because the payment rounds UP to whole cents ($2,177.06 vs
+the exact $2,177.0573) and the balance then falls slightly faster. The
+per-month-cent-rounding draft (`reference/golden_reference.py`) was deleted;
+the float-loop convention was adopted per the UI coordination note so the
+displayed 30-year totals match the live app exactly. The interface is
+unchanged: integer cents in, integer cents out.
+
+## The rounding seam (why rows and totals differ by ~$1)
+
+Each monthly row is rounded to cents **independently**, so the sum of the
+rounded rows differs from the displayed (float) totals by up to ~$1 on a
+30-year loan. On the default loan the 360 rounded payments sum to
+$783,741.60 while the true total is $783,740.62: the exact payment
+$2,177.0573 rounds UP to $2,177.06 in every row (+98 cents over 360
+months). Likewise one row's payment can differ from principal + interest
+by at most 1 cent. This is a property of the float-loop convention, not a
+bug: the displayed totals are the exact §1.5 goldens, the rows are the
+exact float loop rounded per row. The test suite pins the seam bounds
+instead of pretending the seam is zero (see `tests/invariants.test.js`).
+
+Measured seams (sum of rounded rows − displayed total), in cents:
+
+| Case | P&I | Interest | Principal |
+|---|---|---|---|
+| (a) defaults | +98 | −1 | −2 |
+| (b) 15 yr | +21 | −1 | −1 |
+| (c) 10% down + PMI | +21 | +4 | −2 |
+| (d) extra $1,000/yr | +88 | +10 | +2 |
+| (e) ARM | +13 | −10 | −7 |
+| (f1) $0 down | −57 | +1 | +1 |
+| (f2) 0% rate | −160 | 0 | −160 |
+| (f3) tiny $1,000 | −112 | +5 | +2 |
+| (f4) huge $5,000,000 | +70 | −2 | −6 |
+
+The 0% case is the largest seam (−160c): the payment $944.4444… rounds
+DOWN to $944.44 every month, so the rounded rows sum $1.60 short of the
+true $340,000.00 total.
+
+## Golden matrix
+
+Start date for all schedule cases: **2026-12-01** (so payoff Dec 2056 for
+30 yr, matching §1.5). Defaults: $425,000 price, $85,000 down, $340,000
+loan, 6.625%, 30 yr, tax $5,100/yr, insurance $1,800/yr, extra $0.
+
+### (a) Defaults — 30 yr
+
+- Monthly P&I **$2,177.06** (217,706c), escrow **$575.00** (57,500c), total **$2,752.06**
+- Payoff **360 mo, Dec 2056** (2056-12-01)
+- Total P&I **$783,740.62**, total interest **$443,740.62**, total principal **$340,000.00**,
+  total housing **$207,000.00**, total paid **$990,740.62**
+- Month 1: pay $2,177.06, principal $299.97, interest $1,877.08, balance $339,700.03
+- Month 12: balance $336,288.97 · Month 60: balance $318,731.16 · Month 120: balance $289,136.86
+- Month 360: pay $2,177.06, principal $2,165.10, interest $11.95, balance $0.00
+- Year 1: beginning $340,000.00, principal $3,711.03, interest $22,413.66,
+  housing $6,900.00, paid $33,024.69, ending $336,288.97
+
+### (b) 15-year term
+
+- Monthly P&I **$2,985.18**, total monthly **$3,560.18**, payoff **180 mo, Dec 2041**
+- Total P&I **$537,332.19**, total interest **$197,332.19**, total paid **$640,832.19**
+
+### (c) 10% down ($42,500) with PMI $112/mo
+
+- Loan $382,500.00; monthly P&I **$2,449.19**; total monthly with PMI **$3,136.19**
+- Total P&I **$881,708.19**, total interest **$499,208.19**, total paid **$1,099,460.19**
+- PMI charged in exactly **96 months** ($10,752.00 total); month 96 is the last
+  PMI month, month 97 has $0 PMI (beginning balance first falls to ≤ 80% of price)
+
+### (d) Extra $1,000/yr
+
+- Payoff **324 mo (27 yr), Dec 2053**; total interest **$390,753.22**;
+  saves **$52,987.40** vs base; total P&I **$704,753.22**, total paid **$917,053.22**
+- Extra fires at month 12 of each year; **26** annual extras total **$26,000.00**
+  (at month 324 the regular payment already pays the loan off, so no 27th extra)
+- Month 324: pay $1,563.72, principal $1,555.13, interest $8.59, extra $0, balance $0
+
+### (e) ARM — initial 5.875%, fixed 5 yr, adjust every 12 mo, +0.25 pp, cap 11.875%
+
+- Initial payment **$2,011.23**; payoff 360 mo, Dec 2056
+- Total P&I **$872,247.83**, total interest **$532,247.83**, total paid **$1,079,247.83**
+- Payment flat $2,011.23 through month 60; first adjustment month 61: **$2,059.50**;
+  month 72: $2,059.50; second adjustment month 73: **$2,106.94**
+- Rate reaches the 11.875% cap at month 337; payment **$2,775.65** from month 337
+  through month 360 (flat after the cap)
+
+### (f) Edge cases
+
+| Case | Monthly P&I | Total interest | Total P&I | Payoff |
+|---|---|---|---|---|
+| $0 down ($425,000 loan) | $2,721.32 | $554,675.77 | $979,675.77 | 360 mo |
+| 0% rate | $944.44 | $0.00 | $340,000.00 | 360 mo |
+| Tiny loan $1,000 | $6.40 | $1,305.12 | $2,305.12 | 360 mo |
+| Huge loan $5,000,000 | $32,015.55 | $6,525,597.30 | $11,525,597.30 | 360 mo |
+
+All four reach a $0.00 balance. At 0% the final payment is $944.44 (the float
+payment $944.4444… rounds to $944.44 every month; the displayed total is the
+exact $340,000.00).
+
+Invalid inputs (price ≤ 0, down payment > price i.e. loan ≤ 0, loan ≤ 0,
+term ≤ 0 or non-integer months, negative tax/insurance/PMI/extra, bad dates,
+bad extra rules) **throw RangeError** with a clear message. A negative
+annual rate is **clamped to 0**, matching the current app.
+
+## Tool goldens
+
+### Refinance — current $340,000 @ 6.625%, $2,177.06/mo, 360 mo left → new 5.5% / 30 yr / $5,000 costs
+
+- New payment **$1,930.48**, monthly savings **$246.58**
+- Total interest remaining **$443,741.60**, total interest new **$354,972.80**
+- Interest saved **$88,768.80**, break-even **21 months**, total costs **$359,972.80**
+- Note: total-interest-remaining uses payment × remaining months − balance
+  ($443,741.60), which differs from the exact schedule interest ($443,740.62)
+  by $0.98 — the final-payment remainder. Documented in the engine.
+
+### Affordability — $107,000 gross, $537/mo debts, $85,000 down, 6.625%, 30 yr, tax $5,100, insurance $1,800
+
+- Max housing payment **$2,496.67** (front-end 28% cap binds; back-end cap $2,673.00)
+- Max loan **$300,115.12**, max purchase price **$385,115.12**
+- Front-end DTI **0.28**, back-end DTI **0.3402**, estimated payment **$2,496.67**
+- Assumption (documented in code): 28% front-end / 36% back-end DTI caps;
+  tax/insurance are fixed annual amounts for the target home.
+
+### Payoff target — default loan paid off in 20 years (240 mo)
+
+- Extra **$382.98/mo**. The exact target payment is $2,560.0315; the rounded
+  payments differ by $382.97, but the extra rounds **up** one cent so it is
+  enough to hit month 240 (verified: applying $382.98/mo pays off in ≤ 240 mo).
+
+### Equity — 3% appreciation on $425,000, default schedule year-end balances
+
+| Year | Home value | Balance | Equity | Principal reduction | Appreciation |
+|---|---|---|---|---|---|
+| 1 (2027) | $437,750.00 | $335,968.51 | $101,781.49 | $4,031.49 | $12,750.00 |
+| 5 (2031) | $492,691.48 | $318,313.77 | $174,377.71 | $21,686.23 | $67,691.48 |
+| 10 (2036) | $571,164.46 | $288,556.08 | $282,608.38 | $51,443.92 | $146,164.46 |
+| 30 (2056) | $1,031,586.55 | $0.00 | $1,031,586.55 | $340,000.00 | $606,586.55 |
+
+(Year-end balances are the December balances of the Dec-2026-start schedule.)
+Appreciation never changes the mortgage balance (tested at −5%, 0%, 2%, 10%).
