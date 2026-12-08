@@ -82,6 +82,8 @@ window.CT = (function () {
     $('ct-chamber').value = qs.get('chamber') || '';
     $('ct-status').value = qs.get('status') || '';
     $('ct-topic').value = qs.get('topic') || '';
+    $('ct-type').value = qs.get('type') || '';
+    $('ct-sort').value = qs.get('sort') || 'new';
     $('ct-rules').checked = qs.get('rules') === '1';
 
     let shown = PAGE, matches = [];
@@ -89,12 +91,14 @@ window.CT = (function () {
     function apply() {
       const q = $('ct-q').value.trim().toLowerCase(), qn = norm(q);
       const ch = $('ct-chamber').value, st = $('ct-status').value, tp = $('ct-topic').value;
-      const rules = $('ct-rules').checked;
+      const ty = $('ct-type').value, so = $('ct-sort').value;
+      const rules = $('ct-rules').checked || ty === 'House Rule';
       matches = bills.filter(b => {
         if (!rules && b.kind === 'House Rule') return false;
         if (ch && !(b.chambers || [b.headline.chamber]).includes(ch)) return false;
         if (st && b.status !== st) return false;
         if (tp && b.policyArea !== tp) return false;
+        if (ty && b.kind !== ty) return false;
         if (q) {
           if (qn && (norm(b.label) === qn || b.id === qn)) return true;
           const hay = `${b.label} ${b.title} ${b.summary} ${b.policyArea} ${(b.sponsor || {}).name || ''}`.toLowerCase();
@@ -102,6 +106,15 @@ window.CT = (function () {
         }
         return true;
       });
+      const TYPE_RANK = { hr: 0, s: 1, hjres: 2, sjres: 3, hconres: 4, sconres: 5, hres: 6, sres: 7 };
+      const cmp = {
+        new: (a, b) => (b.lastVote || '').localeCompare(a.lastVote || ''),
+        old: (a, b) => (a.lastVote || '').localeCompare(b.lastVote || ''),
+        num: (a, b) => (TYPE_RANK[a.type] - TYPE_RANK[b.type]) || (a.number - b.number),
+        votes: (a, b) => (b.voteCount - a.voteCount) || (b.lastVote || '').localeCompare(a.lastVote || ''),
+        az: (a, b) => a.title.localeCompare(b.title),
+      }[so] || (() => 0);
+      matches.sort(cmp);
       shown = PAGE;
       render();
       const p = new URLSearchParams();
@@ -109,13 +122,16 @@ window.CT = (function () {
       if (ch) p.set('chamber', ch);
       if (st) p.set('status', st);
       if (tp) p.set('topic', tp);
-      if (rules) p.set('rules', '1');
+      if ($('ct-rules').checked) p.set('rules', '1');
+      if (ty) p.set('type', ty);
+      if (so !== 'new') p.set('sort', so);
       history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
     }
 
     function card(b) {
       const h = b.headline || {};
       const sum = b.hasSummary ? `<p class="ct-sum">${esc(b.summary)}</p>`
+        : b.summary ? `<p class="ct-sum">${esc(b.summary)}<span class="ct-src-tag">From the bill's official title · full CRS summary pending</span></p>`
         : '<p class="ct-sum ct-pending">Official summary pending from the Congressional Research Service.</p>';
       return `<a class="ct-card" href="congress-bill.html?id=${encodeURIComponent(b.id)}">
         <div class="ct-meta"><span class="ct-num">${esc(b.label)}</span><span>${esc(b.kind)}</span>${b.policyArea ? `<span>${esc(b.policyArea)}</span>` : ''}</div>
@@ -142,7 +158,7 @@ window.CT = (function () {
 
     let t;
     $('ct-q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(apply, 150); });
-    ['ct-chamber', 'ct-status', 'ct-topic', 'ct-rules'].forEach(id => $(id).addEventListener('change', apply));
+    ['ct-chamber', 'ct-status', 'ct-type', 'ct-topic', 'ct-sort', 'ct-rules'].forEach(id => $(id).addEventListener('change', apply));
     moreEl.addEventListener('click', () => { shown += PAGE; render(); });
     apply();
   }
@@ -183,6 +199,16 @@ window.CT = (function () {
         <ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
         <p class="ct-note">From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}. Bills can change as they move through Congress.</p>
       </section>` : `<p class="ct-note">From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}.</p>`}`
+      : b.summary ? `<section class="ct-panel">
+        <h2>In plain English</h2>
+        <p class="ct-plain">${esc(b.summary)}</p>
+        <p class="ct-note">This comes from the bill's official title. The Congressional Research Service hasn't published its full summary yet. When it does, this page will update on its own.</p>
+      </section>
+      ${b.bullets && b.bullets.length ? `<section class="ct-panel">
+        <h2>What's in the bill</h2>
+        <ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <p class="ct-note">The section headings from the bill's text, as written.</p>
+      </section>` : ''}`
       : `<section class="ct-panel">
         <h2>In plain English</h2>
         <p class="ct-plain ct-pending">The Congressional Research Service hasn't published its official summary of this bill yet. It usually shows up within a few weeks, and this page will update on its own.</p>

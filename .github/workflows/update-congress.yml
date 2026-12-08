@@ -20,8 +20,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Pull new votes, bill details and CRS summaries
-        env:
-          CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
         run: python scripts/update_congress.py
       - name: Home-page screenshot (first run only)
         run: |

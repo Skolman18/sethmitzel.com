@@ -2,13 +2,14 @@
 
 Finds every bill or resolution that got a House or Senate floor vote in the current
 Congress, then pulls the bill's details and its official Congressional Research
-Service (CRS) summary from the Congress.gov API.
+Service (CRS) summary from govinfo.gov's free bulk data. No API key needed.
 
 Sources (all official, all free):
   House votes   https://clerk.house.gov/evs/{year}/roll{NNN}.xml
   Senate votes  https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_{congress}_{session}.xml
                 https://www.senate.gov/legislative/LIS/roll_call_votes/vote{c}{s}/vote_{c}_{s}_{NNNNN}.xml
-  Bills + CRS   https://api.congress.gov/v3/bill/...   (needs CONGRESS_API_KEY)
+  Bills + CRS   https://www.govinfo.gov/bulkdata/BILLSTATUS/...   (free, no key)
+  Bill text     https://www.govinfo.gov/content/pkg/BILLS-.../xml/... (section headings fallback)
 
 Writes:
   congress/index.json         list of every voted bill (what the main page loads)
@@ -34,8 +35,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / 'congress'
 BILL_DIR = OUT / 'bill'
 STATE_FILE = OUT / 'state.json'
-API = 'https://api.congress.gov/v3'
-API_KEY = os.environ.get('CONGRESS_API_KEY', '').strip()
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36 sethmitzel.com-congress-tracker')
 
@@ -91,16 +90,6 @@ def fetch(url, *, tries=3, accept='*/*'):
             last = e
         time.sleep(2 * (i + 1))
     raise RuntimeError(f'fetch failed: {url.split("api_key=")[0]} ({last})')
-
-
-def api(path, **params):
-    if not API_KEY:
-        return None
-    params = {'format': 'json', 'api_key': API_KEY, **params}
-    qs = '&'.join(f'{k}={v}' for k, v in params.items())
-    raw = fetch(f'{API}{path}?{qs}', accept='application/json')
-    time.sleep(0.25)  # stay far under 5,000 requests/hour
-    return json.loads(raw) if raw else None
 
 
 def txt(el, path, default=''):
@@ -416,37 +405,156 @@ VERSION_NAME = {
 }
 
 
+GOVINFO = 'https://www.govinfo.gov'
+
+
+def kids(el, tag):
+    """Direct children only, so amendments and related bills don't leak in."""
+    return el.findall(tag) if el is not None else []
+
+
 def fetch_bill(congress, t, n):
-    data = api(f'/bill/{congress}/{t}/{n}')
-    if not data or 'bill' not in data:
+    """Bill details + CRS summary from govinfo.gov's free BILLSTATUS bulk data (no key)."""
+    raw = fetch(f'{GOVINFO}/bulkdata/BILLSTATUS/{congress}/{t}/BILLSTATUS-{congress}{t}{n}.xml',
+                accept='application/xml')
+    time.sleep(0.2)
+    if not raw or b'<billStatus' not in raw[:500]:
         return None
-    b = data['bill']
-    sponsor = (b.get('sponsors') or [{}])[0]
+    b = ET.fromstring(raw).find('bill')
+    if b is None:
+        return None
+    official = ''
+    titles = [(txt(i, 'titleType'), txt(i, 'title')) for i in kids(b.find('titles'), 'item')]
+    for want in ('Official Title as Introduced', 'Official Title'):
+        official = next((tt for ty, tt in titles if ty.startswith(want)), '')
+        if official:
+            break
+    display = txt(b, 'title')
+    sp = (kids(b.find('sponsors'), 'item') or [None])[0]
+    la = b.find('latestAction')
     out = {
-        'officialTitle': b.get('title', ''),
-        'introduced': b.get('introducedDate', ''),
-        'policyArea': (b.get('policyArea') or {}).get('name', ''),
-        'sponsor': {
-            'name': sponsor.get('fullName', ''),
-            'party': sponsor.get('party', ''),
-            'state': sponsor.get('state', ''),
-        } if sponsor else None,
-        'cosponsors': (b.get('cosponsors') or {}).get('count', 0),
-        'latestAction': b.get('latestAction') or {},
-        'laws': [f"{l.get('type', 'Public Law')} {l.get('number', '')}".strip() for l in (b.get('laws') or [])],
+        'officialTitle': official or display,
+        'displayTitle': display,
+        'introduced': txt(b, 'introducedDate'),
+        'policyArea': txt(b, 'policyArea/name'),
+        'sponsor': {'name': txt(sp, 'fullName'), 'party': txt(sp, 'party'), 'state': txt(sp, 'state')} if sp is not None else None,
+        'cosponsors': len(kids(b.find('cosponsors'), 'item')),
+        'latestAction': {'actionDate': txt(la, 'actionDate'), 'text': txt(la, 'text')} if la is not None else {},
+        'laws': [f"{txt(l, 'type') or 'Public Law'} {txt(l, 'number')}".strip() for l in kids(b.find('laws'), 'item')],
     }
-    sums = api(f'/bill/{congress}/{t}/{n}/summaries')
-    lst = (sums or {}).get('summaries') or []
-    if lst:
-        s = sorted(lst, key=lambda x: (x.get('actionDate', ''), x.get('updateDate', '')))[-1]
-        plain, bullets, heading = crs_to_plain(s.get('text', ''))
-        out['crs'] = {
-            'summary': plain,
-            'bullets': bullets,
-            'heading': heading,
-            'version': s.get('actionDesc') or VERSION_NAME.get(str(s.get('versionCode', '')), ''),
-            'versionDate': s.get('actionDate', ''),
+    sums = kids(b.find('summaries'), 'summary')
+    if sums:
+        sm = sorted(sums, key=lambda x: (txt(x, 'actionDate'), txt(x, 'updateDate')))[-1]
+        plain, bullets, heading = crs_to_plain(txt(sm, 'text'))
+        if plain:
+            out['crs'] = {
+                'summary': plain, 'bullets': bullets, 'heading': heading,
+                'version': txt(sm, 'actionDesc') or VERSION_NAME.get(txt(sm, 'versionCode'), ''),
+                'versionDate': txt(sm, 'actionDate'),
+            }
+    if 'crs' not in out:
+        out['fallback'] = {
+            'summary': title_to_plain(out['officialTitle'], t),
+            'bullets': section_headings(b, congress, t, n),
         }
+    return out
+
+
+# ---- free fallback while CRS hasn't written a summary yet
+VERBS = {'providing': 'provides', 'expressing': 'expresses', 'electing': 'elects', 'authorizing': 'authorizes',
+         'condemning': 'condemns', 'supporting': 'supports', 'recognizing': 'recognizes', 'designating': 'designates',
+         'honoring': 'honors', 'calling': 'calls', 'establishing': 'establishes', 'amending': 'amends',
+         'directing': 'directs', 'requesting': 'requests', 'disapproving': 'disapproves', 'raising': 'raises',
+         'relating': 'relates', 'permitting': 'permits', 'waiving': 'waives', 'affirming': 'affirms',
+         'reaffirming': 'reaffirms', 'commemorating': 'commemorates', 'congratulating': 'congratulates',
+         'mourning': 'mourns', 'opposing': 'opposes', 'encouraging': 'encourages', 'urging': 'urges',
+         'making': 'makes', 'appointing': 'appoints', 'adopting': 'adopts', 'censuring': 'censures',
+         'impeaching': 'impeaches', 'removing': 'removes', 'requiring': 'requires', 'declaring': 'declares',
+         'celebrating': 'celebrates', 'acknowledging': 'acknowledges', 'proposing': 'proposes',
+         'setting': 'sets', 'correcting': 'corrects', 'directing the': 'directs the'}
+NOUN = {'hr': 'bill', 's': 'bill', 'hjres': 'joint resolution', 'sjres': 'joint resolution',
+        'hconres': 'concurrent resolution', 'sconres': 'concurrent resolution', 'hres': 'resolution', 'sres': 'resolution'}
+
+
+def title_to_plain(title, t):
+    """'To require DHS to ...' -> 'This bill would require DHS to ...' (the official title, unchanged in meaning)."""
+    s = re.sub(r'\s+', ' ', title or '').strip()
+    if not s:
+        return ''
+    s = re.sub(r'^(An Act|A Bill|A bill|A joint resolution|A concurrent resolution|A resolution)\s+', '', s)
+    noun = NOUN.get(t, 'bill')
+    s = re.sub(r',?\s*and for other purposes\.?$', '', s, flags=re.I)
+    if not s.endswith('.'):
+        s += '.'
+    m = re.match(r'^[Tt]o\s+(.*)$', s)
+    if m:
+        return f'This {noun} would {m.group(1)}'
+    first, _, rest = s.partition(' ')
+    verb = VERBS.get(first.lower())
+    if verb:
+        return f'This {noun} {verb} {rest}'
+    return f'Official title: {s}'
+
+
+SKIP_HEAD = re.compile(r'^(short title|table of contents|definitions?|findings|sense of (the )?(congress|senate|house)|'
+                       r'rule of construction|severability|effective date|purposes?)\b', re.I)
+
+
+def section_headings(b, congress, t, n):
+    """Free 'what's in it' list: the headings of the bill's titles or sections, from govinfo bill text."""
+    url = None
+    versions = sorted(kids(b.find('textVersions'), 'item'), key=lambda i: txt(i, 'date'))
+    for v in reversed(versions):
+        for f in kids(v.find('formats'), 'item'):
+            u = txt(f, 'url')
+            m = re.search(r'(BILLS-\d+[a-z]+\d+[a-z]+)\.xml$', u)
+            if m:
+                url = f'{GOVINFO}/content/pkg/{m.group(1)}/xml/{m.group(1)}.xml'
+                break
+        if url:
+            break
+    if not url:
+        return []
+    try:
+        raw = fetch(url, accept='application/xml')
+    except Exception as e:
+        print(f'  ! text {t}{n}: {e}')
+        return []
+    time.sleep(0.2)
+    if not raw or b'<' not in raw[:50]:
+        return []
+    try:
+        root = ET.fromstring(raw)
+    except ET.ParseError:
+        return []
+    body = root.find('.//legis-body')
+    if body is None:
+        body = root.find('.//resolution-body')
+    if body is None:
+        return []
+
+    def flat(el):
+        return re.sub(r'\s+', ' ', ''.join(el.itertext())).strip() if el is not None else ''
+
+    def line(el):
+        enum, head = flat(el.find('enum')).rstrip('.'), flat(el.find('header'))
+        if not head:
+            return ''
+        head = head[0].upper() + head[1:]
+        tag = {'division': 'Division', 'title': 'Title', 'subtitle': 'Subtitle'}.get(el.tag, 'Sec.')
+        return f'{tag} {enum}: {head}' if enum else head
+
+    out = []
+    tops = [e for e in body if e.tag in ('division', 'title')]
+    if len(tops) >= 2:
+        out = [line(e) for e in tops]
+    else:
+        secs = body.findall('section') or body.findall('.//section')
+        out = [line(e) for e in secs if not SKIP_HEAD.match(flat(e.find('header')))]
+    out = [x for x in out if x]
+    if len(out) > 12:
+        extra = len(out) - 12
+        out = out[:12] + [f'…and {extra} more.']
     return out
 
 
@@ -511,14 +619,19 @@ def build_record(key, bill, votes, info):
     t, n = bill
     title = ''
     crs = (info or {}).get('crs') or {}
+    fb = (info or {}).get('fallback') or {}
     if crs.get('heading') and not RULE_RE.match(crs['heading']):
         title = crs['heading']
+    disp = (info or {}).get('displayTitle', '')
+    if not title and disp and len(disp) <= 160 and not RULE_RE.match(disp):
+        title = disp
     descs = [v['desc'] for v in sorted(votes, key=lambda v: v['date']) if v.get('desc')]
     if not title and descs:
         title = descs[-1]
     official = (info or {}).get('officialTitle', '')
     if not title:
         title = official or f'{TYPE_LABEL[t]} {n}'
+    title = re.sub(r',?\s*and for other purposes\.?$', '', title.strip(), flags=re.I)
     is_rule = t == 'hres' and bool(RULE_RE.match(official or title))
     hv = headline_vote(votes)
     return {
@@ -530,8 +643,9 @@ def build_record(key, bill, votes, info):
         'kind': 'House Rule' if is_rule else TYPE_KIND[t],
         'title': title.strip(),
         'officialTitle': official,
-        'summary': crs.get('summary', ''),
-        'bullets': crs.get('bullets', []),
+        'summary': crs.get('summary') or fb.get('summary', ''),
+        'bullets': crs.get('bullets') or fb.get('bullets', []),
+        'summarySource': 'crs' if crs.get('summary') else ('title' if fb.get('summary') else ''),
         'summaryVersion': crs.get('version', ''),
         'summaryDate': crs.get('versionDate', ''),
         'hasSummary': bool(crs.get('summary')),
@@ -557,7 +671,7 @@ CG_PATH = {'hr': 'house-bill', 's': 'senate-bill', 'hjres': 'house-joint-resolut
            'sjres': 'senate-joint-resolution', 'hconres': 'house-concurrent-resolution',
            'sconres': 'senate-concurrent-resolution', 'hres': 'house-resolution', 'sres': 'senate-resolution'}
 
-INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'summary', 'hasSummary', 'status',
+INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'summary', 'hasSummary', 'summarySource', 'status',
                 'policyArea', 'lastVote', 'headline', 'voteCount', 'chambers', 'sponsor')
 
 
@@ -582,7 +696,7 @@ def main():
     info_by_bill = state['info']    # key -> bill info from Congress.gov
     touched = set()
 
-    print(f'Congress {CONGRESS}; years {years}; API key {"set" if API_KEY else "MISSING"}')
+    print(f'Congress {CONGRESS}; years {years}')
     for y in years:
         session = y - first_year + 1
         hs = state['house'].get(str(y), 0)
@@ -607,29 +721,29 @@ def main():
     # Bill details + CRS summaries
     now = dt.datetime.utcnow()
     budget = int(os.environ.get('MAX_BILL_FETCHES', 1400))
-    if API_KEY:
-        def need(k):
-            inf = info_by_bill.get(k)
-            if not inf or k in touched:
-                return 0
-            age = (now - dt.datetime.fromisoformat(inf['_fetched'])).days if inf.get('_fetched') else 99
-            if not inf.get('crs'):
-                return 1 if age >= 1 else None
-            return 2 if age >= 7 else None
-        order = sorted((p, k) for k in votes_by_bill for p in [need(k)] if p is not None)
-        for _, k in order[:budget]:
-            t, n = BILL_RE.match(k.upper()).groups()
-            try:
-                inf = fetch_bill(CONGRESS, t.lower(), int(n))
-            except Exception as e:
-                print(f'  ! bill {k}: {e}')
-                continue
-            if inf:
-                inf['_fetched'] = now.isoformat(timespec='seconds')
-                info_by_bill[k] = inf
-        print(f'Bill details refreshed: {min(len(order), budget)} of {len(order)} queued')
-    else:
-        print('No CONGRESS_API_KEY: skipping bill details and CRS summaries.')
+    def need(k):
+        inf = info_by_bill.get(k)
+        if not inf or inf.get('_src') != 'govinfo' or k in touched:
+            return 0
+        age = (now - dt.datetime.fromisoformat(inf['_fetched'])).days if inf.get('_fetched') else 99
+        if not inf.get('crs'):
+            return 1 if age >= 1 else None   # check daily until CRS publishes
+        return 2 if age >= 7 else None       # then weekly, for status changes
+    order = sorted((p, k) for k in votes_by_bill for p in [need(k)] if p is not None)
+    done = 0
+    for _, k in order[:budget]:
+        t, n = BILL_RE.match(k.upper()).groups()
+        try:
+            inf = fetch_bill(CONGRESS, t.lower(), int(n))
+        except Exception as e:
+            print(f'  ! bill {k}: {e}')
+            continue
+        if inf:
+            inf['_fetched'] = now.isoformat(timespec='seconds')
+            inf['_src'] = 'govinfo'
+            info_by_bill[k] = inf
+            done += 1
+    print(f'Bill details refreshed from govinfo.gov: {done} of {len(order)} queued')
 
     index = []
     for k, vs in votes_by_bill.items():

@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="congress.css?v=1">
+<link rel="stylesheet" href="congress.css?v=2">
 </head>
 <body class="ct-page">
 <header class="ct-top">
@@ -67,8 +67,29 @@
         <select id="ct-status"><option value="">Any status</option></select>
       </div>
       <div class="ct-field">
+        <label for="ct-type">Type</label>
+        <select id="ct-type">
+          <option value="">All types</option>
+          <option value="Bill">Bills</option>
+          <option value="Joint Resolution">Joint resolutions</option>
+          <option value="Concurrent Resolution">Concurrent resolutions</option>
+          <option value="Simple Resolution">Simple resolutions</option>
+          <option value="House Rule">House rules</option>
+        </select>
+      </div>
+      <div class="ct-field">
         <label for="ct-topic">Topic</label>
         <select id="ct-topic"><option value="">All topics</option></select>
+      </div>
+      <div class="ct-field">
+        <label for="ct-sort">Sort by</label>
+        <select id="ct-sort">
+          <option value="new">Newest vote</option>
+          <option value="old">Oldest vote</option>
+          <option value="num">Bill number</option>
+          <option value="votes">Most votes</option>
+          <option value="az">Name (A–Z)</option>
+        </select>
       </div>
       <div class="ct-toggle">
         <label><input type="checkbox" id="ct-rules"> Show House rules (procedural votes that set up debate)</label>
@@ -86,7 +107,7 @@
       </div>
       <div>
         <h3>Where summaries come from</h3>
-        <p>Summaries and key points come from the Congressional Research Service at the Library of Congress, which is nonpartisan. A new bill shows “summary pending” until CRS publishes one.</p>
+        <p>Summaries and key points come from the Congressional Research Service at the Library of Congress, which is nonpartisan. Until CRS publishes one, a bill shows its official title in plain words and the headings of its sections.</p>
       </div>
       <div>
         <h3>Where votes come from</h3>
@@ -99,7 +120,7 @@
 <footer class="ct-foot">
   <div class="ct-wrap"><p>© 2026 Seth Mitzel · Data: Congress.gov, Clerk of the House, U.S. Senate</p></div>
 </footer>
-<script src="congress.js?v=1"></script>
+<script src="congress.js?v=2"></script>
 <script>CT.list();</script>
 </body>
 </html>
