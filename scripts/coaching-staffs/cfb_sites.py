@@ -100,6 +100,7 @@ SITES = {
     'UC Davis Aggies': 'ucdavisaggies.com',
     'Utah Tech Trailblazers': 'utahtechtrailblazers.com',
     'Weber State Wildcats': 'weberstatesports.com',
+    'Drake Bulldogs': 'godrakebulldogs.com',
 }
 # football pages only: the athletics-wide staff directory mixes in every sport's head coach
 PATHS = ['/sports/football/coaches', '/sports/football/roster/coaches', '/sports/football/roster', '/sports/football/staff',
