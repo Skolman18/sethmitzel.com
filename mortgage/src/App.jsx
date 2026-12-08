@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ShieldCheck, BadgeCheck, Landmark, CircleDollarSign, SlidersHorizontal } from 'lucide-react';
 import { monthlyPayment, buildSchedule } from './engine/mortgage-engine.js';
 import { Field } from './components/Field.jsx';
@@ -8,6 +8,17 @@ import { BalanceChart } from './components/BalanceChart.jsx';
 import { AmortizationTable } from './components/AmortizationTable.jsx';
 import { CompareCards } from './components/CompareCards.jsx';
 import { clampNumber, formatMoney, formatMoneyCents, dollarsToCents, centsToDollars } from './components/format.js';
+// Phase 2 — auth foundation (guest mode kept). Everything below is inert
+// while AUTH_ENABLED is false: no sign-in button, no guest banner, no
+// local persistence, no import offer — the app behaves exactly as Phase 1.
+import { AUTH_ENABLED } from './lib/authConfig.js';
+import { loadGuestInputs, saveGuestInputs } from './lib/guestStorage.js';
+import { useAuth } from './components/auth/AuthContext.jsx';
+import { AccountMenu } from './components/auth/AccountMenu.jsx';
+import { AuthModal } from './components/auth/AuthModal.jsx';
+import { AccountSettings } from './components/auth/AccountSettings.jsx';
+import { GuestBanner } from './components/auth/GuestBanner.jsx';
+import { ImportOffer } from './components/auth/ImportOffer.jsx';
 
 // Defaults exactly as the live app (§1.2). Do not change.
 const DEFAULTS = {
@@ -28,11 +39,41 @@ const DEFAULTS = {
 };
 
 export default function App() {
-  const [inputs, setInputs] = useState(DEFAULTS);
+  const { user } = useAuth();
+  // Phase 2 guest persistence: when AUTH_ENABLED, a guest's inputs are
+  // restored from the versioned localStorage key (guestStorage.js) and
+  // saved back on every change — guest tier only, nothing leaves the
+  // browser. When AUTH_ENABLED is false this initializer returns the
+  // Phase 1 defaults untouched, and nothing is ever saved.
+  const [inputs, setInputs] = useState(() => {
+    if (!AUTH_ENABLED || typeof window === 'undefined') return DEFAULTS;
+    return loadGuestInputs(window.localStorage, DEFAULTS) ?? DEFAULTS;
+  });
+  // Auth screens: null (closed) | 'signin' | 'signup' | 'reset' |
+  // 'new-password' | 'mfa'. The calculator is never blocked by these —
+  // there is no sign-in gate; the modal is a doorway to saving, not a wall.
+  const [authView, setAuthView] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   // Scenario for the WHOLE results column (Phase 1 fix (b), see BUILD-NOTES.md).
   const [scenario, setScenario] = useState('current');
   // Payoff dates are anchored to today (no loan start date input in Phase 1).
   const [startDate] = useState(() => new Date().toISOString().slice(0, 10));
+
+  // Guest persistence, write side: guests only. Once signed in, the local
+  // key is left alone — it holds the guest's pre-sign-in work for the
+  // one-click import offer, and signed-in saves arrive in Phase 3.
+  useEffect(() => {
+    if (!AUTH_ENABLED || user || typeof window === 'undefined') return;
+    saveGuestInputs(window.localStorage, inputs);
+  }, [inputs, user]);
+
+  // Password-recovery links land back on mortgage.html with a recovery
+  // hash (type=recovery); Supabase sets the session from it. Open the
+  // set-a-new-password screen for them.
+  useEffect(() => {
+    if (!AUTH_ENABLED || typeof window === 'undefined') return;
+    if (window.location.hash.includes('type=recovery')) setAuthView('new-password');
+  }, []);
 
   const set = (key, value) => setInputs((prev) => ({ ...prev, [key]: value }));
 
@@ -113,10 +154,21 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
+        {/* Phase 2 copy note: "Your numbers stay on this device" is still
+            true for everyone — guests save only to this browser, and
+            signed-in users save nothing to their account yet (account
+            saving lands in Phase 3). Revisit this line when Phase 3 ships. */}
         <div className="topbar-note">
           <ShieldCheck size={15} /> Your numbers stay on this device
         </div>
+        <div className="topbar-actions">
+          <AccountMenu onOpenAuth={setAuthView} onOpenSettings={() => setSettingsOpen(true)} />
+        </div>
       </header>
+      <GuestBanner onSignIn={() => setAuthView('signin')} />
+      <ImportOffer defaults={DEFAULTS} />
+      <AuthModal view={authView} onViewChange={setAuthView} onClose={() => setAuthView(null)} />
+      <AccountSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <main className="page-wrap">
         <div className="page-heading">
           <div>

@@ -1,0 +1,112 @@
+import { describe, it, expect, vi } from 'vitest';
+import { guestInputsToMortgageRow, guestInputsToExtraRule, importGuestState } from './importGuestState.js';
+
+// Mock Supabase client: records inserts, returns a canned mortgage id.
+function mockClient({ insertError = null, ruleError = null } = {}) {
+  const inserts = [];
+  const from = (table) => ({
+    insert: (row) => {
+      inserts.push({ table, row });
+      if (table === 'mortgages') {
+        return {
+          select: () => ({
+            single: async () => (insertError ? { data: null, error: insertError } : { data: { id: 'mortgage-1' }, error: null }),
+          }),
+        };
+      }
+      return Promise.resolve(ruleError ? { data: null, error: ruleError } : { data: [row], error: null });
+    },
+  });
+  return { client: { from }, inserts };
+}
+
+const INPUTS = {
+  price: 425000,
+  down: 85000,
+  rate: 6.625,
+  term: 30,
+  tax: 5100,
+  insurance: 1800,
+  pmi: 112,
+  extra: 1000,
+  armEnabled: false,
+  armRate: 5.875,
+  armFixed: 5,
+  armInterval: 12,
+  armChange: 0.25,
+  armCap: 11.875,
+};
+
+describe('guestInputsToMortgageRow', () => {
+  it('maps calculator dollars to schema cents, per the draft schema', () => {
+    const row = guestInputsToMortgageRow('user-1', INPUTS, '2026-12-08');
+    expect(row).toMatchObject({
+      owner_id: 'user-1',
+      purchase_price_cents: 42500000,
+      down_payment_cents: 8500000,
+      down_payment_percent: 20,
+      loan_amount_cents: 34000000,
+      annual_rate: 6.625,
+      term_years: 30,
+      start_date: '2026-12-08',
+      first_payment_date: null,
+      annual_tax_cents: 510000,
+      annual_insurance_cents: 180000,
+      monthly_pmi_cents: 0, // 20% down → no PMI
+      monthly_hoa_cents: 0,
+      status: 'active',
+    });
+  });
+
+  it('keeps PMI when down payment is under 20%', () => {
+    const row = guestInputsToMortgageRow('user-1', { ...INPUTS, down: 42500 }, '2026-12-08');
+    expect(row.down_payment_percent).toBe(10);
+    expect(row.monthly_pmi_cents).toBe(11200);
+    expect(row.loan_amount_cents).toBe(38250000);
+  });
+});
+
+describe('guestInputsToExtraRule', () => {
+  it('maps annual extra to the kind=annual, month 12 rule', () => {
+    expect(guestInputsToExtraRule('mortgage-1', INPUTS)).toEqual({
+      mortgage_id: 'mortgage-1',
+      kind: 'annual',
+      amount_cents: 100000,
+      month_of_year: 12,
+    });
+  });
+
+  it('returns null when no extra principal is set', () => {
+    expect(guestInputsToExtraRule('mortgage-1', { ...INPUTS, extra: 0 })).toBeNull();
+  });
+});
+
+describe('importGuestState', () => {
+  it('inserts the mortgage row and the extra rule, returns the id', async () => {
+    const { client, inserts } = mockClient();
+    const id = await importGuestState(client, 'user-1', INPUTS);
+    expect(id).toBe('mortgage-1');
+    expect(inserts).toHaveLength(2);
+    expect(inserts[0].table).toBe('mortgages');
+    expect(inserts[1].table).toBe('extra_payment_rules');
+    expect(inserts[1].row.mortgage_id).toBe('mortgage-1');
+  });
+
+  it('skips the extra rule when extra is 0', async () => {
+    const { client, inserts } = mockClient();
+    await importGuestState(client, 'user-1', { ...INPUTS, extra: 0 });
+    expect(inserts).toHaveLength(1);
+    expect(inserts[0].table).toBe('mortgages');
+  });
+
+  it('throws the Supabase error and inserts nothing else on mortgage failure', async () => {
+    const { client, inserts } = mockClient({ insertError: new Error('RLS denied') });
+    await expect(importGuestState(client, 'user-1', INPUTS)).rejects.toThrow('RLS denied');
+    expect(inserts).toHaveLength(1); // the failed mortgage insert only
+  });
+
+  it('throws when the extra-rule insert fails', async () => {
+    const { client } = mockClient({ ruleError: new Error('bad rule') });
+    await expect(importGuestState(client, 'user-1', INPUTS)).rejects.toThrow('bad rule');
+  });
+});

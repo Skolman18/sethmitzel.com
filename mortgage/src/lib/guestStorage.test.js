@@ -1,0 +1,114 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { saveGuestInputs, loadGuestInputs, hasGuestInputs, clearGuestInputs, sanitizeGuestInputs } from './guestStorage.js';
+import { GUEST_STORAGE_KEY } from './authConfig.js';
+
+// In-memory stand-in for localStorage (jsdom's localStorage is also
+// available, but an explicit fake keeps these tests storage-agnostic).
+function memoryStorage(initial = {}) {
+  const store = { ...initial };
+  return {
+    getItem: (k) => (k in store ? store[k] : null),
+    setItem: (k, v) => {
+      store[k] = String(v);
+    },
+    removeItem: (k) => {
+      delete store[k];
+    },
+  };
+}
+
+const DEFAULTS = {
+  price: 425000,
+  down: 85000,
+  rate: 6.625,
+  term: 30,
+  tax: 5100,
+  insurance: 1800,
+  pmi: 112,
+  extra: 0,
+  armEnabled: false,
+  armRate: 5.875,
+  armFixed: 5,
+  armInterval: 12,
+  armChange: 0.25,
+  armCap: 11.875,
+};
+
+describe('guestStorage round-trip', () => {
+  let storage;
+  beforeEach(() => {
+    storage = memoryStorage();
+  });
+
+  it('saves and loads the same inputs under the versioned key', () => {
+    const inputs = { ...DEFAULTS, price: 500000, extra: 1200, armEnabled: true };
+    saveGuestInputs(storage, inputs);
+    expect(loadGuestInputs(storage, DEFAULTS)).toEqual(inputs);
+    const raw = JSON.parse(storage.getItem(GUEST_STORAGE_KEY));
+    expect(raw.version).toBe(1);
+    expect(raw.savedAt).toBeTruthy();
+  });
+
+  it('returns null when nothing is saved', () => {
+    expect(loadGuestInputs(storage, DEFAULTS)).toBeNull();
+    expect(hasGuestInputs(storage)).toBe(false);
+  });
+
+  it('returns null for bad JSON, wrong version, or wrong shape — never throws', () => {
+    storage.setItem(GUEST_STORAGE_KEY, 'not json{');
+    expect(loadGuestInputs(storage, DEFAULTS)).toBeNull();
+    storage.setItem(GUEST_STORAGE_KEY, JSON.stringify({ version: 2, inputs: DEFAULTS }));
+    expect(loadGuestInputs(storage, DEFAULTS)).toBeNull();
+    storage.setItem(GUEST_STORAGE_KEY, JSON.stringify({ version: 1, inputs: 'nope' }));
+    expect(loadGuestInputs(storage, DEFAULTS)).toBeNull();
+  });
+
+  it('drops unknown keys and falls back to defaults for invalid values', () => {
+    const saved = {
+      ...DEFAULTS,
+      price: 'not a number',
+      rate: 99,
+      term: 20,
+      armFixed: 4,
+      extra: -500,
+      armEnabled: 'yes',
+      injected: 'drop me',
+    };
+    saveGuestInputs(storage, saved);
+    const loaded = loadGuestInputs(storage, DEFAULTS);
+    expect(loaded.price).toBe(DEFAULTS.price);
+    expect(loaded.rate).toBe(25); // clamped to the UI max
+    expect(loaded.term).toBe(DEFAULTS.term); // 20 is not a Phase 1 term
+    expect(loaded.armFixed).toBe(DEFAULTS.armFixed);
+    expect(loaded.extra).toBe(0); // clamped to min 0
+    expect(loaded.armEnabled).toBe(DEFAULTS.armEnabled);
+    expect(loaded).not.toHaveProperty('injected');
+  });
+
+  it('clear removes the key', () => {
+    saveGuestInputs(storage, DEFAULTS);
+    expect(hasGuestInputs(storage)).toBe(true);
+    clearGuestInputs(storage);
+    expect(hasGuestInputs(storage)).toBe(false);
+    expect(loadGuestInputs(storage, DEFAULTS)).toBeNull();
+  });
+
+  it('save never throws when storage is unavailable', () => {
+    const broken = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('quota');
+      },
+      removeItem: () => {
+        throw new Error('denied');
+      },
+    };
+    expect(() => saveGuestInputs(broken, DEFAULTS)).not.toThrow();
+    expect(() => clearGuestInputs(broken)).not.toThrow();
+  });
+
+  it('sanitizeGuestInputs keeps valid values as-is', () => {
+    expect(sanitizeGuestInputs({ ...DEFAULTS }, DEFAULTS)).toEqual(DEFAULTS);
+    expect(sanitizeGuestInputs(null, DEFAULTS)).toEqual(DEFAULTS);
+  });
+});
