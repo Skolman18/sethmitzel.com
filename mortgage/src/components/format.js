@@ -32,5 +32,12 @@ export function formatRate(value) {
   return `${n.toFixed(2)}%`;
 }
 
+// '2026-12-01' -> 'Dec 2026' (month label for schedule rows).
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function formatMonthLabel(iso) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  return `${MONTH_SHORT[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
+
 export const dollarsToCents = (dollars) => Math.round((Number.isFinite(dollars) ? dollars : 0) * 100);
 export const centsToDollars = (cents) => (Number.isFinite(cents) ? cents : 0) / 100;

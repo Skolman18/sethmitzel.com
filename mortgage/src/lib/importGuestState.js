@@ -26,8 +26,16 @@ import { dollarsToCents } from '../components/format.js';
 
 // Pure mapping, calculator inputs (dollars) → mortgages row (cents).
 // Kept separate from the insert so the mapping is unit-testable and so a
-// future schema change is a one-place edit.
-export function guestInputsToMortgageRow(ownerId, inputs, startDate = new Date().toISOString().slice(0, 10)) {
+// future schema change is a one-place edit. Phase 3: the row now carries
+// the loan start date (from inputs.startDate when present, else the
+// explicit argument, else today) and the first payment date (from
+// inputs.firstPaymentDate when present, else null). ARM settings are NOT
+// in the Phase 2 schema — they stay local-only, not saved to the account.
+export function guestInputsToMortgageRow(
+  ownerId,
+  inputs,
+  startDate = inputs.startDate ?? new Date().toISOString().slice(0, 10),
+) {
   const priceCents = dollarsToCents(inputs.price);
   const downCents = dollarsToCents(inputs.down);
   const loanCents = Math.max(0, priceCents - downCents);
@@ -43,7 +51,7 @@ export function guestInputsToMortgageRow(ownerId, inputs, startDate = new Date()
     annual_rate: inputs.rate,
     term_years: inputs.term,
     start_date: startDate,
-    first_payment_date: null,
+    first_payment_date: inputs.firstPaymentDate ?? null,
     annual_tax_cents: dollarsToCents(inputs.tax),
     annual_insurance_cents: dollarsToCents(inputs.insurance),
     monthly_pmi_cents: pmiApplies ? dollarsToCents(inputs.pmi) : 0,

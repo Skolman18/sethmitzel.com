@@ -62,11 +62,13 @@ describe('App with auth enabled, as a guest', () => {
     renderApp();
     expect(screen.getByTestId('guest-banner').textContent).toMatch(/using the calculator as a guest/i);
     expect(screen.getByTestId('button-sign-in')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('tab-calculator'));
     expect(screen.getByTestId('value-monthly-total').textContent).toMatch(/\$2,752/);
   });
 
   it('saves guest inputs to the versioned key on change', () => {
     renderApp();
+    fireEvent.click(screen.getByTestId('tab-calculator'));
     fireEvent.change(screen.getByTestId('input-home-price'), { target: { value: '500,000' } });
     const saved = JSON.parse(window.localStorage.getItem(GUEST_STORAGE_KEY));
     expect(saved.version).toBe(1);
@@ -99,6 +101,7 @@ describe('App with auth enabled, as a guest', () => {
       }),
     );
     renderApp();
+    fireEvent.click(screen.getByTestId('tab-calculator'));
     expect(screen.getByTestId('input-home-price').value).toBe('500,000');
     expect(screen.getByTestId('value-loan-amount').textContent).toMatch(/\$400,000/);
   });

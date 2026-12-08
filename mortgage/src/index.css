@@ -265,3 +265,54 @@ body {
   .import-offer { flex-direction: column; margin: 12px 14px 0; }
   .auth-user-label { max-width: 120px; }
 }
+
+/* =====================================================================
+ * Phase 3 — dashboard, tabs, monthly/yearly schedules.
+ * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
+ * ===================================================================== */
+
+.tabs { gap: 6px; margin-bottom: 12px; display: flex; flex-wrap: wrap; }
+.tab { color: #33506f; background: #fff; border: 1px solid #d8e1ea; border-radius: 9px; padding: 9px 13px; font-family: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+.tab:hover { background: #f2f7fc; border-color: #9fb2c8; }
+.tab.active { color: #fff; background: #173f70; border-color: #173f70; }
+.tab-planned { color: #8b97a5; background: #f8fafc; cursor: default; }
+.tab-planned:hover { background: #f8fafc; border-color: #d8e1ea; }
+.tab-planned-tag { color: #a3313e; background: #fdf4f4; border-radius: 5px; padding: 1px 5px; font-size: 9px; font-weight: 700; }
+.tab-bar-row { justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; display: flex; }
+.save-status { color: #56708c; font-size: 11px; }
+
+.dashboard-panel { padding: 21px 22px; }
+.projected-note { color: #5d6e83; background: #f2f7fc; border-radius: 8px; margin-bottom: 18px; padding: 11px 12px; font-size: 11px; line-height: 1.55; }
+.projected-note strong { color: #1d385b; }
+.dashboard-grid { grid-template-columns: repeat(3, 1fr); gap: 18px 16px; display: grid; }
+.dashboard-grid .metric-item { border: 0; padding: 0; }
+.progress-block { border-top: 1px solid #eef1f4; margin-top: 20px; padding-top: 16px; }
+.progress-row { justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: 11px; display: flex; }
+.progress-row span { color: #748296; }
+.progress-row strong { color: #203b5e; font-weight: 650; }
+.progress-bar { background: #eef1f4; border-radius: 6px; height: 10px; margin-bottom: 14px; overflow: hidden; }
+.progress-fill { background: #285582; border-radius: 6px; height: 100%; transition: width .3s; }
+.equity-fill { background: #2e7d5b; }
+.progress-caption { color: #8491a0; font-size: 10px; }
+.dashboard-home-value { border-top: 1px solid #eef1f4; margin-top: 18px; padding-top: 16px; }
+
+.schedule-toolbar { justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #e8edf1; padding: 12px 22px; display: flex; }
+.schedule-toolbar .schedule-control { display: flex; gap: 8px; }
+.year-group-row td { background: #f8fafc; padding: 0; }
+.year-toggle { color: #1d3d62; background: none; border: 0; border-radius: 0; align-items: center; gap: 6px; width: 100%; padding: 11px 12px; font-family: inherit; font-size: 11px; font-weight: 700; text-align: left; cursor: pointer; display: flex; }
+.year-toggle:hover { background: #f2f7fc; }
+.year-toggle-inline { width: auto; padding: 0; }
+.monthly-table, .yearly-table { min-width: 860px; }
+.month-detail-row td { color: #7b899b; background: #fbfcfd; }
+
+@media (max-width: 900px) {
+  .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+  .schedule-toolbar { padding: 12px 17px; }
+}
+
+@media (max-width: 700px) {
+  .dashboard-panel { padding: 18px 16px; }
+  .dashboard-grid { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
+  .tab-bar-row { flex-wrap: wrap; }
+  .monthly-table, .yearly-table { min-width: 760px; }
+}

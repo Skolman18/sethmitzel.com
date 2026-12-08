@@ -28,6 +28,10 @@ describe('App with auth disabled (pre-launch state)', () => {
         <App />
       </AuthProvider>,
     );
+    // Phase 3: Overview is the landing tab; the calculator lives under
+    // the Calculator tab.
+    expect(screen.getByTestId('dashboard-overview')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('tab-calculator'));
     expect(screen.getByTestId('value-monthly-total').textContent).toMatch(/\$2,752/);
     expect(screen.getByTestId('value-monthly-pi').textContent).toMatch(/\$2,177/);
     expect(screen.getByTestId('value-loan-amount').textContent).toMatch(/\$340,000/);
@@ -45,6 +49,7 @@ describe('App with auth disabled (pre-launch state)', () => {
         <App />
       </AuthProvider>,
     );
+    fireEvent.click(screen.getByTestId('tab-calculator'));
     // Change an input — the guest key must NOT appear.
     fireEvent.change(screen.getByTestId('input-home-price'), { target: { value: '500,000' } });
     expect(window.localStorage.getItem('mortgage-platform/v1')).toBeNull();

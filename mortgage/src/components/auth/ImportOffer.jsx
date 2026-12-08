@@ -20,7 +20,9 @@ import { importGuestState } from '../../lib/importGuestState.js';
 // `defaults` is used only to sanitize the stored guest entry on load;
 // the import reads the stored guest inputs, not the live calculator state,
 // because App stops writing the guest key once the user is signed in.
-export function ImportOffer({ defaults }) {
+// `onImported` (optional) is called with the new mortgage id after a
+// successful import so App can adopt the imported row.
+export function ImportOffer({ defaults, onImported }) {
   const { enabled, user } = useAuth();
   const [choice, setChoice] = useState(() => {
     try {
@@ -55,10 +57,11 @@ export function ImportOffer({ defaults }) {
       return;
     }
     try {
-      await importGuestState(supabase, user.id, guestInputs);
+      const mortgageId = await importGuestState(supabase, user.id, guestInputs);
       clearGuestInputs(window.localStorage);
       recordChoice('imported');
       setDone(true);
+      if (onImported) onImported(mortgageId);
     } catch (importError) {
       setError(importError.message || 'The import failed. Your browser-saved numbers are untouched — try again later.');
     }

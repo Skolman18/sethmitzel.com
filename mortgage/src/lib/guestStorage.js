@@ -22,12 +22,13 @@ import { GUEST_STORAGE_KEY } from './authConfig.js';
 
 // The calculator input keys, with the validation each one gets on load.
 // Ranges mirror the UI clamps in App.jsx (rate 0–25, ARM cap follows the
-// initial rate, term 15/30 only in Phase 1 — Phase 3 adds 10/20/25/custom).
+// initial rate, term 1–40 integer years — Phase 3 added 10/20/25-year and
+// custom terms to the Phase 1 15/30 select).
 const INPUT_SPEC = {
   price: { kind: 'number', min: 0 },
   down: { kind: 'number', min: 0 },
   rate: { kind: 'number', min: 0, max: 25 },
-  term: { kind: 'enum', values: [15, 30] },
+  term: { kind: 'number', min: 1, max: 40, integer: true },
   tax: { kind: 'number', min: 0 },
   insurance: { kind: 'number', min: 0 },
   pmi: { kind: 'number', min: 0 },
@@ -38,15 +39,29 @@ const INPUT_SPEC = {
   armInterval: { kind: 'enum', values: [6, 12] },
   armChange: { kind: 'number', min: -10, max: 10 },
   armCap: { kind: 'number', min: 0, max: 30 },
+  // Phase 3 — loan dates + manual current home value. Dates are ISO
+  // 'YYYY-MM-DD' strings; anything else falls back to the default.
+  startDate: { kind: 'date' },
+  firstPaymentDate: { kind: 'date' },
+  homeValue: { kind: 'number', min: 0 },
 };
+
+function isValidISODate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  return month >= 1 && month <= 12 && day >= 1 && day <= 31;
+}
 
 function sanitizeValue(key, value, fallback) {
   const spec = INPUT_SPEC[key];
   if (!spec) return fallback;
   if (spec.kind === 'boolean') return typeof value === 'boolean' ? value : fallback;
   if (spec.kind === 'enum') return spec.values.includes(value) ? value : fallback;
+  if (spec.kind === 'date') return isValidISODate(value) ? value : fallback;
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
+  if (spec.integer && !Number.isInteger(n)) return fallback;
   if (spec.min !== undefined && n < spec.min) return spec.min;
   if (spec.max !== undefined && n > spec.max) return spec.max;
   return n;

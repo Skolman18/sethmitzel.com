@@ -715,6 +715,207 @@ export function affordability({
 }
 
 /**
+ * Monthly rows with running totals. Returns NEW row objects: each row
+ * gains cumulativePrincipalCents (principal + extra paid so far, which
+ * is the principal reduction to date) and cumulativeInterestCents.
+ * The underlying rows are untouched, so buildSchedule's own output is
+ * never mutated. The final row's cumulative principal equals the
+ * schedule's totalPrincipalCents to within the rounding seam.
+ */
+export function monthlyRowsWithCumulative(monthlyRows) {
+  if (!Array.isArray(monthlyRows)) {
+    throw new RangeError('monthlyRows must be an array');
+  }
+  let cumPrincipal = 0;
+  let cumInterest = 0;
+  return monthlyRows.map((row) => {
+    const principalCents = toCents(row.principalCents, 'row.principalCents');
+    const extraCents = toCents(row.extraCents, 'row.extraCents');
+    const interestCents = toCents(row.interestCents, 'row.interestCents');
+    cumPrincipal += principalCents + extraCents;
+    cumInterest += interestCents;
+    return {
+      ...row,
+      cumulativePrincipalCents: cumPrincipal,
+      cumulativeInterestCents: cumInterest,
+    };
+  });
+}
+
+/**
+ * First payment date for a loan starting startDateISO: one month after
+ * the start month, day 1 — the engine's day-1 convention (see
+ * payoffDate). The dashboard counts "payments made" from this date, so
+ * a loan that starts today shows 0 payments made, not 1.
+ */
+export function firstPaymentDateFor(startDateISO) {
+  return payoffDate(startDateISO, 1).iso;
+}
+
+/**
+ * Dashboard (Overview) figures for one schedule, as of a date.
+ *
+ * "Paid to date" is SCHEDULED, not actual: with no payment history yet
+ * (payment records arrive in Phase 8), the dashboard counts the
+ * scheduled payments whose due dates have passed. Due dates start at
+ * firstPaymentDateISO and run monthly; a payment counts once its due
+ * date is on or before asOfDateISO. Returns paidToDateBasis:
+ * 'scheduled' so the UI can label it honestly ("projected") instead of
+ * implying these are verified payments.
+ *
+ * input: { schedule, homeValueCents, asOfDateISO=null (today),
+ *   firstPaymentDateISO=null (month after the first schedule row),
+ *   originalPrincipalCents=null (schedule total principal) }.
+ */
+export function dashboardSummary({
+  schedule,
+  homeValueCents,
+  asOfDateISO = null,
+  firstPaymentDateISO = null,
+  originalPrincipalCents = null,
+}) {
+  if (!schedule || !Array.isArray(schedule.monthly) || schedule.monthly.length === 0) {
+    throw new RangeError('schedule must be a buildSchedule result with monthly rows');
+  }
+  const homeValue = toCents(homeValueCents, 'homeValueCents');
+  if (homeValue <= 0) throw new RangeError(`homeValueCents must be > 0, got ${homeValueCents}`);
+  const asOf = parseISODate(asOfDateISO ?? null, 'asOfDateISO') ?? todayParts();
+  const asOfISO = `${String(asOf.year).padStart(4, '0')}-${String(asOf.month0 + 1).padStart(2, '0')}-${String(asOf.day).padStart(2, '0')}`;
+  const firstDue = parseISODate(
+    firstPaymentDateISO ?? payoffDate(schedule.monthly[0].dateISO, 1).iso,
+    'firstPaymentDateISO',
+  );
+  const firstDueISO = `${String(firstDue.year).padStart(4, '0')}-${String(firstDue.month0 + 1).padStart(2, '0')}-${String(firstDue.day).padStart(2, '0')}`;
+  const loanCents = originalPrincipalCents === null
+    ? toCents(schedule.totalPrincipalCents, 'schedule.totalPrincipalCents')
+    : toCents(originalPrincipalCents, 'originalPrincipalCents');
+  const { payoffMonths } = schedule;
+
+  // Due dates are firstDue + k months; count those on/before asOf.
+  let paymentsMade = 0;
+  for (let k = 0; k < payoffMonths; k += 1) {
+    const { year, month0 } = addMonths(firstDue.year, firstDue.month0, k);
+    const dueISO = `${String(year).padStart(4, '0')}-${String(month0 + 1).padStart(2, '0')}-${String(firstDue.day).padStart(2, '0')}`;
+    if (dueISO <= asOfISO) paymentsMade += 1;
+    else break;
+  }
+  const made = schedule.monthly.slice(0, paymentsMade);
+  const principalPaidCents = made.reduce((s, r) => s + r.principalCents + r.extraCents, 0);
+  const interestPaidCents = made.reduce((s, r) => s + r.interestCents, 0);
+  const extraPaidCents = made.reduce((s, r) => s + r.extraCents, 0);
+  const housingPaidCents = made.reduce((s, r) => s + r.pmiCents + r.escrowCents, 0);
+  const balanceCents = paymentsMade === 0 ? loanCents : made[made.length - 1].balanceCents;
+  const round2 = (x) => Math.round(x * 100) / 100;
+  return {
+    paidToDateBasis: 'scheduled',
+    asOfDateISO: asOfISO,
+    firstPaymentDateISO: firstDueISO,
+    paymentsMade,
+    paymentsRemaining: payoffMonths - paymentsMade,
+    payoffMonths,
+    originalPrincipalCents: loanCents,
+    balanceCents,
+    principalPaidToDateCents: principalPaidCents,
+    interestPaidToDateCents: interestPaidCents,
+    extraPaidToDateCents: extraPaidCents,
+    housingPaidToDateCents: housingPaidCents,
+    totalPaidToDateCents: principalPaidCents + interestPaidCents + housingPaidCents,
+    homeValueCents: homeValue,
+    equityCents: homeValue - balanceCents,
+    principalPaidPct: loanCents > 0 ? round2((principalPaidCents / loanCents) * 100) : 0,
+    payoffProgressPct: payoffMonths > 0 ? round2((paymentsMade / payoffMonths) * 100) : 0,
+    monthlyPaymentCents: schedule.monthlyPaymentCents,
+    escrowMonthlyCents: schedule.escrowMonthlyCents,
+    currentPmiCents: paymentsMade < payoffMonths ? schedule.monthly[paymentsMade].pmiCents : 0,
+    originalPayoffDateISO: schedule.payoffDateISO,
+    originalPayoffDateLabel: schedule.payoffDateLabel,
+    // No payment history exists yet, so the updated payoff IS the
+    // scheduled payoff. Phase 8 (actuals) is what can move it.
+    updatedPayoffDateISO: schedule.payoffDateISO,
+    updatedPayoffDateLabel: schedule.payoffDateLabel,
+  };
+}
+
+/**
+ * Yearly breakdown — the Mortgage Timeline. Each row extends the
+ * engine's yearly row with the full Phase 3 column set: scheduled
+ * payments (principal + interest), cumulative principal/interest,
+ * estimated home value + equity (appreciationPct compounds once per
+ * year, default 0 — appreciation modeling is Phase 5; the value is
+ * flat until then), balance as % of the original loan, and payments
+ * remaining at year end. Appreciation NEVER changes the balance.
+ *
+ * input: { schedule, homeValueCents, appreciationPct=0 }.
+ */
+export function yearlyBreakdown({ schedule, homeValueCents, appreciationPct = 0 }) {
+  if (!schedule || !Array.isArray(schedule.yearly) || schedule.yearly.length === 0) {
+    throw new RangeError('schedule must be a buildSchedule result with yearly rows');
+  }
+  const homeValue = toCents(homeValueCents, 'homeValueCents');
+  if (homeValue <= 0) throw new RangeError(`homeValueCents must be > 0, got ${homeValueCents}`);
+  const ap = Number(appreciationPct);
+  if (!Number.isFinite(ap)) {
+    throw new RangeError(`appreciationPct must be a finite number, got ${appreciationPct}`);
+  }
+  const loanCents = toCents(schedule.totalPrincipalCents, 'schedule.totalPrincipalCents');
+  const equity = equityProjection({
+    yearlyBalances: schedule.yearly.map((row) => ({ year: row.year, balanceCents: row.endingCents })),
+    homeValueCents: homeValue,
+    appreciationPct: ap,
+    originalPrincipalCents: loanCents,
+  });
+  const round2 = (x) => Math.round(x * 100) / 100;
+  let cumPrincipal = 0;
+  let cumInterest = 0;
+  return schedule.yearly.map((row, i) => {
+    cumPrincipal += row.principalCents + row.extraCents;
+    cumInterest += row.interestCents;
+    const monthsElapsed = Math.min((i + 1) * 12, schedule.monthly.length);
+    return {
+      ...row,
+      scheduledPaymentsCents: row.principalCents + row.interestCents,
+      cumulativePrincipalCents: cumPrincipal,
+      cumulativeInterestCents: cumInterest,
+      estimatedHomeValueCents: equity[i].homeValueCents,
+      equityCents: equity[i].equityCents,
+      balancePctOfOriginal: loanCents > 0 ? round2((row.endingCents / loanCents) * 100) : 0,
+      paymentsRemaining: schedule.payoffMonths - monthsElapsed,
+    };
+  });
+}
+
+function csvDollars(cents) {
+  return (cents / 100).toFixed(2);
+}
+
+/**
+ * Monthly schedule as CSV text (payment #, date, payment, principal,
+ * interest, extra, cumulative principal, cumulative interest, balance).
+ * Amounts are dollars with two decimals; dates are ISO. Pure string
+ * building — the caller handles the download (Blob in the browser).
+ */
+export function scheduleToCsv(monthlyRows) {
+  const rows = monthlyRowsWithCumulative(monthlyRows);
+  const lines = [
+    'Payment #,Date,Payment,Principal,Interest,Extra,Cumulative principal,Cumulative interest,Balance',
+  ];
+  for (const row of rows) {
+    lines.push([
+      row.n,
+      row.dateISO,
+      csvDollars(row.paymentCents),
+      csvDollars(row.principalCents),
+      csvDollars(row.interestCents),
+      csvDollars(row.extraCents),
+      csvDollars(row.cumulativePrincipalCents),
+      csvDollars(row.cumulativeInterestCents),
+      csvDollars(row.balanceCents),
+    ].join(','));
+  }
+  return lines.join('\n');
+}
+
+/**
  * Extra monthly principal needed to pay a loan off in targetPayoffMonths
  * instead of its full term: the exact payment amortized over the target
  * term minus the standard (whole-cent) payment, rounded UP to whole

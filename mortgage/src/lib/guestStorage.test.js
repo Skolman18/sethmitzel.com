@@ -32,6 +32,9 @@ const DEFAULTS = {
   armInterval: 12,
   armChange: 0.25,
   armCap: 11.875,
+  startDate: '2026-12-08',
+  firstPaymentDate: '2027-01-01',
+  homeValue: 425000,
 };
 
 describe('guestStorage round-trip', () => {
@@ -78,7 +81,7 @@ describe('guestStorage round-trip', () => {
     const loaded = loadGuestInputs(storage, DEFAULTS);
     expect(loaded.price).toBe(DEFAULTS.price);
     expect(loaded.rate).toBe(25); // clamped to the UI max
-    expect(loaded.term).toBe(DEFAULTS.term); // 20 is not a Phase 1 term
+    expect(loaded.term).toBe(20); // Phase 3: 20-year is a valid term now
     expect(loaded.armFixed).toBe(DEFAULTS.armFixed);
     expect(loaded.extra).toBe(0); // clamped to min 0
     expect(loaded.armEnabled).toBe(DEFAULTS.armEnabled);
@@ -110,5 +113,27 @@ describe('guestStorage round-trip', () => {
   it('sanitizeGuestInputs keeps valid values as-is', () => {
     expect(sanitizeGuestInputs({ ...DEFAULTS }, DEFAULTS)).toEqual(DEFAULTS);
     expect(sanitizeGuestInputs(null, DEFAULTS)).toEqual(DEFAULTS);
+  });
+
+  it('Phase 3 keys round-trip; invalid terms and dates fall back', () => {
+    const inputs = {
+      ...DEFAULTS,
+      term: 7, // custom term
+      startDate: '2020-03-15',
+      firstPaymentDate: '2020-04-01',
+      homeValue: 510000,
+    };
+    saveGuestInputs(storage, inputs);
+    expect(loadGuestInputs(storage, DEFAULTS)).toEqual(inputs);
+
+    const bad = sanitizeGuestInputs(
+      { ...DEFAULTS, term: 45, startDate: 'not-a-date', firstPaymentDate: '2027-13-40', homeValue: -5 },
+      DEFAULTS,
+    );
+    expect(bad.term).toBe(40); // clamped to the 40-year max
+    expect(bad.startDate).toBe(DEFAULTS.startDate);
+    expect(bad.firstPaymentDate).toBe(DEFAULTS.firstPaymentDate);
+    expect(bad.homeValue).toBe(0); // clamped to min 0
+    expect(sanitizeGuestInputs({ ...DEFAULTS, term: 7.5 }, DEFAULTS).term).toBe(DEFAULTS.term);
   });
 });

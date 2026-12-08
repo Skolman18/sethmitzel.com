@@ -1,0 +1,160 @@
+// Signed-in mortgage persistence — Phase 3.
+//
+// This is the account tier of the plan's Persistence design: a signed-in
+// user's mortgage (inputs + loan start / first-payment dates + manual
+// current home value) lives in their Supabase `mortgages` row, with the
+// single annual-extra input as an `extra_payment_rules` row and the
+// manual home value as a `home_value_assumptions` row. Derived data
+// (schedules, rollups, projections) is NEVER stored — the engine
+// recomputes it client-side from these inputs.
+//
+// Runs only when AUTH_ENABLED is true and a user is signed in; the
+// Supabase client is null otherwise, and callers must not call these
+// functions in that state. Nothing here runs until the project exists
+// (no project yet — see mortgage/docs/phase2-runbook.md), so against a
+// live database this is exercised only by the mocked tests below and
+// the Phase 2 RLS negative tests; the two-account check in the runbook
+// still has to be run once the project exists.
+//
+// Rules:
+// - One active mortgage per user is the Phase 3 scope (the schema allows
+//   several; multi-mortgage switching is a later phase). Load takes the
+//   most recently updated active mortgage. Save updates that row; when
+//   the user has none yet, save creates it.
+// - Never silently merge or overwrite: load replaces the calculator
+//   state ONLY with the user's own saved row, and only when one exists.
+//   When no row exists, the calculator keeps its current state and the
+//   first save creates the row from it.
+// - ARM settings are not in the Phase 2 schema, so they are NOT saved
+//   to the account — they stay local-only.
+// - The extra rule is replaced wholesale on save (delete + insert when
+//   extra > 0): the single annual-extra input is the whole rule set in
+//   Phase 3, so a stale rule must not survive an edit to $0.
+
+import { centsToDollars, dollarsToCents } from '../components/format.js';
+import { guestInputsToMortgageRow, guestInputsToExtraRule } from './importGuestState.js';
+
+// DB row (+ child rows) -> calculator inputs (dollars). `defaults` fills
+// anything the schema does not store (ARM fields) and anything missing.
+// Pure — safe to unit test.
+export function mortgageRowToInputs(row, extraRule, homeValueRow, defaults) {
+  if (!row || typeof row !== 'object') throw new Error('mortgageRowToInputs: no mortgage row');
+  const priceCents = Number(row.purchase_price_cents);
+  return {
+    ...defaults,
+    price: centsToDollars(priceCents),
+    down: centsToDollars(Number(row.down_payment_cents)),
+    rate: Number(row.annual_rate),
+    term: Number(row.term_years),
+    tax: centsToDollars(Number(row.annual_tax_cents)),
+    insurance: centsToDollars(Number(row.annual_insurance_cents)),
+    pmi: centsToDollars(Number(row.monthly_pmi_cents)),
+    extra:
+      extraRule && extraRule.kind === 'annual' ? centsToDollars(Number(extraRule.amount_cents)) : 0,
+    startDate: row.start_date ?? defaults.startDate,
+    firstPaymentDate: row.first_payment_date ?? defaults.firstPaymentDate,
+    homeValue: homeValueRow
+      ? centsToDollars(Number(homeValueRow.current_value_cents))
+      : centsToDollars(priceCents),
+  };
+}
+
+// Load the user's most recently updated active mortgage, if one exists.
+// Returns { mortgageId, inputs } or null (no saved mortgage yet).
+// Throws the Supabase error on failure — the caller shows it and keeps
+// the calculator on its current state.
+export async function loadUserMortgage(client, userId, defaults) {
+  const { data: mortgages, error } = await client
+    .from('mortgages')
+    .select('*')
+    .eq('owner_id', userId)
+    .eq('status', 'active')
+    .order('updated_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  const row = mortgages && mortgages[0];
+  if (!row) return null;
+
+  const { data: rules, error: rulesError } = await client
+    .from('extra_payment_rules')
+    .select('*')
+    .eq('mortgage_id', row.id);
+  if (rulesError) throw rulesError;
+  const extraRule = (rules || []).find((r) => r.kind === 'annual') ?? null;
+
+  const { data: values, error: valuesError } = await client
+    .from('home_value_assumptions')
+    .select('*')
+    .eq('mortgage_id', row.id)
+    .limit(1);
+  if (valuesError) throw valuesError;
+
+  return {
+    mortgageId: row.id,
+    inputs: mortgageRowToInputs(row, extraRule, values && values[0], defaults),
+  };
+}
+
+async function replaceExtraRule(client, mortgageId, inputs) {
+  const { error: deleteError } = await client
+    .from('extra_payment_rules')
+    .delete()
+    .eq('mortgage_id', mortgageId);
+  if (deleteError) throw deleteError;
+  const rule = guestInputsToExtraRule(mortgageId, inputs);
+  if (rule) {
+    const { error: insertError } = await client.from('extra_payment_rules').insert(rule);
+    if (insertError) throw insertError;
+  }
+}
+
+async function upsertHomeValue(client, mortgageId, inputs) {
+  const { data: existing, error: selectError } = await client
+    .from('home_value_assumptions')
+    .select('id')
+    .eq('mortgage_id', mortgageId)
+    .limit(1);
+  if (selectError) throw selectError;
+  const valueRow = {
+    mortgage_id: mortgageId,
+    current_value_cents: dollarsToCents(inputs.homeValue),
+    appreciation_rules: {},
+  };
+  if (existing && existing[0]) {
+    const { error: updateError } = await client
+      .from('home_value_assumptions')
+      .update(valueRow)
+      .eq('id', existing[0].id);
+    if (updateError) throw updateError;
+  } else {
+    const { error: insertError } = await client.from('home_value_assumptions').insert(valueRow);
+    if (insertError) throw insertError;
+  }
+}
+
+// Save the calculator inputs to the user's account. When mortgageId is
+// null the user has no saved mortgage yet, so one is created. Returns
+// the mortgage id. Throws on failure — the caller shows the error and
+// keeps the calculator usable on its current (unsaved) state.
+export async function saveUserMortgage(client, userId, inputs, mortgageId = null) {
+  let id = mortgageId;
+  if (id) {
+    const { error } = await client
+      .from('mortgages')
+      .update(guestInputsToMortgageRow(userId, inputs))
+      .eq('id', id)
+      .eq('owner_id', userId);
+    if (error) throw error;
+  } else {
+    const { data, error } = await client
+      .from('mortgages')
+      .insert(guestInputsToMortgageRow(userId, inputs))
+      .select('id')
+      .single();
+    if (error) throw error;
+    id = data.id;
+  }
+  await replaceExtraRule(client, id, inputs);
+  await upsertHomeValue(client, id, inputs);
+  return id;
+}
