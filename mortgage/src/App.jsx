@@ -11,7 +11,7 @@ import { MonthlySchedule } from './components/MonthlySchedule.jsx';
 import { YearlyBreakdown } from './components/YearlyBreakdown.jsx';
 import { ExtraPayments } from './components/ExtraPayments.jsx';
 import { Tabs } from './components/Tabs.jsx';
-import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule } from './lib/extraPlan.js';
+import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule, isValidISODate } from './lib/extraPlan.js';
 import { clampNumber, formatMoney, formatMoneyCents, dollarsToCents, centsToDollars } from './components/format.js';
 // Phase 2 — auth foundation (guest mode kept). Everything below is inert
 // while AUTH_ENABLED is false: no sign-in button, no guest banner, no
@@ -210,10 +210,17 @@ export default function App() {
     setInputs((prev) => ({ ...prev, extraRules: newRules, extra: simpleAnnualAmount(newRules) }));
   };
   const setStartDate = (value) => {
+    // A half-typed date box yields "" in Chrome; firstPaymentDateFor
+    // throws on that, so only derive the first payment date from a
+    // complete YYYY-MM-DD value — otherwise keep the previous one.
     setInputs((prev) => ({
       ...prev,
       startDate: value,
-      firstPaymentDate: firstPaymentTouched ? prev.firstPaymentDate : firstPaymentDateFor(value),
+      firstPaymentDate: firstPaymentTouched
+        ? prev.firstPaymentDate
+        : isValidISODate(value)
+          ? firstPaymentDateFor(value)
+          : prev.firstPaymentDate,
     }));
   };
   const setFirstPaymentDate = (value) => {
@@ -225,6 +232,18 @@ export default function App() {
   const loan = Math.max(0, inputs.price - inputs.down);
   const pmiApplies = inputs.price > 0 && downPct < 20;
   const invalid = inputs.price <= 0 || inputs.down > inputs.price || loan <= 0;
+  // Typing guard (Dec 8, 2026): while the user is mid-keystroke, a date
+  // box can hold "" and the price/down payment can make the loan <= 0.
+  // The engine throws on those states, and a throw during render used to
+  // unmount the whole app (white page). `blocked` gates every engine call
+  // below; the UI branches on it exactly like `invalid` and shows the
+  // input-error message instead.
+  const dateError = !isValidISODate(inputs.startDate)
+    ? 'Enter a valid loan start date.'
+    : !isValidISODate(inputs.firstPaymentDate)
+      ? 'Enter a valid first payment date.'
+      : null;
+  const blocked = invalid || dateError !== null;
   const isCustomTerm = !TERM_OPTIONS.includes(inputs.term);
 
   const pmiMonthlyCents = pmiApplies ? dollarsToCents(inputs.pmi) : 0;
@@ -270,30 +289,34 @@ export default function App() {
   // at-a-glance, compare cards, chart, dashboard, and both schedule views
   // all run on the same two schedules.
   const engineRules = useMemo(
-    () => uiRulesToEngineRules(inputs.extraRules, inputs.startDate),
-    [inputs.extraRules, inputs.startDate],
+    () => (blocked ? [] : uiRulesToEngineRules(inputs.extraRules, inputs.startDate)),
+    [blocked, inputs.extraRules, inputs.startDate],
   );
   const extraSummary = useMemo(
-    () => extraPlanSummary({ ...baseInput, ...activeParams }, engineRules),
+    () => (blocked ? null : extraPlanSummary({ ...baseInput, ...activeParams }, engineRules)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, activeParams, engineRules],
+    [blocked, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, activeParams, engineRules],
   );
-  const activeSchedule = extraSummary.plan;
-  const activeBaseline = extraSummary.baseline;
+  const activeSchedule = extraSummary?.plan ?? null;
+  const activeBaseline = extraSummary?.baseline ?? null;
   const activeYearly = useMemo(
     () =>
-      yearlyBreakdown({
-        schedule: activeSchedule,
-        homeValueCents: dollarsToCents(inputs.homeValue),
-        appreciationPct: 0,
-      }),
-    [activeSchedule, inputs.homeValue],
+      blocked || !activeSchedule
+        ? null
+        : yearlyBreakdown({
+            schedule: activeSchedule,
+            // Same >= 1-cent clamp the Dashboard uses: clearing the home
+            // value box must not throw inside yearlyBreakdown.
+            homeValueCents: Math.max(1, dollarsToCents(inputs.homeValue)),
+            appreciationPct: 0,
+          }),
+    [blocked, activeSchedule, inputs.homeValue],
   );
 
   // ARM schedule (with the extra-payment plan, current term) for the compare card.
   const armSchedule = useMemo(
     () =>
-      inputs.armEnabled
+      inputs.armEnabled && !blocked
         ? applyExtraPayments(
             {
               ...baseInput,
@@ -305,16 +328,22 @@ export default function App() {
           )
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [inputs.armEnabled, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, inputs.term, inputs.armRate, engineRules, armParams],
+    [inputs.armEnabled, blocked, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, inputs.term, inputs.armRate, engineRules, armParams],
   );
 
   // Hero: P&I for the ACTIVE scenario (initial payment for ARM) + escrow + PMI.
-  const heroPiCents = monthlyPayment(dollarsToCents(loan), activeParams.annualRatePct, activeParams.termYears * 12);
+  const heroPiCents = blocked
+    ? 0
+    : monthlyPayment(dollarsToCents(loan), activeParams.annualRatePct, activeParams.termYears * 12);
   const heroTotal = centsToDollars(heroPiCents) + escrowPlusPmi;
 
   // Savings strip, measured against the ACTIVE scenario's no-extra baseline.
-  const interestSavedCents = Math.max(0, activeBaseline.totalInterestCents - activeSchedule.totalInterestCents);
-  const monthsSaved = Math.max(0, activeBaseline.payoffMonths - activeSchedule.payoffMonths);
+  const interestSavedCents =
+    activeSchedule && activeBaseline
+      ? Math.max(0, activeBaseline.totalInterestCents - activeSchedule.totalInterestCents)
+      : 0;
+  const monthsSaved =
+    activeSchedule && activeBaseline ? Math.max(0, activeBaseline.payoffMonths - activeSchedule.payoffMonths) : 0;
   const soonerLabel = `${Math.floor(monthsSaved / 12)} yr${Math.floor(monthsSaved / 12) === 1 ? '' : 's'} ${monthsSaved % 12} mo`;
 
   // Which compare card carries the "Current" marker.
@@ -402,7 +431,7 @@ export default function App() {
               onHomeValueChange={(value) => set('homeValue', value)}
               startDate={inputs.startDate}
               firstPaymentDate={inputs.firstPaymentDate}
-              invalid={invalid}
+              invalid={blocked}
             />
           </div>
         ) : null}
@@ -719,13 +748,15 @@ export default function App() {
                 ) : null}
               </div>
 
-              {invalid ? (
+              {invalid || dateError ? (
                 <div className="error-text" role="alert" data-testid="status-input-error">
-                  {inputs.price <= 0
-                    ? 'Enter a home price greater than zero.'
-                    : inputs.down > inputs.price
-                      ? 'Down payment cannot be greater than the home price.'
-                      : 'Enter a loan amount greater than zero.'}
+                  {invalid
+                    ? inputs.price <= 0
+                      ? 'Enter a home price greater than zero.'
+                      : inputs.down > inputs.price
+                        ? 'Down payment cannot be greater than the home price.'
+                        : 'Enter a loan amount greater than zero.'
+                    : dateError}
                 </div>
               ) : null}
             </section>
@@ -734,7 +765,7 @@ export default function App() {
               <section className="hero-result" aria-label="Estimated monthly payment">
                 <div className="result-kicker">Estimated total monthly payment</div>
                 <div className="main-payment" data-testid="value-monthly-total">
-                  {invalid ? '—' : formatMoney(heroTotal)}
+                  {blocked ? '—' : formatMoney(heroTotal)}
                   <span> / month</span>
                 </div>
                 <div className="result-caption">
@@ -742,15 +773,15 @@ export default function App() {
                 </div>
                 <div className="hero-detail-row">
                   <div className="hero-detail">
-                    <strong data-testid="value-monthly-pi">{invalid ? '—' : formatMoneyCents(heroPiCents)}</strong>
+                    <strong data-testid="value-monthly-pi">{blocked ? '—' : formatMoneyCents(heroPiCents)}</strong>
                     <span>Principal &amp; interest</span>
                   </div>
                   <div className="hero-detail">
-                    <strong data-testid="value-monthly-escrow">{invalid ? '—' : formatMoney(escrowPlusPmi)}</strong>
+                    <strong data-testid="value-monthly-escrow">{blocked ? '—' : formatMoney(escrowPlusPmi)}</strong>
                     <span>Estimated escrow</span>
                   </div>
                   <div className="hero-detail">
-                    <strong data-testid="value-loan-amount">{invalid ? '—' : formatMoney(loan)}</strong>
+                    <strong data-testid="value-loan-amount">{blocked ? '—' : formatMoney(loan)}</strong>
                     <span>Starting loan amount</span>
                   </div>
                 </div>
@@ -761,7 +792,7 @@ export default function App() {
                   <h2>At a glance</h2>
                   <span>Based on your current fixed-rate selection</span>
                 </div>
-                {invalid ? (
+                {blocked ? (
                   <div className="empty-state" data-testid="status-calculator-empty">
                     Enter a valid home price and down payment to see estimates.
                   </div>
@@ -792,7 +823,7 @@ export default function App() {
                     </div>
                   </div>
                 )}
-                {!invalid && inputs.extraRules.length > 0 ? (
+                {!blocked && inputs.extraRules.length > 0 ? (
                   <>
                     <div className="baseline-note" data-testid="summary-baseline-comparison">
                       <strong>Baseline (no extra principal):</strong> total principal &amp; interest{' '}
@@ -814,7 +845,7 @@ export default function App() {
                   <h2>Compare payoff paths</h2>
                   <span>Same loan amount &amp; fees</span>
                 </div>
-                {invalid ? (
+                {blocked ? (
                   <div className="empty-state">Valid loan details are needed to compare payment scenarios.</div>
                 ) : (
                   <>
@@ -860,7 +891,7 @@ export default function App() {
                     ) : null}
                   </div>
                 </div>
-                {!invalid ? (
+                {!blocked ? (
                   <BalanceChart standard={activeBaseline} accelerated={activeSchedule} showExtra={inputs.extraRules.length > 0} />
                 ) : null}
               </section>
@@ -877,7 +908,7 @@ export default function App() {
                   <p>Every payment, month by month. Expand a year to see its 12 payments, or filter to one year.</p>
                 </div>
               </div>
-              {invalid ? (
+              {blocked ? (
                 <div className="empty-state" style={{ margin: '0 16px 16px' }}>
                   A valid loan is needed to build the monthly schedule.
                 </div>
@@ -903,7 +934,7 @@ export default function App() {
                   <p>The Mortgage Timeline: each year of the loan, with cumulative totals, equity, and payments remaining. Expand a year to see its 12 months.</p>
                 </div>
               </div>
-              {invalid ? (
+              {blocked || !activeYearly ? (
                 <div className="empty-state" style={{ margin: '0 16px 16px' }}>
                   A valid loan is needed to build the yearly breakdown.
                 </div>
@@ -921,10 +952,10 @@ export default function App() {
               onRulesChange={setExtraRules}
               startDate={inputs.startDate}
               termYears={inputs.term}
-              summary={invalid ? null : extraSummary}
-              homeValueCents={dollarsToCents(inputs.homeValue)}
+              summary={blocked ? null : extraSummary}
+              homeValueCents={Math.max(1, dollarsToCents(inputs.homeValue))}
               monthlyPiCents={heroPiCents}
-              invalid={invalid}
+              invalid={blocked}
             />
           </div>
         ) : null}

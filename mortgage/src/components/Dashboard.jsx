@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { dashboardSummary } from '../engine/mortgage-engine.js';
+import { isValidISODate } from '../lib/extraPlan.js';
 import { formatMoney, formatMoneyCents, formatMonthLabel } from './format.js';
 import { MoneyInput } from './MoneyInput.jsx';
 
@@ -27,9 +28,12 @@ export function Dashboard({
   firstPaymentDate,
   invalid,
 }) {
+  // Typing guard (Dec 8, 2026): dashboardSummary throws on a null
+  // schedule or an invalid first-payment date, both of which happen
+  // transiently while typing. Show the empty state instead.
   const summary = useMemo(
     () =>
-      invalid
+      invalid || !schedule || !isValidISODate(firstPaymentDate)
         ? null
         : dashboardSummary({
             schedule,
