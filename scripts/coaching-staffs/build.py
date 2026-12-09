@@ -98,7 +98,9 @@ def clean(t):
     t=re.sub(r'(?<!Head)\s+Coach$','',t,flags=re.I)
     return t[:1].upper()+t[1:]
 
-out={'asof':'Dec. 6, 2026','roles':[{'k':k,'n':n,'g':g} for k,n,g in ROLES],'nfl':{},'cfb':[],'former':[]}
+import datetime as _dt
+_d=_dt.date.today(); ASOF=f"{_d:%b}{'' if _d.month==5 else '.'} {_d.day}, {_d.year}".replace('Jun.','June').replace('Jul.','July').replace('Sep.','Sept.')
+out={'asof':ASOF,'roles':[{'k':k,'n':n,'g':g} for k,n,g in ROLES],'nfl':{},'cfb':[],'former':[]}
 for a in NFL_TEAMS:
     fn='LA' if a=='LAR' else a
     src=f'{B}/nfl/{"LAR" if a=="LAR" else a}.txt'
@@ -155,6 +157,24 @@ for ti,tm in enumerate(out['cfb']):
     tm['s']=[x for i,x in enumerate(tm['s']) if (ti,i) not in drop]
 
 out['former']=[[n,j,r] for n,j,r in json.load(open(f'{B}/former.json'))]
+# Coaches who left an NFL staff (fired, or dropped off the team page) join the Former bank,
+# newest first, until they show up on another NFL or college staff.
+NICK={'ARI':'Cardinals','ATL':'Falcons','BAL':'Ravens','BUF':'Bills','CAR':'Panthers','CHI':'Bears','CIN':'Bengals','CLE':'Browns','DAL':'Cowboys','DEN':'Broncos',
+ 'DET':'Lions','GB':'Packers','HOU':'Texans','IND':'Colts','JAX':'Jaguars','KC':'Chiefs','LAC':'Chargers','LAR':'Rams','LA':'Rams','LV':'Raiders','MIA':'Dolphins',
+ 'MIN':'Vikings','NE':'Patriots','NO':'Saints','NYG':'Giants','NYJ':'Jets','PHI':'Eagles','PIT':'Steelers','SEA':'Seahawks','SF':'49ers','TB':'Buccaneers','TEN':'Titans','WAS':'Commanders'}
+on_staff={n for v in out['nfl'].values() for n,_,_ in v}|{n for tm in out['cfb'] for n,_,_ in tm['s']}
+have={n for n,_,_ in out['former']}
+_ch=json.load(open(f'{B}/nfl-changes.json')) if os.path.exists(f'{B}/nfl-changes.json') else {}
+_dep=[dict(x,fired=True) for x in _ch.get('fired',[])]+(json.load(open(f'{B}/departed.json')) if os.path.exists(f'{B}/departed.json') else [])
+_dep.sort(key=lambda x:x['when'],reverse=True)
+for x in _dep:
+    n=x['n']
+    if n in on_staff or n in have: continue
+    t=clean(x['t']); d=_dt.date.fromisoformat(x['when'])
+    when=f"{d:%b}{'' if d.month==5 else '.'} {d.year}".replace('Jun.','June').replace('Jul.','July').replace('Sep.','Sept.')
+    note=x.get('note') or f"Former {NICK.get(x['team'],x['team'])} {t.lower()}; {'fired' if x.get('fired') else 'left the staff'} {when}"
+    out['former'].append([n,note,x.get('r') or guess(t)])
+    have.add(n)
 out['hot']=json.load(open(f'{B}/hot.json'))
 json.dump(out,open(str(pathlib.Path(__file__).parents[2]/'coaching-staffs.json'),'w'),separators=(',',':'),ensure_ascii=False)
 print('nfl',sum(len(v) for v in out['nfl'].values()),'cfb',sum(len(t['s']) for t in out['cfb']),'former',len(out['former']))

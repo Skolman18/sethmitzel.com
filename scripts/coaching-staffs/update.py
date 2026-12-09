@@ -110,8 +110,30 @@ def parse_nfl(html, path):
     return rows
 
 
+def nfl_changes():
+    f = HERE / 'nfl-changes.json'
+    return json.loads(f.read_text()) if f.exists() else {'fired': [], 'titles': {}}
+
+
+def apply_changes(team, rows, ch):
+    """Take fired coaches off the staff and apply title fixes (interim coordinators and such)."""
+    fired = {x['n'] for x in ch.get('fired', []) if x['team'] == team}
+    fix = ch.get('titles', {}).get(team, {})
+    return [(n, fix.get(n, t)) for n, t in rows if n not in fired]
+
+
+def note_departure(team, n, t, departed):
+    """A coach who left a staff goes to the Former bank (build.py drops him again once he's on another staff)."""
+    departed[:] = [d for d in departed if not (d['n'] == n and d['team'] == team)]
+    departed.append({'n': n, 'team': team, 't': t, 'when': dt.date.today().isoformat()})
+
+
 def update_nfl():
     changed = 0
+    ch = nfl_changes()
+    dep_f = HERE / 'departed.json'
+    departed = json.loads(dep_f.read_text()) if dep_f.exists() else []
+    fired_all = {(x['n'], x['team']) for x in ch.get('fired', [])}
     for team, host in SITES.items():
         f = HERE / 'nfl' / f'{team}.txt'
         rows = scrape_nfl(team, host)
@@ -121,7 +143,15 @@ def update_nfl():
         old_n = len([l for l in old.splitlines() if '|' in l])
         if len(rows) < max(15, int(old_n * 0.85)) or not has_hc:
             log(f'NFL {team}: kept old file (found {len(rows)} coaches vs {old_n} before, head coach {"yes" if has_hc else "no"})')
+            # still apply hand-kept firings and title fixes to the old file
+            old_rows = [tuple(x.strip() for x in l.split('|', 1)) for l in old.splitlines() if '|' in l]
+            fixed = apply_changes(team, old_rows, ch)
+            new = ''.join(f'{n} | {t}\n' for n, t in fixed)
+            if new != old:
+                f.write_text(new); changed += 1
+                log(f'NFL {team}: applied hand-kept changes')
             continue
+        rows = apply_changes(team, rows, ch)
         # A head coach or coordinator the page didn't show is kept unless someone new now has that job,
         # so a page-layout hiccup can't quietly drop a coordinator.
         def top_role(t):
@@ -134,18 +164,20 @@ def update_nfl():
             if '|' not in l:
                 continue
             n, t = [x.strip() for x in l.split('|', 1)]
-            if n in new_names:
+            if n in new_names or (n, team) in fired_all:
                 continue
             r = top_role(t)
             if r and r not in new_roles:
                 rows.insert(0, (n, t)); log(f'  {team}: kept {n} ({t}); not found on the page')
             else:
-                log(f'  {team}: {n} ({t}) is no longer listed')
+                log(f'  {team}: {n} ({t}) is no longer listed; moved to the Former bank')
+                note_departure(team, n, t, departed)
         new = ''.join(f'{n} | {re.sub(r"\s*/\s*", "/", t)}\n' for n, t in rows)
         if new != old:
             f.write_text(new); changed += 1
             log(f'NFL {team}: updated ({len(rows)} coaches)')
         time.sleep(0.5)
+    dep_f.write_text(json.dumps(departed, indent=1, ensure_ascii=False) + '\n')
     log(f'NFL: {changed} teams changed')
 
 

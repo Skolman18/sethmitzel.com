@@ -1,0 +1,10 @@
+{
+  "_how": "Hand-kept NFL staff moves the team pages are slow to show. 'fired': coaches let go; they come off their staff (even if the team page still lists them) and go to the Former bank until they're on another NFL or college staff. 'titles': title fixes, like an interim coordinator. Assistants who just drop off a team page go to the Former bank on their own (departed.json).",
+  "fired": [
+    {"n": "Mike McDaniel", "team": "LAC", "t": "Offensive Coordinator", "r": "HC", "when": "2026-12-07",
+     "note": "Former Chargers offensive coordinator (2026); fired Dec. 2026. Dolphins head coach 2022–25"}
+  ],
+  "titles": {
+    "LAC": {"Shane Day": "Offensive Coordinator - interim/Quarterbacks"}
+  }
+}
