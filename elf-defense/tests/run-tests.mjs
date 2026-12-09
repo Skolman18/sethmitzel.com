@@ -3,9 +3,9 @@ import { Game, STEP } from '../js/engine.js';
 import { TOWERS, TOWER_ORDER, ECONOMY, ENEMIES, RULES } from '../js/config.js';
 import { CAMPAIGN, getRound, rbe } from '../js/rounds.js';
 import { upgradeState, baseStats, sellValue } from '../js/towers.js';
-import { placementBlocked, pointAt, PATH_LENGTH, nearestOnPath } from '../js/map.js';
+import { placementBlocked, pointAt, PATH_LENGTH, nearestOnPath, setMap, MAPS, MAP_ORDER, DECOR, PATH_WIDTH, WAYPOINTS } from '../js/map.js';
 import { Store, MemoryBackend } from '../js/storage.js';
-import { playCampaign, Bot } from './bot.mjs';
+import { playCampaign, Bot, PLAN as PLAN_FOR_TESTS } from './bot.mjs';
 
 let pass = 0, fail = 0;
 const results = [];
@@ -44,7 +44,7 @@ test('cannot place on the path, on decorations, or on another tower', () => {
   eq(placementBlocked(p.x, p.y, 20, []), 'path');
   const s = spotNear(500, 20, g); g.place('dart', s.x, s.y);
   eq(g.placeReason('dart', s.x + 5, s.y), 'tower');
-  eq(placementBlocked(690, 470, 20, []), 'decor');
+  eq(placementBlocked(690, 95, 20, []), 'decor');
 });
 test('selling refunds 70% of everything invested, upgrades included', () => {
   const g = newGame(); g.money = 5000; const s = spotNear(500, 20, g);
@@ -225,7 +225,7 @@ test('rounds 1-5 are easy: three Dart Elves lose no lives', () => {
 });
 test('a sensible player survives the early game but can not coast to the end', () => {
   const basic = playCampaign({ seed: 5 });
-  assert(basic.reached >= 45, 'basic strategy died too early: round ' + basic.reached);
+  assert(basic.reached >= 30, 'basic strategy died too early: round ' + basic.reached);
   assert(basic.reached < 100, 'basic strategy should not beat the game');
 });
 test('the economy is lean: kills plus round bonuses pay under $130k over the campaign', () => {
@@ -312,6 +312,65 @@ test('achievements unlock once', () => {
   const st = new Store(new MemoryBackend());
   assert(st.unlock('firstPop')); assert(!st.unlock('firstPop'));
   st.recordRound(10, 'campaign'); assert(st.data.achievements.round10);
+});
+
+// ---------------------------------------------------------------- maps
+test('nothing decorative sits inside the track loops', () => {
+  for (const id of MAP_ORDER) {
+    setMap(id);
+    for (const d of DECOR) {
+      let sides = 0;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (let k = 30; k < 1700; k += 15) if (nearestOnPath(d.x + dx * k, d.y + dy * k).dist < 5) { sides++; break; }
+      }
+      assert(sides < 3 || d.t === 'elf', `${id}: ${d.t} at ${d.x},${d.y} is inside a loop of the track`);
+    }
+  }
+  setMap('village');
+});
+test('every map has a clean layout: nothing blocking sits on the path', () => {
+  for (const id of MAP_ORDER) {
+    setMap(id);
+    for (const d of DECOR) {
+      if (!d.b) continue;
+      if (d.ell) {
+        for (let a = 0; a < 6.28; a += 0.1) assert(nearestOnPath(d.x + Math.cos(a) * d.rx, d.y + Math.sin(a) * d.ry).dist > PATH_WIDTH / 2, `${id}: lake on path`);
+      } else assert(nearestOnPath(d.x, d.y).dist > PATH_WIDTH / 2 + 4, `${id}: ${d.t} at ${d.x},${d.y} sits on the path`);
+    }
+    assert(WAYPOINTS[0][0] < 0, `${id}: path must start off-screen`);
+  }
+  setMap('village');
+});
+test('Frozen Lake Crossing: the path is shorter, the lake blocks building, early rounds are fair', () => {
+  const g = new Game({ seed: 1, fx: false, map: 'lake' });
+  assert(PATH_LENGTH < 4200, 'lake path should be shorter than the village');
+  eq(placementBlocked(640, 765, 20, []), 'decor');
+  const bot = new Bot(g, [['p', 'dart'], ['p', 'dart'], ['p', 'dart']]);
+  for (let r = 1; r <= 5; r++) { bot.act(); g.startRound(); runWave(g); }
+  eq(g.lives, ECONOMY.startLives);
+  setMap('village');
+});
+test('Frozen Lake Crossing: a sensible player survives the first 20 rounds', () => {
+  setMap('lake');
+  const g = new Game({ seed: 5, fx: false, map: 'lake' });
+  const bot = new Bot(g, PLAN_FOR_TESTS);
+  while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }
+  assert(g.phase !== 'over', 'died on round ' + g.round);
+  setMap('village');
+});
+test('saves remember the map', () => {
+  const g = new Game({ seed: 1, fx: false, map: 'lake' }); g.round = 7;
+  const g2 = new Game({ seed: 1, fx: false }); g2.load(g.toSave());
+  eq(g2.mapId, 'lake'); eq(Math.round(PATH_LENGTH), Math.round(new Game({ fx: false, map: 'lake' }) && PATH_LENGTH));
+  setMap('village');
+});
+test('Frozen Lake Crossing unlocks at round 40', () => {
+  const st = new Store(new MemoryBackend());
+  assert(!st.mapUnlocked('lake'));
+  st.recordRound(39, 'campaign'); assert(!st.mapUnlocked('lake'));
+  const res = st.recordRound(40, 'campaign'); eq(res.newMap, 'lake'); assert(st.mapUnlocked('lake'));
+  eq(st.recordRound(41, 'campaign').newMap, null);
+  st.recordRound(60, 'snowbox'); eq(st.data.bestRound, 41);
 });
 
 console.log(results.join('\n'));

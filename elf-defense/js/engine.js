@@ -1,7 +1,7 @@
 // ELF DEFENSE game engine: simulation only (no DOM, no drawing).
 // Runs in a fixed 1/60 s step so the game plays the same on every device.
 import { ENEMIES, TOWERS, ECONOMY, RULES, JACK, WORLD } from './config.js';
-import { pointAt, nearestOnPath, placementBlocked, PATH_LENGTH } from './map.js';
+import { pointAt, nearestOnPath, placementBlocked, PATH_LENGTH, setMap } from './map.js';
 import { getRound, rbe, roundScale } from './rounds.js';
 import { baseStats, upgradeState, sellValue } from './towers.js';
 
@@ -47,6 +47,7 @@ export class Game {
     this.snowbox = this.mode === 'snowbox';
     this.rng = mulberry32(opts.seed ?? (Date.now() & 0xffffffff));
     this.fxOn = opts.fx !== false;
+    this.mapId = setMap(opts.map || 'village').id;
     this.listeners = {};
     this.reset();
   }
@@ -849,13 +850,14 @@ export class Game {
   // ------------------------------------------------------------------ saving
   toSave() {
     return {
-      v: 1, mode: this.mode, round: this.round, money: this.money, lives: this.lives,
+      v: 1, mode: this.mode, map: this.mapId, round: this.round, money: this.money, lives: this.lives,
       won: this.won, endless: this.endless, stats: this.stats,
       towers: this.towers.map((t) => ({ type: t.type, x: t.x, y: t.y, tiers: t.tiers, target: t.target, spent: t.spent })),
     };
   }
 
   load(save) {
+    this.mapId = setMap(save.map || 'village').id;
     this.reset();
     this.round = save.round; this.money = save.money; this.lives = save.lives;
     this.won = !!save.won; this.endless = !!save.endless;
