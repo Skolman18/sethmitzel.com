@@ -1,6 +1,23 @@
 // Original procedural artwork for ELF DEFENSE (no image files needed).
 // All functions draw centered at (0,0) in world units.
 
+// Figurine art (cut-out images). Towers without art fall back to drawn sprites.
+// ax/ay = where the middle of the snowy base sits; baseW = base width in pixels;
+// face = 1 if the figure faces right (flips to face targets on the left).
+export const ART = {
+  dart: { src: 'art/dart.webp', w: 262, h: 360, ax: 133, ay: 304, baseW: 238, face: 1 },
+  melter: { src: 'art/melter.webp', w: 257, h: 360, ax: 138, ay: 304, baseW: 237, face: 0 },
+  kris: { src: 'art/kris.webp', w: 265, h: 360, ax: 133, ay: 308, baseW: 233, face: 1 },
+};
+export function loadArt() {
+  return Promise.all(Object.values(ART).map((a) => new Promise((res) => {
+    const img = new Image();
+    img.onload = () => { a.img = img; res(); };
+    img.onerror = () => res();
+    img.src = a.src;
+  })));
+}
+
 export const PATH_COLORS = ['#c41e3a', '#1f7a3c', '#c9a227'];
 const TAU = Math.PI * 2;
 
@@ -116,6 +133,12 @@ export function drawTower(c, tw, time, aimAngle) {
   const kick = Math.max(0, tw.fireT || 0) / 0.12;
   const sc = 1 + max * 0.04;
   const s = (r / 20) * sc;
+  const art = ART[type];
+  if (art && art.img) {
+    drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc);
+    drawTierPips(c, r, tiers);
+    return;
+  }
   drawTowerBase(c, type, r, tiers, time);
   c.save();
   if (tw.frozenT > 0) c.filter = 'saturate(0.3) brightness(1.15)';
@@ -724,4 +747,29 @@ export function drawWorkshop(c, w, time) {
   // star sign
   star(c, 0, -w.h / 2 - 2, 14, 5, 0.45, '#ffd84a');
   c.restore();
+}
+
+function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
+  const k = (r * 2.9 * sc) / art.baseW;
+  ell(c, 0, r * 0.35, r * 1.5 * sc, r * 0.55 * sc, 'rgba(20,40,70,.22)');
+  if (max >= 4) {
+    const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 2.2 : 1.8);
+    const g = c.createRadialGradient(0, -r * 0.4, r * 0.3, 0, -r * 0.4, rad);
+    g.addColorStop(0, hexA(PATH_COLORS[dom], 0.5 * pulse)); g.addColorStop(1, hexA(PATH_COLORS[dom], 0));
+    c.fillStyle = g; c.beginPath(); c.arc(0, -r * 0.4, rad, 0, TAU); c.fill();
+  }
+  c.save();
+  if (tw.frozenT > 0) c.filter = 'saturate(0.3) brightness(1.15)';
+  const flip = art.face && Math.cos(aimAngle) < -0.05 ? -1 : 1;
+  const hop = kick * 2.5;
+  c.translate(0, -hop);
+  c.scale(k * flip, k * (1 - kick * 0.04));
+  c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
+  c.restore();
+  if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, r * 0.15, r * 1.42 * sc, r * 0.5 * sc, 0, 0, TAU); c.stroke(); }
+  if (max === 5) {
+    c.save(); c.globalAlpha = 0.9;
+    for (let i = 0; i < 4; i++) { const a = time * 2 + (i * TAU) / 4; star(c, Math.cos(a) * r * 1.5, Math.sin(a) * r * 0.55 - r * 1.2, 3.4, 4, 0.4, PATH_COLORS[dom]); }
+    c.restore();
+  }
 }
