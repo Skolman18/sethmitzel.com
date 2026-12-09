@@ -109,6 +109,8 @@ a { color: var(--blue); }
 .post-player .pb-mask-top, .post-player .pb-mask-bottom { display: none !important; }
 .post-player iframe[id^="yt-holder"] { top: -25%; height: 150%; }
 .post p { margin: 0 0 1em; line-height: 1.75; }
+.post ul { margin: 0 0 1em; padding-left: 1.2em; line-height: 1.75; }
+.post li { margin: 0 0 .35em; }
 
 /* ---- Mortgage calculator ---- */
 .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 72px); align-items: start; padding: 40px 0 clamp(64px, 9vw, 120px); border-top: 1px solid var(--navy); }
