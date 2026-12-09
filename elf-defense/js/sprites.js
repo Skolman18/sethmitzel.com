@@ -10,6 +10,8 @@ export const ART = {
   present: { src: 'art/present.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
   kris: { src: 'art/kris.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
   gingerbread: { src: 'art/gingerbread.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
+  ninja: { src: 'art/ninja.webp', w: 319, h: 320, ax: 160, ay: 160, size: 320, aim: 1.571, boost: 1.2 },
+  candy: { src: 'art/candy.webp', w: 216, h: 320, ax: 124, ay: 161, size: 320, aim: -1.571, boost: 1.35 },
   melter: { src: 'art/melter.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
 };
 export function loadArt() {
