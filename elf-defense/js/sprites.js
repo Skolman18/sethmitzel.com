@@ -1,16 +1,16 @@
 // Original procedural artwork for ELF DEFENSE (no image files needed).
 // All functions draw centered at (0,0) in world units.
 
-// Figurine art (cut-out images). Towers without art fall back to drawn sprites.
-// ax/ay = where the middle of the snowy base sits; baseW = base width in pixels;
-// face = 1 if the figure faces right (flips to face targets on the left).
+// Figurine art, seen from above (cut-out images). Towers without art fall back to drawn sprites.
+// ax/ay = the figure's center; aim = the direction (radians, screen space) the
+// weapon points in the image, so the figure can turn to face its target.
 export const ART = {
-  dart: { src: 'art/dart.webp', w: 262, h: 360, ax: 133, ay: 304, baseW: 238, face: 1 },
-  melter: { src: 'art/melter.webp', w: 257, h: 360, ax: 138, ay: 304, baseW: 237, face: 0 },
-  kris: { src: 'art/kris.webp', w: 265, h: 360, ax: 133, ay: 308, baseW: 233, face: 1 },
-  sniper: { src: 'art/sniper.webp', w: 267, h: 360, ax: 123, ay: 290, baseW: 243, face: 1 },
-  gingerbread: { src: 'art/gingerbread.webp', w: 257, h: 360, ax: 127, ay: 292, baseW: 234, face: 0 },
-  present: { src: 'art/present.webp', w: 263, h: 360, ax: 122, ay: 290, baseW: 244, face: 1 },
+  dart: { src: 'art/dart.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
+  sniper: { src: 'art/sniper.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
+  present: { src: 'art/present.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
+  kris: { src: 'art/kris.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
+  gingerbread: { src: 'art/gingerbread.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
+  melter: { src: 'art/melter.webp', w: 320, h: 303, ax: 158, ay: 153, size: 320, aim: null, boost: 1.3 },
 };
 export function loadArt() {
   return Promise.all(Object.values(ART).map((a) => new Promise((res) => {
@@ -772,27 +772,31 @@ export function drawWorkshop(c, w, time) {
 }
 
 function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
-  // Smaller figures, squashed top-to-bottom so the board reads as a view from above.
-  const k = (r * 2.05 * sc) / art.baseW, TILT = 0.72;
-  ell(c, 0, r * 0.12, r * 1.08 * sc, r * 0.42 * sc, 'rgba(20,40,70,.25)');
+  const k = (r * 2.7 * sc * (art.boost || 1)) / art.size;
+  // soft round shadow under the figure
+  const sg = c.createRadialGradient(3, 5, 0, 3, 5, r * 1.25 * sc);
+  sg.addColorStop(0, 'rgba(30,50,85,.35)'); sg.addColorStop(1, 'rgba(30,50,85,0)');
+  c.fillStyle = sg; c.beginPath(); c.arc(3, 5, r * 1.25 * sc, 0, TAU); c.fill();
   if (max >= 4) {
-    const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 1.7 : 1.4);
-    const g = c.createRadialGradient(0, -r * 0.4, r * 0.3, 0, -r * 0.4, rad);
+    const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 1.9 : 1.6);
+    const g = c.createRadialGradient(0, 0, r * 0.4, 0, 0, rad);
     g.addColorStop(0, hexA(PATH_COLORS[dom], 0.5 * pulse)); g.addColorStop(1, hexA(PATH_COLORS[dom], 0));
-    c.fillStyle = g; c.beginPath(); c.arc(0, -r * 0.4, rad, 0, TAU); c.fill();
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rad, 0, TAU); c.fill();
   }
+  if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, r * 1.18 * sc, 0, TAU); c.stroke(); }
   c.save();
   if (tw.frozenT > 0) c.filter = 'saturate(0.3) brightness(1.15)';
-  const flip = art.face && Math.cos(aimAngle) < -0.05 ? -1 : 1;
-  const hop = kick * 2.5;
-  c.translate(0, -hop);
-  c.scale(k * flip, k * TILT * (1 - kick * 0.04));
+  if (art.aim != null && tw.aimed) {
+    c.rotate(aimAngle - art.aim);
+    c.translate(Math.cos(art.aim) * -kick * 3, Math.sin(art.aim) * -kick * 3);
+  } else if (art.aim == null) c.rotate((tw.spin || 0) * 0.15);
+  const pop = 1 + kick * 0.04;
+  c.scale(k * pop, k * pop);
   c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
   c.restore();
-  if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, r * 0.05, r * 1.02 * sc, r * 0.38 * sc, 0, 0, TAU); c.stroke(); }
   if (max === 5) {
     c.save(); c.globalAlpha = 0.9;
-    for (let i = 0; i < 4; i++) { const a = time * 2 + (i * TAU) / 4; star(c, Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.4 - r * 0.9, 3, 4, 0.4, PATH_COLORS[dom]); }
+    for (let i = 0; i < 5; i++) { const a = time * 2 + (i * TAU) / 5; star(c, Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.35, 3.2, 4, 0.4, PATH_COLORS[dom]); }
     c.restore();
   }
 }

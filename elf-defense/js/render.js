@@ -390,7 +390,7 @@ export function towerPortrait(type, tiers = [0, 0, 0], size = 96) {
   const def = TOWERS[type];
   const art = ART[type];
   if (art && art.img) {
-    const k = Math.min((size * 0.98) / art.h, (size * 0.98) / art.w);
+    const k = Math.min((size * 0.96) / art.h, (size * 0.96) / art.w);
     c.drawImage(art.img, (size - art.w * k) / 2, (size - art.h * k) / 2, art.w * k, art.h * k);
     return cv;
   }
