@@ -2,7 +2,7 @@
 // In tall (portrait) layouts the whole map is turned 90° so it fills the
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
-import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, pointAt, PATH_LENGTH } from './map.js';
+import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH } from './map.js';
 import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
 import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
 
@@ -12,19 +12,23 @@ const BLEED = 260; // forest drawn around the map to fill any spare screen space
 const { W, H } = WORLD;
 
 // Light strings (world coords) that twinkle.
-const LIGHTS = [];
+let LIGHTS = [];
 function addString(x1, y1, x2, y2, n, sag = 8, ax = 0, ay = 0) {
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     LIGHTS.push({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * sag, k: LIGHTS.length, ax, ay });
   }
 }
-addString(WORKSHOP.x - 100, WORKSHOP.y - 45, WORKSHOP.x, WORKSHOP.y - 112, 9, -4, WORKSHOP.x, WORKSHOP.y);
-addString(WORKSHOP.x, WORKSHOP.y - 112, WORKSHOP.x + 100, WORKSHOP.y - 45, 9, -4, WORKSHOP.x, WORKSHOP.y);
-for (const d of DECOR) {
-  if (d.t === 'house') { addString(d.x - 55, d.y - 8, d.x, d.y - 50, 5, -2, d.x, d.y); addString(d.x, d.y - 50, d.x + 55, d.y - 8, 5, -2, d.x, d.y); }
-  if (d.t === 'xmasTree') {
-    for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
+// Light strings follow the current map's buildings.
+function buildLights() {
+  LIGHTS = [];
+  addString(WORKSHOP.x - 100, WORKSHOP.y - 45, WORKSHOP.x, WORKSHOP.y - 112, 9, -4, WORKSHOP.x, WORKSHOP.y);
+  addString(WORKSHOP.x, WORKSHOP.y - 112, WORKSHOP.x + 100, WORKSHOP.y - 45, 9, -4, WORKSHOP.x, WORKSHOP.y);
+  for (const d of DECOR) {
+    if (d.t === 'house') { addString(d.x - 55, d.y - 8, d.x, d.y - 50, 5, -2, d.x, d.y); addString(d.x, d.y - 50, d.x + 55, d.y - 8, 5, -2, d.x, d.y); }
+    if (d.t === 'xmasTree') {
+      for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
+    }
   }
 }
 const LIGHT_COLORS = ['#ff4d4d', '#ffd84a', '#4dd2ff', '#6cff8a', '#ff8cf0'];
@@ -52,7 +56,7 @@ export class Renderer {
     this.s = Math.min(cssW / ew, cssH / eh);
     this.ox = (cssW - ew * this.s) / 2; this.oy = (cssH - eh * this.s) / 2;
     const need = Math.min(1.75, Math.max(0.6, this.s * this.dpr));
-    if (!this.bg || Math.abs(need - this.bgScale) > 0.15 || this.bgRot !== this.rot) this.buildBackground(need);
+    if (!this.bg || Math.abs(need - this.bgScale) > 0.15 || this.bgRot !== this.rot || this.bgMap !== MAP.id) this.buildBackground(need);
     const n = this.quality === 'low' ? 0 : Math.round(Math.min(160, (cssW * cssH) / 9000));
     this.flakes = Array.from({ length: n }, () => this.newFlake(true));
   }
@@ -79,14 +83,15 @@ export class Renderer {
 
   // ------------------------------------------------------------ background
   buildBackground(q) {
-    this.bgScale = q; this.bgRot = this.rot;
+    this.bgScale = q; this.bgRot = this.rot; this.bgMap = MAP.id;
+    buildLights();
     const R = this.rot ? Math.PI / 2 : 0;
     const cv = document.createElement('canvas');
     cv.width = Math.ceil((W + BLEED * 2) * q); cv.height = Math.ceil((H + BLEED * 2) * q);
     const c = cv.getContext('2d');
     c.scale(q, q); c.translate(BLEED, BLEED);
     const upright = (d, fn) => { c.save(); c.translate(d.x, d.y); c.rotate(-R); c.translate(-d.x, -d.y); fn(); c.restore(); };
-    drawGround(c, BLEED);
+    drawGround(c, BLEED, MAP.theme);
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     // forest outside the playfield (only seen when the screen has spare room)
     const edge = [];
@@ -98,7 +103,7 @@ export class Renderer {
     const key = this.rot ? (d) => -d.x : (d) => d.y;
     edge.sort((a, b) => key(a) - key(b)).forEach((d) => upright(d, () => drawDecor3D(c, d)));
     drawGrassTufts(c);
-    drawPath(c);
+    drawPath(c, MAP.theme);
     // decorations (static)
     const sorted = DECOR.filter((d) => d.t !== 'elf').sort((a, b) => key(a) - key(b));
     for (const d of sorted) upright(d, () => drawDecor3D(c, d));
@@ -146,7 +151,7 @@ export class Renderer {
     if (hi) for (let i = 0; i < 4; i++) {
       const k = ((t * 0.35 + i / 4) % 1);
       c.fillStyle = `rgba(235,240,248,${0.5 * (1 - k)})`;
-      const ox = 49 + Math.sin(k * 6 + i) * 6, oy = -112 - k * 60;
+      const ox = (WORKSHOP.flip ? -49 : 49) + Math.sin(k * 6 + i) * 6, oy = -112 - k * 60;
       const px = this.rot ? WORKSHOP.x + oy : WORKSHOP.x + ox, py = this.rot ? WORKSHOP.y - ox : WORKSHOP.y + oy;
       c.beginPath(); c.arc(px, py, 6 + k * 12, 0, TAU); c.fill();
     }

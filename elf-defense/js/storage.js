@@ -2,6 +2,9 @@
 // Snowbox play never changes campaign records.
 import { RULES } from './config.js';
 
+// Frozen Lake Crossing unlocks once you reach this round on any map.
+export const MAP_UNLOCK_ROUND = 40;
+
 const KEY = 'elfDefense.v1';
 
 export const ACHIEVEMENTS = [
@@ -13,6 +16,7 @@ export const ACHIEVEMENTS = [
   { id: 'round50', name: '50 Rounds Survived', desc: 'Survive 50 rounds.' },
   { id: 'jack', name: 'Jack Frost Defeated', desc: 'Defeat Jack Frost on round 100.' },
   { id: 'round100', name: '100 Rounds Survived', desc: 'Complete the campaign.' },
+  { id: 'lakeMap', name: 'New Horizons', desc: 'Reach round 40 to unlock Frozen Lake Crossing.' },
 ];
 
 export class MemoryBackend {
@@ -24,7 +28,7 @@ export class MemoryBackend {
 
 function defaults() {
   return {
-    bestRound: 0, bestEndless: 0, snowboxUnlocked: false, campaign: null,
+    bestRound: 0, bestEndless: 0, snowboxUnlocked: false, campaign: null, bestByMap: {},
     achievements: {}, settings: { music: 0.5, sfx: 0.7, muted: false, effects: 'high' },
     seenIntro: false,
   };
@@ -55,18 +59,23 @@ export class Store {
   }
 
   // Called when a round is completed. Returns what newly unlocked.
-  recordRound(r, mode) {
-    const out = { snowbox: false, achievements: [] };
+  recordRound(r, mode, map = 'village') {
+    const out = { snowbox: false, newMap: null, achievements: [] };
     if (mode !== 'campaign') return out;
     const d = this.data;
+    d.bestByMap = d.bestByMap || {};
+    if (r > (d.bestByMap[map] || 0)) d.bestByMap[map] = r;
+    if (r >= MAP_UNLOCK_ROUND && d.bestRound < MAP_UNLOCK_ROUND) out.newMap = 'lake';
     if (r > d.bestRound) d.bestRound = r;
     if (r > RULES.campaignRounds && r > d.bestEndless) d.bestEndless = r;
     if (r >= RULES.snowboxUnlockRound && !d.snowboxUnlocked) { d.snowboxUnlocked = true; out.snowbox = true; }
-    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [50, 'round50'], [100, 'round100']];
+    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [40, 'lakeMap'], [50, 'round50'], [100, 'round100']];
     for (const [n, id] of marks) if (r >= n && this.unlock(id)) out.achievements.push(id);
     this.save();
     return out;
   }
+
+  mapUnlocked(id) { return id === 'village' || this.data.bestRound >= MAP_UNLOCK_ROUND; }
 
   saveCampaign(state) { this.data.campaign = state; this.save(); }
   loadCampaign() { return this.data.campaign; }

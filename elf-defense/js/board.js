@@ -21,9 +21,9 @@ function softShadow(c, x, y, rx, ry, a = 0.22) {
 }
 
 // ---------------------------------------------------------------- ground
-export function drawGround(c, bleed) {
+export function drawGround(c, bleed, theme = 'snow') {
   seed = 11;
-  c.fillStyle = lin(c, 0, 0, W, H, [[0, '#f6f9fd'], [0.5, '#eef4fa'], [1, '#e6eef7']]);
+  c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#f6f9fd'], [0.5, '#eef4fa'], [1, '#e6eef7']]);
   c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
   // rolling snow drifts: each a soft mound lit from the top-left
   for (let i = 0; i < 90; i++) {
@@ -48,7 +48,8 @@ export function drawGrassTufts(c) {
   for (let i = 0; i < 160; i++) {
     const x = 10 + rnd() * (W - 20), y = 10 + rnd() * (H - 20);
     if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + 26) continue;
-    if (x > WORKSHOP.x - 110 && y > WORKSHOP.y - 110) continue;
+    if (Math.abs(x - WORKSHOP.x) < 110 && Math.abs(y - WORKSHOP.y) < 110) continue;
+    if (DECOR.some((d) => d.ell && ((x - d.x) / (d.rx + 10)) ** 2 + ((y - d.y) / (d.ry + 10)) ** 2 < 1)) continue;
     tuft(c, x, y, 0.7 + rnd() * 0.6);
   }
 }
@@ -65,16 +66,21 @@ function tuft(c, x, y, s) {
 }
 
 // ---------------------------------------------------------------- path
-export function drawPath(c) {
+export function drawPath(c, theme = 'snow') {
+  const ice = theme === 'ice';
   const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
   c.lineJoin = 'round'; c.lineCap = 'round';
   // soft drop shadow around the trench
   c.save(); c.shadowColor = 'rgba(50,75,110,.35)'; c.shadowBlur = 18; c.shadowOffsetX = 4; c.shadowOffsetY = 6;
   trace(); c.strokeStyle = '#a7b3c0'; c.lineWidth = PATH_WIDTH + 20; c.stroke(); c.restore();
   // packed-snow trail, sunken: dark rim on the upper-left, light on the lower-right
-  trace(); c.strokeStyle = '#b8c8da'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
-  c.save(); c.translate(3, 4); trace(); c.strokeStyle = '#d9e4ef'; c.lineWidth = PATH_WIDTH - 8; c.stroke(); c.restore();
-  trace(); c.strokeStyle = '#e3ecf5'; c.lineWidth = PATH_WIDTH - 18; c.stroke();
+  trace(); c.strokeStyle = ice ? '#8fbfdd' : '#b8c8da'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
+  c.save(); c.translate(3, 4); trace(); c.strokeStyle = ice ? '#c3e3f5' : '#d9e4ef'; c.lineWidth = PATH_WIDTH - 8; c.stroke(); c.restore();
+  trace(); c.strokeStyle = ice ? '#d6eefb' : '#e3ecf5'; c.lineWidth = PATH_WIDTH - 18; c.stroke();
+  if (ice) { // glints on the ice
+    seed = 9;
+    for (let d = 20; d < PATH_LENGTH; d += 46) { const p = pointAt(d); const o = (rnd() - 0.5) * 20; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x - Math.sin(p.a) * o - 6, p.y + Math.cos(p.a) * o - 3); c.lineTo(p.x - Math.sin(p.a) * o + 5, p.y + Math.cos(p.a) * o + 2); c.stroke(); }
+  }
   // sled runner tracks
   for (const off of [-9, 9]) {
     c.beginPath();
@@ -237,7 +243,8 @@ function pond(c, d) {
   // snowy rim with stones
   c.beginPath(); c.ellipse(0, 0, d.rx + 10, d.ry + 9, 0, 0, TAU); c.fillStyle = rad(c, 0, 0, d.rx + 10, [[0, '#ffffff'], [1, '#d5e2ef']]); c.fill();
   seed = 41;
-  for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU; stone(c, { x: Math.cos(a) * (d.rx + 4), y: Math.sin(a) * (d.ry + 3), r: 5 + rnd() * 2, a: a + 1.57, t: 1 }); }
+  const ns = Math.max(18, Math.round((d.rx + d.ry) / 6));
+  for (let i = 0; i < ns; i++) { const a = (i / ns) * TAU; stone(c, { x: Math.cos(a) * (d.rx + 4), y: Math.sin(a) * (d.ry + 3), r: 5 + rnd() * 2, a: a + 1.57, t: 1 }); }
   c.beginPath(); c.ellipse(0, 0, d.rx - 2, d.ry - 2, 0, 0, TAU);
   c.fillStyle = lin(c, -d.rx, -d.ry, d.rx, d.ry, [[0, '#d9f1ff'], [0.5, '#8fcff2'], [1, '#4f9fd6']]); c.fill();
   c.save(); c.clip();
@@ -306,6 +313,7 @@ function reindeerStatue(c) {
 // ---------------------------------------------------------------- workshop
 export function drawWorkshop3D(c, w) {
   c.save(); c.translate(w.x, w.y);
+  if (w.flip) c.scale(-1, 1);
   softShadow(c, 14, w.h / 2 - 2, w.w * 0.68, 20, 0.35);
   // stone foundation like the figurine bases
   c.beginPath(); c.roundRect(-w.w / 2 - 6, w.h / 2 - 16, w.w + 12, 18, 6); c.fillStyle = lin(c, 0, w.h / 2 - 16, 0, w.h / 2 + 2, [[0, '#b3bac3'], [1, '#6f7782']]); c.fill();

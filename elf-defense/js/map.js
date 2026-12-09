@@ -3,22 +3,19 @@ import { WORLD } from './config.js';
 
 export const PATH_WIDTH = 50; // drawn width of the snow path
 
-// The path winds through the village toward Santa's workshop.
-export const WAYPOINTS = [
+// Map 1 — North Pole Village: the path winds through the village toward Santa's workshop.
+const VILLAGE_PATH = [
   [-40, 140], [330, 140], [330, 400], [140, 400], [140, 730], [560, 730], [560, 260],
   [820, 260], [820, 610], [1080, 610], [1080, 160], [1360, 160], [1360, 520], [1220, 520],
   [1220, 790], [1430, 790],
 ];
-
-export const WORKSHOP = { x: 1500, y: 760, w: 170, h: 150 };
-
 // Decorations. b = blocking radius for tower placement (0 = can build over).
-export const DECOR = [
-  { t: 'sign', x: 230, y: 270, b: 22 },
+const VILLAGE_DECOR = [
+  { t: 'sign', x: 45, y: 215, b: 22 },
   { t: 'house', x: 55, y: 560, b: 44 },
   { t: 'house', x: 690, y: 95, b: 46, v: 1 },
   { t: 'house', x: 960, y: 820, b: 46, v: 2 },
-  { t: 'xmasTree', x: 690, y: 470, b: 40 },
+  { t: 'xmasTree', x: 470, y: 845, b: 40 },
   { t: 'pond', x: 1500, y: 360, rx: 85, ry: 55, b: 70 },
   { t: 'reindeer', x: 1480, y: 90, b: 26 },
   { t: 'reindeer', x: 1545, y: 135, b: 22, flip: true },
@@ -46,17 +43,95 @@ export const DECOR = [
   { t: 'lamp', x: 380, y: 100, b: 10 }, { t: 'lamp', x: 1030, y: 650, b: 10 }, { t: 'lamp', x: 600, y: 300, b: 10 },
 ];
 
-// --- Path geometry -----------------------------------------------------------
-const segs = [];
-let total = 0;
-for (let i = 0; i < WAYPOINTS.length - 1; i++) {
-  const [x1, y1] = WAYPOINTS[i], [x2, y2] = WAYPOINTS[i + 1];
-  const len = Math.hypot(x2 - x1, y2 - y1);
-  segs.push({ x1, y1, x2, y2, len, start: total, dx: (x2 - x1) / len, dy: (y2 - y1) / len });
-  total += len;
+// Map 2 — Frozen Lake Crossing (unlocks at round 40): a shorter, tighter path
+// around a big frozen lake you can't build on.
+const LAKE_PATH = [
+  [-40, 200], [260, 200], [260, 560], [560, 560], [560, 170], [900, 170], [900, 500],
+  [1220, 500], [1220, 200], [1480, 200], [1480, 740], [1080, 740],
+];
+const LAKE_DECOR = [
+  { t: 'pond', x: 640, y: 765, rx: 200, ry: 85, b: 1, ell: true },
+  { t: 'pond', x: 1350, y: 610, rx: 62, ry: 44, b: 1, ell: true },
+  { t: 'sign', x: 120, y: 110, b: 22 },
+  { t: 'house', x: 110, y: 400, b: 44, v: 1 },
+  { t: 'house', x: 1060, y: 85, b: 46 },
+  { t: 'house', x: 1330, y: 845, b: 40, v: 2 },
+  { t: 'xmasTree', x: 730, y: 380, b: 40 },
+  { t: 'reindeer', x: 380, y: 760, b: 26 },
+  { t: 'reindeer', x: 300, y: 830, b: 22, flip: true },
+  { t: 'snowman', x: 1060, y: 330, b: 20 }, { t: 'snowman', x: 400, y: 330, b: 20 }, { t: 'snowman', x: 1580, y: 420, b: 18 },
+  { t: 'pine', x: 40, y: 40, b: 20, s: 1 }, { t: 'pine', x: 380, y: 60, b: 20, s: 1.1 }, { t: 'pine', x: 440, y: 100, b: 16, s: 0.7 },
+  { t: 'pine', x: 720, y: 60, b: 20, s: 1 }, { t: 'pine', x: 1300, y: 60, b: 20, s: 1.1 }, { t: 'pine', x: 1570, y: 60, b: 16, s: 0.8 },
+  { t: 'pine', x: 40, y: 620, b: 20, s: 1 }, { t: 'pine', x: 60, y: 860, b: 20, s: 1.1 }, { t: 'pine', x: 160, y: 700, b: 16, s: 0.75 },
+  { t: 'pine', x: 1580, y: 860, b: 20, s: 1 }, { t: 'pine', x: 1580, y: 280, b: 16, s: 0.8 }, { t: 'pine', x: 920, y: 860, b: 18, s: 0.9 },
+  { t: 'pine', x: 1150, y: 860, b: 16, s: 0.75 }, { t: 'pine', x: 770, y: 250, b: 14, s: 0.65 }, { t: 'pine', x: 1100, y: 400, b: 14, s: 0.65 },
+  { t: 'gifts', x: 800, y: 440, b: 0 }, { t: 'gifts', x: 1300, y: 700, b: 0 }, { t: 'gifts', x: 60, y: 300, b: 0 },
+  { t: 'cane', x: 310, y: 250, b: 0 }, { t: 'cane', x: 610, y: 520, b: 0 }, { t: 'cane', x: 950, y: 220, b: 0 },
+  { t: 'cane', x: 1270, y: 450, b: 0 }, { t: 'cane', x: 1430, y: 690, b: 0 },
+  { t: 'lamp', x: 310, y: 610, b: 10 }, { t: 'lamp', x: 850, y: 120, b: 10 }, { t: 'lamp', x: 1530, y: 160, b: 10 },
+  { t: 'elf', x: 330, y: 650, b: 0 }, { t: 'elf', x: 1300, y: 300, b: 0, v: 1 }, { t: 'elf', x: 1000, y: 610, b: 0, v: 2 },
+];
+
+export const MAPS = {
+  village: { id: 'village', name: 'North Pole Village', blurb: 'A long, winding path through the village.', unlockRound: 0,
+    theme: 'snow', path: VILLAGE_PATH, workshop: { x: 1500, y: 760, w: 170, h: 150 }, decor: VILLAGE_DECOR },
+  lake: { id: 'lake', name: 'Frozen Lake Crossing', blurb: 'A shorter path around a frozen lake. Less room, less time.', unlockRound: 40,
+    theme: 'ice', path: LAKE_PATH, workshop: { x: 990, y: 745, w: 170, h: 150, flip: true }, decor: LAKE_DECOR },
+};
+export const MAP_ORDER = ['village', 'lake'];
+
+// Is a point inside a pocket of the track (path on at least 3 of 4 sides)?
+// Nothing decorative is allowed there, so those spots stay open for towers.
+function insideTrack(x, y, path) {
+  let hits = 0;
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    let hit = false;
+    for (let i = 0; i < path.length - 1 && !hit; i++) {
+      const [x1, y1] = path[i], [x2, y2] = path[i + 1];
+      if (dx) { // horizontal ray hits vertical-ish segment
+        if ((y1 - y) * (y2 - y) > 0 || y1 === y2) continue;
+        const xi = x1 + ((y - y1) / (y2 - y1)) * (x2 - x1);
+        if ((xi - x) * dx > 0) hit = true;
+      } else {
+        if ((x1 - x) * (x2 - x) > 0 || x1 === x2) continue;
+        const yi = y1 + ((x - x1) / (x2 - x1)) * (y2 - y1);
+        if ((yi - y) * dy > 0) hit = true;
+      }
+    }
+    if (hit) hits++;
+  }
+  return hits >= 3;
 }
-export const PATH_LENGTH = total;
-export const SEGMENTS = segs;
+for (const m of Object.values(MAPS)) m.decor = m.decor.filter((d) => !insideTrack(d.x, d.y, m.path));
+
+export let MAP = MAPS.village;
+export let WAYPOINTS = MAP.path;
+export let WORKSHOP = MAP.workshop;
+export let DECOR = MAP.decor;
+
+// --- Path geometry -----------------------------------------------------------
+let segs = [];
+export let PATH_LENGTH = 0;
+export let SEGMENTS = segs;
+function buildSegments() {
+  segs = []; let total = 0;
+  for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+    const [x1, y1] = WAYPOINTS[i], [x2, y2] = WAYPOINTS[i + 1];
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    segs.push({ x1, y1, x2, y2, len, start: total, dx: (x2 - x1) / len, dy: (y2 - y1) / len });
+    total += len;
+  }
+  PATH_LENGTH = total; SEGMENTS = segs;
+}
+buildSegments();
+
+// Switch the active map (only one game runs at a time).
+export function setMap(id) {
+  MAP = MAPS[id] || MAPS.village;
+  WAYPOINTS = MAP.path; WORKSHOP = MAP.workshop; DECOR = MAP.decor;
+  buildSegments();
+  return MAP;
+}
 
 // Position (and heading) at a distance along the path.
 export function pointAt(d, out = {}) {
@@ -91,7 +166,10 @@ export function placementBlocked(x, y, r, towers) {
   if (x > w.x - w.w / 2 - r && x < w.x + w.w / 2 + r && y > w.y - w.h / 2 - r && y < w.y + w.h / 2 + r) return 'decor';
   for (const d of DECOR) {
     if (!d.b) continue;
-    if (Math.hypot(x - d.x, y - d.y) < d.b + r * 0.7) return 'decor';
+    if (d.ell) {
+      const ex = (x - d.x) / (d.rx + 8 + r * 0.6), ey = (y - d.y) / (d.ry + 8 + r * 0.6);
+      if (ex * ex + ey * ey < 1) return 'decor';
+    } else if (Math.hypot(x - d.x, y - d.y) < d.b + r * 0.7) return 'decor';
   }
   for (const t of towers) {
     if (Math.hypot(x - t.x, y - t.y) < t.r + r - 2) return 'tower';

@@ -291,3 +291,16 @@ body.has-sel.lay-desk .tw canvas, body.has-sel.lay-tab .tw canvas { width: 38px;
 body.has-sel.lay-desk .tw .pr, body.has-sel.lay-tab .tw .pr { font-size: 10.5px; padding: 0 4px; }
 
 @media (prefers-reduced-motion: reduce) { .hud-start.pulse { animation: none; } #banner { animation: none; } }
+
+/* map picker */
+.maps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.maps.one { grid-template-columns: 1fr; }
+.map-card { display: flex; flex-direction: column; gap: 3px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 8px; padding: 8px; color: var(--ink); }
+.map-card:hover { border-color: var(--red); }
+.map-card b { font-size: 15px; color: var(--red); }
+.map-card span { font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.map-card em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--green); margin-top: 2px; }
+.map-card.locked { opacity: .6; }
+.map-card.locked em { color: var(--red); }
+.map-prev { width: 100%; height: auto; border-radius: 5px; border: 1px solid var(--line); display: block; }
+@media (max-width: 420px) { .maps { grid-template-columns: 1fr; } }
