@@ -1210,6 +1210,408 @@ function csvDollars(cents) {
   return (cents / 100).toFixed(2);
 }
 
+// ---------------------------------------------------------------------------
+// Phase 8 — Actual Payment Tracking
+//
+// Scheduled rows come from buildSchedule; actual payments are stored
+// facts (payment_records rows / guest payment records) and are NEVER
+// written over a scheduled row. This section compares the two: the
+// ledger (what was actually paid, in due-date order) against the
+// projection (what the schedule says should have happened by a date).
+// ---------------------------------------------------------------------------
+
+/** Days in a calendar month (for clamping a due-day that overshoots). */
+function daysInMonth(year, month0) {
+  return new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+}
+
+/**
+ * Due date of scheduled payment n (1-based): the first payment date
+ * plus (n - 1) months, day preserved (clamped to the month's last day
+ * when it overshoots, e.g. Jan 31 -> Feb 28). Returns 'YYYY-MM-DD'.
+ */
+export function dueDateForPayment(firstPaymentDateISO, n) {
+  const first = parseISODate(firstPaymentDateISO, 'firstPaymentDateISO');
+  if (!first) throw new RangeError('firstPaymentDateISO is required');
+  const num = Number(n);
+  if (!Number.isInteger(num) || num < 1) {
+    throw new RangeError(`payment number must be a positive integer, got ${n}`);
+  }
+  const { year, month0 } = addMonths(first.year, first.month0, num - 1);
+  const day = Math.min(first.day, daysInMonth(year, month0));
+  return `${String(year).padStart(4, '0')}-${String(month0 + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Validate one actual-payment record (engine units: integer cents).
+ * Shape: { scheduledPaymentNumber (int >= 1, or null for an
+ * unscheduled extra payment), actualDateISO 'YYYY-MM-DD',
+ * principalCents, interestCents, escrowCents, extraCents,
+ * lateFeesCents (all >= 0, default 0), verifiedBalanceCents (null or
+ * >= 0 — a balance taken from a statement), notes? }.
+ * Returns a normalized copy. Throws RangeError on anything invalid —
+ * callers sanitize first (see src/lib/paymentRecords.js) so a bad
+ * record can never take the tab down.
+ */
+export function normalizePaymentRecord(record, index = 0) {
+  const where = `records[${index}]`;
+  if (record === null || typeof record !== 'object') {
+    throw new RangeError(`${where} must be an object`);
+  }
+  const n = record.scheduledPaymentNumber;
+  if (n !== null && n !== undefined && (!Number.isInteger(n) || n < 1)) {
+    throw new RangeError(`${where}.scheduledPaymentNumber must be a positive integer or null, got ${n}`);
+  }
+  const date = parseISODate(record.actualDateISO, `${where}.actualDateISO`);
+  if (!date) throw new RangeError(`${where}.actualDateISO is required`);
+  return {
+    scheduledPaymentNumber: n === undefined ? null : n,
+    actualDateISO: record.actualDateISO,
+    principalCents: toNonNegativeCents(record.principalCents ?? 0, `${where}.principalCents`),
+    interestCents: toNonNegativeCents(record.interestCents ?? 0, `${where}.interestCents`),
+    escrowCents: toNonNegativeCents(record.escrowCents ?? 0, `${where}.escrowCents`),
+    extraCents: toNonNegativeCents(record.extraCents ?? 0, `${where}.extraCents`),
+    lateFeesCents: toNonNegativeCents(record.lateFeesCents ?? 0, `${where}.lateFeesCents`),
+    verifiedBalanceCents:
+      record.verifiedBalanceCents === null || record.verifiedBalanceCents === undefined
+        ? null
+        : toNonNegativeCents(record.verifiedBalanceCents, `${where}.verifiedBalanceCents`),
+    notes: typeof record.notes === 'string' ? record.notes : '',
+  };
+}
+
+/** Plain-English label for a payment status code. */
+export const PAYMENT_STATUS_LABELS = {
+  paid: 'Paid',
+  partial: 'Partial',
+  missed: 'Missed',
+  late: 'Paid late',
+  early: 'Paid early',
+  upcoming: 'Upcoming',
+};
+
+/**
+ * Actual vs projected payment summary for one schedule.
+ *
+ * input: { schedule (a buildSchedule/applyExtraPayments result),
+ *   records (engine-unit payment records, default []),
+ *   firstPaymentDateISO (due date of payment 1 — the dashboard's
+ *   convention; required), asOfDateISO (default today — gates only the
+ *   PROJECTED side and the missed/upcoming call),
+ *   originalPrincipalCents (default schedule.totalPrincipalCents) }.
+ *
+ * Rules, stated plainly so the UI can repeat them:
+ * - The scheduled row is never overwritten. A record is matched to a
+ *   scheduled payment by scheduledPaymentNumber; several records may
+ *   match one payment (a split payment) and their splits are summed.
+ * - A record with no scheduled number (or a number past the term) is
+ *   an unscheduled extra payment: it moves the actual balance but
+ *   matches no scheduled row.
+ * - Status: paid (actual principal+interest+escrow+extra >= scheduled
+ *   P&I+escrow+PMI, on time — within the 1-cent rounding seam, see
+ *   GOLDEN.md), late (paid in full but after the due
+ *   date), early (paid in full before the due date), partial (some
+ *   money recorded, less than the scheduled total), missed (nothing
+ *   recorded and the due date has passed), upcoming (nothing recorded,
+ *   due date still ahead). Late fees never count toward the scheduled
+ *   total — they are extra cash, not part of the payment.
+ * - Actual balance = original principal minus every recorded
+ *   principal+extra dollar. Projected balance = the schedule's
+ *   balance after the scheduled payments due on/before asOf.
+ * - Paying exactly the scheduled amounts on the scheduled dates
+ *   reproduces the projected balance exactly (the reconciliation
+ *   test in tests/phase8.test.js pins this): the scheduled splits
+ *   come from the schedule's own rounded monthly rows.
+ * - verifiedBalanceCents on a record is a balance taken from a
+ *   statement. The latest one (by actual date) is reported with the
+ *   computed actual balance on that date and the difference between
+ *   them, so a statement check is a comparison, never an overwrite.
+ *
+ * Returns { asOfDateISO, firstPaymentDateISO, paymentsMade (scheduled
+ * payments due), paymentsRemaining, actualBalanceCents,
+ * projectedBalanceCents, differenceCents (actual - projected;
+ * positive = owe more than projected, e.g. a missed payment),
+ * actualPrincipalCents, actualInterestCents, actualEscrowCents,
+ * actualExtraCents, actualLateFeesCents, actualTotalCents,
+ * scheduledPrincipalPaidCents, scheduledInterestPaidCents,
+ * scheduledTotalDueCents (scheduled totals of due payments),
+ * counts { paid, partial, missed, late, early, upcoming, overdue },
+ * totalRecords, unscheduledExtraCents,
+ * verified { balanceCents, dateISO, computedBalanceCents,
+ * differenceCents } | null, payments: [per-scheduled-payment rows],
+ * unscheduled: [records with no scheduled match] }.
+ * Each payments row: { n, dueDateISO, dueDateLabel,
+ * scheduledPaymentCents, scheduledPrincipalCents,
+ * scheduledInterestCents, scheduledEscrowCents, scheduledPmiCents,
+ * scheduledTotalCents, status, timing ('on-time' | 'late' | 'early' |
+ * null — null when nothing was recorded), recordCount,
+ * actualDateISO (latest record date, or null), actualTotalCents,
+ * actualPrincipalCents, actualInterestCents, actualEscrowCents,
+ * actualExtraCents, actualLateFeesCents, actualBalanceCents
+ * (running ledger balance after this payment, unscheduled extras
+ * applied at their dates) }.
+ */
+export function actualPaymentSummary({
+  schedule,
+  records = [],
+  firstPaymentDateISO,
+  asOfDateISO = null,
+  originalPrincipalCents = null,
+}) {
+  if (!schedule || !Array.isArray(schedule.monthly) || schedule.monthly.length === 0) {
+    throw new RangeError('schedule must be a buildSchedule result with monthly rows');
+  }
+  const first = parseISODate(firstPaymentDateISO, 'firstPaymentDateISO');
+  if (!first) throw new RangeError('firstPaymentDateISO is required');
+  const asOf = parseISODate(asOfDateISO ?? null, 'asOfDateISO') ?? todayParts();
+  const asOfISO = `${String(asOf.year).padStart(4, '0')}-${String(asOf.month0 + 1).padStart(2, '0')}-${String(asOf.day).padStart(2, '0')}`;
+  const firstDueISO = dueDateForPayment(firstPaymentDateISO, 1);
+  const original = originalPrincipalCents === null
+    ? toCents(schedule.totalPrincipalCents, 'schedule.totalPrincipalCents')
+    : toCents(originalPrincipalCents, 'originalPrincipalCents');
+  const normalized = records.map((r, i) => normalizePaymentRecord(r, i));
+  const payoffMonths = schedule.monthly.length;
+
+  // Group records by scheduled payment number; the rest are
+  // unscheduled extras (null number, or a number past the term).
+  const byPayment = new Map();
+  const unscheduled = [];
+  for (const record of normalized) {
+    const n = record.scheduledPaymentNumber;
+    if (n === null || n > payoffMonths) {
+      unscheduled.push(record);
+    } else {
+      if (!byPayment.has(n)) byPayment.set(n, []);
+      byPayment.get(n).push(record);
+    }
+  }
+  const unscheduledSorted = [...unscheduled].sort((a, b) => (a.actualDateISO < b.actualDateISO ? -1 : 1));
+
+  const sums = (list) => ({
+    principal: list.reduce((s, r) => s + r.principalCents, 0),
+    interest: list.reduce((s, r) => s + r.interestCents, 0),
+    escrow: list.reduce((s, r) => s + r.escrowCents, 0),
+    extra: list.reduce((s, r) => s + r.extraCents, 0),
+    lateFees: list.reduce((s, r) => s + r.lateFeesCents, 0),
+  });
+
+  // Totals over ALL records (the ledger): a record dated in the
+  // future still counts — it was recorded, so the balance moves.
+  const all = sums(normalized);
+  const actualBalanceCents = original - all.principal - all.extra;
+  const actualTotalCents = all.principal + all.interest + all.escrow + all.extra + all.lateFees;
+
+  // Projected side: scheduled payments due on/before asOf.
+  let paymentsMade = 0;
+  for (let n = 1; n <= payoffMonths; n += 1) {
+    if (dueDateForPayment(firstPaymentDateISO, n) <= asOfISO) paymentsMade += 1;
+    else break;
+  }
+  const dueRows = schedule.monthly.slice(0, paymentsMade);
+  const projectedBalanceCents = paymentsMade === 0
+    ? original
+    : dueRows[dueRows.length - 1].balanceCents;
+  const scheduledPrincipalPaidCents = dueRows.reduce((s, r) => s + r.principalCents + r.extraCents, 0);
+  const scheduledInterestPaidCents = dueRows.reduce((s, r) => s + r.interestCents, 0);
+  const scheduledTotalDueCents = dueRows.reduce(
+    (s, r) => s + r.paymentCents + r.escrowCents + r.pmiCents,
+    0,
+  );
+
+  // Latest verified (statement) balance, with the computed actual
+  // balance on that date for comparison.
+  let verified = null;
+  const withVerified = normalized
+    .filter((r) => r.verifiedBalanceCents !== null)
+    .sort((a, b) => (a.actualDateISO < b.actualDateISO ? -1 : 1));
+  if (withVerified.length > 0) {
+    const latest = withVerified[withVerified.length - 1];
+    const paidByThen = normalized
+      .filter((r) => r.actualDateISO <= latest.actualDateISO)
+      .reduce((s, r) => s + r.principalCents + r.extraCents, 0);
+    const computed = original - paidByThen;
+    verified = {
+      balanceCents: latest.verifiedBalanceCents,
+      dateISO: latest.actualDateISO,
+      computedBalanceCents: computed,
+      differenceCents: latest.verifiedBalanceCents - computed,
+    };
+  }
+
+  // Per-payment rows, in due order, with a running ledger balance.
+  // Unscheduled extras join the running balance at their actual date
+  // (before the first due date on/after that date).
+  const counts = { paid: 0, partial: 0, missed: 0, late: 0, early: 0, upcoming: 0, overdue: 0 };
+  let runningBalance = original;
+  let unscheduledIdx = 0;
+  const payments = schedule.monthly.map((row, i) => {
+    const n = i + 1;
+    const dueISO = dueDateForPayment(firstPaymentDateISO, n);
+    while (
+      unscheduledIdx < unscheduledSorted.length
+      && unscheduledSorted[unscheduledIdx].actualDateISO <= dueISO
+    ) {
+      const extra = unscheduledSorted[unscheduledIdx];
+      runningBalance -= extra.principalCents + extra.extraCents;
+      unscheduledIdx += 1;
+    }
+    const matched = byPayment.get(n) ?? [];
+    const m = sums(matched);
+    const actualPaidCents = m.principal + m.interest + m.escrow + m.extra;
+    runningBalance -= m.principal + m.extra;
+    const scheduledTotalCents = row.paymentCents + row.escrowCents + row.pmiCents;
+    let status;
+    let timing = null;
+    if (matched.length > 0) {
+      const dates = matched.map((r) => r.actualDateISO);
+      const latestDate = dates.sort()[dates.length - 1];
+      timing = latestDate > dueISO ? 'late' : latestDate < dueISO ? 'early' : 'on-time';
+      // Paid threshold carries a 1-cent tolerance: the schedule's
+      // rounded rows have a rounding seam of up to 1c per row (see
+      // GOLDEN.md — paymentCents vs principalCents + interestCents),
+      // so "paid exactly the scheduled splits" can read 1c short of
+      // the scheduled total. One cent is the seam, not a short payment.
+      if (actualPaidCents >= scheduledTotalCents - 1) {
+        status = timing === 'late' ? 'late' : timing === 'early' ? 'early' : 'paid';
+      } else {
+        status = 'partial';
+      }
+    } else if (dueISO <= asOfISO) {
+      status = 'missed';
+    } else {
+      status = 'upcoming';
+    }
+    counts[status] += 1;
+    if (status === 'missed') counts.overdue += 1;
+    const actualDates = matched.map((r) => r.actualDateISO).sort();
+    return {
+      n,
+      dueDateISO: dueISO,
+      dueDateLabel: monthLabelFromISO(dueISO),
+      scheduledPaymentCents: row.paymentCents,
+      scheduledPrincipalCents: row.principalCents,
+      scheduledInterestCents: row.interestCents,
+      scheduledEscrowCents: row.escrowCents,
+      scheduledPmiCents: row.pmiCents,
+      scheduledTotalCents,
+      status,
+      timing,
+      recordCount: matched.length,
+      actualDateISO: actualDates.length > 0 ? actualDates[actualDates.length - 1] : null,
+      actualTotalCents: actualPaidCents + m.lateFees,
+      actualPrincipalCents: m.principal,
+      actualInterestCents: m.interest,
+      actualEscrowCents: m.escrow,
+      actualExtraCents: m.extra,
+      actualLateFeesCents: m.lateFees,
+      actualBalanceCents: runningBalance,
+    };
+  });
+  // Unscheduled extras dated after the last due date still move the
+  // ledger balance; fold them in so the final running balance agrees
+  // with the headline actual balance.
+  while (unscheduledIdx < unscheduledSorted.length) {
+    const extra = unscheduledSorted[unscheduledIdx];
+    runningBalance -= extra.principalCents + extra.extraCents;
+    unscheduledIdx += 1;
+  }
+
+  return {
+    asOfDateISO: asOfISO,
+    firstPaymentDateISO: firstDueISO,
+    paymentsMade,
+    paymentsRemaining: payoffMonths - paymentsMade,
+    actualBalanceCents,
+    projectedBalanceCents,
+    differenceCents: actualBalanceCents - projectedBalanceCents,
+    actualPrincipalCents: all.principal,
+    actualInterestCents: all.interest,
+    actualEscrowCents: all.escrow,
+    actualExtraCents: all.extra,
+    actualLateFeesCents: all.lateFees,
+    actualTotalCents,
+    scheduledPrincipalPaidCents,
+    scheduledInterestPaidCents,
+    scheduledTotalDueCents,
+    counts,
+    totalRecords: normalized.length,
+    unscheduledExtraCents: unscheduled.reduce((s, r) => s + r.principalCents + r.extraCents, 0),
+    verified,
+    payments,
+    unscheduled,
+  };
+}
+
+/**
+ * Payment history as CSV text (one row per scheduled payment, plus
+ * unscheduled extras at the end). Amounts are dollars with two
+ * decimals; dates are ISO. Pure string building — the caller handles
+ * the download (Blob in the browser).
+ */
+export function paymentHistoryToCsv(paymentRows, unscheduled = []) {
+  const lines = [
+    'Payment #,Due date,Status,Actual date,Actual paid,Principal,Interest,Escrow,Extra,Late fees,Balance after',
+  ];
+  for (const row of paymentRows ?? []) {
+    lines.push([
+      row.n,
+      row.dueDateISO,
+      PAYMENT_STATUS_LABELS[row.status] ?? row.status,
+      row.actualDateISO ?? '',
+      row.actualTotalCents > 0 ? csvDollars(row.actualTotalCents) : '',
+      row.actualPrincipalCents > 0 ? csvDollars(row.actualPrincipalCents) : '',
+      row.actualInterestCents > 0 ? csvDollars(row.actualInterestCents) : '',
+      row.actualEscrowCents > 0 ? csvDollars(row.actualEscrowCents) : '',
+      row.actualExtraCents > 0 ? csvDollars(row.actualExtraCents) : '',
+      row.actualLateFeesCents > 0 ? csvDollars(row.actualLateFeesCents) : '',
+      csvDollars(row.actualBalanceCents),
+    ].join(','));
+  }
+  for (const record of unscheduled) {
+    const total = record.principalCents + record.interestCents + record.escrowCents
+      + record.extraCents + record.lateFeesCents;
+    lines.push([
+      'extra',
+      '',
+      'Extra payment',
+      record.actualDateISO,
+      csvDollars(total),
+      csvDollars(record.principalCents),
+      csvDollars(record.interestCents),
+      csvDollars(record.escrowCents),
+      csvDollars(record.extraCents),
+      csvDollars(record.lateFeesCents),
+      '',
+    ].join(','));
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Yearly breakdown as CSV text. Rows are the engine's yearly rows
+ * (yearIndex, year, beginningCents, principalCents, interestCents,
+ * extraCents, housingCents, paidCents, endingCents) — the same shape
+ * buildSchedule returns and yearlyBreakdown extends.
+ */
+export function yearlyToCsv(yearlyRows) {
+  if (!Array.isArray(yearlyRows)) throw new RangeError('yearlyRows must be an array');
+  const lines = ['Year,Calendar year,Beginning balance,Principal,Interest,Extra,Housing,Total paid,Ending balance'];
+  for (const row of yearlyRows) {
+    lines.push([
+      row.yearIndex,
+      row.year,
+      csvDollars(toCents(row.beginningCents, 'row.beginningCents')),
+      csvDollars(toCents(row.principalCents, 'row.principalCents')),
+      csvDollars(toCents(row.interestCents, 'row.interestCents')),
+      csvDollars(toCents(row.extraCents, 'row.extraCents')),
+      csvDollars(toCents(row.housingCents, 'row.housingCents')),
+      csvDollars(toCents(row.paidCents, 'row.paidCents')),
+      csvDollars(toCents(row.endingCents, 'row.endingCents')),
+    ].join(','));
+  }
+  return lines.join('\n');
+}
+
 /**
  * Monthly schedule as CSV text (payment #, date, payment, principal,
  * interest, extra, cumulative principal, cumulative interest, balance).

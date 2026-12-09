@@ -14,7 +14,8 @@ import App from '../src/App.jsx';
 // (Dec 2026 + N months). The engine tests carry the day-independent
 // goldens; these tests assert what the live page shows. Biweekly figures
 // also depend on the start DAY (the 14-day cadence anchors there), so
-// the biweekly test assumes the run happens on Dec 8, 2026.
+// the biweekly test pins the start date to Dec 8, 2026 instead of
+// assuming the run happens that day.
 function renderApp() {
   return render(
     <AuthProvider>
@@ -81,6 +82,11 @@ describe('Phase 4 Extra Payments tab', () => {
 
   it('biweekly: half-payment shown, Nov 2050 payoff, $106,229 saved', () => {
     renderApp();
+    // Biweekly figures depend on the start DAY (the 14-day cadence
+    // anchors there), so pin the start date instead of assuming the
+    // run happens on Dec 8, 2026 (the UTC date can already be Dec 9).
+    openCalculator();
+    fireEvent.change(screen.getByTestId('input-start-date'), { target: { value: '2026-12-08' } });
     openExtra();
     fireEvent.click(screen.getByTestId('extra-shape-biweekly'));
     expect(screen.getByTestId('text-extra-biweekly').textContent).toMatch(/\$1,088.53/);

@@ -59,6 +59,7 @@ const DEFAULTS = {
     sellerCredits: 0, newTax: 5610, compareRate: 5.625, compareDownPct: 10,
     armRate: 5.875, armFixed: 5, armInterval: 12, armChange: 0.25, armCap: 11.875,
   },
+  payments: [],
 };
 
 describe('guestStorage round-trip', () => {
@@ -234,6 +235,42 @@ describe('guestStorage round-trip', () => {
     expect(legacy.refinance).toEqual(DEFAULTS.refinance);
     expect(legacy.affordability).toEqual(DEFAULTS.affordability);
     expect(legacy.tools).toEqual(DEFAULTS.tools);
+  });
+
+  it('Phase 8 payment records round-trip; a corrupt entry is dropped, never half-loaded', () => {
+    const record = {
+      id: 'p1',
+      scheduledPaymentNumber: 1,
+      actualDate: '2027-01-01',
+      principal: 299.97,
+      interest: 1877.08,
+      escrow: 575,
+      extra: 0,
+      lateFees: 0,
+      verifiedBalance: null,
+      notes: 'paid online',
+    };
+    const inputs = { ...DEFAULTS, payments: [record] };
+    saveGuestInputs(storage, inputs);
+    expect(loadGuestInputs(storage, DEFAULTS)).toEqual(inputs);
+
+    const bad = sanitizeGuestInputs(
+      {
+        ...DEFAULTS,
+        payments: [
+          record,
+          { scheduledPaymentNumber: 2, actualDate: 'garbage', principal: 100 },
+          { scheduledPaymentNumber: 3, actualDate: '2027-03-01', principal: -50 },
+        ],
+      },
+      DEFAULTS,
+    );
+    expect(bad.payments).toHaveLength(2);
+    expect(bad.payments[0]).toEqual(record);
+    expect(bad.payments[1].principal).toBe(0);
+    // A Phase 7 save has no payments key: loads as no records.
+    const { payments: _p, ...legacyInputs } = DEFAULTS;
+    expect(sanitizeGuestInputs(legacyInputs, DEFAULTS).payments).toEqual([]);
   });
 
   it('saveToolInputs updates only the tool keys of an existing entry, never creates one', () => {

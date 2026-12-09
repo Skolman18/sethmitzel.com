@@ -5,8 +5,8 @@ import { AuthProvider } from '../src/components/auth/AuthContext.jsx';
 import App from '../src/App.jsx';
 
 // Phase 7 UI, config-off (no Supabase project yet): the Refinance &
-// Tools tab is built and enabled; Payments & Reports stays a disabled
-// "Planned" tab. Defaults: $425,000 / $340,000 at 6.625%, 30 yr, start
+// Tools tab is built and enabled; Payments & Reports is built in
+// Phase 8. Defaults: $425,000 / $340,000 at 6.625%, 30 yr, start
 // today (Dec 2026). Refinance defaults are whole dollars ($2,177/mo
 // payment), so its goldens differ by cents from the engine goldens in
 // tests/tools.test.js, which use the exact $2,177.06 payment — see
@@ -31,14 +31,14 @@ describe('Phase 7 Refinance & Tools tab', () => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => cleanup());
 
-  it('enables the Refinance tab; Payments stays Planned', () => {
+  it('enables the Refinance tab; Payments is built in Phase 8', () => {
     renderApp();
     const tab = screen.getByTestId('tab-refinance');
     expect(tab.disabled).toBe(false);
     expect(tab.textContent).not.toMatch(/Planned/);
-    const planned = screen.getByTestId('tab-payments');
-    expect(planned.disabled).toBe(true);
-    expect(planned.textContent).toMatch(/Planned/);
+    const payments = screen.getByTestId('tab-payments');
+    expect(payments.disabled).toBe(false);
+    expect(payments.textContent).not.toMatch(/Planned/);
   });
 
   it('refinance at the defaults: $1,930.48 new payment, $246.52/mo saved, total-interest comparison on screen', () => {
@@ -145,6 +145,10 @@ describe('Phase 7 Refinance & Tools tab', () => {
 
   it('biweekly: $1,088.53 half-payment, Nov 2050 payoff, $106,229 saved', () => {
     renderApp();
+    // Biweekly figures depend on the start DAY — pin it to Dec 8, 2026
+    // (see the Phase 4 biweekly test) instead of assuming the run date.
+    fireEvent.click(screen.getByTestId('tab-calculator'));
+    fireEvent.change(screen.getByTestId('input-start-date'), { target: { value: '2026-12-08' } });
     openRefinance();
     openTool('biweekly');
     expect(screen.getByTestId('value-biweekly-half').textContent).toMatch(/\$1,089/);

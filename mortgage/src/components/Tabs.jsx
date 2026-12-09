@@ -13,7 +13,7 @@ const TABS = [
   { id: 'equity', label: 'Equity', built: true },
   { id: 'scenarios', label: 'Scenarios', built: true },
   { id: 'refinance', label: 'Refinance & Tools', built: true },
-  { id: 'payments', label: 'Payments & Reports', built: false },
+  { id: 'payments', label: 'Payments & Reports', built: true },
 ];
 
 export function Tabs({ active, onChange }) {

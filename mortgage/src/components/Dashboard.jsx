@@ -15,8 +15,12 @@ import { MoneyInput } from './MoneyInput.jsx';
  * instead of letting the numbers imply verified payments.
  *
  * Props: { schedule, loanCents, priceCents, homeValue, onHomeValueChange,
- *   startDate, firstPaymentDate, invalid }.
+ *   startDate, firstPaymentDate, invalid, actual }.
  * homeValue is a manual input for now (appreciation modeling is Phase 5).
+ * `actual` is the Phase 8 actualPaymentSummary (or null): when payments
+ * have been recorded, the balance and paid-to-date figures switch from
+ * scheduled to actual and the banner says so; with no records the
+ * dashboard is exactly the Phase 3 projected view.
  */
 export function Dashboard({
   schedule,
@@ -27,6 +31,7 @@ export function Dashboard({
   startDate,
   firstPaymentDate,
   invalid,
+  actual = null,
 }) {
   // Typing guard (Dec 8, 2026): dashboardSummary throws on a null
   // schedule or an invalid first-payment date, both of which happen
@@ -54,7 +59,18 @@ export function Dashboard({
   }
 
   const totalMonthly = summary.monthlyPaymentCents + summary.escrowMonthlyCents + summary.currentPmiCents;
-  const equityPct = summary.homeValueCents > 0 ? (summary.equityCents / summary.homeValueCents) * 100 : 0;
+  const hasActual = actual && actual.totalRecords > 0;
+  // Phase 8: with recorded payments, the balance and paid-to-date
+  // figures are actual; the projected figures stay visible as the
+  // comparison. Equity follows the actual balance.
+  const shownBalanceCents = hasActual ? actual.actualBalanceCents : summary.balanceCents;
+  const shownEquityCents = summary.homeValueCents - shownBalanceCents;
+  const shownPrincipalPaidCents = hasActual
+    ? actual.actualPrincipalCents + actual.actualExtraCents
+    : summary.principalPaidToDateCents;
+  const shownInterestPaidCents = hasActual ? actual.actualInterestCents : summary.interestPaidToDateCents;
+  const shownTotalPaidCents = hasActual ? actual.actualTotalCents : summary.totalPaidToDateCents;
+  const equityPct = summary.homeValueCents > 0 ? (shownEquityCents / summary.homeValueCents) * 100 : 0;
 
   return (
     <section className="panel dashboard-panel" data-testid="dashboard-overview">
@@ -63,12 +79,26 @@ export function Dashboard({
         <span>Your loan at a glance</span>
       </div>
 
-      <div className="projected-note" data-testid="text-dashboard-projected">
-        <strong>Projected figures.</strong> No payments have been recorded yet — paid-to-date counts the scheduled
-        payments due on or before today, starting from your first payment date (
-        {formatMonthLabel(firstPaymentDate)}). Actual payments, and a payoff date that moves with them, arrive with
-        payment tracking.
-      </div>
+      {hasActual ? (
+        <div className="projected-note" data-testid="text-dashboard-actual">
+          <strong>Actual payments recorded.</strong> {actual.totalRecords} payment
+          {actual.totalRecords === 1 ? '' : 's'} recorded — balance and paid-to-date below are what you actually
+          paid. Projected balance {formatMoneyCents(summary.balanceCents)} (
+          {actual.differenceCents === 0
+            ? 'actual matches projected'
+            : actual.differenceCents > 0
+              ? `${formatMoneyCents(actual.differenceCents)} behind projected`
+              : `${formatMoneyCents(-actual.differenceCents)} ahead of projected`}
+          ). See the Payments &amp; Reports tab for the full comparison.
+        </div>
+      ) : (
+        <div className="projected-note" data-testid="text-dashboard-projected">
+          <strong>Projected figures.</strong> No payments have been recorded yet — paid-to-date counts the scheduled
+          payments due on or before today, starting from your first payment date (
+          {formatMonthLabel(firstPaymentDate)}). Record payments on the Payments &amp; Reports tab and the balance
+          and paid-to-date figures switch to actuals.
+        </div>
+      )}
 
       <div className="dashboard-grid">
         <div className="metric-item">
@@ -82,12 +112,13 @@ export function Dashboard({
           <div className="metric-sub">Original principal</div>
         </div>
         <div className="metric-item">
-          <div className="metric-label">Current balance (projected)</div>
+          <div className="metric-label">Current balance {hasActual ? '(actual)' : '(projected)'}</div>
           <div className="metric-value" data-testid="value-dashboard-balance">
-            {formatMoneyCents(summary.balanceCents)}
+            {formatMoneyCents(shownBalanceCents)}
           </div>
           <div className="metric-sub">
             After {summary.paymentsMade} of {summary.payoffMonths} scheduled payments
+            {hasActual ? ` · projected ${formatMoneyCents(summary.balanceCents)}` : ''}
           </div>
         </div>
         <div className="metric-item">
@@ -98,25 +129,25 @@ export function Dashboard({
           <div className="metric-sub">Your estimate — edit it below</div>
         </div>
         <div className="metric-item">
-          <div className="metric-label">Equity (projected)</div>
+          <div className="metric-label">Equity {hasActual ? '(actual balance)' : '(projected)'}</div>
           <div className="metric-value" data-testid="value-dashboard-equity">
-            {formatMoneyCents(summary.equityCents)}
+            {formatMoneyCents(shownEquityCents)}
           </div>
           <div className="metric-sub">{equityPct.toFixed(1)}% of estimated value</div>
         </div>
         <div className="metric-item">
-          <div className="metric-label">Principal paid (scheduled)</div>
+          <div className="metric-label">Principal paid {hasActual ? '(actual)' : '(scheduled)'}</div>
           <div className="metric-value" data-testid="value-dashboard-principal-paid">
-            {formatMoneyCents(summary.principalPaidToDateCents)}
+            {formatMoneyCents(shownPrincipalPaidCents)}
           </div>
           <div className="metric-sub">{summary.principalPaidPct.toFixed(2)}% of principal paid off</div>
         </div>
         <div className="metric-item">
-          <div className="metric-label">Interest paid (scheduled)</div>
+          <div className="metric-label">Interest paid {hasActual ? '(actual)' : '(scheduled)'}</div>
           <div className="metric-value" data-testid="value-dashboard-interest-paid">
-            {formatMoneyCents(summary.interestPaidToDateCents)}
+            {formatMoneyCents(shownInterestPaidCents)}
           </div>
-          <div className="metric-sub">Total paid to date {formatMoneyCents(summary.totalPaidToDateCents)}</div>
+          <div className="metric-sub">Total paid to date {formatMoneyCents(shownTotalPaidCents)}</div>
         </div>
         <div className="metric-item">
           <div className="metric-label">Monthly payment</div>
@@ -153,13 +184,13 @@ export function Dashboard({
         <div className="progress-row">
           <span>Equity vs balance</span>
           <strong>
-            {formatMoney(summary.equityCents / 100)} equity · {formatMoney(summary.balanceCents / 100)} owed
+            {formatMoney(shownEquityCents / 100)} equity · {formatMoney(shownBalanceCents / 100)} owed
           </strong>
         </div>
         <div className="progress-bar equity-bar" role="img" aria-label={`Equity ${equityPct.toFixed(1)} percent of estimated home value`}>
           <div className="progress-fill equity-fill" style={{ width: `${Math.max(0, Math.min(100, equityPct))}%` }} />
         </div>
-        <div className="progress-caption">Equity is estimated home value minus projected balance.</div>
+        <div className="progress-caption">Equity is estimated home value minus {hasActual ? 'actual' : 'projected'} balance.</div>
       </div>
 
       <div className="field-grid dashboard-home-value">

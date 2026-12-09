@@ -431,6 +431,92 @@ describe('typing crash — Phase 7 refinance & tools inputs', () => {
   });
 });
 
+describe('typing crash — Phase 8 payment records', () => {
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => cleanup());
+
+  function openPayments() {
+    fireEvent.click(screen.getByTestId('tab-payments'));
+  }
+
+  function setStartDate(value) {
+    openCalculator();
+    fireEvent.change(screen.getByTestId('input-start-date'), { target: { value } });
+  }
+
+  it('clearing every amount in the record editor shows a form error on save, never a white page', () => {
+    renderApp();
+    setStartDate('2026-01-01');
+    openPayments();
+    fireEvent.click(screen.getByTestId('button-mark-paid-1'));
+    fireEvent.click(screen.getByTestId('button-edit-payment-1'));
+    for (const id of ['input-payment-principal', 'input-payment-interest', 'input-payment-escrow']) {
+      fireEvent.change(screen.getByTestId(id), { target: { value: '' } });
+    }
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expectAppAlive();
+    expect(screen.getByTestId('status-payment-form-error').textContent).toMatch(/greater than zero/);
+    // Restore a valid amount: the save goes through and the payment is Paid.
+    fireEvent.change(screen.getByTestId('input-payment-principal'), { target: { value: '300' } });
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expect(screen.getByTestId('value-payment-status-1').textContent).toBe('Partial');
+  });
+
+  it('clearing the payment date in the editor shows a form error, never a white page', () => {
+    renderApp();
+    setStartDate('2026-01-01');
+    openPayments();
+    fireEvent.click(screen.getByTestId('button-mark-paid-1'));
+    fireEvent.click(screen.getByTestId('button-edit-payment-1'));
+    fireEvent.change(screen.getByTestId('input-payment-date'), { target: { value: '' } });
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expectAppAlive();
+    expect(screen.getByTestId('status-payment-form-error').textContent).toMatch(/valid payment date/);
+    fireEvent.change(screen.getByTestId('input-payment-date'), { target: { value: '2026-02-01' } });
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expect(screen.getByTestId('value-payment-status-1').textContent).toBe('Paid');
+  });
+
+  it('clearing the verified balance with the toggle on does not blank the page', () => {
+    renderApp();
+    setStartDate('2026-01-01');
+    openPayments();
+    fireEvent.click(screen.getByTestId('button-mark-paid-1'));
+    fireEvent.click(screen.getByTestId('button-edit-payment-1'));
+    fireEvent.click(screen.getByTestId('toggle-payment-verified'));
+    fireEvent.change(screen.getByTestId('input-payment-verified-balance'), { target: { value: '' } });
+    expectAppAlive();
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expectAppAlive();
+    expect(screen.getByTestId('value-payment-status-1').textContent).toBe('Paid');
+  });
+
+  it('saving an extra payment with no amount shows a form error, never a white page', () => {
+    renderApp();
+    openPayments();
+    fireEvent.click(screen.getByTestId('button-record-extra'));
+    fireEvent.click(screen.getByTestId('button-save-payment'));
+    expectAppAlive();
+    expect(screen.getByTestId('status-payment-form-error').textContent).toMatch(/greater than zero/);
+  });
+
+  it('clearing the first payment date shows the payments empty state, never a white page', () => {
+    renderApp();
+    setStartDate('2026-01-01');
+    openPayments();
+    expect(screen.getByTestId('payments-reports')).toBeTruthy();
+    openCalculator();
+    fireEvent.change(screen.getByTestId('input-first-payment-date'), { target: { value: '' } });
+    openPayments();
+    expectAppAlive();
+    expect(screen.getByTestId('status-payments-empty')).toBeTruthy();
+    openCalculator();
+    fireEvent.change(screen.getByTestId('input-first-payment-date'), { target: { value: '2026-02-01' } });
+    openPayments();
+    expect(screen.getByTestId('value-payments-actual-balance')).toBeTruthy();
+  });
+});
+
 describe('ErrorBoundary', () => {
   afterEach(() => cleanup());
 

@@ -242,6 +242,43 @@ with the two test accounts from step (f):
    (`mortgage/supabase/tests/rls-negative-tests.sql`) is untouched by
    Phase 7 — no table was added, so no seed counts change.
 
+## Phase 8 check (once the project exists)
+
+Phase 8 adds NO migration: actual payment records live in the
+existing `payment_records` table (`20261208120000_tables.sql`),
+with the full split — principal / interest / escrow / extra /
+late fees — plus `verified_balance_cents` and
+`scheduled_payment_number`. The app now WRITES that table on
+autosave (delete + insert the full record list, like the extra
+rules and scenarios) and READS it back on load, and the guest →
+account import now inserts the rows too (previously the import
+saved no payment rows at all). Verify, with the two test accounts
+from step (f):
+
+1. Sign in as A, mark a scheduled payment paid and record an
+   unscheduled $5,000 extra on the Payments & Reports tab, wait for
+   autosave, sign out, sign back in: the record and the extra load
+   back exactly, and the actual balance is $5,000 below the projected
+   balance for that payment (plus the scheduled principal).
+2. Sign in as B: B sees no trace of A's records (the owner policy
+   on `payment_records` already covers it — no new policy — but
+   verify it anyway).
+3. Sign in as A, delete the record: the row is gone (replaced
+   wholesale) and the payment returns to Missed.
+4. In the SQL Editor, confirm the table rejects bad rows: a
+   `principal_cents < 0` insert must fail, a
+   `scheduled_payment_number = 0` insert must fail, and a row with a
+   `mortgage_id` that does not exist must fail on the foreign key.
+5. The RLS negative-test seed
+   (`mortgage/supabase/tests/rls-negative-tests.sql`) already
+   inserts one `payment_records` row per test user (A reads 1, B
+   reads 0, anon reads 0); if rows are added to the seed later,
+   update the expected per-user counts in the same file.
+6. Verified balance: sign in as A, record a payment with a verified
+   balance from a statement, sign out, sign back in: the verified
+   balance loads back and the comparison against the computed balance
+   shows the same difference.
+
 ---
 
 ## Who does what

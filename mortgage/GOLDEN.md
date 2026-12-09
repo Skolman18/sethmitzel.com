@@ -390,3 +390,62 @@ $443,740.62 fixed at 6.625%. Payoff Dec 2056 either way.
 
 Total interest $443,740.62; total principal & interest $783,740.62;
 interest is 130.5% of the $340,000 loan; average $14,791.35/yr.
+
+## Phase 8 goldens — Actual Payment Tracking + Reports & Exports
+
+Default loan ($340,000 at 6.625%, 30 yr, tax $5,100, insurance $1,800),
+start Dec 8, 2026, first payment Jan 1, 2027, as of Jun 15, 2027
+(6 scheduled payments due). Payment 1: P&I $2,177.06, principal
+$299.97, interest $1,877.08, escrow $575.00, balance after $339,700.03.
+
+### Reconciliation — the identity Phase 8 is built on
+
+Paying exactly the scheduled splits on the scheduled due dates
+reproduces the projected balance exactly: after 6 payments, actual
+$338,175.13 = projected $338,175.13, difference $0, 6 Paid, 354
+Upcoming. Scheduled principal paid $1,824.87, interest paid
+$11,237.47. (The paid call carries a 1-cent tolerance: the
+schedule's rounded rows have the GOLDEN.md rounding seam — a row's
+principal + interest can read 1c below its payment — so "paid exactly
+the scheduled splits" can total $2,752.05 against a $2,752.06
+scheduled total. One cent is the seam, not a short payment.)
+
+### Missed / partial / late / early
+
+- Missed payment 6 (first five paid): actual $338,483.48, projected
+  $338,175.13, difference +$308.35 — exactly month 6's principal.
+  Counts: 5 Paid, 1 Missed, 1 Overdue, 354 Upcoming.
+- Partial (payment 1 principal halved to $150.00): status Partial,
+  actual balance $339,850.00.
+- Full payment dated Jan 15, 2027 (due Jan 1): status Paid late.
+  Dated Dec 20, 2026: status Paid early.
+- Split payment (two records summing to payment 1): status Paid,
+  record count 2.
+- Late fees never count toward the scheduled total: payment 1 short
+  $25.00 of principal with a $25.00 late fee on top is still Partial;
+  late fees recorded $25.00.
+
+### Extra principal and verified balances
+
+- Unscheduled $5,000 extra on Mar 10, 2027 (payment 1 also paid):
+  actual balance $334,700.03; unscheduled extra $5,000.00.
+- Payment 1 + $1,000 extra, payments 2–6 missed: difference
+  +$524.90 (five missed months' principal $1,524.90 minus the
+  $1,000.00 extra). All six due payments made with $1,000 extra on
+  the first: difference exactly −$1,000.00.
+- Verified (statement) balance: latest verified $339,400.00 on
+  Feb 1, 2027 vs computed $339,398.40 on that date — difference
+  +$1.60. The headline balance still comes from the records, never
+  from the statement.
+
+### Exports
+
+- Payment history CSV: header `Payment #,Due date,Status,Actual
+  date,Actual paid,Principal,Interest,Escrow,Extra,Late fees,Balance
+  after`; payment 1 row `1,2027-01-01,Paid,2027-01-01,2752.05,299.97,
+  1877.08,575.00,,,339700.03`.
+- Yearly CSV: header `Year,Calendar year,Beginning balance,Principal,
+  Interest,Extra,Housing,Total paid,Ending balance`; year 1
+  `1,2026,340000.00,3711.03,22413.66,0.00,6900.00,33024.69,336288.97`.
+- Excel workbook (SheetJS, lazy-loaded): sheets Overview, Schedule,
+  Yearly, Payment history, Scenarios (when scenarios exist).

@@ -452,3 +452,37 @@ body {
   .closing-item-row { grid-template-columns: minmax(0, 1fr) 130px; }
   .closing-item-row .auth-link-btn { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* =====================================================================
+ * Phase 8 — Payments & Reports.
+ * Same design system: navy #173f70 / #121e53, Inter, 14px panel radius.
+ * The payment table reuses .schedule-table; the record editor is a
+ * bordered card; the reports section is a divider + button row.
+ * The printable report is hidden on screen and shown only by the
+ * print stylesheet below (visibility trick: only the report prints).
+ * ===================================================================== */
+
+.payments-panel { padding: 21px 22px; }
+.payments-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; justify-content: space-between; margin: 0 0 12px; }
+.payments-table { min-width: 860px; }
+.payments-editor { border: 1px solid #d8e1ea; border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fcfdfe; }
+.payments-editor h3 { margin: 0 0 12px; font-size: 15px; color: #203b5e; }
+.reports-section { border-top: 1px solid #e8edf1; margin-top: 18px; padding-top: 16px; }
+.reports-section h3 { margin: 0 0 6px; font-size: 15px; color: #203b5e; }
+
+.print-report { display: none; }
+
+@media print {
+  body * { visibility: hidden; }
+  .print-report, .print-report * { visibility: visible; }
+  .print-report { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 24px; color: #000; background: #fff; }
+  .print-report h2 { font-size: 18px; margin: 0 0 8px; }
+  .print-report p { font-size: 12px; line-height: 1.5; }
+  .print-report table { border-collapse: collapse; width: 100%; font-size: 11px; margin: 10px 0; }
+  .print-report th, .print-report td { border: 1px solid #999; padding: 4px 6px; text-align: right; }
+  .print-report th:first-child, .print-report td:first-child { text-align: left; }
+}
+
+@media (max-width: 700px) {
+  .payments-panel { padding: 18px 16px; }
+}

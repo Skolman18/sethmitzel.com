@@ -24,6 +24,8 @@ import { sanitizeAppreciationPerYear } from './equityAssumptions.js';
 import { sanitizeScenarios } from './scenarios.js';
 import { sanitizeRefinance, sanitizeAffordability, sanitizeTools } from './toolInputs.js';
 
+import { sanitizePaymentRecords } from './paymentRecords.js';
+
 // The calculator input keys, with the validation each one gets on load.
 // Ranges mirror the UI clamps in App.jsx (rate 0–25, ARM cap follows the
 // initial rate, term 1–40 integer years — Phase 3 added 10/20/25-year and
@@ -67,6 +69,10 @@ const INPUT_SPEC = {
   refinance: { kind: 'refinance' },
   affordability: { kind: 'affordability' },
   tools: { kind: 'tools' },
+  // Phase 8 — actual payment records (see paymentRecords.js).
+  // Sanitized as a whole; a corrupt entry is dropped, never
+  // half-loaded, and a corrupt list falls back to no records.
+  payments: { kind: 'payments' },
 };
 
 function isValidISODate(value) {
@@ -80,6 +86,7 @@ function sanitizeValue(key, value, fallback) {
   const spec = INPUT_SPEC[key];
   if (!spec) return fallback;
   if (spec.kind === 'rules') return sanitizeUiRules(value);
+  if (spec.kind === 'payments') return sanitizePaymentRecords(value);
   if (spec.kind === 'scenarios') return sanitizeScenarios(value);
   if (spec.kind === 'equityPerYear') return sanitizeAppreciationPerYear(value);
   if (spec.kind === 'refinance') return sanitizeRefinance(value);

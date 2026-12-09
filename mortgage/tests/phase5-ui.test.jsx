@@ -25,16 +25,13 @@ describe('Phase 5 tabs', () => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => cleanup());
 
-  it('enables the Equity tab; Payments stays Planned (Refinance is built in Phase 7)', () => {
+  it('enables the Equity tab; Payments is built in Phase 8', () => {
     renderApp();
     expect(screen.getByTestId('tab-equity').disabled).toBe(false);
     expect(screen.getByTestId('tab-equity').textContent).not.toMatch(/Planned/);
     expect(screen.getByTestId('tab-refinance').disabled).toBe(false);
-    for (const id of ['payments']) {
-      const tab = screen.getByTestId(`tab-${id}`);
-      expect(tab.disabled).toBe(true);
-      expect(tab.textContent).toMatch(/Planned/);
-    }
+    expect(screen.getByTestId('tab-payments').disabled).toBe(false);
+    expect(screen.getByTestId('tab-payments').textContent).not.toMatch(/Planned/);
   });
 
   it('shows current value / balance / equity at the defaults', () => {

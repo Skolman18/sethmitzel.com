@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShieldCheck, BadgeCheck, Landmark, CircleDollarSign, SlidersHorizontal, CalendarDays } from 'lucide-react';
-import { monthlyPayment, applyExtraPayments, extraPlanSummary, yearlyBreakdown, firstPaymentDateFor } from './engine/mortgage-engine.js';
+import { monthlyPayment, applyExtraPayments, extraPlanSummary, yearlyBreakdown, firstPaymentDateFor, actualPaymentSummary } from './engine/mortgage-engine.js';
 import { Field } from './components/Field.jsx';
 import { MoneyInput } from './components/MoneyInput.jsx';
 import { SuffixInput } from './components/SuffixInput.jsx';
@@ -13,6 +13,8 @@ import { ExtraPayments } from './components/ExtraPayments.jsx';
 import { Equity } from './components/Equity.jsx';
 import { Scenarios } from './components/Scenarios.jsx';
 import { RefinanceTools } from './components/RefinanceTools.jsx';
+import { PaymentsReports } from './components/PaymentsReports.jsx';
+import { paymentRecordToEngine } from './lib/paymentRecords.js';
 import { Tabs } from './components/Tabs.jsx';
 import { uiRulesToEngineRules, isSimpleAnnualPlan, simpleAnnualAmount, describePlan, makeUiRule, isValidISODate } from './lib/extraPlan.js';
 import { DEFAULT_APPRECIATION_RATE } from './lib/equityAssumptions.js';
@@ -79,6 +81,10 @@ function defaultInputs() {
     refinance: { ...DEFAULT_REFINANCE },
     affordability: { ...DEFAULT_AFFORDABILITY },
     tools: defaultTools(),
+    // Phase 8 — actual payment records (see paymentRecords.js).
+    // Guests persist them in the versioned key; signed-in users in
+    // the `payment_records` table. The scheduled side is never stored.
+    payments: [],
   };
 }
 const DEFAULTS = defaultInputs();
@@ -397,6 +403,25 @@ export default function App() {
     [inputs.armEnabled, blocked, baseInput.principalCents, baseInput.taxAnnualCents, baseInput.insuranceAnnualCents, baseInput.pmiMonthlyCents, baseInput.homePriceCents, baseInput.startDate, inputs.term, inputs.armRate, engineRules, armParams],
   );
 
+  // Phase 8 — actual vs projected payment summary, shared by the
+  // Dashboard (actual balance / paid-to-date) and the Payments &
+  // Reports tab. Gated on `blocked` and a valid first payment date,
+  // with a try/catch fallback: a corrupt record can never blank the
+  // page (typing-crash rule, commit 43da7c2).
+  const actualSummary = useMemo(() => {
+    if (blocked || !activeSchedule || !isValidISODate(inputs.firstPaymentDate)) return null;
+    try {
+      return actualPaymentSummary({
+        schedule: activeSchedule,
+        records: (inputs.payments ?? []).map(paymentRecordToEngine),
+        firstPaymentDateISO: inputs.firstPaymentDate,
+        originalPrincipalCents: dollarsToCents(loan),
+      });
+    } catch {
+      return null;
+    }
+  }, [blocked, activeSchedule, inputs.payments, inputs.firstPaymentDate, loan]);
+
   // Hero: P&I for the ACTIVE scenario (initial payment for ARM) + escrow + PMI.
   const heroPiCents = blocked
     ? 0
@@ -498,6 +523,7 @@ export default function App() {
               startDate={inputs.startDate}
               firstPaymentDate={inputs.firstPaymentDate}
               invalid={blocked}
+              actual={actualSummary}
             />
           </div>
         ) : null}
@@ -1081,6 +1107,26 @@ export default function App() {
               baseline={activeBaseline}
               monthlyPiCents={heroPiCents}
               invalid={blocked}
+            />
+          </div>
+        ) : null}
+
+        {tab === 'payments' ? (
+          <div className="results-column">
+            <PaymentsReports
+              schedule={activeSchedule}
+              firstPaymentDate={inputs.firstPaymentDate}
+              invalid={blocked}
+              records={inputs.payments}
+              onRecordsChange={(payments) => set('payments', payments)}
+              loanCents={dollarsToCents(loan)}
+              homeValueCents={Math.max(1, dollarsToCents(inputs.homeValue))}
+              yearlyRows={activeYearly}
+              scenarios={inputs.scenarios}
+              base={inputs}
+              monthlyPiCents={heroPiCents}
+              escrowMonthlyCents={activeSchedule ? activeSchedule.escrowMonthlyCents : 0}
+              pmiMonthlyCents={pmiMonthlyCents}
             />
           </div>
         ) : null}

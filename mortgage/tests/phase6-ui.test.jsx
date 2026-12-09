@@ -34,17 +34,14 @@ describe('Phase 6 Scenarios tab', () => {
   beforeEach(() => window.localStorage.clear());
   afterEach(() => cleanup());
 
-  it('enables the Scenarios tab; Payments stays Planned (Refinance is built in Phase 7)', () => {
+  it('enables the Scenarios tab; Payments is built in Phase 8', () => {
     renderApp();
     const tab = screen.getByTestId('tab-scenarios');
     expect(tab.disabled).toBe(false);
     expect(tab.textContent).not.toMatch(/Planned/);
     expect(screen.getByTestId('tab-refinance').disabled).toBe(false);
-    for (const id of ['payments']) {
-      const planned = screen.getByTestId(`tab-${id}`);
-      expect(planned.disabled).toBe(true);
-      expect(planned.textContent).toMatch(/Planned/);
-    }
+    expect(screen.getByTestId('tab-payments').disabled).toBe(false);
+    expect(screen.getByTestId('tab-payments').textContent).not.toMatch(/Planned/);
   });
 
   it('shows the base row at the defaults with Year 5 balance and equity', () => {

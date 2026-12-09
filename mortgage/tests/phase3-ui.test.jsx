@@ -37,15 +37,12 @@ describe('Phase 3 tabs', () => {
     expect(screen.getByTestId('value-dashboard-progress').textContent).toMatch(/0 of 360 payments/);
   });
 
-  it('shows not-yet-built sections as disabled Planned tabs, not dead buttons', () => {
+  it('shows every section as an enabled tab — nothing is Planned any more (Phase 8 completed the navigation)', () => {
     renderApp();
-    for (const id of ['payments']) {
+    for (const id of ['overview', 'calculator', 'schedule', 'yearly', 'extra', 'equity', 'scenarios', 'refinance', 'payments']) {
       const tab = screen.getByTestId(`tab-${id}`);
-      expect(tab.disabled).toBe(true);
-      expect(tab.textContent).toMatch(/Planned/);
-    }
-    for (const id of ['overview', 'calculator', 'schedule', 'yearly', 'extra', 'equity', 'scenarios', 'refinance']) {
-      expect(screen.getByTestId(`tab-${id}`).disabled).toBe(false);
+      expect(tab.disabled).toBe(false);
+      expect(tab.textContent).not.toMatch(/Planned/);
     }
   });
 

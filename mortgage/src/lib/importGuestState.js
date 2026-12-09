@@ -27,6 +27,7 @@ import { dollarsToCents } from '../components/format.js';
 import { uiRulesToEngineRules, engineRulesToUiRules } from './extraPlan.js';
 import { appreciationToDbRules, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
 import { scenarioToDbRow } from './scenarios.js';
+import { guestInputsToPaymentRows } from './paymentRecords.js';
 
 // Map one UI rule to its extra_payment_rules DB row (Phase 4 migration
 // 20261208130000 adds the 'biweekly' and 'per-year' kinds plus the
@@ -192,6 +193,14 @@ export async function importGuestState(client, userId, inputs) {
   for (const row of scenarioRows) {
     const { error: scenarioError } = await client.from('scenarios').insert(row);
     if (scenarioError) throw scenarioError;
+  }
+
+  // Phase 8: the guest's actual payment records travel with the
+  // import, so signing in does not silently drop payment history.
+  const paymentRows = guestInputsToPaymentRows(mortgage.id, inputs);
+  for (const row of paymentRows) {
+    const { error: paymentError } = await client.from('payment_records').insert(row);
+    if (paymentError) throw paymentError;
   }
 
   const { error: valueError } = await client

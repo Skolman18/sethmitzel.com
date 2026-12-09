@@ -41,6 +41,7 @@ import { guestInputsToMortgageRow, guestInputsToExtraRules, dbRowsToUiRules, gue
 import { simpleAnnualAmount } from './extraPlan.js';
 import { dbRulesToAppreciation, DEFAULT_APPRECIATION_RATE } from './equityAssumptions.js';
 import { dbRowToScenario, scenarioToDbRow } from './scenarios.js';
+import { dbRowsToPaymentRecords, guestInputsToPaymentRows } from './paymentRecords.js';
 
 // DB row (+ child rows) -> calculator inputs (dollars). `defaults` fills
 // anything the schema does not store (ARM fields) and anything missing.
@@ -51,7 +52,9 @@ import { dbRowToScenario, scenarioToDbRow } from './scenarios.js';
 // assumption set — when the row is missing or its rules are corrupt, the
 // base rate falls back to the app default. `scenarioRows` are the
 // scenarios-table rows (or null); each becomes a Phase 6 scenario copy.
-export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults, scenarioRows = null) {
+// `paymentRows` are the payment_records-table rows (or null); each becomes a Phase 8 actual
+// payment record. The scheduled side is never stored — the engine rebuilds it.
+export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults, scenarioRows = null, paymentRows = null) {
   if (!row || typeof row !== 'object') throw new Error('mortgageRowToInputs: no mortgage row');
   const priceCents = Number(row.purchase_price_cents);
   const uiRules = Array.isArray(extraRules) ? dbRowsToUiRules(extraRules, row.start_date ?? defaults.startDate) : [];
@@ -79,6 +82,9 @@ export function mortgageRowToInputs(row, extraRules, homeValueRow, defaults, sce
     scenarios: Array.isArray(scenarioRows)
       ? scenarioRows.map((r) => dbRowToScenario(r, row.start_date ?? defaults.startDate, defaults))
       : defaults.scenarios ?? [],
+    payments: Array.isArray(paymentRows)
+      ? dbRowsToPaymentRecords(paymentRows)
+      : defaults.payments ?? [],
   };
 }
 
@@ -117,9 +123,15 @@ export async function loadUserMortgage(client, userId, defaults) {
     .eq('mortgage_id', row.id);
   if (scenariosError) throw scenariosError;
 
+  const { data: payments, error: paymentsError } = await client
+    .from('payment_records')
+    .select('*')
+    .eq('mortgage_id', row.id);
+  if (paymentsError) throw paymentsError;
+
   return {
     mortgageId: row.id,
-    inputs: mortgageRowToInputs(row, rules || [], values && values[0], defaults, scenarios || []),
+    inputs: mortgageRowToInputs(row, rules || [], values && values[0], defaults, scenarios || [], payments || []),
   };
 }
 
@@ -173,6 +185,23 @@ async function replaceScenarios(client, mortgageId, inputs) {
   }
 }
 
+// Phase 8 — actual payment records are replaced wholesale on save
+// (delete + insert the full set), like the extra rules and scenarios:
+// the record list in state IS the history, so a deleted record must
+// not survive as a stale row. Scheduled payments are never stored.
+async function replacePaymentRecords(client, mortgageId, inputs) {
+  const { error: deleteError } = await client
+    .from('payment_records')
+    .delete()
+    .eq('mortgage_id', mortgageId);
+  if (deleteError) throw deleteError;
+  const rows = guestInputsToPaymentRows(mortgageId, inputs);
+  for (const row of rows) {
+    const { error: insertError } = await client.from('payment_records').insert(row);
+    if (insertError) throw insertError;
+  }
+}
+
 // Save the calculator inputs to the user's account. When mortgageId is
 // null the user has no saved mortgage yet, so one is created. Returns
 // the mortgage id. Throws on failure — the caller shows the error and
@@ -198,5 +227,6 @@ export async function saveUserMortgage(client, userId, inputs, mortgageId = null
   await replaceExtraRules(client, id, inputs);
   await upsertHomeValue(client, id, inputs);
   await replaceScenarios(client, id, inputs);
+  await replacePaymentRecords(client, id, inputs);
   return id;
 }
