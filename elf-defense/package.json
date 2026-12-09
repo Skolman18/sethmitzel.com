@@ -1,0 +1,10 @@
+{
+  "name": "elf-defense",
+  "private": true,
+  "type": "module",
+  "description": "ELF DEFENSE: Protect the North Pole. Tests run with plain Node, no installs.",
+  "scripts": {
+    "test": "node tests/run-tests.mjs",
+    "balance": "node tests/balance.mjs"
+  }
+}
