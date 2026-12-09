@@ -990,3 +990,13 @@ button.csb-gp-row { width: 100%; border: 0; background: none; cursor: pointer; f
 .csb-er-unit.is-shut h3 { margin-bottom: 0; }
 .csb-er-unit h3 .csb-er-name { padding: 0; border-radius: 0; background: none; font: 800 1rem/1 var(--cond); color: var(--team-acc, var(--ink)); letter-spacing: .06em; }
 .csb-er-unit h3 .csb-er-lead { padding: 0; background: none; border-radius: 0; }
+/* quieter fold controls */
+.csb-er-tog { min-height: 0; padding: 2px 2px 2px 2px; gap: 7px; }
+.csb-er-tog:hover { background: none; }
+.csb-er-chev { width: 18px; height: 18px; border: 0; background: none; opacity: .45; transition: opacity .12s; }
+.csb-er-chev::before { width: 6px; height: 6px; border-width: 0 1.5px 1.5px 0; border-color: var(--ink2); }
+.csb-er-tog:hover .csb-er-chev, .csb-er-tog:focus-visible .csb-er-chev { opacity: 1; }
+.csb-er-unit h3 { margin: 18px 0 2px; padding-bottom: 4px; }
+.csb-er-lead { font-size: .8rem; opacity: .8; }
+.csb-er-bar { margin: 10px 0 -12px; }
+.csb-er-all { font: 600 .7rem/1 var(--body); text-transform: none; letter-spacing: 0; color: #8a8d91; }
