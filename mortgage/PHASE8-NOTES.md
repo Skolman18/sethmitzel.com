@@ -158,15 +158,24 @@ engine was correct; the tests were date-fragile. Both now pin the
 start date to 2026-12-08 before opening the tool, and the Phase 4
 header comment says so. No engine or UI code changed for this fix.
 
-## Live verification (Dec 8, 2026) — TO BE FILLED AFTER PUSH
+## Live verification (Dec 8, 2026)
 
 Built with NO env vars, so the live build is the config-off state.
-Push via the GitHub connector snapshot-push from the staging dir (see
-below); then verify against the LIVE bytes: the deployed
-`mortgage.html` (cache-busted fetch) must reference
-`assets/index-DcODa__K.js` + `index-DqeV5uFi.css`, and the downloaded
-live bundle must be SHA-256 identical to the build output (allow
-~1–2.5 min for the Pages deploy).
+Pushed as commit `a0b1bfb99fa2ff13460d6361eb1b139b451e19e9` (28 files via
+the GitHub connector snapshot-push, first attempt — no approval
+timeout, no retry needed); Pages deployed the new bundle within
+~1.5 minutes.
+
+Verified against the LIVE bytes: the deployed `mortgage.html`
+(cache-busted fetch) references `assets/index-DcODa__K.js` +
+`index-DqeV5uFi.css`, and the downloaded live bundle is SHA-256
+identical (`81e116e0aa028c518eedf60dc68cf3cee8c9bbc69c824098be08138e4b8ad69a`)
+to the build output (673,340 bytes); the live CSS matches too
+(`58a69890535396b381b863660e8dba56a4112198702d8e84c83dd520a0164598`,
+47,440 bytes), and the lazy Excel chunk is live and byte-identical as
+well (`assets/xlsx-DYas4hFQ.js`,
+`7f22ab3205ac1fefc11ffa22941a1ee9b8b3c11a751fbfea87f17ab2a0a50a07`,
+429,178 bytes).
 Live-browser rendering (to be confirmed by the coordinator — this
 worker has no live browser): Payments & Reports tab enabled (no
 Planned tab anywhere), defaults $340,000 actual = $340,000 projected
