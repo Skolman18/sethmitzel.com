@@ -3,7 +3,7 @@
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, pointAt, PATH_LENGTH } from './map.js';
-import { drawTower, drawDecor, drawWorkshop, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
+import { ART, drawTower, drawDecor, drawWorkshop, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
 
 const TAU = Math.PI * 2;
 const TS = 1.3;   // towers are drawn a bit larger than their footprint
@@ -425,6 +425,12 @@ export function towerPortrait(type, tiers = [0, 0, 0], size = 96) {
   const c = cv.getContext('2d');
   c.scale(dpr, dpr);
   const def = TOWERS[type];
+  const art = ART[type];
+  if (art && art.img) {
+    const k = Math.min((size * 0.98) / art.h, (size * 0.98) / art.w);
+    c.drawImage(art.img, (size - art.w * k) / 2, (size - art.h * k) / 2, art.w * k, art.h * k);
+    return cv;
+  }
   const sc = (size / 2.6) / (def.r * 1.25);
   c.translate(size / 2, size / 2 + 4);
   c.scale(sc, sc);

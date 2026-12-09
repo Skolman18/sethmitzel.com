@@ -4,7 +4,7 @@ import { TOWERS, TOWER_ORDER, ENEMIES, TARGETING, RULES } from './config.js';
 import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { Renderer, towerPortrait } from './render.js';
-import { enemySprite, PATH_COLORS } from './sprites.js';
+import { enemySprite, PATH_COLORS, loadArt } from './sprites.js';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS } from './storage.js';
 
@@ -761,5 +761,6 @@ requestAnimationFrame(frame);
 // Debug/test hook for automated browser checks.
 window.__elf = { S, store, startGame, renderer };
 
+await loadArt();
 showMenu();
 layout();
