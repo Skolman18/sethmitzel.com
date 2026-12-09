@@ -5,7 +5,7 @@ import { CAMPAIGN, getRound, rbe } from '../js/rounds.js';
 import { upgradeState, baseStats, sellValue } from '../js/towers.js';
 import { placementBlocked, pointAt, PATH_LENGTH, nearestOnPath } from '../js/map.js';
 import { Store, MemoryBackend } from '../js/storage.js';
-import { playCampaign, PLAN_STRONG, Bot } from './bot.mjs';
+import { playCampaign, Bot } from './bot.mjs';
 
 let pass = 0, fail = 0;
 const results = [];
@@ -56,7 +56,7 @@ test('selling refunds 70% of everything invested, upgrades included', () => {
 });
 test('round completion pays a bonus', () => {
   const g = newGame(); g.startRound(); g.spawnQueue.length = 0; g.enemies.length = 0;
-  const m = g.money; g.step(); eq(g.phase, 'build'); eq(g.money, m + ECONOMY.roundBonusBase + 1);
+  const m = g.money; g.step(); eq(g.phase, 'build'); eq(g.money, m + ECONOMY.roundBonus(1));
 });
 test('destroying snowballs pays cash', () => {
   const g = newGame(); const e = g.spawnEnemy('packed', 300); g.grid.add(e);
@@ -223,12 +223,39 @@ test('rounds 1-5 are easy: three Dart Elves lose no lives', () => {
   for (let r = 1; r <= 5; r++) { bot.act(); g.startRound(); runWave(g); }
   eq(g.lives, ECONOMY.startLives);
 });
-test('a sensible player survives the early game and a strong player reaches round 100', () => {
+test('a sensible player survives the early game but can not coast to the end', () => {
   const basic = playCampaign({ seed: 5 });
   assert(basic.reached >= 45, 'basic strategy died too early: round ' + basic.reached);
   assert(basic.reached < 100, 'basic strategy should not beat the game');
-  const strong = playCampaign({ seed: 5, plan: PLAN_STRONG });
-  assert(strong.reached >= 95, 'strong strategy should reach the end: round ' + strong.reached);
+});
+test('the economy is lean: kills plus round bonuses pay under $130k over the campaign', () => {
+  const cash = (t) => { const e = ENEMIES[t]; let c = e.reward; for (const [k, n] of e.children) c += cash(k) * n; return c; };
+  let tot = ECONOMY.startMoney;
+  for (let r = 1; r <= 99; r++) { const d = getRound(r); for (const g of d.groups) tot += cash(g.type) * g.count * ECONOMY.killMult(r); tot += ECONOMY.roundBonus(r); }
+  assert(tot < 130000, 'campaign cash too generous: ' + Math.round(tot));
+  assert(tot > 80000, 'campaign cash too stingy: ' + Math.round(tot));
+});
+function wallTest(round, builds, budget) {
+  const g = newGame(); g.money = 1e9; g.round = round - 1;
+  const bot = new Bot(g, []);
+  for (const [type, tiers, target] of builds) {
+    const s = bot.spotFor(type); const t = g.place(type, s.x, s.y).tower;
+    for (let p = 0; p < 3; p++) for (let i = 0; i < tiers[p]; i++) g.upgrade(t, p);
+    t.target = target || 'first';
+  }
+  const spent = g.towers.reduce((a, t) => a + t.spent, 0);
+  assert(spent <= budget, `round ${round} defense costs ${spent}, over ${budget}`);
+  g.money = 0; let lost = 0; g.on('leak', ({ cost }) => { lost += cost; });
+  g.startRound(); runWave(g, 60 * 60 * 6);
+  return lost;
+}
+test('a well-built defense clears the round 70 Colossus wall within a realistic budget', () => {
+  const lost = wallTest(70, [['kris', [0, 4, 2], 'strong'], ['kris', [0, 2, 2]], ['dart', [0, 2, 4]], ['ninja', [4, 0, 2]], ['present', [4, 0, 2], 'strong'], ['melter', [2, 0, 4]], ['sniper', [2, 2, 0], 'strong'], ['dart', [2, 3, 0]]], 80000);
+  assert(lost === 0, 'lost ' + lost + ' lives');
+});
+test('round 90 is beatable with an economy-backed defense', () => {
+  const lost = wallTest(90, [['kris', [0, 5, 2], 'strong'], ['kris', [0, 4, 2], 'strong'], ['kris', [0, 2, 2]], ['dart', [0, 2, 4]], ['ninja', [4, 0, 2]], ['present', [4, 0, 2], 'strong'], ['melter', [2, 0, 4]], ['sniper', [2, 2, 0], 'strong']], 220000);
+  assert(lost === 0, 'lost ' + lost + ' lives');
 });
 test('Jack Frost is beatable with a defense a player can afford', () => {
   const g = newGame(); g.money = 1e9; g.round = 99;

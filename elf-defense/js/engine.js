@@ -203,7 +203,7 @@ export class Game {
     this.waveTime = 0;
     this.traps.length = 0; this.soldiers.length = 0;
     if (this.snowbox) { this.emit('roundEnd', { round: this.round, bonus: 0 }); return; }
-    let bonus = ECONOMY.roundBonusBase + this.round;
+    let bonus = ECONOMY.roundBonus(this.round);
     let regen = 0;
     for (const t of this.towers) {
       const s = t.s || baseStats(t.type, t.tiers);

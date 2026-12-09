@@ -91,6 +91,30 @@ export const PLAN_STRONG = [
   ['p', 'kris'], ['u', 'kris', 9, 2], ['u', 'kris', 9, 1], ['u', 'kris', 9, 1], ['u', 'kris', 9, 1], ['u', 'kris', 9, 1], ['u', 'kris', 9, 1],
 ];
 
+// Fight first, then invest: the basic opening, then workshops, then Kris Kringles.
+export let HYB_CUT = 56;
+// Fight through the early game, build a workshop economy from round ~45, then Kris Kringles.
+export const PLAN_ECON = [
+  ...PLAN.slice(0, 56),
+  ['p', 'workshop'], ['u', 'workshop', 1, 1], ['u', 'workshop', 1, 1], ['u', 'workshop', 1, 1],
+  ['p', 'workshop'], ['u', 'workshop', 2, 1], ['u', 'workshop', 2, 1], ['u', 'workshop', 2, 1],
+  ['p', 'workshop'], ['u', 'workshop', 3, 1], ['u', 'workshop', 3, 1], ['u', 'workshop', 3, 1],
+  ['u', 'workshop', 1, 1], ['u', 'workshop', 2, 1], ['u', 'workshop', 3, 1],
+  ['p', 'workshop'], ['u', 'workshop', 4, 1], ['u', 'workshop', 4, 1], ['u', 'workshop', 4, 1], ['u', 'workshop', 4, 1],
+  ['u', 'workshop', 1, 1], ['u', 'workshop', 2, 1], ['u', 'workshop', 1, 0], ['u', 'workshop', 2, 0],
+  ['p', 'kris'], ['u', 'kris', 1, 1], ['u', 'kris', 1, 1], ['u', 'kris', 1, 1], ['u', 'kris', 1, 2], ['u', 'kris', 1, 2], ['u', 'kris', 1, 1],
+  ['u', 'workshop', 3, 1], ['u', 'workshop', 4, 1],
+  ...PLAN_STRONG.slice(PLAN_STRONG.findIndex((x, i) => i > 70 && x[0] === 'p' && x[1] === 'kris')),
+];
+export const PLAN_HYBRID = [
+  ...PLAN.slice(0, HYB_CUT),
+  ['p', 'workshop'], ['u', 'workshop', 0, 1], ['u', 'workshop', 0, 1], ['u', 'workshop', 0, 1],
+  ['p', 'workshop'], ['u', 'workshop', 1, 1], ['u', 'workshop', 1, 1], ['u', 'workshop', 1, 1],
+  ['u', 'kris', 0, 0], ['u', 'kris', 0, 0],
+  ['p', 'workshop'], ['u', 'workshop', 2, 1], ['u', 'workshop', 2, 1], ['u', 'workshop', 2, 1],
+  ['u', 'workshop', 0, 1], ['u', 'workshop', 1, 1],
+  ...PLAN_STRONG.slice(PLAN_STRONG.findIndex((x, i) => i > 60 && x[0] === 'p' && x[1] === 'kris')),
+];
 export class Bot {
   constructor(game, plan = PLAN) {
     this.g = game; this.plan = plan.slice(); this.i = 0;
@@ -121,8 +145,8 @@ export class Bot {
   // Kris Kringles (2-0-2) the way a real player would.
   filler(goal) {
     const g = this.g;
-    if (goal < g.money * 1.5 || g.money < 40000) return;
-    while (g.money > 20000) {
+    if (goal < g.money * 1.5 || g.money < 15000) return;
+    while (g.money > 9000) {
       const s = this.spotFor('kris');
       if (!s) return;
       const t = g.place('kris', s.x, s.y).tower;
