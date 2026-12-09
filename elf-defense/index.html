@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Keep this site out of Google and other search engines. -->
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<meta name="theme-color" content="#b5162d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Elf Defense: Protect the North Pole — Seth Mitzel</title>
+<meta name="description" content="A Christmas tower-defense game: place elves, upgrade them, and stop Jack Frost's snowballs before they reach Santa's workshop.">
+<link rel="preload" href="fonts/mountains-of-christmas-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="css/game.css?v=2">
+</head>
+<body>
+<div id="app">
+
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen">
+    <canvas id="menuBg" aria-hidden="true"></canvas>
+    <div class="menu-inner">
+      <a class="back" href="../#tools">← SethMitzel.com</a>
+      <div class="logo">
+        <div class="logo-kicker">Elf Defense</div>
+        <div class="cane-rule" aria-hidden="true"></div>
+        <h1>Protect the<br>North Pole</h1>
+        <p class="logo-sub">Jack Frost's snowball army is rolling toward Santa's workshop. Command the elves and hold the line.</p>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary btn-big" id="btnContinue" hidden>Continue <span id="continueInfo"></span></button>
+        <button class="btn btn-primary btn-big" id="btnNew">New Campaign</button>
+        <button class="btn btn-big btn-snowbox" id="btnSnowbox"><span class="lock"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg></span> Snowbox Mode <small id="snowboxNote">Reach round 26 to unlock</small></button>
+        <div class="menu-row">
+          <button class="btn" id="btnHow">How to Play</button>
+          <button class="btn" id="btnAch">Achievements</button>
+          <button class="btn" id="btnSettings">Settings</button>
+        </div>
+      </div>
+      <div class="records"><div><span>Best round</span><b id="bestRound">0</b></div><div><span>Endless record</span><b id="bestEndless">—</b></div><div><span>Achievements</span><b id="achCount">0/8</b></div></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen" hidden>
+    <header id="hud">
+      <button class="hud-btn" id="btnMenu" aria-label="Menu">☰</button>
+      <div class="hud-stat" id="hudRound" title="Round"><span class="lbl">Round</span><b id="roundVal">0</b></div>
+      <div class="hud-stat lives" title="Lives"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></span><b id="livesVal">150</b></div>
+      <div class="hud-stat money" title="Money"><span class="ico">$</span><b id="moneyVal">650</b></div>
+      <div class="mode-tag" id="modeTag" hidden>SNOWBOX</div>
+      <div class="hud-spacer"></div>
+      <button class="hud-btn" id="btnSnowPanel" hidden>Spawn</button>
+      <button class="hud-btn" id="btnMute" aria-label="Sound on or off"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+      <button class="hud-btn" id="btnSpeed" aria-label="Game speed">1×</button>
+      <button class="hud-btn" id="btnPause" aria-label="Pause">❚❚</button>
+      <button class="hud-start" id="btnStart">Start Round ▶</button>
+    </header>
+
+    <div id="stage">
+      <canvas id="cv" aria-label="Game map. Select a tower, then tap or click the map to place it."></canvas>
+      <div id="bossbar" hidden><span id="bossName">Frost Giant</span><div class="bb"><i id="bossFill"></i></div></div>
+      <div id="banner" hidden></div>
+      <div id="placeBar" hidden>
+        <span id="placeText">Tap the map to place</span>
+        <button class="btn btn-primary" id="btnPlace" hidden>Place</button>
+        <button class="btn" id="btnCancelPlace">✕</button>
+      </div>
+      <div id="tip" hidden></div>
+      <div id="toasts"></div>
+      <button class="hud-start fab" id="fabStart">▶</button>
+    </div>
+
+    <aside id="side">
+      <div id="shop" role="list"></div>
+      <div id="inspect" hidden></div>
+    </aside>
+
+    <div id="snowPanel" class="panel" hidden></div>
+  </section>
+
+  <div id="modal" class="modal" hidden><div class="modal-card" role="dialog" aria-modal="true"><div id="modalBody"></div></div></div>
+</div>
+<script type="module" src="js/main.js?v=2"></script>
+</body>
+</html>

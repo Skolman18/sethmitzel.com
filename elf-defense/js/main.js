@@ -1,0 +1,765 @@
+// ELF DEFENSE — app controller: screens, HUD, input, saving, and the game loop.
+import { Game, STEP } from './engine.js';
+import { TOWERS, TOWER_ORDER, ENEMIES, TARGETING, RULES } from './config.js';
+import { ROUND_NOTES, getRound } from './rounds.js';
+import { upgradeState, sellValue, baseStats } from './towers.js';
+import { Renderer, towerPortrait } from './render.js';
+import { enemySprite, PATH_COLORS } from './sprites.js';
+import { Audio } from './audio.js';
+import { Store, ACHIEVEMENTS } from './storage.js';
+
+const $ = (id) => document.getElementById(id);
+const ICON = {
+  lock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',
+  sound: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  mute: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
+const store = new Store();
+const audio = new Audio(store.data.settings);
+const renderer = new Renderer($('cv'));
+renderer.quality = store.data.settings.effects;
+
+const S = {
+  game: null, mode: 'campaign', placing: null, ghost: null, selected: null,
+  speed: 1, paused: false, autoPaused: false, modalOpen: false,
+  last: 0, acc: 0, layout: '', hud: {}, insSig: '', shopSig: '', down: null,
+  sellArm: false, rotHintDone: false, snow: { type: 'basic', count: 20, hp: 1, speed: 1, gap: 0.4, preset: 'custom' },
+};
+
+const fmt = (n) => (n === Infinity ? '∞' : Math.floor(n).toLocaleString('en-US'));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ------------------------------------------------------------------ layout
+function layout() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const short = Math.min(w, h);
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  let cls;
+  if (short <= 540 || (coarse && short <= 600)) cls = h > w ? 'lay-port' : 'lay-land';
+  else cls = w < 1100 ? 'lay-tab' : 'lay-desk';
+  if (cls !== S.layout) { document.body.className = cls; document.body.classList.toggle('has-sel', !!S.selected); S.layout = cls; S.insSig = ''; }
+  sizeCanvas();
+}
+function sizeCanvas() {
+  const st = $('stage');
+  if ($('game').hidden) return;
+  const r = st.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  renderer.resize(r.width, r.height, window.devicePixelRatio || 1, r.height > r.width * 1.12);
+}
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 250));
+new ResizeObserver(() => sizeCanvas()).observe($('stage'));
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => e.preventDefault());
+
+// ------------------------------------------------------------------ menu
+function showMenu() {
+  if (S.game && S.mode === 'campaign' && S.game.phase === 'build') store.saveCampaign(S.game.toSave());
+  S.game = null; S.selected = null; S.placing = null;
+  $('game').hidden = true; $('menu').hidden = false;
+  audio.stopMusic();
+  const d = store.data;
+  $('bestRound').textContent = d.bestRound;
+  $('bestEndless').textContent = d.bestEndless ? d.bestEndless : '—';
+  $('achCount').textContent = `${Object.keys(d.achievements).length}/${ACHIEVEMENTS.length}`;
+  const save = store.loadCampaign();
+  $('btnContinue').hidden = !save;
+  if (save) $('continueInfo').textContent = `· Round ${save.round + 1}, $${fmt(save.money)}`;
+  const sb = $('btnSnowbox');
+  sb.classList.toggle('locked', !d.snowboxUnlocked);
+  $('snowboxNote').textContent = d.snowboxUnlocked ? 'Unlimited money. Spawn anything.' : `Reach round ${RULES.snowboxUnlockRound} to unlock`;
+  menuSnow.start();
+}
+
+const menuSnow = {
+  raf: 0, flakes: [], balls: [],
+  start() {
+    cancelAnimationFrame(this.raf);
+    const cv = $('menuBg'); const c = cv.getContext('2d');
+    const fit = () => { const d = Math.min(2, devicePixelRatio || 1); cv.width = innerWidth * d; cv.height = innerHeight * d; c.setTransform(d, 0, 0, d, 0, 0); };
+    fit();
+    this.flakes = Array.from({ length: 110 }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.6, v: 15 + Math.random() * 40, w: Math.random() * 6 }));
+    let last = performance.now();
+    const tick = (ts) => {
+      if ($('menu').hidden) return;
+      if (cv.width !== Math.round(innerWidth * Math.min(2, devicePixelRatio || 1))) fit();
+      const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+      c.clearRect(0, 0, innerWidth, innerHeight);
+      // distant hills
+      c.fillStyle = 'rgba(255,255,255,.10)';
+      c.beginPath(); c.moveTo(0, innerHeight);
+      for (let x = 0; x <= innerWidth; x += 40) c.lineTo(x, innerHeight * 0.82 + Math.sin(x / 140) * 26);
+      c.lineTo(innerWidth, innerHeight); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.95)';
+      c.beginPath(); c.moveTo(0, innerHeight);
+      for (let x = 0; x <= innerWidth; x += 40) c.lineTo(x, innerHeight * 0.9 + Math.sin(x / 90 + 2) * 18);
+      c.lineTo(innerWidth, innerHeight); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      for (const f of this.flakes) {
+        f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * 10 * dt;
+        if (f.y > innerHeight + 4) { f.y = -4; f.x = Math.random() * innerWidth; }
+        c.beginPath(); c.arc(f.x, f.y, f.r, 0, Math.PI * 2); c.fill();
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    this.raf = requestAnimationFrame(tick);
+  },
+};
+
+$('btnNew').onclick = () => {
+  audio.unlock(); audio.play('click');
+  if (store.loadCampaign()) {
+    confirmModal('Start a new campaign?', 'Your saved campaign will be replaced.', 'Start new', () => { store.clearCampaign(); startGame('campaign'); });
+  } else startGame('campaign');
+};
+$('btnContinue').onclick = () => { audio.unlock(); audio.play('click'); startGame('campaign', store.loadCampaign()); };
+$('btnSnowbox').onclick = () => {
+  audio.unlock();
+  if (!store.data.snowboxUnlocked) {
+    audio.play('deny');
+    modal(`<h2>Snowbox is locked</h2><p>Survive to <b>round ${RULES.snowboxUnlockRound}</b> in the campaign to unlock Snowbox Mode, a sandbox with unlimited money where you can spawn any snowball and test any tower combo.</p><div class="actions"><button class="btn btn-primary" data-close>OK</button></div>`);
+    return;
+  }
+  audio.play('click'); startGame('snowbox');
+};
+$('btnHow').onclick = () => { audio.unlock(); howToModal(); };
+$('btnAch').onclick = () => { audio.unlock(); achModal(); };
+$('btnSettings').onclick = () => { audio.unlock(); settingsModal(); };
+
+// ------------------------------------------------------------------ game start
+function startGame(mode, save) {
+  S.mode = mode;
+  const g = new Game({ mode });
+  if (save) g.load(save);
+  S.game = g; S.selected = null; S.placing = null; S.ghost = null; S.speed = 1; S.paused = false;
+  S.acc = 0; S.insSig = ''; S.shopSig = ''; S.hud = {};
+  hookGame(g);
+  $('menu').hidden = true; $('game').hidden = false;
+  $('modeTag').hidden = mode !== 'snowbox';
+  $('btnSnowPanel').hidden = mode !== 'snowbox';
+  $('snowPanel').hidden = true;
+  $('bossbar').hidden = true;
+  $('btnSpeed').textContent = '1×';
+  $('btnPause').textContent = '❚❚';
+  buildShop();
+  renderInspect();
+  layout();
+  audio.startMusic();
+  if (mode === 'snowbox') {
+    if (S.layout !== 'lay-port') banner('Snowbox Mode', 'Unlimited money, every tower unlocked. Use the Spawn panel to send any snowball you like. Nothing here affects your campaign.', 4200);
+    openSnowPanel();
+  } else if (!save) {
+    banner('Round 1', ROUND_NOTES[1], 6000);
+  } else {
+    banner(`Round ${g.round + 1}`, 'Welcome back! Your defenses are right where you left them.', 3500);
+  }
+}
+
+function hookGame(g) {
+  g.on('pop', (e) => {
+    audio.play('pop');
+    if (S.mode === 'campaign') {
+      if (store.unlock('firstPop')) achToast('firstPop');
+      if (e.boss && !e.def.jack && store.unlock('firstBoss')) achToast('firstBoss');
+    }
+  });
+  g.on('shoot', (t) => {
+    const map = { dart: 'dart', melter: 'nail', sniper: 'snipe', ninja: 'cookie', gingerbread: 'cookie', present: null, candy: 'dart', wrap: 'cookie', reindeer: 'magic', workshop: 'dart', kris: 'punch' };
+    const s = map[t.type]; if (s) audio.play(s);
+  });
+  g.on('boom', () => audio.play('boom'));
+  g.on('shockwave', () => audio.play('shock'));
+  g.on('storm', () => audio.play('magic'));
+  g.on('leak', ({ cost }) => { audio.play('leak'); flashStat('lives'); renderer.shake = Math.max(renderer.shake, Math.min(1, cost / 40)); });
+  g.on('boss', (e) => {
+    audio.play('boss');
+    if (e.def.jack) banner('JACK FROST', 'The master of winter has arrived! He freezes nearby towers. Heat auras resist his freeze.', 4500);
+  });
+  g.on('jackFreeze', () => { audio.play('freeze'); toast('<b>Jack Frost</b> froze nearby towers!'); });
+  g.on('jackEnrage', () => toast('Jack Frost is enraged and moving faster!'));
+  g.on('jackDefeated', () => {
+    if (S.mode === 'campaign' && store.unlock('jack')) achToast('jack');
+    renderer.shake = 1;
+  });
+  g.on('roundEnd', ({ round, bonus }) => {
+    audio.play('roundEnd');
+    if (S.mode !== 'campaign') return;
+    const res = store.recordRound(round, 'campaign');
+    store.saveCampaign(g.toSave());
+    toast(`<b>Round ${round} complete!</b> +$${fmt(bonus)}`);
+    for (const id of res.achievements) if (id !== 'snowbox') achToast(id);
+    if (res.snowbox) snowboxUnlockedModal();
+    const note = ROUND_NOTES[round + 1];
+    if (note && round + 1 !== RULES.campaignRounds && !res.snowbox) banner(`Next: Round ${round + 1}`, note, 5000);
+    if (round === RULES.campaignRounds) { /* victory handled by its own event */ }
+  });
+  g.on('victory', () => {
+    audio.play('victory');
+    store.recordRound(RULES.campaignRounds, 'campaign');
+    g.endless = true; store.saveCampaign(g.toSave());
+    setTimeout(() => victoryModal(), 600);
+  });
+  g.on('gameOver', (r) => {
+    audio.play('defeat');
+    store.clearCampaign();
+    S.paused = true;
+    const best = store.data.bestRound;
+    setTimeout(() => modal(`<div class="ribbon" aria-hidden="true"></div><h2>The snowballs reached the workshop!</h2>
+      <p>You held the North Pole until <b>round ${r}</b>. ${r - 1 >= best ? 'That\'s your best yet!' : `Your best is round ${best}.`}</p>
+      <p class="small">Tip: mix tower types. Ice armor needs heat, blasts, magic, or armor-cracking upgrades. Camo needs Ninja Elves or camo sight. Bosses need big damage early on the path.</p>
+      <div class="actions two"><button class="btn btn-primary" id="mRetry">Try again</button><button class="btn" id="mMenu">Main menu</button></div>`, {
+      mRetry: () => startGame('campaign'), mMenu: () => showMenu(),
+    }, true), 700);
+  });
+  g.on('money', () => {});
+}
+
+// ------------------------------------------------------------------ shop
+const portraitCache = {};
+function portrait(type, tiers = [0, 0, 0], size = 96) {
+  const key = type + tiers.join('') + size;
+  if (!portraitCache[key]) portraitCache[key] = towerPortrait(type, tiers, size);
+  const src = portraitCache[key];
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  cv.getContext('2d').drawImage(src, 0, 0);
+  return cv;
+}
+
+function buildShop() {
+  const shop = $('shop');
+  shop.innerHTML = '<div class="shop-title">North Pole Defenders</div>';
+  for (const k of TOWER_ORDER) {
+    const def = TOWERS[k];
+    const b = document.createElement('button');
+    b.className = 'tw'; b.dataset.type = k; b.setAttribute('role', 'listitem');
+    b.setAttribute('aria-label', `${def.name}, $${def.cost}`);
+    b.appendChild(portrait(k, [0, 0, 0], 72));
+    b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(def.name)}</span><span class="pr">$${fmt(def.cost)}</span><span class="lk" hidden>${ICON.lock}</span>`);
+    b.onclick = () => selectShop(k);
+    b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(def.blurb)}${S.game && !S.game.isUnlocked(k) ? `<br><i>Unlocks at round ${def.unlock}</i>` : ''}`);
+    b.onmouseleave = hideTip;
+    shop.appendChild(b);
+  }
+  updateShop(true);
+}
+
+function updateShop(force) {
+  const g = S.game; if (!g) return;
+  const sig = Math.floor(g.money) + '|' + g.round + '|' + S.placing;
+  if (!force && sig === S.shopSig) return;
+  S.shopSig = sig;
+  for (const b of $('shop').querySelectorAll('.tw')) {
+    const k = b.dataset.type, def = TOWERS[k];
+    const locked = !g.isUnlocked(k);
+    b.classList.toggle('locked', locked);
+    b.classList.toggle('poor', !locked && !g.canAfford(def.cost));
+    b.classList.toggle('sel', S.placing === k);
+    b.querySelector('.lk').hidden = !locked;
+    b.querySelector('.pr').textContent = locked ? `Round ${def.unlock}` : (S.mode === 'snowbox' ? 'Free' : '$' + fmt(def.cost));
+  }
+}
+
+function selectShop(k) {
+  audio.unlock();
+  const g = S.game, def = TOWERS[k];
+  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}.`); return; }
+  if (S.placing === k) { cancelPlace(); return; }
+  if (!g.canAfford(def.cost)) { audio.play('deny'); toast(`Not enough money for ${def.name} ($${fmt(def.cost)}).`); return; }
+  audio.play('click');
+  S.placing = k; S.ghost = null; deselect(); hideBanner();
+  const touch = S.layout === 'lay-port' || S.layout === 'lay-land' || window.matchMedia('(pointer: coarse)').matches;
+  $('placeBar').hidden = false;
+  $('btnPlace').hidden = true;
+  $('placeText').textContent = touch ? `Tap the map to place ${def.name}` : `Click the map to place ${def.name} · Esc to cancel`;
+  updateShop(true);
+}
+
+function cancelPlace() {
+  S.placing = null; S.ghost = null;
+  $('placeBar').hidden = true;
+  updateShop(true);
+}
+$('btnCancelPlace').onclick = cancelPlace;
+$('btnPlace').onclick = () => { if (S.ghost) tryPlace(S.ghost.x, S.ghost.y); };
+
+const REASONS = { path: "Can't build on the path.", decor: "Something's in the way there.", tower: 'Too close to another tower.', edge: 'Too close to the edge.', money: 'Not enough money.', locked: 'That tower is still locked.' };
+
+function tryPlace(x, y) {
+  const g = S.game, k = S.placing;
+  const res = g.place(k, x, y);
+  if (!res.ok) { audio.play('deny'); toast(REASONS[res.reason] || 'Can\'t place there.'); return false; }
+  audio.play('place');
+  autosave();
+  cancelPlace();
+  return true;
+}
+
+// ------------------------------------------------------------------ input
+const cv = $('cv');
+function evPos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function towerAt(w) {
+  let best = null, bd = Infinity;
+  for (const t of S.game.towers) { const d = Math.hypot(t.x - w.x, t.y - w.y); if (d < t.r + 10 && d < bd) { bd = d; best = t; } }
+  return best;
+}
+cv.addEventListener('pointerdown', (e) => {
+  audio.unlock();
+  S.down = { ...evPos(e), id: e.pointerId, type: e.pointerType };
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!S.game) return;
+  const p = evPos(e);
+  const w = renderer.screenToWorld(p.x, p.y);
+  if (e.pointerType === 'mouse') {
+    if (S.placing) S.ghost = { type: S.placing, x: w.x, y: w.y, ok: !S.game.placeReason(S.placing, w.x, w.y) };
+    else cv.style.cursor = towerAt(w) ? 'pointer' : 'default';
+  } else if (S.placing && S.down) {
+    // Drag a finger to slide the ghost around.
+    S.ghost = { type: S.placing, x: w.x, y: w.y, ok: !S.game.placeReason(S.placing, w.x, w.y) };
+    updatePlaceButton();
+  }
+});
+cv.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && S.placing) S.ghost = null; });
+cv.addEventListener('pointerup', (e) => {
+  if (!S.game || !S.down) return;
+  const p = evPos(e);
+  const moved = Math.hypot(p.x - S.down.x, p.y - S.down.y);
+  const type = S.down.type; S.down = null;
+  const w = renderer.screenToWorld(p.x, p.y);
+  if (S.placing) {
+    if (type === 'mouse') { if (moved < 12) tryPlace(w.x, w.y); return; }
+    // Touch: first tap positions the ghost; tapping it again (or Place) builds.
+    const prev = S.ghost;
+    if (prev && moved < 12 && Math.hypot(prev.x - w.x, prev.y - w.y) < 26 && prev.ok) { tryPlace(prev.x, prev.y); return; }
+    S.ghost = { type: S.placing, x: w.x, y: w.y, ok: !S.game.placeReason(S.placing, w.x, w.y) };
+    updatePlaceButton();
+    return;
+  }
+  if (moved > 14) return;
+  const t = towerAt(w);
+  if (t) { audio.play('click'); select(t); } else deselect();
+});
+cv.addEventListener('contextmenu', (e) => { e.preventDefault(); if (S.placing) cancelPlace(); else deselect(); });
+
+function updatePlaceButton() {
+  const g = S.game, gh = S.ghost; if (!gh) return;
+  const def = TOWERS[gh.type];
+  const why = g.placeReason(gh.type, gh.x, gh.y);
+  $('btnPlace').hidden = false;
+  $('btnPlace').disabled = !!why;
+  $('btnPlace').textContent = why ? 'Blocked' : `Place · $${S.mode === 'snowbox' ? 0 : fmt(def.cost)}`;
+  $('placeText').textContent = why ? REASONS[why] : 'Tap Place, or tap the ghost again.';
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!S.game || S.modalOpen) { if (e.key === 'Escape' && S.modalOpen) closeModal(); return; }
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'Escape') { if (S.placing) cancelPlace(); else deselect(); }
+  else if (e.key === ' ') { e.preventDefault(); startRound(); }
+  else if (e.key === 'p' || e.key === 'P') togglePause();
+  else if (e.key === 'f' || e.key === 'F') cycleSpeed();
+  else if (/^[1-9]$/.test(e.key)) { const k = TOWER_ORDER[+e.key - 1]; if (k) selectShop(k); }
+  else if (e.key === '0') selectShop(TOWER_ORDER[9]);
+  else if (e.key === '-') selectShop(TOWER_ORDER[10]);
+  else if (e.key === '=') selectShop(TOWER_ORDER[11]);
+  else if (S.selected && ['q', 'w', 'e'].includes(e.key.toLowerCase())) doUpgrade('qwe'.indexOf(e.key.toLowerCase()));
+});
+
+// ------------------------------------------------------------------ inspect
+function select(t) { S.selected = t; S.sellArm = false; S.insSig = ''; if (S.placing) cancelPlace(); renderInspect(); }
+function deselect() { if (!S.selected) return; S.selected = null; S.insSig = ''; renderInspect(); }
+
+function statRows(t) {
+  const s = t.s || baseStats(t.type, t.tiers);
+  const rows = [];
+  if (s.attacks || s.aura || s.beam) {
+    const dmg = s.dmg ? (s.dmg % 1 ? s.dmg.toFixed(1) : s.dmg) + (s.count > 1 ? `×${s.count}` : '') + (s.shots > 1 ? `×${s.shots}` : '') : (s.aura?.dps ? s.aura.dps + '/s' : '—');
+    rows.push(['Damage', dmg], ['Range', s.range > 2000 ? 'Map' : Math.round(s.range)], ['Speed', s.attacks ? (1 / s.cd).toFixed(1) + '/s' : '—'], ['Pierce', s.kind === 'lob' ? s.blastCap : s.kind === 'hitscan' ? 1 : s.ring ? 'All' : Math.round(s.pierce)]);
+  } else {
+    if (s.incomeTick) rows.push(['Serving', '$' + s.incomeTick.amt], ['Every', s.incomeTick.every + 's']);
+    if (s.present) rows.push(['Gifts', '$' + s.present.amt], ['Every', s.present.every.toFixed(1) + 's']);
+    rows.push(['Round $', '$' + fmt(s.roundIncome || 0)]);
+    rows.push(['Range', Math.round(s.range)]);
+  }
+  return rows.slice(0, 4);
+}
+
+function renderInspect() {
+  const box = $('inspect');
+  const t = S.selected, g = S.game;
+  document.body.classList.toggle('has-sel', !!(t && g && g.towers.includes(t)));
+  if (!t || !g || !g.towers.includes(t)) { box.hidden = true; box.innerHTML = ''; S.insSig = ''; return; }
+  // Only rebuild when something visible changes (not on every coin), so
+  // buttons never get swapped out from under a click.
+  const afford = [0, 1, 2].map((i) => { const st = upgradeState(t.type, t.tiers, i); return st.ok ? (g.canAfford(st.cost) ? 'y' : 'n') : st.reason; }).join('');
+  const sig = t.tiers.join('') + '|' + afford + '|' + t.target + '|' + S.sellArm + '|' + S.layout + '|' + (t.s ? [t.s.cd, t.s.range, t.s.dmg, t.s.pierce].join(',') : '');
+  if (sig === S.insSig) {
+    const k = box.querySelector('.tier');
+    if (k) { const txt = `Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs`; if (k.textContent !== txt) k.textContent = txt; }
+    return;
+  }
+  const firstOpen = box.hidden;
+  S.insSig = sig;
+  const def = TOWERS[t.type];
+  const collapsed = box.classList.contains('collapsed') && !firstOpen;
+  box.hidden = false;
+  box.classList.toggle('collapsed', collapsed);
+  const stats = statRows(t).map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  const tgt = (t.s?.attacks || t.s?.beam) ? `<div class="targeting" role="group" aria-label="Targeting">${TARGETING.map((m) => `<button data-t="${m.id}" class="${t.target === m.id ? 'on' : ''}">${m.label}</button>`).join('')}</div>` : '';
+  const paths = def.paths.map((p, i) => {
+    const st = upgradeState(t.type, t.tiers, i);
+    const pips = Array.from({ length: 5 }, (_, k) => `<i class="${k < t.tiers[i] ? 'on' : ''}"></i>`).join('');
+    let body;
+    if (st.reason === 'max') body = `<div class="closed">★ Maxed out</div>`;
+    else if (st.reason === 'crosspath') body = `<div class="closed">Path closed: only one path can go past tier ${RULES.crossTierCap}.</div>`;
+    else {
+      const poor = !g.canAfford(st.cost);
+      body = `<button class="upbtn ${poor ? 'poor' : ''}" data-p="${i}" ${poor ? 'aria-disabled="true"' : ''}><span class="un"><span>${esc(st.up.name)}</span><span class="uc">${S.mode === 'snowbox' ? 'Free' : '$' + fmt(st.cost)}</span></span><span class="ud">${esc(st.up.desc)}</span></button>`;
+    }
+    const owned = t.tiers[i] ? `<div class="owned">Has: ${def.paths[i].ups.slice(0, t.tiers[i]).map((u) => esc(u.name)).join(', ')}</div>` : '';
+    return `<div class="path" style="--pc:${PATH_COLORS[i]}"><div class="ph"><span>${esc(p.name)}</span><span class="pips">${pips}</span></div>${body}${S.layout === 'lay-port' ? '' : owned}</div>`;
+  }).join('');
+  const sv = sellValue(t);
+  box.innerHTML = `<button class="grab" aria-label="Collapse or expand"></button>
+    <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div></div><button class="x" aria-label="Close">✕</button></div>
+    <div class="ins-body"><div class="stats">${stats}</div>${tgt}<div class="paths">${paths}</div>
+    <div class="sellrow"><button class="sellbtn ${S.sellArm ? 'confirm' : ''}">${S.sellArm ? `Tap again to sell for $${fmt(sv)}` : `Sell for $${fmt(sv)}`}</button></div></div>`;
+  box.querySelector('.ins-head').replaceChild(portrait(t.type, t.tiers, 96), box.querySelector('.pc'));
+  box.querySelector('.x').onclick = () => deselect();
+  box.querySelector('.grab').onclick = () => { box.classList.toggle('collapsed'); };
+  box.querySelectorAll('.targeting button').forEach((b) => b.onclick = () => { g.setTargeting(t, b.dataset.t); audio.play('click'); autosave(); renderInspect(); });
+  box.querySelectorAll('.upbtn').forEach((b) => {
+    b.onclick = () => doUpgrade(+b.dataset.p);
+    b.onmouseenter = () => { const st = upgradeState(t.type, t.tiers, +b.dataset.p); if (st.up) showTip(b, `<b>Tier ${t.tiers[+b.dataset.p] + 1}: ${esc(st.up.name)}</b><span class="c">$${fmt(st.cost)}</span><br>${esc(st.up.desc)}`); };
+    b.onmouseleave = hideTip;
+  });
+  const sb = box.querySelector('.sellbtn');
+  sb.onclick = () => {
+    if (!S.sellArm) { S.sellArm = true; renderInspect(); setTimeout(() => { if (S.sellArm) { S.sellArm = false; renderInspect(); } }, 3000); return; }
+    const v = g.sell(t); audio.play('sell'); toast(`Sold ${def.name} for $${fmt(v)}`);
+    S.sellArm = false; S.selected = null; autosave(); renderInspect();
+  };
+}
+
+function doUpgrade(p) {
+  const g = S.game, t = S.selected;
+  if (!t) return;
+  const res = g.upgrade(t, p);
+  hideTip();
+  if (!res.ok) {
+    audio.play('deny');
+    toast(res.reason === 'money' ? `Need $${fmt(res.cost - g.money)} more.` : res.reason === 'crosspath' ? `Only one path can go past tier ${RULES.crossTierCap}.` : 'That path is maxed.');
+    return;
+  }
+  audio.play('upgrade');
+  autosave();
+  S.insSig = ''; renderInspect();
+}
+
+// ------------------------------------------------------------------ HUD / controls
+function startRound() {
+  const g = S.game; if (!g) return;
+  audio.unlock();
+  if (g.phase === 'wave' && S.mode !== 'snowbox') return;
+  if (S.paused) togglePause();
+  if (S.mode === 'campaign') store.saveCampaign(g.toSave()); // snapshot before the wave
+  const next = g.round + 1;
+  if (!g.startRound()) return;
+  audio.play('roundStart');
+  const def = getRound(next);
+  const bosses = def.groups.filter((x) => ENEMIES[x.type].boss);
+  if (S.mode === 'campaign' && ROUND_NOTES[next] && next !== 1) banner(next === RULES.campaignRounds ? 'FINAL ROUND' : `Round ${next}`, ROUND_NOTES[next], 3800);
+  else if (bosses.length) banner('Boss incoming!', `${ENEMIES[bosses[0].type].name} approaching the workshop.`, 2600);
+  else if (next > RULES.campaignRounds && next % 10 === 1) banner(`Endless · Round ${next}`, 'Snowballs keep getting tougher and faster. How far can you go?', 3000);
+}
+$('btnStart').onclick = startRound;
+$('fabStart').onclick = startRound;
+function togglePause() {
+  S.paused = !S.paused; S.autoPaused = false;
+  $('btnPause').textContent = S.paused ? '▶' : '❚❚';
+  $('btnPause').classList.toggle('on', S.paused);
+  if (S.paused) banner('Paused', 'Press ▶ to keep defending.', 0); else hideBanner();
+}
+$('btnPause').onclick = () => { audio.unlock(); togglePause(); };
+function cycleSpeed() { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; $('btnSpeed').textContent = S.speed + '×'; $('btnSpeed').classList.toggle('on', S.speed > 1); audio.play('click'); }
+$('btnSpeed').onclick = cycleSpeed;
+function updateMuteIcon() { $('btnMute').innerHTML = store.data.settings.muted ? ICON.mute : ICON.sound; }
+$('btnMute').onclick = () => { audio.unlock(); store.setSetting('muted', !store.data.settings.muted); audio.apply(); updateMuteIcon(); };
+updateMuteIcon();
+$('btnMenu').onclick = () => { audio.unlock(); pauseMenu(); };
+$('btnSnowPanel').onclick = () => { $('snowPanel').hidden ? openSnowPanel() : ($('snowPanel').hidden = true); };
+
+function flashStat(which) {
+  const el = which === 'lives' ? $('livesVal').parentElement : $('moneyVal').parentElement;
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+}
+
+function updateHud() {
+  const g = S.game; const h = S.hud;
+  const money = Math.floor(g.money);
+  if (h.money !== money) {
+    const el = $('moneyVal'); el.textContent = S.layout === 'lay-port' && g.money >= 100000 && g.money !== Infinity ? (g.money >= 1e6 ? (g.money / 1e6).toFixed(2) + 'M' : Math.floor(g.money / 1000) + 'k') : fmt(g.money);
+    if (h.money !== undefined) { el.parentElement.classList.toggle('down', money < h.money); flashStat('money'); }
+    h.money = money;
+  }
+  if (h.lives !== g.lives) { $('livesVal').textContent = fmt(g.lives); h.lives = g.lives; }
+  const rtxt = S.mode === 'snowbox' ? (g.round || '—') : (g.round > RULES.campaignRounds ? `${g.round}` : `${g.round}/${RULES.campaignRounds}`);
+  if (h.round !== rtxt) { $('roundVal').textContent = rtxt; h.round = rtxt; }
+  const wave = g.phase === 'wave';
+  const label = S.mode === 'snowbox' ? `Send Round ${g.round + 1} ▶` : wave ? 'Defending…' : `Start Round ${g.round + 1} ▶`;
+  if (h.start !== label) {
+    h.start = label;
+    for (const b of [$('btnStart'), $('fabStart')]) {
+      b.disabled = wave && S.mode !== 'snowbox';
+      b.classList.toggle('pulse', !wave);
+    }
+    $('btnStart').textContent = label;
+    $('fabStart').textContent = wave && S.mode !== 'snowbox' ? '…' : '▶';
+    $('fabStart').setAttribute('aria-label', label);
+  }
+  // Boss bar.
+  const b = g.bossOnField();
+  if (b) {
+    $('bossbar').hidden = false;
+    const nm = b.def.name + (b.enraged ? ' (ENRAGED)' : '');
+    if (h.boss !== nm) { $('bossName').textContent = nm; h.boss = nm; }
+    $('bossFill').style.width = Math.max(0, (b.hp / b.maxHp) * 100).toFixed(1) + '%';
+  } else if (!$('bossbar').hidden) { $('bossbar').hidden = true; h.boss = null; }
+  updateShop();
+  if (S.selected) renderInspect();
+}
+
+// ------------------------------------------------------------------ banners, toasts, tips
+let bannerTimer = 0;
+function banner(title, text, ms = 3000) {
+  const el = $('banner');
+  el.innerHTML = `<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}`;
+  el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  clearTimeout(bannerTimer);
+  if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+function hideBanner() { $('banner').hidden = true; }
+function toast(html, ms = 2600) {
+  const el = document.createElement('div'); el.className = 'toast'; el.innerHTML = html;
+  const box = $('toasts'); box.appendChild(el);
+  while (box.children.length > 4) box.firstChild.remove();
+  setTimeout(() => el.remove(), ms);
+}
+function achToast(id) {
+  const a = ACHIEVEMENTS.find((x) => x.id === id); if (!a) return;
+  audio.play('unlock');
+  toast(`<b>Achievement unlocked:</b> ${esc(a.name)}`, 4000);
+}
+function showTip(anchor, html) {
+  if (window.matchMedia('(pointer: coarse)').matches) return;
+  const tip = $('tip'); tip.innerHTML = html; tip.hidden = false;
+  const r = anchor.getBoundingClientRect(), st = $('stage').getBoundingClientRect();
+  const tr = tip.getBoundingClientRect();
+  let x = r.left - st.left - tr.width - 10, y = r.top - st.top;
+  if (x < 6) x = 6;
+  y = Math.max(6, Math.min(st.height - tr.height - 6, y));
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { $('tip').hidden = true; }
+
+let saveTimer = 0;
+function autosave() {
+  if (S.mode !== 'campaign' || !S.game || S.game.phase !== 'build') return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { if (S.game && S.game.phase === 'build' && S.mode === 'campaign') store.saveCampaign(S.game.toSave()); }, 400);
+}
+
+// ------------------------------------------------------------------ modals
+let modalHandlers = {};
+function modal(html, handlers = {}, blocking = false) {
+  $('modalBody').innerHTML = html;
+  $('modal').hidden = false; S.modalOpen = true; modalHandlers = handlers;
+  $('modal').dataset.blocking = blocking ? '1' : '';
+  for (const [id, fn] of Object.entries(handlers)) { const el = document.getElementById(id); if (el) el.onclick = () => { audio.play('click'); closeModal(true); fn(); }; }
+  $('modalBody').querySelectorAll('[data-close]').forEach((b) => b.onclick = () => closeModal(true));
+}
+function closeModal(force) {
+  if (!force && $('modal').dataset.blocking) return;
+  $('modal').hidden = true; S.modalOpen = false;
+  if (S.game && S.pausedForModal) { S.paused = false; S.pausedForModal = false; }
+}
+$('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
+function confirmModal(title, text, yes, fn) {
+  modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="actions two"><button class="btn btn-primary" id="mYes">${esc(yes)}</button><button class="btn" data-close>Cancel</button></div>`, { mYes: fn });
+}
+function pauseMenu() {
+  const g = S.game;
+  if (!S.paused) { S.paused = true; S.pausedForModal = true; }
+  modal(`<h2>${S.mode === 'snowbox' ? 'Snowbox' : 'Paused'}</h2>
+    <p>${S.mode === 'snowbox' ? 'Sandbox play is never saved and never touches your campaign.' : `Round ${g.round} · $${fmt(g.money)} · ${fmt(g.lives)} lives. Your campaign saves automatically between rounds.`}</p>
+    <div class="actions"><button class="btn btn-primary" id="mResume">Resume</button>
+    <button class="btn" id="mHow">How to Play</button><button class="btn" id="mSet">Settings</button>
+    ${S.mode === 'campaign' ? '<button class="btn" id="mRestart">Restart campaign</button>' : '<button class="btn" id="mReset">Clear all towers</button>'}
+    <button class="btn" id="mMenu">Save &amp; main menu</button></div>`, {
+    mResume: () => {},
+    mHow: () => howToModal(),
+    mSet: () => settingsModal(),
+    mRestart: () => confirmModal('Restart the campaign?', 'This wipes your current run and starts over at round 1.', 'Restart', () => { store.clearCampaign(); startGame('campaign'); }),
+    mReset: () => { g.towers.length = 0; g.towersDirty = true; S.selected = null; renderInspect(); },
+    mMenu: () => {
+      if (S.mode === 'campaign' && g.phase === 'wave') { /* the round-start snapshot is already saved */ }
+      showMenu();
+    },
+  });
+}
+function howToModal() {
+  modal(`<div class="howto"><h2>How to play</h2>
+    <p>Jack Frost's snowballs roll along the snowy path toward Santa's workshop. Don't let them in!</p>
+    <h3>1 · Build</h3><p>Pick a tower from the shop, then ${S.layout === 'lay-port' || S.layout === 'lay-land' ? 'tap the map to position it and tap <b>Place</b>' : 'click the map next to the path'}. You start with <b>$650</b>, enough for a few Dart Elves.</p>
+    <h3>2 · Start the round</h3><p>Press <b>Start Round</b> when you're ready. Rounds never start on their own.</p>
+    <h3>3 · Earn & upgrade</h3><p>Every snowball you break pays cash, plus a bonus each round. Tap a tower to upgrade it. Each tower has <b>3 paths with 5 tiers</b>. You can buy into all three, but only <b>one path can go past tier 2</b>.</p>
+    <h3>4 · Know the snowballs</h3><ul>
+      <li><b>Packed / Giant:</b> break open into more snowballs.</li>
+      <li><b>Ice-Armored:</b> sharp attacks barely scratch them. Use heat, blasts, magic, or armor-cracking upgrades.</li>
+      <li><b>Camo:</b> only Ninja Elves and towers with camo sight can target them.</li>
+      <li><b>Frozen:</b> ignore slows and take half damage from blasts.</li>
+      <li><b>Frost Giants & Jack Frost:</b> bosses. Set towers to <b>Strongest</b> and hit them early.</li></ul>
+    <h3>Tips</h3><ul><li>Targeting: First, Last, Strongest, or Closest.</li><li>Selling returns 70% of everything you spent on a tower.</li><li>Reach round 26 to unlock <b>Snowbox Mode</b>. Beat round 100 for endless mode.</li>
+    ${S.layout === 'lay-desk' || S.layout === 'lay-tab' ? '<li>Keys: Space = start round, P = pause, F = speed, 1–9 = towers, Q/W/E = upgrade paths, Esc = cancel.</li>' : ''}</ul>
+    <div class="actions"><button class="btn btn-primary" data-close>Got it</button></div></div>`);
+}
+function achModal() {
+  const got = store.data.achievements;
+  modal(`<h2>Achievements</h2>${ACHIEVEMENTS.map((a) => `<div class="ach ${got[a.id] ? 'got' : ''}"><div class="ic">${got[a.id] ? '★' : ICON.lock}</div><div><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></div></div>`).join('')}<div class="actions"><button class="btn btn-primary" data-close>Close</button></div>`);
+}
+function settingsModal() {
+  const st = store.data.settings;
+  modal(`<h2>Settings</h2>
+    <div class="set-row"><span>Music</span><input type="range" id="sMusic" min="0" max="1" step="0.05" value="${st.music}"><output id="oMusic">${Math.round(st.music * 100)}</output></div>
+    <div class="set-row"><span>Sound effects</span><input type="range" id="sSfx" min="0" max="1" step="0.05" value="${st.sfx}"><output id="oSfx">${Math.round(st.sfx * 100)}</output></div>
+    <div class="set-row"><span>Sound</span><div class="seg"><button id="sOn" class="${st.muted ? '' : 'on'}">On</button><button id="sOff" class="${st.muted ? 'on' : ''}">Muted</button></div><span></span></div>
+    <div class="set-row"><span>Effects</span><div class="seg"><button id="eHi" class="${st.effects === 'high' ? 'on' : ''}">High</button><button id="eLo" class="${st.effects === 'low' ? 'on' : ''}">Low</button></div><span></span></div>
+    <p class="small">Low effects turns off falling snow and glow for older phones. Progress saves in this browser, no account needed.</p>
+    <div class="actions two"><button class="btn btn-primary" data-close>Done</button><button class="btn" id="sReset">Reset progress</button></div>`);
+  const bind = (id, out, key) => { $(id).oninput = (e) => { store.setSetting(key, +e.target.value); $(out).textContent = Math.round(e.target.value * 100); audio.apply(); }; };
+  bind('sMusic', 'oMusic', 'music'); bind('sSfx', 'oSfx', 'sfx');
+  $('sOn').onclick = () => { store.setSetting('muted', false); audio.apply(); updateMuteIcon(); settingsModal(); };
+  $('sOff').onclick = () => { store.setSetting('muted', true); audio.apply(); updateMuteIcon(); settingsModal(); };
+  $('eHi').onclick = () => { store.setSetting('effects', 'high'); renderer.quality = 'high'; sizeCanvas(); settingsModal(); };
+  $('eLo').onclick = () => { store.setSetting('effects', 'low'); renderer.quality = 'low'; sizeCanvas(); settingsModal(); };
+  $('sReset').onclick = () => confirmModal('Reset all progress?', 'This erases your saved campaign, best rounds, Snowbox unlock and achievements on this device.', 'Erase everything', () => {
+    const settings = store.data.settings;
+    store.data = { ...new Store({ getItem: () => null, setItem() {} }).data, settings }; store.save(); if (!S.game) showMenu();
+  });
+}
+function snowboxUnlockedModal() {
+  audio.play('unlock');
+  S.paused = true; S.pausedForModal = true;
+  modal(`<div class="ribbon" aria-hidden="true"></div><h2>Snowbox Mode unlocked!</h2>
+    <p>You survived ${RULES.snowboxUnlockRound - 1} rounds of Jack Frost's army. <b>Snowbox Mode</b> is now open from the main menu: unlimited money, every tower and upgrade, and a control panel to spawn any snowball, set how many, how tough and how fast, or replay any round.</p>
+    <p class="small">Snowbox never changes your campaign or your records. Your current campaign keeps going right here.</p>
+    <div class="actions"><button class="btn btn-primary" data-close>Keep defending</button></div>`);
+  if (store.unlock('snowbox')) setTimeout(() => achToast('snowbox'), 400);
+}
+function victoryModal() {
+  S.paused = true; S.pausedForModal = true;
+  if (store.unlock('round100')) achToast('round100');
+  modal(`<div class="ribbon" aria-hidden="true"></div><h2>Christmas is saved!</h2>
+    <p>Jack Frost has been defeated and Santa's workshop is safe. The elves are throwing the biggest party the North Pole has ever seen.</p>
+    <p><b>Endless mode is unlocked.</b> Snowballs keep coming, tougher and faster every round. How long can your defense last?</p>
+    <div class="actions two"><button class="btn btn-gold" id="mEndless">Keep going (endless)</button><button class="btn" id="mMenu2">Main menu</button></div>`, {
+    mEndless: () => {}, mMenu2: () => showMenu(),
+  }, true);
+}
+
+// ------------------------------------------------------------------ snowbox panel
+const PRESETS = {
+  easy: { label: 'Easy', waves: [['basic', 30, 0.4, 1, 1], ['packed', 10, 0.6, 1, 1]] },
+  medium: { label: 'Medium', waves: [['armored', 15, 0.5, 1, 1], ['camo', 15, 0.5, 1, 1], ['explosive', 10, 0.6, 1, 1]] },
+  hard: { label: 'Hard', waves: [['frozen', 20, 0.4, 1, 1], ['reinforced', 8, 0.8, 1, 1], ['elite', 5, 1.2, 1, 1]] },
+  nightmare: { label: 'Nightmare', waves: [['elite', 30, 0.3, 3, 1.2], ['colossus', 2, 4, 2, 1]] },
+  boss: { label: 'Boss Battle', waves: [['frostGiant', 3, 3, 1, 1], ['colossus', 1, 1, 1, 1], ['jackFrost', 1, 1, 1, 1]] },
+  custom: { label: 'Custom', waves: null },
+};
+function openSnowPanel() {
+  const p = $('snowPanel'); const sn = S.snow;
+  p.hidden = false;
+  const chips = Object.keys(ENEMIES).map((k) => `<button class="chip ${sn.type === k ? 'on' : ''}" data-e="${k}"><span class="ec"></span>${esc(ENEMIES[k].name.replace("Jack Frost's ", ''))}</button>`).join('');
+  p.innerHTML = `<h3>Snowbox controls <button class="btn btn-small" id="sbClose" aria-label="Close">✕</button></h3>
+    <div class="presets">${Object.entries(PRESETS).map(([k, v]) => `<button data-p="${k}" class="${sn.preset === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
+    <div class="chips">${chips}</div>
+    <div class="sliders">
+      <label>How many <input type="range" id="sbCount" min="1" max="200" value="${sn.count}"><output id="oCount">${sn.count}</output></label>
+      <label>Health × <input type="range" id="sbHp" min="0.25" max="20" step="0.25" value="${sn.hp}"><output id="oHp">${sn.hp}</output></label>
+      <label>Speed × <input type="range" id="sbSpeed" min="0.25" max="4" step="0.25" value="${sn.speed}"><output id="oSpeed">${sn.speed}</output></label>
+      <label>Spacing (s) <input type="range" id="sbGap" min="0.05" max="2" step="0.05" value="${sn.gap}"><output id="oGap">${sn.gap}</output></label>
+    </div>
+    <button class="btn btn-primary btn-big" id="sbSpawn">SPAWN</button>
+    <div class="roundpick">Play round <input type="number" id="sbRound" min="1" max="999" value="${Math.max(1, S.game.round + 1)}"><button class="btn" id="sbPlayRound">Start ▶</button></div>
+    <div class="row2"><button class="btn" id="sbClear">Clear snowballs</button><button class="btn" id="sbReset">Remove towers</button></div>
+    <p class="small">Pick a preset or a snowball, set the sliders, then SPAWN. Use pause and the speed button up top. Money and lives are unlimited.</p>`;
+  p.querySelectorAll('.chip').forEach((b) => {
+    const k = b.dataset.e, sp = enemySprite(k, ENEMIES[k], 1);
+    const c = document.createElement('canvas'); c.width = c.height = 60; const x = c.getContext('2d');
+    const sc = 54 / sp.size; x.translate(30, 30); x.scale(sc, sc); x.drawImage(sp.cv, -sp.size / 2, -sp.size / 2);
+    b.querySelector('.ec').replaceWith(c);
+    b.onclick = () => { sn.type = k; sn.preset = 'custom'; openSnowPanel(); };
+  });
+  p.querySelectorAll('.presets button').forEach((b) => b.onclick = () => { sn.preset = b.dataset.p; openSnowPanel(); if (PRESETS[sn.preset].waves) spawnPreset(sn.preset); });
+  const bind = (id, out, key) => { $(id).oninput = (e) => { sn[key] = +e.target.value; $(out).textContent = sn[key]; if (sn.preset !== 'custom') { sn.preset = 'custom'; p.querySelectorAll('.presets button').forEach((b) => b.classList.toggle('on', b.dataset.p === 'custom')); } }; };
+  bind('sbCount', 'oCount', 'count'); bind('sbHp', 'oHp', 'hp'); bind('sbSpeed', 'oSpeed', 'speed'); bind('sbGap', 'oGap', 'gap');
+  $('sbClose').onclick = () => { p.hidden = true; };
+  $('sbSpawn').onclick = () => {
+    audio.unlock();
+    if (sn.preset !== 'custom' && PRESETS[sn.preset].waves) return spawnPreset(sn.preset);
+    S.game.spawnCustom(sn.type, sn.count, sn.gap, sn.hp, sn.speed);
+    audio.play('roundStart'); toast(`Spawned ${sn.count} × ${ENEMIES[sn.type].name}`);
+    if (S.paused) togglePause();
+  };
+  $('sbPlayRound').onclick = () => {
+    const r = Math.max(1, Math.min(999, Math.floor(+$('sbRound').value || 1)));
+    S.game.round = r - 1; S.game.startRound(); audio.play('roundStart'); toast(`Playing round ${r}`);
+    if (S.paused) togglePause();
+  };
+  $('sbClear').onclick = () => { S.game.enemies.length = 0; S.game.spawnQueue.length = 0; S.game.projectiles.length = 0; toast('Cleared the path.'); };
+  $('sbReset').onclick = () => { S.game.towers.length = 0; S.game.traps.length = 0; S.game.towersDirty = true; deselect(); toast('All towers removed.'); };
+}
+function spawnPreset(k) {
+  for (const [type, n, gap, hp, sp] of PRESETS[k].waves) S.game.spawnCustom(type, n, gap, hp, sp);
+  audio.play(k === 'boss' ? 'boss' : 'roundStart'); toast(`${PRESETS[k].label} wave incoming!`);
+  if (S.paused) togglePause();
+}
+
+// ------------------------------------------------------------------ loop
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (S.game && !S.paused) { S.paused = true; S.autoPaused = true; }
+    audio.suspend();
+  } else {
+    audio.resume();
+    S.last = performance.now();
+    if (S.game && S.autoPaused) { $('btnPause').textContent = '▶'; $('btnPause').classList.add('on'); banner('Paused', 'Welcome back! Press ▶ to keep defending.', 0); S.autoPaused = false; }
+  }
+});
+
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (!S.game || $('game').hidden) { S.last = ts; return; }
+  const dt = Math.min(0.1, Math.max(0, (ts - (S.last || ts)) / 1000));
+  S.last = ts;
+  const g = S.game;
+  if (!S.paused && !S.modalOpen && g.phase !== 'over') {
+    S.acc += dt * S.speed;
+    let n = 0;
+    while (S.acc >= STEP && n < 12) { g.step(STEP); S.acc -= STEP; n++; }
+    if (n >= 12) S.acc = 0;
+  }
+  if (S.selected && !g.towers.includes(S.selected)) deselect();
+  if (g.towersDirty) g.recalcTowers();
+  renderer.draw(g, { selected: S.selected, ghost: S.ghost }, S.paused || S.modalOpen ? 0 : dt, ts / 1000);
+  updateHud();
+}
+requestAnimationFrame(frame);
+
+// Debug/test hook for automated browser checks.
+window.__elf = { S, store, startGame, renderer };
+
+showMenu();
+layout();

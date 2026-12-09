@@ -1,0 +1,433 @@
+// Canvas renderer. Draws the North Pole, towers, snowballs and effects.
+// In tall (portrait) layouts the whole map is turned 90° so it fills the
+// phone screen; sprites are counter-rotated so they always stand upright.
+import { WORLD, TOWERS } from './config.js';
+import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, pointAt, PATH_LENGTH } from './map.js';
+import { drawTower, drawDecor, drawWorkshop, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
+
+const TAU = Math.PI * 2;
+const TS = 1.3;   // towers are drawn a bit larger than their footprint
+const BLEED = 260; // forest drawn around the map to fill any spare screen space
+const { W, H } = WORLD;
+
+// Light strings (world coords) that twinkle.
+const LIGHTS = [];
+function addString(x1, y1, x2, y2, n, sag = 8, ax = 0, ay = 0) {
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    LIGHTS.push({ x: x1 + (x2 - x1) * t, y: y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * sag, k: LIGHTS.length, ax, ay });
+  }
+}
+addString(WORKSHOP.x - 100, WORKSHOP.y - 45, WORKSHOP.x, WORKSHOP.y - 112, 9, -4, WORKSHOP.x, WORKSHOP.y);
+addString(WORKSHOP.x, WORKSHOP.y - 112, WORKSHOP.x + 100, WORKSHOP.y - 45, 9, -4, WORKSHOP.x, WORKSHOP.y);
+for (const d of DECOR) {
+  if (d.t === 'house') { addString(d.x - 55, d.y - 8, d.x, d.y - 50, 5, -2, d.x, d.y); addString(d.x, d.y - 50, d.x + 55, d.y - 8, 5, -2, d.x, d.y); }
+  if (d.t === 'xmasTree') {
+    for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
+  }
+}
+const LIGHT_COLORS = ['#ff4d4d', '#ffd84a', '#4dd2ff', '#6cff8a', '#ff8cf0'];
+
+export class Renderer {
+  constructor(canvas) {
+    this.cv = canvas;
+    this.c = canvas.getContext('2d');
+    this.dpr = 1; this.cssW = 1; this.cssH = 1;
+    this.rot = 0; this.s = 1; this.ox = 0; this.oy = 0;
+    this.quality = 'high';
+    this.flakes = [];
+    this.bg = null; this.bgScale = 0;
+    this.shake = 0;
+  }
+
+  // Fit the map into the canvas. `forceRot` lets the UI decide orientation.
+  resize(cssW, cssH, dpr, rot) {
+    this.cssW = cssW; this.cssH = cssH;
+    this.dpr = Math.min(dpr || 1, 2);
+    this.cv.width = Math.round(cssW * this.dpr); this.cv.height = Math.round(cssH * this.dpr);
+    this.cv.style.width = cssW + 'px'; this.cv.style.height = cssH + 'px';
+    this.rot = rot ? 1 : 0;
+    const ew = this.rot ? H : W, eh = this.rot ? W : H;
+    this.s = Math.min(cssW / ew, cssH / eh);
+    this.ox = (cssW - ew * this.s) / 2; this.oy = (cssH - eh * this.s) / 2;
+    const need = Math.min(1.75, Math.max(0.6, this.s * this.dpr));
+    if (!this.bg || Math.abs(need - this.bgScale) > 0.15 || this.bgRot !== this.rot) this.buildBackground(need);
+    const n = this.quality === 'low' ? 0 : Math.round(Math.min(160, (cssW * cssH) / 9000));
+    this.flakes = Array.from({ length: n }, () => this.newFlake(true));
+  }
+
+  newFlake(anywhere) {
+    return { x: Math.random() * this.cssW, y: anywhere ? Math.random() * this.cssH : -10, r: 0.8 + Math.random() * 2.2, v: 18 + Math.random() * 30, w: Math.random() * TAU };
+  }
+
+  // World -> CSS pixel transform (as a canvas matrix).
+  worldMatrix() {
+    const S = this.s * this.dpr;
+    if (this.rot) return [0, S, -S, 0, (this.ox + H * this.s) * this.dpr, this.oy * this.dpr];
+    return [S, 0, 0, S, this.ox * this.dpr, this.oy * this.dpr];
+  }
+  screenToWorld(x, y) {
+    if (this.rot) return { x: (y - this.oy) / this.s, y: H - (x - this.ox) / this.s };
+    return { x: (x - this.ox) / this.s, y: (y - this.oy) / this.s };
+  }
+  worldToScreen(x, y) {
+    if (this.rot) return { x: this.ox + (H - y) * this.s, y: this.oy + x * this.s };
+    return { x: this.ox + x * this.s, y: this.oy + y * this.s };
+  }
+  get R() { return this.rot ? Math.PI / 2 : 0; }
+
+  // ------------------------------------------------------------ background
+  buildBackground(q) {
+    this.bgScale = q; this.bgRot = this.rot;
+    const R = this.rot ? Math.PI / 2 : 0;
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil((W + BLEED * 2) * q); cv.height = Math.ceil((H + BLEED * 2) * q);
+    const c = cv.getContext('2d');
+    c.scale(q, q); c.translate(BLEED, BLEED);
+    const upright = (d, fn) => { c.save(); c.translate(d.x, d.y); c.rotate(-R); c.translate(-d.x, -d.y); fn(); c.restore(); };
+    // snowy ground
+    const g = c.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#eef5fc'); g.addColorStop(0.5, '#f8fbff'); g.addColorStop(1, '#e3edf7');
+    c.fillStyle = g; c.fillRect(-BLEED, -BLEED, W + BLEED * 2, H + BLEED * 2);
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    // forest outside the playfield (only seen when the screen has spare room)
+    const edge = [];
+    for (let i = 0; i < 260; i++) {
+      const x = -BLEED + rnd() * (W + BLEED * 2), y = -BLEED + rnd() * (H + BLEED * 2);
+      if (x > -20 && x < W + 20 && y > -20 && y < H + 20) continue;
+      edge.push({ t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
+    }
+    edge.sort((a, b) => a.y - b.y).forEach((d) => upright(d, () => drawDecor(c, d)));
+    c.strokeStyle = 'rgba(140,170,200,.25)'; c.lineWidth = 3; c.strokeRect(-2, -2, W + 4, H + 4);
+    // soft snow drifts
+    for (let i = 0; i < 70; i++) {
+      const x = rnd() * W, y = rnd() * H, r = 30 + rnd() * 90;
+      const gg = c.createRadialGradient(x, y, 0, x, y, r);
+      gg.addColorStop(0, `rgba(${rnd() < 0.5 ? '205,222,240' : '255,255,255'},.55)`); gg.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = gg; c.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 500; i++) { c.fillStyle = `rgba(160,190,220,${0.15 + rnd() * 0.2})`; c.fillRect(rnd() * W, rnd() * H, 1.5, 1.5); }
+    // the path: border, packed snow, footprints
+    const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    trace(); c.strokeStyle = 'rgba(110,11,27,.18)'; c.lineWidth = PATH_WIDTH + 18; c.stroke();
+    // candy-cane border: white edge with red stripes
+    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 12; c.stroke();
+    trace(); c.strokeStyle = '#c41e3a'; c.lineWidth = PATH_WIDTH + 12; c.setLineDash([12, 12]); c.lineCap = 'butt'; c.stroke(); c.setLineDash([]); c.lineCap = 'round';
+    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 3; c.stroke();
+    trace(); c.strokeStyle = '#b9d0e6'; c.lineWidth = PATH_WIDTH; c.stroke();
+    trace(); c.strokeStyle = '#c9dbed'; c.lineWidth = PATH_WIDTH - 10; c.stroke();
+    // sled tracks
+    c.setLineDash([]);
+    for (const off of [-11, 11]) {
+      c.beginPath();
+      for (let d = 0; d <= PATH_LENGTH; d += 8) {
+        const p = pointAt(d); const nx = -Math.sin(p.a), ny = Math.cos(p.a);
+        const x = p.x + nx * off, y = p.y + ny * off;
+        d ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.strokeStyle = 'rgba(140,170,200,.35)'; c.lineWidth = 2; c.stroke();
+    }
+    // arrows showing direction at the start
+    for (const d of [60, 160]) {
+      const p = pointAt(d);
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+      c.fillStyle = 'rgba(196,30,58,.7)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
+      c.restore();
+    }
+    // decorations (static)
+    const key = this.rot ? (d) => -d.x : (d) => d.y;
+    const sorted = DECOR.filter((d) => d.t !== 'elf').sort((a, b) => key(a) - key(b));
+    for (const d of sorted) upright(d, () => drawDecor(c, d));
+    upright(WORKSHOP, () => drawWorkshop(c, WORKSHOP, 0));
+    this.bg = cv;
+  }
+
+  // ------------------------------------------------------------ frame
+  draw(game, view, dt, now) {
+    const c = this.c;
+    const R = this.R;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = '#e6eef7';
+    c.fillRect(0, 0, this.cv.width, this.cv.height);
+    const M = this.worldMatrix();
+    let sx = 0, sy = 0;
+    if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 2); sx = (Math.random() - 0.5) * this.shake * 10 * this.dpr; sy = (Math.random() - 0.5) * this.shake * 10 * this.dpr; }
+    c.setTransform(M[0], M[1], M[2], M[3], M[4] + sx, M[5] + sy);
+    c.drawImage(this.bg, -BLEED, -BLEED, W + BLEED * 2, H + BLEED * 2);
+    const t = now;
+    const hi = this.quality !== 'low';
+
+    // Upright helper: translate to a world point and undo the map rotation.
+    const up = (x, y) => { c.save(); c.translate(x, y); if (R) c.rotate(-R); };
+
+    // Twinkling lights.
+    for (const L0 of LIGHTS) {
+      // Upright decor in the turned view: spin the light around its anchor too.
+      const L = this.rot && L0.ax ? { x: L0.ax + (L0.y - L0.ay), y: L0.ay - (L0.x - L0.ax), k: L0.k } : L0;
+      const on = (Math.sin(t * 2.2 + L.k * 1.7) + 1) / 2;
+      const col = LIGHT_COLORS[L.k % LIGHT_COLORS.length];
+      if (hi) { c.fillStyle = hexA(col, 0.18 * on); c.beginPath(); c.arc(L.x, L.y, 6, 0, TAU); c.fill(); }
+      c.fillStyle = on > 0.35 ? col : '#5a6672';
+      c.beginPath(); c.arc(L.x, L.y, 2.2, 0, TAU); c.fill();
+    }
+    // Tree star glow.
+    const tree = DECOR.find((d) => d.t === 'xmasTree');
+    if (tree && hi) {
+      const gx = this.rot ? tree.x - 75 : tree.x, gy = this.rot ? tree.y : tree.y - 30 * 2.5, gr = 26 + Math.sin(t * 3) * 4;
+      const gg = c.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      gg.addColorStop(0, 'rgba(255,230,120,.8)'); gg.addColorStop(1, 'rgba(255,230,120,0)');
+      c.fillStyle = gg; c.beginPath(); c.arc(gx, gy, gr, 0, TAU); c.fill();
+    }
+    // Chimney smoke.
+    if (hi) for (let i = 0; i < 4; i++) {
+      const k = ((t * 0.35 + i / 4) % 1);
+      c.fillStyle = `rgba(235,240,248,${0.5 * (1 - k)})`;
+      const ox = 49 + Math.sin(k * 6 + i) * 6, oy = -112 - k * 60;
+      const px = this.rot ? WORKSHOP.x + oy : WORKSHOP.x + ox, py = this.rot ? WORKSHOP.y - ox : WORKSHOP.y + oy;
+      c.beginPath(); c.arc(px, py, 6 + k * 12, 0, TAU); c.fill();
+    }
+    // Working elves (little hammering bob).
+    for (const d of DECOR) {
+      if (d.t !== 'elf') continue;
+      const bob = Math.abs(Math.sin(t * 5 + d.x)) * 3;
+      up(d.x, d.y - bob);
+      c.scale(0.55, 0.55);
+      c.fillStyle = ['#2f8f46', '#b0174a', '#1f5fa8'][d.v || 0];
+      c.beginPath(); c.ellipse(0, 8, 10, 9, 0, 0, TAU); c.fill();
+      c.fillStyle = '#f2c6a0'; c.beginPath(); c.arc(0, -4, 7, 0, TAU); c.fill();
+      c.fillStyle = '#d62839'; c.beginPath(); c.moveTo(-7, -6); c.lineTo(9, -20); c.lineTo(7, -5); c.fill();
+      c.save(); c.translate(10, 2); c.rotate(-0.8 + Math.abs(Math.sin(t * 5 + d.x)) * 1.2);
+      c.fillStyle = '#6b3e1f'; c.fillRect(0, -1.5, 12, 3); c.fillStyle = '#9aa4ad'; c.fillRect(10, -4, 5, 8); c.restore();
+      // a toy on the bench
+      c.fillStyle = '#e63946'; c.fillRect(-18, 6, 8, 8); c.fillStyle = '#f2b632'; c.fillRect(-15, 6, 2, 8);
+      c.restore();
+    }
+
+    // Upright labels.
+    const sign = DECOR.find((d) => d.t === 'sign');
+    if (sign) {
+      up(sign.x, sign.y); c.translate(0, -52);
+      c.font = '700 13px "Instrument Sans", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText('NORTH POLE').width + 14;
+      c.fillStyle = '#7a1020'; c.beginPath(); c.roundRect(-w / 2, -11, w, 22, 4); c.fill();
+      c.fillStyle = '#fff'; c.fillText('NORTH POLE', 0, 1);
+      c.restore();
+    }
+    up(WORKSHOP.x, WORKSHOP.y); c.translate(0, WORKSHOP.h / 2 + 16);
+    c.font = '800 12px "Instrument Sans", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(-70, -10, 140, 20, 10); c.fill();
+    c.fillStyle = '#7a1020'; c.fillText("SANTA'S WORKSHOP", 0, 1);
+    c.restore();
+
+    // Traps.
+    for (const tr of game.traps) { up(tr.x, tr.y); drawCookie(c, 0, 0, 11, t); c.restore(); }
+
+    // Range rings (selected tower / ghost).
+    const ring = (x, y, r, ok) => {
+      c.beginPath(); c.arc(x, y, r, 0, TAU);
+      c.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(110,11,27,.22)'; c.fill();
+      c.strokeStyle = ok ? 'rgba(196,30,58,.85)' : 'rgba(110,11,27,.9)'; c.lineWidth = 2 / (this.s); c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]);
+    };
+    if (view.selected && game.towers.includes(view.selected)) {
+      const s = view.selected;
+      ring(s.x, s.y, Math.min(s.s?.range || 0, 2000), true);
+      if (s.s?.buff) { c.beginPath(); c.arc(s.x, s.y, s.s.buff.r, 0, TAU); c.strokeStyle = 'rgba(31,122,60,.7)'; c.lineWidth = 1.5; c.stroke(); }
+    }
+
+    // Soldiers marching up the path.
+    for (const u of game.soldiers) { up(u.x, u.y); drawGingerMan(c, 0, 0, u.big ? 1.3 : 0.75); c.restore(); }
+
+    // Towers.
+    const towers = game.towers.slice().sort((a, b) => this.depth(a) - this.depth(b));
+    for (const tw of towers) {
+      if (tw.beam) {
+        c.strokeStyle = 'rgba(255,240,150,.85)'; c.lineWidth = 6; c.beginPath(); c.moveTo(tw.x, tw.y); c.lineTo(tw.beam.x, tw.beam.y); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+      }
+      up(tw.x, tw.y);
+      const pop = tw.flash > 0 ? 1 + Math.sin((0.6 - tw.flash) * 10) * 0.08 : 1;
+      c.scale(pop * TS, pop * TS);
+      drawTower(c, tw, t, (tw.angle || 0) + R);
+      if (tw.frozenT > 0) {
+        c.fillStyle = 'rgba(180,230,255,.45)'; c.beginPath(); c.arc(0, 0, tw.r * 1.1, 0, TAU); c.fill();
+        c.strokeStyle = '#e8fbff'; c.lineWidth = 2; c.stroke();
+      }
+      if (view.selected === tw) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, tw.r + 4, 0, TAU); c.stroke(); }
+      c.restore();
+    }
+
+    // Snowballs.
+    const px = this.s * this.dpr;
+    const ps = Math.max(0.5, Math.min(3, Math.round(px * 4) / 4));
+    for (const e of game.enemies) {
+      if (!e.alive || e.d < -30) continue;
+      const sp = enemySprite(e.type, e.def, ps);
+      up(e.x, e.y);
+      const bob = e.boss ? Math.sin(t * 3 + e.id) * 1.5 : 0;
+      if (e.camo) c.globalAlpha = 0.72;
+      const sz = sp.size / ps;
+      c.drawImage(sp.cv, -sp.half, -sp.half + bob, sz, sz);
+      c.globalAlpha = 1;
+      if (e.hitFlash > 0) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, bob, e.r, 0, TAU); c.fill(); }
+      if (!e.armored && e.def.armored) { c.fillStyle = 'rgba(255,140,60,.35)'; c.beginPath(); c.arc(0, 0, e.r, 0, TAU); c.fill(); }
+      if (e.slowT > 0 && e.slowF < 1) { c.strokeStyle = 'rgba(150,90,40,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, e.r + 2, 0.3, 2.8); c.stroke(); }
+      if (e.stunT > 0) { c.strokeStyle = 'rgba(160,230,255,.95)'; c.lineWidth = 3; c.beginPath(); c.roundRect(-e.r - 3, -e.r - 3, e.r * 2 + 6, e.r * 2 + 6, 4); c.stroke(); }
+      if (e.burn) { c.fillStyle = 'rgba(255,120,30,.5)'; c.beginPath(); c.arc(Math.sin(t * 20) * 3, -e.r * 0.6, 4, 0, TAU); c.fill(); }
+      if (e.boss && !e.def.jack) this.bar(c, e, -e.r - 12, e.r * 1.6);
+      c.restore();
+    }
+
+    // Projectiles (drawn in world space; their angles are world angles).
+    for (const p of game.projectiles) {
+      c.save(); c.translate(p.x, p.y);
+      if (p.kind === 'lob') {
+        c.fillStyle = 'rgba(20,40,70,.18)'; c.beginPath(); c.ellipse(0, 0, 6, 3, 0, 0, TAU); c.fill();
+        if (R) c.rotate(-R);
+        c.translate(0, -(p.h || 0));
+        drawPresentProjectile(c, p);
+      } else if (p.sprite === 'ginger' || p.sprite === 'cookie') {
+        if (R) c.rotate(-R);
+        drawProjectile(c, p, 0);
+      } else drawProjectile(c, p, 0);
+      c.restore();
+    }
+
+    // Effects.
+    this.drawFx(game, c, up, t, hi);
+
+    // Placement ghost.
+    const gh = view.ghost;
+    if (gh && gh.x != null) {
+      const def = TOWERS[gh.type];
+      ring(gh.x, gh.y, Math.min(def.base.range, 2000), gh.ok);
+      up(gh.x, gh.y); c.globalAlpha = 0.75; c.scale(TS, TS);
+      drawTower(c, { type: gh.type, r: def.r, tiers: [0, 0, 0], angle: -Math.PI / 2, s: {} }, t, -Math.PI / 2 + R);
+      c.globalAlpha = 1; c.restore();
+    }
+
+    // Snowfall (screen space).
+    if (this.flakes.length) {
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      for (const f of this.flakes) {
+        f.y += f.v * dt; f.w += dt; f.x += Math.sin(f.w) * 12 * dt;
+        if (f.y > this.cssH + 5) Object.assign(f, this.newFlake(false));
+        c.beginPath(); c.arc(f.x, f.y, f.r, 0, TAU); c.fill();
+      }
+    }
+  }
+
+  depth(tw) { return this.rot ? tw.x : tw.y; }
+
+  bar(c, e, y, w) {
+    const f = Math.max(0, e.hp / e.maxHp);
+    c.fillStyle = 'rgba(10,25,45,.7)'; c.fillRect(-w / 2 - 1, y - 1, w + 2, 6);
+    c.fillStyle = f > 0.5 ? '#57d68d' : f > 0.25 ? '#f2b632' : '#e63946'; c.fillRect(-w / 2, y, w * f, 4);
+  }
+
+  drawFx(game, c, up, t, hi) {
+    for (const f of game.fx) {
+      const k = Math.min(1, f.t / f.life);
+      if (k >= 1) continue;
+      switch (f.kind) {
+        case 'pop': {
+          const n = hi ? (f.boss ? 26 : 8) : 4;
+          const spread = (f.r + 6) * (0.6 + k * 1.4) * (f.boss ? 2.2 : 1);
+          c.fillStyle = `rgba(255,255,255,${1 - k})`;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * TAU + (f.x % 7);
+            const rr = (f.boss ? 4 : 2.4) * (1 - k * 0.6);
+            c.beginPath(); c.arc(f.x + Math.cos(a) * spread, f.y + Math.sin(a) * spread + k * k * 10, rr, 0, TAU); c.fill();
+          }
+          if (f.color && f.color !== '#ffffff') { c.fillStyle = hexA(f.color.length === 7 ? f.color : '#ffffff', 0.5 * (1 - k)); c.beginPath(); c.arc(f.x, f.y, f.r * (0.5 + k), 0, TAU); c.fill(); }
+          break;
+        }
+        case 'boom': {
+          const r = f.r * (0.4 + k * 0.8);
+          const g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+          const heat = f.dtype === 'heat';
+          g.addColorStop(0, `rgba(255,250,210,${0.9 * (1 - k)})`);
+          g.addColorStop(0.5, heat ? `rgba(255,140,40,${0.7 * (1 - k)})` : `rgba(255,190,70,${0.7 * (1 - k)})`);
+          g.addColorStop(1, 'rgba(230,57,70,0)');
+          c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, r, 0, TAU); c.fill();
+          if (hi && !heat) { // ribbon confetti
+            for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x; c.fillStyle = ['#e63946', '#f2b632', '#2a9d8f'][i % 3]; c.fillRect(f.x + Math.cos(a) * r * 0.9, f.y + Math.sin(a) * r * 0.9, 4, 2); }
+          }
+          break;
+        }
+        case 'ring': {
+          c.strokeStyle = f.ice ? `rgba(150,220,255,${1 - k})` : `rgba(255,120,30,${0.9 * (1 - k)})`;
+          c.lineWidth = (f.big ? 10 : 6) * (1 - k) + 1;
+          c.beginPath(); c.arc(f.x, f.y, f.r * (0.3 + 0.7 * k), 0, TAU); c.stroke();
+          if (f.ice && k < 0.1) this.shake = Math.max(this.shake, 0.6);
+          break;
+        }
+        case 'shock': {
+          c.strokeStyle = `rgba(255,225,110,${1 - k})`; c.lineWidth = 8 * (1 - k) + 1;
+          c.beginPath(); c.arc(f.x, f.y, f.r * k, 0, TAU); c.stroke();
+          if (k < 0.05) this.shake = Math.max(this.shake, 0.4);
+          break;
+        }
+        case 'frost': {
+          c.fillStyle = `rgba(170,225,255,${0.5 * (1 - k)})`; c.beginPath(); c.arc(f.x, f.y, f.r * (0.5 + k * 0.5), 0, TAU); c.fill();
+          c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 2;
+          for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x + Math.cos(a) * f.r * 0.8, f.y + Math.sin(a) * f.r * 0.8); c.stroke(); }
+          break;
+        }
+        case 'splash': c.fillStyle = hexA(f.color, 0.3 * (1 - k)); c.beginPath(); c.arc(f.x, f.y, f.r * (0.5 + k * 0.5), 0, TAU); c.fill(); break;
+        case 'wind': {
+          c.strokeStyle = `rgba(200,235,255,${0.8 * (1 - k)})`; c.lineWidth = 3;
+          for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(f.x, f.y, f.r * (0.3 + i * 0.25) * (0.6 + k * 0.4), k * 6 + i, k * 6 + i + 2); c.stroke(); }
+          break;
+        }
+        case 'tracer': {
+          c.strokeStyle = `rgba(255,250,200,${1 - k})`; c.lineWidth = 2.2;
+          c.beginPath(); c.moveTo(f.x1, f.y1); c.lineTo(f.x2, f.y2); c.stroke();
+          break;
+        }
+        case 'bolt': {
+          up(f.x, f.y);
+          c.strokeStyle = `rgba(200,240,255,${1 - k})`; c.lineWidth = 3;
+          c.beginPath(); let y = -120, x = 0; c.moveTo(x, y);
+          while (y < 0) { y += 20; x = (Math.sin(y * 13.7 + f.x) * 10); c.lineTo(x, Math.min(0, y)); }
+          c.stroke(); c.restore();
+          break;
+        }
+        case 'clink': c.fillStyle = `rgba(120,200,255,${1 - k})`; c.beginPath(); c.arc(f.x, f.y, 3 + k * 6, 0, TAU); c.fill(); break;
+        case 'cash': case 'gift': {
+          up(f.x, f.y - k * 26);
+          c.globalAlpha = 1 - k * k;
+          if (f.kind === 'gift') { c.fillStyle = '#c81d25'; c.fillRect(-14, -6, 10, 10); c.fillStyle = '#f2b632'; c.fillRect(-10, -6, 2, 10); }
+          c.font = '800 13px "Instrument Sans", system-ui, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+          c.lineWidth = 3; c.strokeStyle = 'rgba(10,40,20,.6)'; c.strokeText('+$' + f.amt, 0, 0);
+          c.fillStyle = '#7dffa6'; c.fillText('+$' + f.amt, 0, 0);
+          c.globalAlpha = 1; c.restore();
+          break;
+        }
+        case 'crit': {
+          up(f.x, f.y - k * 20);
+          c.globalAlpha = 1 - k; c.font = '900 13px "Instrument Sans", system-ui, sans-serif'; c.textAlign = 'center';
+          c.lineWidth = 3; c.strokeStyle = '#5a0f16'; c.strokeText('CRIT!', 0, 0); c.fillStyle = '#ffd84a'; c.fillText('CRIT!', 0, 0);
+          c.globalAlpha = 1; c.restore();
+          break;
+        }
+      }
+    }
+  }
+}
+
+// Draw a tower portrait for menus (offscreen canvas -> data URL).
+export function towerPortrait(type, tiers = [0, 0, 0], size = 96) {
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = cv.height = size * dpr;
+  const c = cv.getContext('2d');
+  c.scale(dpr, dpr);
+  const def = TOWERS[type];
+  const sc = (size / 2.6) / (def.r * 1.25);
+  c.translate(size / 2, size / 2 + 4);
+  c.scale(sc, sc);
+  drawTower(c, { type, r: def.r, tiers, angle: -0.6, s: {} }, 0.5, -0.6);
+  return cv;
+}
