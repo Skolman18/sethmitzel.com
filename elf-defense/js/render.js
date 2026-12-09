@@ -110,8 +110,11 @@ export class Renderer {
     // the path: border, packed snow, footprints
     const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
     c.lineJoin = 'round'; c.lineCap = 'round';
-    trace(); c.strokeStyle = 'rgba(120,150,185,.35)'; c.lineWidth = PATH_WIDTH + 16; c.stroke();
-    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 9; c.stroke();
+    trace(); c.strokeStyle = 'rgba(110,11,27,.18)'; c.lineWidth = PATH_WIDTH + 18; c.stroke();
+    // candy-cane border: white edge with red stripes
+    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 12; c.stroke();
+    trace(); c.strokeStyle = '#c41e3a'; c.lineWidth = PATH_WIDTH + 12; c.setLineDash([12, 12]); c.lineCap = 'butt'; c.stroke(); c.setLineDash([]); c.lineCap = 'round';
+    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 3; c.stroke();
     trace(); c.strokeStyle = '#b9d0e6'; c.lineWidth = PATH_WIDTH; c.stroke();
     trace(); c.strokeStyle = '#c9dbed'; c.lineWidth = PATH_WIDTH - 10; c.stroke();
     // sled tracks
@@ -129,7 +132,7 @@ export class Renderer {
     for (const d of [60, 160]) {
       const p = pointAt(d);
       c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-      c.fillStyle = 'rgba(214,40,57,.55)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
+      c.fillStyle = 'rgba(196,30,58,.7)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
       c.restore();
     }
     // decorations (static)
@@ -223,13 +226,13 @@ export class Renderer {
     // Range rings (selected tower / ghost).
     const ring = (x, y, r, ok) => {
       c.beginPath(); c.arc(x, y, r, 0, TAU);
-      c.fillStyle = ok ? 'rgba(80,160,255,.12)' : 'rgba(230,57,70,.14)'; c.fill();
-      c.strokeStyle = ok ? 'rgba(40,110,210,.65)' : 'rgba(230,57,70,.7)'; c.lineWidth = 2 / (this.s); c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]);
+      c.fillStyle = ok ? 'rgba(255,255,255,.35)' : 'rgba(110,11,27,.22)'; c.fill();
+      c.strokeStyle = ok ? 'rgba(196,30,58,.85)' : 'rgba(110,11,27,.9)'; c.lineWidth = 2 / (this.s); c.setLineDash([8, 6]); c.stroke(); c.setLineDash([]);
     };
     if (view.selected && game.towers.includes(view.selected)) {
       const s = view.selected;
       ring(s.x, s.y, Math.min(s.s?.range || 0, 2000), true);
-      if (s.s?.buff) { c.beginPath(); c.arc(s.x, s.y, s.s.buff.r, 0, TAU); c.strokeStyle = 'rgba(242,182,50,.7)'; c.lineWidth = 1.5; c.stroke(); }
+      if (s.s?.buff) { c.beginPath(); c.arc(s.x, s.y, s.s.buff.r, 0, TAU); c.strokeStyle = 'rgba(31,122,60,.7)'; c.lineWidth = 1.5; c.stroke(); }
     }
 
     // Soldiers marching up the path.

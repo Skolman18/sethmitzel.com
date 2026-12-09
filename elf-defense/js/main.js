@@ -9,6 +9,11 @@ import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS } from './storage.js';
 
 const $ = (id) => document.getElementById(id);
+const ICON = {
+  lock: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1.5v11h-13V10zm2.5 0h5V7a2.5 2.5 0 0 0-5 0z"/></svg>',
+  sound: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  mute: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
 const store = new Store();
 const audio = new Audio(store.data.settings);
 const renderer = new Renderer($('cv'));
@@ -82,11 +87,11 @@ const menuSnow = {
       const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
       c.clearRect(0, 0, innerWidth, innerHeight);
       // distant hills
-      c.fillStyle = 'rgba(255,255,255,.07)';
+      c.fillStyle = 'rgba(255,255,255,.10)';
       c.beginPath(); c.moveTo(0, innerHeight);
       for (let x = 0; x <= innerWidth; x += 40) c.lineTo(x, innerHeight * 0.82 + Math.sin(x / 140) * 26);
       c.lineTo(innerWidth, innerHeight); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.12)';
+      c.fillStyle = 'rgba(255,255,255,.95)';
       c.beginPath(); c.moveTo(0, innerHeight);
       for (let x = 0; x <= innerWidth; x += 40) c.lineTo(x, innerHeight * 0.9 + Math.sin(x / 90 + 2) * 18);
       c.lineTo(innerWidth, innerHeight); c.fill();
@@ -171,7 +176,7 @@ function hookGame(g) {
     audio.play('boss');
     if (e.def.jack) banner('JACK FROST', 'The master of winter has arrived! He freezes nearby towers. Heat auras resist his freeze.', 4500);
   });
-  g.on('jackFreeze', () => { audio.play('freeze'); toast('❄️ Jack Frost froze nearby towers!'); });
+  g.on('jackFreeze', () => { audio.play('freeze'); toast('<b>Jack Frost</b> froze nearby towers!'); });
   g.on('jackEnrage', () => toast('Jack Frost is enraged and moving faster!'));
   g.on('jackDefeated', () => {
     if (S.mode === 'campaign' && store.unlock('jack')) achToast('jack');
@@ -200,7 +205,7 @@ function hookGame(g) {
     store.clearCampaign();
     S.paused = true;
     const best = store.data.bestRound;
-    setTimeout(() => modal(`<p class="big-emoji">☃️</p><h2>The snowballs reached the workshop!</h2>
+    setTimeout(() => modal(`<div class="ribbon" aria-hidden="true"></div><h2>The snowballs reached the workshop!</h2>
       <p>You held the North Pole until <b>round ${r}</b>. ${r - 1 >= best ? 'That\'s your best yet!' : `Your best is round ${best}.`}</p>
       <p class="small">Tip: mix tower types. Ice armor needs heat, blasts, magic, or armor-cracking upgrades. Camo needs Ninja Elves or camo sight. Bosses need big damage early on the path.</p>
       <div class="actions two"><button class="btn btn-primary" id="mRetry">Try again</button><button class="btn" id="mMenu">Main menu</button></div>`, {
@@ -224,14 +229,14 @@ function portrait(type, tiers = [0, 0, 0], size = 96) {
 
 function buildShop() {
   const shop = $('shop');
-  shop.innerHTML = '<div class="shop-title">Towers</div>';
+  shop.innerHTML = '<div class="shop-title">North Pole Defenders</div>';
   for (const k of TOWER_ORDER) {
     const def = TOWERS[k];
     const b = document.createElement('button');
     b.className = 'tw'; b.dataset.type = k; b.setAttribute('role', 'listitem');
     b.setAttribute('aria-label', `${def.name}, $${def.cost}`);
     b.appendChild(portrait(k, [0, 0, 0], 72));
-    b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(def.name)}</span><span class="pr">$${fmt(def.cost)}</span><span class="lk" hidden>🔒</span>`);
+    b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(def.name)}</span><span class="pr">$${fmt(def.cost)}</span><span class="lk" hidden>${ICON.lock}</span>`);
     b.onclick = () => selectShop(k);
     b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(def.blurb)}${S.game && !S.game.isUnlocked(k) ? `<br><i>Unlocks at round ${def.unlock}</i>` : ''}`);
     b.onmouseleave = hideTip;
@@ -259,7 +264,7 @@ function updateShop(force) {
 function selectShop(k) {
   audio.unlock();
   const g = S.game, def = TOWERS[k];
-  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`🔒 ${def.name} unlocks at round ${def.unlock}.`); return; }
+  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}.`); return; }
   if (S.placing === k) { cancelPlace(); return; }
   if (!g.canAfford(def.cost)) { audio.play('deny'); toast(`Not enough money for ${def.name} ($${fmt(def.cost)}).`); return; }
   audio.play('click');
@@ -480,7 +485,7 @@ function togglePause() {
 $('btnPause').onclick = () => { audio.unlock(); togglePause(); };
 function cycleSpeed() { S.speed = S.speed === 1 ? 2 : S.speed === 2 ? 3 : 1; $('btnSpeed').textContent = S.speed + '×'; $('btnSpeed').classList.toggle('on', S.speed > 1); audio.play('click'); }
 $('btnSpeed').onclick = cycleSpeed;
-function updateMuteIcon() { $('btnMute').textContent = store.data.settings.muted ? '🔇' : '🔊'; }
+function updateMuteIcon() { $('btnMute').innerHTML = store.data.settings.muted ? ICON.mute : ICON.sound; }
 $('btnMute').onclick = () => { audio.unlock(); store.setSetting('muted', !store.data.settings.muted); audio.apply(); updateMuteIcon(); };
 updateMuteIcon();
 $('btnMenu').onclick = () => { audio.unlock(); pauseMenu(); };
@@ -545,7 +550,7 @@ function toast(html, ms = 2600) {
 function achToast(id) {
   const a = ACHIEVEMENTS.find((x) => x.id === id); if (!a) return;
   audio.play('unlock');
-  toast(`🏆 <b>Achievement:</b> ${esc(a.name)}`, 4000);
+  toast(`<b>Achievement unlocked:</b> ${esc(a.name)}`, 4000);
 }
 function showTip(anchor, html) {
   if (window.matchMedia('(pointer: coarse)').matches) return;
@@ -622,7 +627,7 @@ function howToModal() {
 }
 function achModal() {
   const got = store.data.achievements;
-  modal(`<h2>Achievements</h2>${ACHIEVEMENTS.map((a) => `<div class="ach ${got[a.id] ? 'got' : ''}"><div class="ic">${got[a.id] ? '🏆' : '🔒'}</div><div><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></div></div>`).join('')}<div class="actions"><button class="btn btn-primary" data-close>Close</button></div>`);
+  modal(`<h2>Achievements</h2>${ACHIEVEMENTS.map((a) => `<div class="ach ${got[a.id] ? 'got' : ''}"><div class="ic">${got[a.id] ? '★' : ICON.lock}</div><div><b>${esc(a.name)}</b><span>${esc(a.desc)}</span></div></div>`).join('')}<div class="actions"><button class="btn btn-primary" data-close>Close</button></div>`);
 }
 function settingsModal() {
   const st = store.data.settings;
@@ -647,7 +652,7 @@ function settingsModal() {
 function snowboxUnlockedModal() {
   audio.play('unlock');
   S.paused = true; S.pausedForModal = true;
-  modal(`<p class="big-emoji">🎁</p><h2>Snowbox Mode unlocked!</h2>
+  modal(`<div class="ribbon" aria-hidden="true"></div><h2>Snowbox Mode unlocked!</h2>
     <p>You survived ${RULES.snowboxUnlockRound - 1} rounds of Jack Frost's army. <b>Snowbox Mode</b> is now open from the main menu: unlimited money, every tower and upgrade, and a control panel to spawn any snowball, set how many, how tough and how fast, or replay any round.</p>
     <p class="small">Snowbox never changes your campaign or your records. Your current campaign keeps going right here.</p>
     <div class="actions"><button class="btn btn-primary" data-close>Keep defending</button></div>`);
@@ -656,7 +661,7 @@ function snowboxUnlockedModal() {
 function victoryModal() {
   S.paused = true; S.pausedForModal = true;
   if (store.unlock('round100')) achToast('round100');
-  modal(`<p class="big-emoji">🎄⭐🎅</p><h2>Christmas is saved!</h2>
+  modal(`<div class="ribbon" aria-hidden="true"></div><h2>Christmas is saved!</h2>
     <p>Jack Frost has been defeated and Santa's workshop is safe. The elves are throwing the biggest party the North Pole has ever seen.</p>
     <p><b>Endless mode is unlocked.</b> Snowballs keep coming, tougher and faster every round. How long can your defense last?</p>
     <div class="actions two"><button class="btn btn-gold" id="mEndless">Keep going (endless)</button><button class="btn" id="mMenu2">Main menu</button></div>`, {
@@ -677,7 +682,7 @@ function openSnowPanel() {
   const p = $('snowPanel'); const sn = S.snow;
   p.hidden = false;
   const chips = Object.keys(ENEMIES).map((k) => `<button class="chip ${sn.type === k ? 'on' : ''}" data-e="${k}"><span class="ec"></span>${esc(ENEMIES[k].name.replace("Jack Frost's ", ''))}</button>`).join('');
-  p.innerHTML = `<h3>Snowbox controls <button class="btn" id="sbClose" style="min-height:36px;padding:4px 12px">✕</button></h3>
+  p.innerHTML = `<h3>Snowbox controls <button class="btn btn-small" id="sbClose" aria-label="Close">✕</button></h3>
     <div class="presets">${Object.entries(PRESETS).map(([k, v]) => `<button data-p="${k}" class="${sn.preset === k ? 'on' : ''}">${v.label}</button>`).join('')}</div>
     <div class="chips">${chips}</div>
     <div class="sliders">

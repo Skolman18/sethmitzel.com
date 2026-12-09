@@ -1,7 +1,7 @@
 // Original procedural artwork for ELF DEFENSE (no image files needed).
 // All functions draw centered at (0,0) in world units.
 
-export const PATH_COLORS = ['#e63946', '#f2b632', '#56c8f5'];
+export const PATH_COLORS = ['#c41e3a', '#1f7a3c', '#c9a227'];
 const TAU = Math.PI * 2;
 
 function circ(c, x, y, r, fill, stroke, lw = 2) {
