@@ -8,6 +8,9 @@ export const ART = {
   dart: { src: 'art/dart.webp', w: 262, h: 360, ax: 133, ay: 304, baseW: 238, face: 1 },
   melter: { src: 'art/melter.webp', w: 257, h: 360, ax: 138, ay: 304, baseW: 237, face: 0 },
   kris: { src: 'art/kris.webp', w: 265, h: 360, ax: 133, ay: 308, baseW: 233, face: 1 },
+  sniper: { src: 'art/sniper.webp', w: 267, h: 360, ax: 123, ay: 290, baseW: 243, face: 1 },
+  gingerbread: { src: 'art/gingerbread.webp', w: 257, h: 360, ax: 127, ay: 292, baseW: 234, face: 0 },
+  present: { src: 'art/present.webp', w: 263, h: 360, ax: 122, ay: 290, baseW: 244, face: 1 },
 };
 export function loadArt() {
   return Promise.all(Object.values(ART).map((a) => new Promise((res) => {
