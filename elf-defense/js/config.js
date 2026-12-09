@@ -297,7 +297,7 @@ export const TOWERS = {
         U('Aurora Bolt', 500, 'Orbs chain to 3 more snowballs.', { s: { bounce: 3 } }),
         U('Northern Lights', 1600, 'Chains to 6, +1 damage.', { a: { dmg: 1 }, s: { bounce: 6 } }),
         U('Sky Fury', 4500, 'Calls lightning on 5 snowballs every 2s.', { s: { storm: { cd: 2, n: 5, dmg: 15 } } }),
-        U("Rudolph's Radiance", 30000, 'A blazing nose-beam melts the strongest target.', { s: { beam: { dps: 400 }, storm: { cd: 1.2, n: 8, dmg: 40 } } }),
+        U('North Star Beam', 30000, 'A blazing star-beam melts the strongest target.', { s: { beam: { dps: 400 }, storm: { cd: 1.2, n: 8, dmg: 40 } } }),
       ]},
       { name: 'Stampede', ups: [
         U('Swift Hooves', 200, 'Attacks 20% faster.', { m: { cd: 0.8 } }),
@@ -333,7 +333,7 @@ export const TOWERS = {
         U('Peppermint Kick', 800, 'Towers in range attack 15% faster.', { a: { range: 20 }, s: { buff: { r: 160, cdMul: 0.85 } } }),
         U('Cocoa Rush', 3000, '20% faster and +1 pierce for towers in range.', { s: { buff: { r: 160, cdMul: 0.8, pierceAdd: 1 } } }),
         U('Hot Chocolate Fountain', 8000, '25% faster and +1 damage for towers in range.', { s: { buff: { r: 180, cdMul: 0.75, pierceAdd: 1, dmgAdd: 1 } } }),
-        U('Polar Express Cocoa', 30000, 'Massive boost: 40% faster, +2 damage, +3 pierce.', { a: { range: 60 }, s: { buff: { r: 240, cdMul: 0.6, pierceAdd: 3, dmgAdd: 2 } } }),
+        U('Midnight Express Cocoa', 30000, 'Massive boost: 40% faster, +2 damage, +3 pierce.', { a: { range: 60 }, s: { buff: { r: 240, cdMul: 0.6, pierceAdd: 3, dmgAdd: 2 } } }),
       ]},
       { name: 'Cocoa Banking', ups: [
         U('Tip Jar', 300, '+$30 at the end of each round.', { a: { roundIncome: 30 } }),
