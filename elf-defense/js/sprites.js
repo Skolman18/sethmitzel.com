@@ -10,7 +10,7 @@ export const ART = {
   present: { src: 'art/present.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
   kris: { src: 'art/kris.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
   gingerbread: { src: 'art/gingerbread.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
-  melter: { src: 'art/melter.webp', w: 320, h: 303, ax: 158, ay: 153, size: 320, aim: null, boost: 1.3 },
+  melter: { src: 'art/melter.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
 };
 export function loadArt() {
   return Promise.all(Object.values(ART).map((a) => new Promise((res) => {
@@ -789,7 +789,7 @@ function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   if (art.aim != null && tw.aimed) {
     c.rotate(aimAngle - art.aim);
     c.translate(Math.cos(art.aim) * -kick * 3, Math.sin(art.aim) * -kick * 3);
-  } else if (art.aim == null) c.rotate((tw.spin || 0) * 0.15);
+  }
   const pop = 1 + kick * 0.04;
   c.scale(k * pop, k * pop);
   c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
