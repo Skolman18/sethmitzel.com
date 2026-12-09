@@ -40,6 +40,41 @@ window.CT = (function () {
 
   const shortParty = p => ({ Republican: 'R', Democrat: 'D', Independent: 'I' }[p] || p);
 
+  // Short, readable headlines for the long boilerplate titles Congress uses over and over.
+  // The full official title still shows on the bill's page.
+  const AGENCY = [[/Environmental Protection Agency/i, 'EPA'], [/Bureau of Consumer Financial Protection|Consumer Financial Protection Bureau/i, 'Consumer Financial Protection Bureau'],
+    [/Centers for Medicare (?:&|and) Medicaid Services/i, 'Medicare and Medicaid agency'], [/Internal Revenue Service/i, 'IRS'], [/Bureau of Land Management/i, 'Bureau of Land Management'],
+    [/Fish and Wildlife Service/i, 'Fish and Wildlife Service'], [/Department of Energy|Office of Energy Efficiency/i, 'Energy Department'], [/Department of Health and Human Services/i, 'Health and Human Services'],
+    [/Department of Education/i, 'Education Department'], [/Department of Veterans Affairs/i, 'VA'], [/Immigration and Customs Enforcement/i, 'ICE'], [/Citizenship and Immigration Services/i, 'immigration agency'],
+    [/Executive Office for Immigration Review/i, 'immigration courts'], [/National Park Service/i, 'National Park Service'], [/Federal Communications Commission/i, 'FCC'],
+    [/National Highway Traffic Safety Administration/i, 'highway safety agency'], [/Comptroller of the Currency/i, 'bank regulator'], [/Bureau of Ocean Energy Management/i, 'offshore energy agency']];
+  function shortTitle(b) {
+    const t = b.title || '';
+    let m;
+    if (/disap\w*v/i.test(t) && (m = t.match(/(?:submitted|issued) by (?:the )?(.+?) relat\w+ (?:to )?(?:the withdrawal of the rule relating to )?["“](.+?)["”]/i))) {
+      const ag = (AGENCY.find(([re]) => re.test(m[1])) || [0, m[1].replace(/ of the Department of .+$/, '')])[1];
+      const name = m[2].replace(/;.*$/, '').replace(/^(?:Air Plan (?:Approval|Disapproval))$/, '');
+      return name && name.length <= 70 ? `Overturn ${ag} rule: ${name}` : `Overturn ${/^[AEIOU]/.test(ag) ? 'an' : 'a'} ${ag} rule`;
+    }
+    if (/disappro\w+ (?:under chapter 8 of title 5, United States Code, )?(?:of )?the rule/i.test(t) && (m = t.match(/(?:submitted|issued) by (?:the )?(.+?)(?: relat|,|$)/i))) {
+      const ag = (AGENCY.find(([re]) => re.test(m[1])) || [0, m[1].replace(/ of the Department of .+$/, '')])[1];
+      return `Overturn ${/^[AEIOU]/.test(ag) ? 'an' : 'a'} ${ag} rule`;
+    }
+    if ((m = t.match(/^Proposing an amendment to the Constitution of the United States (?:to |requiring )(.+?)\.?$/i))) return `Constitutional amendment: ${m[1].replace(/^require that (.+?) be /i, '$1 must be ').replace(/^./, c => c.toUpperCase())}`;
+    if ((m = t.match(/(?:Establishing|Setting forth) the congressional budget for the United States Government for fiscal year (\d{4})/i))) return `Congressional budget plan for ${m[1]}`;
+    if (/extend the authorities of title VII of the Foreign Intelligence Surveillance Act/i.test(t)) return 'Extend FISA foreign surveillance powers';
+    if ((m = t.match(/disapproval of the proposed (?:foreign military sale|export)[^.]*? to (?:the Government of )?(?:the )?([A-Z][\w ]+?) of certain/i))) return `Block arms sale to ${m[1]}`;
+    if ((m = t.match(/remov\w+ (?:of )?(?:the )?United States Armed Forces from (?:unauthorized )?(?:hostilities )?(?:within or )?(?:against |with |in )?(?:the )?(?:Islamic Republic of |Republic of )?([A-Z][a-z]+)/))) return `War powers: pull U.S. troops from fighting with ${m[1]}`;
+    if (/remov\w+ (?:of )?(?:the )?United States Armed Forces/i.test(t)) return 'War powers: pull U.S. troops from unauthorized fighting';
+    if (/en bloc consideration .* nominations/i.test(t)) return 'Confirm a batch of nominees at once';
+    if (b.kind === 'House Rule') { const refs = [...new Set((b.title.match(/\b(?:H|S)\.\s?(?:R|J\.\s?Res|Con\.\s?Res|Res)?\.?\s?\d+/g) || []))]; return refs.length ? `House rules for debating ${refs.slice(0, 3).join(', ')}${refs.length > 3 ? ' and more' : ''}` : 'House rules for debate'; }
+    if ((m = t.match(/terminating the national emergency declared (?:to impose (.+?)|with respect to (\w+))\.?$/i))) return m[1] ? `End the emergency behind ${m[1].replace(/^duties/i, 'tariffs')}` : `End the national ${m[2]} emergency`;
+    if ((m = t.match(/requesting information on (.+?)'s human rights practices/i))) return `Request a report on ${m[1]}'s human rights record`;
+    // "Long Name Act or the SHORT Act" -> the short name
+    if ((m = t.match(/^.{40,} or the (.{3,60})$/))) return m[1];
+    return t;
+  }
+
   // "House bill", "Senate joint resolution"… from the bill's type
   const ORIGIN = { hr: 'House bill', s: 'Senate bill', hjres: 'House joint resolution', sjres: 'Senate joint resolution',
     hconres: 'House concurrent resolution', sconres: 'Senate concurrent resolution', hres: 'House resolution', sres: 'Senate resolution' };
@@ -118,7 +153,7 @@ window.CT = (function () {
         if (ty && b.kind !== ty) return false;
         if (q) {
           if (qn && (norm(b.label) === qn || b.id === qn)) return true;
-          const hay = `${b.label} ${b.title} ${b.summary} ${b.policyArea} ${(b.sponsor || {}).name || ''}`.toLowerCase();
+          const hay = `${b.label} ${b.title} ${b.plain || ''} ${b.summary} ${b.policyArea} ${(b.sponsor || {}).name || ''}`.toLowerCase();
           return q.split(/\s+/).every(w => hay.includes(w));
         }
         return true;
@@ -149,13 +184,14 @@ window.CT = (function () {
       const h = b.headline || {};
       // a title-only "summary" that just repeats the title adds nothing to the list
       const echo = !b.hasSummary && b.summary && norm(b.summary.replace(/^official title:\s*/i, '')) === norm(b.title);
-      const sum = echo ? '<p class="ct-sum ct-pending">Full CRS summary pending.</p>'
+      const sum = b.plain ? `<p class="ct-sum">${esc(b.plain)}</p>`
+        : echo ? '<p class="ct-sum ct-pending">Full CRS summary pending.</p>'
         : b.hasSummary ? `<p class="ct-sum">${esc(b.summary)}</p>`
         : b.summary ? `<p class="ct-sum">${esc(b.summary)}<span class="ct-src-tag">From the bill's official title · full CRS summary pending</span></p>`
         : '<p class="ct-sum ct-pending">Official summary pending from the Congressional Research Service.</p>';
       return `<a class="ct-row" href="congress-bill.html?id=${encodeURIComponent(b.id)}">
         <div class="ct-row-id"><b>${esc(b.label)}</b><span>${esc(originOf(b))}</span></div>
-        <div class="ct-row-main"><h3>${esc(b.title)}</h3>${sum}${b.policyArea ? `<span class="ct-topic">${esc(b.policyArea)}</span>` : ''}</div>
+        <div class="ct-row-main"><h3>${esc(shortTitle(b))}</h3>${sum}${b.policyArea ? `<span class="ct-topic">${esc(b.policyArea)}</span>` : ''}</div>
         <div class="ct-row-status">${chip(b.status)}<span>${esc(fmtDate(h.date))}</span></div>
         <div class="ct-row-vote"><div class="ct-tally"><span class="ct-tally-res">${esc(h.chamber)}: ${resultLine(h)}</span>${tally(h.parties)}</div></div>
       </a>`;
@@ -224,7 +260,7 @@ window.CT = (function () {
       root.innerHTML = `<section class="ct-band ct-band-bill"><div class="ct-wrap">${crumbs('Not found')}<h1>Bill not found</h1><p class="ct-official">That bill isn't in the tracker. It may not have had a floor vote yet. <a href="./congress.html">See all bills</a></p></div></section>`;
       return;
     }
-    document.title = `${b.label}: ${b.title} — Congress Tracker`;
+    document.title = `${b.label}: ${shortTitle(b)} — Congress Tracker`;
     setSession(b.congress);
 
     const sp = b.sponsor && b.sponsor.name ? b.sponsor.name : '';
@@ -239,15 +275,18 @@ window.CT = (function () {
       la.text ? ['Latest action', `${la.text}${la.actionDate ? ` (${fmtDate(la.actionDate)})` : ''}`] : null,
     ].filter(Boolean);
 
+    const plainPanel = b.plain ? `<section class="ct-panel ct-plainbox"><h2>In plain English</h2><p class="ct-plain">${esc(b.plain)}</p>
+      <p class="ct-note">A short, plain-language version written for this site from the official summary. The official wording is below.</p></section>` : '';
+    const offH = b.plain ? 'Official summary' : 'Summary';
     const crsNote = `From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}. Bills can change as they move through Congress.`;
     const summary = b.hasSummary ? `
-      <section class="ct-panel"><h2>Summary</h2><p class="ct-plain">${esc(b.summary)}</p>${b.bullets && b.bullets.length ? '' : `<p class="ct-note">${crsNote}</p>`}</section>
+      <section class="ct-panel"><h2>${offH}</h2><p class="ct-official-sum">${esc(b.summary)}</p>${b.bullets && b.bullets.length ? '' : `<p class="ct-note">${crsNote}</p>`}</section>
       ${b.bullets && b.bullets.length ? `<section class="ct-panel"><h2>Key points</h2><ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="ct-note">${crsNote}</p></section>` : ''}`
       : b.summary ? `
-      <section class="ct-panel"><h2>Summary</h2><p class="ct-plain">${esc(b.summary)}</p>
+      <section class="ct-panel"><h2>${offH}</h2><p class="ct-official-sum">${esc(b.summary)}</p>
         <p class="ct-note">This comes from the bill's official title. The Congressional Research Service hasn't published its full summary yet. When it does, this page will update on its own.</p></section>
       ${b.bullets && b.bullets.length ? `<section class="ct-panel"><h2>What's in the bill</h2><ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="ct-note">The section headings from the bill's text, as written.</p></section>` : ''}`
-      : `<section class="ct-panel"><h2>Summary</h2>
+      : `<section class="ct-panel"><h2>${offH}</h2>
         <p class="ct-plain ct-pending">The Congressional Research Service hasn't published its official summary of this bill yet. It usually shows up within a few weeks, and this page will update on its own.</p>
         ${b.officialTitle ? `<p class="ct-note">Official title: ${esc(b.officialTitle)}</p>` : ''}</section>`;
 
@@ -273,13 +312,14 @@ window.CT = (function () {
       <section class="ct-band ct-band-bill"><div class="ct-wrap">
         ${crumbs(b.label)}
         <p class="ct-kicker">${esc(originOf(b))}${b.policyArea ? ` · ${esc(b.policyArea)}` : ''}</p>
-        <h1><span class="ct-label">${esc(b.label)}:</span> ${esc(b.title)}</h1>
-        ${b.officialTitle && b.officialTitle !== b.title && b.hasSummary ? `<p class="ct-official">${esc(b.officialTitle)}</p>` : ''}
+        <h1><span class="ct-label">${esc(b.label)}:</span> ${esc(shortTitle(b))}</h1>
+        ${shortTitle(b) !== b.title ? `<p class="ct-official">Official title: ${esc(b.officialTitle || b.title)}</p>` : b.officialTitle && b.officialTitle !== b.title && b.hasSummary ? `<p class="ct-official">${esc(b.officialTitle)}</p>` : ''}
         <div class="ct-band-meta">${chip(b.status)}${b.lastVote ? `<span>Last vote ${esc(fmtDate(b.lastVote))}</span>` : ''}${sp ? `<span>Sponsor: ${esc(sp)}</span>` : ''}</div>
         ${steps(b)}
       </div></section>
       <div class="ct-wrap ct-bill">
         <div>
+          ${plainPanel}
           ${summary}
           <section class="ct-panel">
             <h2>Roll call vote${b.votes.length > 1 ? `s (${b.votes.length})` : ''}</h2>
@@ -300,5 +340,5 @@ window.CT = (function () {
       </div>`;
   }
 
-  return { list, bill };
+  return { list, bill, shortTitle };
 })();

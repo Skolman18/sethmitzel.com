@@ -614,6 +614,24 @@ def headline_vote(votes):
 
 RULE_RE = re.compile(r'^providing for (the )?consideration of', re.I)
 
+# Plain-English one-liners. congress/plain.json holds hand-written ones keyed by bill id; House rules get a
+# generated one, since they all do the same thing: set the terms of debate for other bills.
+PLAIN = {}
+BILL_REF = re.compile(r'\((H\.\s?R\.|S\.|H\.\s?J\.\s?Res\.|S\.\s?J\.\s?Res\.|H\.\s?Con\.\s?Res\.|S\.\s?Con\.\s?Res\.|H\.\s?Res\.|S\.\s?Res\.)\s?(\d+)\)', re.I)
+
+
+def rule_plain(official):
+    refs = []
+    for m in BILL_REF.finditer(official or ''):
+        lab = re.sub(r'\s+', '', m.group(1)) + ' ' + m.group(2)
+        lab = lab.replace('J.Res.', 'J.Res.').replace('Con.Res.', 'Con.Res.')
+        if lab not in refs:
+            refs.append(lab)
+    if not refs:
+        return 'A House procedural vote that sets the rules for debating other bills: how long debate lasts and which changes can be offered.'
+    names = refs[0] if len(refs) == 1 else ', '.join(refs[:-1]) + ' and ' + refs[-1]
+    return f'A House procedural vote that sets the rules for debating {names}: how long debate lasts and which changes can be offered.'
+
 
 def build_record(key, bill, votes, info):
     t, n = bill
@@ -634,6 +652,7 @@ def build_record(key, bill, votes, info):
     title = re.sub(r',?\s*and for other purposes\.?$', '', title.strip(), flags=re.I)
     is_rule = t == 'hres' and bool(RULE_RE.match(official or title))
     hv = headline_vote(votes)
+    plain = rule_plain(official or title) if is_rule else PLAIN.get(key, '')
     return {
         'id': key,
         'congress': CONGRESS,
@@ -643,6 +662,7 @@ def build_record(key, bill, votes, info):
         'kind': 'House Rule' if is_rule else TYPE_KIND[t],
         'title': title.strip(),
         'officialTitle': official,
+        'plain': plain,
         'summary': crs.get('summary') or fb.get('summary', ''),
         'bullets': crs.get('bullets') or fb.get('bullets', []),
         'summarySource': 'crs' if crs.get('summary') else ('title' if fb.get('summary') else ''),
@@ -671,7 +691,7 @@ CG_PATH = {'hr': 'house-bill', 's': 'senate-bill', 'hjres': 'house-joint-resolut
            'sjres': 'senate-joint-resolution', 'hconres': 'house-concurrent-resolution',
            'sconres': 'senate-concurrent-resolution', 'hres': 'house-resolution', 'sres': 'senate-resolution'}
 
-INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'summary', 'hasSummary', 'summarySource', 'status',
+INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'plain', 'summary', 'hasSummary', 'summarySource', 'status',
                 'policyArea', 'lastVote', 'headline', 'voteCount', 'chambers', 'sponsor')
 
 
@@ -685,6 +705,7 @@ def main():
     OUT.mkdir(exist_ok=True)
     BILL_DIR.mkdir(exist_ok=True)
 
+    PLAIN.update(load_json(OUT / 'plain.json', {}))
     state = load_json(STATE_FILE, {})
     if state.get('congress') != CONGRESS:
         state = {'congress': CONGRESS, 'house': {}, 'senate': {}, 'votes': {}, 'info': {}}

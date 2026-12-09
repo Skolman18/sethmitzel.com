@@ -95,7 +95,7 @@ body.ct-page { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 v
 .ct-row-id span { display: block; margin-top: 3px; font-size: .84rem; color: var(--mute); }
 .ct-row h3 { margin: 0 0 6px; font: 700 1.05rem/1.4 var(--serif); color: var(--navy2); overflow-wrap: anywhere; }
 .ct-sum { margin: 0; color: var(--ink2); font-size: .97rem; }
-.ct-row .ct-sum { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ct-row .ct-sum { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .ct-row .ct-src-tag { display: none; }
 .ct-row h3 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .ct-pending { color: var(--mute); font-style: italic; }
@@ -157,6 +157,10 @@ body.ct-page { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 v
 .ct-panel { margin-bottom: 30px; }
 .ct-panel > h2 { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--navy); font: 700 1.3rem/1.25 var(--serif); color: var(--navy); }
 .ct-plain { margin: 0; font-size: 1.12rem; line-height: 1.65; color: var(--ink); }
+.ct-plainbox { background: #f3f7fb; border-left: 6px solid var(--navy2); padding: 18px 22px 16px; }
+.ct-plainbox > h2 { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
+.ct-plainbox .ct-plain { font-size: 1.22rem; }
+.ct-official-sum { margin: 0; font-size: 1.02rem; line-height: 1.65; color: var(--ink2); }
 .ct-bullets { margin: 0; padding: 0 0 0 1.2em; }
 .ct-bullets li { padding: 5px 0; line-height: 1.55; }
 .ct-bullets li::marker { color: var(--red); }
