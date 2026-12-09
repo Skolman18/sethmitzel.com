@@ -860,3 +860,101 @@ button.csb-urow { width: 100%; box-sizing: border-box; background: none; border:
 .csb-slot .csb-also { display: block; }
 .csb-ujob { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .csb-ujob .csb-also { margin-top: 1px; }
+
+/* ---------- Easy read + Org chart layouts ---------- */
+.csb-lo-simple { grid-template-rows: repeat(3, 1fr); gap: 3px; }
+.csb-lo-simple i { border-left: 0; padding: 3px 5px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.csb-lo-simple b { display: block; height: 4px; width: 55%; background: var(--ink, #121213); border-radius: 1px; }
+.csb-lo-simple s { display: block; height: 2px; width: 35%; background: #b9bbbf; }
+.csb-lo-chart { grid-template-columns: repeat(3, 1fr); grid-template-rows: 14px 1fr; gap: 6px 4px; }
+.csb-lo-chart i.hc { grid-column: 2; border-left: 0; border-top: 2px solid var(--team, #151516); }
+.csb-lo-chart i:not(.hc) { border-left: 0; border-top: 2px solid var(--team-acc, var(--red)); }
+.csb-layouts { grid-template-columns: 1fr 1fr; }
+
+/* person card: name on top, job under it */
+.csb-nc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 40px 10px 14px; background: #fff; min-width: 0; box-sizing: border-box; }
+.csb-nc-name { font: 700 1.14rem/1.2 var(--cond); color: var(--ink); overflow-wrap: anywhere; }
+.csb-nc-name .csb-info-btn { margin-left: 6px; vertical-align: 2px; }
+.csb-nc-job { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 100%; }
+.csb-nc .csb-rolepick { padding: 0; }
+.csb-nc .csb-rolepick span, .csb-themed .csb-nc .csb-rolepick span { font: 500 .9rem/1.3 var(--body); text-transform: none; letter-spacing: 0; color: var(--ink2); }
+.csb-nc .csb-rolepick span::after { width: 5px; height: 5px; border-width: 0 1.5px 1.5px 0; opacity: .45; transform: translateY(-2px) rotate(45deg); }
+.csb-nc .csb-also { margin-top: 1px; }
+.csb-nc > .csb-x { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 32px; height: 32px; font-size: 1.15rem; color: #a3a5a9; opacity: .55; }
+.csb-nc:hover > .csb-x, .csb-nc > .csb-x:focus-visible { opacity: 1; color: var(--ink); }
+button.csb-nc { width: 100%; border: 0; cursor: pointer; font: inherit; color: inherit; text-align: left; }
+.csb-nc-open .csb-nc-name { font-size: 1rem; text-transform: uppercase; letter-spacing: .04em; color: var(--team-acc, var(--red)); }
+.csb-nc-role { font: 500 .9rem/1.3 var(--body); color: var(--ink2); }
+.csb-nc-add .csb-nc-name { color: var(--ink2); }
+.csb-nc-open:hover .csb-nc-name, .csb-nc-open:focus-visible .csb-nc-name { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.csb-nc-open:focus-visible { outline: 2px solid var(--team-acc, var(--red)); outline-offset: -2px; }
+.csb-nc.csb-over { background: #fff6f6; box-shadow: inset 3px 0 0 var(--team-acc, var(--red)); }
+.csb-nc-hc .csb-nc-name { font-size: 1.6rem; }
+.csb-nc-hc .csb-rolepick span { font-weight: 700; color: var(--ink); }
+.csb-nc-coord .csb-nc-name { font-size: 1.28rem; }
+.csb-nc-coord .csb-rolepick span { font-weight: 700; color: var(--ink); }
+
+/* Easy read: one column, units as plain headings */
+.csb-er { margin-top: 12px; }
+.csb-er .csb-nc { border-bottom: 1px solid #eceef0; }
+.csb-er .csb-nc:hover { background: #fafafa; }
+.csb-er .csb-nc-hc { border: 1px solid #e1e2e4; border-left: 5px solid var(--team); padding: 14px 44px 14px 16px; }
+.csb-er-unit h3 { display: flex; align-items: center; gap: 8px; margin: 22px 0 4px; padding: 0 0 6px 2px; font: 800 1rem/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; color: var(--team-acc, var(--ink)); border-bottom: 2px solid var(--team); }
+.csb-er-unit h3 span { font: 700 .74rem/1 var(--cond); padding: 3px 7px; border-radius: 10px; background: #eceef0; color: var(--ink2); }
+.csb-er .csb-nc-coord { background: color-mix(in srgb, var(--team) 5%, #fff); }
+.csb-er .csb-nc-add { margin-top: 14px; border: 1px dashed #c9cbce; }
+
+/* Org chart: head coach on top, three coordinator columns, support row */
+.csb-oc { margin-top: 14px; }
+.csb-oc-hc { display: flex; justify-content: center; position: relative; padding-bottom: 18px; }
+.csb-oc-hc::after { content: ""; position: absolute; left: 50%; bottom: 0; height: 18px; border-left: 2px solid #c9cbce; }
+.csb-oc-hc .csb-nc { width: min(100%, 340px); align-items: center; text-align: center; padding: 14px 40px; border: 1px solid #e1e2e4; border-top: 5px solid var(--team); }
+.csb-oc-hc .csb-nc-job { align-items: center; }
+.csb-oc-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; position: relative; padding-top: 18px; }
+.csb-oc-cols::before { content: ""; position: absolute; top: 0; left: calc((100% - 24px) / 6); right: calc((100% - 24px) / 6); border-top: 2px solid #c9cbce; }
+.csb-oc-col { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.csb-oc-col::before { content: ""; position: absolute; top: -18px; left: 50%; height: 18px; border-left: 2px solid #c9cbce; }
+.csb-oc-unit { font: 800 .78rem/1 var(--cond); text-transform: uppercase; letter-spacing: .08em; color: var(--team-acc, var(--red)); text-align: center; padding: 0 0 6px; }
+.csb-oc-col > .csb-nc-coord { border: 1px solid #e1e2e4; border-top: 4px solid var(--team-acc, var(--team)); }
+.csb-oc-room { display: flex; flex-direction: column; border: 1px solid #e1e2e4; border-top: 0; background: #fff; flex: 1; }
+.csb-oc-room .csb-nc { border-bottom: 1px solid #eceef0; padding: 8px 36px 8px 12px; }
+.csb-oc-room .csb-nc:last-child { border-bottom: 0; }
+.csb-oc-room .csb-nc-name { font-size: 1.02rem; }
+.csb-oc-room .csb-rolepick span { font-size: .82rem; }
+.csb-oc-room .csb-unit-empty { margin: 10px 12px; font-size: .82rem; }
+.csb-oc-sup { margin-top: 20px; }
+.csb-oc-sup .csb-oc-unit { text-align: left; }
+.csb-oc-supgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.csb-oc-supgrid .csb-nc { border: 1px solid #e1e2e4; }
+.csb-oc-supgrid .csb-nc-add { border-style: dashed; }
+.csb-layout-simple .csb-finish-big, .csb-layout-chart .csb-finish-big { margin-top: 18px; }
+
+@media (max-width: 1180px) and (min-width: 761px) {
+  .csb-oc-room .csb-nc { padding-right: 32px; }
+  .csb-oc-supgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .csb-layouts { grid-template-columns: 1fr; }
+  .csb-nc > .csb-x { opacity: 1; }
+  .csb-nc-hc .csb-nc-name { font-size: 1.4rem; }
+  .csb-oc-hc::after, .csb-oc-cols::before, .csb-oc-col::before { display: none; }
+  .csb-oc-hc { padding-bottom: 6px; }
+  .csb-oc-cols { grid-template-columns: 1fr; gap: 16px; padding-top: 10px; }
+  .csb-oc-unit { text-align: left; }
+  .csb-oc-supgrid { grid-template-columns: 1fr; gap: 0; border: 1px solid #e1e2e4; }
+  .csb-oc-supgrid .csb-nc { border: 0; border-bottom: 1px solid #eceef0; }
+}
+.csb-nc .csb-nc-name { text-transform: none; letter-spacing: 0; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.csb-nc-open .csb-nc-name { text-transform: uppercase; letter-spacing: .04em; }
+.csb-nc-name .csb-info-btn { display: inline; white-space: nowrap; }
+/* keep these layouts clean: an unused "+ 2nd title" only shows on hover/focus (always on touch screens) */
+@media (hover: hover) {
+  .csb-nc .csb-also:not(.on) { position: absolute; top: 50%; right: 40px; margin: 0; transform: translateY(-50%); opacity: 0; transition: opacity .12s; background: inherit; }
+  .csb-nc:hover .csb-also, .csb-nc:focus-within .csb-also { opacity: 1; }
+  .csb-oc-col .csb-nc .csb-also:not(.on), .csb-oc-hc .csb-nc .csb-also:not(.on) { top: auto; bottom: 4px; right: 30px; transform: none; }
+}
+.csb-oc-col .csb-nc-name { font-size: 1.02rem; }
+.csb-oc-col .csb-nc-coord .csb-nc-name { font-size: 1.12rem; }
+.csb-oc-col .csb-nc { padding-right: 30px; }
+.csb-oc-col .csb-nc > .csb-x { right: 2px; }
+.csb-oc-supgrid .csb-nc-name { font-size: 1.05rem; }
