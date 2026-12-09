@@ -9,8 +9,8 @@ export const ECONOMY = {
   startMoney: 650,
   startLives: 150,
   sellRate: 0.70,
-  // End-of-round bonus = base + round number.
-  roundBonusBase: 150,
+  // End-of-round bonus = base + round number. Generous early, leaner later.
+  roundBonus(round) { return 100 + round; },
   // Kill-reward multiplier by round (keeps late-game cash from exploding).
   killMult(round) {
     if (round <= 50) return 1;
@@ -22,7 +22,7 @@ export const ECONOMY = {
   // Pixels per second for a speed-1.0 enemy.
   speedUnit: 150,
   // Sharp attacks deal this fraction of damage to Ice-Armored snowballs.
-  armorResist: 0.34,
+  armorResist: 0.5,
 };
 
 // ---------------------------------------------------------------- ENEMIES
@@ -319,7 +319,7 @@ export const TOWERS = {
   cocoa: {
     name: 'Hot Cocoa Stand', cost: 750, unlock: 15, r: 22, support: true,
     blurb: 'Earns cash during rounds and can power up nearby towers.',
-    base: { kind: 'none', range: 140, cd: 1, dmg: 0, incomeTick: { every: 3, amt: 5 } },
+    base: { kind: 'none', range: 140, cd: 1, dmg: 0, incomeTick: { every: 4, amt: 5 } },
     paths: [
       { name: 'Bigger Mugs', ups: [
         U('Marshmallows', 500, '+$2 per serving.', { a: { 'incomeTick.amt': 2 } }),
@@ -350,7 +350,7 @@ export const TOWERS = {
   workshop: {
     name: 'Christmas Workshop', cost: 1100, unlock: 20, r: 26, support: true,
     blurb: 'Makes presents worth cash, plus a bonus each round.',
-    base: { kind: 'none', range: 150, cd: 0.8, dmg: 0, attacks: false, present: { every: 5, amt: 8 }, roundIncome: 40, dtype: 'sharp' },
+    base: { kind: 'none', range: 150, cd: 0.8, dmg: 0, attacks: false, present: { every: 6, amt: 7 }, roundIncome: 25, dtype: 'sharp' },
     paths: [
       { name: 'Assembly Line', ups: [
         U('Extra Elves', 600, 'Presents worth +$3.', { a: { 'present.amt': 3 } }),

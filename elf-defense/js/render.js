@@ -3,7 +3,8 @@
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, pointAt, PATH_LENGTH } from './map.js';
-import { ART, drawTower, drawDecor, drawWorkshop, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
+import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
+import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js';
 
 const TAU = Math.PI * 2;
 const TS = 1.3;   // towers are drawn a bit larger than their footprint
@@ -85,10 +86,7 @@ export class Renderer {
     const c = cv.getContext('2d');
     c.scale(q, q); c.translate(BLEED, BLEED);
     const upright = (d, fn) => { c.save(); c.translate(d.x, d.y); c.rotate(-R); c.translate(-d.x, -d.y); fn(); c.restore(); };
-    // snowy ground
-    const g = c.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, '#eef5fc'); g.addColorStop(0.5, '#f8fbff'); g.addColorStop(1, '#e3edf7');
-    c.fillStyle = g; c.fillRect(-BLEED, -BLEED, W + BLEED * 2, H + BLEED * 2);
+    drawGround(c, BLEED);
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     // forest outside the playfield (only seen when the screen has spare room)
     const edge = [];
@@ -97,49 +95,14 @@ export class Renderer {
       if (x > -20 && x < W + 20 && y > -20 && y < H + 20) continue;
       edge.push({ t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
     }
-    edge.sort((a, b) => a.y - b.y).forEach((d) => upright(d, () => drawDecor(c, d)));
-    c.strokeStyle = 'rgba(140,170,200,.25)'; c.lineWidth = 3; c.strokeRect(-2, -2, W + 4, H + 4);
-    // soft snow drifts
-    for (let i = 0; i < 70; i++) {
-      const x = rnd() * W, y = rnd() * H, r = 30 + rnd() * 90;
-      const gg = c.createRadialGradient(x, y, 0, x, y, r);
-      gg.addColorStop(0, `rgba(${rnd() < 0.5 ? '205,222,240' : '255,255,255'},.55)`); gg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = gg; c.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-    for (let i = 0; i < 500; i++) { c.fillStyle = `rgba(160,190,220,${0.15 + rnd() * 0.2})`; c.fillRect(rnd() * W, rnd() * H, 1.5, 1.5); }
-    // the path: border, packed snow, footprints
-    const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
-    c.lineJoin = 'round'; c.lineCap = 'round';
-    trace(); c.strokeStyle = 'rgba(110,11,27,.18)'; c.lineWidth = PATH_WIDTH + 18; c.stroke();
-    // candy-cane border: white edge with red stripes
-    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 12; c.stroke();
-    trace(); c.strokeStyle = '#c41e3a'; c.lineWidth = PATH_WIDTH + 12; c.setLineDash([12, 12]); c.lineCap = 'butt'; c.stroke(); c.setLineDash([]); c.lineCap = 'round';
-    trace(); c.strokeStyle = '#ffffff'; c.lineWidth = PATH_WIDTH + 3; c.stroke();
-    trace(); c.strokeStyle = '#b9d0e6'; c.lineWidth = PATH_WIDTH; c.stroke();
-    trace(); c.strokeStyle = '#c9dbed'; c.lineWidth = PATH_WIDTH - 10; c.stroke();
-    // sled tracks
-    c.setLineDash([]);
-    for (const off of [-11, 11]) {
-      c.beginPath();
-      for (let d = 0; d <= PATH_LENGTH; d += 8) {
-        const p = pointAt(d); const nx = -Math.sin(p.a), ny = Math.cos(p.a);
-        const x = p.x + nx * off, y = p.y + ny * off;
-        d ? c.lineTo(x, y) : c.moveTo(x, y);
-      }
-      c.strokeStyle = 'rgba(140,170,200,.35)'; c.lineWidth = 2; c.stroke();
-    }
-    // arrows showing direction at the start
-    for (const d of [60, 160]) {
-      const p = pointAt(d);
-      c.save(); c.translate(p.x, p.y); c.rotate(p.a);
-      c.fillStyle = 'rgba(196,30,58,.7)'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
-      c.restore();
-    }
-    // decorations (static)
     const key = this.rot ? (d) => -d.x : (d) => d.y;
+    edge.sort((a, b) => key(a) - key(b)).forEach((d) => upright(d, () => drawDecor3D(c, d)));
+    drawGrassTufts(c);
+    drawPath(c);
+    // decorations (static)
     const sorted = DECOR.filter((d) => d.t !== 'elf').sort((a, b) => key(a) - key(b));
-    for (const d of sorted) upright(d, () => drawDecor(c, d));
-    upright(WORKSHOP, () => drawWorkshop(c, WORKSHOP, 0));
+    for (const d of sorted) upright(d, () => drawDecor3D(c, d));
+    upright(WORKSHOP, () => drawWorkshop3D(c, WORKSHOP));
     this.bg = cv;
   }
 

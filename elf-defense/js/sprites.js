@@ -458,18 +458,37 @@ function makeCanvas(w, h) {
 }
 
 function snowball(c, r, base, shade, opts = {}) {
-  ell(c, 0, r * 0.75, r * 0.9, r * 0.3, 'rgba(20,40,70,.18)');
-  circ(c, 0, 0, r, radial(c, 0, 0, r, [[0, '#ffffff'], [0.55, base], [1, shade]]));
-  // snow texture speckles
-  c.fillStyle = 'rgba(255,255,255,.6)';
-  for (let i = 0; i < 6; i++) { const a = i * 1.7, d = r * (0.3 + (i % 3) * 0.2); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.08, 0, TAU); c.fill(); }
+  // soft contact shadow, lit from the top-left like the figurines
+  const sg = c.createRadialGradient(r * 0.15, r * 0.85, 0, r * 0.15, r * 0.85, r);
+  sg.addColorStop(0, 'rgba(30,50,85,.35)'); sg.addColorStop(1, 'rgba(30,50,85,0)');
+  c.save(); c.translate(0, r * 0.85); c.scale(1, 0.32); c.translate(0, -r * 0.85); c.fillStyle = sg; c.beginPath(); c.arc(r * 0.15, r * 0.85, r, 0, TAU); c.fill(); c.restore();
+  const g = c.createRadialGradient(-r * 0.38, -r * 0.42, r * 0.05, 0, 0, r * 1.02);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, base); g.addColorStop(0.85, shade); g.addColorStop(1, darken(shade));
+  circ(c, 0, 0, r, g);
+  // rim light from below and a glossy highlight
+  c.save(); c.beginPath(); c.arc(0, 0, r, 0, TAU); c.clip();
+  c.strokeStyle = 'rgba(190,225,255,.55)'; c.lineWidth = r * 0.14; c.beginPath(); c.arc(r * 0.05, r * 0.08, r * 0.95, 0.35, 1.9); c.stroke();
+  c.restore();
+  ell(c, -r * 0.38, -r * 0.48, r * 0.3, r * 0.16, 'rgba(255,255,255,.9)', -0.6);
+  // packed-snow texture
+  c.fillStyle = 'rgba(255,255,255,.55)';
+  for (let i = 0; i < 7; i++) { const a = i * 1.7, d = r * (0.25 + (i % 3) * 0.2); c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, r * 0.07, 0, TAU); c.fill(); }
   if (opts.face !== false) {
-    const ey = -r * 0.1, ex = r * 0.3, er = Math.max(1.3, r * 0.12);
-    circ(c, -ex, ey, er, '#1d2533'); circ(c, ex, ey, er, '#1d2533');
-    c.strokeStyle = '#1d2533'; c.lineWidth = Math.max(1.2, r * 0.09); c.lineCap = 'round';
-    c.beginPath(); c.moveTo(-ex - er * 1.4, ey - er * 2.2); c.lineTo(-ex + er, ey - er * 1.1); c.moveTo(ex + er * 1.4, ey - er * 2.2); c.lineTo(ex - er, ey - er * 1.1); c.stroke();
-    c.beginPath(); c.arc(0, r * 0.42, r * 0.22, Math.PI + 0.4, TAU - 0.4); c.stroke();
+    const ey = -r * 0.08, ex = r * 0.3, er = Math.max(1.4, r * 0.14);
+    for (const sx of [-ex, ex]) {
+      circ(c, sx, ey, er, '#1a2232');
+      circ(c, sx - er * 0.35, ey - er * 0.35, er * 0.38, '#ffffff');
+    }
+    c.strokeStyle = '#1a2232'; c.lineWidth = Math.max(1.3, r * 0.1); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-ex - er * 1.4, ey - er * 2.1); c.lineTo(-ex + er * 0.9, ey - er * 1.2); c.moveTo(ex + er * 1.4, ey - er * 2.1); c.lineTo(ex - er * 0.9, ey - er * 1.2); c.stroke();
+    c.beginPath(); c.arc(0, r * 0.46, r * 0.2, Math.PI + 0.5, TAU - 0.5); c.stroke();
+    circ(c, -r * 0.5, r * 0.18, r * 0.11, 'rgba(255,120,140,.35)'); circ(c, r * 0.5, r * 0.18, r * 0.11, 'rgba(255,120,140,.35)');
   }
+}
+function darken(col) {
+  if (col[0] !== '#') return col;
+  const n = parseInt(col.slice(1), 16);
+  return `rgb(${Math.round((n >> 16) * 0.72)},${Math.round(((n >> 8) & 255) * 0.72)},${Math.round((n & 255) * 0.78)})`;
 }
 
 function drawEnemyShape(c, type, def) {
