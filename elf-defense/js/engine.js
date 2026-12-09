@@ -388,7 +388,7 @@ export class Game {
   fire(t, target) {
     const s = t.s;
     const a = Math.atan2(target.y - t.y, target.x - t.x);
-    t.angle = a; t.fireT = 0.12;
+    t.angle = a; t.fireT = 0.12; t.aimed = true;
     const volleys = 1 + (s.summons || 0);
     if (s.kind === 'hitscan') {
       for (let k = 0; k < (s.shots || 1); k++) {
@@ -713,7 +713,7 @@ export class Game {
       if (s.beam) {
         const tg = this.findTarget(t, s.range, 'strong');
         t.beam = tg ? { x: tg.x, y: tg.y } : null;
-        if (tg) { t.angle = Math.atan2(tg.y - t.y, tg.x - t.x); this.hit(tg, s, t, { dmg: s.beam.dps * dt, dtype: 'magic', noEffects: true }); }
+        if (tg) { t.aimed = true; t.angle = Math.atan2(tg.y - t.y, tg.x - t.x); this.hit(tg, s, t, { dmg: s.beam.dps * dt, dtype: 'magic', noEffects: true }); }
       }
 
       // Main attack.
