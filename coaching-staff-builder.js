@@ -279,7 +279,7 @@
   const COORD_TO_POS = { PGC: ['QB', 'WR', 'TE'], RGC: ['RB', 'OL', 'TE'], DPGC: ['DB', 'CB', 'S', 'NB'], DRGC: ['DL', 'EDGE', 'LB', 'ILB'] };
   let rulesOn = store.get('csb:rules') !== false;
   // Settings: how the staff panel is laid out. 'basic' = everyone on one board; 'tabs' = one unit at a time
-  const LAYOUTS = { basic: 'Basic', tabs: 'Unit tabs', simple: 'Easy read', chart: 'Org chart' };
+  const LAYOUTS = { basic: 'Basic', tabs: 'Unit tabs', simple: 'Easy read', program: 'Game program' };
   let layout = LAYOUTS[store.get('csb:layout')] ? store.get('csb:layout') : 'basic';
   let unit = ['off', 'def', 'st', 'staff'].includes(store.get('csb:unit')) ? store.get('csb:unit') : 'off';
   const UNIT_COORD = { off: 'OC', def: 'DC', st: 'STC', staff: null };
@@ -486,15 +486,37 @@
     });
     return h + addCard() + '</div>';
   }
-  function staffChart(by) {
-    let h = `<div class="csb-oc"><div class="csb-oc-hc">${topPc('HC', 'csb-nc-hc')}</div><div class="csb-oc-cols">`;
-    GROUPS.filter(([g]) => g !== 'staff').forEach(([g, name]) => {
-      h += `<div class="csb-oc-col"><div class="csb-oc-unit">${name}</div>${topPc(UNIT_COORD[g], 'csb-nc-coord')}
-        <div class="csb-oc-room">${by(g).map(({ x, i }) => nameCard(x.role, `data-setrole="${i}"`, x, i)).join('') || '<p class="csb-unit-empty">No one yet</p>'}</div></div>`;
-    });
-    const sup = by('staff');
-    h += `</div><div class="csb-oc-sup"><div class="csb-oc-unit">Support staff</div><div class="csb-oc-supgrid">${sup.map(({ x, i }) => nameCard(x.role, `data-setrole="${i}"`, x, i)).join('')}${addCard()}</div></div></div>`;
-    return h;
+  // Game program: job on the left, dotted leader, name on the right (like a printed team program)
+  function progRow(role, attrs, x, releaseKey, cls, dropKey) {
+    const c = who(x);
+    return `<div class="csb-gp-row ${cls || ''}"${dropKey ? ` data-drop="${dropKey}"` : ''}>
+        <div class="csb-gp-job">${rolePick(role, attrs, COACH[x.id])}${alsoPick(role, x, releaseKey, c)}</div>
+        <i class="csb-gp-dots" aria-hidden="true"></i>
+        <b class="csb-gp-name">${esc(c.n)}${COACH[x.id] ? infoBtn(COACH[x.id]) : ''}</b>
+        <button class="csb-x" data-release="${releaseKey}" aria-label="Release ${esc(c.n)}">×</button>
+      </div>`;
+  }
+  const progTop = (r, cls) => staff[r] ? progRow(r, `data-move="${r}"`, staff[r], r, cls, r)
+    : `<button type="button" class="csb-gp-row csb-gp-open ${cls || ''}" data-drop="${r}" data-act="find" data-role="${r}" aria-label="${esc(ROLE[r].n)}: open. Find a coach"><span class="csb-gp-job">${esc(ROLE[r].n)}</span><i class="csb-gp-dots" aria-hidden="true"></i><b class="csb-gp-name">+ Hire</b></button>`;
+  function staffProgram(by) {
+    const t = T[view.team];
+    const hc = staff.HC ? who(staff.HC) : null;
+    let h = `<div class="csb-gp"><div class="csb-gp-mast">
+        ${t ? `<img src="${logo(view.team)}" alt="" onerror="this.remove()">` : ''}
+        <div><small>${new Date().getFullYear()} coaching staff</small><h3>${t ? esc(t.full) : 'Your team'}</h3></div></div>
+      <div class="csb-gp-hcline">${progTop('HC', 'csb-gp-hc')}</div><div class="csb-gp-cols">`;
+    const unitBlock = (g, name) => {
+      const cr = UNIT_COORD[g], rows = by(g);
+      let b = `<section class="csb-gp-unit csb-gp-u-${g}"><h4>${name}</h4>`;
+      if (cr) b += progTop(cr, 'csb-gp-coord');
+      b += rows.map(({ x, i }) => progRow(x.role, `data-setrole="${i}"`, x, i)).join('');
+      if (!cr && !rows.length) b += `<p class="csb-unit-empty">No support staff yet.</p>`;
+      return b + '</section>';
+    };
+    h += `<div class="csb-gp-col">${unitBlock('off', 'Offense')}${unitBlock('st', 'Special teams')}</div>`;
+    h += `<div class="csb-gp-col">${unitBlock('def', 'Defense')}${unitBlock('staff', 'Support staff')}</div></div>`;
+    if (staff.slots.length < MAX_SLOTS) h += `<button type="button" class="csb-gp-add" data-drop="slot" data-act="find" data-role="">+ Add a coach</button>`;
+    return h + '</div>';
   }
   function renderStaff() {
     const t = T[view.team];
@@ -503,7 +525,7 @@
     const by = g => order.filter(o => (ROLE[o.x.role] || {}).g === g);
     $('#csb-staff').classList.toggle('csb-layout-tabs', layout === 'tabs');
     $('#csb-staff').classList.toggle('csb-layout-simple', layout === 'simple');
-    $('#csb-staff').classList.toggle('csb-layout-chart', layout === 'chart');
+    $('#csb-staff').classList.toggle('csb-layout-program', layout === 'program');
     let h = `<div class="csb-panel-head csb-staff-head">
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
@@ -511,8 +533,8 @@
       <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL-to-NFL moves must be promotions; college coaches can take any job' : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">`;
-    if (layout === 'simple' || layout === 'chart') {
-      h += layout === 'simple' ? staffSimple(by) : staffChart(by);
+    if (layout === 'simple' || layout === 'program') {
+      h += layout === 'simple' ? staffSimple(by) : staffProgram(by);
       if (n) h += `<button class="csb-finish-big" data-act="finish">Finish staff <span>See the full roster ›</span></button>`;
       h += '</div>';
       $('#csb-staff').innerHTML = h;
