@@ -19,6 +19,7 @@ Writes:
 Runs in GitHub Actions (see .github/workflows/update-congress.yml). Stdlib only.
 """
 import datetime as dt
+import hashlib
 import html
 import json
 import os
@@ -633,6 +634,17 @@ def rule_plain(official):
     return f'A House procedural vote that sets the rules for debating {names}: how long debate lasts and which changes can be offered.'
 
 
+def plain_hash(summary):
+    """First 12 chars of the sha1 of the CRS summary text. A plain-language summary is only
+    carried over when the CRS text it was written from is byte-identical to today's."""
+    return hashlib.sha1((summary or '').encode()).hexdigest()[:12]
+
+
+# Plain-language summaries (plainSummary / plainWho) are written by a separate free agent
+# check, NOT by this script — there is no paid API call here. This script only carries them
+# forward: when a bill's CRS summary text is unchanged, the existing plain fields are kept
+# from the bill file already on disk. If the CRS text changed (or no plain fields exist),
+# they are left blank for the agent check to fill.
 def build_record(key, bill, votes, info):
     t, n = bill
     title = ''
@@ -663,6 +675,9 @@ def build_record(key, bill, votes, info):
         'title': title.strip(),
         'officialTitle': official,
         'plain': plain,
+        'plainSummary': '',
+        'plainWho': '',
+        'plainSourceHash': '',
         'summary': crs.get('summary') or fb.get('summary', ''),
         'bullets': crs.get('bullets') or fb.get('bullets', []),
         'summarySource': 'crs' if crs.get('summary') else ('title' if fb.get('summary') else ''),
@@ -691,7 +706,7 @@ CG_PATH = {'hr': 'house-bill', 's': 'senate-bill', 'hjres': 'house-joint-resolut
            'sjres': 'senate-joint-resolution', 'hconres': 'house-concurrent-resolution',
            'sconres': 'senate-concurrent-resolution', 'hres': 'house-resolution', 'sres': 'senate-resolution'}
 
-INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'plain', 'summary', 'hasSummary', 'summarySource', 'status',
+INDEX_FIELDS = ('id', 'label', 'type', 'number', 'kind', 'title', 'plain', 'plainSummary', 'plainWho', 'plainSourceHash', 'summary', 'hasSummary', 'summarySource', 'status',
                 'policyArea', 'lastVote', 'headline', 'voteCount', 'chambers', 'sponsor')
 
 
@@ -766,10 +781,20 @@ def main():
             done += 1
     print(f'Bill details refreshed from govinfo.gov: {done} of {len(order)} queued')
 
+    # Plain-language carry-over: keep an existing plainSummary/plainWho only when the CRS
+    # summary text it was written from is unchanged (hash match). Otherwise leave blank.
+    old_records = {}
+    for pf in BILL_DIR.glob('*.json'):
+        old_records[pf.stem] = load_json(pf, {})
     index = []
     for k, vs in votes_by_bill.items():
         t, n = BILL_RE.match(k.upper()).groups()
         rec = build_record(k, (t.lower(), int(n)), vs, info_by_bill.get(k))
+        old = old_records.get(k) or {}
+        if rec.get('hasSummary') and old.get('plainSummary') and old.get('plainSourceHash') == plain_hash(rec.get('summary', '')):
+            rec['plainSummary'] = old['plainSummary']
+            rec['plainWho'] = old.get('plainWho', '')
+            rec['plainSourceHash'] = old['plainSourceHash']
         (BILL_DIR / f'{k}.json').write_text(json.dumps(rec, separators=(',', ':')))
         index.append({f: rec[f] for f in INDEX_FIELDS})
     index.sort(key=lambda r: r['lastVote'], reverse=True)

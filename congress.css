@@ -160,6 +160,9 @@ body.ct-page { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 v
 .ct-plainbox { background: #f3f7fb; border-left: 6px solid var(--navy2); padding: 18px 22px 16px; }
 .ct-plainbox > h2 { border-bottom: 0; padding-bottom: 0; margin-bottom: 8px; }
 .ct-plainbox .ct-plain { font-size: 1.22rem; }
+.ct-who { margin: 6px 0 0; font-size: .92rem; line-height: 1.5; color: var(--mute); }
+.ct-row .ct-who { margin-top: 5px; font-size: .85rem; }
+.ct-plainbox .ct-who { margin-top: 10px; font-size: 1rem; color: var(--ink2); }
 .ct-official-sum { margin: 0; font-size: 1.02rem; line-height: 1.65; color: var(--ink2); }
 .ct-bullets { margin: 0; padding: 0 0 0 1.2em; }
 .ct-bullets li { padding: 5px 0; line-height: 1.55; }

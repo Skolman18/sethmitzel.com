@@ -153,7 +153,7 @@ window.CT = (function () {
         if (ty && b.kind !== ty) return false;
         if (q) {
           if (qn && (norm(b.label) === qn || b.id === qn)) return true;
-          const hay = `${b.label} ${b.title} ${b.plain || ''} ${b.summary} ${b.policyArea} ${(b.sponsor || {}).name || ''}`.toLowerCase();
+          const hay = `${b.label} ${b.title} ${b.plain || ''} ${b.plainSummary || ''} ${b.plainWho || ''} ${b.summary} ${b.policyArea} ${(b.sponsor || {}).name || ''}`.toLowerCase();
           return q.split(/\s+/).every(w => hay.includes(w));
         }
         return true;
@@ -184,7 +184,8 @@ window.CT = (function () {
       const h = b.headline || {};
       // a title-only "summary" that just repeats the title adds nothing to the list
       const echo = !b.hasSummary && b.summary && norm(b.summary.replace(/^official title:\s*/i, '')) === norm(b.title);
-      const sum = b.plain ? `<p class="ct-sum">${esc(b.plain)}</p>`
+      const sum = b.plainSummary ? `<p class="ct-sum">${esc(b.plainSummary)}</p>${b.plainWho ? `<p class="ct-who">Who it affects: ${esc(b.plainWho)}</p>` : ''}`
+        : b.plain ? `<p class="ct-sum">${esc(b.plain)}</p>`
         : echo ? '<p class="ct-sum ct-pending">Full CRS summary pending.</p>'
         : b.hasSummary ? `<p class="ct-sum">${esc(b.summary)}</p>`
         : b.summary ? `<p class="ct-sum">${esc(b.summary)}<span class="ct-src-tag">From the bill's official title · full CRS summary pending</span></p>`
@@ -275,9 +276,12 @@ window.CT = (function () {
       la.text ? ['Latest action', `${la.text}${la.actionDate ? ` (${fmtDate(la.actionDate)})` : ''}`] : null,
     ].filter(Boolean);
 
-    const plainPanel = b.plain ? `<section class="ct-panel ct-plainbox"><h2>In plain English</h2><p class="ct-plain">${esc(b.plain)}</p>
+    const plainPanel = b.plainSummary ? `<section class="ct-panel ct-plainbox"><h2>In plain English</h2><p class="ct-plain">${esc(b.plainSummary)}</p>
+      ${b.plainWho ? `<p class="ct-who"><b>Who it affects:</b> ${esc(b.plainWho)}</p>` : ''}
+      <p class="ct-note">A plain-language version of the official summary below, written from that text only. If the two ever differ, the official summary is correct.</p></section>`
+      : b.plain ? `<section class="ct-panel ct-plainbox"><h2>In plain English</h2><p class="ct-plain">${esc(b.plain)}</p>
       <p class="ct-note">A short, plain-language version written for this site from the official summary. The official wording is below.</p></section>` : '';
-    const offH = b.plain ? 'Official summary' : 'Summary';
+    const offH = (b.plainSummary || b.plain) ? 'Official summary' : 'Summary';
     const crsNote = `From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}. Bills can change as they move through Congress.`;
     const summary = b.hasSummary ? `
       <section class="ct-panel"><h2>${offH}</h2><p class="ct-official-sum">${esc(b.summary)}</p>${b.bullets && b.bullets.length ? '' : `<p class="ct-note">${crsNote}</p>`}</section>
