@@ -40,9 +40,26 @@ window.CT = (function () {
 
   const shortParty = p => ({ Republican: 'R', Democrat: 'D', Independent: 'I' }[p] || p);
 
-  function partyMini(parties) {
-    return (parties || []).filter(p => p.yea + p.nay + p.present > 0)
-      .map(p => `<span title="${esc(p.party)}s: ${p.yea} yes, ${p.nay} no">${esc(p.party)}s ${p.yea}–${p.nay}</span>`).join('');
+  // "House bill", "Senate joint resolution"… from the bill's type
+  const ORIGIN = { hr: 'House bill', s: 'Senate bill', hjres: 'House joint resolution', sjres: 'Senate joint resolution',
+    hconres: 'House concurrent resolution', sconres: 'Senate concurrent resolution', hres: 'House resolution', sres: 'Senate resolution' };
+  const originOf = b => b.kind === 'House Rule' ? 'House rule' : (ORIGIN[b.type] || b.kind);
+
+  // Vote by party: a colored party mark, a bar for the share voting yes, and the count
+  function tally(parties) {
+    return (parties || []).filter(p => p.yea + p.nay > 0).map(p => {
+      const k = shortParty(p.party), pct = Math.round(100 * p.yea / (p.yea + p.nay));
+      return `<div class="ct-tally-row p-${esc(k)}" title="${esc(p.party)}s: ${p.yea} yes, ${p.nay} no"><i aria-hidden="true">${esc(k)}</i><span class="ct-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><em><span class="ct-sr">${esc(p.party)}s: </span>${p.yea}–${p.nay}</em></div>`;
+    }).join('');
+  }
+
+  // "119th Congress" and its years, 2025–2026
+  function setSession(n) {
+    if (!n) return;
+    const sfx = (n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+    const y = 1789 + 2 * (n - 1);
+    $('ct-congress').textContent = `${n}${sfx} Congress`;
+    $('ct-years').textContent = `${y}–${y + 1}`;
   }
 
   async function getJSON(url) {
@@ -62,7 +79,7 @@ window.CT = (function () {
       return;
     }
     const bills = data.bills || [];
-    $('ct-congress').textContent = `The ${data.congress}th Congress`;
+    setSession(data.congress);
     $('ct-s-bills').textContent = bills.filter(b => b.kind !== 'House Rule').length.toLocaleString();
     $('ct-s-law').textContent = bills.filter(b => b.status === 'Became Law').length.toLocaleString();
     const u = data.updated ? new Date(data.updated) : null;
@@ -130,18 +147,17 @@ window.CT = (function () {
 
     function card(b) {
       const h = b.headline || {};
-      const sum = b.hasSummary ? `<p class="ct-sum">${esc(b.summary)}</p>`
+      // a title-only "summary" that just repeats the title adds nothing to the list
+      const echo = !b.hasSummary && b.summary && norm(b.summary.replace(/^official title:\s*/i, '')) === norm(b.title);
+      const sum = echo ? '<p class="ct-sum ct-pending">Full CRS summary pending.</p>'
+        : b.hasSummary ? `<p class="ct-sum">${esc(b.summary)}</p>`
         : b.summary ? `<p class="ct-sum">${esc(b.summary)}<span class="ct-src-tag">From the bill's official title · full CRS summary pending</span></p>`
         : '<p class="ct-sum ct-pending">Official summary pending from the Congressional Research Service.</p>';
-      return `<a class="ct-card" href="congress-bill.html?id=${encodeURIComponent(b.id)}">
-        <div class="ct-meta"><span class="ct-num">${esc(b.label)}</span><span>${esc(b.kind)}</span>${b.policyArea ? `<span>${esc(b.policyArea)}</span>` : ''}</div>
-        <h2>${esc(b.title)}</h2>
-        ${sum}
-        <div class="ct-card-foot">
-          ${chip(b.status)}
-          <span class="ct-vote-line"><b>${esc(h.chamber)}</b> · ${resultLine(h)} · ${esc(fmtDate(h.date))}</span>
-          <span class="ct-party-mini">${partyMini(h.parties)}</span>
-        </div>
+      return `<a class="ct-row" href="congress-bill.html?id=${encodeURIComponent(b.id)}">
+        <div class="ct-row-id"><b>${esc(b.label)}</b><span>${esc(originOf(b))}</span></div>
+        <div class="ct-row-main"><h3>${esc(b.title)}</h3>${sum}${b.policyArea ? `<span class="ct-topic">${esc(b.policyArea)}</span>` : ''}</div>
+        <div class="ct-row-status">${chip(b.status)}<span>${esc(fmtDate(h.date))}</span></div>
+        <div class="ct-row-vote"><div class="ct-tally"><span class="ct-tally-res">${esc(h.chamber)}: ${resultLine(h)}</span>${tally(h.parties)}</div></div>
       </a>`;
     }
 
@@ -157,6 +173,7 @@ window.CT = (function () {
     }
 
     let t;
+    $('ct-search').addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); apply(); $('ct-count').scrollIntoView({ block: 'nearest' }); });
     $('ct-q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(apply, 150); });
     ['ct-chamber', 'ct-status', 'ct-type', 'ct-topic', 'ct-sort', 'ct-rules'].forEach(id => $(id).addEventListener('change', apply));
     moreEl.addEventListener('click', () => { shown += PAGE; render(); });
@@ -164,6 +181,38 @@ window.CT = (function () {
   }
 
   /* ----------------------------------------------------------- bill page */
+  const crumbs = last => `<ol class="ct-crumbs" aria-label="Breadcrumb"><li><a href="./">Home</a></li><li><a href="./congress.html">Bills &amp; votes</a></li>${last ? `<li aria-current="page">${esc(last)}</li>` : ''}</ol>`;
+
+  // Where the bill stands, as a row of steps. Based on its status and the floor votes we have.
+  function steps(b) {
+    const st = b.status, votes = b.votes || [];
+    const passedIn = ch => votes.some(v => v.chamber === ch && /^(on passage|on agreeing to the|on the (joint |concurrent )?resolution|on the bill|on motion to suspend the rules and (pass|agree)|on motion to concur|on the motion to concur)/i.test(v.question || '') && /(^|\s)(passed|agreed to)$/i.test(v.result || '') && !/^(motion|cloture)/i.test(v.result || ''));
+    const both = ['Passed Congress', 'Sent to President', 'Became Law', 'Vetoed'].includes(st);
+    const failedIn = st === 'Failed' ? ((b.headline || {}).chamber || '') : '';
+    const simple = b.type === 'hres' || b.type === 'sres';
+    let list;
+    if (simple) {
+      const ch = b.type === 'hres' ? 'House' : 'Senate';
+      list = [['Introduced', 'done'], ['Voted on in the ' + ch, votes.length ? 'done' : ''],
+        st === 'Failed' ? ['Failed', 'bad'] : ['Adopted', st === 'Adopted' ? 'done' : '']];
+    } else {
+      const order = b.type.startsWith('s') ? ['Senate', 'House'] : ['House', 'Senate'];
+      const passed = ch => both || passedIn(ch) || st === `Passed ${ch}`;
+      list = [['Introduced', 'done']];
+      order.forEach(ch => list.push([`Passed ${ch}`, passed(ch) ? 'done' : failedIn === ch ? 'bad' : '']));
+      if (b.type.endsWith('conres')) list.push(['Agreed to by Congress', both || (passed('House') && passed('Senate')) ? 'done' : '']);
+      else {
+        list.push(['To President', ['Sent to President', 'Became Law', 'Vetoed'].includes(st) ? 'done' : '']);
+        list.push(st === 'Vetoed' ? ['Vetoed', 'bad'] : ['Became law', st === 'Became Law' ? 'done' : '']);
+      }
+      list = list.map(([t, c]) => [c === 'bad' ? t.replace('Passed', 'Failed in the') : t, c]);
+    }
+    // the last finished step is where it stands now
+    const lastDone = list.map(x => x[1]).lastIndexOf('done');
+    if (lastDone >= 0 && !list.some(x => x[1] === 'bad') && lastDone < list.length - 1) list[lastDone][1] = 'done cur';
+    return `<ol class="ct-steps" aria-label="Where this bill stands">${list.map(([t, c]) => `<li class="${c}">${esc(t)}${c.includes('done') ? '<span class="ct-sr"> (done)</span>' : c === 'bad' ? '' : '<span class="ct-sr"> (not yet)</span>'}</li>`).join('')}</ol>`;
+  }
+
   async function bill() {
     const root = $('ct-bill-root');
     const id = (new URLSearchParams(location.search).get('id') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -172,10 +221,11 @@ window.CT = (function () {
       if (!id) throw new Error('no id');
       b = await getJSON(`congress/bill/${id}.json`);
     } catch (e) {
-      root.innerHTML = `<section class="ct-bill-hero"><div class="ct-wrap"><a class="ct-back" href="./congress.html">‹ All bills</a><h1>Bill not found</h1><p class="ct-official">That bill isn't in the tracker. It may not have had a floor vote yet.</p></div></section>`;
+      root.innerHTML = `<section class="ct-band ct-band-bill"><div class="ct-wrap">${crumbs('Not found')}<h1>Bill not found</h1><p class="ct-official">That bill isn't in the tracker. It may not have had a floor vote yet. <a href="./congress.html">See all bills</a></p></div></section>`;
       return;
     }
     document.title = `${b.label}: ${b.title} — Congress Tracker`;
+    setSession(b.congress);
 
     const sp = b.sponsor && b.sponsor.name ? b.sponsor.name : '';
     const la = b.latestAction || {};
@@ -189,69 +239,59 @@ window.CT = (function () {
       la.text ? ['Latest action', `${la.text}${la.actionDate ? ` (${fmtDate(la.actionDate)})` : ''}`] : null,
     ].filter(Boolean);
 
+    const crsNote = `From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}. Bills can change as they move through Congress.`;
     const summary = b.hasSummary ? `
-      <section class="ct-panel">
-        <h2>In plain English</h2>
-        <p class="ct-plain">${esc(b.summary)}</p>
-      </section>
-      ${b.bullets && b.bullets.length ? `<section class="ct-panel">
-        <h2>Key points</h2>
-        <ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <p class="ct-note">From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}. Bills can change as they move through Congress.</p>
-      </section>` : `<p class="ct-note">From the Congressional Research Service summary${b.summaryVersion ? ` of the version “${esc(b.summaryVersion)}”` : ''}.</p>`}`
-      : b.summary ? `<section class="ct-panel">
-        <h2>In plain English</h2>
-        <p class="ct-plain">${esc(b.summary)}</p>
-        <p class="ct-note">This comes from the bill's official title. The Congressional Research Service hasn't published its full summary yet. When it does, this page will update on its own.</p>
-      </section>
-      ${b.bullets && b.bullets.length ? `<section class="ct-panel">
-        <h2>What's in the bill</h2>
-        <ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-        <p class="ct-note">The section headings from the bill's text, as written.</p>
-      </section>` : ''}`
-      : `<section class="ct-panel">
-        <h2>In plain English</h2>
+      <section class="ct-panel"><h2>Summary</h2><p class="ct-plain">${esc(b.summary)}</p>${b.bullets && b.bullets.length ? '' : `<p class="ct-note">${crsNote}</p>`}</section>
+      ${b.bullets && b.bullets.length ? `<section class="ct-panel"><h2>Key points</h2><ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="ct-note">${crsNote}</p></section>` : ''}`
+      : b.summary ? `
+      <section class="ct-panel"><h2>Summary</h2><p class="ct-plain">${esc(b.summary)}</p>
+        <p class="ct-note">This comes from the bill's official title. The Congressional Research Service hasn't published its full summary yet. When it does, this page will update on its own.</p></section>
+      ${b.bullets && b.bullets.length ? `<section class="ct-panel"><h2>What's in the bill</h2><ul class="ct-bullets">${b.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="ct-note">The section headings from the bill's text, as written.</p></section>` : ''}`
+      : `<section class="ct-panel"><h2>Summary</h2>
         <p class="ct-plain ct-pending">The Congressional Research Service hasn't published its official summary of this bill yet. It usually shows up within a few weeks, and this page will update on its own.</p>
-        ${b.officialTitle ? `<p class="ct-note">Official title: ${esc(b.officialTitle)}</p>` : ''}
-      </section>`;
+        ${b.officialTitle ? `<p class="ct-note">Official title: ${esc(b.officialTitle)}</p>` : ''}</section>`;
 
     const voteCard = v => {
       const parties = (v.parties || []).filter(p => p.yea + p.nay + p.present + p.notVoting > 0);
       const t = v.total || {};
       const table = parties.length ? `<table class="ct-table">
-          <thead><tr><th scope="col">Party</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Present</th><th scope="col">Didn't vote</th></tr></thead>
-          <tbody>${parties.map(p => `<tr><td>${esc(p.party)}s</td><td>${p.yea}</td><td>${p.nay}</td><td>${p.present}</td><td>${p.notVoting}</td></tr>`).join('')}</tbody>
+          <thead><tr><th scope="col">Party</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Present</th><th scope="col">Not voting</th></tr></thead>
+          <tbody>${parties.map(p => `<tr><td><span class="ct-pty p-${esc(shortParty(p.party))}">${esc(p.party)}s</span></td><td>${p.yea}</td><td>${p.nay}</td><td>${p.present}</td><td>${p.notVoting}</td></tr>`).join('')}</tbody>
           <tfoot><tr><td>Total</td><td>${t.yea ?? 0}</td><td>${t.nay ?? 0}</td><td>${t.present ?? 0}</td><td>${t.notVoting ?? 0}</td></tr></tfoot>
         </table>` : '';
       return `<article class="ct-vote">
         <div class="ct-vote-head"><h3>${esc(v.chamber)}: ${esc(v.question)}</h3><span class="ct-vote-when">${esc(fmtDate(v.date, true))}</span></div>
-        <p class="ct-vote-result"><b>${resultLine(v)}</b>${v.roll ? ` · Roll call ${v.roll}` : ''}</p>
-        ${table}
-        ${v.source ? `<a class="ct-src" href="${esc(v.source)}" target="_blank" rel="noopener">Official ${esc(v.chamber)} record ›</a>` : ''}
+        <div class="ct-vote-body">
+          <p class="ct-vote-result"><b>${resultLine(v)}</b>${v.roll ? ` · Roll call no. ${v.roll}` : ''}</p>
+          ${table}
+          ${v.source ? `<a class="ct-src" href="${esc(v.source)}" target="_blank" rel="noopener">Official ${esc(v.chamber)} record ›</a>` : ''}
+        </div>
       </article>`;
     };
 
     root.innerHTML = `
-      <section class="ct-bill-hero"><div class="ct-wrap">
-        <a class="ct-back" href="./congress.html">‹ All bills</a>
-        <div class="ct-meta"><span class="ct-num">${esc(b.label)}</span><span>${esc(b.kind)}</span>${b.policyArea ? `<span>${esc(b.policyArea)}</span>` : ''}${chip(b.status)}</div>
-        <h1>${esc(b.title)}</h1>
+      <section class="ct-band ct-band-bill"><div class="ct-wrap">
+        ${crumbs(b.label)}
+        <p class="ct-kicker">${esc(originOf(b))}${b.policyArea ? ` · ${esc(b.policyArea)}` : ''}</p>
+        <h1><span class="ct-label">${esc(b.label)}:</span> ${esc(b.title)}</h1>
         ${b.officialTitle && b.officialTitle !== b.title && b.hasSummary ? `<p class="ct-official">${esc(b.officialTitle)}</p>` : ''}
+        <div class="ct-band-meta">${chip(b.status)}${b.lastVote ? `<span>Last vote ${esc(fmtDate(b.lastVote))}</span>` : ''}${sp ? `<span>Sponsor: ${esc(sp)}</span>` : ''}</div>
+        ${steps(b)}
       </div></section>
       <div class="ct-wrap ct-bill">
         <div>
           ${summary}
           <section class="ct-panel">
-            <h2>How Congress voted${b.votes.length > 1 ? ` (${b.votes.length} votes)` : ''}</h2>
+            <h2>Roll call vote${b.votes.length > 1 ? `s (${b.votes.length})` : ''}</h2>
             ${b.votes.map(voteCard).join('')}
           </section>
         </div>
         <aside>
-          <section class="ct-panel">
+          <section class="ct-side">
             <h2>Bill facts</h2>
             <dl class="ct-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
           </section>
-          <section class="ct-panel ct-links">
+          <section class="ct-side ct-links">
             <h2>Read more</h2>
             <a href="${esc(b.congressUrl)}" target="_blank" rel="noopener">Full bill on Congress.gov ›</a>
             <a href="${esc(b.congressUrl)}/text" target="_blank" rel="noopener">Read the bill text ›</a>

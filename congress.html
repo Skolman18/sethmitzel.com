@@ -15,112 +15,141 @@
 <meta property="og:image" content="https://sethmitzel.com/shot-congress.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="congress.css?v=2">
+<link rel="stylesheet" href="congress.css?v=3">
 </head>
 <body class="ct-page">
-<header class="ct-top">
-  <div class="ct-wrap ct-top-in">
-    <a class="ct-brand" href="./congress.html"><b>Congress Tracker</b><small>SethMitzel.com</small></a>
-    <nav aria-label="Main">
-      <a href="./#tools">Tools</a>
-      <a class="ct-hide-sm" href="./cabinet-builder.html">Cabinet</a>
-      <a href="./blog.html">Blog</a>
-      <a href="./about.html">About</a>
-    </nav>
+<a class="ct-skip" href="#ct-main">Skip to main content</a>
+<div class="ct-util">
+  <div class="ct-wrap ct-util-in">
+    <span>A civic project of <a href="./">SethMitzel.com</a> · Not affiliated with any government entity</span>
+    <nav aria-label="Site"><a href="./#tools">Tools</a><a href="./blog.html">Blog</a><a href="./about.html">About</a></nav>
+  </div>
+</div>
+<header class="ct-mast">
+  <div class="ct-wrap ct-mast-in">
+    <a class="ct-brand" href="./congress.html">
+      <svg class="ct-seal" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" fill="#c2850c"/><circle cx="50" cy="50" r="44" fill="#112e51"/><circle cx="50" cy="50" r="36.5" fill="none" stroke="#c2850c" stroke-width="1.2"/>
+        <g fill="#fff"><polygon points="50.00,7.20 50.61,8.96 52.47,9.00 50.99,10.12 51.53,11.90 50.00,10.84 48.47,11.90 49.01,10.12 47.53,9.00 49.39,8.96"/><polygon points="68.68,11.80 69.29,13.56 71.15,13.60 69.67,14.73 70.21,16.51 68.68,15.44 67.15,16.51 67.69,14.73 66.21,13.60 68.07,13.56"/><polygon points="83.08,24.56 83.70,26.32 85.56,26.36 84.07,27.49 84.61,29.27 83.08,28.20 81.56,29.27 82.09,27.49 80.61,26.36 82.47,26.32"/><polygon points="89.91,42.55 90.52,44.31 92.38,44.35 90.90,45.48 91.44,47.26 89.91,46.19 88.38,47.26 88.92,45.48 87.43,44.35 89.30,44.31"/><polygon points="87.59,61.66 88.20,63.41 90.06,63.45 88.58,64.58 89.12,66.36 87.59,65.30 86.06,66.36 86.60,64.58 85.11,63.45 86.98,63.41"/><polygon points="76.66,77.49 77.27,79.25 79.13,79.29 77.65,80.41 78.19,82.19 76.66,81.13 75.13,82.19 75.67,80.41 74.18,79.29 76.05,79.25"/><polygon points="59.62,86.43 60.23,88.19 62.09,88.23 60.61,89.35 61.15,91.14 59.62,90.07 58.09,91.14 58.63,89.35 57.15,88.23 59.01,88.19"/><polygon points="40.38,86.43 40.99,88.19 42.85,88.23 41.37,89.35 41.91,91.14 40.38,90.07 38.85,91.14 39.39,89.35 37.91,88.23 39.77,88.19"/><polygon points="23.34,77.49 23.95,79.25 25.82,79.29 24.33,80.41 24.87,82.19 23.34,81.13 21.81,82.19 22.35,80.41 20.87,79.29 22.73,79.25"/><polygon points="12.41,61.66 13.02,63.41 14.89,63.45 13.40,64.58 13.94,66.36 12.41,65.30 10.88,66.36 11.42,64.58 9.94,63.45 11.80,63.41"/><polygon points="10.09,42.55 10.70,44.31 12.57,44.35 11.08,45.48 11.62,47.26 10.09,46.19 8.56,47.26 9.10,45.48 7.62,44.35 9.48,44.31"/><polygon points="16.92,24.56 17.53,26.32 19.39,26.36 17.91,27.49 18.44,29.27 16.92,28.20 15.39,29.27 15.93,27.49 14.44,26.36 16.30,26.32"/><polygon points="31.32,11.80 31.93,13.56 33.79,13.60 32.31,14.73 32.85,16.51 31.32,15.44 29.79,16.51 30.33,14.73 28.85,13.60 30.71,13.56"/></g>
+        <path fill="#fff" d="M50 35 l3.4 10.4 h10.9 l-8.8 6.4 3.4 10.4 -8.9 -6.4 -8.9 6.4 3.4 -10.4 -8.8 -6.4 h10.9z"/>
+      </svg>
+      <span><b>Congress Tracker</b><small>Every vote in Congress, in plain English</small></span>
+    </a>
+    <div class="ct-session"><b id="ct-congress">119th Congress</b><span id="ct-years">2025–2026</span></div>
   </div>
 </header>
+<nav class="ct-nav" aria-label="Congress Tracker">
+  <div class="ct-wrap ct-nav-in">
+    <a href="./congress.html" aria-current="page">Bills &amp; votes</a>
+    <a href="./congress.html?status=Became+Law">Became law</a>
+    <a href="./congress.html?chamber=House">House</a>
+    <a href="./congress.html?chamber=Senate">Senate</a>
+    <a href="./congress.html#about">About the data</a>
+  </div>
+</nav>
 
-<main>
-  <section class="ct-hero">
+<main id="ct-main">
+  <section class="ct-band">
     <div class="ct-wrap">
-      <p class="ct-eyebrow" id="ct-congress">The 119th Congress</p>
-      <h1>Every Vote in Congress, in Plain English</h1>
+      <ol class="ct-crumbs" aria-label="Breadcrumb"><li><a href="./">Home</a></li><li aria-current="page">Congress Tracker</li></ol>
+      <h1>Bills &amp; votes</h1>
       <p class="ct-lede">Each bill the House or Senate votes on, with what it does, the key points, and how each party voted. No spin, just the facts.</p>
-      <div class="ct-stats" aria-live="polite">
-        <div class="ct-stat"><b id="ct-s-bills">—</b><span>Bills voted on</span></div>
-        <div class="ct-stat"><b id="ct-s-law">—</b><span>Became law</span></div>
-        <div class="ct-stat"><b id="ct-s-upd">—</b><span>Last updated</span></div>
-      </div>
+      <form class="ct-search" id="ct-search" role="search">
+        <label class="ct-sr" for="ct-q">Search bills</label>
+        <input id="ct-q" type="search" placeholder="Search by bill number, name or topic (e.g. H.R. 1, border, farm)" autocomplete="off">
+        <button class="ct-btn" type="submit">Search</button>
+      </form>
     </div>
   </section>
 
   <div class="ct-wrap">
-    <form class="ct-tools" id="ct-tools" role="search" onsubmit="return false">
-      <div class="ct-field ct-search">
-        <label for="ct-q">Search bills</label>
-        <input id="ct-q" type="search" placeholder="Name, number, or topic (e.g. H.R. 1, border, farm)" autocomplete="off">
-      </div>
-      <div class="ct-field">
-        <label for="ct-chamber">Chamber</label>
-        <select id="ct-chamber">
-          <option value="">House &amp; Senate</option>
-          <option value="House">House votes</option>
-          <option value="Senate">Senate votes</option>
-        </select>
-      </div>
-      <div class="ct-field">
-        <label for="ct-status">Status</label>
-        <select id="ct-status"><option value="">Any status</option></select>
-      </div>
-      <div class="ct-field">
-        <label for="ct-type">Type</label>
-        <select id="ct-type">
-          <option value="">All types</option>
-          <option value="Bill">Bills</option>
-          <option value="Joint Resolution">Joint resolutions</option>
-          <option value="Concurrent Resolution">Concurrent resolutions</option>
-          <option value="Simple Resolution">Simple resolutions</option>
-          <option value="House Rule">House rules</option>
-        </select>
-      </div>
-      <div class="ct-field">
-        <label for="ct-topic">Topic</label>
-        <select id="ct-topic"><option value="">All topics</option></select>
-      </div>
-      <div class="ct-field">
-        <label for="ct-sort">Sort by</label>
-        <select id="ct-sort">
-          <option value="new">Newest vote</option>
-          <option value="old">Oldest vote</option>
-          <option value="num">Bill number</option>
-          <option value="votes">Most votes</option>
-          <option value="az">Name (A–Z)</option>
-        </select>
-      </div>
-      <div class="ct-toggle">
-        <label><input type="checkbox" id="ct-rules"> Show House rules (procedural votes that set up debate)</label>
-        <span class="ct-count" id="ct-count" aria-live="polite"></span>
-      </div>
-    </form>
+    <div class="ct-stats" aria-live="polite">
+      <div class="ct-stat"><b id="ct-s-bills">—</b><span>Bills voted on</span></div>
+      <div class="ct-stat"><b id="ct-s-law">—</b><span>Became law</span></div>
+      <div class="ct-stat"><b id="ct-s-upd">—</b><span>Last updated</span></div>
+    </div>
 
-    <div class="ct-list" id="ct-list"><div class="ct-loading">Loading bills…</div></div>
-    <button class="ct-btn ct-more" id="ct-more" hidden>Show more bills</button>
+    <div class="ct-layout">
+      <aside class="ct-filters" aria-label="Filter bills">
+        <h2>Filter results</h2>
+        <div class="ct-field">
+          <label for="ct-chamber">Chamber</label>
+          <select id="ct-chamber">
+            <option value="">House &amp; Senate</option>
+            <option value="House">House votes</option>
+            <option value="Senate">Senate votes</option>
+          </select>
+        </div>
+        <div class="ct-field">
+          <label for="ct-status">Status</label>
+          <select id="ct-status"><option value="">Any status</option></select>
+        </div>
+        <div class="ct-field">
+          <label for="ct-type">Type</label>
+          <select id="ct-type">
+            <option value="">All types</option>
+            <option value="Bill">Bills</option>
+            <option value="Joint Resolution">Joint resolutions</option>
+            <option value="Concurrent Resolution">Concurrent resolutions</option>
+            <option value="Simple Resolution">Simple resolutions</option>
+            <option value="House Rule">House rules</option>
+          </select>
+        </div>
+        <div class="ct-field">
+          <label for="ct-topic">Topic</label>
+          <select id="ct-topic"><option value="">All topics</option></select>
+        </div>
+        <div class="ct-field">
+          <label for="ct-sort">Sort by</label>
+          <select id="ct-sort">
+            <option value="new">Newest vote</option>
+            <option value="old">Oldest vote</option>
+            <option value="num">Bill number</option>
+            <option value="votes">Most votes</option>
+            <option value="az">Name (A–Z)</option>
+          </select>
+        </div>
+        <label class="ct-check"><input type="checkbox" id="ct-rules"> <span>Show House rules <small>Procedural votes that set up debate</small></span></label>
+      </aside>
 
-    <section class="ct-about" aria-label="About this tracker">
-      <div>
-        <h3>What's here</h3>
-        <p>Every bill or resolution that got a recorded floor vote in the House or Senate this Congress. It updates every morning.</p>
-      </div>
-      <div>
-        <h3>Where summaries come from</h3>
-        <p>Summaries and key points come from the Congressional Research Service at the Library of Congress, which is nonpartisan. Until CRS publishes one, a bill shows its official title in plain words and the headings of its sections.</p>
-      </div>
-      <div>
-        <h3>Where votes come from</h3>
-        <p>Vote counts come straight from the Clerk of the House and the U.S. Senate. Every vote links to the official record.</p>
+      <section class="ct-results" aria-label="Bills">
+        <div class="ct-results-head"><h2>Results</h2><span class="ct-count" id="ct-count" aria-live="polite"></span></div>
+        <div class="ct-colhead" aria-hidden="true"><span>Bill</span><span>Title and summary</span><span>Status</span><span>Vote by party</span></div>
+        <div class="ct-list" id="ct-list"><div class="ct-loading">Loading bills…</div></div>
+        <button class="ct-btn ct-btn-outline ct-more" id="ct-more" hidden>Show more bills</button>
+      </section>
+    </div>
+
+    <section class="ct-about" id="about" aria-labelledby="ct-about-h">
+      <h2 id="ct-about-h">About the data</h2>
+      <div class="ct-about-grid">
+        <div><h3>What's here</h3><p>Every bill or resolution that got a recorded floor vote in the House or Senate this Congress. It updates every morning.</p></div>
+        <div><h3>Where summaries come from</h3><p>Summaries and key points come from the Congressional Research Service at the Library of Congress, which is nonpartisan. Until CRS publishes one, a bill shows its official title in plain words and the headings of its sections.</p></div>
+        <div><h3>Where votes come from</h3><p>Vote counts come straight from the Clerk of the House and the U.S. Senate. Every vote links to the official record.</p></div>
       </div>
     </section>
   </div>
 </main>
 
 <footer class="ct-foot">
-  <div class="ct-wrap"><p>© 2026 Seth Mitzel · Data: Congress.gov, Clerk of the House, U.S. Senate</p></div>
+  <div class="ct-wrap">
+    <div class="ct-foot-cols">
+      <div class="ct-foot-about">
+        <b>Congress Tracker</b>
+        <p>Every bill the House or Senate votes on, with what it does and how each party voted. Nonpartisan summaries, official vote records, updated every morning.</p>
+      </div>
+      <div><h2>Explore</h2><a href="./congress.html">All bills &amp; votes</a><a href="./congress.html?status=Became+Law">Became law</a><a href="./congress.html?chamber=House">House votes</a><a href="./congress.html?chamber=Senate">Senate votes</a></div>
+      <div><h2>Sources</h2><a href="https://www.congress.gov/" target="_blank" rel="noopener">Congress.gov</a><a href="https://clerk.house.gov/Votes" target="_blank" rel="noopener">Clerk of the House</a><a href="https://www.senate.gov/legislative/votes_new.htm" target="_blank" rel="noopener">U.S. Senate votes</a></div>
+      <div><h2>SethMitzel.com</h2><a href="./">Home</a><a href="./#tools">Tools</a><a href="./blog.html">Blog</a><a href="./about.html">About</a></div>
+    </div>
+    <p class="ct-foot-legal">© 2026 Seth Mitzel · Congress Tracker is an independent civic project and is not affiliated with Congress or any government entity.</p>
+  </div>
 </footer>
-<script src="congress.js?v=2"></script>
+<script src="congress.js?v=3"></script>
 <script>CT.list();</script>
 </body>
 </html>
