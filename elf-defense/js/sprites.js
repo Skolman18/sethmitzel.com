@@ -753,10 +753,11 @@ export function drawWorkshop(c, w, time) {
 }
 
 function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
-  const k = (r * 2.9 * sc) / art.baseW;
-  ell(c, 0, r * 0.35, r * 1.5 * sc, r * 0.55 * sc, 'rgba(20,40,70,.22)');
+  // Smaller figures, squashed top-to-bottom so the board reads as a view from above.
+  const k = (r * 2.05 * sc) / art.baseW, TILT = 0.72;
+  ell(c, 0, r * 0.12, r * 1.08 * sc, r * 0.42 * sc, 'rgba(20,40,70,.25)');
   if (max >= 4) {
-    const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 2.2 : 1.8);
+    const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 1.7 : 1.4);
     const g = c.createRadialGradient(0, -r * 0.4, r * 0.3, 0, -r * 0.4, rad);
     g.addColorStop(0, hexA(PATH_COLORS[dom], 0.5 * pulse)); g.addColorStop(1, hexA(PATH_COLORS[dom], 0));
     c.fillStyle = g; c.beginPath(); c.arc(0, -r * 0.4, rad, 0, TAU); c.fill();
@@ -766,13 +767,13 @@ function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   const flip = art.face && Math.cos(aimAngle) < -0.05 ? -1 : 1;
   const hop = kick * 2.5;
   c.translate(0, -hop);
-  c.scale(k * flip, k * (1 - kick * 0.04));
+  c.scale(k * flip, k * TILT * (1 - kick * 0.04));
   c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
   c.restore();
-  if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, r * 0.15, r * 1.42 * sc, r * 0.5 * sc, 0, 0, TAU); c.stroke(); }
+  if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, r * 0.05, r * 1.02 * sc, r * 0.38 * sc, 0, 0, TAU); c.stroke(); }
   if (max === 5) {
     c.save(); c.globalAlpha = 0.9;
-    for (let i = 0; i < 4; i++) { const a = time * 2 + (i * TAU) / 4; star(c, Math.cos(a) * r * 1.5, Math.sin(a) * r * 0.55 - r * 1.2, 3.4, 4, 0.4, PATH_COLORS[dom]); }
+    for (let i = 0; i < 4; i++) { const a = time * 2 + (i * TAU) / 4; star(c, Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.4 - r * 0.9, 3, 4, 0.4, PATH_COLORS[dom]); }
     c.restore();
   }
 }
