@@ -473,16 +473,25 @@
   const openCard = (r, cls) => `<button type="button" class="csb-nc csb-nc-open ${cls || ''}" data-drop="${r}" data-act="find" data-role="${r}" aria-label="${esc(ROLE[r].n)}: open. Find a coach"><b class="csb-nc-name">+ Hire</b><span class="csb-nc-role">${esc(ROLE[r].n)}</span></button>`;
   const topPc = (r, cls) => staff[r] ? nameCard(r, `data-move="${r}"`, staff[r], r, cls, r) : openCard(r, cls);
   const addCard = cls => staff.slots.length < MAX_SLOTS ? `<button type="button" class="csb-nc csb-nc-open csb-nc-add ${cls || ''}" data-drop="slot" data-act="find" data-role=""><b class="csb-nc-name">+ Add a coach</b></button>` : '';
+  // Easy read: each unit folds up from its header (remembered in this browser)
+  const folded = new Set(store.get('csb:folded') || []);
   function staffSimple(by) {
-    let h = `<div class="csb-er">${topPc('HC', 'csb-nc-hc')}`;
+    const units = GROUPS.map(([g]) => g);
+    const allFolded = units.every(g => folded.has(g));
+    let h = `<div class="csb-er">${topPc('HC', 'csb-nc-hc')}
+      <div class="csb-er-bar"><button type="button" class="csb-er-all" data-fold="${allFolded ? 'open-all' : 'close-all'}">${allFolded ? 'Expand all' : 'Collapse all'}</button></div>`;
     GROUPS.forEach(([g, name]) => {
-      const cr = UNIT_COORD[g], rows = by(g);
+      const cr = UNIT_COORD[g], rows = by(g), shut = folded.has(g);
       const n = rows.length + (cr && staff[cr] ? 1 : 0);
-      h += `<div class="csb-er-unit"><h3>${g === 'staff' ? 'Support staff' : name}<span>${n}</span></h3>`;
+      const lead = cr ? (staff[cr] ? `${esc(who(staff[cr]).n)}, ${cr === 'STC' ? 'ST' : cr}` : `No ${cr === 'STC' ? 'ST coordinator' : 'coordinator'}`) : '';
+      h += `<div class="csb-er-unit${shut ? ' is-shut' : ''}"><h3><button type="button" class="csb-er-tog" data-fold="${g}" id="csb-fold-${g}" aria-expanded="${!shut}" aria-controls="csb-er-${g}">
+          <span class="csb-er-name">${g === 'staff' ? 'Support staff' : name}</span><span class="csb-er-n">${n}</span>
+          ${shut && lead ? `<small class="csb-er-lead">${lead}</small>` : ''}<i class="csb-er-chev" aria-hidden="true"></i></button></h3>
+        <div class="csb-er-body" id="csb-er-${g}"${shut ? ' hidden' : ''}>`;
       if (cr) h += topPc(cr, 'csb-nc-coord');
       h += rows.map(({ x, i }) => nameCard(x.role, `data-setrole="${i}"`, x, i)).join('');
       if (!cr && !rows.length) h += `<p class="csb-unit-empty">No support staff yet.</p>`;
-      h += '</div>';
+      h += '</div></div>';
     });
     return h + addCard() + '</div>';
   }
@@ -1174,6 +1183,15 @@
       if (el.dataset.act === 'settings') { openSettings(); return; }
       if (el.dataset.act === 'settings-close') { closeSettings(); return; }
       if (el.dataset.layout) { setLayout(el.dataset.layout); return; }
+      if (el.dataset.fold) {
+        const f = el.dataset.fold, units = GROUPS.map(([g]) => g);
+        if (f === 'close-all') units.forEach(g => folded.add(g));
+        else if (f === 'open-all') folded.clear();
+        else if (folded.has(f)) folded.delete(f); else folded.add(f);
+        store.set('csb:folded', [...folded]); renderStaff();
+        const back = document.querySelector(f.endsWith('-all') ? '.csb-er-all' : `#csb-fold-${f}`); if (back) back.focus({ preventScroll: true });
+        return;
+      }
       if (el.dataset.unit) { unit = el.dataset.unit; store.set('csb:unit', unit); renderStaff(); const t = document.querySelector(`#csb-unit-${unit}`); if (t) t.focus({ preventScroll: true }); return; }
       if (el.dataset.act === 'share-open') { openShare(); return; }
       if (el.dataset.act === 'share-close') { closeShare(); return; }
