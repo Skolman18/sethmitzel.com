@@ -126,7 +126,7 @@ SITES = {
     'North Central Cardinals': 'northcentralcardinals.com',
     'Wisconsin–Whitewater Warhawks': 'uwwsports.com',
     'Wisconsin–La Crosse Eagles': 'uwlathletics.com',
-    'Mary Hardin–Baylor Crusaders': 'umhbsports.com',
+    'Mary Hardin–Baylor Crusaders': 'cruathletics.com',
     'Johns Hopkins Blue Jays': 'hopkinssports.com',
 }
 # football pages only: the athletics-wide staff directory mixes in every sport's head coach
@@ -147,6 +147,8 @@ HARD = re.compile(r"technology|technician|executive assistant|administrative|adm
                   r"wrestling|lacrosse|hockey|beach|cross country|bowling|equestrian|rifle|cheer|dance|spirit|band\b|facilit|"
                   r"associate athletic director|athletic director|deputy ad|senior associate ad|\bad\b|revenue|nil\b|collective|"
                   r"photograph|graphic|content|brand|psycholog|chaplain|massage|travel|camps|alumni|community|director of coaching video", re.I)
+# school-wide staff that can look like football titles ("Secondary Health Insurance Coordinator", "Learning Specialist")
+NEVER = re.compile(r"insurance|budget|learning|tutor|communication|finance|business|accounting|payroll|human resources|ticket|academic|athletics? (?:director|department)|director of athletics|part-time|sid\b|sports information|fundrais|development officer|annual fund|ambassador", re.I)
 GENERIC = re.compile(r"^(?:volunteer |student )?(?:assistant|associate head|assistant head|graduate|coaching) ?(?:coach|assistant)?(?:\s*/\s*\w+)?$", re.I)
 NAME = re.compile(r"^[A-Z][A-Za-z'’.\-]+(?:\s+[A-Za-z'’.\-]+){1,4}$")
 
@@ -166,6 +168,10 @@ def good(name, title):
         return None
     if is_hc(title):
         return name, title
+    if NEVER.search(title):
+        return None
+    if re.fullmatch(r'\W*(?:of\s+)?football\W*', title, re.I):   # a title cut down to just "Football"
+        return None
     pos = FOOTBALL.search(title)
     if HARD.search(title) and not (pos and re.search(r'coach|coordinator', title, re.I) and not re.search(r"men's|women's|golf|volleyball|softball|baseball|basketball|soccer|tennis|track|swim|lacrosse|video|executive assistant|creative|content|equipment|media|marketing|event|technology", title, re.I)):
         return None

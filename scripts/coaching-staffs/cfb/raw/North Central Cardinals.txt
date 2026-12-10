@@ -1,6 +1,6 @@
 HC: Brad Spencer
-OC: Eric Stuedemann
-DC: Shane Dierking
+OC: -
+DC: -
 ST: -
 Victoria Cazares | Graduate Assistant
 Ryan Gerdes | Graduate Assistant
