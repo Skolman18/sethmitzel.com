@@ -5,15 +5,15 @@
 // ax/ay = the figure's center; aim = the direction (radians, screen space) the
 // weapon points in the image, so the figure can turn to face its target.
 export const ART = {
-  dart: { src: 'art/dart.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
-  sniper: { src: 'art/sniper.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
-  present: { src: 'art/present.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
-  kris: { src: 'art/kris.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
-  gingerbread: { src: 'art/gingerbread.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
+  dart: { src: 'art/dart.webp', card: 'art/dart-card.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
+  sniper: { src: 'art/sniper.webp', card: 'art/sniper-card.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
+  present: { src: 'art/present.webp', card: 'art/present-card.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
+  kris: { src: 'art/kris.webp', card: 'art/kris-card.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
+  gingerbread: { src: 'art/gingerbread.webp', card: 'art/gingerbread-card.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
   ninja: { src: 'art/ninja.webp', card: 'art/ninja-card.webp', w: 319, h: 320, ax: 160, ay: 160, size: 320, aim: 1.571, boost: 1.2 },
   candy: { src: 'art/candy.webp', card: 'art/candy-card.webp', w: 216, h: 320, ax: 124, ay: 161, size: 320, aim: -1.571, boost: 1.35 },
   reindeer: { src: 'art/reindeer.webp', w: 271, h: 320, ax: 134, ay: 160, size: 320, aim: 0.95, boost: 1.2 },
-  melter: { src: 'art/melter.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
+  melter: { src: 'art/melter.webp', card: 'art/melter-card.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
 };
 function loadImg(src, done) {
   return new Promise((res) => {
