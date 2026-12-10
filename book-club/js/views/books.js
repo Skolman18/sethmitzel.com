@@ -1,7 +1,7 @@
 // My Books: library list, adding books, each book's study notebook, chapters and concepts.
 import { html, raw, icon, cover, toast, sheet, confirmBox, md, fmtDate, relDays, plural, esc, $ } from '../ui.js';
 import { db, ai, searchBooks } from '../api.js';
-import { S, save, remove, book as getBook, chapter as getChapter, concept as getConcept, chaptersOf, conceptsOf, questionsOf, reviewsOf, memoryOf, masteryOf, linksOf, learnerContext, chapterForPage } from '../store.js';
+import { S, studyBooks, save, remove, book as getBook, chapter as getChapter, concept as getConcept, chaptersOf, conceptsOf, questionsOf, reviewsOf, memoryOf, masteryOf, linksOf, learnerContext, chapterForPage } from '../store.js';
 import { srcTag, levelBar, conceptItem, aiReady, withBusy, back, loading, pagesToSource, citeBadge, LEVEL_SHORT, LEVEL_COLORS } from './common.js';
 import { keepRefIfScanned, scannedPages, verifiedPages, refStatus, verifyQuote } from '../sources.js';
 import { go } from '../app.js';
@@ -11,9 +11,9 @@ export function list(main) {
   const groups = [['reading', 'Reading now'], ['paused', 'Paused'], ['want', 'Want to read'], ['finished', 'Finished']];
   main.innerHTML = String(html`
   <div class="bc-row between"><div><div class="bc-eyebrow">My Books</div><h1>Your reading library</h1></div>
-    <div class="bc-row"><a class="bc-btn ghost" href="#/scan">${icon('camera', 18)} Scan</a><a class="bc-btn" href="#/books/add">${icon('plus', 18)} Add a book</a></div></div>
-  ${S.books.length ? groups.map(([k, label]) => {
-    const bs = S.books.filter(b => b.status === k);
+    <div class="bc-row"><a class="bc-btn quiet" href="#/owned">${icon('shelf', 18)} Personal Library</a><a class="bc-btn ghost" href="#/scan">${icon('camera', 18)} Scan</a><a class="bc-btn" href="#/books/add">${icon('plus', 18)} Add a book</a></div></div>
+  ${studyBooks().length ? groups.map(([k, label]) => {
+    const bs = studyBooks().filter(b => b.status === k);
     return bs.length ? html`<section class="bc-section"><h2>${label}</h2><div class="bc-shelf" style="flex-wrap:wrap">${bs.map(b => {
       const cs = conceptsOf(b.id), pct = b.total_pages && b.current_page ? Math.min(100, Math.round(b.current_page / b.total_pages * 100)) : 0;
       return html`<a class="bc-bookcard" href="#/book/${b.id}">${cover(b)}<b>${b.title}</b><small>${(b.authors || []).join(', ')}</small><div class="bc-bar brass"><i style="width:${pct}%"></i></div><small>${plural(cs.length, 'concept')}${pct ? ` · ${pct}%` : ''}</small></a>`;
@@ -90,6 +90,7 @@ export function editBook(b, { onSaved } = {}) {
       <label class="bc-field"><span>Subjects (comma-separated)</span><input name="subjects" value="${(b.subjects || []).join(', ')}" placeholder="History, Economics…"></label>
       <label class="bc-field"><span>Status</span><select name="status">${[['reading', 'Reading now'], ['want', 'Want to read'], ['paused', 'Paused'], ['finished', 'Finished']].map(([v, l]) => html`<option value="${v}" ${(b.status || 'reading') === v ? raw('selected') : ''}>${l}</option>`)}</select></label>
       <label class="bc-field"><span>Cover image link (optional)</span><input name="cover_url" type="url" value="${b.cover_url || ''}"></label>
+      <label class="bc-row bc-small" style="gap:8px;margin:0 0 14px"><input type="checkbox" name="owned" style="width:20px;height:20px" ${b.owned ? raw('checked') : ''}> I own a copy (shows in my Personal Library)</label>
       <div class="bc-row end"><button type="button" class="bc-btn ghost" data-cancel>Cancel</button><button class="bc-btn">${isNew ? 'Add to my books' : 'Save'}</button></div>
     </form>`);
   s.el.querySelector('[data-cancel]').onclick = s.close;
@@ -101,7 +102,7 @@ export function editBook(b, { onSaved } = {}) {
       ...(b.id ? { id: b.id } : {}), title: f.title.trim(), subtitle: f.subtitle.trim() || null, authors: list(f.authors),
       isbn: f.isbn.replace(/[^0-9Xx]/g, '') || null, pub_year: +f.pub_year || null, publisher: f.publisher.trim() || null,
       total_pages: +f.total_pages || null, edition_note: f.edition_note.trim() || null, subjects: list(f.subjects),
-      status: f.status, cover_url: f.cover_url.trim() || null,
+      status: f.status, cover_url: f.cover_url.trim() || null, owned: !!f.owned,
       ...(isNew ? { started_on: f.status === 'reading' ? new Date().toISOString().slice(0, 10) : null } : {}),
     };
     if (row.status === 'finished' && !b.finished_on) row.finished_on = new Date().toISOString().slice(0, 10);
@@ -216,7 +217,7 @@ async function bookView(main, [id], q) {
             <a class="bc-btn ghost block" href="#/teach?book=${id}">${icon('mic', 18)} Teach it back</a>
             <a class="bc-btn ghost block" href="#/tutor?book=${id}">${icon('chat', 18)} Ask the tutor about this book</a>
             <a class="bc-btn ghost block" href="#/tutor?book=${id}&mode=debate">Debate the author's argument</a>
-            ${S.books.length > 1 ? html`<button class="bc-btn ghost block" id="bk-compare">Compare with another author</button>` : ''}
+            ${studyBooks().length > 1 ? html`<button class="bc-btn ghost block" id="bk-compare">Compare with another author</button>` : ''}
           </div>
         </div>
       </div>
@@ -639,7 +640,7 @@ function linkSheet(c, l = null) {
 }
 
 function compareSheet(b) {
-  const others = S.books.filter(x => x.id !== b.id);
+  const others = studyBooks().filter(x => x.id !== b.id);
   const s = sheet(html`<h2>Compare authors</h2><p class="bc-muted">The tutor will compare the two books' arguments — agreements, disagreements, assumptions and evidence — using what you've scanned and the concepts you've saved, and it will say when it's going beyond them.</p>
     <label class="bc-field"><span>Compare ${b.title} with</span><select id="cmp">${others.map(o => html`<option value="${o.id}">${o.title}</option>`)}</select></label>
     <div class="bc-row end"><button class="bc-btn" id="cmp-go">Compare</button></div>`);

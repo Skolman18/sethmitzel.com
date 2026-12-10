@@ -79,6 +79,7 @@ export const plural = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`;
 // Tiny inline icons (stroke, currentColor).
 const I = {
   home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+  shelf: '<path d="M3 20h18M3 4v16M21 4v16"/><path d="M6 19V9h3v10M10 19V7h3v12M14.5 19l2-10 3 .6-2 9.9"/>',
   books: '<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.5-1 3 15.5-3.5 1z"/>',
   learn: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
