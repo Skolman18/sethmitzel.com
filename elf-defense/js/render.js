@@ -98,11 +98,12 @@ export class Renderer {
     for (let i = 0; i < 260; i++) {
       const x = -BLEED + rnd() * (W + BLEED * 2), y = -BLEED + rnd() * (H + BLEED * 2);
       if (x > -20 && x < W + 20 && y > -20 && y < H + 20) continue;
-      edge.push({ t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
+      const k = MAP.theme === 'candy' ? rnd() : 0;
+      edge.push(MAP.theme === 'candy' ? (k < 0.45 ? { t: 'lollitree', x, y, v: Math.floor(k * 7) } : { t: 'gumdrop', x, y, v: Math.floor(k * 9), s: 1.2 }) : { t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
     }
     const key = this.rot ? (d) => -d.x : (d) => d.y;
     edge.sort((a, b) => key(a) - key(b)).forEach((d) => upright(d, () => drawDecor3D(c, d)));
-    drawGrassTufts(c);
+    drawGrassTufts(c, MAP.theme);
     drawPath(c, MAP.theme);
     // decorations (static)
     const sorted = DECOR.filter((d) => d.t !== 'elf').sort((a, b) => key(a) - key(b));
@@ -116,7 +117,7 @@ export class Renderer {
     const c = this.c;
     const R = this.R;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = '#e6eef7';
+    c.fillStyle = MAP.theme === 'candy' ? '#f8d3e2' : '#e6eef7';
     c.fillRect(0, 0, this.cv.width, this.cv.height);
     const M = this.worldMatrix();
     let sx = 0, sy = 0;

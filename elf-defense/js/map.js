@@ -73,13 +73,43 @@ const LAKE_DECOR = [
   { t: 'elf', x: 330, y: 650, b: 0 }, { t: 'elf', x: 1300, y: 300, b: 0, v: 1 }, { t: 'elf', x: 1000, y: 610, b: 0, v: 2 },
 ];
 
+// Map 3 — Candy Cane Lane (unlocks at round 50): a frosting-pink candy land with a
+// peppermint road, gumdrops, lollipop trees and a chocolate pond.
+const CANDY_PATH = [
+  [200, -140], [200, 280], [500, 280], [500, 110], [820, 110], [820, 430], [1180, 430],
+  [1180, 140], [1460, 140], [1460, 560], [1000, 560], [1000, 780], [380, 780], [380, 560], [225, 560],
+];
+const CANDY_DECOR = [
+  { t: 'choco', x: 1250, y: 705, rx: 135, ry: 62, b: 1, ell: true },
+  { t: 'sign', x: 90, y: 110, b: 22, v: 'candy' },
+  { t: 'house', x: 95, y: 290, b: 44, v: 1 },
+  { t: 'house', x: 1500, y: 835, b: 44 },
+  { t: 'house', x: 700, y: 860, b: 40, v: 2 },
+  { t: 'lollitree', x: 1560, y: 330, b: 26, v: 0 }, { t: 'lollitree', x: 1555, y: 640, b: 24, v: 1 },
+  { t: 'lollitree', x: 60, y: 830, b: 24, v: 2 }, { t: 'lollitree', x: 330, y: 40, b: 22, v: 1 },
+  { t: 'lollitree', x: 1050, y: 40, b: 22, v: 0 }, { t: 'lollitree', x: 940, y: 860, b: 22, v: 2 },
+  { t: 'lollitree', x: 40, y: 450, b: 20, v: 0 },
+  { t: 'gumdrop', x: 660, y: 45, b: 18, v: 0 }, { t: 'gumdrop', x: 705, y: 65, b: 14, v: 2, s: 0.75 },
+  { t: 'gumdrop', x: 1590, y: 60, b: 18, v: 1 }, { t: 'gumdrop', x: 520, y: 860, b: 18, v: 3 },
+  { t: 'gumdrop', x: 1100, y: 830, b: 16, v: 0 }, { t: 'gumdrop', x: 1590, y: 480, b: 14, v: 1, s: 0.8 },
+  { t: 'gumdrop', x: 1310, y: 60, b: 16, v: 3 }, { t: 'gumdrop', x: 25, y: 650, b: 14, v: 2, s: 0.8 },
+  { t: 'cupcake', x: 1410, y: 610, b: 20 }, { t: 'cupcake', x: 260, y: 860, b: 20 }, { t: 'cupcake', x: 900, y: 40, b: 18 },
+  { t: 'mint', x: 1060, y: 620, b: 0 }, { t: 'mint', x: 380, y: 850, b: 0 }, { t: 'mint', x: 1210, y: 860, b: 0 },
+  { t: 'mint', x: 1540, y: 200, b: 0 }, { t: 'mint', x: 140, y: 30, b: 0 },
+  { t: 'cane', x: 1120, y: 600, b: 0 }, { t: 'cane', x: 820, y: 850, b: 0 }, { t: 'cane', x: 1520, y: 420, b: 0 },
+  { t: 'cane', x: 590, y: 70, b: 0 }, { t: 'cane', x: 160, y: 420, b: 0 },
+  { t: 'elf', x: 1380, y: 800, b: 0 }, { t: 'elf', x: 760, y: 50, b: 0, v: 1 }, { t: 'elf', x: 300, y: 720, b: 0, v: 2 },
+];
+
 export const MAPS = {
   village: { id: 'village', name: 'North Pole Village', blurb: 'A long, winding path through the village.', unlockRound: 0,
     theme: 'snow', path: VILLAGE_PATH, workshop: { x: 1500, y: 760, w: 170, h: 150 }, decor: VILLAGE_DECOR },
   lake: { id: 'lake', name: 'Frozen Lake Crossing', blurb: 'A shorter path around a frozen lake. Less room, less time.', unlockRound: 40,
     theme: 'ice', path: LAKE_PATH, workshop: { x: 990, y: 745, w: 170, h: 150, flip: true }, decor: LAKE_DECOR },
+  candy: { id: 'candy', name: 'Candy Cane Lane', blurb: 'A peppermint road through candy land, past a chocolate pond.', unlockRound: 50,
+    theme: 'candy', path: CANDY_PATH, workshop: { x: 130, y: 590, w: 170, h: 150, flip: true }, decor: CANDY_DECOR },
 };
-export const MAP_ORDER = ['village', 'lake'];
+export const MAP_ORDER = ['village', 'lake', 'candy'];
 
 // Is a point inside a pocket of the track (path on at least 3 of 4 sides)?
 // Nothing decorative is allowed there, so those spots stay open for towers.

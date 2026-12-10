@@ -7,7 +7,7 @@ import { Renderer, towerPortrait } from './render.js?v=18';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=18';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
-import { Store, ACHIEVEMENTS, MAP_UNLOCK_ROUND } from './storage.js';
+import { Store, ACHIEVEMENTS, MAP_ACH } from './storage.js';
 import { MAPS, MAP_ORDER } from './map.js';
 
 const $ = (id) => document.getElementById(id);
@@ -195,7 +195,7 @@ function hookGame(g) {
     store.saveCampaign(campaignSave(g));
     toast(`<b>Round ${round} complete!</b> +$${fmt(bonus)}`);
     while (pendingAch.length) achToast(pendingAch.shift());
-    for (const id of res.achievements) if (id !== 'snowbox' && id !== 'lakeMap') achToast(id);
+    for (const id of res.achievements) if (id !== 'snowbox' && !Object.values(MAP_ACH).includes(id)) achToast(id);
     if (res.snowbox) snowboxUnlockedModal();
     if (res.newMap) setTimeout(() => newMapModal(res.newMap), res.snowbox ? 400 : 0);
     if (!res.snowbox && !res.newMap) nextRoundBanner(round + 1);
@@ -863,7 +863,7 @@ async function leaderboardModal(after) {
     const rows = await topScores();
     const el = $('board'); if (!el) return;
     if (!rows || !rows.length) { el.innerHTML = '<li class="board-msg">No scores yet. Be the first name on the sign!</li>'; return; }
-    el.innerHTML = rows.map((r, i) => `<li class="${r.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="rd">R${r.round}${r.map === 'lake' ? ' ❄' : ''}</span><span class="sc">${fmt(r.score)}</span></li>`).join('');
+    el.innerHTML = rows.map((r, i) => `<li class="${r.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="rd">R${r.round}${r.map === 'lake' ? ' ❄' : r.map === 'candy' ? ' 🍭' : ''}</span><span class="sc">${fmt(r.score)}</span></li>`).join('');
   } catch (e) {
     const el = $('board'); if (el) el.innerHTML = `<li class="board-msg">${esc(e.message || 'Could not reach the leaderboard.')}</li>`;
   }
@@ -874,15 +874,18 @@ function mapPreview(m) {
   const cv = document.createElement('canvas'); const dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = 320 * dpr; cv.height = 180 * dpr; cv.className = 'map-prev';
   const c = cv.getContext('2d'); c.scale(dpr * 0.2, dpr * 0.2);
-  c.fillStyle = m.theme === 'ice' ? '#dcecf8' : '#eef4fa'; c.fillRect(0, 0, 1600, 900);
+  c.fillStyle = m.theme === 'ice' ? '#dcecf8' : m.theme === 'candy' ? '#fbd9e7' : '#eef4fa'; c.fillRect(0, 0, 1600, 900);
   for (const d of m.decor) {
     if (d.t === 'pond') { c.fillStyle = '#8fcff2'; c.beginPath(); c.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'pine' || d.t === 'xmasTree') { c.fillStyle = '#2a8a49'; c.beginPath(); c.arc(d.x, d.y, 22 * (d.s || 1.4), 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'house') { c.fillStyle = '#b5162d'; c.fillRect(d.x - 40, d.y - 30, 80, 60); }
+    else if (d.t === 'choco') { c.fillStyle = '#6e3518'; c.beginPath(); c.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2); c.fill(); }
+    else if (d.t === 'lollitree' || d.t === 'gumdrop' || d.t === 'cupcake') { c.fillStyle = ['#ff4f7b', '#38c172', '#4aa3ff', '#ffcf33'][(d.v || 0) % 4]; c.beginPath(); c.arc(d.x, d.y - (d.t === 'lollitree' ? 40 : 0), d.t === 'lollitree' ? 26 : 18, 0, Math.PI * 2); c.fill(); }
   }
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); m.path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.strokeStyle = '#7f8a96'; c.lineWidth = 80; c.stroke(); c.strokeStyle = m.theme === 'ice' ? '#bfe3f6' : '#ffffff'; c.lineWidth = 56; c.stroke();
+  c.strokeStyle = m.theme === 'candy' ? '#6b3419' : '#7f8a96'; c.lineWidth = 80; c.stroke(); c.strokeStyle = m.theme === 'ice' ? '#bfe3f6' : '#ffffff'; c.lineWidth = 56; c.stroke();
+  if (m.theme === 'candy') { c.lineCap = 'butt'; c.setLineDash([30, 34]); c.strokeStyle = '#e8304f'; c.lineWidth = 48; c.stroke(); c.setLineDash([]); }
   const w = m.workshop; c.fillStyle = '#c23a2c'; c.fillRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h);
   return cv;
 }
@@ -891,13 +894,13 @@ function mapPicker(mode) {
     const m = MAPS[id], open = store.mapUnlocked(id), best = (store.data.bestByMap || {})[id] || 0;
     return `<button class="map-card ${open ? '' : 'locked'}" data-map="${id}" ${open ? '' : 'aria-disabled="true"'}>
       <span class="pv"></span><b>${esc(m.name)}</b><span>${esc(m.blurb)}</span>
-      <em>${open ? (best ? `Best: round ${best}` : 'New') : `Locked: reach round ${MAP_UNLOCK_ROUND}`}</em></button>`;
+      <em>${open ? (best ? `Best: round ${best}` : 'New') : `Locked: reach round ${m.unlockRound}`}</em></button>`;
   }).join('');
   modal(`<h2>Choose a map</h2><p>${mode === 'snowbox' ? 'Pick a map to experiment on.' : 'Where will you defend the North Pole?'}</p><div class="maps">${cards}</div><div class="actions"><button class="btn" data-close>Cancel</button></div>`);
   document.querySelectorAll('.map-card').forEach((b) => {
     b.querySelector('.pv').replaceWith(mapPreview(MAPS[b.dataset.map]));
     b.onclick = () => {
-      if (b.classList.contains('locked')) { audio.play('deny'); toast(`Reach round ${MAP_UNLOCK_ROUND} to unlock ${MAPS[b.dataset.map].name}.`); return; }
+      if (b.classList.contains('locked')) { audio.play('deny'); toast(`Reach round ${MAPS[b.dataset.map].unlockRound} to unlock ${MAPS[b.dataset.map].name}.`); return; }
       audio.play('click'); closeModal(true);
       if (mode === 'campaign') store.clearCampaign();
       startGame(mode, null, b.dataset.map);
@@ -914,7 +917,8 @@ function newMapModal(id) {
     <p class="small">Your current campaign keeps going right here.</p>
     <div class="actions"><button class="btn btn-primary" data-close>Keep defending</button></div>`);
   document.querySelector('.maps.one .pv').replaceWith(mapPreview(m));
-  if (store.unlock('lakeMap')) setTimeout(() => achToast('lakeMap'), 400);
+  const ach = MAP_ACH[id];
+  if (ach && store.unlock(ach)) setTimeout(() => achToast(ach), 400);
 }
 
 // ------------------------------------------------------------------ snowbox panel

@@ -339,7 +339,7 @@ test('every map has a clean layout: nothing blocking sits on the path', () => {
         for (let a = 0; a < 6.28; a += 0.1) assert(nearestOnPath(d.x + Math.cos(a) * d.rx, d.y + Math.sin(a) * d.ry).dist > PATH_WIDTH / 2, `${id}: lake on path`);
       } else assert(nearestOnPath(d.x, d.y).dist > PATH_WIDTH / 2 + 4, `${id}: ${d.t} at ${d.x},${d.y} sits on the path`);
     }
-    assert(WAYPOINTS[0][0] < 0, `${id}: path must start off-screen`);
+    assert(WAYPOINTS[0][0] < 0 || WAYPOINTS[0][1] < 0, `${id}: path must start off-screen`);
   }
   setMap('village');
 });
@@ -374,6 +374,21 @@ test('Frozen Lake Crossing unlocks at round 40', () => {
   eq(st.recordRound(41, 'campaign').newMap, null);
   st.recordRound(60, 'snowbox'); eq(st.data.bestRound, 41);
 });
+test('Candy Cane Lane unlocks at round 50 (after Frozen Lake)', () => {
+  const st = new Store(new MemoryBackend());
+  st.recordRound(45, 'campaign'); assert(st.mapUnlocked('lake')); assert(!st.mapUnlocked('candy'));
+  const res = st.recordRound(50, 'campaign'); eq(res.newMap, 'candy'); assert(st.mapUnlocked('candy'));
+  assert(res.achievements.includes('candyMap'));
+});
+test('Candy Cane Lane: chocolate pond blocks building, a sensible player survives 20 rounds', () => {
+  setMap('candy');
+  eq(placementBlocked(1250, 705, 20, []), 'decor');
+  const g = new Game({ seed: 5, fx: false, map: 'candy' });
+  const bot = new Bot(g, PLAN_FOR_TESTS);
+  while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }
+  assert(g.phase !== 'over', 'died on round ' + g.round);
+  setMap('village');
+});
 
 // ---------------------------------------------------------------- leaderboard honesty
 test('deterministic math matches the built-in math', () => {
@@ -395,13 +410,13 @@ function verifiedPlay(map, rounds, midWave) {
     if (g.round === 6 && g.towers.length > 2) g.sell(g.towers[1]);
     g.startRound();
     let n = 0;
-    while (g.phase === 'wave') { g.step(STEP); if (midWave && ++n % 240 === 0) bot.act(); }
+    while (g.phase === 'wave') { g.step(STEP); if (midWave && g.phase === 'wave' && ++n % 240 === 0) bot.act(); }
     out.push({ start, v: pending, end: g.toSave() }); start = g.toSave();
   }
   return out;
 }
 test('leaderboard server replays every round exactly (moves during rounds too)', () => {
-  for (const map of ['village', 'lake']) {
+  for (const map of ['village', 'lake', 'candy']) {
     const rounds = verifiedPlay(map, 30, true);
     assert(rounds.length >= 20, 'played ' + rounds.length);
     for (const r of rounds) {
