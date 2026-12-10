@@ -820,6 +820,11 @@ function wirePostScore(score, round, map, after) {
       msg.textContent = RUN.problem || 'The leaderboard can\'t be reached right now, so this score can\'t be posted.';
       return;
     }
+    if (!RUN.checked.over && RUN.checked.round < RULES.campaignRounds) {
+      $('psCheck').textContent = '';
+      msg.textContent = 'The leaderboard replayed your moves and the game didn\'t end the same way, so this one can\'t be posted.';
+      return;
+    }
     $('psScore').textContent = fmt(RUN.checked.score);
     $('psCheck').textContent = '✓ Checked';
     $('psCheck').classList.add('ok');
@@ -1002,7 +1007,7 @@ function frame(ts) {
 requestAnimationFrame(frame);
 
 // Debug/test hook for automated browser checks.
-window.__elf = { S, store, startGame, renderer };
+window.__elf = { S, store, startGame, renderer, RUN };
 
 await loadArt();
 showMenu();
