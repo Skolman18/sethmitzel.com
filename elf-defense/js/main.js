@@ -125,6 +125,7 @@ $('btnSnowbox').onclick = () => {
   audio.play('click'); mapPicker('snowbox');
 };
 $('btnHow').onclick = () => { audio.unlock(); howToModal(); };
+$('btnGuide').onclick = () => { audio.unlock(); guideModal(); };
 $('btnAch').onclick = () => { audio.unlock(); achModal(); };
 $('btnSettings').onclick = () => { audio.unlock(); settingsModal(); };
 
@@ -266,7 +267,7 @@ function updateShop(force) {
 function selectShop(k) {
   audio.unlock();
   const g = S.game, def = TOWERS[k];
-  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}.`); return; }
+  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}. ${esc(def.blurb)}`); return; }
   if (S.placing === k) { cancelPlace(); return; }
   if (!g.canAfford(def.cost)) { audio.play('deny'); toast(`Not enough money for ${def.name} ($${fmt(def.cost)}).`); return; }
   audio.play('click');
@@ -274,7 +275,7 @@ function selectShop(k) {
   const touch = S.layout === 'lay-port' || S.layout === 'lay-land' || window.matchMedia('(pointer: coarse)').matches;
   $('placeBar').hidden = false;
   $('btnPlace').hidden = true;
-  $('placeText').textContent = touch ? `Tap the map to place ${def.name}` : `Click the map to place ${def.name} · Esc to cancel`;
+  $('placeText').textContent = `${def.name}: ${def.blurb} ` + (touch ? 'Tap the map to place it.' : 'Click the map to place it · Esc to cancel');
   updateShop(true);
 }
 
@@ -425,7 +426,7 @@ function renderInspect() {
   }).join('');
   const sv = sellValue(t);
   box.innerHTML = `<button class="grab" aria-label="Collapse or expand"></button>
-    <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div></div><button class="x" aria-label="Close">✕</button></div>
+    <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div><p class="ins-what">${esc(def.blurb)}</p></div><button class="x" aria-label="Close">✕</button></div>
     <div class="ins-body"><div class="stats">${stats}</div>${tgt}<div class="paths">${paths}</div>
     <div class="sellrow"><button class="sellbtn ${S.sellArm ? 'confirm' : ''}">${S.sellArm ? `Tap again to sell for $${fmt(sv)}` : `Sell for $${fmt(sv)}`}</button></div></div>`;
   box.querySelector('.ins-head').replaceChild(portrait(t.type, t.tiers, 96), box.querySelector('.pc'));
@@ -597,10 +598,11 @@ function pauseMenu() {
   modal(`<h2>${S.mode === 'snowbox' ? 'Snowbox' : 'Paused'}</h2>
     <p>${S.mode === 'snowbox' ? 'Sandbox play is never saved and never touches your campaign.' : `Round ${g.round} · $${fmt(g.money)} · ${fmt(g.lives)} lives. Your campaign saves automatically between rounds.`}</p>
     <div class="actions"><button class="btn btn-primary" id="mResume">Resume</button>
-    <button class="btn" id="mHow">How to Play</button><button class="btn" id="mSet">Settings</button>
+    <button class="btn" id="mGuide">Defender guide</button><button class="btn" id="mHow">How to Play</button><button class="btn" id="mSet">Settings</button>
     ${S.mode === 'campaign' ? '<button class="btn" id="mRestart">Restart campaign</button>' : '<button class="btn" id="mReset">Clear all towers</button>'}
     <button class="btn" id="mMenu">Save &amp; main menu</button></div>`, {
     mResume: () => {},
+    mGuide: () => guideModal(),
     mHow: () => howToModal(),
     mSet: () => settingsModal(),
     mRestart: () => confirmModal('Restart the campaign?', 'This wipes your current run and starts over at round 1.', 'Restart', () => { store.clearCampaign(); startGame('campaign', null, g.mapId); }),
@@ -610,6 +612,33 @@ function pauseMenu() {
       showMenu();
     },
   });
+}
+// What each defender is for, in plain words (shown in the guide, shop and upgrade panel).
+const BEST_FOR = {
+  dart: 'Your go-to early defense. Cheap, so buy a few along the path.',
+  melter: 'Tight corners where snowballs pass close by. Its heat hurts ice armor.',
+  sniper: 'Picking off the toughest snowball from anywhere on the map. Great vs. bosses.',
+  ninja: 'Camo snowballs, which most other towers can\'t see.',
+  gingerbread: 'Slowing busy rounds down so your other towers get more hits.',
+  present: 'Big clumps of snowballs. Explosions also break through ice armor.',
+  candy: 'Long straight stretches of path, where one cane can hit a whole line.',
+  wrap: 'Support. Wraps snowballs so they crawl, but does almost no damage on its own.',
+  reindeer: 'Ice-armored snowballs. Its magic orbs home in and ignore armor.',
+  cocoa: 'Making money. Later upgrades make nearby towers attack faster.',
+  workshop: 'Making money every round. It doesn\'t fight until you buy Toy Soldiers.',
+  kris: 'The late game. Santa shreds bosses and Jack Frost himself.',
+};
+function guideModal() {
+  const g = S.game;
+  const rows = TOWER_ORDER.map((k) => {
+    const d = TOWERS[k];
+    const locked = g ? !g.isUnlocked(k) : (d.unlock || 0) > Math.max(1, store.data.bestRound || 0);
+    const meta = `$${fmt(d.cost)}${d.unlock > 1 ? ` · unlocks at round ${d.unlock}` : ' · available from the start'}`;
+    return `<div class="guide-row ${locked ? 'locked' : ''}" data-k="${k}"><span class="pc"></span><div><b>${esc(d.name)}</b><div class="meta">${meta}</div><div class="what">${esc(d.blurb)}</div><div class="best"><b style="display:inline;color:inherit;font-size:inherit">Best for:</b> ${esc(BEST_FOR[k] || '')}</div></div></div>`;
+  }).join('');
+  if (g && !S.paused) { S.paused = true; S.pausedForModal = true; }
+  modal(`<h2>Defenders</h2><p>What each figurine does and when to use it.</p><div class="guide-list">${rows}</div><div class="actions"><button class="btn btn-primary" data-close>Got it</button></div>`);
+  document.querySelectorAll('.guide-row').forEach((r) => r.querySelector('.pc').replaceWith(portrait(r.dataset.k, [0, 0, 0], 64)));
 }
 function howToModal() {
   modal(`<div class="howto"><h2>How to play</h2>

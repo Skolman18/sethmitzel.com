@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .menu-buttons .btn-primary:hover { background: var(--red-l); }
 .menu-buttons .btn:not(.btn-primary) { background: transparent; color: #fff; }
 .menu-buttons .btn:not(.btn-primary):hover { background: rgba(255,255,255,.12); }
-.menu-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.menu-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .menu-row .btn { padding: 9px 6px; font-size: 14px; }
 .btn-snowbox { display: flex; flex-direction: column; align-items: center; gap: 2px; border-style: dashed !important; }
 .btn-snowbox small { font-size: 12.5px; font-weight: 500; opacity: .9; }
@@ -304,3 +304,14 @@ body.has-sel.lay-desk .tw .pr, body.has-sel.lay-tab .tw .pr { font-size: 10.5px;
 .map-card.locked em { color: var(--red); }
 .map-prev { width: 100%; height: auto; border-radius: 5px; border: 1px solid var(--line); display: block; }
 @media (max-width: 420px) { .maps { grid-template-columns: 1fr; } }
+
+/* Defender guide */
+.guide-list { display: grid; gap: 10px; margin-top: 10px; }
+.guide-row { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 10px; border: 2px solid #f0d6da; border-radius: 8px; background: #fff; }
+.guide-row canvas { width: 64px; height: 64px; }
+.guide-row.locked canvas { opacity: .55; filter: grayscale(.4); }
+.guide-row b { display: block; font-size: 16px; }
+.guide-row .meta { font-size: 12.5px; color: #8a5a62; font-weight: 650; margin: 1px 0 3px; }
+.guide-row .what { font-size: 14px; line-height: 1.35; }
+.guide-row .best { font-size: 13px; line-height: 1.35; color: #1f6b38; margin-top: 3px; }
+.ins-what { font-size: 13px; line-height: 1.35; color: var(--ink); margin: 4px 0 0; opacity: .85; }
