@@ -1,13 +1,8 @@
 HC: Elizabeth Boysen
-OC: -
-DC: -
-ST: -
+OC: Andrew Loudenback
+DC: Kelly Scholten & Chase King
+ST: Brock Enderson
 Brett Chambers | Head Strength & Conditioning Coach
-Sophia Gardner | Head Coach
-Tim Huber | Head Coach
-Cody Schilling | Head Coach
-Nate Vogel | Head Coach
-Jerry Olszewski | Head Coach
 Kelly Scholten | Assistant /Defensive Line
 Andrew Loudenback | Quarterbacks Coach
 Chase King | Linebackers/Camp Coordinator
@@ -17,11 +12,3 @@ Ryan McFadden | Offensive Line
 Mike Bond | Defensive Backs
 Zach Brooks | Running Backs
 Joe Nordin | Kickers/Punters
-Mike Krsnak | Head Coach
-Garrett Raboin | Head Coach
-Brandon Barkus | Head Coach
-Colleen Powers | Head Coach
-Andrew Makepeace | Head Coach
-Marc Kurtz | Head Coach
-Erika Bute | Head Coach
-Jason Reitmeier | Head Coach

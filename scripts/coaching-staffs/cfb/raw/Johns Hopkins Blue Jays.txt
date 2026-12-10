@@ -1,8 +1,7 @@
 HC: Bobby Van Allen
-OC: -
-DC: -
+OC: Alex Horvatits
+DC: BJ Hill
 ST: -
-Dan Wodicka | Head Coach of Football
 Alex Horvatits | Quarterbacks
 BJ Hill | Defensive Backs
 Joe Costadina | Wide Receivers
@@ -12,4 +11,3 @@ Luke Schuermann | Defensive Line
 Hugh Wolf | Linebackers
 Derrick Mason | Defensive Assistant
 Chris Fallon | Assistant Defensive Line Coach
-Peter Milliman | Head Coach of Men's Lacrosse

@@ -1,4 +1,4 @@
-2026-12-10T13:55:38.549543Z
+2026-12-10T13:58:32.434380Z
 FBS Augustana (SD) Vikings: no season article
 FBS Saint John's Johnnies: no season article
 FBS Bethel Royals: no season article
@@ -10,21 +10,6 @@ FBS Wisconsin–Whitewater Warhawks: no season article
 FBS Wisconsin–La Crosse Eagles: no season article
 FBS Mary Hardin–Baylor Crusaders: no season article
 FBS Johns Hopkins Blue Jays: no season article
-FBS Butler Bulldogs: head coach - -> Kevin Lynch
-FBS Davidson Wildcats: head coach - -> Saj Thakkar
-FBS Dayton Flyers: head coach - -> Trevor Andrews
-FBS Marist Red Foxes: head coach - -> Mike Willis
-FBS Morehead State Eagles: head coach - -> Jason Woodman
-FBS Presbyterian Blue Hose: head coach - -> Matt Rahl
-FBS San Diego Toreros: head coach - -> Brandon Moore
-FBS St. Thomas Tommies: head coach - -> Glenn Caruso
-FBS Stetson Hatters: head coach - -> Michael Jasper
-FBS Valparaiso Beacons: head coach - -> Andy Waddle
-FBS Mercer Bears: head coach - -> Joel Taylor
-FBS Villanova Wildcats: head coach - -> Mark Ferrante
-FBS Holy Cross Crusaders: head coach - -> Dan Curran
-FBS Harvard Crimson: head coach - -> Andrew Aurich
-FBS Yale Bulldogs: head coach - -> Kevin Cahill
 FBS: 45 schools changed
 cfb sites: 177 of 187 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   f'{dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC: {updated} of {len(teams)} schools updated from official sites\n' + '\n'.join(log) + '\n')

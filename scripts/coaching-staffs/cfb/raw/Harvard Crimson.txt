@@ -1,6 +1,6 @@
 HC: Andrew Aurich
-OC: -
-DC: -
+OC: Mickey Fein
+DC: Scott Larkee
 ST: -
 Andrew Aurich | for Harvard Football
 Mickey Fein | Assistant - , Quarterbacks
@@ -14,5 +14,4 @@ Michael Buchanan | Quality Control Assistant
 James Dillon | Quality Control Assistant
 Ben Entner | Quality Control Assistant
 Eric Ledogar | Quality Control Assistant
-Nolan Kelly | Financial Analyst
-Jennifer Callahan | Senior Human Resources Consultant
+James Frazier | Director of Strength & Conditioning

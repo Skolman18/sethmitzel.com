@@ -1,8 +1,7 @@
 HC: Kevin Lynch
 OC: -
-DC: -
-ST: -
-Matt Frederick | Chief of Staff
+DC: Jared Heck
+ST: Joe Cheshire
 Joe Cheshire | Assistant/Safeties Coach
 Jared Heck | Linebackers Coach
 Will Patterson | Defensive Line Coach / Run Game Coordinator
@@ -12,9 +11,8 @@ Eddie Schott | Quarterbacks Coach / Recruiting Coordinator
 Alex Mitchell | Tight Ends Coach
 Tyce Ferrell | Running Backs Coach
 Jordan Grimes | Cornerbacks Coach
-Andrew Hobson | Offensive Assistant
 Myles Dais | Defensive Assistant
-Dan Wenger | Strength and Conditioning Coach (FB)
-Josh Wilkerson | Strength and Conditioning Coach (MBB)
-Bryce Small | Strength and Conditioning Coach (SB, MSOC, Cheer, Dance)
-Kelsey Morgan | Strength and Conditioning Coach (WSOC, VB)
+Andrew Hobson | Offensive Assistant
+Dan Wenger | Strength and Conditioning Coach
+Kelsey Morgan | Strength and Conditioning Coach
+Jack Nierste | Assistant
