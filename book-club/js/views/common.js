@@ -1,7 +1,8 @@
 // Pieces shared by several views.
-import { html, raw, icon, esc, toast } from '../ui.js';
+import { html, raw, icon, esc, toast, md } from '../ui.js';
 import { aiStatus, aiState, AIUnavailable } from '../api.js';
 import { S, masteryOf, memoryOf, book, chapter } from '../store.js';
+import { refStatus, CITE_LABEL } from '../sources.js';
 
 export const SRC = {
   book: ['src-book', 'From your pages'],
@@ -68,3 +69,20 @@ export function pagesToSource(pages) {
 
 export function bookTitleShort(b) { return b ? b.title : ''; }
 export { aiState };
+
+// A small badge saying whether a page reference is checked against a confirmed scan.
+export function citeBadge(status, ref = '') {
+  const cls = { verified: 'cite-ok', unverified: 'cite-warn', outside: 'cite-out', none: 'cite-none' }[status] || 'cite-none';
+  const word = { verified: 'verified', unverified: 'not verified', outside: 'outside the book', none: 'no source' }[status] || 'no source';
+  return html`<span class="bc-cite ${cls}" title="${CITE_LABEL[status] || ''}">${ref ? `p. ${ref} · ` : ''}${word}</span>`;
+}
+
+// Markdown text with every "(p. N)" marked verified / not verified against the confirmed pages.
+// md() escapes the text first, so the only thing replaced here is the page number we matched.
+export function mdCited(text, verified) {
+  const h = String(md(text));
+  return raw(h.replace(/\((?:pp?\.|page|pages)\s*(\d{1,5}(?:\s*[-–—]\s*\d{1,5})?)\)/gi, (_, ref) => {
+    const st = refStatus(ref, verified);
+    return `<span class="bc-cite ${st === 'verified' ? 'cite-ok' : 'cite-warn'}" title="${CITE_LABEL[st]}">p. ${ref.replace(/[^\d–—-]/g, '')}${st === 'verified' ? ' ✓' : ' · not verified'}</span>`;
+  }));
+}

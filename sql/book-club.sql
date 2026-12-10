@@ -1,5 +1,7 @@
 -- Book Club (sethmitzel.com/book-club/) — applied to Supabase project sethmitzel-polls (yrkwfjhmlueelbqxveqo)
 -- as migration "book_club_schema".
+-- This is the ORIGINAL schema. Later changes are versioned migrations in sql/book-club-migrations/ (0006 onward);
+-- read that folder's README before changing anything here.
 --
 -- Uses the same username + password accounts as the Playoff Predictor (pp.accounts / pp._account(token)).
 -- All Book Club tables live in the private `bc` schema: not exposed by the API, RLS on with no policies.

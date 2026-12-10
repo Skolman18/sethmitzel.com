@@ -49,6 +49,13 @@ export const db = {
   save: (table, rows) => rpc('bc_save', { p_token: tok(), p_table: table, p_rows: Array.isArray(rows) ? rows : [rows] }),
   del: (table, ids) => rpc('bc_delete', { p_token: tok(), p_table: table, p_ids: Array.isArray(ids) ? ids : [ids] }),
   prefs: data => rpc('bc_save_prefs', { p_token: tok(), p_data: data }),
+  // One atomic call: validates, schedules with FSRS-6 and saves review + memory together. Safe to retry with the same key.
+  // extra: { quiz_response: {...} } or { teachback: {...} } — saved in the same transaction as the review.
+  recordAnswer: (conceptId, { score, confidence = null, hinted = false, kind = 'review', detail = {}, key, extra = null }) =>
+    rpc('bc_record_answer', { p_token: tok(), p_concept: conceptId, p_score: score, p_confidence: confidence, p_hinted: !!hinted, p_kind: kind, p_detail: detail || {}, p_client_key: key, p_extra: extra }),
+  startQuiz: ({ title, kind, book = null, pathway = null, questionIds = [] }) =>
+    rpc('bc_start_quiz', { p_token: tok(), p_title: title, p_kind: kind, p_book: book, p_pathway: pathway, p_question_ids: questionIds }),
+  introduce: ids => rpc('bc_introduce', { p_token: tok(), p_ids: ids }),
   pageText: (book, chapter = null) => rpc('bc_page_text', { p_token: tok(), p_book: book, p_chapter: chapter }),
   exportAll: () => rpc('bc_export', { p_token: tok() }, { timeout: 60000 }),
   deleteEverything: confirm => rpc('bc_delete_everything', { p_token: tok(), p_confirm: confirm }),

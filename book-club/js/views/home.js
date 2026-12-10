@@ -1,5 +1,6 @@
 import { html, raw, icon, cover, fmtDate, plural } from '../ui.js';
-import { S, dueCards, newConcepts, masteryOf, memoryOf, concept, book, studyDays } from '../store.js';
+import { S, dueCards, newConcepts, masteryOf, memoryOf, concept, book, studyDays, planInput, savePrefs } from '../store.js';
+import { dailyPlan } from '../plan.js';
 import { LEVEL_SHORT } from './common.js';
 
 function greeting() {
@@ -44,10 +45,10 @@ export function render(main) {
       <div class="bc-eyebrow">Today's learning</div>
       <h2>${due.length ? html`${plural(due.length, 'concept')} ready for review` : fresh.length ? 'Nothing due — time for something new' : 'You’re all caught up'}</h2>
       <p class="bc-muted">${due.length ? 'Recalling these now, just as they start to fade, is what makes them stick.' : fresh.length ? html`${plural(Math.min(fresh.length, +(S.prefs.new_per_day || 4)), 'new concept')} waiting to be introduced.` : 'Add a book or scan a few pages to give yourself something to learn.'}</p>
-      <div class="bc-session-pick" role="group" aria-label="Session length">
-        ${[[5, '3 recalls + 1 concept'], [10, 'review + explain + apply'], [20, 'review, new material, teach-back'], [30, 'deep session + cumulative']].map(([m, d]) => html`<button data-min="${m}" class="${m === min ? 'on' : ''}"><b>${m}</b><small>min</small></button>`)}
+      <div class="bc-session-pick" role="group" aria-label="How much time do you have?">
+        ${[5, 10, 20, 30].map(m => html`<button data-min="${m}" class="${m === min ? 'on' : ''}" aria-pressed="${m === min}"><b>${m}</b><small>min</small></button>`)}
       </div>
-      <p class="bc-small bc-muted" id="sess-desc"></p>
+      <div id="plan" aria-live="polite"></div>
       <a class="bc-btn big block" id="sess-go" href="#/study/session?min=${min}">${icon('study')} Start ${min}-minute session</a>
       <p class="bc-small bc-muted" style="margin:10px 0 0">A short session counts. Every recall strengthens the memory.</p>
     </section>
@@ -85,13 +86,17 @@ export function render(main) {
     <div class="bc-card"><ul class="bc-list">${recent.map(r => html`<li><div class="bc-item" style="cursor:default"><span class="bc-dot" style="background:${raw(r.ok === false ? '#c9b27f' : '#3d6450')}"></span><span class="grow"><b>${r.t}: ${r.c}</b><small>${fmtDate(r.at)}${r.score != null ? ` · ${Math.round(r.score * 100)}%` : ''}</small></span></div></li>`)}</ul></div></section>` : ''}
   `);
 
-  const desc = { 5: 'Three quick recall questions and one concept review.', 10: 'Five review questions, one deeper explanation and one application question.', 20: 'Review older concepts, learn a few new ones, a short quiz and one teach-back.', 30: 'A deeper session that mixes in cumulative review from all your books.' };
+  const KIND = { recall: 'Review', intro: 'New', explain: 'Explain why', apply: 'Apply it', teach: 'Teach it back', cumulative: 'Older idea' };
   const setMin = m => {
-    main.querySelectorAll('[data-min]').forEach(b => b.classList.toggle('on', +b.dataset.min === m));
+    main.querySelectorAll('[data-min]').forEach(b => { b.classList.toggle('on', +b.dataset.min === m); b.setAttribute('aria-pressed', String(+b.dataset.min === m)); });
+    const p = dailyPlan(planInput(), { minutes: m });
     main.querySelector('#sess-go').href = `#/study/session?min=${m}`;
     main.querySelector('#sess-go').innerHTML = `${icon('study')} Start ${m}-minute session`;
-    main.querySelector('#sess-desc').textContent = desc[m];
+    main.querySelector('#sess-go').classList.toggle('disabled', !p.steps.length);
+    main.querySelector('#plan').innerHTML = String(html`<p class="bc-small">${p.summary}</p>
+      ${p.steps.length ? html`<details class="bc-plan"><summary class="bc-small">What's in it, and why</summary><ol class="bc-ml bc-small">${p.steps.map(st => html`<li><b>${KIND[st.kind]}${st.name ? `: ${st.name}` : ''}</b> <span class="bc-muted">(~${st.minutes} min)</span><br><span class="bc-muted">${st.reason}</span></li>`)}</ol></details>` : ''}
+      ${p.linksToReview ? html`<p class="bc-small"><a href="#/library/map?show=suggested">${p.linksToReview} suggested connection${p.linksToReview > 1 ? 's' : ''} to look over</a> when you have a minute.</p>` : ''}`);
   };
-  main.querySelectorAll('[data-min]').forEach(b => b.onclick = () => setMin(+b.dataset.min));
+  main.querySelectorAll('[data-min]').forEach(b => b.onclick = () => { setMin(+b.dataset.min); if (!S.cached) savePrefs({ session_min: +b.dataset.min }).catch(() => {}); });
   setMin(min);
 }

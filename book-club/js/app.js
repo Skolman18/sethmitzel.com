@@ -1,7 +1,7 @@
 // Book Club — app shell, sign-in, navigation and routing.
 import { auth, db, whenSignedOut, aiStatus, aiState } from './api.js';
 import { html, raw, $, $$, toast, icon, esc } from './ui.js';
-import { S, load, loadCached } from './store.js';
+import { S, load, loadCached, clearCache, resetState, savePrefs } from './store.js';
 import * as Home from './views/home.js';
 import * as Books from './views/books.js';
 import * as Scan from './views/scan.js';
@@ -16,7 +16,7 @@ const NAV = [
   { href: '#/books', label: 'My Books', short: 'Books', icon: 'books', match: /^#\/(books|book|scan)/ },
   { href: '#/learn', label: 'Learn Anything', short: 'Learn', icon: 'compass', match: /^#\/learn/ },
   { href: '#/library', label: 'Knowledge Library', short: 'Library', icon: 'library', match: /^#\/(library|concept|questions|journal)/ },
-  { href: '#/study', label: 'Study & Review', short: 'Study', icon: 'study', match: /^#\/(study|quiz|teach|tutor)/ },
+  { href: '#/study', label: 'Study & Review', short: 'Study', icon: 'study', match: /^#\/(study|quiz|teach|tutor|apply)/ },
   { href: '#/progress', label: 'Progress', icon: 'progress', match: /^#\/progress/ },
 ];
 
@@ -35,6 +35,7 @@ const ROUTES = [
   [/^\/quiz\/results\/([\w-]+)$/, Study.results],
   [/^\/teach$/, Teach.render],
   [/^\/tutor$/, Teach.tutor],
+  [/^\/apply$/, Teach.apply],
   [/^\/library$/, Library.render],
   [/^\/library\/map$/, Library.map],
   [/^\/questions$/, Library.questions],
@@ -129,6 +130,8 @@ function gate(msg = '') {
     btn.disabled = true;
     try {
       const r = await (mode === 'up' ? db.signup : db.login)(String(f.get('u')).trim(), String(f.get('p')));
+      if (auth.user && auth.user !== r.username) clearCache();
+      resetState();
       auth.set(r.token, r.username);
       await start();
     } catch (err) {
@@ -140,23 +143,31 @@ function gate(msg = '') {
 async function start() {
   if (!auth.token) return gate();
   const app = $('#app');
-  const cached = loadCached();
+  const cached = loadCached(auth.user);
   app.innerHTML = String(shell());
-  app.addEventListener('click', e => { if (e.target.closest('[data-theme-toggle]')) toggleTheme(); });
+  app.onclick = e => { if (e.target.closest('[data-theme-toggle]')) toggleTheme(); };
   if (!cached) $('#main').innerHTML = '<div class="bc-loading"><span class="bc-spin"></span> Opening your library…</div>';
   else route();
   try { await load(); }
   catch (e) {
     if (!auth.token) return gate('You were signed out. Sign in again.');
-    if (!cached) { $('#main').innerHTML = String(html`<div class="bc-card"><h2>Can't reach your library</h2><p>${e.message}</p><button class="bc-btn" onclick="location.reload()">Try again</button></div>`); return; }
-    toast('Offline — showing your last saved copy.', 'error');
+    if (!cached) { $('#main').innerHTML = String(html`<div class="bc-card"><h2>Can't reach your library</h2><p>${e.message}</p><button class="bc-btn" id="reload">Try again</button></div>`); $('#reload').onclick = () => location.reload(); return; }
+    toast('Offline — showing your last saved copy. Changes can\u2019t be saved until you reconnect.', 'error');
+    document.body.classList.add('bc-offline');
   }
+  // remember the learner's time zone so "today" and due dates follow their clock
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz && !S.cached && S.prefs.tz !== tz) savePrefs({ tz }).catch(() => {}); } catch { /* old browser */ }
+  window.removeEventListener('hashchange', route);
   window.addEventListener('hashchange', route);
   route();
   aiStatus();
 }
 
-whenSignedOut(() => gate('You were signed out. Sign in again.'));
-export async function signOut() { await db.logout(); auth.clear(); try { localStorage.removeItem('bc-cache'); } catch { /* off */ } location.hash = ''; gate(); }
+whenSignedOut(() => { clearCache(); resetState(); gate('You were signed out. Sign in again.'); });
+export async function signOut() { try { await db.logout(); } catch { /* signed out locally anyway */ } auth.clear(); clearCache(); resetState(); location.hash = ''; gate(); }
+
+// broken / placeholder cover images fall back to the drawn cloth cover
+document.addEventListener('error', e => { if (e.target?.classList?.contains('bc-cover-img')) e.target.remove(); }, true);
+document.addEventListener('load', e => { if (e.target?.classList?.contains('bc-cover-img') && e.target.naturalWidth < 20) e.target.remove(); }, true);
 export { aiState };
 start();

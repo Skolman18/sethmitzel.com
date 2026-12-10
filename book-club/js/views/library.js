@@ -54,66 +54,133 @@ function mini() {
   return html`<svg viewBox="0 0 100 68" class="bc-chart" style="margin-top:8px" aria-hidden="true">${pts.slice(1).map((p, i) => i % 2 ? '' : html`<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${p[0]}" y2="${p[1]}" stroke="var(--sage)" stroke-width=".4"/>`)}${pts.map((p, i) => html`<circle cx="${p[0]}" cy="${p[1]}" r="${1.6 + (i % 3)}" fill="${raw(LEVEL_COLORS[2 + (i % 6)])}"/>`)}</svg>`;
 }
 
-// ---------------- map (force layout on a canvas, tap a node to see it) ----------------
-export function map(main) {
-  const nodes = S.concepts.map(c => ({ c, x: Math.random() * 800, y: Math.random() * 600, vx: 0, vy: 0, lvl: memoryOf(c.id) ? masteryOf(c).level : 2, src: c.book_id || c.pathway_id || 'none' }));
-  const idx = Object.fromEntries(nodes.map((n, i) => [n.c.id, i]));
-  const edges = S.links.filter(l => idx[l.a] != null && idx[l.b] != null).map(l => ({ a: idx[l.a], b: idx[l.b], l }));
-  // concepts from the same chapter/book attract weakly (dotted), so groups form even before you link things
-  const sources = [...new Set(nodes.map(n => n.src))];
+// ---------------- map (force layout on a canvas, plus a readable list) ----------------
+// Solid lines: connections you made or accepted. Dashed: AI suggestions you haven't reviewed. Rejected: hidden.
+export function map(main, _, q = {}) {
+  const sources = [...new Set(S.concepts.map(c => c.book_id || c.pathway_id || 'none'))];
+  const srcName = s => getBook(s)?.title || S.pathways.find(p => p.id === s)?.title || 'Other';
   const palette = ['#243B32', '#B59A65', '#5b4330', '#6e8a74', '#8c7444', '#2e3d52', '#7a3e3e'];
+  const f = { src: q.src || '', show: q.show === 'suggested' ? 'suggested' : q.show === 'accepted' ? 'accepted' : 'both', focus: q.focus || '', view: q.view === 'list' ? 'list' : 'map' };
+  const linkOk = l => l.status !== 'rejected' && (f.show === 'both' || (f.show === 'accepted' ? l.status !== 'suggested' : l.status === 'suggested'));
+  let concepts = S.concepts.filter(c => !f.src || (c.book_id || c.pathway_id || 'none') === f.src);
+  let links = S.links.filter(linkOk);
+  if (f.focus) {
+    const near = new Set([f.focus, ...links.filter(l => l.a === f.focus || l.b === f.focus).flatMap(l => [l.a, l.b])]);
+    concepts = S.concepts.filter(c => near.has(c.id));
+  }
+  const ids = new Set(concepts.map(c => c.id));
+  links = links.filter(l => ids.has(l.a) && ids.has(l.b));
+  const qs = o => '#/library/map?' + new URLSearchParams(Object.entries({ ...f, ...o }).filter(([, v]) => v && v !== 'both' && v !== 'map'));
+  const pending = S.links.filter(l => l.status === 'suggested').length;
+
   main.innerHTML = String(html`${back('#/library', 'Knowledge Library')}
-  <div class="bc-row between" style="margin-top:10px"><div><div class="bc-eyebrow">Knowledge map</div><h1>How your knowledge connects</h1></div></div>
-  <p class="bc-muted">Solid lines are connections with a stated reason (yours or AI-suggested). Colors are sources; dot size grows with mastery. Drag to move, tap a dot to open it.</p>
-  <div class="bc-chips" style="margin-bottom:12px">${sources.map((s, i) => html`<span class="bc-tag" style="background:transparent;border:1px solid var(--rule)"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${raw(palette[i % palette.length])}"></i> ${getBook(s)?.title || S.pathways.find(p => p.id === s)?.title || 'Other'}</span>`)}</div>
-  ${nodes.length ? html`<canvas class="bc-map" id="map"></canvas><div id="map-info" style="margin-top:14px"></div>` : html`<div class="bc-card bc-empty"><h3>Nothing to map yet</h3><p>Concepts appear here as you study.</p></div>`}`);
-  if (!nodes.length) return;
+  <div style="margin-top:10px"><div class="bc-eyebrow">Knowledge map</div><h1>How your knowledge connects</h1></div>
+  <p class="bc-muted">Every line has a stated reason. <b>Solid</b> lines are connections you made or accepted; <b>dashed</b> lines are AI suggestions you haven't reviewed yet${pending ? ` (${pending})` : ''}. Dot colour is the source; size grows with mastery.</p>
+  <div class="bc-row" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <label class="bc-small">Source <select class="bc-input" id="mf-src" style="width:auto;min-height:36px"><option value="">All</option>${sources.map(s => html`<option value="${s}" ${f.src === s ? raw('selected') : ''}>${srcName(s)}</option>`)}</select></label>
+    <span class="bc-chips" role="group" aria-label="Which connections">${[['both', 'All connections'], ['accepted', 'Accepted'], ['suggested', 'Suggested']].map(([k, l]) => html`<a class="bc-chip ${f.show === k ? 'on' : ''}" href="${qs({ show: k })}">${l}</a>`)}</span>
+    <span class="bc-chips" role="group" aria-label="View">${[['map', 'Map'], ['list', 'List']].map(([k, l]) => html`<a class="bc-chip ${f.view === k ? 'on' : ''}" href="${qs({ view: k })}">${l}</a>`)}</span>
+    ${f.focus ? html`<a class="bc-chip on" href="${qs({ focus: '' })}">Focused on ${getConcept(f.focus)?.name} ✕</a>` : ''}
+  </div>
+  ${f.view === 'list' || !concepts.length ? listView(links, concepts) : html`<canvas class="bc-map" id="map" role="img" aria-label="Map of ${concepts.length} concepts and ${links.length} connections. Use the List view for a readable version."></canvas>
+    <p class="bc-small bc-muted">Drag to move. Tap a dot to see it; tap “Focus” to show only it and its neighbours.</p><div id="map-info" style="margin-top:14px"></div>`}`);
+  $('#mf-src').onchange = e => go(qs({ src: e.target.value, focus: '' }));
+  wireLinkButtons(main, () => map(main, _, q));
+  if (f.view === 'list' || !concepts.length) return;
+
+  const nodes = concepts.map(c => ({ c, x: 0, y: 0, vx: 0, vy: 0, lvl: memoryOf(c.id) ? masteryOf(c).level : 2, src: c.book_id || c.pathway_id || 'none' }));
+  const idx = Object.fromEntries(nodes.map((n, i) => [n.c.id, i]));
+  const edges = links.map(l => ({ a: idx[l.a], b: idx[l.b], l }));
   const cv = $('#map'), ctx = cv.getContext('2d');
-  let W, H, dpr, raf, scale = 1, ox = 0, oy = 0;
+  let W, H, dpr, raf;
   const size = () => { dpr = devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
   size(); addEventListener('resize', size);
   nodes.forEach(n => { n.x = W / 2 + (Math.random() - .5) * W * .6; n.y = H / 2 + (Math.random() - .5) * H * .6; });
-  let alpha = 1, drag = null, sel = null;
+  let alpha = 1, drag = null, sel = f.focus ? nodes[idx[f.focus]] : null;
   const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+  const small = W < 600;
   const step = () => {
     if (alpha > 0.01) {
+      const rep = small ? 2600 : 5200, rest = small ? 60 : 90;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy + 0.01;
-        const f = 5200 / d2; const d = Math.sqrt(d2); dx /= d; dy /= d;
-        a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f;
+        const a = nodes[i], b = nodes[j]; let dx = b.x - a.x, dy = b.y - a.y; const d2 = dx * dx + dy * dy + 0.01;
+        const fo = rep / d2; const d = Math.sqrt(d2); dx /= d; dy /= d;
+        a.vx -= dx * fo; a.vy -= dy * fo; b.vx += dx * fo; b.vy += dy * fo;
         if (a.src === b.src && d > 160) { const g = (d - 160) * 0.0008; a.vx += dx * g; a.vy += dy * g; b.vx -= dx * g; b.vy -= dy * g; }
       }
-      for (const e of edges) { const a = nodes[e.a], b = nodes[e.b]; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; const f = (d - 90) * 0.02; a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f; }
+      for (const e of edges) { const a = nodes[e.a], b = nodes[e.b]; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; const fo = (d - rest) * 0.02; a.vx += dx / d * fo; a.vy += dy / d * fo; b.vx -= dx / d * fo; b.vy -= dy / d * fo; }
       for (const n of nodes) { n.vx += (W / 2 - n.x) * 0.0012; n.vy += (H / 2 - n.y) * 0.0016; if (n !== drag) { n.x += n.vx * alpha; n.y += n.vy * alpha; } n.vx *= 0.6; n.vy *= 0.6; n.x = Math.max(14, Math.min(W - 14, n.x)); n.y = Math.max(14, Math.min(H - 14, n.y)); }
       alpha *= 0.985;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.lineWidth = 1.4;
-    for (const e of edges) { const a = nodes[e.a], b = nodes[e.b]; ctx.strokeStyle = (sel && (a === sel || b === sel)) ? css('--brass') : css('--sage'); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-    ctx.font = '600 12px Instrument Sans, sans-serif'; ctx.textAlign = 'center';
+    for (const e of edges) {
+      const a = nodes[e.a], b = nodes[e.b], sug = e.l.status === 'suggested';
+      ctx.lineWidth = sug ? 1.2 : 1.6; ctx.setLineDash(sug ? [5, 5] : []);
+      ctx.strokeStyle = (sel && (a === sel || b === sel)) ? css('--brass') : sug ? css('--ink2') : css('--sage');
+      ctx.globalAlpha = sug ? 0.6 : 1;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.font = `600 ${small ? 11 : 12}px Instrument Sans, sans-serif`; ctx.textAlign = 'center';
     for (const n of nodes) {
       const r = 4 + n.lvl * 1.3;
       ctx.fillStyle = palette[sources.indexOf(n.src) % palette.length]; ctx.globalAlpha = n.lvl <= 2 ? 0.55 : 1;
       ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-      if (n === sel) { ctx.strokeStyle = css('--brass'); ctx.lineWidth = 3; ctx.stroke(); ctx.lineWidth = 1.4; }
-      if (nodes.length < 40 || n === sel || n.lvl >= 5 || edges.some(e => nodes[e.a] === n || nodes[e.b] === n)) { ctx.fillStyle = css('--ink2'); ctx.fillText(n.c.name.length > 26 ? n.c.name.slice(0, 24) + '…' : n.c.name, n.x, n.y + r + 13); }
+      if (n === sel) { ctx.strokeStyle = css('--brass'); ctx.lineWidth = 3; ctx.stroke(); }
+      if (nodes.length < (small ? 18 : 40) || n === sel || n.lvl >= 5 || edges.some(e => nodes[e.a] === n || nodes[e.b] === n)) { ctx.fillStyle = css('--ink2'); const lim = small ? 18 : 26; ctx.fillText(n.c.name.length > lim ? n.c.name.slice(0, lim - 2) + '…' : n.c.name, n.x, n.y + r + 13); }
     }
     raf = requestAnimationFrame(step);
   };
   step();
   onLeave(() => { cancelAnimationFrame(raf); removeEventListener('resize', size); });
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const hit = (x, y) => nodes.find(n => Math.hypot(n.x - x, n.y - y) < 4 + n.lvl * 1.3 + 8);
+  const hit = (x, y) => nodes.find(n => Math.hypot(n.x - x, n.y - y) < 4 + n.lvl * 1.3 + (small ? 14 : 8));
   let moved = false;
   cv.addEventListener('pointerdown', e => { const [x, y] = at(e); drag = hit(x, y); moved = false; if (drag) cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = at(e); drag.x = x; drag.y = y; moved = true; alpha = Math.max(alpha, 0.3); });
   cv.addEventListener('pointerup', () => {
     if (drag && !moved) {
-      sel = drag; const c = drag.c, ls = linksOf(c.id);
-      $('#map-info').innerHTML = String(html`<div class="bc-card"><div class="bc-row between"><h3>${c.name}</h3><a class="bc-btn small" href="#/concept/${c.id}">Open</a></div><p class="bc-small bc-muted">${getBook(c.book_id)?.title || ''} · ${masteryOf(c).label}</p><p class="bc-read bc-small">${c.definition || ''}</p>
-        ${ls.length ? html`<ul class="bc-ml bc-small">${ls.map(l => { const o = getConcept(l.a === c.id ? l.b : l.a); return html`<li><b>${o?.name}</b> — ${l.why}</li>`; })}</ul>` : html`<p class="bc-small bc-muted">No connections yet.</p>`}</div>`);
+      sel = drag; const c = drag.c, ls = S.links.filter(l => (l.a === c.id || l.b === c.id) && linkOk(l));
+      $('#map-info').innerHTML = String(html`<div class="bc-card"><div class="bc-row between"><h3>${c.name}</h3><span class="bc-row"><a class="bc-btn small ghost" href="${qs({ focus: c.id })}">Focus</a><a class="bc-btn small" href="#/concept/${c.id}">Open</a></span></div>
+        <p class="bc-small bc-muted">${getBook(c.book_id)?.title || ''} · ${masteryOf(c).label}</p><p class="bc-read bc-small">${c.definition || ''}</p>
+        ${ls.length ? html`<ul class="bc-list">${ls.map(l => linkLine(l, c.id))}</ul>` : html`<p class="bc-small bc-muted">No connections shown.</p>`}</div>`);
+      wireLinkButtons($('#map-info'), () => map(main, _, q));
     }
     drag = null;
+  });
+}
+
+function linkLine(l, fromId = null) {
+  const A = getConcept(l.a), B = getConcept(l.b);
+  if (!A || !B) return '';
+  const o = fromId ? (l.a === fromId ? B : A) : null;
+  const srcs = (l.sources || []).filter(x => x && x.url);
+  return html`<li><div class="bc-item" style="cursor:default;align-items:flex-start"><span class="grow">
+    <b>${o ? html`<a href="#/concept/${o.id}">${o.name}</a>` : html`<a href="#/concept/${A.id}">${A.name}</a> ↔ <a href="#/concept/${B.id}">${B.name}</a>`}</b>
+    <small><span class="bc-tag">${l.relation}</span> ${l.why}</small>
+    <small>${l.status === 'suggested' ? html`<span class="bc-cite cite-warn">AI suggestion${l.confidence ? ` · ${l.confidence} confidence` : ''}</span>` : html`<span class="bc-cite cite-ok">${l.created_by === 'ai' ? 'accepted' : 'your link'}</span>`}
+      ${A.book_id !== B.book_id ? html` <span class="bc-muted">across ${getBook(A.book_id)?.title || 'Learn Anything'} and ${getBook(B.book_id)?.title || 'Learn Anything'}</span>` : ''}
+      ${srcs.map(x => html` <a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.title || 'source'}</a>`)}</small>
+    ${l.status === 'suggested' ? html`<span class="bc-row" style="margin-top:6px"><button class="bc-btn small" data-lk="accept" data-id="${l.id}">Accept</button><a class="bc-btn small ghost" href="#/concept/${A.id}">Edit</a><button class="bc-btn small quiet" data-lk="reject" data-id="${l.id}">Reject</button></span>` : ''}
+  </span></div></li>`;
+}
+
+function listView(links, concepts) {
+  if (!concepts.length) return html`<div class="bc-card bc-empty"><h3>Nothing to map yet</h3><p>Concepts appear here as you study.</p></div>`;
+  const sorted = links.slice().sort((a, b) => (a.status === 'suggested') - (b.status === 'suggested') || String(a.relation).localeCompare(b.relation));
+  return html`<div class="bc-card"><h3>${links.length} connection${links.length === 1 ? '' : 's'} between ${concepts.length} concepts</h3>
+    ${sorted.length ? html`<ul class="bc-list">${sorted.map(l => linkLine(l))}</ul>` : html`<p class="bc-muted bc-small">No connections with these filters.</p>`}</div>`;
+}
+
+function wireLinkButtons(root, refresh) {
+  root.querySelectorAll('[data-lk]').forEach(b => b.onclick = async () => {
+    const l = S.links.find(x => x.id === b.dataset.id);
+    if (!l) return;
+    try {
+      await save('concept_links', { id: l.id, status: b.dataset.lk === 'accept' ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString(), _expect_updated_at: l.updated_at });
+      toast(b.dataset.lk === 'accept' ? 'Accepted.' : 'Rejected.');
+      refresh();
+    } catch (e) { toast(e.message, 'error'); }
   });
 }
 

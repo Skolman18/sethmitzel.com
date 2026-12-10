@@ -107,5 +107,11 @@ const SHADES = ['#243B32', '#4a3426', '#2e3d52', '#5a2f2f', '#3d4a2f', '#302F2A'
 export function cover(b, size = '') {
   const shade = SHADES[[...String(b.title || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % SHADES.length];
   const fallback = html`<span class="bc-cover-cloth" style="background:${raw(shade)}"><b>${b.title}</b><small>${(b.authors || [])[0] || ''}</small></span>`;
-  return html`<span class="bc-cover ${size}">${fallback}${b.cover_url ? html`<img src="${b.cover_url}" alt="" loading="lazy" onerror="this.remove()" onload="if(this.naturalWidth<20)this.remove()">` : ''}</span>`;
+  return html`<span class="bc-cover ${size}">${fallback}${safeImg(b.cover_url) ? html`<img class="bc-cover-img" src="${safeImg(b.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
+}
+
+// Cover images: only https URLs. Broken or 1-pixel placeholder images are removed by one listener in app.js
+// (no inline onerror/onload handlers, which the Content-Security-Policy blocks).
+export function safeImg(u) {
+  try { const x = new URL(String(u || '')); return x.protocol === 'https:' ? x.href : null; } catch { return null; }
 }

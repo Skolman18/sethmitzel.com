@@ -1,4 +1,5 @@
 // Learn Anything: turn a goal into a pathway of modules with objectives, lessons, concepts and questions. Plus Research.
+import { checkSources, safeUrl } from '../sources.js';
 import { html, raw, icon, toast, md, fmtDate, plural, $, $$ } from '../ui.js';
 import { ai } from '../api.js';
 import { S, save, remove, learnerContext, memoryOf, masteryOf } from '../store.js';
@@ -41,12 +42,12 @@ export async function render(main, _, q) {
     if (!qq) return;
     if (!await aiReady(out)) return;
     const r = await withBusy(e.submitter, 'Researching…', () => ai('research', { question: qq, learner: learnerContext() }));
-    const sources = (r.sources || []).filter(s => /^https?:\/\//.test(s.url || ''));
+    const sources = checkSources(r.sources, r._cites);
     out.innerHTML = String(html`<div style="margin-top:16px"><div class="bc-read">${md(r.answer)}</div>
       ${(r.facts || []).length ? html`<h3>Established facts</h3><ul class="bc-ml bc-read">${r.facts.map(x => html`<li>${x}</li>`)}</ul>` : ''}
       ${(r.interpretations || []).length ? html`<h3>Interpretations</h3><ul class="bc-ml bc-read">${r.interpretations.map(x => html`<li>${x.view}${x.who ? html` <span class="bc-muted">— ${x.who}</span>` : ''}</li>`)}</ul>` : ''}
       ${r.uncertainty ? html`<p class="bc-note"><b>Uncertainty:</b> ${r.uncertainty}</p>` : ''}
-      <h3>Sources</h3>${sources.length ? html`<ul class="bc-ml bc-small">${sources.map(s => html`<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>${s.publisher ? ` — ${s.publisher}` : ''}${s.date ? ` (${s.date})` : ''}</li>`)}</ul>` : html`<p class="bc-small bc-muted">No web sources — this answer is from the AI's general knowledge, so treat it as a starting point and check it.</p>`}
+      <h3>Sources</h3>${sources.length ? html`<ul class="bc-ml bc-small">${sources.map(s => sourceItem(s))}</ul><p class="bc-small bc-muted"><span class="bc-cite cite-ok">found by search</span> means the link came back from the web search itself; <span class="bc-cite cite-warn">not confirmed</span> means the AI named it but the search didn't return it — check before relying on it.</p>` : html`<p class="bc-small bc-muted">No web sources — this answer is from the AI's general knowledge, so treat it as a starting point and check it.</p>`}
       <div class="bc-row"><button class="bc-btn small ghost" id="rs-save">Save to my Question Notebook</button>${srcTag('ai')}</div></div>`);
     $('#rs-save').onclick = async () => { await save('notes', { kind: 'question', body: `${qq}\n\n${r.answer}\n\n${sources.map(s => `- ${s.title}: ${s.url}`).join('\n')}`.slice(0, 19000), source: 'ai', resolved: true }); toast('Saved.'); };
   };
@@ -102,13 +103,13 @@ export async function module(main, [pid, mid]) {
   const best = S.attempts.filter(a => a.summary?.module_id === mid && a.finished_at).sort((a, b) => b.score - a.score)[0];
   if (best && best.score >= 0.7 && m.status !== 'done') { await save('modules', { id: mid, status: 'done' }); m.status = 'done'; }
   const idx = S.modules.filter(x => x.pathway_id === pid).sort((a, b) => a.ord - b.ord).findIndex(x => x.id === mid);
-  const srcs = (m.sources || []).filter(s => s.url && /^https?:/.test(s.url));
+  const srcs = (m.sources || []).map(x => ({ ...x, url: safeUrl(x.url) })).filter(x => x.url);
   main.innerHTML = String(html`${back(`#/learn/${pid}`, p.title)}
   <div class="bc-eyebrow" style="margin-top:12px">Module ${idx + 1}${m.status === 'done' ? ' · complete' : ''}</div><h1>${m.title}</h1>
   <div class="bc-card tint"><h3>By the end of this module, you should be able to:</h3><ul class="bc-ml">${(m.objectives || []).map(o => html`<li>${o}</li>`)}</ul></div>
   <div class="bc-split" style="margin-top:18px">
     <div class="bc-card" id="md-lesson">${m.lesson ? html`<div class="bc-row between"><div class="bc-eyebrow">Lesson</div>${srcTag('ai')}</div><div class="bc-read">${md(m.lesson)}</div>
-      ${srcs.length ? html`<h4 class="bc-serif">Sources</h4><ul class="bc-ml bc-small">${srcs.map(s => html`<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>${s.publisher ? ` — ${s.publisher}` : ''}${s.date ? ` (${s.date})` : ''}</li>`)}</ul>` : html`<p class="bc-small bc-muted">Written by AI from general knowledge (no web sources). Check key facts against a reliable source.</p>`}`
+      ${srcs.length ? html`<h4 class="bc-serif">Sources</h4><ul class="bc-ml bc-small">${srcs.map(s => sourceItem(s))}</ul>` : html`<p class="bc-small bc-muted">Written by AI from general knowledge (no web sources). Check key facts against a reliable source.</p>`}`
       : html`<p class="bc-muted">The lesson hasn't been written yet.</p><button class="bc-btn brass" id="md-write">${icon('bulb', 18)} Write this lesson</button><div id="md-ai"></div>`}</div>
     <div class="bc-stack">
       <div class="bc-card"><h3>Concepts</h3>${cs.length ? html`${levelBar(cs)}<ul class="bc-list" style="margin-top:10px">${cs.map(c => conceptItem(c))}</ul>` : html`<p class="bc-small bc-muted">Concepts appear once the lesson is written.</p>`}</div>
@@ -122,9 +123,9 @@ export async function module(main, [pid, mid]) {
     const btn = e.currentTarget;
     if (!await aiReady($('#md-ai'))) return;
     const r = await withBusy(btn, 'Writing the lesson (about a minute)…', () => ai('lesson', { pathway: p.title, module: m.title, objectives: m.objectives, learner: learnerContext() }, { timeout: 180000 }));
-    const sources = (r.sources || []).filter(s => /^https?:\/\//.test(s.url || ''));
+    const sources = checkSources(r.sources, r._cites);
     await save('modules', { id: mid, lesson: r.lesson, sources: sources.length ? sources : m.sources, status: 'learning' });
-    const saved = (r.concepts || []).length ? await save('concepts', r.concepts.slice(0, 15).map(c => ({ pathway_id: pid, module_id: mid, kind: ['concept', 'term', 'person', 'event', 'date', 'place'].includes(c.kind) ? c.kind : 'concept', name: String(c.name).slice(0, 200), definition: c.definition, explanation: c.explanation, why_matters: c.why_matters, example: c.example, source_kind: sources.length ? 'research' : 'ai_general', source_note: sources.length ? `From the "${m.title}" lesson, researched with web sources.` : `From the "${m.title}" lesson, written by AI from general knowledge.`, subjects: p.subjects || [] }))) : [];
+    const saved = (r.concepts || []).length ? await save('concepts', r.concepts.slice(0, 15).map(c => ({ pathway_id: pid, module_id: mid, kind: ['concept', 'term', 'person', 'event', 'date', 'place'].includes(c.kind) ? c.kind : 'concept', name: String(c.name).slice(0, 200), definition: c.definition, explanation: c.explanation, why_matters: c.why_matters, example: c.example, source_kind: sources.some(x => x.status === 'verified') ? 'research' : 'ai_general', source_note: sources.some(x => x.status === 'verified') ? `From the "${m.title}" lesson, researched with web sources.` : `From the "${m.title}" lesson, written by AI from general knowledge.`, subjects: p.subjects || [] }))) : [];
     if (saved.length) {
       if ((r.questions || []).length) {
         const byName = Object.fromEntries(saved.map(c => [c.name.toLowerCase(), c]));
@@ -137,4 +138,9 @@ export async function module(main, [pid, mid]) {
     }
     toast('Lesson ready.'); go(`#/learn/${pid}/module/${mid}`);
   });
+}
+
+function sourceItem(s) {
+  return html`<li><a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.title}</a>${s.publisher ? ` — ${s.publisher}` : ''}${s.date ? ` (${s.date})` : ''}
+    ${s.status === 'verified' ? html`<span class="bc-cite cite-ok">found by search</span>` : s.status === 'unverified' ? html`<span class="bc-cite cite-warn">not confirmed</span>` : ''}</li>`;
 }

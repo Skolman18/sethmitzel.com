@@ -3,7 +3,8 @@ import { html, raw, icon, toast, sheet, md, fmtDate, plural, $, $$ } from '../ui
 import { ai, db } from '../api.js';
 import * as G from '../grade.js';
 import * as SRS from '../srs.js';
-import { S, save, book as getBook, chapter as getChapter, concept as getConcept, questionsOf, reviewsOf, memoryOf, masteryOf, dueCards, newConcepts, record, introduce, logActivity, learnerContext, chaptersOf } from '../store.js';
+import { S, save, book as getBook, chapter as getChapter, concept as getConcept, questionsOf, reviewsOf, memoryOf, masteryOf, dueCards, newConcepts, planInput, record, introduce, newKey, logActivity, learnerContext, chaptersOf } from '../store.js';
+import { dailyPlan } from '../plan.js';
 import { srcTag, back, loading, aiReady, withBusy, aiState, aiSetupNote, conceptItem, LEVEL_SHORT } from './common.js';
 import { go, onLeave } from '../app.js';
 
@@ -115,29 +116,24 @@ export async function session(main, _, q) {
     const c = getConcept(q.only);
     if (c) { const qq = pickQuestion(c); if (qq) items.push({ t: 'q', c, q: qq }); else items.push({ t: 'intro', c, noTest: true }); }
   } else {
-    const plan = { 5: { recall: 3, intro: 1, explain: 0, apply: 0, cumul: 0, teach: 0 }, 10: { recall: 5, intro: 1, explain: 1, apply: 1, cumul: 0, teach: 0 }, 20: { recall: 8, intro: 3, explain: 1, apply: 1, cumul: 0, teach: 1 }, 30: { recall: 10, intro: 3, explain: 1, apply: 1, cumul: 3, teach: 1 } }[min] || { recall: 5, intro: 1, explain: 1, apply: 1, cumul: 0, teach: 0 };
-    const due = SRS.buildSession(dueCards(), { max: 60 }).filter(c => questionsOf(c.id).length);
-    const used = new Set();
-    const take = (c, types) => { if (used.has(c.id)) return; const qq = pickQuestion(c, { types }); if (qq) { used.add(c.id); items.push({ t: 'q', c, q: qq }); } };
-    due.slice(0, plan.recall).forEach(c => take(c));
-    // one deeper explanation and one application question from what's due (or recently learned)
-    const pool = [...due.slice(plan.recall), ...S.concepts.filter(c => memoryOf(c.id))];
-    if (plan.explain) { const c = pool.find(c => !used.has(c.id) && questionsOf(c.id).some(x => ['explain', 'why'].includes(x.type))); if (c) take(c, ['explain', 'why']); }
-    if (plan.apply) { const c = pool.find(c => !used.has(c.id) && questionsOf(c.id).some(x => x.type === 'scenario')); if (c) take(c, ['scenario']); }
-    if (plan.cumul) { // older, well-known concepts from across all books so nothing quietly fades
-      shuffle(S.concepts.filter(c => memoryOf(c.id) && !used.has(c.id) && masteryOf(c).level >= 4)).slice(0, plan.cumul).forEach(c => take(c));
+    // the session runs exactly the plan shown on Home
+    const plan = dailyPlan(planInput(), { minutes: min });
+    const later = [];
+    for (const st of plan.steps) {
+      const c = getConcept(st.conceptId);
+      if (!c) continue;
+      if (st.kind === 'intro') {
+        items.push({ t: 'intro', c, reason: st.reason });
+        const qq = pickQuestion(c, { types: ['short', 'explain', 'blank', 'mc', 'tf', 'why'] }) || pickQuestion(c);
+        if (qq) later.push({ t: 'q', c, q: qq, afterIntro: true, reason: 'Checking the new concept from earlier in this session.' });
+      } else if (st.kind === 'teach') items.push({ t: 'teach', c, reason: st.reason });
+      else {
+        const types = st.kind === 'explain' ? ['explain', 'why'] : st.kind === 'apply' ? ['scenario'] : undefined;
+        const qq = pickQuestion(c, types ? { types } : {});
+        if (qq) items.push({ t: 'q', c, q: qq, reason: st.reason, kind: st.kind });
+      }
     }
-    // new concepts: introduce now, test at the end of the session
-    const perDay = +(S.prefs.new_per_day || 4);
-    const introducedToday = S.memory.filter(m => new Date(m.first_seen).toDateString() === new Date().toDateString()).length;
-    const room = Math.max(0, Math.min(plan.intro + Math.max(0, plan.recall - items.length), perDay - introducedToday));
-    const fresh = newConcepts().slice(0, room);
-    fresh.forEach(c => items.splice(Math.min(items.length, 1 + Math.floor(Math.random() * Math.max(1, items.length))), 0, { t: 'intro', c }));
-    fresh.forEach(c => { const qq = pickQuestion(c, { types: ['short', 'explain', 'blank', 'mc', 'tf', 'why'] }); if (qq) items.push({ t: 'q', c, q: qq, afterIntro: true }); });
-    if (plan.teach && S.concepts.some(c => memoryOf(c.id))) {
-      const c = [...due, ...S.concepts.filter(x => memoryOf(x.id))].find(x => !S.teachbacks.some(t => t.concept_id === x.id && Date.now() - Date.parse(t.created_at) < 7 * 864e5));
-      if (c) items.push({ t: 'teach', c });
-    }
+    items.push(...later);
   }
   if (!items.length) {
     main.innerHTML = String(html`${back('#/study', 'Study & Review')}<div class="bc-card bc-empty" style="margin-top:16px"><h2>Nothing to review right now</h2>
@@ -202,9 +198,13 @@ async function runQueue(main, items, { title, kind, quizMeta }) {
   let attempt = null;
   if (kind === 'quiz') {
     try {
-      const [qz] = await save('quizzes', { title, kind: quizMeta.kind, book_id: quizMeta.book_id, pathway_id: quizMeta.pathway_id, question_ids: items.map(i => i.q.id).filter(Boolean) });
-      [attempt] = await save('quiz_attempts', { quiz_id: qz.id });
-    } catch (e) { toast('Couldn’t start the quiz record: ' + e.message, 'error'); }
+      const r = await db.startQuiz({ title, kind: quizMeta.kind, book: quizMeta.book_id, pathway: quizMeta.pathway_id, questionIds: items.map(i => i.q.id).filter(Boolean) });
+      attempt = r.attempt; S.attempts.unshift(attempt);
+    } catch (e) {
+      main.innerHTML = String(html`<div class="bc-card" role="alert"><h2>Couldn't start the quiz</h2><p>${e.message}</p><button class="bc-btn" id="qz-retry">Try again</button></div>`);
+      main.querySelector('#qz-retry').onclick = () => runQueue(main, items, { title, kind, quizMeta });
+      return;
+    }
   }
   let i = 0;
   const total = items.length;
@@ -216,9 +216,15 @@ async function runQueue(main, items, { title, kind, quizMeta }) {
     const it = items[i];
     main.innerHTML = String(html`<div class="bc-study">
       <div class="bc-study-top"><a class="bc-btn quiet small" href="#/study">${icon('back', 16)} End</a><div class="bc-bar"><i style="width:${(i / total * 100).toFixed(1)}%"></i></div><span class="bc-small bc-muted">${Math.min(i + 1, total)} / ${total}</span></div>
-      <div class="bc-eyebrow">${title}</div><div id="run"></div></div>`);
+      <div class="bc-eyebrow">${title}</div>${it.reason ? html`<p class="bc-small bc-muted bc-why">Why this now: ${it.reason}</p>` : ''}<div id="run"></div></div>`);
     const el = $('#run');
-    if (it.t === 'intro') return introCard(el, it.c, async () => { if (!it.noTest) await introduce(it.c.id).catch(() => {}); i++; next(); });
+    if (it.t === 'intro') return introCard(el, it.c, async () => {
+      if (!it.noTest) {
+        try { await introduce(it.c.id); }
+        catch (e) { toast('Couldn\u2019t add it to your schedule: ' + e.message + ' Try again.', 'error'); return false; }
+      }
+      i++; next(); return true;
+    });
     if (it.t === 'teach') return teachPrompt(el, it.c, () => { i++; next(); });
     runQuestion(el, it.q, {
       concept: it.c, attemptId: attempt?.id,
@@ -261,7 +267,7 @@ function introCard(el, c, done) {
     ${b ? html`<p class="bc-small bc-muted" style="margin-top:12px">${b.title}${c.page_ref ? `, ${c.page_ref}` : ''}</p>` : ''}
     <div class="bc-note green" style="margin-top:14px">Read it, then look away and say it to yourself in your own words. You'll be asked about it before this session ends.</div>
     <div class="bc-row end" style="margin-top:16px"><button class="bc-btn big" id="ok">Got it</button></div></div>`);
-  el.querySelector('#ok').onclick = done;
+  el.querySelector('#ok').onclick = async e => { e.currentTarget.disabled = true; const okk = await done(); if (okk === false && el.querySelector('#ok')) el.querySelector('#ok').disabled = false; };
 }
 
 function teachPrompt(el, c, done) {
@@ -343,15 +349,28 @@ export function runQuestion(el, qq, { concept: c = null, onDone, attemptId = nul
     const v = G.verdict(score);
     if (choices) el.querySelectorAll('[data-ch]').forEach(b => { if (G.norm(b.dataset.ch) === G.norm(qq.answer)) b.classList.add('right'); else if (b.dataset.ch === r) b.classList.add('wrong'); });
     let rec = null, moment = null;
+    const key = newKey();   // one key per answer: retrying the save can never count it twice
+    const kind = ['scenario', 'apply'].includes(qq.type) ? 'apply' : 'review';
+    const saveIt = async () => {
+      const before = reviewsOf(c.id).filter(x => x.score >= .8 && !x.hinted).length;
+      rec = await record(c.id, { score, confidence: conf, hinted, kind, detail: { qid: qq.id, type: qq.type, by: gradedBy }, key,
+        extra: attemptId && qq.id ? { quiz_response: { attempt_id: attemptId, question_id: qq.id, response: String(r ?? '').slice(0, 20000), feedback: feedback ? { feedback: feedback.feedback, missing: feedback.missing, correct: feedback.correct } : null, graded_by: gradedBy } } : null });
+      const days = Math.round((Date.now() - Date.parse(memoryOf(c.id)?.first_seen || Date.now())) / 864e5);
+      if (score >= .9 && !hinted && before >= 2 && days >= 14) moment = `You first encountered “${c.name}” ${days} days ago. Today you ${written ? 'explained' : 'recalled'} it correctly without any hints.`;
+    };
     if (c && qq.id !== null) {
-      try {
-        const before = reviewsOf(c.id).filter(x => x.score >= .75).length;
-        rec = await record(c.id, { score, confidence: conf, hinted, kind: qq.type === 'scenario' ? 'apply' : 'review', detail: { qid: qq.id, type: qq.type, by: gradedBy } });
-        const days = Math.round((Date.now() - Date.parse(memoryOf(c.id)?.first_seen || Date.now())) / 864e5);
-        if (score >= .9 && !hinted && before >= 2 && days >= 14) moment = `You first encountered “${c.name}” ${days} days ago. Today you ${written ? 'explained' : 'recalled'} it correctly without any hints.`;
-      } catch (e) { toast('Answer not saved: ' + e.message, 'error'); }
+      while (true) {
+        try { await saveIt(); break; }
+        catch (e) {
+          const choice = await new Promise(res => {
+            $e('#fb').innerHTML = String(html`<div class="bc-verdict wrong" role="alert"><h3>Your answer wasn't saved</h3><p class="bc-small">${e.message} Nothing was recorded, so your schedule hasn't changed. Trying again is safe — it can't be counted twice.</p>
+              <div class="bc-row end"><button class="bc-btn ghost" data-r="skip">Skip without saving</button><button class="bc-btn" data-r="retry">Try again</button></div></div>`);
+            $e('#fb').querySelectorAll('[data-r]').forEach(x => x.onclick = () => res(x.dataset.r));
+          });
+          if (choice === 'skip') { rec = null; break; }
+        }
+      }
     }
-    if (attemptId && qq.id) save('quiz_responses', { attempt_id: attemptId, question_id: qq.id, response: r, confidence: conf, score, feedback, graded_by: gradedBy, hinted }).catch(() => {});
     const confWrong = conf === 3 && score < 0.5;
     $e('#fb').innerHTML = String(html`<div class="bc-verdict ${v.key}"><h3>${gaveUp ? 'Here’s the answer' : v.label}${written && !gaveUp ? html` <span class="bc-small">· ${Math.round(score * 100)}%</span>` : ''}</h3>
       ${gaveUp ? html`<p class="bc-small">Not knowing is useful information — this one will come back soon.</p>` : ''}
@@ -361,7 +380,7 @@ export function runQuestion(el, qq, { concept: c = null, onDone, attemptId = nul
       ${feedback?.misconceptions?.length ? html`<p class="bc-small"><b>Watch out:</b></p><ul class="bc-ml bc-small">${feedback.misconceptions.map(x => html`<li>${x}</li>`)}</ul>` : ''}
       ${!selfShown && (written || score < 1) ? html`<div class="bc-read bc-small" style="margin-top:8px"><b>${written ? 'A strong answer would include' : 'Answer'}:</b> ${feedback?.strong_answer || qq.answer.split('|')[0]}</div>` : ''}
       ${confWrong ? html`<p class="bc-small" style="margin-top:8px"><b>You were sure about this one.</b> That's worth noticing — confident mistakes are the ones that stick if left alone, so it'll come back soon.</p>` : ''}
-      ${c ? html`<p class="bc-small bc-muted" style="margin-top:8px">Concept: <a href="#/concept/${c.id}">${c.name}</a>${c.page_ref ? ` · ${getBook(c.book_id)?.title}, ${c.page_ref}` : ''}${rec ? ` · next review ${rec.interval < 1 ? 'later in this session' : `in ${rec.interval < 1.5 ? '1 day' : Math.round(rec.interval) + ' days'}`}` : ''}${gradedBy === 'ai' ? ' · graded by AI against the rubric' : ''}</p>` : ''}
+      ${c ? html`<p class="bc-small bc-muted" style="margin-top:8px">Concept: <a href="#/concept/${c.id}">${c.name}</a>${c.page_ref ? ` · ${getBook(c.book_id)?.title}, ${c.page_ref}` : ''}${rec ? ` · saved · next review ${rec.interval < 1 ? 'later in this session' : `in ${rec.interval < 1.5 ? '1 day' : Math.round(rec.interval) + ' days'}`}` : c && qq.id !== null ? ' · not saved' : ''}${gradedBy === 'ai' ? ' · graded by AI against the rubric' : ''}</p>` : ''}
       ${moment ? html`<div class="bc-moment">${moment}</div>` : ''}
       <div class="bc-row end" style="margin-top:10px"><button class="bc-btn" id="nx">Next →</button></div></div>`);
     $e('#nx').focus();
