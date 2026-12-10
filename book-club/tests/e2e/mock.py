@@ -195,5 +195,12 @@ def install(context, db, root='http://localhost:8765'):
         p = (DEPS / '@fontsource' / u.split('/x/')[1]) if '/x/' in u else (DEPS / '@fontsource-variable' / u.split('/v/')[1])
         r.fulfill(status=200, body=p.read_bytes(), headers={'content-type': 'font/woff2', 'access-control-allow-origin': '*'}) if p.exists() else r.fulfill(status=404, body='')
     context.route('https://fonts.gstatic.com/**', gf)
-    context.route('https://covers.openlibrary.org/**', lambda r: r.fulfill(status=404, body=''))
+    # Real Open Library covers redirect to archive.org / ia*.us.archive.org. Playwright can't intercept the
+    # redirected hops, so the mock serves the image directly from each host; run.py checks the CSP allows all of them.
+    import io
+    from PIL import Image
+    buf = io.BytesIO(); Image.new('RGB', (180, 270), (120, 40, 40)).save(buf, 'PNG'); COVER = buf.getvalue()
+    png = lambda r: r.fulfill(status=200, body=COVER, headers={'content-type': 'image/png'})
+    context.route('https://covers.openlibrary.org/**', lambda r: png(r) if '9780312285487' in r.request.url else r.fulfill(status=404, body=''))
+    for host in ('https://archive.org/**', 'https://ia800500.us.archive.org/**', 'https://not-allowed.example/**'): context.route(host, png)
     context.route('https://openlibrary.org/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'docs': [{'title': 'Economics in One Lesson', 'author_name': ['Henry Hazlitt'], 'first_publish_year': 1946, 'isbn': ['9780517548233'], 'publisher': ['Three Rivers'], 'number_of_pages_median': 218, 'subject': ['Economics']}]}), headers={'access-control-allow-origin': '*'}))

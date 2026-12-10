@@ -260,8 +260,15 @@ with sync_playwright() as pw:
     br, pg = mk(pw, db, csp=True)
     pg.on('console', lambda m: csp_err.append(m.text) if 'Content Security Policy' in m.text or 'Refused to' in m.text else None)
     signin(pg)
-    pg.goto(BASE + f'#/book/{bid}'); pg.wait_for_selector('.bc-cover', timeout=8000); pg.wait_for_timeout(800)
-    check(pg.locator('.bc-cover-img').count() == 0 and pg.locator('.bc-cover-cloth').count() >= 1, 'broken cover image falls back without inline handlers')
+    pg.goto(BASE + '#/books'); pg.wait_for_selector('.bc-cover', timeout=8000); pg.wait_for_timeout(1500)
+    widths = pg.eval_on_selector_all('.bc-cover-img', 'els => els.map(e => e.naturalWidth)')
+    check(len(widths) == 1 and widths[0] > 20, f'a real cover image loads under the CSP ({widths})')
+    check(pg.locator('.bc-cover-cloth').count() >= 2, 'book without a cover falls back to the drawn cover (no inline handlers)')
+    loaded = pg.evaluate('''async () => { const t = u => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth > 20); i.onerror = () => res(false); i.src = u; setTimeout(() => res(false), 5000); });
+      return { archive: await t('https://archive.org/download/olcovers17/olcovers17-L.zip/178341-L.jpg'), node: await t('https://ia800500.us.archive.org/view_archive.php?file=1-L.jpg'), other: await t('https://not-allowed.example/x.png') }; }''')
+    check(loaded['archive'] and loaded['node'], f'CSP allows the archive.org hosts Open Library redirects covers to ({loaded})')
+    check(not loaded['other'], 'CSP still blocks images from other sites')
+    csp_err = [e for e in csp_err if 'not-allowed.example' not in e]   # that block was the point of the check
     pg.goto(BASE + f'#/scan?book={bid}'); pg.wait_for_selector('#sc-files', state='attached')
     pg.set_input_files('#sc-files', str(HERE / 'page32.jpg')); pg.wait_for_selector('#sc-thumbs img'); pg.fill('#sc-start', '50')
     pg.click('#sc-read'); pg.wait_for_selector('[data-tx="0"]:not([disabled])', timeout=120000)
