@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/update_congress.py", ".github/workflows/update-congress.yml"]
+    paths: ["scripts/update_congress.py", "scripts/congress_*.py", "scripts/tests/test_congress.py", ".github/workflows/update-congress.yml"]
 permissions:
   contents: write
 concurrency:
@@ -14,12 +14,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - name: Pull new votes, bill details and CRS summaries
+      - name: Regression tests (no network)
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Pull roll calls, member votes, bill records and CRS summaries
         run: python scripts/update_congress.py
       - name: Home-page screenshot (first run only)
         run: |
@@ -30,12 +32,29 @@ jobs:
             python scripts/shots/congress_shot.py
           fi
       - name: Commit if changed
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add congress shot-congress.png 2>/dev/null || git add congress
           if ! git diff --cached --quiet; then
             git commit -m "Update Congress bills"
+            git pull --rebase
+            git push
+          fi
+      - name: Build past Congresses (one time, resumes if cut short)
+        continue-on-error: true
+        timeout-minutes: 120
+        env:
+          ONLY_ARCHIVE: "1"
+          ARCHIVE_CONGRESSES: "118"
+        run: python scripts/update_congress.py
+      - name: Commit archive
+        if: always()
+        run: |
+          git add congress
+          if ! git diff --cached --quiet; then
+            git commit -m "Congress Tracker: archive data"
             git pull --rebase
             git push
           fi
