@@ -3,7 +3,9 @@
 import { RULES } from './config.js';
 
 // Frozen Lake Crossing unlocks once you reach this round on any map.
-export const MAP_UNLOCK_ROUND = 40;
+import { MAPS, MAP_ORDER } from './map.js';
+export const MAP_UNLOCK_ROUND = 40; // Frozen Lake (each map has its own unlockRound)
+export const MAP_ACH = { lake: 'lakeMap', candy: 'candyMap' };
 
 const KEY = 'elfDefense.v1';
 
@@ -17,6 +19,7 @@ export const ACHIEVEMENTS = [
   { id: 'jack', name: 'Jack Frost Defeated', desc: 'Defeat Jack Frost on round 100.' },
   { id: 'round100', name: '100 Rounds Survived', desc: 'Complete the campaign.' },
   { id: 'lakeMap', name: 'New Horizons', desc: 'Reach round 40 to unlock Frozen Lake Crossing.' },
+  { id: 'candyMap', name: 'Sweet Tooth', desc: 'Reach round 50 to unlock Candy Cane Lane.' },
 ];
 
 export class MemoryBackend {
@@ -65,17 +68,17 @@ export class Store {
     const d = this.data;
     d.bestByMap = d.bestByMap || {};
     if (r > (d.bestByMap[map] || 0)) d.bestByMap[map] = r;
-    if (r >= MAP_UNLOCK_ROUND && d.bestRound < MAP_UNLOCK_ROUND) out.newMap = 'lake';
+    for (const id of MAP_ORDER) { const u = MAPS[id].unlockRound; if (u && r >= u && d.bestRound < u) out.newMap = id; }
     if (r > d.bestRound) d.bestRound = r;
     if (r > RULES.campaignRounds && r > d.bestEndless) d.bestEndless = r;
     if (r >= RULES.snowboxUnlockRound && !d.snowboxUnlocked) { d.snowboxUnlocked = true; out.snowbox = true; }
-    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [40, 'lakeMap'], [50, 'round50'], [100, 'round100']];
+    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [40, 'lakeMap'], [50, 'round50'], [50, 'candyMap'], [100, 'round100']];
     for (const [n, id] of marks) if (r >= n && this.unlock(id)) out.achievements.push(id);
     this.save();
     return out;
   }
 
-  mapUnlocked(id) { return id === 'village' || this.data.bestRound >= MAP_UNLOCK_ROUND; }
+  mapUnlocked(id) { const m = MAPS[id]; return !!m && this.data.bestRound >= (m.unlockRound || 0); }
 
   saveCampaign(state) { this.data.campaign = state; this.save(); }
   loadCampaign() { return this.data.campaign; }

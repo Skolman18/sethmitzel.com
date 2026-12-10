@@ -23,6 +23,7 @@ function softShadow(c, x, y, rx, ry, a = 0.22) {
 // ---------------------------------------------------------------- ground
 export function drawGround(c, bleed, theme = 'snow') {
   seed = 11;
+  if (theme === 'candy') return candyGround(c, bleed);
   c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#f6f9fd'], [0.5, '#eef4fa'], [1, '#e6eef7']]);
   c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
   // rolling snow drifts: each a soft mound lit from the top-left
@@ -43,7 +44,31 @@ export function drawGround(c, bleed, theme = 'snow') {
   }
 }
 
-export function drawGrassTufts(c) {
+// Candy land: strawberry-frosting ground covered in sprinkles.
+const SPRINKLES = ['#ff5d8f', '#ffd23f', '#3ec7a8', '#59a5ff', '#b67cff', '#ffffff', '#ff8a3d'];
+function candyGround(c, bleed) {
+  c.fillStyle = lin(c, 0, 0, W, H, [[0, '#ffeaf2'], [0.5, '#fddbe8'], [1, '#f8cadd']]);
+  c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
+  for (let i = 0; i < 80; i++) { // soft frosting swirls
+    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), r = 40 + rnd() * 110;
+    const sh = c.createRadialGradient(x + r * 0.25, y + r * 0.3, 0, x + r * 0.25, y + r * 0.3, r);
+    sh.addColorStop(0, 'rgba(214,120,160,.18)'); sh.addColorStop(1, 'rgba(214,120,160,0)');
+    c.fillStyle = sh; c.fillRect(x - r, y - r, r * 2.6, r * 2.6);
+    const hl = c.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x - r * 0.25, y - r * 0.3, r * 0.9);
+    hl.addColorStop(0, 'rgba(255,250,252,.8)'); hl.addColorStop(1, 'rgba(255,250,252,0)');
+    c.fillStyle = hl; c.fillRect(x - r * 1.2, y - r * 1.2, r * 2, r * 2);
+  }
+  for (let i = 0; i < 1100; i++) { // sprinkles
+    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2);
+    c.save(); c.translate(x, y); c.rotate(rnd() * Math.PI);
+    c.fillStyle = 'rgba(150,60,100,.18)'; c.beginPath(); c.roundRect(-3, -0.2, 7, 2.6, 1.3); c.fill();
+    c.fillStyle = SPRINKLES[Math.floor(rnd() * SPRINKLES.length)]; c.beginPath(); c.roundRect(-3.5, -1.3, 7, 2.6, 1.3); c.fill();
+    c.restore();
+  }
+}
+
+export function drawGrassTufts(c, theme = 'snow') {
+  if (theme === 'candy') return;
   seed = 23;
   for (let i = 0; i < 160; i++) {
     const x = 10 + rnd() * (W - 20), y = 10 + rnd() * (H - 20);
@@ -67,6 +92,7 @@ function tuft(c, x, y, s) {
 
 // ---------------------------------------------------------------- path
 export function drawPath(c, theme = 'snow') {
+  if (theme === 'candy') return candyPath(c);
   const ice = theme === 'ice';
   const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
   c.lineJoin = 'round'; c.lineCap = 'round';
@@ -112,6 +138,43 @@ export function drawPath(c, theme = 'snow') {
     c.restore();
   }
 }
+// Candy land: a peppermint-striped frosting road edged with gumdrops.
+function candyPath(c) {
+  const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.save(); c.shadowColor = 'rgba(120,40,70,.35)'; c.shadowBlur = 18; c.shadowOffsetX = 4; c.shadowOffsetY = 6;
+  trace(); c.strokeStyle = '#7a3e22'; c.lineWidth = PATH_WIDTH + 18; c.stroke(); c.restore(); // chocolate edge
+  trace(); c.strokeStyle = '#5c2c16'; c.lineWidth = PATH_WIDTH + 8; c.stroke();
+  trace(); c.strokeStyle = '#fff7fb'; c.lineWidth = PATH_WIDTH; c.stroke(); // white candy road
+  c.save(); trace(); c.lineCap = 'butt'; c.setLineDash([12, 14]); c.strokeStyle = '#e8304f'; c.lineWidth = PATH_WIDTH - 6; c.stroke(); c.restore();
+  c.save(); c.translate(-2, -3); trace(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = PATH_WIDTH - 26; c.stroke(); c.restore();
+  // gumdrop border
+  seed = 5;
+  const drops = [];
+  for (let d = -10; d <= PATH_LENGTH + 10; d += 16) {
+    const p = pointAt(d);
+    for (const side of [-1, 1]) {
+      const off = side * (PATH_WIDTH / 2 + 10);
+      const x = p.x - Math.sin(p.a) * off, y = p.y + Math.cos(p.a) * off;
+      if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + 4) continue;
+      drops.push({ x, y, r: 5 + rnd() * 1.6, col: GUM[Math.floor(rnd() * GUM.length)] });
+    }
+  }
+  drops.sort((a, b) => a.y - b.y);
+  for (const g of drops) {
+    ell(c, g.x + 1.5, g.y + 2.5, g.r * 1.1, g.r * 0.6, 'rgba(110,30,60,.25)');
+    c.beginPath(); c.ellipse(g.x, g.y, g.r, g.r * 0.9, 0, 0, TAU);
+    c.fillStyle = rad(c, g.x, g.y, g.r * 1.2, [[0, '#ffffff'], [0.25, g.col], [1, shade(g.col)]]); c.fill();
+  }
+  for (const d of [170, 270]) {
+    const p = pointAt(d);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+    c.fillStyle = 'rgba(31,122,60,.85)'; c.beginPath(); c.moveTo(11, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
+    c.restore();
+  }
+}
+const GUM = ['#ff4f7b', '#ffcf33', '#38c172', '#4aa3ff', '#a66bff', '#ff8a3d'];
+
 function stone(c, s) {
   c.save(); c.translate(s.x, s.y); c.rotate(s.a);
   ell(c, 1.5, 2.5, s.r * 1.25, s.r * 0.85, 'rgba(40,55,80,.28)');
@@ -141,6 +204,11 @@ export function drawDecor3D(c, d) {
     case 'lamp': lantern(c); break;
     case 'sign': northPole(c); break;
     case 'reindeer': reindeerStatue(c); break;
+    case 'choco': chocoPond(c, d); break;
+    case 'lollitree': lolliTree(c, d.v || 0); break;
+    case 'gumdrop': c.scale(d.s || 1, d.s || 1); gumdrop(c, d.v || 0); break;
+    case 'cupcake': cupcake(c); break;
+    case 'mint': mint(c); break;
   }
   c.restore();
 }
@@ -360,3 +428,66 @@ export function drawWorkshop3D(c, w) {
 }
 
 export { DECOR };
+
+// ---------------------------------------------------------------- candy land decor
+function chocoPond(c, d) {
+  softShadow(c, 6, 10, d.rx + 16, d.ry + 12, 0.25);
+  c.beginPath(); c.ellipse(0, 0, d.rx + 12, d.ry + 10, 0, 0, TAU); c.fillStyle = rad(c, 0, 0, d.rx + 12, [[0, '#fff3f8'], [1, '#f2c6d8']]); c.fill();
+  seed = 43;
+  const n = Math.max(18, Math.round((d.rx + d.ry) / 7));
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU, x = Math.cos(a) * (d.rx + 5), y = Math.sin(a) * (d.ry + 4), col = GUM[i % GUM.length];
+    c.beginPath(); c.ellipse(x, y, 6, 5.4, 0, 0, TAU); c.fillStyle = rad(c, x, y, 7, [[0, '#ffffff'], [0.25, col], [1, shade(col)]]); c.fill();
+  }
+  c.beginPath(); c.ellipse(0, 0, d.rx - 2, d.ry - 2, 0, 0, TAU);
+  c.fillStyle = lin(c, -d.rx, -d.ry, d.rx, d.ry, [[0, '#a3613a'], [0.5, '#6e3518'], [1, '#4a210c']]); c.fill();
+  c.save(); c.clip();
+  c.strokeStyle = 'rgba(255,220,190,.35)'; c.lineWidth = 3;
+  for (const k of [0.35, 0.65]) { c.beginPath(); c.ellipse(-d.rx * 0.1, -d.ry * 0.05, d.rx * k, d.ry * k, 0, 3.6, 5.6); c.stroke(); }
+  // marshmallows floating
+  for (const [mx, my] of [[-0.45, 0.2], [0.3, -0.3], [0.5, 0.35]]) {
+    c.beginPath(); c.roundRect(d.rx * mx - 8, d.ry * my - 6, 16, 12, 4); c.fillStyle = lin(c, 0, d.ry * my - 6, 0, d.ry * my + 6, [[0, '#ffffff'], [1, '#e9dcd2']]); c.fill();
+  }
+  c.restore();
+}
+const LOLLI = [['#ff4f7b', '#ffffff'], ['#38c172', '#fff4a8'], ['#4aa3ff', '#ffffff']];
+function lolliTree(c, v) {
+  const [a, b] = LOLLI[v % LOLLI.length];
+  softShadow(c, 6, 4, 22, 7, 0.28);
+  c.fillStyle = lin(c, -3, 0, 3, 0, [[0, '#ffffff'], [1, '#d9cfd6']]); c.fillRect(-3, -38, 6, 42);
+  const r = 22, cy = -48;
+  circ(c, 3, cy + 4, r, 'rgba(90,20,50,.22)');
+  circ(c, 0, cy, r, a);
+  c.save(); c.beginPath(); c.arc(0, cy, r - 1, 0, TAU); c.clip();
+  c.strokeStyle = b; c.lineWidth = 6;
+  c.beginPath(); for (let t = 0; t < 4.2 * Math.PI; t += 0.15) { const rr = (t / (4.2 * Math.PI)) * r; const x = Math.cos(t) * rr, y = cy + Math.sin(t) * rr; t ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+  c.restore();
+  circ(c, 0, cy, r, rad(c, 0, cy, r, [[0, 'rgba(255,255,255,.55)'], [0.4, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,.18)']]));
+}
+function gumdrop(c, v) {
+  const col = GUM[v % GUM.length];
+  softShadow(c, 4, 6, 18, 6, 0.28);
+  c.beginPath(); c.moveTo(-17, 4); c.quadraticCurveTo(-17, -22, 0, -24); c.quadraticCurveTo(17, -22, 17, 4); c.quadraticCurveTo(0, 9, -17, 4); c.closePath();
+  c.fillStyle = rad(c, 0, -10, 24, [[0, '#ffffff'], [0.2, col], [1, shade(col)]]); c.fill();
+  seed = 60 + v;
+  c.fillStyle = 'rgba(255,255,255,.8)';
+  for (let i = 0; i < 14; i++) { const x = (rnd() - 0.5) * 26, y = -18 + rnd() * 20; c.fillRect(x, y, 1.6, 1.6); }
+}
+function cupcake(c) {
+  softShadow(c, 5, 10, 20, 7, 0.3);
+  c.beginPath(); c.moveTo(-14, -4); c.lineTo(14, -4); c.lineTo(10, 12); c.lineTo(-10, 12); c.closePath();
+  c.fillStyle = lin(c, -14, 0, 14, 0, [[0, '#ff9ab8'], [1, '#d9567f']]); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1;
+  for (let x = -10; x <= 10; x += 4) { c.beginPath(); c.moveTo(x, -4); c.lineTo(x * 0.75, 12); c.stroke(); }
+  for (const [x, y, r] of [[-8, -8, 8], [8, -8, 8], [0, -12, 9], [0, -20, 6]]) circ(c, x, y, r, rad(c, x, y, r, [[0, '#ffffff'], [1, '#f1dbe4']]));
+  seed = 77;
+  for (let i = 0; i < 10; i++) { c.fillStyle = SPRINKLES[i % SPRINKLES.length]; c.fillRect(-10 + rnd() * 20, -22 + rnd() * 16, 2.6, 1.3); }
+  circ(c, 0, -27, 4.5, rad(c, 0, -27, 4.5, [[0, '#ff8fa3'], [1, '#c8102e']]));
+}
+function mint(c) {
+  softShadow(c, 2, 3, 12, 5, 0.22);
+  circ(c, 0, 0, 11, '#ffffff');
+  c.fillStyle = '#e8304f';
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 10.5, a, a + TAU / 12); c.closePath(); c.fill(); }
+  circ(c, 0, 0, 11, rad(c, 0, 0, 11, [[0, 'rgba(255,255,255,.6)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,.15)']]));
+}

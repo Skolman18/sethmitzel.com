@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   if (b.engine !== ENGINE_VERSION) return fail('The game was updated. Refresh the page to keep this game on the leaderboard.', 'update', 409);
   try {
     if (b.op === 'start') {
-      const map = b.map === 'lake' ? 'lake' : 'village';
+      const map = ['lake', 'candy'].includes(b.map) ? b.map : 'village';
       const g = new Game({ mode: 'campaign', fx: false, map });
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const [row] = await db('elf_runs', { method: 'POST', body: JSON.stringify({ seed, map, engine: ENGINE_VERSION, state: g.toSave(), lives: g.lives }) });
