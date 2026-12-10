@@ -4,7 +4,7 @@
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH } from './map.js';
 import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
-import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=11';
+import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=12';
 
 const TAU = Math.PI * 2;
 const TS = 1.3;   // towers are drawn a bit larger than their footprint
@@ -394,9 +394,11 @@ export function towerPortrait(type, tiers = [0, 0, 0], size = 96) {
   c.scale(dpr, dpr);
   const def = TOWERS[type];
   const art = ART[type];
-  if (art && art.img) {
-    const k = Math.min((size * 0.96) / art.h, (size * 0.96) / art.w);
-    c.drawImage(art.img, (size - art.w * k) / 2, (size - art.h * k) / 2, art.w * k, art.h * k);
+  const pic = art && (art.cardImg || art.img);
+  if (pic) {
+    const w = pic.naturalWidth, h = pic.naturalHeight;
+    const k = Math.min((size * 0.96) / h, (size * 0.96) / w);
+    c.drawImage(pic, (size - w * k) / 2, (size - h * k) / 2, w * k, h * k);
     return cv;
   }
   const sc = (size / 2.6) / (def.r * 1.25);
