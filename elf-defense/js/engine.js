@@ -1,11 +1,21 @@
 // ELF DEFENSE game engine: simulation only (no DOM, no drawing).
 // Runs in a fixed 1/60 s step so the game plays the same on every device.
+import { dsin, dcos, datan2, dhypot } from './dmath.js';
 import { ENEMIES, TOWERS, ECONOMY, RULES, JACK, WORLD } from './config.js';
 import { pointAt, nearestOnPath, placementBlocked, PATH_LENGTH, setMap } from './map.js';
 import { getRound, rbe, roundScale } from './rounds.js';
 import { baseStats, upgradeState, sellValue } from './towers.js';
 
 export const STEP = 1 / 60;
+// Bump when a change could make the same moves play out differently (leaderboard checks).
+export const ENGINE_VERSION = 1;
+// Every verified round gets its own random seed, made from the run's seed.
+export function roundSeed(seed, round) {
+  let h = (seed ^ Math.imul(round + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35) >>> 0;
+  return (h ^ (h >>> 16)) >>> 0;
+}
 const RBE = {}; for (const k in ENEMIES) RBE[k] = rbe(k);
 
 function mulberry32(a) {
@@ -63,11 +73,19 @@ export class Game {
     this.nextId = 1; this.towersDirty = true;
     this.stats = { pops: 0, bossKills: 0, leaks: 0, cashEarned: 0 };
     this.won = false; this.endless = false;
+    this.ticks = 0; this.vlog = [];
     this.grid = new Grid(); this._q = [];
     this.jack = null;
   }
 
   on(ev, fn) { (this.listeners[ev] ||= []).push(fn); }
+  // Leaderboard runs record every move so the server can replay the round exactly.
+  logMove(m) { if (this.verified) { m.n = this.phase === 'wave' ? this.ticks : -1; this.vlog.push(m); } }
+  flushMoves(over) {
+    if (!this.verified) return;
+    const actions = this.vlog; this.vlog = [];
+    this.emit('verifyRound', { round: this.round, actions, over: !!over });
+  }
   emit(ev, data) { const l = this.listeners[ev]; if (l) for (const f of l) f(data); }
   addFx(f) { if (this.fxOn && this.fx.length < 600) { f.t = 0; this.fx.push(f); } }
 
@@ -103,6 +121,7 @@ export class Game {
     };
     this.towers.push(t);
     this.towersDirty = true;
+    this.logMove({ a: 'p', t: type, x, y });
     this.emit('place', t);
     return { ok: true, tower: t };
   }
@@ -116,6 +135,7 @@ export class Game {
   upgrade(t, path) {
     const st = this.upgradeInfo(t, path);
     if (!st.ok) return st;
+    this.logMove({ a: 'u', i: this.towers.indexOf(t), p: path });
     this.spend(st.cost);
     t.spent += st.cost;
     t.tiers[path]++;
@@ -129,6 +149,7 @@ export class Game {
     const i = this.towers.indexOf(t);
     if (i < 0) return 0;
     const v = sellValue(t);
+    this.logMove({ a: 's', i });
     this.towers.splice(i, 1);
     if (!this.snowbox) { this.money += v; this.emit('money', this.money); }
     this.traps = this.traps.filter((tr) => tr.owner !== t.id);
@@ -137,7 +158,11 @@ export class Game {
     return v;
   }
 
-  setTargeting(t, mode) { t.target = mode; }
+  setTargeting(t, mode) {
+    if (t.target === mode) return;
+    const i = this.towers.indexOf(t); if (i < 0) return;
+    t.target = mode; this.logMove({ a: 't', i, m: mode });
+  }
 
   // Recompute every tower's stats, including buffs from support towers.
   recalcTowers() {
@@ -149,7 +174,7 @@ export class Game {
         const b = o.own.buff;
         if (!b || o === t) continue;
         if (b.elvesOnly && !TOWERS[t.type].elf) continue;
-        if (Math.hypot(o.x - t.x, o.y - t.y) > b.r) continue;
+        if (dhypot(o.x - t.x, o.y - t.y) > b.r) continue;
         if (b.cdMul) cdMul = Math.min(cdMul, b.cdMul);
         if (b.rangeAdd) rangeAdd = Math.max(rangeAdd, b.rangeAdd);
         if (b.dmgAdd) dmgAdd = Math.max(dmgAdd, b.dmgAdd);
@@ -172,6 +197,15 @@ export class Game {
   startRound() {
     if (this.phase === 'over') return false;
     if (this.phase === 'wave' && !this.snowbox) return false;
+    if (this.verified) {
+      // Start every verified round from a clean copy of the board with a known seed,
+      // exactly like the leaderboard server does.
+      const vlog = this.vlog;
+      this.load(this.toSave());
+      this.vlog = vlog;
+      this.rng = mulberry32(roundSeed(this.verified.seed, this.round + 1));
+    }
+    this.ticks = 0;
     this.round++;
     this.queueRound(this.round);
     this.phase = 'wave';
@@ -220,8 +254,11 @@ export class Game {
     this.earn(bonus);
     if (regen) { this.lives += regen; this.emit('lives', this.lives); }
     const r = this.round;
+    const justWon = r === RULES.campaignRounds && !this.won;
+    if (justWon) { this.won = true; this.endless = true; }
+    this.flushMoves(false);
     this.emit('roundEnd', { round: r, bonus });
-    if (r === RULES.campaignRounds && !this.won) { this.won = true; this.emit('victory', r); }
+    if (justWon) this.emit('victory', r);
   }
 
   // ------------------------------------------------------------------ enemies
@@ -292,7 +329,7 @@ export class Game {
     if (e.armored && dtype === 'sharp' && !s.armorPierce) {
       // Ice armor: sharp attacks only chip it.
       resist = ECONOMY.armorResist;
-      if (this.fxOn && this.rng() < 0.25) this.addFx({ kind: 'clink', x: e.x, y: e.y, life: 0.3 });
+      if (this.fxOn && Math.random() < 0.25) this.addFx({ kind: 'clink', x: e.x, y: e.y, life: 0.3 });
     }
     if (dmg > 0) {
       dmg *= resist;
@@ -331,7 +368,7 @@ export class Game {
     let n = 0;
     for (const e of list) {
       if (!e.alive) continue;
-      if (Math.hypot(e.x - x, e.y - y) > r + e.r) continue;
+      if (dhypot(e.x - x, e.y - y) > r + e.r) continue;
       this.hit(e, s, src, { dmg, dtype, noEffects: !effects });
       if (++n >= cap) break;
     }
@@ -344,7 +381,7 @@ export class Game {
     let n = 0;
     for (const e of list) {
       if (e === except || !e.alive) continue;
-      if (Math.hypot(e.x - x, e.y - y) > r + e.r) continue;
+      if (dhypot(e.x - x, e.y - y) > r + e.r) continue;
       this.applyEffects(e, s);
       if (++n >= 12) break;
     }
@@ -361,7 +398,7 @@ export class Game {
     for (const e of list) {
       if (!e.alive || e === exclude || e.d < 0) continue;
       if (e.camo && !s.camo) continue;
-      const dist = Math.hypot(e.x - t.x, e.y - t.y);
+      const dist = dhypot(e.x - t.x, e.y - t.y);
       if (dist > range + e.r) continue;
       let v;
       switch (mode) {
@@ -380,7 +417,7 @@ export class Game {
     for (const e of this.grid.query(x, y, r + 50, [])) {
       if (!e.alive || e.d < 0) continue;
       if (e.camo && !needCamo) continue;
-      if (Math.hypot(e.x - x, e.y - y) <= r + e.r) out.push(e);
+      if (dhypot(e.x - x, e.y - y) <= r + e.r) out.push(e);
     }
     return out;
   }
@@ -388,7 +425,7 @@ export class Game {
   // ------------------------------------------------------------------ firing
   fire(t, target) {
     const s = t.s;
-    const a = Math.atan2(target.y - t.y, target.x - t.x);
+    const a = datan2(target.y - t.y, target.x - t.x);
     t.angle = a; t.fireT = 0.12; t.aimed = true;
     const volleys = 1 + (s.summons || 0);
     if (s.kind === 'hitscan') {
@@ -421,18 +458,18 @@ export class Game {
     }
     for (let vol = 0; vol < volleys; vol++) {
       let ox = t.x, oy = t.y;
-      if (vol > 0) { const oa = (vol / volleys) * Math.PI * 2 + this.time; ox += Math.cos(oa) * 34; oy += Math.sin(oa) * 34; }
+      if (vol > 0) { const oa = (vol / volleys) * Math.PI * 2 + this.time; ox += dcos(oa) * 34; oy += dsin(oa) * 34; }
       // Aim where the snowball will be when the projectile arrives.
       let px = target.x, py = target.y;
       if (s.kind !== 'lob') {
         const v = target.stunT > 0 ? 0 : target.speed * (target.slowT > 0 ? target.slowF : 1);
-        let tt = Math.hypot(px - ox, py - oy) / s.speed;
+        let tt = dhypot(px - ox, py - oy) / s.speed;
         for (let k = 0; k < 2; k++) {
           const p = pointAt(target.d + v * tt);
-          px = p.x; py = p.y; tt = Math.hypot(px - ox, py - oy) / s.speed;
+          px = p.x; py = p.y; tt = dhypot(px - ox, py - oy) / s.speed;
         }
       }
-      let aa = Math.atan2(py - oy, px - ox);
+      let aa = datan2(py - oy, px - ox);
       // Piercing shots aim down the line that crosses the most snowballs.
       if (s.kind === 'proj' && s.pierce >= 6 && !s.homing && t.target !== 'strong') aa = this.bestLine(t, s, ox, oy, aa);
       if (vol === 0) t.angle = aa;
@@ -440,10 +477,10 @@ export class Game {
         for (let i = 0; i < s.count; i++) {
           const jitter = s.count > 1 ? (i - (s.count - 1) / 2) * 26 : 0;
           // Lead the target a little.
-          const lead = Math.hypot(target.x - ox, target.y - oy) / s.speed;
+          const lead = dhypot(target.x - ox, target.y - oy) / s.speed;
           const p = pointAt(target.d + target.speed * target.slowF * lead * 0.9);
           this.projectiles.push({
-            kind: 'lob', x: ox, y: oy, sx: ox, sy: oy, tx: p.x + jitter * Math.cos(aa + 1.57), ty: p.y + jitter * Math.sin(aa + 1.57),
+            kind: 'lob', x: ox, y: oy, sx: ox, sy: oy, tx: p.x + jitter * dcos(aa + 1.57), ty: p.y + jitter * dsin(aa + 1.57),
             speed: s.speed, s, src: t, sprite: s.proj, prog: 0, spin: 0,
           });
         }
@@ -464,7 +501,7 @@ export class Game {
     let best = fallback, bestN = -1;
     const cands = list.length > 14 ? list.sort((a, b) => b.d - a.d).slice(0, 14) : list;
     const score = (a) => {
-      const dx = Math.cos(a), dy = Math.sin(a);
+      const dx = dcos(a), dy = dsin(a);
       let n = 0;
       for (const e of list) {
         const rx = e.x - ox, ry = e.y - oy;
@@ -476,7 +513,7 @@ export class Game {
     };
     bestN = score(fallback);
     for (const e of cands) {
-      const a = Math.atan2(e.y - oy, e.x - ox);
+      const a = datan2(e.y - oy, e.x - ox);
       const n = score(a);
       if (n > bestN + 1) { bestN = n; best = a; }
     }
@@ -486,7 +523,7 @@ export class Game {
   launch(t, s, x, y, ang, homingTarget, life) {
     const big = s.proj === 'bigdart' || s.proj === 'spear' ? 10 : s.proj === 'punch' || s.proj === 'star' || s.proj === 'cane' ? 9 : 6;
     this.projectiles.push({
-      kind: 'proj', x, y, vx: Math.cos(ang), vy: Math.sin(ang), speed: s.speed, life,
+      kind: 'proj', x, y, vx: dcos(ang), vy: dsin(ang), speed: s.speed, life,
       pierce: s.pierce, hit: new Set(), s, src: t, sprite: s.proj, r: big,
       homing: homingTarget, bounce: s.bounce || 0, angle: ang, spin: 0,
     });
@@ -504,6 +541,7 @@ export class Game {
   // ------------------------------------------------------------------ update
   step(dt = STEP) {
     if (this.phase === 'over') return;
+    if (this.phase === 'wave') this.ticks++;
     if (this.towersDirty) this.recalcTowers();
     this.time += dt;
     if (this.phase === 'wave') this.waveTime += dt;
@@ -562,7 +600,7 @@ export class Game {
         if (!this.snowbox) {
           this.lives = Math.max(0, this.lives - cost);
           this.emit('lives', this.lives);
-          if (this.lives <= 0) { this.phase = 'over'; this.emit('gameOver', this.round); return; }
+          if (this.lives <= 0) { this.phase = 'over'; this.flushMoves(true); this.emit('gameOver', this.round); return; }
         }
         if (e.def.jack) this.jack = null;
       }
@@ -581,7 +619,7 @@ export class Game {
       tm.freeze = JACK.freezeEvery;
       for (const t of this.towers) {
         if (t.s?.aura?.melt) continue; // heat auras resist the freeze
-        if (Math.hypot(t.x - e.x, t.y - e.y) < JACK.freezeRange) t.frozenT = JACK.freezeTime;
+        if (dhypot(t.x - e.x, t.y - e.y) < JACK.freezeRange) t.frozenT = JACK.freezeTime;
       }
       this.addFx({ kind: 'ring', x: e.x, y: e.y, r: JACK.freezeRange, life: 0.9, ice: true });
       this.emit('jackFreeze', e);
@@ -652,7 +690,7 @@ export class Game {
             const d = near.along + (this.rng() - 0.3) * s.range * 2;
             if (d < 30 || d > PATH_LENGTH - 30) continue;
             const p = pointAt(d);
-            if (Math.hypot(p.x - t.x, p.y - t.y) <= s.range) { this.traps.push({ d, x: p.x, y: p.y, cap: s.trap.cap, owner: t.id, src: t }); break; }
+            if (dhypot(p.x - t.x, p.y - t.y) <= s.range) { this.traps.push({ d, x: p.x, y: p.y, cap: s.trap.cap, owner: t.id, src: t }); break; }
           }
         }
       }
@@ -714,7 +752,7 @@ export class Game {
       if (s.beam) {
         const tg = this.findTarget(t, s.range, 'strong');
         t.beam = tg ? { x: tg.x, y: tg.y } : null;
-        if (tg) { t.aimed = true; t.angle = Math.atan2(tg.y - t.y, tg.x - t.x); this.hit(tg, s, t, { dmg: s.beam.dps * dt, dtype: 'magic', noEffects: true }); }
+        if (tg) { t.aimed = true; t.angle = datan2(tg.y - t.y, tg.x - t.x); this.hit(tg, s, t, { dmg: s.beam.dps * dt, dtype: 'magic', noEffects: true }); }
       }
 
       // Main attack.
@@ -734,18 +772,18 @@ export class Game {
     const q = [];
     for (const p of this.projectiles) {
       if (p.kind === 'lob') {
-        const total = Math.hypot(p.tx - p.sx, p.ty - p.sy) || 1;
+        const total = dhypot(p.tx - p.sx, p.ty - p.sy) || 1;
         p.prog += (p.speed * dt) / total;
         p.x = p.sx + (p.tx - p.sx) * Math.min(1, p.prog);
         p.y = p.sy + (p.ty - p.sy) * Math.min(1, p.prog);
-        p.h = Math.sin(Math.min(1, p.prog) * Math.PI) * Math.min(60, total * 0.3);
+        p.h = dsin(Math.min(1, p.prog) * Math.PI) * Math.min(60, total * 0.3);
         p.spin += dt * 8;
         if (p.prog >= 1) {
           const s = p.s;
           this.blast(p.tx, p.ty, s.blastR, s.dmg, s.blastCap, s, p.src, 'blast', true);
           if (s.cluster) for (let i = 0; i < s.cluster.n; i++) {
             const a = this.rng() * Math.PI * 2, rr = 30 + this.rng() * 50;
-            this.blast(p.tx + Math.cos(a) * rr, p.ty + Math.sin(a) * rr, s.cluster.r, s.cluster.dmg, 6, s, p.src, 'blast', false);
+            this.blast(p.tx + dcos(a) * rr, p.ty + dsin(a) * rr, s.cluster.r, s.cluster.dmg, 6, s, p.src, 'blast', false);
           }
           if (s.frags) this.spawnFrags(p);
           this.emit('boom', p);
@@ -754,12 +792,12 @@ export class Game {
       }
       // Straight / homing projectiles.
       if (p.homing && p.homing.alive) {
-        const ta = Math.atan2(p.homing.y - p.y, p.homing.x - p.x);
+        const ta = datan2(p.homing.y - p.y, p.homing.x - p.x);
         let da = ta - p.angle;
         while (da > Math.PI) da -= Math.PI * 2;
         while (da < -Math.PI) da += Math.PI * 2;
         p.angle += Math.max(-10 * dt, Math.min(10 * dt, da));
-        p.vx = Math.cos(p.angle); p.vy = Math.sin(p.angle);
+        p.vx = dcos(p.angle); p.vy = dsin(p.angle);
       }
       const stepLen = p.speed * dt;
       // Sub-step fast projectiles so they don't skip past small snowballs.
@@ -771,7 +809,7 @@ export class Game {
         for (const e of list) {
           if (!e.alive || p.hit.has(e.id)) continue;
           if (Math.abs(e.x - p.x) > e.r + p.r || Math.abs(e.y - p.y) > e.r + p.r) continue;
-          if (Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r) continue;
+          if (dhypot(e.x - p.x, e.y - p.y) > e.r + p.r) continue;
           p.hit.add(e.id);
           const s = p.s;
           const landed = this.hit(e, s, p.src);
@@ -782,7 +820,7 @@ export class Game {
             const nx = this.nearestUnhit(p, 150);
             if (nx) {
               p.bounce--; p.pierce = Math.max(p.pierce, 1);
-              p.angle = Math.atan2(nx.y - p.y, nx.x - p.x); p.vx = Math.cos(p.angle); p.vy = Math.sin(p.angle);
+              p.angle = datan2(nx.y - p.y, nx.x - p.x); p.vx = dcos(p.angle); p.vy = dsin(p.angle);
               p.homing = nx; p.life = Math.max(p.life, 200);
               break;
             }
@@ -804,7 +842,7 @@ export class Game {
     for (const e of this.grid.query(p.x, p.y, r, [])) {
       if (!e.alive || p.hit.has(e.id) || e.d < 0) continue;
       if (e.camo && !p.s.camo) continue;
-      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      const d = dhypot(e.x - p.x, e.y - p.y);
       if (d < bd) { bd = d; best = e; }
     }
     return best;
@@ -820,7 +858,7 @@ export class Game {
       if (u.cool > 0) continue;
       for (const e of this.grid.query(u.x, u.y, 60, [])) {
         if (!e.alive || u.hp <= 0) continue;
-        if (Math.hypot(e.x - u.x, e.y - u.y) > e.r + 14) continue;
+        if (dhypot(e.x - u.x, e.y - u.y) > e.r + 14) continue;
         if (e.boss) { this.hit(e, u.s, u.src, { dmg: u.dmg * 5, dtype: 'sharp', noEffects: true }); u.hp -= 5; u.cool = 0.25; }
         else { this.hit(e, { ...u.s, armorPierce: true }, u.src, { dmg: u.dmg, noEffects: true }); u.hp -= 1; }
       }
@@ -833,7 +871,7 @@ export class Game {
     for (const tr of this.traps) {
       for (const e of this.grid.query(tr.x, tr.y, 60, [])) {
         if (!e.alive || e.boss || tr.cap <= 0) continue;
-        if (Math.hypot(e.x - tr.x, e.y - tr.y) > e.r + 12) continue;
+        if (dhypot(e.x - tr.x, e.y - tr.y) > e.r + 12) continue;
         const cost = this.strength(e);
         tr.cap -= cost;
         // Swallow the whole snowball (all layers) and pay for it.
@@ -852,7 +890,7 @@ export class Game {
     return {
       v: 1, mode: this.mode, map: this.mapId, round: this.round, money: this.money, lives: this.lives,
       won: this.won, endless: this.endless, stats: this.stats,
-      towers: this.towers.map((t) => ({ type: t.type, x: t.x, y: t.y, tiers: t.tiers, target: t.target, spent: t.spent })),
+      towers: this.towers.map((t) => ({ type: t.type, x: t.x, y: t.y, tiers: t.tiers.slice(), target: t.target, spent: t.spent, kills: t.kills || 0 })),
     };
   }
 
@@ -867,7 +905,7 @@ export class Game {
       if (!def) continue;
       this.towers.push({
         id: this.nextId++, type: d.type, x: d.x, y: d.y, r: def.r, tiers: d.tiers.slice(), spent: d.spent,
-        target: d.target, cd: 0, angle: -Math.PI / 2, frozenT: 0, kills: 0, timers: {}, spin: 0, fireT: 0, built: 0,
+        target: d.target, cd: 0, angle: -Math.PI / 2, frozenT: 0, kills: d.kills || 0, timers: {}, spin: 0, fireT: 0, built: 0,
       });
     }
     this.towersDirty = true;

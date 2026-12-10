@@ -2,6 +2,7 @@
 //   "type count/gap@start"  — count enemies of a type, `gap` seconds apart,
 //   starting `start` seconds into the round. Groups are separated by ";".
 // Rounds 81+ also scale health and speed (see roundScale).
+import { dpow } from './dmath.js';
 import { ENEMIES } from './config.js';
 
 const DESIGN = [
@@ -142,7 +143,7 @@ export function roundScale(r) {
   if (r <= 100) return { hp: 1.8 + (r - 80) * 0.08, speed: 1.06 + (r - 80) * 0.004 };
   // Endless: keeps climbing forever.
   const k = r - 100;
-  return { hp: 3.4 * Math.pow(1.06, k), speed: Math.min(1.14 + k * 0.006, 2.2) };
+  return { hp: 3.4 * dpow(1.06, k), speed: Math.min(1.14 + k * 0.006, 2.2) };
 }
 
 // Endless rounds (101+): rotate through tougher mixes, always growing.
