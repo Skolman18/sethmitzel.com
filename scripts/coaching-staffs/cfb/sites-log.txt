@@ -1,4 +1,4 @@
-2026-12-10 13:58 UTC: 177 of 187 schools updated from official sites
+2026-12-10 14:01 UTC: 177 of 187 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
@@ -11,21 +11,18 @@ KEPT  Vanderbilt Commodores: only 41 coaches read, no head coach at https://vuco
 KEPT  Virginia Tech Hokies: only 6 coaches read at https://hokiesports.com/sports/football/roster
 NOTE  Akron Zips: site lists Joe Moorhead as head coach; kept Tim Tyrrell
 NOTE  Arkansas State Red Wolves: site lists Jalen Ortiz as head coach; kept Colby Carthel
-NOTE  Augustana (IL) Vikings: site lists Steve Bell as head coach; kept Jordan Tice
-NOTE  Augustana (SD) Vikings: site lists Andrew Makepeace, Brandon Barkus, Cody Schilling, Colleen Powers, Erika Bute, Garrett Raboin, Jason Reitmeier, Jerry Olszewski, Marc Kurtz, Mike Krsnak, Nate Vogel, Sophia Gardner, Tim Huber as head coach; kept Elizabeth Boysen
+NOTE  Augustana (SD) Vikings: site lists Andrew Makepeace, Brandon Barkus, Cody Schilling, Colleen Powers, Elizabeth Boysen, Erika Bute, Garrett Raboin, Jason Reitmeier, Marc Kurtz, Mike Krsnak, Nate Vogel, Sophia Gardner, Tim Huber as head coach; kept Jerry Olszewski
 NOTE  Baylor Bears: site lists Joe Klanderman as head coach; kept Jeff Traylor
 NOTE  Boise State Broncos: site lists Bailey Hawkins as head coach; kept Spencer Danielson
 NOTE  Colorado Buffaloes: site lists Michael Rhodes as head coach; kept Deion Sanders
 NOTE  Florida Gators: site lists Byron Ellis as head coach; kept Jon Sumrall
 NOTE  Florida State Seminoles: site lists Rick Stockstill as head coach; kept Glenn Schumann
 NOTE  Illinois Fighting Illini: site lists Ben Miller as head coach; kept Bret Bielema
-NOTE  John Carroll Blue Streaks: site lists Brian Polian as head coach; kept Scott Shantery
-NOTE  Johns Hopkins Blue Jays: site lists Dan Wodicka, Peter Milliman as head coach; kept Bobby Van Allen
+NOTE  Johns Hopkins Blue Jays: site lists Bobby Van Allen, Peter Milliman as head coach; kept Dan Wodicka
 NOTE  Memphis Tigers: site lists Kate Roll as head coach; kept Charles Huff
 NOTE  Mississippi State Bulldogs: site lists Elise Johnson as head coach; kept Jeff Lebby
 NOTE  Missouri Tigers: site lists Eli Drinkwitz as head coach; kept Eliah Drinkwitz
 NOTE  Morehead State Eagles: site lists Alan Joseph, Chris Rose, Clay Dixon, Jackie Alexander, Jonathan Mattox, Jordan Gembarski, Kyrsten Becker-McBride, Mallory Borden, Mark Coleman, Matthew Martin, Paul Cox, Shanna Coleman, Stephanie Barker as head coach; kept Jason Woodman
-NOTE  Mount Union Purple Raiders: site lists Geoff Dartt as head coach; kept Josh Twiddy
 NOTE  Navy Midshipmen: site lists Laura Webb as head coach; kept Brian Newberry
 NOTE  New Mexico State Aggies: site lists Shevaun Judon, Tony Sanchez as head coach; kept Philip Vigil
 NOTE  Northern Illinois Huskies: site lists Rob Harley as head coach; kept Pete Rossomando
@@ -43,7 +40,7 @@ NOTE  Utah Tech Trailblazers: site lists Lance Anderson as head coach; kept Jami
 NOTE  Villanova Wildcats: site lists Bridget Orchard, Carissa Adams, Denise Dillon, Eduardo Ugalde, Gina Procaccio, James Wilkes, Jill Batcheller, Joanie Milhous, Josh Steinbach, Kevin Mulvey, Kevin Willard, Mark Fetrow, Michael Gordon, Mike Corrado, Rick Simpson, Samar Azem, Steve Reiniger as head coach; kept Mark Ferrante
 NOTE  Washington Huskies: site lists Allie Banducci as head coach; kept Jedd Fisch
 NOTE  West Virginia Mountaineers: site lists Isaac Miller as head coach; kept Rich Rodriguez
-NOTE  Wisconsin–Whitewater Warhawks: site lists Andrea Wieland, Brandon Mooney, Brenda Volk, Byron Balkin, Chloe Edgren, Dan Montanye, Elise Knoche, Jace Rindahl, Jarod Wichser, Jeff Miller, Matt Zwaschka, Mike Johnson, Stacy Boudreau, Tony Guinn as head coach; kept John Vodenlich
+NOTE  Wisconsin–Whitewater Warhawks: site lists Andrea Wieland, Brandon Mooney, Brenda Volk, Byron Balkin, Chloe Edgren, Dan Montanye, Elise Knoche, Jarod Wichser, Jeff Miller, John Vodenlich, Matt Zwaschka, Mike Johnson, Stacy Boudreau, Tony Guinn as head coach; kept Jace Rindahl
 NOTE  Yale Bulldogs: site lists Andrew Leis, Andy Card, Andy Shay, Benjamin Johnson, Brian Hamm, Dalila Eshe, Erica Bamford, Erin Appleman, James Jones, Jeff Hamilton, Keith Tyburski, Kyle Basista, Kylie Stannard, Larry Ciotti, Laura Ricciardone, Lauren Austin, Marat Israelian, Mark Bolding, Melissa Gonzalez, Mike Gennaro, Rachel Sapir-Kahan, Sarah Martinez, Sean McGowan, Will Porter as head coach; kept Kevin Cahill
 NOTE  Youngstown State Penguins: site lists Mike Tomczak as head coach; kept Doug Phillips
 OK    Air Force Falcons: 20 coaches from https://goairforcefalcons.com/sports/football/coaches
@@ -117,7 +114,7 @@ OK    Louisiana–Monroe Warhawks: 19 coaches from https://ulmwarhawks.com/sport
 OK    Louisville Cardinals: 28 coaches from https://gocards.com/sports/football/coaches
 OK    Marist Red Foxes: 16 coaches from https://goredfoxes.com/sports/football/coaches
 OK    Marshall Thundering Herd: 18 coaches from https://herdzone.com/sports/football/coaches
-OK    Mary Hardin–Baylor Crusaders: 38 coaches from https://cruathletics.com/sports/football/staff
+OK    Mary Hardin–Baylor Crusaders: 23 coaches from https://cruathletics.com/sports/football/coaches
 OK    Memphis Tigers: 23 coaches from https://gotigersgo.com/sports/football/coaches
 OK    Mercer Bears: 21 coaches from https://mercerbears.com/sports/football/coaches
 OK    Miami RedHawks: 13 coaches from https://miamiredhawks.com/sports/football/roster
