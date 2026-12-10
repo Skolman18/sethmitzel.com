@@ -1,5 +1,5 @@
 {
-"built": "2026-12-08",
+"built": "2026-12-10",
 "ids": {
 "Army Black Knights": "349",
 "Charlotte 49ers": "2429",
@@ -161,7 +161,32 @@
 "UC Davis Aggies": "302",
 "Utah Tech Trailblazers": "3101",
 "Weber State Wildcats": "2692",
-"Drake Bulldogs": "2181"
+"Drake Bulldogs": "2181",
+"Butler Bulldogs": "2086",
+"Davidson Wildcats": "2166",
+"Dayton Flyers": "2168",
+"Marist Red Foxes": "2368",
+"Morehead State Eagles": "2413",
+"Presbyterian Blue Hose": "2506",
+"San Diego Toreros": "301",
+"St. Thomas Tommies": "2900",
+"Stetson Hatters": "56",
+"Valparaiso Beacons": "2674",
+"Mercer Bears": "2382",
+"Villanova Wildcats": "222",
+"Holy Cross Crusaders": "107",
+"Harvard Crimson": "108",
+"Yale Bulldogs": "43",
+"Augustana (SD) Vikings": "2043",
+"Saint John's Johnnies": "2600",
+"Bethel Royals": "2802",
+"John Carroll Blue Streaks": "2302",
+"Mount Union Purple Raiders": "426",
+"Augustana (IL) Vikings": "2042",
+"North Central Cardinals": "3071",
+"Wisconsin–Whitewater Warhawks": "2745",
+"Wisconsin–La Crosse Eagles": "2740",
+"Johns Hopkins Blue Jays": "118"
 },
 "missing": []
 }
