@@ -661,7 +661,7 @@
     } else if (!search && view.src === 'cfb') {
       const tm = D.cfb.find(t => t.t === view.cfbTeam);
       head = `<div class="csb-list-head csb-list-head-c">${cfbLogo(tm.t) ? `<img src="${cfbLogo(tm.t)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono">${esc(initials(tm.t))}</i>`}<b>${esc(tm.t)}</b><span>${esc(tm.c)}</span></div>${tm.vac ? '<p class="csb-vacant">Head coach job is open right now.</p>' : ''}`;
-    } else if (search) head = `<div class="csb-list-head csb-list-head-s"><b>${list.length + more} match${list.length + more === 1 ? '' : 'es'}</b><span>${view.src === 'nfl' ? 'all 32 NFL staffs' : view.src === 'cfb' ? 'all FBS staffs plus the Missouri Valley, Big Sky and Drake' : 'former coaches'}</span></div>`;
+    } else if (search) head = `<div class="csb-list-head csb-list-head-s"><b>${list.length + more} match${list.length + more === 1 ? '' : 'es'}</b><span>${view.src === 'nfl' ? 'all 32 NFL staffs' : view.src === 'cfb' ? 'FBS, plus FCS (Missouri Valley, Big Sky, Pioneer, Patriot, Ivy, Mercer) and top D2/D3 programs' : 'former coaches'}</span></div>`;
     const rows = list.map(c => {
       const on = onStaff(c.id);
       const tag = TOP.includes(c.r) ? `<em class="csb-tag">${c.r === 'STC' ? 'ST' : c.r}</em>` : '';
@@ -1714,7 +1714,7 @@
     if (st === 'start') {
       h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
         <div class="csb-choice">
-          <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>Pick a team and hire every coach on your own from all 32 NFL staffs, every FBS staff, the Missouri Valley and Big Sky FCS staffs, Drake, and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
+          <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>Pick a team and hire every coach on your own from all 32 NFL staffs, every FBS staff, FCS staffs from the Missouri Valley, Big Sky and Pioneer League plus Villanova, Holy Cross, Harvard, Yale and Mercer, top Division II and III programs like St. John's, Mount Union and John Carroll, and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
           <button class="csb-choice-card is-firm" data-wiz="firm"><span class="csb-choice-k">Option 2</span><b>Hire a search firm</b><p>Tell the firm what you want in a head coach. They bring you a slate of finalists (12 unless you pick a different number), then line up coordinator and position coach options around the one you hire.</p><span class="csb-choice-go">Bring in the firm ›</span></button>
         </div>`;
     } else if (st === 'team') {

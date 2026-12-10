@@ -1,10 +1,33 @@
 {
-  "_how": "Hand-kept NFL staff moves the team pages are slow to show. 'fired': coaches let go; they come off their staff (even if the team page still lists them) and go to the Former bank until they're on another NFL or college staff. 'titles': title fixes, like an interim coordinator. Assistants who just drop off a team page go to the Former bank on their own (departed.json).",
-  "fired": [
-    {"n": "Mike McDaniel", "team": "LAC", "t": "Offensive Coordinator", "r": "HC", "when": "2026-12-07",
-     "note": "Former Chargers offensive coordinator (2026); fired Dec. 2026. Dolphins head coach 2022–25"}
-  ],
-  "titles": {
-    "LAC": {"Shane Day": "Offensive Coordinator - interim/Quarterbacks"}
+ "_how": "Hand-kept NFL staff moves the team pages are slow to show. 'fired': coaches let go; they come off their staff (even if the team page still lists them) and go to the Former bank until they're on another NFL or college staff. 'titles': title fixes, like an interim coordinator. Assistants who just drop off a team page go to the Former bank on their own (departed.json).",
+ "fired": [
+  {
+   "n": "Ejiro Evero",
+   "team": "CAR",
+   "t": "Defensive Coordinator",
+   "r": "DC",
+   "when": "2026-10-30",
+   "note": "Former Panthers defensive coordinator (2024–26); fired Oct. 2026. Broncos DC 2022–23"
+  },
+  {
+   "n": "Jonathan Cooley",
+   "team": "CAR",
+   "t": "Defensive Passing Game Coordinator",
+   "when": "2026-10-30",
+   "note": "Former Panthers defensive passing game coordinator; fired Oct. 2026"
+  },
+  {
+   "n": "Mike McDaniel",
+   "team": "LAC",
+   "t": "Offensive Coordinator",
+   "r": "HC",
+   "when": "2026-12-07",
+   "note": "Former Chargers offensive coordinator (2026); fired Dec. 2026. Dolphins head coach 2022–25"
   }
+ ],
+ "titles": {
+  "LAC": {
+   "Shane Day": "Offensive Coordinator - interim/Quarterbacks"
+  }
+ }
 }

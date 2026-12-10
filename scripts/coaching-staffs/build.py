@@ -139,6 +139,7 @@ for name,conf in teams:
         if n in merged: merged[n][1]+=' & '+t
         else: merged[n]=[n,t,r]
     rows=list(merged.values())
+    if not rows: continue   # a school just added, not read from its site yet
     out['cfb'].append({'t':name,'c':conf,'vac':vac,'s':rows})
 
 # cross-team duplicates in college: keep the coordinator/HC instance
