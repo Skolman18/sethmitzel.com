@@ -1,4 +1,4 @@
-2026-12-08 22:00 UTC: 152 of 161 schools updated from official sites
+2026-12-10 01:01 UTC: 152 of 161 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
@@ -62,7 +62,7 @@ OK    Colorado State Rams: 31 coaches from https://csurams.com/sports/football/c
 OK    Delaware Fightin' Blue Hens: 18 coaches from https://bluehens.com/sports/football/coaches
 OK    Drake Bulldogs: 15 coaches from https://godrakebulldogs.com/sports/football/coaches
 OK    Duke Blue Devils: 27 coaches from https://goduke.com/sports/football/coaches
-OK    East Carolina Pirates: 19 coaches from https://ecupirates.com/sports/football/coaches
+OK    East Carolina Pirates: 18 coaches from https://ecupirates.com/sports/football/coaches
 OK    Eastern Washington Eagles: 14 coaches from https://goeags.com/sports/football/coaches
 OK    FIU Panthers: 17 coaches from https://fiusports.com/sports/football/coaches
 OK    Florida Atlantic Owls: 17 coaches from https://fausports.com/sports/football/coaches
@@ -125,13 +125,13 @@ OK    Notre Dame Fighting Irish: 11 coaches from https://fightingirish.com/sport
 OK    Ohio Bobcats: 25 coaches from https://ohiobobcats.com/sports/football/coaches
 OK    Ohio State Buckeyes: 37 coaches from https://ohiostatebuckeyes.com/sports/football/coaches
 OK    Oklahoma Sooners: 30 coaches from https://soonersports.com/sports/football/coaches
-OK    Oklahoma State Cowboys: 37 coaches from https://okstate.com/sports/football/coaches
+OK    Oklahoma State Cowboys: 35 coaches from https://okstate.com/sports/football/coaches
 OK    Old Dominion Monarchs: 18 coaches from https://odusports.com/sports/football/roster
 OK    Ole Miss Rebels: 36 coaches from https://olemisssports.com/sports/football/coaches
 OK    Oregon Ducks: 37 coaches from https://goducks.com/sports/football/coaches
 OK    Oregon State Beavers: 30 coaches from https://osubeavers.com/sports/football/coaches
 OK    Penn State Nittany Lions: 36 coaches from https://gopsusports.com/sports/football/roster
-OK    Pittsburgh Panthers: 28 coaches from https://pittsburghpanthers.com/sports/football/coaches
+OK    Pittsburgh Panthers: 27 coaches from https://pittsburghpanthers.com/sports/football/coaches
 OK    Portland State Vikings: 15 coaches from https://goviks.com/sports/football/coaches
 OK    Purdue Boilermakers: 30 coaches from https://purduesports.com/sports/football/roster
 OK    Rice Owls: 25 coaches from https://riceowls.com/sports/football/coaches
@@ -145,7 +145,7 @@ OK    South Alabama Jaguars: 22 coaches from https://usajaguars.com/sports/footb
 OK    South Carolina Gamecocks: 13 coaches from https://gamecocksonline.com/sports/football/roster
 OK    South Dakota Coyotes: 19 coaches from https://goyotes.com/sports/football/coaches
 OK    South Dakota State Jackrabbits: 21 coaches from https://gojacks.com/sports/football/coaches
-OK    South Florida Bulls: 35 coaches from https://gousfbulls.com/sports/football/coaches
+OK    South Florida Bulls: 33 coaches from https://gousfbulls.com/sports/football/coaches
 OK    Southern Illinois Salukis: 15 coaches from https://siusalukis.com/sports/football/coaches
 OK    Southern Miss Golden Eagles: 28 coaches from https://southernmiss.com/sports/football/coaches
 OK    Southern Utah Thunderbirds: 17 coaches from https://suutbirds.com/sports/football/coaches

@@ -3,7 +3,6 @@ OC: Sean Brophy
 DC: Skyler Cassity
 ST: Drew Svoboda
 Drew Svoboda | Associate/Tight Ends
-Sean Brophy | Quarterbacks
 Patrick Cobbs | Run Game Coordinator / Running Backs
 Cody Crill | Offensive Line
 Nick Edwards | Wide Receivers
@@ -21,7 +20,6 @@ Taylor Grimes | Assistant Wide Receivers
 Deion Harris | Assistant Offensive Line
 Kevin Kilmer | Sr. Offensive Analyst / Assistant Quarterbacks
 Mason Moss | Assistant Defensive Backs (Cornerbacks)
-Luke Pardee | Assistant Tight Ends
 Ryan Roberts | Assistant Defensive Backs (Safeties)
 Tyler Gilliam | Special Teams Analyst
 Beau Kelly | Offensive Analyst
