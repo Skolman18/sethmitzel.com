@@ -1,0 +1,181 @@
+{
+  "_about": "Starter pack for The Death of the West. Metadata and the table of contents (with 2002 Thomas Dunne hardcover page numbers) come from publisher and library listings. Concepts are written by Claude from general knowledge of the book and its background — not from your pages — so they are labeled that way in the app. Scan your pages to replace them with material grounded in your own copy.",
+  "book": {
+    "title": "The Death of the West",
+    "subtitle": "How Dying Populations and Immigrant Invasions Imperil Our Country and Civilization",
+    "authors": ["Patrick J. Buchanan"],
+    "isbn": "9780312285487",
+    "publisher": "Thomas Dunne Books / St. Martin's Press",
+    "pub_year": 2002,
+    "edition_note": "First edition hardcover, 308 pages (text pp. 1–268, notes pp. 271–296). If your copy is the St. Martin's Griffin paperback, page numbers may differ — fix them under Chapters.",
+    "total_pages": 268,
+    "cover_url": "https://covers.openlibrary.org/b/isbn/9780312285487-L.jpg?default=false",
+    "subjects": ["Politics and government", "History", "Demography", "Culture"],
+    "description": "A 2001–2002 bestseller by the conservative commentator and former presidential candidate Pat Buchanan. The title echoes Oswald Spengler's The Decline of the West.",
+    "about": "Buchanan argues that Western civilization — and America as he understands it — is in decline because of three forces working together: birth rates below replacement level in Europe and the United States, large-scale immigration from Asia, Africa and Latin America, and a cultural revolution that began in the 1960s and, in his view, turned the country against its own history, faith and traditions.",
+    "central_argument": "The author argues that by about 2050 the United States will no longer be a Western country, because falling Western birth rates, mass immigration and the triumph of 1960s counterculture are together replacing the people and the culture that built it.",
+    "questions_it_answers": [
+      "Why does the author believe the West is dying rather than just changing?",
+      "What role does he give birth rates, and what role immigration?",
+      "Who does he blame for the cultural revolution, and why?",
+      "How does he think religion is connected to population and culture?",
+      "What do critics say he gets wrong?"
+    ]
+  },
+  "chapters": [
+    { "label": "Intro", "title": "Introduction", "start_page": 1, "end_page": 10 },
+    { "label": "Ch. 1", "title": "Endangered Species", "start_page": 11, "end_page": 24 },
+    { "label": "Ch. 2", "title": "“Where Have All the Children Gone?”", "start_page": 25, "end_page": 50 },
+    { "label": "Ch. 3", "title": "Catechism of a Revolution", "start_page": 51, "end_page": 72 },
+    { "label": "Ch. 4", "title": "Four Who Made a Revolution", "start_page": 73, "end_page": 96 },
+    { "label": "Ch. 5", "title": "The Coming Great Migrations", "start_page": 97, "end_page": 122 },
+    { "label": "Ch. 6", "title": "La Reconquista", "start_page": 123, "end_page": 146 },
+    { "label": "Ch. 7", "title": "The War Against the Past", "start_page": 147, "end_page": 178 },
+    { "label": "Ch. 8", "title": "De-Christianizing America", "start_page": 179, "end_page": 204 },
+    { "label": "Ch. 9", "title": "Intimidated Majority", "start_page": 205, "end_page": 226 },
+    { "label": "Ch. 10", "title": "A House Divided", "start_page": 227, "end_page": 268 }
+  ],
+  "concepts": [
+    {
+      "key": "thesis", "chapter": null, "kind": "concept", "name": "The “death of the West” thesis",
+      "definition": "Buchanan's claim that Western civilization is ending — not just changing — because the people and culture that created it are being replaced.",
+      "explanation": "He ties together three trends: Western populations are not having enough children to replace themselves, large numbers of immigrants are arriving from non-Western countries, and a cultural revolution since the 1960s has, in his view, taught Americans to reject their own heritage. Put together, he predicts that by around 2050 the U.S. will no longer be a Western country.",
+      "why_matters": "Every chapter is an argument for one piece of this thesis. Knowing the three pillars lets you see where each chapter fits — and where to test his evidence.",
+      "example": "Population decline in Europe is his evidence for the first pillar; the chapter titles “The Coming Great Migrations” and “La Reconquista” point to the second; the chapters on the 1960s revolution and Christianity address the third.",
+      "source_kind": "ai_general", "source_note": "Written from the publisher's description, reviews and general knowledge of the book — not from your pages."
+    },
+    {
+      "key": "replacement", "chapter": 2, "kind": "term", "name": "Replacement-level fertility",
+      "definition": "The average number of children per woman needed for a population to replace itself from one generation to the next without immigration — about 2.1 in developed countries.",
+      "explanation": "It is a bit above 2 because not every child survives to have children and slightly more boys than girls are born. A country below 2.1 for a long time will eventually shrink and grow older unless immigrants make up the difference.",
+      "why_matters": "This is the yardstick behind the book's demographic argument. When the author says a nation is dying, he means its fertility has been far below this level.",
+      "example": "A country with a fertility rate of 1.3 is producing roughly 40% fewer children than needed to replace its parents' generation.",
+      "source_kind": "research", "source_note": "Standard demographic definition (outside the book)."
+    },
+    {
+      "key": "tfr", "chapter": 2, "kind": "term", "name": "Total fertility rate (TFR)",
+      "definition": "The average number of children a woman would have over her lifetime if she experienced today's birth rates at every age.",
+      "explanation": "It is a snapshot of current behavior, not a count of actual families. It can shift as people have children later, which is one reason demographers argue about how much a low TFR in any one year really means.",
+      "why_matters": "Most of the numbers in a book like this are TFRs. Knowing what they measure — and what they don't — helps you judge the projections.",
+      "example": "If women are delaying children into their 30s, the TFR can dip for several years even if completed family size ends up only a little lower.",
+      "source_kind": "research", "source_note": "Standard demographic definition (outside the book)."
+    },
+    {
+      "key": "aging", "chapter": 1, "kind": "concept", "name": "Population aging and decline in Europe",
+      "definition": "The author's argument that Europe's native populations are shrinking and growing older because of long-term low birth rates.",
+      "explanation": "Fewer children means each generation is smaller than the last, so the share of elderly people rises. He presents this as a civilization that is quietly disappearing, while populations in Africa, Asia and Latin America grow.",
+      "why_matters": "This is the first pillar of the thesis and the most data-driven part of the book. It is also the part you can check most easily against current numbers.",
+      "example": "An aging country has fewer workers supporting each retiree, which strains pensions and health systems.",
+      "source_kind": "ai_general", "source_note": "Summary of the author's argument from general knowledge of the book — check it against your pages."
+    },
+    {
+      "key": "spengler", "chapter": null, "kind": "person", "name": "Oswald Spengler and The Decline of the West",
+      "definition": "German historian whose 1918–1922 book argued that civilizations rise and decay like living things, and that the West had entered its decline.",
+      "explanation": "Buchanan's title deliberately echoes Spengler. Spengler saw decline as a natural life cycle; Buchanan's version blames specific choices — birth rates, immigration policy and culture — which means, in his telling, it could be reversed.",
+      "why_matters": "Recognizing the reference places the book in a long tradition of “decline of the West” writing.",
+      "example": "Comparing the two helps you ask whether a civilization's decline is fate or policy.",
+      "source_kind": "research", "source_note": "Background outside the book (the title reference is noted in reference works on the book)."
+    },
+    {
+      "key": "hegemony", "chapter": 4, "kind": "concept", "name": "Cultural hegemony (Antonio Gramsci)",
+      "definition": "Gramsci's idea that a ruling group keeps power less by force than by shaping a society's culture — its common sense, schools, churches and media.",
+      "explanation": "Gramsci, an Italian Marxist imprisoned under Mussolini, concluded that revolution in the West would need a long cultural struggle first. Buchanan and other conservative writers use Gramsci to explain how, in their view, the left changed America through its institutions rather than elections.",
+      "why_matters": "This idea is the background to the book's chapters on the “revolution.” Check chapter 4 to see exactly which four thinkers he names and how he uses them.",
+      "example": "The phrase “long march through the institutions” is often used to describe this strategy.",
+      "source_kind": "research", "source_note": "Background outside the book. Which thinkers the author covers should be confirmed from your copy."
+    },
+    {
+      "key": "frankfurt", "chapter": 3, "kind": "concept", "name": "The Frankfurt School and critical theory",
+      "definition": "A group of Marxist thinkers from Frankfurt's Institute for Social Research (Adorno, Horkheimer, Marcuse and others) who analyzed and criticized Western culture, family and authority.",
+      "explanation": "Conservative critics, including Buchanan, argue that critical theory gave the 1960s New Left its ideas and helped turn universities against traditional Western culture. Historians of the Frankfurt School generally see this account as exaggerated or oversimplified.",
+      "why_matters": "It is central to the book's explanation of where the cultural revolution came from — and it is one of the most disputed parts of the argument.",
+      "example": "Herbert Marcuse's writing was widely read by 1960s student radicals.",
+      "source_kind": "research", "source_note": "Background outside the book. Confirm the author's exact claims in chapters 3–4 of your copy."
+    },
+    {
+      "key": "hartceller", "chapter": 5, "kind": "event", "name": "Immigration and Nationality Act of 1965",
+      "definition": "The law (also called Hart–Celler) that ended the national-origins quota system, which had heavily favored immigrants from Northern and Western Europe.",
+      "explanation": "It replaced quotas with a system based largely on family ties and skills. Its supporters did not expect it to change the country's ethnic makeup much, but immigration from Asia and Latin America grew sharply in the following decades.",
+      "why_matters": "Restrictionist writers like Buchanan point to it as the policy turning point. Understanding what it actually changed lets you weigh their argument.",
+      "example": "Family reunification preferences let new citizens sponsor relatives, which compounded immigration over time.",
+      "source_kind": "research", "source_note": "Historical background outside the book."
+    },
+    {
+      "key": "reconquista", "chapter": 6, "kind": "concept", "name": "“La Reconquista”",
+      "definition": "The author's term for his claim that heavy Mexican immigration into the American Southwest amounts to a demographic and cultural reclaiming of land Mexico lost to the U.S. in 1848.",
+      "explanation": "He contrasts today's immigrants with earlier waves that he says assimilated fully, and argues that geography, numbers and dual loyalties make this wave different. Critics counter that Hispanic immigrants and their children follow assimilation patterns similar to earlier groups.",
+      "why_matters": "This chapter is where his immigration argument becomes most specific — and most contested.",
+      "example": "The name borrows from the Reconquista, the centuries-long Christian reconquest of Spain from Muslim rule.",
+      "source_kind": "ai_general", "source_note": "From the chapter title and general knowledge of the book — confirm against your pages."
+    },
+    {
+      "key": "guadalupe", "chapter": 6, "kind": "event", "name": "Treaty of Guadalupe Hidalgo (1848)",
+      "definition": "The treaty that ended the Mexican-American War, in which Mexico ceded roughly half its territory — including California and much of the Southwest — to the United States.",
+      "explanation": "It is the historical background to any argument about the Southwest being “reconquered.”",
+      "why_matters": "You need it to follow the reasoning behind “La Reconquista.”",
+      "example": "Present-day California, Nevada, Utah and parts of Arizona, New Mexico, Colorado and Wyoming came from this cession.",
+      "source_kind": "research", "source_note": "Historical background outside the book."
+    },
+    {
+      "key": "assimilation", "chapter": 10, "kind": "concept", "name": "Assimilation vs. multiculturalism",
+      "definition": "Two ideas of how immigrants relate to a nation: assimilation (newcomers adopt a shared language and culture) versus multiculturalism (groups keep distinct cultures within one country).",
+      "explanation": "The author argues the U.S. once demanded assimilation and now encourages multiculturalism, which he believes will divide the country. Many economists and sociologists argue immigrants still assimilate across generations, especially in language.",
+      "why_matters": "Whether assimilation is still working is the real empirical question underneath the immigration chapters.",
+      "example": "Studies of second- and third-generation immigrants' English use are often cited in this debate.",
+      "source_kind": "ai_general", "source_note": "General summary — confirm the author's wording in your copy."
+    },
+    {
+      "key": "pastwar", "chapter": 7, "kind": "concept", "name": "The “war against the past”",
+      "definition": "The author's charge that schools, universities and media are rewriting American and Western history to make it a story of oppression.",
+      "explanation": "He points to how figures like Christopher Columbus went from heroes to villains and how textbooks changed what they emphasize. Historians who support the changes argue they add groups and facts the older story left out.",
+      "why_matters": "It connects his cultural argument to concrete examples you can evaluate — what was changed, and was the change accurate?",
+      "example": "The shift in how Columbus Day is observed is one of his examples.",
+      "source_kind": "ai_general", "source_note": "General summary; reference works on the book note the Columbus discussion."
+    },
+    {
+      "key": "dechristian", "chapter": 8, "kind": "concept", "name": "De-Christianization and birth rates",
+      "definition": "The author's argument that the decline of Christian faith is a root cause of falling birth rates, hopelessness and political utopianism in the West.",
+      "explanation": "He links religious belief to family formation: when faith fades, he argues, people stop seeing children as a duty and a blessing. Researchers do find religious people tend to have more children on average, but they debate how much is cause and how much is other factors.",
+      "why_matters": "It ties his first pillar (population) to his third (culture), making the thesis one argument instead of three.",
+      "example": "Comparing fertility of religious and secular households within the same country is one way to test this.",
+      "source_kind": "ai_general", "source_note": "General summary; confirm details in chapter 8 of your copy."
+    },
+    {
+      "key": "paleo", "chapter": null, "kind": "concept", "name": "Paleoconservatism",
+      "definition": "A strand of American conservatism that stresses tradition, national identity, immigration restriction, trade protection and a non-interventionist foreign policy.",
+      "explanation": "Buchanan is its best-known political voice. It differs from mainstream free-market conservatism, which tends to favor free trade and more open immigration.",
+      "why_matters": "Knowing the author's school of thought helps you predict his assumptions — and recognize where other conservatives disagree with him.",
+      "example": "Libertarian and free-market reviewers criticized the book's immigration arguments.",
+      "source_kind": "research", "source_note": "Background outside the book."
+    },
+    {
+      "key": "critics", "chapter": null, "kind": "concept", "name": "How critics answered the book",
+      "definition": "The main objections reviewers raised to the book's argument.",
+      "explanation": "Critics argued that it treats Western identity as a matter of ethnicity rather than shared ideas and institutions, underestimates how well immigrants assimilate, and selects history to fit the thesis. Free-market reviewers argued immigration strengthens America economically. Supporters answered that the demographic trends were real and that critics avoided them.",
+      "why_matters": "Understanding the strongest objections — and the replies — is how you move from knowing what the author says to judging it yourself.",
+      "example": "Ask of each chapter: what evidence would change the author's mind, and what would change the critics'?",
+      "source_kind": "research", "source_note": "From published reviews (e.g. Kirkus, FEE) and general knowledge — outside the book."
+    }
+  ],
+  "questions": [
+    { "concept": "thesis", "type": "explain", "prompt": "In your own words, what are the three forces the author says are ending the West, and how do they work together?", "answer": "Below-replacement birth rates in Western countries, mass immigration from non-Western countries, and a cultural revolution since the 1960s that turned people against their heritage. Together, he argues, they replace both the people and the culture, so by about 2050 the U.S. would not be a Western country.", "rubric": [{"point": "Names low Western birth rates", "weight": 1}, {"point": "Names large-scale non-Western immigration", "weight": 1}, {"point": "Names the cultural revolution / turning against tradition", "weight": 1}, {"point": "Explains how they combine (people and culture both replaced)", "weight": 1}], "hint": "Think: people, newcomers, and ideas.", "difficulty": 2, "skill": "recall" },
+    { "concept": "thesis", "type": "mc", "prompt": "Roughly when does the author predict the United States will cease to be a Western country?", "choices": ["Around 2020", "Around 2050", "Around 2100", "He gives no date"], "answer": "Around 2050", "difficulty": 1, "skill": "recall" },
+    { "concept": "replacement", "type": "blank", "prompt": "In developed countries, replacement-level fertility is about ____ children per woman.", "answer": "2.1|2.1 children|two point one", "hint": "A little more than two.", "difficulty": 1, "skill": "recall" },
+    { "concept": "replacement", "type": "why", "prompt": "Why is replacement-level fertility a little above 2 instead of exactly 2?", "answer": "Because not every child survives to adulthood and has children, and slightly more boys than girls are born, so each woman needs to average slightly more than two children to replace herself and a partner.", "rubric": [{"point": "Some children die before having children of their own", "weight": 1}, {"point": "Sex ratio at birth slightly favors boys", "weight": 1}], "hint": "Think about who actually goes on to have the next generation.", "difficulty": 2, "skill": "comprehension" },
+    { "concept": "tfr", "type": "tf", "prompt": "True or false: the total fertility rate is a count of how many children the average woman actually had over her life.", "answer": "false", "difficulty": 2, "skill": "comprehension" },
+    { "concept": "tfr", "type": "scenario", "prompt": "A country's TFR drops from 1.9 to 1.6 over five years, mostly because women are having their first child at 31 instead of 27. Should you conclude family sizes have collapsed? Explain.", "answer": "Not necessarily. TFR is a snapshot of current age-specific birth rates. When births are delayed, the TFR drops temporarily even if women eventually have nearly as many children (completed fertility). You would want to look at completed cohort fertility before concluding.", "rubric": [{"point": "Recognizes TFR is a period snapshot, not completed family size", "weight": 2}, {"point": "Explains delayed births temporarily lower TFR", "weight": 1}, {"point": "Suggests checking completed / cohort fertility", "weight": 1}], "hint": "Is the drop about fewer children, or later children?", "difficulty": 3, "skill": "application" },
+    { "concept": "aging", "type": "short", "prompt": "What happens to a country's age structure when birth rates stay low for decades, and why does that matter economically?", "answer": "Each generation is smaller, so the population grows older on average; fewer workers support each retiree, straining pensions, health care and growth.", "rubric": [{"point": "Population gets older / smaller younger generations", "weight": 1}, {"point": "Fewer workers per retiree", "weight": 1}, {"point": "Economic strain (pensions, health care, labor)", "weight": 1}], "difficulty": 2, "skill": "cause-effect" },
+    { "concept": "spengler", "type": "short", "prompt": "Whose book does the title echo, and how does that author's idea of decline differ from Buchanan's?", "answer": "Oswald Spengler's The Decline of the West. Spengler saw decline as a natural, inevitable life cycle of civilizations; Buchanan blames specific causes — birth rates, immigration policy, cultural change — that could in principle be changed.", "rubric": [{"point": "Names Spengler / The Decline of the West", "weight": 1}, {"point": "Spengler: inevitable cycle", "weight": 1}, {"point": "Buchanan: specific causes that choices could change", "weight": 1}], "difficulty": 2, "skill": "comparison" },
+    { "concept": "hegemony", "type": "explain", "prompt": "Explain Gramsci's idea of cultural hegemony as if to a friend who has never heard of it.", "answer": "Gramsci argued that the powerful stay in charge mainly by shaping what everyone thinks is normal — through schools, churches, media and culture — not just through police or armies. So changing a society deeply means winning its culture first.", "rubric": [{"point": "Power rests on shaping culture / common sense, not just force", "weight": 2}, {"point": "Names institutions like schools, media, churches", "weight": 1}, {"point": "Implication: change culture first to change society", "weight": 1}], "hint": "Why might a revolutionary target schools before parliaments?", "difficulty": 2, "skill": "comprehension" },
+    { "concept": "frankfurt", "type": "why", "prompt": "Why do conservative writers like the author connect the Frankfurt School to the 1960s, and why do many historians push back?", "answer": "They argue critical theory supplied the ideas the New Left used to attack traditional culture, family and authority (Marcuse was widely read by student radicals). Historians push back that the Frankfurt School's influence is exaggerated and that the 1960s had many causes, so the account is oversimplified.", "rubric": [{"point": "Critical theory supplied ideas to the New Left / attacked traditional authority", "weight": 1}, {"point": "Mentions influence on student radicals (e.g., Marcuse)", "weight": 1}, {"point": "Historians: influence exaggerated / many other causes", "weight": 2}], "difficulty": 3, "skill": "analysis" },
+    { "concept": "hartceller", "type": "mc", "prompt": "What did the Immigration and Nationality Act of 1965 replace?", "choices": ["Open borders", "The national-origins quota system", "The Bracero guest-worker program", "Birthright citizenship"], "answer": "The national-origins quota system", "difficulty": 2, "skill": "recall" },
+    { "concept": "hartceller", "type": "why", "prompt": "How could a law based on family reunification end up changing immigration far more than its sponsors expected?", "answer": "Each new immigrant who becomes a citizen can sponsor relatives, who can sponsor their own relatives, so immigration from newly opened regions compounds over time (chain migration), shifting the sources of immigration toward Asia and Latin America.", "rubric": [{"point": "New immigrants sponsor relatives", "weight": 1}, {"point": "Compounding / chain effect over time", "weight": 1}, {"point": "Shift toward Asia and Latin America", "weight": 1}], "difficulty": 3, "skill": "cause-effect" },
+    { "concept": "reconquista", "type": "short", "prompt": "What does the author mean by “La Reconquista,” and what is the strongest counterargument?", "answer": "He argues large Mexican immigration into the Southwest is a demographic and cultural reclaiming of land lost in 1848, different from earlier waves because of proximity and numbers. Critics answer that Hispanic immigrants and their children assimilate (especially in language) much like earlier groups.", "rubric": [{"point": "Mexican immigration reclaiming the Southwest", "weight": 1}, {"point": "Link to land lost in 1848", "weight": 1}, {"point": "Counterargument: assimilation follows earlier patterns", "weight": 1}], "difficulty": 3, "skill": "critical" },
+    { "concept": "guadalupe", "type": "tf", "prompt": "True or false: The Treaty of Guadalupe Hidalgo ended the Mexican-American War and transferred California to the United States.", "answer": "true", "difficulty": 1, "skill": "recall" },
+    { "concept": "assimilation", "type": "scenario", "prompt": "A city's school district debates offering all classes in Spanish for new students for six years instead of transitioning them to English after one or two. How would the author likely see this, and what evidence would you want before deciding?", "answer": "He would see it as multiculturalism replacing assimilation, slowing the adoption of a common language and dividing the nation. Before deciding you'd want evidence on long-term English fluency, academic results and later earnings for students in each model.", "rubric": [{"point": "Author would oppose: favors assimilation / common language", "weight": 1}, {"point": "Connects to his fear of national division", "weight": 1}, {"point": "Names real evidence to check (outcomes, fluency, earnings)", "weight": 2}], "difficulty": 3, "skill": "application" },
+    { "concept": "pastwar", "type": "explain", "prompt": "Explain the author's “war against the past” argument and one example he uses.", "answer": "He argues schools, universities and media are rewriting history to portray America and the West mainly as oppressors, causing people to lose pride in their heritage. Example: Columbus going from celebrated hero to villain.", "rubric": [{"point": "History rewritten to emphasize oppression / guilt", "weight": 1}, {"point": "Effect: loss of attachment to heritage", "weight": 1}, {"point": "Gives an example such as Columbus", "weight": 1}], "difficulty": 2, "skill": "recall" },
+    { "concept": "dechristian", "type": "why", "prompt": "Why does the author connect the decline of Christianity to falling birth rates, and what would you need to show it's cause and not just correlation?", "answer": "He argues faith gives people reasons to marry and have children and treat them as a blessing; when faith fades, families shrink. To show causation you'd need to rule out other factors (income, education, urbanization, women's work) — e.g. compare similar people who differ mainly in religiosity, or track changes over time.", "rubric": [{"point": "Faith encourages marriage/children", "weight": 1}, {"point": "Identifies other possible causes (education, income, cities, careers)", "weight": 1}, {"point": "Proposes a way to separate cause from correlation", "weight": 2}], "difficulty": 4, "skill": "critical" },
+    { "concept": "paleo", "type": "mc", "prompt": "Which position is most typical of paleoconservatism but NOT of free-market conservatism?", "choices": ["Lower taxes", "Trade protection and immigration restriction", "Deregulation", "A strong military budget"], "answer": "Trade protection and immigration restriction", "difficulty": 2, "skill": "comparison" },
+    { "concept": "critics", "type": "free", "prompt": "Pick one of the author's three pillars. State the strongest criticism of it and the author's best reply.", "answer": "Example: immigration — critics say immigrants assimilate across generations and strengthen the economy; the author would reply that the size and proximity of today's immigration and the abandonment of assimilation policies make this wave different.", "rubric": [{"point": "Clearly identifies one pillar", "weight": 1}, {"point": "States a real criticism fairly", "weight": 1}, {"point": "States a plausible reply from the author's perspective", "weight": 1}, {"point": "Reasoning is specific, not generic", "weight": 1}], "difficulty": 4, "skill": "critical" }
+  ]
+}
