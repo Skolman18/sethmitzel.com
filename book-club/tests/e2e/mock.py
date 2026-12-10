@@ -20,7 +20,7 @@ class DB:
         self.calls = []
         self.fail_next = set()     # rpc names that fail once (network-style), to test retries
         self.keys = {}             # client_key → recorded result (idempotency)
-        b = {'id': str(uuid.uuid4()), 'title': 'The Death of the West', 'subtitle': 'How Dying Populations and Immigrant Invasions Imperil Our Country and Civilization', 'authors': ['Patrick J. Buchanan'], 'isbn': '9780312285487', 'publisher': "Thomas Dunne Books / St. Martin's Press", 'pub_year': 2002, 'edition_note': 'First edition hardcover', 'total_pages': 268, 'current_page': None, 'current_chapter_id': None, 'cover_url': 'https://covers.openlibrary.org/b/isbn/9780312285487-L.jpg?default=false', 'subjects': ['Politics and government', 'History'], 'status': 'reading', 'started_on': '2026-12-10', 'finished_on': None, 'about': 'Buchanan argues that Western civilization is in decline.', 'central_argument': 'The author argues that by about 2050 the United States will no longer be a Western country.', 'questions_it_answers': ['Why does the author believe the West is dying?'], 'description': 'A 2001–2002 bestseller.', 'created_at': now(), 'updated_at': now()}
+        b = {'id': str(uuid.uuid4()), 'title': 'The Death of the West', 'subtitle': 'How Dying Populations and Immigrant Invasions Imperil Our Country and Civilization', 'authors': ['Patrick J. Buchanan'], 'isbn': '9780312285487', 'publisher': "Thomas Dunne Books / St. Martin's Press", 'pub_year': 2002, 'edition_note': 'First edition hardcover', 'total_pages': 268, 'current_page': None, 'current_chapter_id': None, 'cover_url': 'https://covers.openlibrary.org/b/isbn/9780312285487-L.jpg?default=false', 'subjects': ['Politics and government', 'History'], 'status': 'reading', 'owned': False, 'studying': True, 'started_on': '2026-12-10', 'finished_on': None, 'about': 'Buchanan argues that Western civilization is in decline.', 'central_argument': 'The author argues that by about 2050 the United States will no longer be a Western country.', 'questions_it_answers': ['Why does the author believe the West is dying?'], 'description': 'A 2001–2002 bestseller.', 'created_at': now(), 'updated_at': now()}
         self.t['books'].append(b)
         seed = json.loads(pathlib.Path(REPO + '/book-club/seed/death-of-the-west.json').read_text())
         for i, c in enumerate(seed['chapters']):
@@ -101,6 +101,9 @@ class DB:
                     if tb == 'questions': base.update({'rubric': [], 'difficulty': 2, 'created_by': 'ai'})
                     if tb == 'modules': base.update({'status': 'todo', 'sources': [], 'objectives': []})
                     if tb == 'pages': base.update({'verified': False})
+                    if tb == 'books':
+                        base.update({'owned': False, 'studying': True, 'format': None, 'shelf': None, 'owned_note': None, 'acquired_on': None, 'cover_url': None, 'authors': [], 'subjects': [], 'status': 'reading'})
+                        if not (row.get('owned', base['owned']) or row.get('studying', base['studying'])): raise Exception('violates check constraint "books_somewhere"')
                     if tb == 'conversations': base.update({'messages': []})
                     n = {**base, **row}; self.t[tb].append(n); out.append(dict(n))
             return out

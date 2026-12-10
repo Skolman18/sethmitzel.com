@@ -4,6 +4,7 @@ import { html, raw, $, $$, toast, icon, esc } from './ui.js';
 import { S, load, loadCached, clearCache, resetState, savePrefs } from './store.js';
 import * as Home from './views/home.js';
 import * as Books from './views/books.js';
+import * as Owned from './views/owned.js';
 import * as Scan from './views/scan.js';
 import * as Study from './views/study.js';
 import * as Teach from './views/teach.js';
@@ -14,6 +15,7 @@ import * as Progress from './views/progress.js';
 const NAV = [
   { href: '#/', label: 'Home', icon: 'home', match: /^#?\/?$/ },
   { href: '#/books', label: 'My Books', short: 'Books', icon: 'books', match: /^#\/(books|book|scan)/ },
+  { href: '#/owned', label: 'Personal Library', icon: 'shelf', match: /^#\/owned/, desktopOnly: true },
   { href: '#/learn', label: 'Learn Anything', short: 'Learn', icon: 'compass', match: /^#\/learn/ },
   { href: '#/library', label: 'Knowledge Library', short: 'Library', icon: 'library', match: /^#\/(library|concept|questions|journal)/ },
   { href: '#/study', label: 'Study & Review', short: 'Study', icon: 'study', match: /^#\/(study|quiz|teach|tutor|apply)/ },
@@ -28,6 +30,8 @@ const ROUTES = [
   [/^\/book\/([\w-]+)$/, Books.book],
   [/^\/book\/([\w-]+)\/chapter\/([\w-]+)$/, Books.chapter],
   [/^\/concept\/([\w-]+)$/, Books.concept],
+  [/^\/owned$/, Owned.render],
+  [/^\/owned\/add$/, Owned.add],
   [/^\/scan$/, Scan.render],
   [/^\/study$/, Study.hub],
   [/^\/study\/session$/, Study.session],
@@ -94,7 +98,7 @@ function shell() {
       </div>
     </header>
     <main class="bc-main" id="main"></main>
-    <nav class="bc-tabs" aria-label="Book Club">${NAV.map(n => html`<a href="${n.href}">${icon(n.icon, 22)}<span>${n.short || n.label}</span></a>`)}</nav>
+    <nav class="bc-tabs" aria-label="Book Club">${NAV.filter(n => !n.desktopOnly).map(n => html`<a href="${n.href}">${icon(n.icon, 22)}<span>${n.short || n.label}</span></a>`)}</nav>
   </div>`;
 }
 

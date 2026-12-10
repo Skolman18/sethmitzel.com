@@ -80,6 +80,9 @@ export async function savePrefs(patch) {
 
 // ---------- lookups ----------
 export const book = id => S.books.find(b => b.id === id);
+// Books you're studying (My Books). Owned-only books live in the Personal Library.
+export const studyBooks = () => S.books.filter(b => b.studying !== false);
+export const ownedBooks = () => S.books.filter(b => b.owned);
 export const chapter = id => S.chapters.find(c => c.id === id);
 export const concept = id => S.concepts.find(c => c.id === id);
 export const memoryOf = id => S.memory.find(m => m.concept_id === id);
@@ -162,7 +165,7 @@ export function learnerContext(bookId = null) {
     else if (reviewsOf(c.id).some(r => r.score < 0.5)) weak.push(c.name);
   }
   const lastTB = S.teachbacks.slice(-3).map(t => ({ concept: concept(t.concept_id)?.name, gaps: t.evaluation?.gaps }));
-  return { strong: strong.slice(0, 40), struggling: weak.slice(0, 30), recent_teachback_gaps: lastTB, books: S.books.map(b => b.title).slice(0, 20) };
+  return { strong: strong.slice(0, 40), struggling: weak.slice(0, 30), recent_teachback_gaps: lastTB, books: studyBooks().map(b => b.title).slice(0, 20) };
 }
 
 // ---------- streak-free consistency (no guilt): days studied in the last 7 and 30 ----------

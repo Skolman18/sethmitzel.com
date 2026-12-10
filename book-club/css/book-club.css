@@ -383,3 +383,5 @@ textarea.bc-input, .bc-field textarea { min-height: 120px; resize: vertical; fon
 .bc-btn.disabled { opacity: .5; pointer-events: none; }
 body.bc-offline .bc-main::before { content: "Offline — read-only copy"; display: block; margin-bottom: 12px; padding: 6px 12px; border-radius: 8px; background: var(--midbg); color: var(--mid); font: 600 .8rem/1.4 var(--ui); }
 input[type=range] { accent-color: var(--green); }
+button.bc-bookcard { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.bc-bookcard:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 8px; }

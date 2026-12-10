@@ -1,7 +1,7 @@
 // Scan pages: capture → tidy up (crop, rotate, order) → read the text → check it → save with page numbers.
 import { html, raw, icon, toast, sheet, confirmBox, $, $$ } from '../ui.js';
 import { ai, db } from '../api.js';
-import { S, save, book as getBook, chapter as getChapter, chaptersOf, chapterForPage } from '../store.js';
+import { S, studyBooks, save, book as getBook, chapter as getChapter, chaptersOf, chapterForPage } from '../store.js';
 import { back, loading, aiState } from './common.js';
 import { go, onLeave } from '../app.js';
 import * as X from '../scan.js';
@@ -9,7 +9,7 @@ import * as X from '../scan.js';
 let st = null;   // current scan session (kept while you move between steps)
 
 export async function render(main, _, q) {
-  if (!st || (q.book && st.bookId !== q.book)) st = { bookId: q.book || S.books.find(b => b.status === 'reading')?.id || S.books[0]?.id || '', chapterId: q.chapter || '', startPage: '', pages: [], step: 'capture', batch: crypto.randomUUID() };
+  if (!st || (q.book && st.bookId !== q.book)) st = { bookId: q.book || studyBooks().find(b => b.status === 'reading')?.id || studyBooks()[0]?.id || '', chapterId: q.chapter || '', startPage: '', pages: [], step: 'capture', batch: crypto.randomUUID() };
   if (q.chapter) st.chapterId = q.chapter;
   if (q.page && !st.pages.length) st.startPage = q.page;
   if (!st.startPage && st.chapterId) st.startPage = getChapter(st.chapterId)?.start_page || '';
@@ -27,7 +27,7 @@ function capture(main) {
     <div class="bc-stack">
       <div class="bc-card">
         <div class="bc-grid two" style="gap:0 14px">
-          <label class="bc-field"><span>Book</span><select id="sc-book">${S.books.length ? '' : html`<option value="">— add a book first —</option>`}${S.books.map(b => html`<option value="${b.id}" ${b.id === st.bookId ? raw('selected') : ''}>${b.title}</option>`)}</select></label>
+          <label class="bc-field"><span>Book</span><select id="sc-book">${studyBooks().length ? '' : html`<option value="">— add a book first —</option>`}${studyBooks().map(b => html`<option value="${b.id}" ${b.id === st.bookId ? raw('selected') : ''}>${b.title}</option>`)}</select></label>
           <label class="bc-field"><span>Chapter</span><select id="sc-ch"><option value="">Match by page number</option>${chs.map(c => html`<option value="${c.id}" ${c.id === st.chapterId ? raw('selected') : ''}>${c.label ? c.label + ' — ' : ''}${c.title}</option>`)}</select></label>
         </div>
         <label class="bc-field"><span>First page number in these photos (the rest count up from it)</span><input id="sc-start" type="number" min="0" inputmode="numeric" value="${st.startPage}" placeholder="e.g. 32"></label>

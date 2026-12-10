@@ -3,7 +3,7 @@ import { html, raw, icon, toast, sheet, md, fmtDate, plural, $, $$ } from '../ui
 import { ai, db } from '../api.js';
 import * as G from '../grade.js';
 import * as SRS from '../srs.js';
-import { S, save, book as getBook, chapter as getChapter, concept as getConcept, questionsOf, reviewsOf, memoryOf, masteryOf, dueCards, newConcepts, planInput, record, introduce, newKey, logActivity, learnerContext, chaptersOf } from '../store.js';
+import { S, studyBooks, save, book as getBook, chapter as getChapter, concept as getConcept, questionsOf, reviewsOf, memoryOf, masteryOf, dueCards, newConcepts, planInput, record, introduce, newKey, logActivity, learnerContext, chaptersOf } from '../store.js';
 import { dailyPlan } from '../plan.js';
 import { srcTag, back, loading, aiReady, withBusy, aiState, aiSetupNote, conceptItem, LEVEL_SHORT } from './common.js';
 import { go, onLeave } from '../app.js';
@@ -44,7 +44,7 @@ export function hub(main, _, q) {
         <label class="bc-field" style="margin:0"><span>On</span><select name="scope">
           <option value="all">Everything I've studied</option>
           <option value="cumulative">Cumulative — mix all my books</option>
-          ${S.books.map(b => html`<option value="book:${b.id}" ${bookSel === b.id ? raw('selected') : ''}>${b.title}</option>${chaptersOf(b.id).filter(c => S.questions.some(x => x.chapter_id === c.id)).map(c => html`<option value="chapter:${c.id}">— ${c.label || ''} ${c.title}</option>`)}`)}
+          ${studyBooks().map(b => html`<option value="book:${b.id}" ${bookSel === b.id ? raw('selected') : ''}>${b.title}</option>${chaptersOf(b.id).filter(c => S.questions.some(x => x.chapter_id === c.id)).map(c => html`<option value="chapter:${c.id}">— ${c.label || ''} ${c.title}</option>`)}`)}
           ${S.pathways.map(p => html`<option value="pathway:${p.id}">${p.title}</option>`)}
         </select></label>
         <div class="bc-grid two" style="gap:0 12px">

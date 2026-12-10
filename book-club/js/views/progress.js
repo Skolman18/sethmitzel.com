@@ -1,7 +1,7 @@
 // Progress, achievements, Research & Methodology, and Settings.
 import { html, raw, icon, toast, sheet, fmtDate, plural, $, $$ } from '../ui.js';
 import { db, aiStatus, aiState } from '../api.js';
-import { S, savePrefs, memoryOf, masteryOf, dueCards, studyDays, concept as getConcept } from '../store.js';
+import { S, studyBooks, savePrefs, memoryOf, masteryOf, dueCards, studyDays, concept as getConcept } from '../store.js';
 import { levelBar, LEVEL_COLORS, LEVEL_SHORT, back } from './common.js';
 import { signOut, toggleTheme } from '../app.js';
 
@@ -18,7 +18,7 @@ function achievements() {
   const crossBook = S.links.some(l => { const a = getConcept(l.a), b = getConcept(l.b); return a && b && (a.book_id || a.pathway_id) !== (b.book_id || b.pathway_id); });
   const tbUp = (() => { const by = {}; for (const t of S.teachbacks) if (t.score != null) (by[t.concept_id] = by[t.concept_id] || []).push(t.score); return Object.values(by).some(a => a.length >= 2 && a[a.length - 1] - a[0] >= 20); })();
   return [
-    ['First Book Added', 'Added a book to your library', S.books.length >= 1],
+    ['First Book Added', 'Added a book to your library', studyBooks().length >= 1],
     ['First Page Scanned', 'Turned a printed page into study material', S.pages.length >= 1],
     ['First Recall', 'Answered a question from memory', S.reviews.some(r => r.score >= .75)],
     ['First Teach-Back Completed', 'Explained a concept in your own words', S.teachbacks.length >= 1],
@@ -59,7 +59,7 @@ function weekBars() {
 export function render(main) {
   const lv = S.concepts.map(c => memoryOf(c.id) ? masteryOf(c).level : 2);
   const retained = lv.filter(l => l >= 6).length;
-  const subjects = new Set(S.books.flatMap(b => b.subjects || []).concat(S.pathways.flatMap(p => p.subjects || [])));
+  const subjects = new Set(studyBooks().flatMap(b => b.subjects || []).concat(S.pathways.flatMap(p => p.subjects || [])));
   const minutes = S.activity.reduce((a, x) => a + (+x.minutes || 0), 0);
   const quizPts = S.attempts.filter(a => a.finished_at && a.score != null).slice().reverse().map(a => ({ v: +a.score, t: `${a.summary?.title || 'Quiz'} · ${fmtDate(a.finished_at)}` }));
   const tbPts = S.teachbacks.filter(t => t.score != null).map(t => ({ v: t.score / 100, t: `${getConcept(t.concept_id)?.name || ''} · ${fmtDate(t.created_at)}` }));
@@ -71,7 +71,7 @@ export function render(main) {
     <div class="bc-stat"><b>${S.concepts.length}</b><span>concepts learned</span></div>
     <div class="bc-stat"><b>${retained}</b><span>retained over weeks</span></div>
     <div class="bc-stat"><b>${dueCards().length}</b><span>need review now</span></div>
-    <div class="bc-stat"><b>${S.books.filter(b => S.concepts.some(c => c.book_id === b.id)).length}</b><span>books studied</span></div>
+    <div class="bc-stat"><b>${studyBooks().filter(b => S.concepts.some(c => c.book_id === b.id)).length}</b><span>books studied</span></div>
     <div class="bc-stat"><b>${subjects.size}</b><span>subjects explored</span></div>
     <div class="bc-stat"><b>${minutes >= 90 ? (minutes / 60).toFixed(1) + ' h' : Math.round(minutes) + ' min'}</b><span>study time logged</span></div>
     <div class="bc-stat"><b>${studyDays(30)}</b><span>days studied (30 days)</span></div>

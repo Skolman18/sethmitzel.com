@@ -1,5 +1,5 @@
 import { html, raw, icon, cover, fmtDate, plural } from '../ui.js';
-import { S, dueCards, newConcepts, masteryOf, memoryOf, concept, book, studyDays, planInput, savePrefs } from '../store.js';
+import { S, studyBooks, dueCards, newConcepts, masteryOf, memoryOf, concept, book, studyDays, planInput, savePrefs } from '../store.js';
 import { dailyPlan } from '../plan.js';
 import { LEVEL_SHORT } from './common.js';
 
@@ -12,9 +12,9 @@ const name = () => S.prefs.display_name || (S.username ? S.username.charAt(0).to
 
 export function render(main) {
   const due = dueCards(), fresh = newConcepts();
-  const reading = S.books.filter(b => b.status === 'reading');
-  const shelf = [...reading, ...S.books.filter(b => b.status !== 'reading')].slice(0, 10);
-  const lastBook = reading[0] || S.books[0];
+  const reading = studyBooks().filter(b => b.status === 'reading');
+  const shelf = [...reading, ...studyBooks().filter(b => b.status !== 'reading')].slice(0, 10);
+  const lastBook = reading[0] || studyBooks()[0];
   const retained = S.concepts.filter(c => memoryOf(c.id) && masteryOf(c).level >= 6).length;
   const min = +(S.prefs.session_min || 10);
   const days7 = studyDays(7);

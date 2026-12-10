@@ -1,7 +1,7 @@
 // Knowledge Library: everything you've learned, by subject; the knowledge map; the Question Notebook; the Learning Journal.
 import { html, raw, icon, toast, sheet, md, fmtDate, plural, $, $$ } from '../ui.js';
 import { ai } from '../api.js';
-import { S, save, remove, book as getBook, concept as getConcept, memoryOf, masteryOf, linksOf } from '../store.js';
+import { S, studyBooks, save, remove, book as getBook, concept as getConcept, memoryOf, masteryOf, linksOf } from '../store.js';
 import { conceptItem, levelBar, LEVEL_COLORS, back, aiReady, withBusy, srcTag } from './common.js';
 import { go, onLeave } from '../app.js';
 
@@ -23,7 +23,7 @@ export function render(main, _, q) {
 
   main.innerHTML = String(html`
   <div class="bc-eyebrow">Knowledge Library</div><h1>Everything you've learned</h1>
-  <p class="bc-lead">${plural(S.concepts.length, 'concept')} from ${plural(S.books.length, 'book')} and ${plural(S.pathways.length, 'pathway')}${crossLinks.length ? `, with ${plural(crossLinks.length, 'connection')} across sources` : ''}. It grows every time you study.</p>
+  <p class="bc-lead">${plural(S.concepts.length, 'concept')} from ${plural(studyBooks().length, 'book')} and ${plural(S.pathways.length, 'pathway')}${crossLinks.length ? `, with ${plural(crossLinks.length, 'connection')} across sources` : ''}. It grows every time you study.</p>
   <form id="lib-s" class="bc-row" style="flex-wrap:nowrap;margin:18px 0"><input class="bc-input" name="q" value="${q.q || ''}" placeholder="Search concepts, terms, people, notes…" aria-label="Search your library"><button class="bc-btn">${icon('search', 18)}</button></form>
   <div class="bc-chips" style="margin-bottom:18px"><a class="bc-chip ${!subj ? 'on' : ''}" href="#/library">All</a>${Object.keys(all).sort().map(s => html`<a class="bc-chip ${subj === s ? 'on' : ''}" href="#/library?s=${encodeURIComponent(s)}">${s} <span class="bc-muted">${all[s].length}</span></a>`)}</div>
   <div class="bc-split">
