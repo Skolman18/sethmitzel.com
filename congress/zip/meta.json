@@ -1,0 +1,7 @@
+{
+ "source": "https://www2.census.gov/geo/docs/maps-data/data/rel2020/cd-sld/tab20_cd11920_zcta520_natl.txt",
+ "label": "119th Congress districts",
+ "built": "2026-12-10T22:43Z",
+ "zips": 33791,
+ "note": "ZIP Code Tabulation Areas (ZCTAs) approximate USPS ZIP codes. Share = share of the ZIP area's land in each district."
+}
