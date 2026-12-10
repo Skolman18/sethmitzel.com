@@ -1,4 +1,4 @@
--- Book Club 0009 — close the old direct-write path for review history (PREPARED, NOT YET APPLIED)
+-- Book Club 0009 — close the old direct-write path for review history (applied 2026-12-10 as "book_club_0009_review_writes_via_rpc_only")
 --
 -- Apply ONLY after the new frontend (the one that saves answers through bc_record_answer) is live on
 -- sethmitzel.com. The frontend live before that writes memory/reviews/teachbacks/quiz_responses directly

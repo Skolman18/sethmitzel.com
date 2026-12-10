@@ -1,4 +1,4 @@
--- Tests for the prepared migration 0009. NOT YET RUN against the database.
+-- Tests for migration 0009 (8/8 passed against production after applying, inside a rolled-back transaction).
 -- Run as:  begin;  <0009_review_writes_via_rpc_only.sql>;  <this file>;  rollback;
 create temp table r9(ok boolean, name text);
 do $t$ declare a1 uuid; t1 text; bid uuid; cid uuid; ok boolean; r json; n int;
