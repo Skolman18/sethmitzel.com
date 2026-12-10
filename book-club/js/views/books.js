@@ -2,7 +2,8 @@
 import { html, raw, icon, cover, toast, sheet, confirmBox, md, fmtDate, relDays, plural, esc, $ } from '../ui.js';
 import { db, ai, searchBooks } from '../api.js';
 import { S, save, remove, book as getBook, chapter as getChapter, concept as getConcept, chaptersOf, conceptsOf, questionsOf, reviewsOf, memoryOf, masteryOf, linksOf, learnerContext, chapterForPage } from '../store.js';
-import { srcTag, levelBar, conceptItem, aiReady, withBusy, back, loading, pagesToSource, LEVEL_SHORT, LEVEL_COLORS } from './common.js';
+import { srcTag, levelBar, conceptItem, aiReady, withBusy, back, loading, pagesToSource, citeBadge, LEVEL_SHORT, LEVEL_COLORS } from './common.js';
+import { keepRefIfScanned, scannedPages, verifiedPages, refStatus, verifyQuote } from '../sources.js';
 import { go } from '../app.js';
 
 // ---------------- list ----------------
@@ -258,14 +259,28 @@ async function bookView(main, [id], q) {
   if (tab === 'pages') {
     el.innerHTML = String(html`<div class="bc-card">
       <div class="bc-row between"><h3>Scanned pages</h3><a class="bc-btn small" href="#/scan?book=${id}">${icon('camera', 16)} Scan more</a></div>
-      <p class="bc-small bc-muted">Only the text you confirmed is stored — the photos stay on your phone. Every summary, concept and question made from these pages keeps its page number.</p>
+      <p class="bc-small bc-muted">Only text is stored — the photos stay on your device. A page is <b>confirmed</b> once you've checked its text against the book; only confirmed pages are used for study materials, and page citations and quotations are verified against them.</p>
       <div id="pg-list">${loading('Loading pages…')}</div></div>`);
     const full = await db.pageText(id);
-    $('#pg-list').innerHTML = full.length ? String(html`${full.map(p => html`<details class="bc-concept" style="margin-top:10px"><summary><b>Page ${p.page_number ?? '?'}</b> <span class="bc-muted bc-small">${p.chapter_id ? (getChapter(p.chapter_id)?.label || getChapter(p.chapter_id)?.title || '') : ''} · ${p.body.length} characters ${p.verified ? '· checked' : ''}</span></summary>
-      <div class="bc-read" style="margin-top:10px;white-space:pre-wrap">${p.body}</div><div class="bc-row end"><button class="bc-btn quiet small" data-pg-del="${p.id}">${icon('trash', 14)} Delete page text</button></div></details>`)}`)
+    const unconf = full.filter(p => !p.verified).length;
+    $('#pg-list').innerHTML = full.length ? String(html`${unconf ? html`<p class="bc-note bc-small">${unconf} page${unconf > 1 ? 's are' : ' is'} not confirmed yet.</p>` : ''}${full.map(p => html`<details class="bc-concept" style="margin-top:10px"><summary><b>Page ${p.page_number ?? '?'}</b> <span class="bc-muted bc-small">${p.chapter_id ? (getChapter(p.chapter_id)?.label || getChapter(p.chapter_id)?.title || '') + ' · ' : ''}${p.body.length} characters · </span>${p.verified ? html`<span class="bc-cite cite-ok">confirmed</span>` : html`<span class="bc-cite cite-warn">not confirmed</span>`}</summary>
+      <label class="bc-sr" for="pg-t-${p.id}">Text of page ${p.page_number ?? ''}</label>
+      <textarea class="bc-input" id="pg-t-${p.id}" data-pg-text="${p.id}" style="margin-top:10px;min-height:220px">${p.body}</textarea>
+      <div class="bc-row between" style="margin-top:8px"><label class="bc-row bc-small" style="gap:8px"><input type="checkbox" data-pg-ok="${p.id}" ${p.verified ? raw('checked') : ''} style="width:20px;height:20px"> I've checked this text against the book</label>
+        <span class="bc-row"><button class="bc-btn small" data-pg-save="${p.id}">Save</button>${p.page_number != null ? html`<a class="bc-btn quiet small" href="#/scan?book=${id}&page=${p.page_number}">Rescan</a>` : ''}<button class="bc-btn quiet small" data-pg-del="${p.id}">${icon('trash', 14)} Delete</button></span></div></details>`)}`)
       : String(html`<p class="bc-muted">No pages scanned yet.</p>`);
+    el.querySelectorAll('[data-pg-save]').forEach(x => x.onclick = async () => {
+      const pid = x.dataset.pgSave, body = el.querySelector(`[data-pg-text="${pid}"]`).value.trim(), ok = el.querySelector(`[data-pg-ok="${pid}"]`).checked;
+      if (!body) return toast('A page needs some text. Delete it instead if it was a mistake.', 'error');
+      try {
+        const [r] = await save('pages', { id: pid, body: body.slice(0, 60000), verified: ok });
+        if (r) { r.chars = (r.body || '').length; delete r.body; }
+        toast(ok ? 'Saved and confirmed. Citations to this page now check against it.' : 'Saved (not confirmed).');
+        go(`#/book/${id}?tab=pages`);
+      } catch (e) { toast(e.message, 'error'); }
+    });
     el.querySelectorAll('[data-pg-del]').forEach(x => x.onclick = async () => {
-      if (!await confirmBox('Delete this page’s text? Concepts made from it stay, but you won’t be able to re-read it here.')) return;
+      if (!await confirmBox('Delete this page’s text? Concepts made from it stay, but citations to it will show as not verified.')) return;
       await remove('pages', x.dataset.pgDel); go(`#/book/${id}?tab=pages`);
     });
   }
@@ -355,6 +370,8 @@ async function chapterView(main, bid, cid) {
   const pageCount = S.pages.filter(p => p.chapter_id === cid).length;
   const tk = c.takeaways || [], causes = c.causes || [], dq = c.deep_questions || [];
   const sum = c.summary ? safeJSON(c.summary) : null;
+  const vp = verifiedPages(S.pages.filter(p => p.book_id === bid));
+  const refTag = r => r ? citeBadge(refStatus(r, vp), String(r).replace(/^pp?\.\s*/, '')) : '';
 
   main.innerHTML = String(html`
   ${back(`#/book/${bid}?tab=chapters`, b.title)}
@@ -379,9 +396,9 @@ async function chapterView(main, bid, cid) {
           <p class="bc-small bc-muted">A summary written from your scanned pages. It paraphrases — nothing here is a quotation.</p>`
         : html`<p class="bc-muted">${pageCount ? 'Make study materials to get a summary, takeaways, key concepts and questions from your scanned pages.' : 'Scan this chapter’s pages first. Then Book Club can summarize it, pull out the key concepts and quiz you.'}</p>`}
       </div>
-      ${tk.length ? html`<div class="bc-card"><div class="bc-eyebrow">Main takeaways</div><ol class="bc-read">${tk.map(t => html`<li>${t.text}${t.page_ref ? html` <span class="bc-tag">${t.page_ref}</span>` : ''}</li>`)}</ol></div>` : ''}
+      ${tk.length ? html`<div class="bc-card"><div class="bc-eyebrow">Main takeaways</div><ol class="bc-read">${tk.map(t => html`<li>${t.text} ${refTag(t.page_ref)}</li>`)}</ol></div>` : ''}
       ${causes.length ? html`<div class="bc-card"><div class="bc-eyebrow">Cause and effect</div>${causes.map(x => html`<div class="bc-concept" style="margin-top:10px"><h3>${x.what}</h3><dl class="bc-kv">
-        ${x.why ? html`<dt>Why</dt><dd>${x.why}</dd>` : ''}${x.caused_by ? html`<dt>Caused by</dt><dd>${x.caused_by}</dd>` : ''}${x.result ? html`<dt>Result</dt><dd>${x.result}</dd>` : ''}${x.counterfactual ? html`<dt>What if</dt><dd>${x.counterfactual}</dd>` : ''}</dl>${x.page_ref ? html`<span class="bc-tag">${x.page_ref}</span>` : ''}</div>`)}</div>` : ''}
+        ${x.why ? html`<dt>Why</dt><dd>${x.why}</dd>` : ''}${x.caused_by ? html`<dt>Caused by</dt><dd>${x.caused_by}</dd>` : ''}${x.result ? html`<dt>Result</dt><dd>${x.result}</dd>` : ''}${x.counterfactual ? html`<dt>What if</dt><dd>${x.counterfactual}</dd>` : ''}</dl>${refTag(x.page_ref)}</div>`)}</div>` : ''}
       ${dq.length ? html`<div class="bc-card tint"><div class="bc-eyebrow">Questions worth thinking about</div><ul class="bc-read">${dq.map(x => html`<li>${x}</li>`)}</ul><a class="bc-btn small ghost" href="#/tutor?book=${bid}&chapter=${cid}&mode=socratic">Think one through with the tutor</a></div>` : ''}
     </div>
     <div class="bc-stack">
@@ -398,52 +415,67 @@ async function chapterView(main, bid, cid) {
 
 const safeJSON = s => { try { return typeof s === 'string' ? JSON.parse(s) : s; } catch { return { main_argument: s }; } };
 
-// AI study materials from scanned pages → review screen → save what you keep.
+// AI study materials from confirmed pages → review screen → save what you keep.
+// Only pages the learner confirmed are sent; every page number and quotation that comes back is checked
+// against those pages (here and again by the database) before anything is saved.
 async function makeMaterials(b, c, btn, box) {
   if (!await aiReady(box)) return;
-  const pages = await db.pageText(b.id, c.id);
-  if (!pages.length) { toast('Scan some pages of this chapter first.', 'error'); return; }
-  const scanned = new Set(pages.map(p => String(p.page_number)));
-  const okRef = r => { const nums = String(r || '').match(/\d+/g) || []; return nums.length && nums.every(n => scanned.has(n)) ? r : ''; };
+  const all = await db.pageText(b.id, c.id);
+  const pages = all.filter(p => p.verified);
+  if (!pages.length) { toast(all.length ? 'Confirm at least one scanned page first (Pages tab → check the text → Confirm).' : 'Scan some pages of this chapter first.', 'error'); return; }
+  const scanned = scannedPages(pages);
+  const okRef = r => keepRefIfScanned(r, scanned);
   const existing = S.concepts.map(x => x.name).slice(0, 300);
   const out = await withBusy(btn, 'Reading your pages…', () => ai('materials', { book: `${b.title} by ${(b.authors || []).join(', ')}`, chapter: `${c.label || ''} ${c.title}`, existing, text: pagesToSource(pages) }));
   const concepts = (out.concepts || []).map(x => ({ ...x, page_ref: okRef(x.page_ref) }));
+  const quotes = (out.quotes || []).filter(q => verifyQuote(q.text, q.page_ref, pages));
+  const dropped = (out.quotes || []).length - quotes.length;
+  const pageList = [...scanned].sort((x, y) => x - y).join(', ');
   box.innerHTML = String(html`<div class="bc-card" style="border:1px solid var(--brass);margin-bottom:22px">
     <div class="bc-eyebrow">Review before saving</div><h2>Here's what Book Club found</h2>
-    <p class="bc-small bc-muted">AI-generated from pages ${[...scanned].join(', ')}. Uncheck anything that looks wrong — you can edit everything later. Page numbers that don't match a scanned page were removed.</p>
-    <ul class="bc-list">${concepts.map((x, i) => html`<li><label class="bc-item"><input type="checkbox" checked data-k="${i}" style="width:20px;height:20px"><span class="grow"><b>${x.name}</b> <span class="bc-tag">${x.kind}</span> ${x.source === 'outside' ? srcTag('research') : ''}<small>${x.definition}</small></span>${x.page_ref ? html`<span class="bc-tag">${x.page_ref}</span>` : ''}</label></li>`)}</ul>
+    <p class="bc-small bc-muted">AI-written from your confirmed pages ${pageList}. Uncheck anything that looks wrong — you can edit everything later. Page numbers that don't match a confirmed page were removed${dropped ? `, and ${dropped} quotation${dropped > 1 ? 's' : ''} that didn't match the page text word for word ${dropped > 1 ? 'were' : 'was'} dropped` : ''}.</p>
+    <h3>Concepts</h3>
+    <ul class="bc-list">${concepts.map((x, i) => html`<li><label class="bc-item"><input type="checkbox" checked data-k="${i}" style="width:20px;height:20px"><span class="grow"><b>${x.name}</b> <span class="bc-tag">${x.kind}</span><small>${x.definition}</small>${x.outside_context ? html`<small><span class="bc-cite cite-out">outside the book</span> ${x.outside_context}</small>` : ''}</span>${x.page_ref ? citeBadge('verified', x.page_ref) : citeBadge('none')}</label></li>`)}</ul>
+    ${quotes.length ? html`<h3>Quotations (checked word for word)</h3><ul class="bc-list">${quotes.map((q, i) => html`<li><label class="bc-item"><input type="checkbox" checked data-q="${i}" style="width:20px;height:20px"><span class="grow"><b>“${q.text}”</b><small>${q.why}</small></span>${citeBadge('verified', q.page_ref)}</label></li>`)}</ul>` : ''}
     <div class="bc-row end"><button class="bc-btn ghost" data-skip>Discard</button><button class="bc-btn" data-keep>Save and make questions</button></div></div>`);
   box.querySelector('[data-skip]').onclick = () => { box.innerHTML = ''; };
   box.querySelector('[data-keep]').onclick = async e => {
     const keepBtn = e.currentTarget;
     const keep = concepts.filter((_, i) => box.querySelector(`[data-k="${i}"]`).checked);
+    const keepQ = quotes.filter((_, i) => box.querySelector(`[data-q="${i}"]`)?.checked);
     await withBusy(keepBtn, 'Saving…', async () => {
       await save('chapters', { id: c.id, summary: JSON.stringify(out.summary || {}), summary_source: 'ai_from_pages',
         takeaways: (out.takeaways || []).map(t => ({ ...t, page_ref: okRef(t.page_ref) })), causes: (out.causes || []).map(t => ({ ...t, page_ref: okRef(t.page_ref) })), deep_questions: out.deep_questions || [] });
-      const saved = keep.length ? await save('concepts', keep.map(x => ({ book_id: b.id, chapter_id: c.id, kind: ['concept', 'term', 'person', 'event', 'date', 'place'].includes(x.kind) ? x.kind : 'concept', name: String(x.name).slice(0, 200), definition: x.definition, explanation: x.explanation, why_matters: x.why_matters, example: x.example, page_ref: x.page_ref || null, source_kind: x.source === 'outside' ? 'research' : 'ai_from_pages', source_note: x.source === 'outside' ? 'Outside knowledge added by AI — not from the book.' : `AI-written from your scanned pages ${[...scanned].join(', ')}.`, subjects: (b.subjects || []).slice(0, 2) }))) : [];
+      const saved = keep.length ? await save('concepts', keep.map(x => ({ book_id: b.id, chapter_id: c.id, kind: ['concept', 'term', 'person', 'event', 'date', 'place'].includes(x.kind) ? x.kind : 'concept', name: String(x.name).slice(0, 200),
+        definition: x.definition, explanation: x.book_explanation || x.explanation, why_matters: x.why_matters, example: x.example, page_ref: x.page_ref || null, source_kind: 'ai_from_pages',
+        source_note: `AI-written from your confirmed pages ${pageList}.`, subjects: (b.subjects || []).slice(0, 2) }))) : [];
+      // outside knowledge stays clearly separate: a note on the concept, labelled
+      const extra = saved.map((sv, i) => keep[i].outside_context ? { book_id: b.id, chapter_id: c.id, concept_id: sv.id, kind: 'explanation', source: 'ai', body: `Additional context (outside the book, AI-written): ${keep[i].outside_context}` } : null).filter(Boolean);
+      const hl = keepQ.map(q => ({ book_id: b.id, chapter_id: c.id, kind: 'highlight', source: 'book', body: q.text, page_ref: q.page_ref }));
+      if (extra.length || hl.length) await save('notes', [...extra, ...hl]);
       if (saved.length) {
         keepBtn.innerHTML = '<span class="bc-spin"></span> Writing questions…';
-        await makeQuestions(saved, pagesToSource(pages), b.id, c.id);
+        await makeQuestions(saved, pagesToSource(pages), b.id, c.id, { scanned });
         await suggestLinks(saved);
       }
-      toast(`Saved ${saved.length} concepts with questions.`);
+      toast(`Saved ${saved.length} concepts${hl.length ? ` and ${hl.length} quotation${hl.length > 1 ? 's' : ''}` : ''}.`);
       go(`#/book/${b.id}/chapter/${c.id}`);
     });
   };
 }
 
-export async function makeQuestions(concepts, text, bookId, chapterId, { count, difficulty = 'mixed' } = {}) {
+export async function makeQuestions(concepts, text, bookId, chapterId, { count, difficulty = 'mixed', scanned = new Set() } = {}) {
   const r = await ai('questions', { concepts: concepts.map(c => ({ name: c.name, definition: c.definition, explanation: c.explanation, page_ref: c.page_ref })), text, count: count || Math.min(25, concepts.length * 2), difficulty, learner: learnerContext(bookId) });
   const byName = Object.fromEntries(concepts.map(c => [c.name.toLowerCase(), c]));
   const types = ['free', 'short', 'mc', 'tf', 'blank', 'scenario', 'explain', 'why'];
   const rows = (r.questions || []).filter(q => q.prompt && types.includes(q.type)).map(q => {
     const c = byName[String(q.concept || '').toLowerCase()] || concepts[0];
-    return { concept_id: c.id, book_id: bookId || c.book_id || null, chapter_id: chapterId || c.chapter_id || null, pathway_id: c.pathway_id || null, type: q.type, prompt: q.prompt, choices: q.type === 'mc' ? q.choices : null, answer: q.answer, rubric: q.rubric || [], hint: q.hint || null, difficulty: Math.min(4, Math.max(1, +q.difficulty || 2)), skill: q.skill || null, source_ref: q.page_ref || null, created_by: 'ai' };
+    return { concept_id: c.id, book_id: bookId || c.book_id || null, chapter_id: chapterId || c.chapter_id || null, pathway_id: c.pathway_id || null, type: q.type, prompt: q.prompt, choices: q.type === 'mc' ? q.choices : null, answer: q.answer, rubric: q.rubric || [], hint: q.hint || null, difficulty: Math.min(4, Math.max(1, +q.difficulty || 2)), skill: q.skill || null, source_ref: keepRefIfScanned(q.page_ref, scanned) || null, created_by: 'ai' };
   }).filter(q => q.type !== 'mc' || (Array.isArray(q.choices) && q.choices.includes(q.answer)));
   return rows.length ? save('questions', rows) : [];
 }
 
-// Suggest cross-book links; only stored when the AI gives a reason, and only between your own concepts.
+// Suggest cross-book links. They are saved as *suggestions* (dashed on the map, not used by the tutor) until you accept them.
 export async function suggestLinks(fresh) {
   const others = S.concepts.filter(c => !fresh.some(f => f.id === c.id)).slice(-250);
   if (!others.length) return [];
@@ -451,7 +483,7 @@ export async function suggestLinks(fresh) {
     const r = await ai('connect', { fresh: fresh.map(c => ({ id: c.id, name: c.name, definition: c.definition, book: getBook(c.book_id)?.title })), existing: others.map(c => ({ id: c.id, name: c.name, definition: (c.definition || '').slice(0, 160), book: getBook(c.book_id)?.title || 'Learn Anything' })) });
     const ids = new Set(S.concepts.map(c => c.id));
     const rows = (r.links || []).filter(l => ids.has(l.a) && ids.has(l.b) && l.a !== l.b && l.why && !S.links.some(x => (x.a === l.a && x.b === l.b) || (x.a === l.b && x.b === l.a)))
-      .map(l => ({ a: l.a, b: l.b, relation: l.relation || 'related', why: l.why, evidence: l.authors_disagree || null, created_by: 'ai' }));
+      .map(l => ({ a: l.a, b: l.b, relation: l.relation || 'related', why: l.why, confidence: ['low', 'medium', 'high'].includes(l.confidence) ? l.confidence : 'low', status: 'suggested', created_by: 'ai' }));
     return rows.length ? await save('concept_links', rows) : [];
   } catch { return []; }
 }
@@ -475,7 +507,7 @@ export function concept_(main, [id]) {
   ${back(ch ? `#/book/${b.id}/chapter/${ch.id}` : b ? `#/book/${b.id}?tab=concepts` : pw ? `#/learn/${pw.id}` : '#/library', ch ? ch.title : b ? b.title : pw ? pw.title : 'Library')}
   <div class="bc-eyebrow" style="margin-top:14px">${c.kind}${b ? ` · ${b.title}` : ''}${ch ? ` · ${ch.label || ch.title}` : ''}${c.page_ref ? ` · ${c.page_ref}` : ''}</div>
   <h1>${c.name}</h1>
-  <div class="bc-row" style="margin-bottom:20px">${srcTag(c.source_kind)} <span class="bc-tag lvl">${ms.label}</span>${(c.subjects || []).map(s => html`<span class="bc-tag">${s}</span>`)}</div>
+  <div class="bc-row" style="margin-bottom:20px">${srcTag(c.source_kind)} ${c.page_ref || c.citation_status === 'outside' ? citeBadge(c.citation_status || 'unverified', c.page_ref ? String(c.page_ref).replace(/^pp?\.\s*/, '') : '') : ''} <span class="bc-tag lvl">${ms.label}</span>${(c.subjects || []).map(s => html`<span class="bc-tag">${s}</span>`)}</div>
   <div class="bc-split">
     <div class="bc-stack">
       <div class="bc-card">
@@ -491,7 +523,7 @@ export function concept_(main, [id]) {
           <label class="bc-row bc-small" style="margin-left:auto;gap:6px"><input type="checkbox" id="cp-rev" ${c.in_review ? raw('checked') : ''}> In my review schedule</label></div>
       </div>
       <div class="bc-card"><div class="bc-row between"><h3>Connections</h3><button class="bc-btn small ghost" id="cp-link">${icon('plus', 14)} Link</button></div>
-        ${links.length ? html`<ul class="bc-list">${links.map(l => { const o = getConcept(l.a === id ? l.b : l.a); return o ? html`<li><a class="bc-item" href="#/concept/${o.id}"><span class="grow"><b>${o.name}</b><small>${l.relation} · ${l.why}${o.book_id && o.book_id !== c.book_id ? ` · from ${getBook(o.book_id)?.title}` : ''}</small></span>${l.created_by === 'ai' ? html`<span class="bc-tag src-ai">AI-suggested</span>` : ''}</a></li>` : ''; })}</ul>`
+        ${links.filter(l => l.status !== 'rejected').length ? html`<ul class="bc-list">${links.filter(l => l.status !== 'rejected').map(l => linkRow(l, id, c))}</ul>`
           : html`<p class="bc-muted bc-small">No connections yet. Links are only made with a stated reason, so the map never shows a relationship that isn't real.</p>`}
         <button class="bc-btn small quiet" id="cp-find">Find connections with AI</button>
       </div>
@@ -504,11 +536,11 @@ export function concept_(main, [id]) {
         <ul class="bc-ml bc-small">${ms.reasons.map(r => html`<li>${r}</li>`)}</ul>
         ${mem ? html`<p class="bc-small bc-muted" style="margin-top:10px">Last reviewed ${mem.last_review ? fmtDate(mem.last_review) : 'never'} · next review ${relDays(mem.due_at)} · memory strength ${(+mem.stability).toFixed(1)} days</p>` : html`<p class="bc-small bc-muted">Not in your study rotation yet — it will be introduced in a daily session.</p>`}
         ${hist.length >= 2 && daysKnown >= 7 && hist[0].score >= .75 && !hist[0].hinted ? html`<div class="bc-moment">You first met this ${daysKnown} days ago. Last time, you got it without a hint.</div>` : ''}
-        <div class="bc-row" style="margin-top:14px"><a class="bc-btn" href="#/study/session?only=${id}">Quiz me</a><a class="bc-btn ghost" href="#/teach?concept=${id}">${icon('mic', 16)} Teach it back</a><a class="bc-btn ghost" href="#/tutor?concept=${id}">${icon('chat', 16)} Ask</a></div>
+        <div class="bc-row" style="margin-top:14px"><a class="bc-btn" href="#/study/session?only=${id}">Quiz me</a><a class="bc-btn ghost" href="#/teach?concept=${id}">${icon('mic', 16)} Teach it back</a><a class="bc-btn ghost" href="#/apply?concept=${id}">Apply it</a><a class="bc-btn ghost" href="#/tutor?concept=${id}">${icon('chat', 16)} Ask</a></div>
       </div>
       <div class="bc-card"><h3>History</h3>
-        ${hist.length ? html`<ul class="bc-list">${hist.slice(0, 12).map(r => html`<li><div class="bc-item" style="cursor:default"><span class="bc-dot" style="background:${raw(r.score >= .75 ? '#3d6450' : r.score >= .5 ? '#c9b27f' : '#9a3b30')}"></span><span class="grow"><b>${r.kind === 'teachback' ? 'Teach-back' : r.kind === 'apply' ? 'Applied it' : 'Recall'} · ${Math.round(r.score * 100)}%</b><small>${fmtDate(r.at)}${r.confidence ? ` · felt ${['', 'unsure', 'fairly sure', 'sure'][r.confidence]}` : ''}${r.hinted ? ' · used a hint' : ''}</small></span></div></li>`)}</ul>` : html`<p class="bc-muted bc-small">No attempts yet.</p>`}
-        ${tbs.length ? html`<h3 style="margin-top:14px">Teach-back attempts</h3><ul class="bc-list">${tbs.map(t => html`<li><a class="bc-item" href="#/teach?concept=${id}&view=${t.id}"><span class="grow"><b>${t.score != null ? Math.round(t.score) + '/100' : 'Self-checked'}</b><small>${fmtDate(t.created_at)} · ${(t.transcript || '').slice(0, 80)}…</small></span></a></li>`)}</ul>` : ''}
+        ${hist.length ? html`<ul class="bc-list">${hist.slice(0, 12).map(r => html`<li><div class="bc-item" style="cursor:default"><span class="bc-dot" style="background:${raw(r.score >= .75 ? '#3d6450' : r.score >= .5 ? '#c9b27f' : '#9a3b30')}"></span><span class="grow"><b>${r.kind === 'teachback' ? 'Teach-back' : r.kind === 'apply' ? 'Applied it' : 'Recall'} · ${r.score >= .8 ? 'correct' : r.score >= .5 ? 'partly' : 'missed'}</b><small>${fmtDate(r.at)}${r.confidence ? ` · felt ${['', 'unsure', 'fairly sure', 'sure'][r.confidence]}` : ''}${r.hinted ? ' · used a hint' : ''}</small></span></div></li>`)}</ul>` : html`<p class="bc-muted bc-small">No attempts yet.</p>`}
+        ${tbs.length ? html`<h3 style="margin-top:14px">Teach-back attempts</h3><ul class="bc-list">${tbs.map(t => html`<li><a class="bc-item" href="#/teach?concept=${id}&view=${t.id}"><span class="grow"><b>${t.evaluation?.overall_band || (t.evaluation?.self ? 'Self-checked' : t.score != null ? Math.round(t.score) + '/100 (older scoring)' : '')}</b><small>${fmtDate(t.created_at)} · ${(t.transcript || '').slice(0, 80)}…</small></span></a></li>`)}</ul>` : ''}
       </div>
       <div class="bc-card"><h3>Questions (${qs.length})</h3><p class="bc-small bc-muted">Answers stay hidden until you try.</p>
         <ul class="bc-ml bc-small">${qs.slice(0, 8).map(qq => html`<li>${qq.prompt} <span class="bc-tag">${qq.type}</span></li>`)}</ul>
@@ -520,6 +552,12 @@ export function concept_(main, [id]) {
   $('#cp-del').onclick = async () => { if (await confirmBox(`Delete “${c.name}”, its questions and its review history?`)) { await remove('concepts', id); S.questions = S.questions.filter(q => q.concept_id !== id); S.memory = S.memory.filter(m => m.concept_id !== id); go(b ? `#/book/${b.id}?tab=concepts` : '#/library'); } };
   $('#cp-rev').onchange = async e => { await save('concepts', { id, in_review: e.target.checked }); toast(e.target.checked ? 'Back in your reviews.' : 'Removed from reviews.'); };
   $('#cp-link').onclick = () => linkSheet(c);
+  main.querySelectorAll('[data-link-act]').forEach(btn => btn.onclick = async () => {
+    const l = S.links.find(x => x.id === btn.dataset.id), act = btn.dataset.linkAct;
+    if (act === 'edit') return linkSheet(c, l);
+    try { await save('concept_links', { id: l.id, status: act === 'accept' ? 'accepted' : 'rejected', reviewed_at: new Date().toISOString(), _expect_updated_at: l.updated_at }); toast(act === 'accept' ? 'Connection accepted.' : 'Connection rejected — it won\u2019t be suggested again.'); go(`#/concept/${id}`); }
+    catch (e) { toast(e.message, 'error'); }
+  });
   $('#cp-find').onclick = async e => { const btn = e.currentTarget; if (!await aiReady()) return toast('AI is not set up yet — see Settings.', 'error'); const r = await withBusy(btn, 'Looking…', () => suggestLinks([c])); toast(r.length ? `Found ${r.length} real connection${r.length > 1 ? 's' : ''}.` : 'No solid connections yet — that’s fine.'); go(`#/concept/${id}`); };
   $('#cp-moreq').onclick = async e => { const btn = e.currentTarget; if (!await aiReady()) return toast('AI is not set up yet — see Settings.', 'error'); await withBusy(btn, 'Writing…', () => makeQuestions([c], '', c.book_id, c.chapter_id, { count: 4, difficulty: ms.level >= 4 ? 'hard' : 'mixed' })); go(`#/concept/${id}`); };
   $('#cp-addq').onclick = () => questionSheet(c, () => go(`#/concept/${id}`));
@@ -566,16 +604,36 @@ function questionSheet(c, done) {
   };
 }
 
-function linkSheet(c) {
+export const RELATIONS = [['related', 'Related'], ['builds-on', 'Builds on'], ['contrasts', 'Contrasts with'], ['agrees', 'Agrees with'], ['disagrees', 'Disagrees with'], ['causes', 'Causes / leads to'], ['influences', 'Influences'], ['example-of', 'Is an example of'], ['context-for', 'Gives context for'], ['same-idea', 'Same idea, different words'], ['same-term-different-meaning', 'Same word, different meaning']];
+const relLabel = r => (RELATIONS.find(x => x[0] === r) || [r, r])[1];
+
+function linkRow(l, id, c) {
+  const o = getConcept(l.a === id ? l.b : l.a);
+  if (!o) return '';
+  const st = l.status || 'accepted';
+  const srcs = (l.sources || []).filter(x => x && x.url);
+  return html`<li><div class="bc-item" style="cursor:default;align-items:flex-start"><span class="grow"><a href="#/concept/${o.id}"><b>${relLabel(l.relation)}: ${o.name}</b></a>
+    <small>${l.why}${o.book_id && o.book_id !== c.book_id ? ` · from ${getBook(o.book_id)?.title}` : ''}</small>
+    <small>${st === 'suggested' ? html`<span class="bc-cite cite-warn">suggested${l.confidence ? ` · ${l.confidence} confidence` : ''}</span>` : html`<span class="bc-cite cite-ok">${l.created_by === 'ai' ? 'accepted' : 'your link'}</span>`}
+      ${srcs.map(x => html` <a href="${x.url}" target="_blank" rel="noopener noreferrer">${x.title || 'source'}</a>`)}</small>
+    ${st === 'suggested' ? html`<span class="bc-row" style="margin-top:6px"><button class="bc-btn small" data-link-act="accept" data-id="${l.id}">Accept</button><button class="bc-btn small ghost" data-link-act="edit" data-id="${l.id}">Edit</button><button class="bc-btn small quiet" data-link-act="reject" data-id="${l.id}">Reject</button></span>`
+      : html`<span class="bc-row" style="margin-top:4px"><button class="bc-btn small quiet" data-link-act="edit" data-id="${l.id}">Edit</button></span>`}</span></div></li>`;
+}
+
+function linkSheet(c, l = null) {
   const others = S.concepts.filter(x => x.id !== c.id).sort((a, b) => a.name.localeCompare(b.name));
-  const s = sheet(html`<h2>Link “${c.name}” to…</h2><form id="lf">
-    <label class="bc-field"><span>Concept</span><select name="b" required>${others.map(o => html`<option value="${o.id}">${o.name}${o.book_id ? ` — ${getBook(o.book_id)?.title}` : ''}</option>`)}</select></label>
-    <label class="bc-field"><span>How are they related?</span><select name="relation"><option value="related">Related</option><option value="builds-on">Builds on</option><option value="contrasts">Contrasts with</option><option value="causes">Causes / leads to</option><option value="example-of">Is an example of</option><option value="same-idea">Same idea, different words</option></select></label>
-    <label class="bc-field"><span>Why? (required — a connection needs a reason)</span><textarea name="why" required style="min-height:70px"></textarea></label>
-    <div class="bc-row end"><button class="bc-btn">Link</button></div></form>`);
+  const other = l ? (l.a === c.id ? l.b : l.a) : null;
+  const s = sheet(html`<h2>${l ? 'Edit connection' : `Link “${c.name}” to…`}</h2><form id="lf">
+    <label class="bc-field"><span>Concept</span><select name="b" required ${l ? raw('disabled') : ''}>${others.map(o => html`<option value="${o.id}" ${o.id === other ? raw('selected') : ''}>${o.name}${o.book_id ? ` — ${getBook(o.book_id)?.title}` : ''}</option>`)}</select></label>
+    <label class="bc-field"><span>How are they related?</span><select name="relation">${RELATIONS.map(([v, t]) => html`<option value="${v}" ${l?.relation === v ? raw('selected') : ''}>${t}</option>`)}</select></label>
+    <label class="bc-field"><span>Why? (required — a connection needs a reason)</span><textarea name="why" required minlength="10" style="min-height:70px">${l?.why || ''}</textarea></label>
+    <div class="bc-row end">${l && l.status !== 'rejected' ? html`<button type="button" class="bc-btn quiet" id="lf-rej">Reject</button>` : ''}<button class="bc-btn">${l ? 'Save and accept' : 'Link'}</button></div></form>`);
+  s.el.querySelector('#lf-rej')?.addEventListener('click', async () => { await save('concept_links', { id: l.id, status: 'rejected', reviewed_at: new Date().toISOString(), _expect_updated_at: l.updated_at }); s.close(); go(`#/concept/${c.id}`); });
   s.el.querySelector('#lf').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
-    try { await save('concept_links', { a: c.id, b: f.b, relation: f.relation, why: f.why.trim(), created_by: 'me' }); s.close(); go(`#/concept/${c.id}`); }
+    const row = l ? { id: l.id, relation: f.relation, why: f.why.trim(), status: 'accepted', reviewed_at: new Date().toISOString(), _expect_updated_at: l.updated_at }
+      : { a: c.id, b: f.b, relation: f.relation, why: f.why.trim(), created_by: 'me', status: 'accepted', reviewed_at: new Date().toISOString() };
+    try { await save('concept_links', row); s.close(); go(`#/concept/${c.id}`); }
     catch (err) { toast(/unique|duplicate/i.test(err.message) ? 'Those two are already linked.' : err.message, 'error'); }
   };
 }
