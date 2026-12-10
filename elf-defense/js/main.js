@@ -5,7 +5,7 @@ import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { Renderer, towerPortrait } from './render.js?v=14';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=14';
-import { topScores, submitScore, scoreFor, cleanName } from './leaderboard.js?v=1';
+import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS, MAP_UNLOCK_ROUND } from './storage.js';
 import { MAPS, MAP_ORDER } from './map.js';
@@ -57,7 +57,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 
 // ------------------------------------------------------------------ menu
 function showMenu() {
-  if (S.game && S.mode === 'campaign' && S.game.phase === 'build') store.saveCampaign(S.game.toSave());
+  if (S.game && S.mode === 'campaign' && S.game.phase === 'build') store.saveCampaign(campaignSave(S.game));
   S.game = null; S.selected = null; S.placing = null;
   $('game').hidden = true; $('menu').hidden = false;
   audio.stopMusic();
@@ -136,6 +136,7 @@ function startGame(mode, save, mapId = 'village') {
   S.mode = mode;
   const g = new Game({ mode, map: save ? save.map : mapId });
   if (save) g.load(save);
+  if (mode === 'campaign') openRun(g, save);
   S.game = g; S.selected = null; S.placing = null; S.ghost = null; S.speed = 1; S.paused = false;
   S.acc = 0; S.insSig = ''; S.shopSig = ''; S.hud = {};
   hookGame(g);
@@ -154,13 +155,14 @@ function startGame(mode, save, mapId = 'village') {
     if (S.layout !== 'lay-port') banner('Snowbox Mode', 'Unlimited money, every tower unlocked. Use the Spawn panel to send any snowball you like. Nothing here affects your campaign.', 4200);
     openSnowPanel();
   } else if (!save) {
-    banner('Round 1', ROUND_NOTES[1], 6000);
+    banner('Round 1', ROUND_NOTES[1], 0);
   } else {
     banner(`Round ${g.round + 1}`, 'Welcome back! Your defenses are right where you left them.', 3500);
   }
 }
 
 function hookGame(g) {
+  g.on('verifyRound', (v) => queueRound(v));
   g.on('pop', (e) => {
     audio.play('pop');
     if (S.mode === 'campaign') {
@@ -178,10 +180,10 @@ function hookGame(g) {
   g.on('leak', ({ cost }) => { audio.play('leak'); flashStat('lives'); renderer.shake = Math.max(renderer.shake, Math.min(1, cost / 40)); });
   g.on('boss', (e) => {
     audio.play('boss');
-    if (e.def.jack) banner('JACK FROST', 'The master of winter has arrived! He freezes nearby towers. Heat auras resist his freeze.', 4500);
+
   });
-  g.on('jackFreeze', () => { audio.play('freeze'); toast('<b>Jack Frost</b> froze nearby towers!'); });
-  g.on('jackEnrage', () => toast('Jack Frost is enraged and moving faster!'));
+  g.on('jackFreeze', () => { audio.play('freeze'); });
+
   g.on('jackDefeated', () => {
     if (S.mode === 'campaign' && store.unlock('jack')) achToast('jack');
     renderer.shake = 1;
@@ -190,19 +192,19 @@ function hookGame(g) {
     audio.play('roundEnd');
     if (S.mode !== 'campaign') return;
     const res = store.recordRound(round, 'campaign', g.mapId);
-    store.saveCampaign(g.toSave());
+    store.saveCampaign(campaignSave(g));
     toast(`<b>Round ${round} complete!</b> +$${fmt(bonus)}`);
+    while (pendingAch.length) achToast(pendingAch.shift());
     for (const id of res.achievements) if (id !== 'snowbox' && id !== 'lakeMap') achToast(id);
     if (res.snowbox) snowboxUnlockedModal();
     if (res.newMap) setTimeout(() => newMapModal(res.newMap), res.snowbox ? 400 : 0);
-    const note = ROUND_NOTES[round + 1];
-    if (note && round + 1 !== RULES.campaignRounds && !res.snowbox && !res.newMap) banner(`Next: Round ${round + 1}`, note, 5000);
+    if (!res.snowbox && !res.newMap) nextRoundBanner(round + 1);
     if (round === RULES.campaignRounds) { /* victory handled by its own event */ }
   });
   g.on('victory', () => {
     audio.play('victory');
     store.recordRound(RULES.campaignRounds, 'campaign', g.mapId);
-    g.endless = true; store.saveCampaign(g.toSave());
+    g.endless = true; store.saveCampaign(campaignSave(g));
     setTimeout(() => victoryModal(), 600);
   });
   g.on('gameOver', (r) => {
@@ -470,15 +472,31 @@ function startRound() {
   audio.unlock();
   if (g.phase === 'wave' && S.mode !== 'snowbox') return;
   if (S.paused) togglePause();
-  if (S.mode === 'campaign') store.saveCampaign(g.toSave()); // snapshot before the wave
+  if (S.mode === 'campaign') store.saveCampaign(campaignSave(g)); // snapshot before the wave
   const next = g.round + 1;
+  if (g.verified && g.verified.seed == null) { // the leaderboard never answered
+    g.verified = null; g.vlog = []; RUN.problem = 'This game couldn\'t reach the leaderboard when it started, so it won\'t be ranked.';
+  }
+  const selIdx = S.selected ? g.towers.indexOf(S.selected) : -1;
   if (!g.startRound()) return;
+  if (selIdx >= 0) S.selected = g.towers[selIdx] || null; // the board is rebuilt at the start of a checked round
   audio.play('roundStart');
+  clearPopups(); // nothing covers the board while a round is being played
+}
+function clearPopups() {
+  hideBanner(); clearTimeout(bannerTimer);
+  $('toasts').innerHTML = '';
+  hideTip();
+}
+// Shown between rounds; it goes away the moment the next round starts.
+function nextRoundBanner(next) {
+  if (S.mode !== 'campaign') return;
   const def = getRound(next);
   const bosses = def.groups.filter((x) => ENEMIES[x.type].boss);
-  if (S.mode === 'campaign' && ROUND_NOTES[next] && next !== 1) banner(next === RULES.campaignRounds ? 'FINAL ROUND' : `Round ${next}`, ROUND_NOTES[next], 3800);
-  else if (bosses.length) banner('Boss incoming!', `${ENEMIES[bosses[0].type].name} approaching the workshop.`, 2600);
-  else if (next > RULES.campaignRounds && next % 10 === 1) banner(`Endless · Round ${next}`, 'Snowballs keep getting tougher and faster. How far can you go?', 3000);
+  const title = next === RULES.campaignRounds ? 'Next: FINAL ROUND' : `Next: Round ${next}`;
+  if (ROUND_NOTES[next]) banner(title, ROUND_NOTES[next], 0);
+  else if (bosses.length) banner(title, `Boss incoming: ${ENEMIES[bosses[0].type].name}. Set some towers to Strongest.`, 0);
+  else if (next > RULES.campaignRounds && next % 10 === 1) banner(`Endless · Round ${next}`, 'Snowballs keep getting tougher and faster. How far can you go?', 0);
 }
 $('btnStart').onclick = startRound;
 $('fabStart').onclick = startRound;
@@ -553,7 +571,9 @@ function toast(html, ms = 2600) {
   while (box.children.length > 4) box.firstChild.remove();
   setTimeout(() => el.remove(), ms);
 }
+const pendingAch = [];
 function achToast(id) {
+  if (S.game && S.game.phase === 'wave') { pendingAch.push(id); return; } // shown after the round
   const a = ACHIEVEMENTS.find((x) => x.id === id); if (!a) return;
   audio.play('unlock');
   toast(`<b>Achievement unlocked:</b> ${esc(a.name)}`, 4000);
@@ -574,7 +594,7 @@ let saveTimer = 0;
 function autosave() {
   if (S.mode !== 'campaign' || !S.game || S.game.phase !== 'build') return;
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { if (S.game && S.game.phase === 'build' && S.mode === 'campaign') store.saveCampaign(S.game.toSave()); }, 400);
+  saveTimer = setTimeout(() => { if (S.game && S.game.phase === 'build' && S.mode === 'campaign') store.saveCampaign(campaignSave(S.game)); }, 400);
 }
 
 // ------------------------------------------------------------------ modals
@@ -706,10 +726,84 @@ function victoryModal() {
   wirePostScore(scoreFor(S.game, RULES.campaignRounds + 1), RULES.campaignRounds, S.game.mapId, { a: 'Keep going (endless)', fa: () => { S.paused = false; }, b: 'Main menu', fb: () => showMenu() });
 }
 
+// ------------------------------------------------------------------ honest scores
+// Every campaign is a leaderboard "run". The game records each move; after every
+// round the moves go to the leaderboard server, which replays the round with the
+// same code and keeps the score itself. Only that checked score can be posted.
+const RUN = { id: null, seed: null, queue: [], sending: false, checked: { round: 0, score: 0, over: false }, problem: '' };
+function saveRunQueue() { try { localStorage.setItem('elf-runq', JSON.stringify({ id: RUN.id, queue: RUN.queue, checked: RUN.checked })); } catch (e) { /* storage off */ } }
+function campaignSave(g) {
+  return { ...g.toSave(), run: RUN.id && g.verified ? { id: RUN.id, seed: RUN.seed } : null, vlog: g.verified ? g.vlog : [] };
+}
+function openRun(g, save) {
+  Object.assign(RUN, { id: null, seed: null, queue: [], sending: false, checked: { round: 0, score: 0, over: false }, problem: '' });
+  if (save) {
+    if (!save.run || !save.run.id) { RUN.problem = 'This game started before scores were checked, so it can\'t go on the leaderboard.'; return; }
+    RUN.id = save.run.id; RUN.seed = save.run.seed;
+    g.verified = { seed: save.run.seed }; g.vlog = Array.isArray(save.vlog) ? save.vlog : [];
+    try {
+      const q = JSON.parse(localStorage.getItem('elf-runq') || 'null');
+      if (q && q.id === RUN.id) { RUN.queue = q.queue || []; RUN.checked = q.checked || RUN.checked; }
+    } catch (e) { /* ignore */ }
+    pumpRun();
+    return;
+  }
+  g.verified = { seed: null }; // record moves right away; the seed arrives shortly
+  startRun(g.mapId).then((r) => {
+    if (S.game !== g) return;
+    if (g.round > 0) { g.verified = null; g.vlog = []; RUN.problem = 'This game couldn\'t reach the leaderboard when it started.'; return; }
+    RUN.id = r.id; RUN.seed = r.seed; g.verified.seed = r.seed;
+    saveRunQueue(); store.saveCampaign(campaignSave(g));
+  }).catch(() => {
+    if (S.game !== g) return;
+    g.verified = null; g.vlog = []; RUN.problem = 'This game couldn\'t reach the leaderboard when it started, so it won\'t be ranked.';
+  });
+}
+function queueRound(v) {
+  if (!RUN.id) return;
+  RUN.queue.push({ round: v.round, actions: v.actions });
+  saveRunQueue(); pumpRun();
+}
+let pumpRetry = 0;
+async function pumpRun() {
+  if (RUN.sending || !RUN.queue.length || !RUN.id || RUN.problem) return;
+  RUN.sending = true;
+  const item = RUN.queue[0], id = RUN.id;
+  try {
+    const r = await sendRound(id, item.round, item.actions);
+    if (RUN.id !== id) return;
+    RUN.queue.shift(); pumpRetry = 0;
+    RUN.checked = { round: r.round, score: r.score, over: r.over };
+    saveRunQueue();
+  } catch (e) {
+    if (RUN.id !== id) return;
+    if (e.status && e.status !== 500 && e.status < 546) {
+      RUN.problem = e.code === 'update' ? e.message : `The leaderboard couldn't check this game (${e.message}).`;
+      if (e.code === 'update') toast(e.message, 6000);
+    } else {
+      setTimeout(pumpRun, Math.min(30000, 2000 * 2 ** pumpRetry++));
+    }
+  } finally { RUN.sending = false; }
+  if (RUN.queue.length && !RUN.problem) pumpRun();
+}
+// Waits until every finished round has been checked by the server.
+function whenChecked(timeoutMs = 45000) {
+  return new Promise((res) => {
+    const t0 = Date.now();
+    const tick = () => {
+      if (RUN.problem || !RUN.id) return res(false);
+      if (!RUN.queue.length && !RUN.sending) return res(true);
+      if (Date.now() - t0 > timeoutMs) return res(false);
+      pumpRun(); setTimeout(tick, 400);
+    };
+    tick();
+  });
+}
+
 // ------------------------------------------------------------------ leaderboard
 function savedName() { try { return localStorage.getItem('elf-name') || ''; } catch (e) { return ''; } }
 function postScoreHtml(score) {
-  return `<div class="post-score"><div class="ps-score">Score <b>${fmt(score)}</b></div>
+  return `<div class="post-score"><div class="ps-score">Score <b id="psScore">${fmt(score)}</b> <span id="psCheck" class="ps-check">Checking…</span></div>
     <label for="psName">Put your name on the North Pole leaderboard</label>
     <div class="ps-row"><input id="psName" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(savedName())}"><button class="btn btn-primary" id="psPost">Post</button></div>
     <div class="ps-msg" id="psMsg" role="status"></div></div>`;
@@ -717,16 +811,37 @@ function postScoreHtml(score) {
 function wirePostScore(score, round, map, after) {
   const btn = $('psPost'), inp = $('psName'), msg = $('psMsg');
   if (!btn) return;
+  let ready = false;
+  btn.disabled = true;
+  whenChecked().then((ok) => {
+    if (!$('psPost')) return;
+    if (!ok) {
+      $('psCheck').textContent = '';
+      msg.textContent = RUN.problem || 'The leaderboard can\'t be reached right now, so this score can\'t be posted.';
+      return;
+    }
+    if (!RUN.checked.over && RUN.checked.round < RULES.campaignRounds) {
+      $('psCheck').textContent = '';
+      msg.textContent = 'The leaderboard replayed your moves and the game didn\'t end the same way, so this one can\'t be posted.';
+      return;
+    }
+    $('psScore').textContent = fmt(RUN.checked.score);
+    $('psCheck').textContent = '✓ Checked';
+    $('psCheck').classList.add('ok');
+    ready = true; btn.disabled = false;
+  });
   const go = async () => {
+    if (!ready) return;
     const name = cleanName(inp.value);
     if (!name) { msg.textContent = 'Type a name first (letters and numbers).'; inp.focus(); return; }
     if (S.mode !== 'campaign') { msg.textContent = 'Only campaign games count.'; return; }
     btn.disabled = true; inp.disabled = true; msg.textContent = 'Posting…';
     try { localStorage.setItem('elf-name', name); } catch (e) { /* storage off */ }
     try {
-      const res = await submitScore(name, score, round, map);
+      const res = await postRun(RUN.id, name);
       audio.play('click');
-      msg.innerHTML = res.rank <= 10 ? `You're <b>#${res.rank}</b> on the leaderboard!` : `Posted! You're #${res.rank} all time. Top 10 makes the sign.`;
+      const better = res.best > res.score ? ` Your best of ${fmt(res.best)} still stands.` : '';
+      msg.innerHTML = (res.rank <= 10 && !better ? `You're <b>#${res.rank}</b> on the leaderboard!` : `Posted!${better || ` You're #${res.rank} all time. Top 10 makes the sign.`}`);
       msg.insertAdjacentHTML('beforeend', ' <button class="linkbtn" id="psView">View leaderboard</button>');
       $('psView').onclick = () => leaderboardModal(after);
       btn.textContent = 'Posted';
@@ -892,7 +1007,7 @@ function frame(ts) {
 requestAnimationFrame(frame);
 
 // Debug/test hook for automated browser checks.
-window.__elf = { S, store, startGame, renderer };
+window.__elf = { S, store, startGame, renderer, RUN };
 
 await loadArt();
 showMenu();

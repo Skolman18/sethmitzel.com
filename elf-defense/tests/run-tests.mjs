@@ -5,7 +5,9 @@ import { CAMPAIGN, getRound, rbe } from '../js/rounds.js';
 import { upgradeState, baseStats, sellValue } from '../js/towers.js';
 import { placementBlocked, pointAt, PATH_LENGTH, nearestOnPath, setMap, MAPS, MAP_ORDER, DECOR, PATH_WIDTH, WAYPOINTS } from '../js/map.js';
 import { Store, MemoryBackend } from '../js/storage.js';
-import { playCampaign, Bot, PLAN as PLAN_FOR_TESTS } from './bot.mjs';
+import { playCampaign, Bot, PLAN as PLAN_FOR_TESTS, PLAN_STRONG as PLAN_STRONG_T } from './bot.mjs';
+import { replayRound } from '../js/verify.js';
+import { dsin, dcos, datan2 } from '../js/dmath.js';
 
 let pass = 0, fail = 0;
 const results = [];
@@ -371,6 +373,55 @@ test('Frozen Lake Crossing unlocks at round 40', () => {
   const res = st.recordRound(40, 'campaign'); eq(res.newMap, 'lake'); assert(st.mapUnlocked('lake'));
   eq(st.recordRound(41, 'campaign').newMap, null);
   st.recordRound(60, 'snowbox'); eq(st.data.bestRound, 41);
+});
+
+// ---------------------------------------------------------------- leaderboard honesty
+test('deterministic math matches the built-in math', () => {
+  for (let i = 0; i < 5000; i++) {
+    const x = (i - 2500) * 0.0137, y = ((i * 7919) % 5000 - 2500) * 0.011;
+    assert(Math.abs(dsin(x) - Math.sin(x)) < 1e-14 && Math.abs(dcos(x) - Math.cos(x)) < 1e-14, 'sin/cos ' + x);
+    assert(Math.abs(datan2(y, x) - Math.atan2(y, x)) < 1e-14, 'atan2 ' + x + ',' + y);
+  }
+});
+function verifiedPlay(map, rounds, midWave) {
+  const g = new Game({ fx: true, map, seed: 99 });
+  g.verified = { seed: 123456789 };
+  const bot = new Bot(g, PLAN_STRONG_T);
+  const out = []; let start = g.toSave(), pending = null;
+  g.on('verifyRound', (v) => { pending = v; });
+  while (g.round < rounds && g.phase !== 'over') {
+    bot.act();
+    for (const t of g.towers) g.setTargeting(t, t.type === 'sniper' ? 'strong' : 'first');
+    if (g.round === 6 && g.towers.length > 2) g.sell(g.towers[1]);
+    g.startRound();
+    let n = 0;
+    while (g.phase === 'wave') { g.step(STEP); if (midWave && ++n % 240 === 0) bot.act(); }
+    out.push({ start, v: pending, end: g.toSave() }); start = g.toSave();
+  }
+  return out;
+}
+test('leaderboard server replays every round exactly (moves during rounds too)', () => {
+  for (const map of ['village', 'lake']) {
+    const rounds = verifiedPlay(map, 30, true);
+    assert(rounds.length >= 20, 'played ' + rounds.length);
+    for (const r of rounds) {
+      const res = replayRound(r.start, 123456789, r.v.round, r.v.actions);
+      eq(JSON.stringify(res.state), JSON.stringify(r.end), `round ${r.v.round} on ${map}`);
+      eq(res.over, r.v.over);
+    }
+  }
+  setMap('village');
+});
+test('leaderboard server ignores made-up moves', () => {
+  const rounds = verifiedPlay('village', 3, false);
+  const r = rounds[1];
+  const res = replayRound(r.start, 123456789, r.v.round, [{ a: 'p', t: 'kris', x: 300, y: 300, n: -1 }, { a: 'u', i: 99, p: 0, n: -1 }, ...r.v.actions]);
+  assert(!res.state.towers.some((t) => t.type === 'kris'), 'locked Kris was built');
+  let threw = false; try { replayRound(r.start, 123456789, r.v.round + 5, r.v.actions); } catch (e) { threw = true; }
+  assert(threw, 'skipping rounds was allowed');
+  const fake = { ...r.start, money: 1e9 };
+  const honest = replayRound(r.start, 123456789, r.v.round, r.v.actions);
+  assert(honest.money < 1e6);
 });
 
 console.log(results.join('\n'));

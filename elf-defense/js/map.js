@@ -1,4 +1,5 @@
 // North Pole map: enemy path, blocked areas, and decoration layout (world units).
+import { datan2, dhypot } from './dmath.js';
 import { WORLD } from './config.js';
 
 export const PATH_WIDTH = 50; // drawn width of the snow path
@@ -117,7 +118,7 @@ function buildSegments() {
   segs = []; let total = 0;
   for (let i = 0; i < WAYPOINTS.length - 1; i++) {
     const [x1, y1] = WAYPOINTS[i], [x2, y2] = WAYPOINTS[i + 1];
-    const len = Math.hypot(x2 - x1, y2 - y1);
+    const len = dhypot(x2 - x1, y2 - y1);
     segs.push({ x1, y1, x2, y2, len, start: total, dx: (x2 - x1) / len, dy: (y2 - y1) / len });
     total += len;
   }
@@ -135,12 +136,12 @@ export function setMap(id) {
 
 // Position (and heading) at a distance along the path.
 export function pointAt(d, out = {}) {
-  if (d <= 0) { const s = segs[0]; out.x = s.x1 + s.dx * d; out.y = s.y1 + s.dy * d; out.a = Math.atan2(s.dy, s.dx); return out; }
+  if (d <= 0) { const s = segs[0]; out.x = s.x1 + s.dx * d; out.y = s.y1 + s.dy * d; out.a = datan2(s.dy, s.dx); return out; }
   let lo = 0, hi = segs.length - 1;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (segs[mid].start <= d) lo = mid; else hi = mid - 1; }
   const s = segs[lo];
   const t = Math.min(d - s.start, s.len + (lo === segs.length - 1 ? 1e9 : 0));
-  out.x = s.x1 + s.dx * t; out.y = s.y1 + s.dy * t; out.a = Math.atan2(s.dy, s.dx);
+  out.x = s.x1 + s.dx * t; out.y = s.y1 + s.dy * t; out.a = datan2(s.dy, s.dx);
   return out;
 }
 
@@ -151,7 +152,7 @@ export function nearestOnPath(x, y) {
     let t = ((x - s.x1) * s.dx + (y - s.y1) * s.dy);
     t = Math.max(0, Math.min(s.len, t));
     const px = s.x1 + s.dx * t, py = s.y1 + s.dy * t;
-    const d = Math.hypot(x - px, y - py);
+    const d = dhypot(x - px, y - py);
     if (d < best) { best = d; bestD = s.start + t; }
   }
   return { dist: best, along: bestD };
@@ -169,10 +170,10 @@ export function placementBlocked(x, y, r, towers) {
     if (d.ell) {
       const ex = (x - d.x) / (d.rx + 8 + r * 0.6), ey = (y - d.y) / (d.ry + 8 + r * 0.6);
       if (ex * ex + ey * ey < 1) return 'decor';
-    } else if (Math.hypot(x - d.x, y - d.y) < d.b + r * 0.7) return 'decor';
+    } else if (dhypot(x - d.x, y - d.y) < d.b + r * 0.7) return 'decor';
   }
   for (const t of towers) {
-    if (Math.hypot(x - t.x, y - t.y) < t.r + r - 2) return 'tower';
+    if (dhypot(x - t.x, y - t.y) < t.r + r - 2) return 'tower';
   }
   return null;
 }

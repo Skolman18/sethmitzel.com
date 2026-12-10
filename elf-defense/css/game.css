@@ -363,3 +363,5 @@ body.has-sel.lay-desk .tw .pr, body.has-sel.lay-tab .tw .pr { font-size: 10.5px;
 .linkbtn { background: none; border: 0; padding: 0; color: var(--red); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 
 .btn-sign.alt { background: transparent; color: #fff; border-color: #fff; }
+.ps-check { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+.ps-check.ok { color: var(--green); }
