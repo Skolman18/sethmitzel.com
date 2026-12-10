@@ -118,16 +118,18 @@ export function add(main) {
     </div>
     <div class="bc-card tint">
       <h3>Cataloguing a whole shelf</h3>
-      <p class="bc-small">Photograph each book's barcode in turn. After each one is added you're right back here for the next, and the format and shelf you used last are filled in for you.</p>
+      <p class="bc-small">Tap <b>+</b> to add a book — that's it. Photograph barcodes one after another and each match is added as soon as it's read. Format, shelf and notes are optional: tap <b>Details</b> on a book whenever you want to add them.</p>
       <p class="bc-small">Books you add here don't show up in My Books or your study sessions until you choose “Study this book.”</p>
       <p class="bc-small bc-muted" id="oa-count">${plural(ownedBooks().length, 'book')} so far.</p>
     </div>
   </div>`);
   const results = $('#oa-results');
   const show = items => {
-    results.innerHTML = items.length ? String(html`<ul class="bc-list">${items.map((b, i) => { const ex = findExisting(b); return html`<li><button class="bc-item" data-i="${i}">${cover(b, 'sm')}<span class="grow"><b>${b.title}</b><small>${[(b.authors || []).join(', '), b.pub_year, b.publisher].filter(Boolean).join(' · ')}</small>${ex?.owned ? html`<small><span class="bc-tag">already in your library</span></small>` : ex ? html`<small><span class="bc-tag">in My Books — tap to mark as owned</span></small>` : ''}</span>${icon('plus')}</button></li>`; })}</ul>`)
+    results.innerHTML = items.length ? String(html`<ul class="bc-list">${items.map((b, i) => { const ex = findExisting(b); return html`<li><div class="bc-item" style="cursor:default">${cover(b, 'sm')}<span class="grow"><b>${b.title}</b><small>${[(b.authors || []).join(', '), b.pub_year, b.publisher].filter(Boolean).join(' · ')}</small></span>
+        <span class="bc-row" style="gap:6px;flex-wrap:nowrap" data-slot="${i}">${ex?.owned ? added(ex, true) : html`<button class="bc-iconbtn bc-add" data-i="${i}" aria-label="Add ${b.title} to your Personal Library">${icon('plus', 22)}</button>`}</span></div></li>`; })}</ul>`)
       : String(html`<p class="bc-muted">No matches. Try different words, or <a href="#" data-manual>enter it by hand</a>.</p>`);
-    results.querySelectorAll('[data-i]').forEach(x => x.onclick = () => addSheet(items[+x.dataset.i], last, done));
+    results.querySelectorAll('[data-i]').forEach(x => x.onclick = () => quickAdd(items[+x.dataset.i], results.querySelector(`[data-slot="${x.dataset.i}"]`)));
+    wireDetails(results);
     results.querySelector('[data-manual]')?.addEventListener('click', e => { e.preventDefault(); addSheet({}, last, done); });
   };
   const done = () => { results.innerHTML = ''; $('#oa-search').q.value = ''; $('#oa-count').textContent = `${plural(ownedBooks().length, 'book')} so far.`; $('#oa-search').q.focus(); };
@@ -147,9 +149,39 @@ export function add(main) {
       if (!code) { results.innerHTML = String(html`<p class="bc-note">Couldn't read a barcode in that photo. Try again closer and in good light, or type the ISBN.</p>`); return; }
       $('#oa-search').q.value = code;
       const found = await searchBooks(code).catch(() => []);
-      if (found.length === 1) addSheet(found[0], last, done); else show(found);
+      show(found);
+      // one exact match from a barcode: add it straight away, ready for the next photo
+      if (found.length === 1 && !findExisting(found[0])?.owned) results.querySelector('[data-i="0"]')?.click();
     } catch (err) { results.innerHTML = String(html`<p class="bc-note bad">${err.message}</p>`); }
   };
+}
+
+const added = (b, already = false) => html`<span class="bc-cite cite-ok">${already ? 'Owned' : 'Added'} ✓</span><button class="bc-btn quiet small" data-details="${b.id}">Details</button>`;
+function wireDetails(root) {
+  root.querySelectorAll('[data-details]').forEach(x => x.onclick = () => detailSheet(S.books.find(b => b.id === x.dataset.details), () => {}));
+}
+
+// One tap: the book is saved as owned (not studying), nothing else asked. A book already in My Books is
+// marked as owned instead of being added twice.
+async function quickAdd(found, slot) {
+  const btn = slot.querySelector('[data-i]');
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="bc-spin"></span>'; }
+  const ex = findExisting(found);
+  try {
+    let saved;
+    if (ex?.owned) saved = ex;
+    else if (ex) [saved] = await save('books', { id: ex.id, owned: true });
+    else [saved] = await save('books', { title: String(found.title || '').slice(0, 300), subtitle: found.subtitle || null, authors: found.authors || [], isbn: (found.isbn || '').replace(/[^0-9Xx]/g, '') || null,
+      pub_year: found.pub_year || null, publisher: found.publisher || null, total_pages: found.total_pages || null, subjects: found.subjects || [], cover_url: found.cover_url || null,
+      owned: true, studying: false, status: 'want' });
+    slot.innerHTML = String(added(saved, ex?.owned));
+    wireDetails(slot);
+    const n = document.getElementById('oa-count'); if (n) n.textContent = `${plural(ownedBooks().length, 'book')} so far.`;
+    toast(ex?.owned ? `“${saved.title}” is already in your library.` : `Added “${saved.title}”.`);
+  } catch (err) {
+    if (btn) { btn.disabled = false; btn.innerHTML = String(icon('plus', 22)); }
+    toast(/duplicate|unique/i.test(err.message) ? 'That book is already in your account.' : `Not added: ${err.message}`, 'error');
+  }
 }
 
 function addSheet(found, last, done) {
