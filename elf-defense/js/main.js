@@ -5,6 +5,7 @@ import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { Renderer, towerPortrait } from './render.js?v=14';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=14';
+import { topScores, submitScore, scoreFor, cleanName } from './leaderboard.js?v=1';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS, MAP_UNLOCK_ROUND } from './storage.js';
 import { MAPS, MAP_ORDER } from './map.js';
@@ -126,6 +127,7 @@ $('btnSnowbox').onclick = () => {
 };
 $('btnHow').onclick = () => { audio.unlock(); howToModal(); };
 $('btnGuide').onclick = () => { audio.unlock(); guideModal(); };
+$('btnBoard').onclick = () => { audio.unlock(); leaderboardModal(); };
 $('btnAch').onclick = () => { audio.unlock(); achModal(); };
 $('btnSettings').onclick = () => { audio.unlock(); settingsModal(); };
 
@@ -210,10 +212,11 @@ function hookGame(g) {
     const best = store.data.bestRound;
     setTimeout(() => modal(`<div class="ribbon" aria-hidden="true"></div><h2>The snowballs reached the workshop!</h2>
       <p>You held the North Pole until <b>round ${r}</b>. ${r - 1 >= best ? 'That\'s your best yet!' : `Your best is round ${best}.`}</p>
+      ${postScoreHtml(scoreFor(g, r))}
       <p class="small">Tip: mix tower types. Ice armor needs heat, blasts, magic, or armor-cracking upgrades. Camo needs Ninja Elves or camo sight. Bosses need big damage early on the path.</p>
       <div class="actions two"><button class="btn btn-primary" id="mRetry">Try again</button><button class="btn" id="mMenu">Main menu</button></div>`, {
       mRetry: () => startGame('campaign', null, g.mapId), mMenu: () => showMenu(),
-    }, true), 700);
+    }, true) || wirePostScore(scoreFor(g, r), r, g.mapId, { a: 'Try again', fa: () => startGame('campaign', null, g.mapId), b: 'Main menu', fb: () => showMenu() }), 700);
   });
   g.on('money', () => {});
 }
@@ -576,7 +579,8 @@ function autosave() {
 
 // ------------------------------------------------------------------ modals
 let modalHandlers = {};
-function modal(html, handlers = {}, blocking = false) {
+function modal(html, handlers = {}, blocking = false, cls = '') {
+  $('modal').querySelector('.modal-card').className = 'modal-card' + (cls ? ' ' + cls : '');
   $('modalBody').innerHTML = html;
   $('modal').hidden = false; S.modalOpen = true; modalHandlers = handlers;
   $('modal').dataset.blocking = blocking ? '1' : '';
@@ -695,9 +699,59 @@ function victoryModal() {
   modal(`<div class="ribbon" aria-hidden="true"></div><h2>Christmas is saved!</h2>
     <p>Jack Frost has been defeated and Santa's workshop is safe. The elves are throwing the biggest party the North Pole has ever seen.</p>
     <p><b>Endless mode is unlocked.</b> Snowballs keep coming, tougher and faster every round. How long can your defense last?</p>
+    ${postScoreHtml(scoreFor(S.game, RULES.campaignRounds + 1))}
     <div class="actions two"><button class="btn btn-gold" id="mEndless">Keep going (endless)</button><button class="btn" id="mMenu2">Main menu</button></div>`, {
     mEndless: () => {}, mMenu2: () => showMenu(),
   }, true);
+  wirePostScore(scoreFor(S.game, RULES.campaignRounds + 1), RULES.campaignRounds, S.game.mapId, { a: 'Keep going (endless)', fa: () => { S.paused = false; }, b: 'Main menu', fb: () => showMenu() });
+}
+
+// ------------------------------------------------------------------ leaderboard
+function savedName() { try { return localStorage.getItem('elf-name') || ''; } catch (e) { return ''; } }
+function postScoreHtml(score) {
+  return `<div class="post-score"><div class="ps-score">Score <b>${fmt(score)}</b></div>
+    <label for="psName">Put your name on the North Pole leaderboard</label>
+    <div class="ps-row"><input id="psName" maxlength="16" autocomplete="nickname" placeholder="Your name" value="${esc(savedName())}"><button class="btn btn-primary" id="psPost">Post</button></div>
+    <div class="ps-msg" id="psMsg" role="status"></div></div>`;
+}
+function wirePostScore(score, round, map, after) {
+  const btn = $('psPost'), inp = $('psName'), msg = $('psMsg');
+  if (!btn) return;
+  const go = async () => {
+    const name = cleanName(inp.value);
+    if (!name) { msg.textContent = 'Type a name first (letters and numbers).'; inp.focus(); return; }
+    if (S.mode !== 'campaign') { msg.textContent = 'Only campaign games count.'; return; }
+    btn.disabled = true; inp.disabled = true; msg.textContent = 'Posting…';
+    try { localStorage.setItem('elf-name', name); } catch (e) { /* storage off */ }
+    try {
+      const res = await submitScore(name, score, round, map);
+      audio.play('click');
+      msg.innerHTML = res.rank <= 10 ? `You're <b>#${res.rank}</b> on the leaderboard!` : `Posted! You're #${res.rank} all time. Top 10 makes the sign.`;
+      msg.insertAdjacentHTML('beforeend', ' <button class="linkbtn" id="psView">View leaderboard</button>');
+      $('psView').onclick = () => leaderboardModal(after);
+      btn.textContent = 'Posted';
+    } catch (e) {
+      msg.textContent = e.message; btn.disabled = false; inp.disabled = false;
+    }
+  };
+  btn.onclick = go;
+  inp.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') go(); };
+}
+async function leaderboardModal(after) {
+  const me = savedName().toLowerCase();
+  modal(`<div class="sign-nails" aria-hidden="true"></div><h2>North Pole Leaderboard</h2><p class="sign-sub">The 10 best defenders of all time</p>
+    <ol class="board" id="board"><li class="board-msg">Checking the sign…</li></ol>
+    <p class="sign-sub small">1 point per snowball broken, 100 per round cleared.</p>
+    ${after ? `<div class="actions two"><button class="btn btn-sign" id="lbA">${after.a}</button><button class="btn btn-sign alt" id="lbB">${after.b}</button></div>`
+      : '<div class="actions"><button class="btn btn-sign" data-close>Close</button></div>'}`, after ? { lbA: after.fa, lbB: after.fb } : {}, !!after, 'wood');
+  try {
+    const rows = await topScores();
+    const el = $('board'); if (!el) return;
+    if (!rows || !rows.length) { el.innerHTML = '<li class="board-msg">No scores yet. Be the first name on the sign!</li>'; return; }
+    el.innerHTML = rows.map((r, i) => `<li class="${r.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="rd">R${r.round}${r.map === 'lake' ? ' ❄' : ''}</span><span class="sc">${fmt(r.score)}</span></li>`).join('');
+  } catch (e) {
+    const el = $('board'); if (el) el.innerHTML = `<li class="board-msg">${esc(e.message || 'Could not reach the leaderboard.')}</li>`;
+  }
 }
 
 // ------------------------------------------------------------------ maps
