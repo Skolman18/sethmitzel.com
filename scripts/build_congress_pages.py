@@ -148,6 +148,8 @@ PAGES = {
 
 def main():
     for key, (fname, title, desc, body, explore) in PAGES.items():
+        if key == 'home':
+            continue  # congress.html is the hand-kept classic list page (Seth prefers it); don't overwrite it
         parent = {'bill': 'bills', 'vote': 'votes', 'member': 'members'}.get(key, key)
         cur = ' aria-current="page"'
         nav = '\n'.join(f'    <a href="./{href}"{cur if k == parent else ""}>{label}</a>' for k, href, label in NAV)
