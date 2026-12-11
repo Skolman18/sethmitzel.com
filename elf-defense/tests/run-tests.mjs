@@ -375,6 +375,14 @@ test('Frozen Lake Crossing unlocks at round 40', () => {
   eq(st.recordRound(41, 'campaign').newMap, null);
   st.recordRound(60, 'snowbox'); eq(st.data.bestRound, 41);
 });
+test('towers can be placed right up against the border', () => {
+  setMap('village');
+  const g = new Game({ seed: 1, fx: false });
+  let ok = 0;
+  for (let x = 10; x < 1600; x += 40) for (const y of [8, 892]) if (!placementBlocked(x, y, 20, [])) ok++;
+  assert(ok > 20, 'only ' + ok + ' border spots');
+  eq(placementBlocked(2, 450, 20, []), 'edge');
+});
 test('Candy Cane Lane unlocks at round 50 (after Frozen Lake)', () => {
   const st = new Store(new MemoryBackend());
   st.recordRound(45, 'campaign'); assert(st.mapUnlocked('lake')); assert(!st.mapUnlocked('candy'));
