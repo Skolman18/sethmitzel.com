@@ -1000,3 +1000,16 @@ button.csb-gp-row { width: 100%; border: 0; background: none; cursor: pointer; f
 .csb-er-lead { font-size: .8rem; opacity: .8; }
 .csb-er-bar { margin: 10px 0 -12px; }
 .csb-er-all { font: 600 .7rem/1 var(--body); text-transform: none; letter-spacing: 0; color: #8a8d91; }
+
+/* ---------- team picker: text sits inside its box with room on both sides ---------- */
+@media (min-width: 761px) {
+  .csb-team-pick select { padding: 4px 40px 5px 12px; margin-left: -12px; background-position: right 12px center; border: 1px solid transparent; border-bottom: 2px solid rgba(255,255,255,.35); min-width: 0; max-width: min(100%, 460px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(1.3rem, 2.3vw, 1.85rem); }
+  .csb-team-pick select:hover { border-color: rgba(255,255,255,.35); }
+  .csb-team-pick select:focus, .csb-team-pick select:focus-visible { outline: 0; border: 1px solid #fff; }
+  .csb-team-pick label { padding-left: 0; }
+  .csb-team-pick select option { font-size: 1rem; padding: 4px 8px; }
+}
+@media (min-width: 761px) {
+  .csb-team-pick { flex: 0 1 440px; }
+  .csb-team-pick select { width: 100%; max-width: none; }
+}

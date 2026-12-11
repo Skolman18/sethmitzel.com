@@ -700,7 +700,23 @@
     $('#csb-team-logo').innerHTML = t ? darkImg(t.a) : '<span>NFL</span>';
     $('#csb-teambar').classList.toggle('has-team', !!t);
     document.querySelector('[data-act="load-current"]').disabled = !t;
+    fitTeamSelect();
   }
+  // the team name shrinks until it fits its box ("Washington Commanders" on a laptop), never below a readable size
+  const fitCanvas = document.createElement('canvas').getContext('2d');
+  function fitTeamSelect() {
+    const sel = $('#csb-team'); if (!sel || !sel.options.length) return;
+    sel.style.fontSize = '';
+    const cs = getComputedStyle(sel);
+    const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    const text = (sel.options[sel.selectedIndex] || {}).text || '';
+    let size = parseFloat(cs.fontSize);
+    const width = sz => { fitCanvas.font = `${cs.fontWeight} ${sz}px ${cs.fontFamily}`; return fitCanvas.measureText(cs.textTransform === 'uppercase' ? text.toUpperCase() : text).width + (parseFloat(cs.letterSpacing) || 0) * text.length; };
+    while (size > 16 && width(size) > room) size -= 1;
+    sel.style.fontSize = size + 'px';
+  }
+  window.addEventListener('resize', () => fitTeamSelect());
+  if (document.fonts) document.fonts.ready.then(() => fitTeamSelect());
   function render() { renderTeam(); renderStaff(); renderBank(); renderSuggest(); }
 
   // ---------- Coach info card ----------
@@ -2012,7 +2028,7 @@
     lookupRecord=CoachHistory.index(d,HIST,sources||{});
     prep(d);
     const sel = $('#csb-team');
-    sel.innerHTML = '<option value="">Choose an NFL team…</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
+    sel.innerHTML = '<option value="">Pick a team</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
     const saved = store.get('csb:team'), linked = (new URLSearchParams(location.search).get('team') || '').toUpperCase();
     view.team = T[linked] ? linked : T[saved] ? saved : '';      // ?team= wins over the last team picked on this device
     sel.value = view.team;
