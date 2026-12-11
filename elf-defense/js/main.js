@@ -285,7 +285,7 @@ function selectShop(k) {
   S.placing = k; S.ghost = null; deselect(); hideBanner();
   const touch = S.layout === 'lay-port' || S.layout === 'lay-land' || window.matchMedia('(pointer: coarse)').matches;
   $('placeBar').hidden = false;
-  document.body.classList.add('placing');
+  document.body.classList.add('placing'); document.body.classList.remove('pb-top');
   $('btnPlace').hidden = true;
   $('placeText').innerHTML = `<b>${esc(def.name)}</b>: ${esc(quickMatchup(k) || TOWER_INFO[k].does)}. ${touch ? 'Tap the map to place it.' : 'Click the map to place it · Esc to cancel.'} <button class="linkbtn" data-guide="${k}">More</button>`;
   updateShop(true);
@@ -299,7 +299,11 @@ function cancelPlace() {
 }
 $('btnCancelPlace').onclick = cancelPlace;
 // Any touch on the board clears an information banner so it never hides where you want to build.
-$('stage').addEventListener('pointerdown', () => { if (!$('banner').hidden) hideBanner(); }, true);
+$('stage').addEventListener('pointerdown', (e) => {
+  if (!$('banner').hidden) hideBanner();
+  // Landscape phones: the place bar jumps to whichever half of the board you're not touching.
+  if (S.placing) document.body.classList.toggle('pb-top', e.clientY > window.innerHeight * 0.55);
+}, true);
 $('btnPlace').onclick = () => { if (S.ghost) tryPlace(S.ghost.x, S.ghost.y); };
 
 const REASONS = { path: "Can't build on the path.", decor: "Something's in the way there.", tower: 'Too close to another tower.', edge: 'Too close to the edge.', money: 'Not enough money.', locked: 'That tower is still locked.' };
