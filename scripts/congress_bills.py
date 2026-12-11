@@ -302,12 +302,29 @@ def official_status(t, base_status, steps, laws):
     return max(cands, key=rank.index)
 
 
+# Text versions that can change a bill's wording. Reprints (referred, received, placed on calendar)
+# and the enrolled copy (the same text Congress already passed) don't.
+SUBSTANTIVE = {'rh', 'rs', 'eh', 'es', 'eah', 'eas', 'ath', 'ats', 'rah', 'ras', 'cph', 'cps'}
+
+
+def version_code(pkg):
+    m = re.match(r'BILLS-\d+[a-z]+?\d+([a-z]+)$', pkg or '')
+    return m.group(1) if m else ''
+
+
 def summary_staleness(crs, texts):
-    """If the bill has a newer text version than the one CRS summarized, say so."""
+    """If the bill's wording changed after the version CRS summarized, say so."""
     if not crs or not texts:
         return None
     sdate = crs.get('versionDate', '')
-    newer = [v for v in texts if v.get('date') and v['date'] > sdate]
+    if not sdate or re.search(r'public law|enrolled', crs.get('version', ''), re.I):
+        return None
+    try:
+        import datetime as _dt
+        cutoff = (_dt.date.fromisoformat(sdate[:10]) + _dt.timedelta(days=3)).isoformat()
+    except ValueError:
+        return None
+    newer = [v for v in texts if v.get('date') and v['date'] > cutoff and version_code(v.get('package')) in SUBSTANTIVE]
     if not newer:
         return None
     v = newer[-1]

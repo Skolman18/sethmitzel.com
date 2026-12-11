@@ -86,8 +86,8 @@ def fetch(url, *, tries=3, accept='*/*'):
             if e.code == 404:
                 return None
             last = e
-            if e.code == 429:
-                time.sleep(30 * (i + 1))
+            if e.code in (429, 403):  # rate limit / bot shield: back off before retrying
+                time.sleep(20 * (i + 1))
                 continue
         except Exception as e:  # network blip
             last = e
@@ -389,11 +389,12 @@ def crs_to_plain(html_text, short_title=''):
         bullets = first[used:] + [s for b in body[1:] for s in sentences(b['text'])]
     clean = []
     for b in bullets:
-        b = re.sub(r'^(Specifically|In addition|Additionally|Further|Also),\s+', '', b.strip()).rstrip(':').strip()
+        b = re.sub(r'^(Specifically|In addition|Additionally|Further|Also),\s+', '', b.strip()).strip()
         if len(b) < 25 or b.lower().startswith(('specifically', 'among other things', 'in addition, the bill')) and len(b) < 60:
             continue
         b = b[0].upper() + b[1:]
-        if not b.endswith(('.', '?', '!', ')', ';')):
+        b = b.rstrip(',').rstrip()
+        if not b.endswith(('.', '?', '!', ')', ';', ':')):
             b += '.'
         if b not in clean:
             clean.append(b)

@@ -284,6 +284,44 @@ class PipelineTest(unittest.TestCase):
 
 
 class UnitTests(unittest.TestCase):
+    def test_reprints_do_not_make_summary_stale(self):
+        crs = {'version': 'Passed House', 'versionDate': '2025-03-01'}
+        texts = [{'type': 'Referred in Senate', 'date': '2025-03-10', 'package': 'BILLS-119hr5rfs'},
+                 {'type': 'Enrolled Bill', 'date': '2025-04-01', 'package': 'BILLS-119hr5enr'}]
+        self.assertIsNone(cb.summary_staleness(crs, texts))
+        texts.append({'type': 'Engrossed Amendment Senate', 'date': '2025-03-20', 'package': 'BILLS-119hr5eas'})
+        self.assertEqual(cb.summary_staleness(crs, texts)['latestText'], 'Engrossed Amendment Senate')
+
+    def test_one_blocked_senate_vote_does_not_stop_the_rest(self):
+        menu = (b'<vote_summary><votes>' + b''.join(f'<vote><vote_number>{i:05d}</vote_number></vote>'.encode() for i in (1, 2, 3))
+                + b'</votes></vote_summary>')
+        def net(url, tries=3, accept='*/*'):
+            if 'vote_menu' in url:
+                return menu
+            if url.endswith('00002.xml'):
+                raise RuntimeError('HTTP Error 403: Forbidden')
+            n = int(url[-9:-4])
+            return senate_vote(n, 'S.', '5', 'On Passage of the Bill', 'Bill Passed', ['Yea', 'Yea', 'Nay'])
+        old = cr.fetch
+        cr.fetch, cr.time.sleep = net, (lambda s: None)
+        try:
+            tmp = pathlib.Path(tempfile.mkdtemp())
+            store, fails = cr.RawStore(tmp), {}
+            class L:
+                def warn(self, *a): pass
+                def error(self, *a): pass
+            last = cr.sync_senate(store, 119, 1, 0, {}, L(), fails)
+            self.assertEqual(last, 3)
+            self.assertTrue(store.has('s119-1-1') and store.has('s119-1-3'))
+            self.assertEqual(fails, {'s119-1-2': 1})
+            cr.fetch = lambda url, tries=3, accept='*/*': menu if 'vote_menu' in url else senate_vote(2, 'S.', '5', 'On Passage of the Bill', 'Bill Passed', ['Yea', 'Yea', 'Nay'])
+            cr.sync_senate(store, 119, 1, 3, {}, L(), fails)
+            self.assertTrue(store.has('s119-1-2'), 'failed vote is retried on the next run')
+            self.assertEqual(fails, {})
+            shutil.rmtree(tmp, ignore_errors=True)
+        finally:
+            cr.fetch = old
+
     def test_bill_ids(self):
         self.assertEqual(cc.parse_bill_id('H CON RES 14'), ('hconres', 14))
         self.assertEqual(cc.parse_bill_id('S.J.Res. 11'), ('sjres', 11))

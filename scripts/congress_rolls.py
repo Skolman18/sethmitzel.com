@@ -215,21 +215,24 @@ def sync_house(store, year, start_after, log, max_misses=3):
 
 
 def sync_senate(store, congress, session, start_after, lis_map, log, fails):
-    """Fetch Senate votes after `start_after`. Stops at the first one that won't load (retried next run;
-    after 3 failed runs it is skipped and logged as missing)."""
+    """Fetch Senate votes after `start_after`, plus any that failed on earlier runs.
+    A vote that won't load never blocks the ones after it: it's remembered in `fails` and retried
+    on each run (up to 10 runs, then logged as missing in the quality report)."""
     url = f'https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_{congress}_{session}.xml'
     menu_raw = fetch(url)
     if menu_raw is None or b'<vote_summary' not in menu_raw[:3000]:
         return start_after
     root = ET.fromstring(menu_raw)
     nums = sorted(int(txt(v, 'vote_number')) for v in root.iter('vote') if txt(v, 'vote_number').isdigit())
-    last = start_after
-    for num in nums:
-        if num <= start_after:
-            continue
-        rid = f's{congress}-{session}-{num}'
+    prefix = f's{congress}-{session}-'
+    retry = sorted(int(k[len(prefix):]) for k in fails if k.startswith(prefix))
+    todo = sorted(set(retry) | {n for n in nums if n > start_after})
+    last = max([start_after] + [n for n in nums if n > start_after])
+    blocked = 0
+    for num in todo:
+        rid = f'{prefix}{num}'
         if store.has(rid):
-            last = num
+            fails.pop(rid, None)
             continue
         xurl = (f'https://www.senate.gov/legislative/LIS/roll_call_votes/vote{congress}{session}/'
                 f'vote_{congress}_{session}_{num:05d}.xml')
@@ -240,16 +243,21 @@ def sync_senate(store, congress, session, start_after, lis_map, log, fails):
             rec, casts, roster = parse_senate_full(raw, congress, session, num, lis_map)
             store.add(rec, casts, roster, f'senate-{congress}-{session}.jsonl')
             fails.pop(rid, None)
-            last = num
+            blocked = 0
         except Exception as e:
             fails[rid] = fails.get(rid, 0) + 1
-            if fails[rid] >= 3:
-                log.error('senate', f'vote {session}-{num} skipped after 3 failed runs: {e}')
-                last = num
-                continue
-            log.error('senate', f'vote {session}-{num}: {e} (will retry next run)')
-            break
-        time.sleep(0.15)
+            blocked += 1
+            log.warn('senate', f'vote {session}-{num}: {e} (retry {fails[rid]})')
+            if fails[rid] >= 10:
+                log.error('senate', f'vote {session}-{num} still unavailable after 10 runs')
+            if blocked >= 25:  # the site is refusing everything right now; stop and try tomorrow
+                log.error('senate', 'senate.gov refused 25 votes in a row; stopping until the next run')
+                for n2 in todo[todo.index(num) + 1:]:
+                    if not store.has(f'{prefix}{n2}'):
+                        fails.setdefault(f'{prefix}{n2}', 0)
+                break
+            time.sleep(3)
+        time.sleep(0.25)
     return last
 
 

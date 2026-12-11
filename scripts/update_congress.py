@@ -45,6 +45,12 @@ class Log:
         print(f'  ! [{src}] {msg}')
         self.errors.setdefault(src, []).append(msg)
 
+    def warn(self, src, msg):
+        # retryable problems with single items; they don't make the whole update a failure
+        print(f'  ~ [{src}] {msg}')
+        self.warnings = getattr(self, 'warnings', {})
+        self.warnings.setdefault(src, []).append(msg)
+
     def failed(self, *srcs):
         return any(self.errors.get(s) for s in srcs)
 
@@ -259,7 +265,7 @@ def run_congress(n, current, log, now, legis, lis_map, current_ids, committees, 
         idx = {f: rec.get(f) for f in cc.INDEX_FIELDS}
         idx.update({'originChamber': rec['originChamber'], 'introduced': rec['introduced'],
                     'cosponsors': rec['cosponsors'], 'cosponsorParty': rec['cosponsorParty'],
-                    'subjects': rec['subjects'][:12], 'committees': rec['committeeNames'][:4],
+                    'subjects': rec['subjects'][:40], 'cbo': [{k: c[k] for k in ('title', 'date', 'url')} for c in det.get('cbo', [])[:4]], 'committees': rec['committeeNames'][:4],
                     'hasCbo': rec['hasCbo'], 'steps': steps, 'updateDate': rec['updateDate'],
                     'laws': rec['laws'], 'stale': bool(rec['summaryStale'])})
         index.append(idx)
@@ -393,7 +399,8 @@ def run_congress(n, current, log, now, legis, lis_map, current_ids, committees, 
         'congress': n, 'current': is_current, 'years': [first_year, first_year + 1],
         'lastAttempt': now.isoformat(timespec='minutes') + 'Z',
         'lastSuccess': (now.isoformat(timespec='minutes') + 'Z') if ok else meta_old.get('lastSuccess'),
-        'ok': ok, 'errors': {k: v[:25] for k, v in log.errors.items()}, 'counts': counts,
+        'ok': ok, 'errors': {k: v[:25] for k, v in log.errors.items()},
+        'warnings': {k: v[:25] for k, v in getattr(log, 'warnings', {}).items()}, 'counts': counts,
         'quality': {**{k: v for k, v in quality.items()}, 'missingRolls': gaps[:200], 'senateRetrying': sorted(fails)},
     }
     write(base / 'meta.json', meta, pretty=True)

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Topics — Congress Tracker</title>
+<meta name="description" content="Bills by topic.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seth Mitzel">
+<meta property="og:title" content="Topics — Congress Tracker">
+<meta property="og:description" content="Bills by topic.">
+<meta property="og:image" content="https://sethmitzel.com/shot-congress.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="congress-favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="congress.css?v=20261210">
+</head>
+<body class="ct-page" data-page="topics">
+<a class="ct-skip" href="#ct-main">Skip to main content</a>
+<div class="ct-util">
+  <div class="ct-wrap ct-util-in">
+    <span>A civic project of <a href="./">SethMitzel.com</a> · Not affiliated with any government entity</span>
+    <nav aria-label="Site"><a href="./#tools">Tools</a><a href="./blog.html">Blog</a><a href="./about.html">About</a></nav>
+  </div>
+</div>
+<header class="ct-mast">
+  <div class="ct-wrap ct-mast-in">
+    <a class="ct-brand" href="./congress.html">
+      <svg class="ct-seal" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <path id="ct-seal-arc" d="M 14,50 A 36,36 0 0 1 86,50" fill="none"/>
+  </defs>
+  <circle cx="50" cy="50" r="48" fill="#c2850c"/>
+  <circle cx="50" cy="50" r="44" fill="#112e51"/>
+  <circle cx="50" cy="50" r="33.5" fill="none" stroke="#c2850c" stroke-width="1"/>
+  <text font-family="'Source Sans 3', sans-serif" font-size="7" font-weight="700" letter-spacing="2.2" fill="#fff">
+    <textPath href="#ct-seal-arc" startOffset="50%" text-anchor="middle">CONGRESS TRACKER</textPath>
+  </text>
+  <g fill="#fff">
+        <polygon points="30.00,81.40 30.76,83.55 33.04,83.61 31.24,85.00 31.88,87.19 30.00,85.90 28.12,87.19 28.76,85.00 26.96,83.61 29.24,83.55"/>
+        <polygon points="50.00,86.80 50.76,88.95 53.04,89.01 51.24,90.40 51.88,92.59 50.00,91.30 48.12,92.59 48.76,90.40 46.96,89.01 49.24,88.95"/>
+        <polygon points="70.00,81.40 70.76,83.55 73.04,83.61 71.24,85.00 71.88,87.19 70.00,85.90 68.12,87.19 68.76,85.00 66.96,83.61 69.24,83.55"/>
+  </g>
+  <g transform="translate(50,50) scale(0.94) translate(-50,-50)">
+<g fill="#fff">
+    <polygon points="50,37 48.6,42.5 51.4,42.5"/>
+    <rect x="47.6" y="42.5" width="4.8" height="3"/>
+    <path d="M38,58 C38,48.5 43.5,45.5 50,45.5 C56.5,45.5 62,48.5 62,58 Z"/>
+    <rect x="36" y="58" width="28" height="4"/>
+    <rect x="38" y="62" width="24" height="7.5"/>
+    <rect x="33" y="69.5" width="34" height="3"/>
+    <rect x="29" y="72.5" width="42" height="2.5"/>
+    <rect x="26" y="64" width="9" height="8.5"/>
+    <rect x="27.5" y="62" width="6" height="2"/>
+    <rect x="65" y="64" width="9" height="8.5"/>
+    <rect x="66.5" y="62" width="6" height="2"/>
+  </g>
+  <g fill="#112e51">
+    <rect x="42.5" y="62" width="2.2" height="7.5"/>
+    <rect x="48.9" y="62" width="2.2" height="7.5"/>
+    <rect x="55.3" y="62" width="2.2" height="7.5"/>
+  </g>
+  </g>
+</svg>
+      <span><b>Congress Tracker</b><small>Every vote in Congress, in plain English</small></span>
+    </a>
+    <div class="ct-session">
+      <b id="ct-congress">119th Congress</b><span id="ct-years">2025–2026</span>
+      <label class="ct-sr" for="ct-cong-pick">Choose a Congress</label>
+      <select id="ct-cong-pick" class="ct-cong-pick" hidden></select>
+    </div>
+  </div>
+</header>
+<nav class="ct-nav" aria-label="Congress Tracker">
+  <div class="ct-wrap ct-nav-in">
+    <a href="./congress.html">Home</a>
+    <a href="./congress-bills.html">Bills</a>
+    <a href="./congress-votes.html">Votes</a>
+    <a href="./congress-members.html">Members</a>
+    <a href="./congress-topics.html" aria-current="page">Topics</a>
+    <a href="./congress-compare.html">Compare</a>
+    <a href="./congress-money.html">Follow the money</a>
+    <a href="./congress-data.html">About the data</a>
+  </div>
+</nav>
+<div id="ct-sync" class="ct-sync" role="status" hidden></div>
+<main id="ct-main">
+  <section class="ct-band"><div class="ct-wrap"><ol class="ct-crumbs" aria-label="Breadcrumb"><li><a href="./congress.html">Congress Tracker</a></li><li aria-current="page">Topics</li></ol><h1>Topics</h1><p class="ct-lede">Browse bills by the official policy area and subject terms the Congressional Research Service assigns to each bill.</p></div></section>
+  <div class="ct-wrap" id="ct-root"><div class="ct-loading">Loading topics…</div></div>
+
+</main>
+<footer class="ct-foot">
+  <div class="ct-wrap">
+    <div class="ct-foot-cols">
+      <div class="ct-foot-about">
+        <b>Congress Tracker</b>
+        <p>Every bill the House or Senate votes on, with what it does, what it could cost, and how each member voted. Built only from official public records and updated every morning.</p>
+      </div>
+      <div><h2>Explore</h2><a href="./congress-bills.html">Bills</a><a href="./congress-votes.html">Roll call votes</a><a href="./congress-members.html">Members &amp; ZIP lookup</a><a href="./congress-topics.html">Topics</a><a href="./congress-compare.html">Compare bills</a><a href="./congress-money.html">Follow the money</a></div>
+      <div><h2>Sources</h2><a href="https://www.congress.gov/" target="_blank" rel="noopener">Congress.gov</a><a href="https://www.govinfo.gov/" target="_blank" rel="noopener">GovInfo (GPO)</a><a href="https://clerk.house.gov/Votes" target="_blank" rel="noopener">Clerk of the House</a><a href="https://www.senate.gov/legislative/votes_new.htm" target="_blank" rel="noopener">U.S. Senate votes</a><a href="https://www.cbo.gov/cost-estimates" target="_blank" rel="noopener">CBO cost estimates</a></div>
+      <div><h2>About</h2><a href="./congress-data.html">About the data</a><a href="./congress-data.html#corrections">Report an error</a><a href="./">SethMitzel.com</a></div>
+    </div>
+    <p class="ct-foot-legal">© 2026 Seth Mitzel · Congress Tracker is an independent civic project and is not affiliated with Congress or any government entity. <span id="ct-foot-sync"></span></p>
+  </div>
+</footer>
+<script src="congress.js?v=20261210"></script>
+<script src="congress-explore.js?v=20261210"></script>
+<script>CT.boot('topics');</script>
+</body>
+</html>
