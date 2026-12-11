@@ -7,6 +7,19 @@ import { WAYPOINTS, PATH_WIDTH, PATH_LENGTH, pointAt, nearestOnPath, DECOR, WORK
 const TAU = Math.PI * 2;
 const { W, H } = WORLD;
 
+// Shared by the cached scenery and the animated lights above it.
+export const scenery = {};
+export async function loadScenery() {
+  await Promise.all(['fir', 'cottage', 'north-pole', 'snowman'].map(async name => {
+    const img = new Image();
+    img.src = 'art/' + name + '.webp';
+    try {
+      await img.decode();
+      scenery[name] = img;
+    } catch { /* Keep the procedural version if an asset is unavailable. */ }
+  }));
+}
+
 let seed = 11;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
@@ -25,22 +38,22 @@ export function drawGround(c, bleed, theme = 'snow') {
   seed = 11;
   if (theme === 'candy') return candyGround(c, bleed);
   if (theme === 'ranch') return ranchGround(c, bleed);
-  c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#f6f9fd'], [0.5, '#eef4fa'], [1, '#e6eef7']]);
+  c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#fff7ee'], [0.5, '#e0ecfb'], [1, '#bfd4ed']]);
   c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
   // rolling snow drifts: each a soft mound lit from the top-left
   for (let i = 0; i < 90; i++) {
     const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), r = 40 + rnd() * 110;
     const sh = c.createRadialGradient(x + r * 0.25, y + r * 0.3, 0, x + r * 0.25, y + r * 0.3, r);
-    sh.addColorStop(0, 'rgba(150,175,210,.22)'); sh.addColorStop(1, 'rgba(150,175,210,0)');
+    sh.addColorStop(0, 'rgba(118,154,207,.27)'); sh.addColorStop(1, 'rgba(150,175,210,0)');
     c.fillStyle = sh; c.fillRect(x - r, y - r, r * 2.6, r * 2.6);
     const hl = c.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x - r * 0.25, y - r * 0.3, r * 0.9);
     hl.addColorStop(0, 'rgba(255,255,255,.85)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = hl; c.fillRect(x - r * 1.2, y - r * 1.2, r * 2, r * 2);
   }
   // sparkles
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 4800; i++) {
     const x = rnd() * W, y = rnd() * H;
-    c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.95)' : `rgba(170,195,225,${0.25 + rnd() * 0.25})`;
+    c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.85)' : `rgba(170,195,225,${0.25 + rnd() * 0.25})`;
     c.fillRect(x, y, 1.6, 1.6);
   }
 }
@@ -100,11 +113,11 @@ export function drawPath(c, theme = 'snow') {
   c.lineJoin = 'round'; c.lineCap = 'round';
   // soft drop shadow around the trench
   c.save(); c.shadowColor = 'rgba(50,75,110,.35)'; c.shadowBlur = 18; c.shadowOffsetX = 4; c.shadowOffsetY = 6;
-  trace(); c.strokeStyle = '#a7b3c0'; c.lineWidth = PATH_WIDTH + 20; c.stroke(); c.restore();
+  trace(); c.strokeStyle = '#92acc9'; c.lineWidth = PATH_WIDTH + 20; c.stroke(); c.restore();
   // packed-snow trail, sunken: dark rim on the upper-left, light on the lower-right
-  trace(); c.strokeStyle = ice ? '#8fbfdd' : '#b8c8da'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
-  c.save(); c.translate(3, 4); trace(); c.strokeStyle = ice ? '#c3e3f5' : '#d9e4ef'; c.lineWidth = PATH_WIDTH - 8; c.stroke(); c.restore();
-  trace(); c.strokeStyle = ice ? '#d6eefb' : '#e3ecf5'; c.lineWidth = PATH_WIDTH - 18; c.stroke();
+  trace(); c.strokeStyle = ice ? '#8fbfdd' : '#7693b3'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
+  c.save(); c.translate(3, 4); trace(); c.strokeStyle = ice ? '#c3e3f5' : '#accce5'; c.lineWidth = PATH_WIDTH - 8; c.stroke(); c.restore();
+  trace(); c.strokeStyle = ice ? '#d6eefb' : '#c3dff0'; c.lineWidth = PATH_WIDTH - 18; c.stroke();
   if (ice) { // glints on the ice
     seed = 9;
     for (let d = 20; d < PATH_LENGTH; d += 46) { const p = pointAt(d); const o = (rnd() - 0.5) * 20; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x - Math.sin(p.a) * o - 6, p.y + Math.cos(p.a) * o - 3); c.lineTo(p.x - Math.sin(p.a) * o + 5, p.y + Math.cos(p.a) * o + 2); c.stroke(); }
@@ -195,6 +208,28 @@ function snowCap(c, x, y, r) {
 export function drawDecor3D(c, d) {
   c.save(); c.translate(d.x, d.y);
   if (d.flip) c.scale(-1, 1);
+  // Source rectangles exclude the transparent render margins. Destination
+  // rectangles match the original scenery's visible bounds in world units.
+  if (d.t === 'snowman' && scenery.snowman) {
+    softShadow(c, 5.2, 23.4, 23.4, 7.8, .3);
+    c.drawImage(scenery.snowman, 21.5, 8, 101, 125.5, -15.6, -27.4, 31.2, 53.4);
+    c.restore();
+    return;
+  }
+  if (d.t === 'pine' && scenery.fir) {
+    const s = d.s || 1;
+    c.scale(s, s);
+    softShadow(c, 11.6, 29, 37.7, 14.5, .3);
+    c.drawImage(scenery.fir, 37, 14.5, 153, 201, -31.8, -42, 63.6, 77.6);
+    c.restore();
+    return;
+  }
+  if (d.t === 'house' && scenery.cottage) {
+    softShadow(c, 7, 32, 70, 20, .34);
+    c.drawImage(scenery.cottage, 13.8, 23.45, 224.4, 215.55, -58.6, -55, 117.2, 96.4);
+    c.restore();
+    return;
+  }
   switch (d.t) {
     case 'pine': pine(c, (d.s || 1) * 1.45); break;
     case 'xmasTree': pine(c, 2.5, true); break;
@@ -389,6 +424,12 @@ function reindeerStatue(c) {
 export function drawWorkshop3D(c, w) {
   c.save(); c.translate(w.x, w.y);
   if (w.flip) c.scale(-1, 1);
+  if (scenery['north-pole']) {
+    softShadow(c, 14, w.h / 2 - 2, w.w * .68, 20, .35);
+    c.drawImage(scenery['north-pole'], 23.7, 41, 393.3, 376.6, -115.8, -113, 218.8, 190);
+    c.restore();
+    return;
+  }
   softShadow(c, 14, w.h / 2 - 2, w.w * 0.68, 20, 0.35);
   // stone foundation like the figurine bases
   c.beginPath(); c.roundRect(-w.w / 2 - 6, w.h / 2 - 16, w.w + 12, 18, 6); c.fillStyle = lin(c, 0, w.h / 2 - 16, 0, w.h / 2 + 2, [[0, '#b3bac3'], [1, '#6f7782']]); c.fill();

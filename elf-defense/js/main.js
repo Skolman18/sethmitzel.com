@@ -1,10 +1,11 @@
 // ELF DEFENSE — app controller: screens, HUD, input, saving, and the game loop.
-import { Game, STEP } from './engine.js';
+import { Game, STEP } from './engine.js?v=8';
 import { TOWERS, TOWER_ORDER, ENEMIES, TARGETING, RULES } from './config.js';
 import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
-import { Renderer, towerPortrait } from './render.js?v=19';
-import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=19';
+import { loadScenery } from './board.js?v=2';
+import { Renderer, towerPortrait } from './render.js?v=20';
+import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=20';
 import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=2';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
@@ -1070,7 +1071,7 @@ function frame(ts) {
   }
   if (S.selected && !g.towers.includes(S.selected)) deselect();
   if (g.towersDirty) g.recalcTowers();
-  renderer.draw(g, { selected: S.selected, ghost: S.ghost }, S.paused || S.modalOpen ? 0 : dt, ts / 1000);
+  renderer.draw(g, { selected: S.selected, ghost: S.ghost }, S.paused || S.modalOpen ? 0 : dt);
   updateHud();
 }
 requestAnimationFrame(frame);
@@ -1078,6 +1079,7 @@ requestAnimationFrame(frame);
 // Debug/test hook for automated browser checks.
 window.__elf = { S, store, startGame, renderer, RUN };
 
-await loadArt();
+await Promise.all([loadArt(), loadScenery()]);
+renderer.bg = null;
 showMenu();
 layout();

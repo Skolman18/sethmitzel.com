@@ -1,19 +1,19 @@
-// Original procedural artwork for ELF DEFENSE (no image files needed).
+// Figurines and procedural artwork for ELF DEFENSE.
 // All functions draw centered at (0,0) in world units.
 
 // Figurine art, seen from above (cut-out images). Towers without art fall back to drawn sprites.
 // ax/ay = the figure's center; aim = the direction (radians, screen space) the
 // weapon points in the image, so the figure can turn to face its target.
 export const ART = {
-  dart: { src: 'art/dart.webp', card: 'art/dart-card.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
+  dart: { poses: 'art/dart-poses.webp', crop: [22, 7, 68, 92], src: 'art/dart.webp', card: 'art/dart-card.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
   sniper: { src: 'art/sniper.webp', card: 'art/sniper-card.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
   present: { src: 'art/present.webp', card: 'art/present-card.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
   kris: { src: 'art/kris.webp', card: 'art/kris-card.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
   gingerbread: { src: 'art/gingerbread.webp', card: 'art/gingerbread-card.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
-  ninja: { src: 'art/ninja.webp', card: 'art/ninja-card.webp', w: 319, h: 320, ax: 160, ay: 160, size: 320, aim: 1.571, boost: 1.2 },
+  ninja: { poses: 'art/ninja-poses.webp', crop: [20, 8, 72, 91], src: 'art/ninja.webp', card: 'art/ninja-card.webp', w: 319, h: 320, ax: 160, ay: 160, size: 320, aim: 1.571, boost: 1.2 },
   candy: { src: 'art/candy.webp', card: 'art/candy-card.webp', w: 216, h: 320, ax: 124, ay: 161, size: 320, aim: -1.571, boost: 1.35 },
   reindeer: { src: 'art/reindeer.webp', w: 271, h: 320, ax: 134, ay: 160, size: 320, aim: 0.95, boost: 1.2 },
-  wrap: { src: 'art/wrap.webp', card: 'art/wrap-card.webp', w: 284, h: 320, ax: 142, ay: 182, size: 320, aim: 0.6, boost: 1.2 },
+  wrap: { src: 'art/wrap.webp', card: 'art/wrap-card.webp', w: 284, h: 320, ax: 142, ay: 182, size: 320, aim: 0.48, boost: 1.2 },
   cocoa: { src: 'art/cocoa.webp', card: 'art/cocoa-card.webp', w: 320, h: 320, ax: 160, ay: 160, size: 320, aim: null, boost: 1.25 },
   workshop: { src: 'art/workshop.webp', card: 'art/workshop-card.webp', w: 320, h: 302, ax: 160, ay: 151, size: 320, aim: null, boost: 1.25 },
   melter: { src: 'art/melter.webp', card: 'art/melter-card.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
@@ -26,11 +26,14 @@ function loadImg(src, done) {
     img.src = src;
   });
 }
+let giants;
 export function loadArt() {
-  return Promise.all(Object.values(ART).flatMap((a) => [
+  const towers = Object.values(ART).flatMap((a) => [
     loadImg(a.src, (img) => { a.img = img; }),
+    ...(a.poses ? [loadImg(a.poses, (img) => { a.sheet = img; })] : []),
     ...(a.card ? [loadImg(a.card, (img) => { a.cardImg = img; })] : []),
-  ]));
+  ]);
+  return Promise.all([...towers, loadImg('art/frost-poses.webp', img => { giants = img; })]);
 }
 
 export const PATH_COLORS = ['#c41e3a', '#1f7a3c', '#c9a227'];
@@ -458,10 +461,24 @@ export function enemySprite(type, def, pxScale) {
   const c = cv.getContext('2d');
   c.scale(pxScale, pxScale);
   c.translate(def.r + pad, def.r + pad);
-  drawEnemyShape(c, type, def);
+  if (!drawGiant(c, type, def.r, 0)) drawEnemyShape(c, type, def);
   const out = { cv, half: (def.r + pad), size };
   enemyCache.set(key, out);
   return out;
+}
+
+// The guide and game use the same model. Draw the moving pose directly
+// from the sheet to avoid caching a dozen extra canvases per pixel scale.
+export function drawGiant(c, type, r, phase) {
+  if (!giants || (type !== 'frostGiant' && type !== 'colossus')) return false;
+  const cell = giants.height / 2;
+  const frame = Math.floor(phase * 12) % 12;
+  const height = 2.5 * r + (type === 'colossus' ? 6 : 0);
+  const lift = Math.abs(Math.sin(phase * TAU)) * .09 * r;
+  ell(c, .07 * r, .98 * r, r * .96, r * .23, 'rgba(35,56,100,.23)');
+  c.drawImage(giants, frame * cell + 9, (type === 'colossus' ? cell : 0) + 20, 142, 112,
+    -1.33 * r, r - height - lift, 2.66 * r, height);
+  return true;
 }
 
 function makeCanvas(w, h) {
@@ -618,7 +635,61 @@ function drawJack(c, r) {
 }
 
 // ---------------------------------------------------------------- projectiles
-export function drawProjectile(c, p, rot) {
+// A twisting strip with a red face, green reverse, and gold foil seams.
+// Project each edge separately so the paper narrows as it turns edge-on.
+function drawPaper(c, p, towerScale) {
+  const tw = p.src;
+  const scale = towerScale * artScale(tw.r, 1 + .04 * Math.max(...tw.tiers), ART.wrap);
+  // The paper leaves the spool at (230, 194) in the overhead image.
+  const turn = tw.angle - ART.wrap.aim;
+  const dx = p.x - tw.x, dy = p.y - tw.y;
+  const sx = (230 - ART.wrap.ax) * scale, sy = (194 - ART.wrap.ay) * scale;
+  if (Math.hypot(dx, dy) <= Math.hypot(sx, sy)) return;
+  const x0 = Math.cos(turn) * sx - Math.sin(turn) * sy;
+  const y0 = Math.sin(turn) * sx + Math.cos(turn) * sy;
+  const length = Math.hypot(dx - x0, dy - y0);
+  c.save();
+  c.rotate(Math.atan2(dy - y0, dx - x0));
+  const steps = Math.ceil(length / 4);
+  let x = -length, y = 0, edge = 4;
+  for (let i = 1; i <= steps; i++) {
+    const u = i / steps;
+    const a = u * length * .075 - p.spin;
+    const nx = (u - 1) * length;
+    const ny = Math.sin(a) * Math.sin(Math.PI * u) * Math.min(7, length * .12);
+    const next = 4 * Math.cos(a);
+    const front = next + edge >= 0;
+    c.beginPath();
+    c.moveTo(x, y - edge); c.lineTo(nx, ny - next);
+    c.lineTo(nx, ny + next); c.lineTo(x, y + edge); c.closePath();
+    c.fillStyle = front ? '#c52630' : '#146045';
+    c.fill();
+    c.strokeStyle = '#efbb56'; c.lineWidth = .75;
+    c.beginPath(); c.moveTo(x, y - edge); c.lineTo(nx, ny - next);
+    c.moveTo(x, y + edge); c.lineTo(nx, ny + next); c.stroke();
+    if (i % 3 === 0 && Math.abs(next) > 2.5) star(c, nx - 2, ny, 2.3, 4, .4, '#ffe68d');
+    x = nx; y = ny; edge = next;
+  }
+  c.restore();
+}
+
+export function drawWrapped(c, r, remaining) {
+  c.save();
+  c.globalAlpha *= Math.min(1, remaining * 5);
+  c.rotate(-.23);
+  c.lineCap = 'round';
+  for (const [color, width] of [['#ffcc62', .49], ['#b81930', .37]]) {
+    c.strokeStyle = color; c.lineWidth = width * r;
+    c.beginPath(); c.moveTo(-.85*r,.17*r); c.quadraticCurveTo(0,.64*r,.85*r,.17*r); c.stroke();
+  }
+  for (const side of [-1, 1]) {
+    ell(c, side*.26*r, .38*r, .29*r, .17*r, '#116443', side*-.47);
+  }
+  star(c, 0, .4*r, .24*r, 5, .5, '#ffda65');
+  c.restore();
+}
+
+export function drawProjectile(c, p, rot, towerScale = 1) {
   const a = p.angle + rot;
   switch (p.sprite) {
     case 'dart': case 'bigdart': {
@@ -640,7 +711,7 @@ export function drawProjectile(c, p, rot) {
       c.strokeStyle = '#e02434'; c.lineWidth = w; c.beginPath(); c.arc(-L / 2, -w * 1.2, w * 1.2, Math.PI * 0.5, Math.PI * 1.5); c.stroke();
       c.restore(); break;
     }
-    case 'wrap': c.save(); c.rotate(p.spin); rr(c, -5, -5, 10, 10, 2, '#e63946'); c.fillStyle = '#ffd84a'; c.fillRect(-1, -5, 2, 10); c.fillRect(-5, -1, 10, 2); c.restore(); break;
+    case 'wrap': drawPaper(c, p, towerScale); break;
     case 'orb': {
       const g = c.createRadialGradient(0, 0, 0, 0, 0, 8); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#9ff3ff'); g.addColorStop(1, 'rgba(80,140,255,0)');
       c.fillStyle = g; c.beginPath(); c.arc(0, 0, 8, 0, TAU); c.fill(); break;
@@ -783,12 +854,67 @@ export function drawWorkshop(c, w, time) {
   c.restore();
 }
 
+// Orthographic renders of the articulated model. Column 0 faces down,
+// column 4 faces right. Project the target onto its ground plane first.
+function drawElf(c, tw, art, time, angle, k) {
+  const facing = tw.aimed ? Math.atan2(Math.cos(angle) * Math.sin(.61), Math.sin(angle)) : TAU / 16;
+  const column = (Math.round(facing * 16 / TAU) + 16) % 16;
+  const phase = time * 2.8 + (tw.id || 0) * 1.7;
+  const active = !(tw.frozenT > 0);
+  const breath = active ? Math.sin(phase) : 0;
+  let row = breath > .55 ? 1 : 0;
+  if (active && tw.fireT > 0) {
+    row = tw.fireT > .068 ? 3 : 4;
+  } else if (active && tw.cd > 0) {
+    // Wind up as the cooldown expires. Rest if no new target appears.
+    const lead = Math.min(.22, tw.s.cd * .45);
+    if (tw.cd < lead) row = tw.cd < lead * .55 ? 2 : 1;
+    else if (tw.s.cd - tw.cd < .21) row = 3;
+  }
+  // Use the same art rectangle and pivot as the still sprite for all
+  // directions. A common crop across poses avoids resizing on each frame.
+  const [x, y, w, h] = art.crop;
+  const cell = art.sheet.height / 5;
+  c.scale(k, k);
+  c.drawImage(art.sheet, column * cell + x, row * cell + y, w, h,
+    -art.ax, -art.ay - 3 * breath, art.w, art.h);
+}
+
+function artScale(r, sc, art) {
+  return (r * 2.7 * sc * (art.boost || 1)) / art.size;
+}
+
+// Loose end spiraling around the rim, in the overhead image's coordinates.
+function paperCurl(c, time) {
+  const sway = Math.sin(time * 3) * 6;
+  c.save();
+  c.beginPath();
+  c.moveTo(95, 15);
+  c.bezierCurveTo(131, 35, 142, -36, 122 + sway, -63);
+  c.strokeStyle = '#ffcc68'; c.lineWidth = 15; c.stroke();
+  c.strokeStyle = '#c11e30'; c.lineWidth = 12; c.stroke();
+  c.beginPath();
+  c.moveTo(122 + sway, -63);
+  c.bezierCurveTo(109, -92, 82, -80, 79 + sway, -63);
+  c.strokeStyle = '#195e40'; c.stroke();
+  for (const [x,y] of [[111,17],[128,-14],[124+sway,-53],[96,-76]]) {
+    star(c, x, y, 5, 4, .38, '#ffd371');
+  }
+  c.restore();
+}
+
 function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
-  const k = (r * 2.7 * sc * (art.boost || 1)) / art.size;
+  const k = artScale(r, sc, art);
+  if (art.sheet) {
+    c.save();
+    c.translate(-1, r * .73 * sc);
+    c.scale(1, .41);
+  }
   // soft round shadow under the figure
   const sg = c.createRadialGradient(3, 5, 0, 3, 5, r * 1.25 * sc);
   sg.addColorStop(0, 'rgba(30,50,85,.35)'); sg.addColorStop(1, 'rgba(30,50,85,0)');
   c.fillStyle = sg; c.beginPath(); c.arc(3, 5, r * 1.25 * sc, 0, TAU); c.fill();
+  if (art.sheet) c.restore();
   if (max >= 4) {
     const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 1.9 : 1.6);
     const g = c.createRadialGradient(0, 0, r * 0.4, 0, 0, rad);
@@ -798,13 +924,18 @@ function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, r * 1.18 * sc, 0, TAU); c.stroke(); }
   c.save();
   if (tw.frozenT > 0) c.filter = 'saturate(0.3) brightness(1.15)';
-  if (art.aim != null && tw.aimed) {
-    c.rotate(aimAngle - art.aim);
-    c.translate(Math.cos(art.aim) * -kick * 3, Math.sin(art.aim) * -kick * 3);
+  if (art.sheet) {
+    drawElf(c, tw, art, time, aimAngle, k);
+  } else {
+    if (art.aim != null && tw.aimed) {
+      c.rotate(aimAngle - art.aim);
+      c.translate(Math.cos(art.aim) * -kick * 3, Math.sin(art.aim) * -kick * 3);
+    }
+    const pop = 1 + kick * 0.04;
+    c.scale(k * pop, k * pop);
+    c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
+    if (tw.type === 'wrap' && !kick) paperCurl(c, tw.frozenT > 0 ? 0 : time);
   }
-  const pop = 1 + kick * 0.04;
-  c.scale(k * pop, k * pop);
-  c.drawImage(art.img, -art.ax, -art.ay, art.w, art.h);
   c.restore();
   if (max === 5) {
     c.save(); c.globalAlpha = 0.9;

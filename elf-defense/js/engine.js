@@ -271,7 +271,11 @@ export class Game {
       camo: !!def.camo, armored: !!def.armored, frozen: !!def.frozen, boss: !!def.boss,
       slowF: 1, slowT: 0, stunT: 0, burn: null, vuln: null, alive: true, hitFlash: 0, age: 0,
     };
-    if (inherit) { e.slowF = inherit.slowF; e.slowT = inherit.slowT * 0.5; }
+    if (inherit) {
+      e.slowF = inherit.slowF;
+      e.slowT = inherit.slowT * 0.5;
+      if (inherit.wrapUntil > inherit.age) e.wrapUntil = (inherit.wrapUntil - inherit.age) * 0.5;
+    }
     const p = pointAt(d); e.x = p.x; e.y = p.y; e.a = p.a;
     this.enemies.push(e);
     if (def.jack) {
@@ -346,13 +350,20 @@ export class Game {
     return true;
   }
 
+  applySlow(e, factor, duration, wrapper) {
+    if (factor <= e.slowF || e.slowT <= 0) e.slowF = factor;
+    e.slowT = Math.max(e.slowT, duration);
+    // Visual only. Frost and icing can outlast the wrapping paper.
+    if (wrapper) e.wrapUntil = Math.max(e.wrapUntil || 0, e.age + duration);
+  }
+
   applyEffects(e, s) {
     if (!e.alive) return;
     const immuneCold = e.frozen && !s.wrapper;
     if (s.slow && !immuneCold) {
       let f = s.slow.f;
       if (e.boss) f = s.slowBoss ? Math.max(f, 0.5) : 1;
-      if (f < 1) { if (f <= e.slowF || e.slowT <= 0) e.slowF = f; e.slowT = Math.max(e.slowT, s.slow.dur); }
+      if (f < 1) this.applySlow(e, f, s.slow.dur, s.wrapper);
     }
     if (s.stun && !e.boss && !immuneCold) e.stunT = Math.max(e.stunT, s.stun);
     if (s.burn) {
@@ -665,7 +676,7 @@ export class Game {
             if (s.aura.melt && !e.boss) { e.armored = false; e.frozen = false; }
             if (s.aura.slow && !(e.frozen && !s.wrapper)) {
               const f = e.boss ? (s.aura.bossSlow || 1) : s.aura.slow;
-              if (f < 1) { e.slowF = Math.min(e.slowT > 0 ? e.slowF : 1, f); e.slowT = Math.max(e.slowT, 0.3); }
+              if (f < 1) this.applySlow(e, f, 0.3, s.wrapper);
             }
             if (s.aura.dps) this.hit(e, s, t, { dmg: s.aura.dps * tm.aura, dtype: 'heat', noEffects: true });
           }

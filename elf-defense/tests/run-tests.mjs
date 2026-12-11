@@ -129,6 +129,24 @@ test('attack upgrades increase damage output', () => {
     assert(out[4] >= out[0], `${k} path ${p + 1} tier 4 worse than tier 0`);
   }
 });
+test('paper follows the wrapping slow, including split snowballs and boss immunity', () => {
+  const g = newGame();
+  const e = g.spawnEnemy('packed', 20);
+  const wrap = baseStats('wrap', [0, 0, 0]);
+  g.applyEffects(e, wrap);
+  eq(e.slowF, 0.5);
+  eq(e.wrapUntil, 3);
+  g.applyEffects(e, { slow: { f: 0.6, dur: 5 } });
+  eq(e.slowT, 5);
+  eq(e.wrapUntil, 3);
+  const child = g.spawnEnemy('basic', 20, 1, 1, e);
+  eq(child.wrapUntil, 1.5);
+  const boss = g.spawnEnemy('frostGiant', 20);
+  g.applyEffects(boss, wrap);
+  eq(boss.wrapUntil, undefined);
+  g.applyEffects(boss, baseStats('wrap', [5, 0, 0]));
+  assert(boss.wrapUntil > 0);
+});
 test('wrapping paper tiers slow snowballs more', () => {
   const slowAt = (tiers) => { const s = baseStats('wrap', tiers); return (s.stun || 0) * 3 + s.slow.dur * (1 - s.slow.f) + (s.aura ? 3 : 0) + (s.splash ? 2 : 0) + s.pierce * 0.1 + 1 / s.cd + (s.count || 1); };
   for (let p = 0; p < 2; p++) for (let i = 1; i <= 5; i++) {

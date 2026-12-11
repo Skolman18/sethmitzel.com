@@ -3,8 +3,8 @@
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH, nearestOnPath } from './map.js';
-import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
-import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=19';
+import { scenery, drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js?v=2';
+import { ART, drawTower, drawGiant, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=20';
 
 const TAU = Math.PI * 2;
 const TS = 1.3;   // towers are drawn a bit larger than their footprint
@@ -22,10 +22,28 @@ function addString(x1, y1, x2, y2, n, sag = 8, ax = 0, ay = 0) {
 // Light strings follow the current map's buildings.
 function buildLights() {
   LIGHTS = [];
-  addString(WORKSHOP.x - 100, WORKSHOP.y - 45, WORKSHOP.x, WORKSHOP.y - 112, 9, -4, WORKSHOP.x, WORKSHOP.y);
-  addString(WORKSHOP.x, WORKSHOP.y - 112, WORKSHOP.x + 100, WORKSHOP.y - 45, 9, -4, WORKSHOP.x, WORKSHOP.y);
+  // Keep the bulbs on the eaves, including on mirrored workshops.
+  function roof(d, scaleX, scaleY, offset) {
+    const sign = d.flip ? -1 : 1;
+    const x = d.x - sign * 23 * scaleX, y = d.y + offset;
+    for (const side of [-1, 1]) {
+      addString(x, y, x + side * sign * 87 * scaleX, y + (46 + side * 11) * scaleY,
+        scaleX === 1 ? 9 : 5, 0, d.x, d.y);
+    }
+  }
+  if (scenery['north-pole']) roof(WORKSHOP, 1, 1, -39);
+  else {
+    addString(WORKSHOP.x - 100, WORKSHOP.y - 45, WORKSHOP.x, WORKSHOP.y - 112, 9, -4, WORKSHOP.x, WORKSHOP.y);
+    addString(WORKSHOP.x, WORKSHOP.y - 112, WORKSHOP.x + 100, WORKSHOP.y - 45, 9, -4, WORKSHOP.x, WORKSHOP.y);
+  }
   for (const d of DECOR) {
-    if (d.t === 'house') { addString(d.x - 55, d.y - 8, d.x, d.y - 50, 5, -2, d.x, d.y); addString(d.x, d.y - 50, d.x + 55, d.y - 8, 5, -2, d.x, d.y); }
+    if (d.t === 'house') {
+      if (scenery.cottage) roof(d, .54, .51, -18);
+      else {
+        addString(d.x - 55, d.y - 8, d.x, d.y - 50, 5, -2, d.x, d.y);
+        addString(d.x, d.y - 50, d.x + 55, d.y - 8, 5, -2, d.x, d.y);
+      }
+    }
     if (d.t === 'xmasTree') {
       for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
     }
@@ -43,6 +61,7 @@ export class Renderer {
     this.flakes = [];
     this.bg = null; this.bgScale = 0;
     this.shake = 0;
+    this.clock = 0;
   }
 
   // Fit the map into the canvas. `forceRot` lets the UI decide orientation.
@@ -102,7 +121,7 @@ export class Renderer {
       const k = MAP.theme === 'candy' ? rnd() : 0;
       edge.push(MAP.theme === 'candy' ? (k < 0.45 ? { t: 'lollitree', x, y, v: Math.floor(k * 7) } : { t: 'gumdrop', x, y, v: Math.floor(k * 9), s: 1.2 }) : { t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
     }
-    const key = this.rot ? (d) => -d.x : (d) => d.y;
+    const key = this.rot ? (d) => d.x : (d) => d.y;
     edge.sort((a, b) => key(a) - key(b)).forEach((d) => upright(d, () => drawDecor3D(c, d)));
     drawGrassTufts(c, MAP.theme);
     drawPath(c, MAP.theme);
@@ -118,7 +137,7 @@ export class Renderer {
   }
 
   // ------------------------------------------------------------ frame
-  draw(game, view, dt, now) {
+  draw(game, view, dt) {
     const c = this.c;
     const R = this.R;
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -129,7 +148,8 @@ export class Renderer {
     if (this.shake > 0) { this.shake = Math.max(0, this.shake - dt * 2); sx = (Math.random() - 0.5) * this.shake * 10 * this.dpr; sy = (Math.random() - 0.5) * this.shake * 10 * this.dpr; }
     c.setTransform(M[0], M[1], M[2], M[3], M[4] + sx, M[5] + sy);
     c.drawImage(this.bg, -BLEED, -BLEED, W + BLEED * 2, H + BLEED * 2);
-    const t = now;
+    this.clock += dt;
+    const t = this.clock;
     const hi = this.quality !== 'low';
 
     // Upright helper: translate to a world point and undo the map rotation.
@@ -157,15 +177,28 @@ export class Renderer {
     if (hi) for (let i = 0; i < 4; i++) {
       const k = ((t * 0.35 + i / 4) % 1);
       c.fillStyle = `rgba(235,240,248,${0.5 * (1 - k)})`;
-      const ox = (WORKSHOP.flip ? -49 : 49) + Math.sin(k * 6 + i) * 6, oy = -112 - k * 60;
+      const ox = (WORKSHOP.flip ? -49 : 49) + Math.sin(k * 6 + i) * 6, oy = (scenery['north-pole'] ? -93 : -112) - k * 60;
       const px = this.rot ? WORKSHOP.x + oy : WORKSHOP.x + ox, py = this.rot ? WORKSHOP.y - ox : WORKSHOP.y + oy;
       c.beginPath(); c.arc(px, py, 6 + k * 12, 0, TAU); c.fill();
+    }
+    // Warm light spilling onto the snow. Draw in local coordinates so the
+    // glow stays under the doors when the board turns on a phone.
+    if (hi && scenery['north-pole']) {
+      up(WORKSHOP.x, WORKSHOP.y);
+      c.translate(WORKSHOP.flip ? 23 : -23, 54);
+      c.scale(1, .4);
+      const pool = c.createRadialGradient(0, 0, 0, 0, 0, 54);
+      pool.addColorStop(0, `rgba(255,183,70,${.42 + .06 * Math.sin(t * 3)})`);
+      pool.addColorStop(1, 'rgba(255,177,67,0)');
+      c.fillStyle = pool;
+      c.fillRect(-54, -54, 108, 108);
+      c.restore();
     }
     // Working elves (little hammering bob).
     for (const d of DECOR) {
       if (d.t !== 'elf') continue;
       const bob = Math.abs(Math.sin(t * 5 + d.x)) * 3;
-      up(d.x, d.y - bob);
+      up(d.x, d.y); c.translate(0, -bob);
       c.scale(0.55, 0.55);
       c.fillStyle = ['#2f8f46', '#b0174a', '#1f5fa8'][d.v || 0];
       c.beginPath(); c.ellipse(0, 8, 10, 9, 0, 0, TAU); c.fill();
@@ -236,16 +269,31 @@ export class Renderer {
     const ps = Math.max(0.5, Math.min(3, Math.round(px * 4) / 4));
     for (const e of game.enemies) {
       if (!e.alive || e.d < -30) continue;
-      const sp = enemySprite(e.type, e.def, ps);
       up(e.x, e.y);
+      // Distance drives the stride, so slow and stun effects carry over.
+      const stride = Math.max(0, e.d) / (3 * e.r) + e.id;
       const bob = e.boss ? Math.sin(t * 3 + e.id) * 1.5 : 0;
       if (e.camo) c.globalAlpha = 0.72;
-      const sz = sp.size / ps;
-      c.drawImage(sp.cv, -sp.half, -sp.half + bob, sz, sz);
+      if (!drawGiant(c, e.type, e.r, stride)) {
+        const sp = enemySprite(e.type, e.def, ps);
+        const sz = sp.size / ps;
+        if (hi && !e.boss) {
+          const step = Math.sin(stride * Math.PI);
+          const lift = step * step * e.r * .19;
+          c.fillStyle = 'rgba(37,65,112,.16)';
+          c.beginPath(); c.ellipse(1, e.r, e.r * .8, e.r * .23, 0, 0, TAU); c.fill();
+          c.save();
+          c.translate(0, -lift);
+          c.rotate(step * .14);
+          c.drawImage(sp.cv, -sp.half, -sp.half, sz, sz);
+          c.restore();
+        } else c.drawImage(sp.cv, -sp.half, -sp.half + bob, sz, sz);
+      }
       c.globalAlpha = 1;
       if (e.hitFlash > 0) { c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(0, bob, e.r, 0, TAU); c.fill(); }
       if (!e.armored && e.def.armored) { c.fillStyle = 'rgba(255,140,60,.35)'; c.beginPath(); c.arc(0, 0, e.r, 0, TAU); c.fill(); }
-      if (e.slowT > 0 && e.slowF < 1) { c.strokeStyle = 'rgba(150,90,40,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, e.r + 2, 0.3, 2.8); c.stroke(); }
+      if (e.wrapUntil > e.age && e.slowT > 0) drawWrapped(c, e.r, e.wrapUntil - e.age);
+      else if (e.slowT > 0 && e.slowF < 1) { c.strokeStyle = 'rgba(150,90,40,.8)'; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, e.r + 2, 0.3, 2.8); c.stroke(); }
       if (e.stunT > 0) { c.strokeStyle = 'rgba(160,230,255,.95)'; c.lineWidth = 3; c.beginPath(); c.roundRect(-e.r - 3, -e.r - 3, e.r * 2 + 6, e.r * 2 + 6, 4); c.stroke(); }
       if (e.burn) { c.fillStyle = 'rgba(255,120,30,.5)'; c.beginPath(); c.arc(Math.sin(t * 20) * 3, -e.r * 0.6, 4, 0, TAU); c.fill(); }
       if (e.boss && !e.def.jack) this.bar(c, e, -e.r - 12, e.r * 1.6);
@@ -263,7 +311,7 @@ export class Renderer {
       } else if (p.sprite === 'ginger' || p.sprite === 'cookie') {
         if (R) c.rotate(-R);
         drawProjectile(c, p, 0);
-      } else drawProjectile(c, p, 0);
+      } else drawProjectile(c, p, 0, TS);
       c.restore();
     }
 
