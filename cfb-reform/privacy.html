@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Petition Privacy Policy — College Football Reform Plan</title>
+<meta name="description" content="What the College Football Reform Plan petition collects, why, how it is stored, who can see it, and how to remove your signature.">
+<meta name="theme-color" content="#0e1b33">
+<link rel="icon" type="image/svg+xml" href="img/icon.svg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/big-shoulders-display-latin-900-normal.woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/reform.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="nav-in">
+    <a class="wordmark" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b9531f"/><path d="M6 16c3-6 17-6 20 0-3 6-17 6-20 0z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 16h8M14 14v4M16 14v4M18 14v4" stroke="#fff" stroke-width="1.5"/></svg>
+      <b>CFB <span>Reform</span> Plan</b>
+    </a>
+    <a class="btn btn-primary" href="./#sign" style="margin-left:auto">Sign the Petition</a>
+  </div>
+</header>
+<main id="main">
+  <section class="page-head"><div class="wrap narrow">
+    <p class="eyebrow">Petition</p>
+    <h1>Privacy policy</h1>
+    <p>Plain English: what we collect when you sign, why, and how to take your name off. Effective December 11, 2026.</p>
+  </div></section>
+
+  <div class="wrap narrow doc">
+    <h2>What we collect</h2>
+    <p>When you sign the petition we collect:</p>
+    <ul>
+      <li>Your <strong>first and last name</strong></li>
+      <li>Your <strong>email address</strong></li>
+      <li>Your <strong>ZIP code</strong></li>
+      <li>The <strong>date and time</strong> you signed, and that you checked the consent box</li>
+      <li>Whether you <strong>opted in to updates</strong> (only if you checked that optional box)</li>
+      <li>A <strong>one-way, salted fingerprint of your internet connection</strong>. Your IP address itself is never stored; the fingerprint can&rsquo;t be turned back into it. It is used only to slow down automated or bulk signatures.</li>
+    </ul>
+    <p>The page also has your browser solve a small math puzzle before you sign. It runs on your device, takes about a second, and sends nothing about you &mdash; it just makes fake mass-signing expensive.</p>
+
+    <h2>Why we collect it</h2>
+    <ul>
+      <li><strong>Name</strong> &mdash; so a signature represents a real person.</li>
+      <li><strong>Email</strong> &mdash; so each person can sign only once, and so a signature can be checked or removed if needed.</li>
+      <li><strong>ZIP code</strong> &mdash; to show how widely the plan is supported (for example, how many ZIP codes are represented) and to help spot fake signatures.</li>
+    </ul>
+
+    <h2>What is public</h2>
+    <p>Only totals: the number of signatures and the number of different ZIP codes they come from. <strong>No names, email addresses or ZIP codes are ever shown publicly</strong>, and there is no public list of signers. The database does not allow anyone outside the administrator to read individual signatures &mdash; not through the website, the page source, or the database&rsquo;s public interface.</p>
+
+    <h2>How it is stored</h2>
+    <p>Signatures are stored in a Supabase (PostgreSQL) database hosted in the United States, in a private area the public interface cannot reach. Connections are encrypted. The website itself holds no keys that can read signatures.</p>
+
+    <h2>Who can see it</h2>
+    <p>Only the site&rsquo;s administrator, who must sign in with a password <em>and</em> a code from an authenticator app. The administrator uses the information to run and verify the petition, remove duplicate or fake entries, and handle removal requests. Signatures may be shared, in total or as a list, only when presenting the petition in support of the proposal.</p>
+    <p>Your information is <strong>not sold</strong>, and it is not used for advertising.</p>
+
+    <h2>Emails</h2>
+    <p>Signing does <strong>not</strong> sign you up for anything. You&rsquo;ll only get updates about the proposal if you checked the separate, optional updates box &mdash; and every update email will let you opt out.</p>
+
+    <h2 id="remove">Removing your signature</h2>
+    <p>Enter the email address you signed with. The administrator will review the request and remove the signature that matches. For privacy, this form gives the same answer whether or not that email signed.</p>
+    <form id="rm-form" novalidate style="margin-top:18px">
+      <label class="field" id="rm-email-f"><span>Email address you signed with</span><input type="email" name="email" autocomplete="email" maxlength="254" required><span class="err">Enter a valid email address.</span></label>
+      <label class="field"><span>Note (optional)</span><textarea name="note" rows="3" maxlength="500"></textarea></label>
+      <button class="btn btn-dark" type="submit" id="rm-btn">Request removal</button>
+      <p class="form-msg" id="rm-msg" role="alert"></p>
+    </form>
+
+    <h2>How long we keep it</h2>
+    <p>Signatures are kept for as long as the petition is active, unless you ask to remove yours sooner. When the petition is retired, its signature records will be deleted.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top will change too. Signatures given under an earlier version won&rsquo;t be used in a new way without asking.</p>
+
+    <p class="fine" style="margin-top:44px">This website presents an independent college football reform proposal. It is not an official NCAA, conference, university, or government publication.</p>
+  </div>
+</main>
+<footer class="foot"><div class="wrap"><div class="foot-row"><p style="margin:0"><a href="./">&larr; Back to the plan</a></p><div class="foot-links"><a href="../">SethMitzel.com</a></div></div></div></footer>
+
+<script src="../polls/vendor/supabase.js?v=1"></script>
+<script src="js/config.js?v=1"></script>
+<script>
+(function () {
+  const db = window.CFB_DB, form = document.getElementById('rm-form'), msg = document.getElementById('rm-msg'), btn = document.getElementById('rm-btn');
+  let pow = null;
+  form.addEventListener('focusin', () => { if (!pow && db) { pow = window.CFB_POW(); pow.catch(() => { pow = null; }); } });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    const f = document.getElementById('rm-email-f');
+    const bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
+    f.classList.toggle('bad', bad);
+    if (bad) { form.email.focus(); return; }
+    if (!db) { msg.textContent = 'Can’t connect right now. Please try again later.'; msg.className = 'form-msg show err'; return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      if (!pow) pow = window.CFB_POW();
+      const p = await pow; pow = null;
+      const { error } = await db.rpc('cfb_request_removal', { p_email: email, p_note: form.note.value, p_challenge: p.challenge, p_nonce: p.nonce });
+      if (error) throw error;
+      form.reset();
+      msg.textContent = 'Request received. If a signature matches that email, the administrator will remove it.';
+      msg.className = 'form-msg show info';
+    } catch (err) {
+      pow = null;
+      msg.textContent = err && err.message === 'rate_limited' ? 'Too many requests from this connection. Please try again later.' : 'That didn’t go through. Please try again.';
+      msg.className = 'form-msg show err';
+    } finally { btn.disabled = false; btn.textContent = 'Request removal'; }
+  });
+})();
+</script>
+</body>
+</html>
