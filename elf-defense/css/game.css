@@ -424,3 +424,12 @@ img.sb.lg { width: 34px; height: 34px; display: inline-block; vertical-align: mi
 .gs-members figure { margin: 0; display: grid; justify-items: center; gap: 2px; width: 72px; }
 .gs-members img { width: 52px; height: 52px; object-fit: contain; }
 .gs-members figcaption { font-size: 11px; line-height: 1.2; text-align: center; font-weight: 650; color: var(--muted); }
+
+/* ---------- Phones: keep the whole board free while placing ---------- */
+/* The place bar sits over the shop (not the map), and the big start button steps aside. */
+body.lay-port #placeBar { position: fixed; left: 8px; right: 8px; max-width: none; transform: none; bottom: calc(14px + var(--safe-b)); z-index: 30; white-space: normal; box-shadow: 0 3px 0 var(--red-dd), 0 -6px 24px rgba(60,0,10,.18); }
+body.lay-port.placing .fab { display: none; }
+/* Information banners are slim and sit at the very top; a tap on the board clears them. */
+body.lay-port #banner { top: 8px; padding: 12px 16px 10px; max-width: calc(100% - 24px); opacity: .96; }
+body.lay-port #banner h3 { font-size: 26px; }
+body.lay-port #banner p { font-size: 13.5px; margin-top: 4px; }
