@@ -312,8 +312,13 @@ def version_code(pkg):
     return m.group(1) if m else ''
 
 
-def summary_staleness(crs, texts):
-    """If the bill's wording changed after the version CRS summarized, say so."""
+AMENDED = re.compile(r'as amended|with an amendment|with amendments|amendment in the nature of a substitute|'
+                     r'(amendment|amdt\.).{0,80}(agreed to|adopted)|concur(red)? .{0,40}amendment', re.I)
+
+
+def summary_staleness(crs, texts, actions=None):
+    """Warn only when the official record shows the bill was amended after the version CRS summarized
+    and a newer text version exists. A bill that passed unchanged gets a new print, not new wording."""
     if not crs or not texts:
         return None
     sdate = crs.get('versionDate', '')
@@ -326,6 +331,8 @@ def summary_staleness(crs, texts):
         return None
     newer = [v for v in texts if v.get('date') and v['date'] > cutoff and version_code(v.get('package')) in SUBSTANTIVE]
     if not newer:
+        return None
+    if actions is not None and not any(a.get('date', '') >= sdate[:10] and AMENDED.search(a.get('text', '')) for a in actions):
         return None
     v = newer[-1]
     return {'summaryVersion': crs.get('version', ''), 'summaryDate': sdate,

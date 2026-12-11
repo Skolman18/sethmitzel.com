@@ -34,7 +34,7 @@ import congress_people as cp  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONG = ROOT / 'congress'
-DETAIL_VERSION = 3
+DETAIL_VERSION = 4  # bump to re-fetch every bill record after a parsing change
 
 
 class Log:
@@ -217,7 +217,7 @@ def run_congress(n, current, log, now, legis, lis_map, current_ids, committees, 
         rec['congressUrl'] = cb.congress_gov_url(n, t, num)
         rec['steps'] = steps
         crs = (inf or {}).get('crs')
-        rec['summaryStale'] = cb.summary_staleness(crs, det.get('textVersions', []))
+        rec['summaryStale'] = cb.summary_staleness(crs, det.get('textVersions', []), det.get('actions', []))
         rec['detail'] = det or None
         rec['originChamber'] = det.get('originChamber') or ('House' if t.startswith('h') else 'Senate')
         rec['cosponsorParty'] = det.get('cosponsorParty', {})

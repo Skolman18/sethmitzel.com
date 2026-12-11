@@ -568,7 +568,7 @@ window.CT = (function () {
 
     // B · the bill in 60 seconds
     const crsNote = `${b.summaryVersion ? `Describes the version “${esc(b.summaryVersion)}”` : 'From the CRS summary'}${b.summaryDate ? ` (${esc(fmtDate(b.summaryDate))})` : ''}.`;
-    const stale = b.summaryStale ? `<p class="ct-warn">This summary describes the “${esc(b.summaryStale.summaryVersion)}” version from ${esc(fmtDate(b.summaryStale.summaryDate))}. The bill has changed since then (latest text: “${esc(b.summaryStale.latestText)}”, ${esc(fmtDate(b.summaryStale.latestTextDate))}). CRS hasn't summarized the newer version yet, so some details may be out of date. ${ext(b.congressUrl + '/text', 'Read the latest text ›')}</p>` : '';
+    const stale = b.summaryStale ? `<p class="ct-warn">This summary describes the “${esc(b.summaryStale.summaryVersion)}” version (${esc(fmtDate(b.summaryStale.summaryDate))}). The official record shows the bill was amended after that, and a newer version exists (“${esc(b.summaryStale.latestText)}”, ${esc(fmtDate(b.summaryStale.latestTextDate))}) that CRS hasn't summarized yet. Some details may differ. ${ext(b.congressUrl + '/text', 'Read the latest text ›')}</p>` : '';
     let sixty = '';
     if (b.plainSummary || b.plain) {
       sixty += `<div class="ct-plainbox"><div class="ct-label-row">${badge('analysis')}</div><p class="ct-plain">${esc(b.plainSummary || b.plain)}</p>${b.plainWho ? `<p class="ct-who"><b>Who it affects:</b> ${esc(b.plainWho)}</p>` : ''}<p class="ct-note">Written with AI from the official CRS summary below and checked against that exact text. If the official summary changes, this rewrite is removed until it's redone. If the two ever disagree, the official summary is right.</p></div>`;

@@ -460,7 +460,7 @@ window.CTX = (function () {
       <section class="ct-panel"><h2>Data quality report</h2><p class="ct-note">Checked automatically on every update for the ${ord(meta ? meta.congress : S.congress)} Congress.</p>
         <div class="ct-scroll"><table class="ct-table ct-quality"><thead><tr><th scope="col">Check</th><th scope="col">Count</th><th scope="col">Bills</th></tr></thead><tbody>
           ${qRow('Waiting on a CRS summary', q.missingSummary, 'CRS often takes weeks; these show the official title until then')}
-          ${qRow('Summary describes an older version', q.staleSummary, 'The bill changed after CRS summarized it; the page warns readers')}
+          ${qRow('Summary describes an older version', q.staleSummary, 'The bill was amended after the version CRS summarized; the page warns readers')}
           ${qRow('No official bill record yet', q.noOfficialRecord, 'GovInfo had no record yet; retried daily')}
           ${qRow('Status notes', q.statusNotes, 'Official sources temporarily disagree, usually because one updates before the other')}
           ${qRow('No plain-English rewrite yet', q.needsPlain, 'These show the official CRS summary only')}

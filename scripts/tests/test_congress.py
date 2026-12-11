@@ -132,7 +132,8 @@ class FakeNet:
                                                  actions=[('2025-01-06', 'Introduced in House', 'IntroReferral', 'House floor actions'),
                                                           ('2025-01-06', 'Referred to the House Committee on the Judiciary.', 'IntroReferral', 'House floor actions'),
                                                           ('2025-01-22', 'Passed/agreed to in House: On passage Passed by the Yeas and Nays: 2 - 1.', 'Floor', 'Library of Congress'),
-                                                          ('2025-01-22', 'Passed/agreed to in House: On passage Passed by the Yeas and Nays: 2 - 1.', 'Floor', 'House floor actions')],
+                                                          ('2025-01-22', 'Passed/agreed to in House: On passage Passed by the Yeas and Nays: 2 - 1.', 'Floor', 'House floor actions'),
+                                                          ('2025-01-22', 'Amendment (A001) offered by Ms. Clark. Amendment agreed to by voice vote.', 'Floor', 'House floor actions')],
                                                  cbo=[('2025-01-20', 'H.R. 30, Test Act', 'https://www.cbo.gov/publication/1')],
                                                  cosponsors=[('B000001', 'Rep. Clark', 'D', 'NY', 'True'), ('A000002', 'Rep. Baker', 'R', 'TX', 'False')],
                                                  texts=[('Introduced in House', '2025-01-06T05:00:00Z', 'ih'), ('Engrossed in House', '2025-01-23T05:00:00Z', 'eh')]),
@@ -291,6 +292,10 @@ class UnitTests(unittest.TestCase):
         self.assertIsNone(cb.summary_staleness(crs, texts))
         texts.append({'type': 'Engrossed Amendment Senate', 'date': '2025-03-20', 'package': 'BILLS-119hr5eas'})
         self.assertEqual(cb.summary_staleness(crs, texts)['latestText'], 'Engrossed Amendment Senate')
+        passed_unchanged = [{'date': '2025-03-15', 'text': 'Passed Senate without amendment by Unanimous Consent.'}]
+        self.assertIsNone(cb.summary_staleness(crs, texts, passed_unchanged))
+        amended = [{'date': '2025-03-15', 'text': 'Passed Senate with an amendment by Unanimous Consent.'}]
+        self.assertEqual(cb.summary_staleness(crs, texts, amended)['latestText'], 'Engrossed Amendment Senate')
 
     def test_one_blocked_senate_vote_does_not_stop_the_rest(self):
         menu = (b'<vote_summary><votes>' + b''.join(f'<vote><vote_number>{i:05d}</vote_number></vote>'.encode() for i in (1, 2, 3))
