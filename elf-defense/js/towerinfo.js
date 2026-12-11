@@ -3,11 +3,11 @@
 // Upgrade names in notes match config.js, so players can find them in the upgrade panel.
 
 export const TRAITS = [
-  { id: 'camo', name: 'Camo', icon: '👁', what: 'Camo snowballs are invisible to most towers. A tower needs camo sight to aim at them.' },
-  { id: 'armor', name: 'Ice armor', icon: '🛡', what: 'Ice-armored snowballs take only half damage from sharp attacks (darts, cookies, canes, bullets). Heat, explosions and magic hit them fully.' },
-  { id: 'frozen', name: 'Frozen', icon: '❄', what: 'Frozen snowballs can\'t be slowed (except by Wrapping Paper) and take half damage from explosions.' },
-  { id: 'crowds', name: 'Crowds', icon: '👥', what: 'Big tight groups late in a round. Towers that hit many snowballs at once shine here.' },
-  { id: 'bosses', name: 'Bosses', icon: '👑', what: 'Frost Giants, Colossi and Jack Frost have huge health and shrug off slows. You need heavy single-target damage.' },
+  { id: 'camo', name: 'Camo', short: 'Camo', icon: '👁', what: 'Camo snowballs are invisible to most towers. A tower needs camo sight to aim at them.' },
+  { id: 'armor', name: 'Ice armor', short: 'Armor', icon: '🛡', what: 'Ice-armored snowballs take only half damage from sharp attacks (darts, cookies, canes, bullets). Heat, explosions and magic hit them fully.' },
+  { id: 'frozen', name: 'Frozen', short: 'Frozen', icon: '❄', what: 'Frozen snowballs can\'t be slowed (except by Wrapping Paper) and take half damage from explosions.' },
+  { id: 'crowds', name: 'Crowds', short: 'Groups', icon: '👥', what: 'Big tight groups late in a round. Towers that hit many snowballs at once shine here.' },
+  { id: 'bosses', name: 'Bosses', short: 'Bosses', icon: '👑', what: 'Frost Giants, Colossi and Jack Frost have huge health and shrug off slows. You need heavy single-target damage.' },
 ];
 
 export const TOWER_INFO = {
