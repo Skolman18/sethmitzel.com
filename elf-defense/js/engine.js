@@ -8,7 +8,7 @@ import { baseStats, upgradeState, sellValue } from './towers.js';
 
 export const STEP = 1 / 60;
 // Bump when a change could make the same moves play out differently (leaderboard checks).
-export const ENGINE_VERSION = 5;
+export const ENGINE_VERSION = 6;
 // Every verified round gets its own random seed, made from the run's seed.
 export function roundSeed(seed, round) {
   let h = (seed ^ Math.imul(round + 1, 0x9e3779b1)) >>> 0;

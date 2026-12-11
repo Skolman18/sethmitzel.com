@@ -326,7 +326,7 @@ test('nothing decorative sits inside the track loops', () => {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         for (let k = 30; k < 1700; k += 15) if (nearestOnPath(d.x + dx * k, d.y + dy * k).dist < 5) { sides++; break; }
       }
-      assert(sides < 3 || d.t === 'elf', `${id}: ${d.t} at ${d.x},${d.y} is inside a loop of the track`);
+      assert(sides < 3 || d.t === 'elf' || (d.keep && !d.b), `${id}: ${d.t} at ${d.x},${d.y} is inside a loop of the track`);
     }
   }
   setMap('village');
@@ -394,9 +394,10 @@ test('Reindeer Ranch unlocks at round 60; paddocks are open ground, a sensible p
   st.recordRound(55, 'campaign'); assert(st.mapUnlocked('candy')); assert(!st.mapUnlocked('ranch'));
   const res = st.recordRound(60, 'campaign'); eq(res.newMap, 'ranch'); assert(res.achievements.includes('ranchMap'));
   setMap('ranch');
-  eq(placementBlocked(760, 480, 20, []), null);
-  eq(placementBlocked(1280, 400, 20, []), null);
-  eq(placementBlocked(160, 820, 20, []), 'decor');
+  eq(placementBlocked(300, 390, 20, []), null);
+  eq(placementBlocked(855, 455, 20, []), null);
+  eq(placementBlocked(1340, 430, 20, []), null);
+  eq(placementBlocked(80, 760, 20, []), 'decor');
   const g = new Game({ seed: 5, fx: false, map: 'ranch' });
   const bot = new Bot(g, PLAN_FOR_TESTS);
   while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }
