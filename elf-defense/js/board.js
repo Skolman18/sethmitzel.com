@@ -24,6 +24,7 @@ function softShadow(c, x, y, rx, ry, a = 0.22) {
 export function drawGround(c, bleed, theme = 'snow') {
   seed = 11;
   if (theme === 'candy') return candyGround(c, bleed);
+  if (theme === 'ranch') return ranchGround(c, bleed);
   c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#f6f9fd'], [0.5, '#eef4fa'], [1, '#e6eef7']]);
   c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
   // rolling snow drifts: each a soft mound lit from the top-left
@@ -93,6 +94,7 @@ function tuft(c, x, y, s) {
 // ---------------------------------------------------------------- path
 export function drawPath(c, theme = 'snow') {
   if (theme === 'candy') return candyPath(c);
+  if (theme === 'ranch') return ranchPath(c);
   const ice = theme === 'ice';
   const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
   c.lineJoin = 'round'; c.lineCap = 'round';
@@ -209,6 +211,11 @@ export function drawDecor3D(c, d) {
     case 'gumdrop': c.scale(d.s || 1, d.s || 1); gumdrop(c, d.v || 0); break;
     case 'cupcake': cupcake(c); break;
     case 'mint': mint(c); break;
+    case 'pen': c.translate(-d.x, -d.y); pen(c, d.pts); break;
+    case 'stable': c.scale(d.s || 1, d.s || 1); stable(c); break;
+    case 'hay': c.scale(d.s || 1, d.s || 1); hay(c, d.v || 0); break;
+    case 'trough': trough(c); break;
+    case 'deer': deer(c); break;
   }
   c.restore();
 }
@@ -490,4 +497,182 @@ function mint(c) {
   c.fillStyle = '#e8304f';
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, 10.5, a, a + TAU / 12); c.closePath(); c.fill(); }
   circ(c, 0, 0, 11, rad(c, 0, 0, 11, [[0, 'rgba(255,255,255,.6)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(0,0,0,.15)']]));
+}
+
+// ---------------------------------------------------------------- reindeer ranch
+// Warm evening snow: soft drifts with amber lantern glow.
+function ranchGround(c, bleed) {
+  c.fillStyle = lin(c, 0, 0, W, H, [[0, '#f7f1ea'], [0.55, '#efe5da'], [1, '#e6d8c9']]);
+  c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
+  for (let i = 0; i < 70; i++) { // drifts
+    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), r = 50 + rnd() * 120;
+    const sh = c.createRadialGradient(x + r * 0.3, y + r * 0.3, 0, x + r * 0.3, y + r * 0.3, r);
+    sh.addColorStop(0, 'rgba(120,96,130,.12)'); sh.addColorStop(1, 'rgba(120,96,130,0)');
+    c.fillStyle = sh; c.fillRect(x - r, y - r, r * 2.6, r * 2.6);
+    const hl = c.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x - r * 0.25, y - r * 0.3, r * 0.9);
+    hl.addColorStop(0, 'rgba(255,253,248,.85)'); hl.addColorStop(1, 'rgba(255,253,248,0)');
+    c.fillStyle = hl; c.fillRect(x - r * 1.2, y - r * 1.2, r * 2, r * 2);
+  }
+  for (let i = 0; i < 14; i++) { // warm light pools
+    const x = rnd() * W, y = rnd() * H, r = 120 + rnd() * 160;
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(255,190,110,.16)'); g.addColorStop(1, 'rgba(255,190,110,0)');
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  for (let i = 0; i < 260; i++) { // hoof prints scattered in the snow
+    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), a = rnd() * TAU;
+    c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = 'rgba(140,110,90,.16)';
+    c.beginPath(); c.ellipse(-2, 0, 1.6, 2.6, 0, 0, TAU); c.ellipse(2, 0, 1.6, 2.6, 0, 0, TAU); c.fill(); c.restore();
+  }
+  for (let i = 0; i < 500; i++) { c.fillStyle = `rgba(255,255,255,${0.5 + rnd() * 0.5})`; c.fillRect(-bleed + rnd() * (W + bleed * 2), -bleed + rnd() * (H + bleed * 2), 1.4, 1.4); }
+}
+// A packed-snow ranch trail with sled ruts, hoof prints and wooden posts along it.
+function ranchPath(c) {
+  const trace = () => { c.beginPath(); WAYPOINTS.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); };
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.save(); c.shadowColor = 'rgba(90,60,40,.3)'; c.shadowBlur = 16; c.shadowOffsetX = 3; c.shadowOffsetY = 5;
+  trace(); c.strokeStyle = '#a58767'; c.lineWidth = PATH_WIDTH + 12; c.stroke(); c.restore();
+  trace(); c.strokeStyle = '#d8c6b1'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
+  trace(); c.strokeStyle = '#ebe0d3'; c.lineWidth = PATH_WIDTH - 10; c.stroke();
+  for (const off of [-11, 11]) { // sled ruts
+    c.save(); c.beginPath();
+    for (let d = 0; d <= PATH_LENGTH; d += 6) { const p = pointAt(d); const x = p.x - Math.sin(p.a) * off, y = p.y + Math.cos(p.a) * off; d ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.strokeStyle = 'rgba(150,120,95,.35)'; c.lineWidth = 3; c.stroke(); c.restore();
+  }
+  seed = 9;
+  for (let d = 0; d < PATH_LENGTH; d += 22) { // hoof prints down the middle
+    const p = pointAt(d), side = (Math.floor(d / 22) % 2 ? 1 : -1) * 4;
+    c.save(); c.translate(p.x - Math.sin(p.a) * side, p.y + Math.cos(p.a) * side); c.rotate(p.a + Math.PI / 2);
+    c.fillStyle = 'rgba(120,90,70,.28)'; c.beginPath(); c.ellipse(-1.7, 0, 1.4, 2.4, 0, 0, TAU); c.ellipse(1.7, 0, 1.4, 2.4, 0, 0, TAU); c.fill(); c.restore();
+  }
+  const posts = [];
+  for (let d = 30; d <= PATH_LENGTH - 20; d += 64) {
+    const p = pointAt(d);
+    for (const side of [-1, 1]) {
+      const off = side * (PATH_WIDTH / 2 + 9);
+      const x = p.x - Math.sin(p.a) * off, y = p.y + Math.cos(p.a) * off;
+      if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + 3) continue;
+      posts.push({ x, y });
+    }
+  }
+  posts.sort((a, b) => a.y - b.y);
+  for (const q of posts) post(c, q.x, q.y, 0.8);
+  for (const d of [70, 170]) {
+    const p = pointAt(d);
+    c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+    c.fillStyle = 'rgba(196,30,58,.8)'; c.beginPath(); c.moveTo(11, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill();
+    c.restore();
+  }
+}
+function post(c, x, y, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  ell(c, 2, 3, 6, 3, 'rgba(70,45,25,.25)');
+  c.beginPath(); c.roundRect(-3.5, -14, 7, 16, 2); c.fillStyle = lin(c, -3.5, 0, 3.5, 0, [[0, '#a8764a'], [1, '#6b4426']]); c.fill();
+  c.beginPath(); c.ellipse(0, -14, 4.5, 2.4, 0, 0, TAU); c.fillStyle = '#ffffff'; c.fill();
+  c.restore();
+}
+// Split-rail paddock fence around a polygon (closed).
+function pen(c, pts) {
+  const segs = pts.map((a, i) => [a, pts[(i + 1) % pts.length]]);
+  c.lineCap = 'round';
+  for (const [a, b] of segs) { // rails
+    for (const [dy, w] of [[-9, 3.2], [-4, 3.2]]) {
+      c.beginPath(); c.moveTo(a[0], a[1] + dy); c.lineTo(b[0], b[1] + dy);
+      c.strokeStyle = 'rgba(60,35,18,.35)'; c.lineWidth = w + 1.5; c.stroke();
+      c.strokeStyle = '#9b6b42'; c.lineWidth = w; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(a[0], a[1] + dy - 1.5); c.lineTo(b[0], b[1] + dy - 1.5); c.stroke();
+    }
+  }
+  const ps = [];
+  for (const [a, b] of segs) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(len / 48));
+    for (let i = 0; i < n; i++) ps.push([a[0] + (b[0] - a[0]) * (i / n), a[1] + (b[1] - a[1]) * (i / n)]);
+  }
+  ps.sort((p, q) => p[1] - q[1]);
+  for (const [x, y] of ps) post(c, x, y, 1);
+  // a wreath on the first corner post
+  const [wx, wy] = pts[0];
+  c.save(); c.translate(wx, wy - 16);
+  c.strokeStyle = '#2a7a3a'; c.lineWidth = 3.5; c.beginPath(); c.arc(0, 0, 5.5, 0, TAU); c.stroke();
+  circ(c, 0, 5, 2.2, '#c41e3a'); c.restore();
+}
+// The big red barn from the ranch photo: snowy roof, string lights, wreath, warm windows.
+function stable(c) {
+  softShadow(c, 10, 52, 98, 18, 0.32);
+  const w = 160, h = 92, top = -34;
+  // wing
+  c.beginPath(); c.roundRect(-w / 2 - 34, top + 26, 46, h - 26, 4); c.fillStyle = lin(c, -w / 2 - 34, 0, -w / 2 + 12, 0, [[0, '#a8301f'], [1, '#7c1f12']]); c.fill();
+  c.beginPath(); c.moveTo(-w / 2 - 40, top + 30); c.lineTo(-w / 2 - 10, top + 6); c.lineTo(-w / 2 + 16, top + 30); c.closePath(); c.fillStyle = '#fbfdff'; c.fill();
+  // main walls with board lines
+  c.beginPath(); c.roundRect(-w / 2, top, w, h, 4); c.fillStyle = lin(c, -w / 2, 0, w / 2, 0, [[0, '#c43a28'], [0.7, '#a12a19'], [1, '#781d10']]); c.fill();
+  c.fillStyle = 'rgba(60,15,6,.28)'; for (let x = -w / 2 + 10; x < w / 2; x += 12) c.fillRect(x, top, 2, h);
+  // stone foundation
+  c.beginPath(); c.roundRect(-w / 2 - 4, top + h - 10, w + 8, 12, 4); c.fillStyle = lin(c, 0, top + h - 10, 0, top + h + 2, [[0, '#b7b0a8'], [1, '#77706a']]); c.fill();
+  // roof under snow
+  c.beginPath(); c.moveTo(-w / 2 - 14, top + 6); c.lineTo(0, top - 52); c.lineTo(w / 2 + 14, top + 6); c.closePath();
+  c.fillStyle = lin(c, 0, top - 52, 0, top + 6, [[0, '#ffffff'], [1, '#dbe5ef']]); c.fill();
+  c.strokeStyle = 'rgba(150,170,190,.6)'; c.lineWidth = 1.5; c.stroke();
+  // string lights along the roof
+  const cols = ['#ffd36b', '#ff7a5c', '#fff1b8', '#ffb347'];
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16, x = -w / 2 - 12 + (w + 24) * t, y = t < 0.5 ? top + 6 - (t / 0.5) * 57 : top - 51 + ((t - 0.5) / 0.5) * 57;
+    circ(c, x, y + 3, 4.5, 'rgba(255,200,110,.25)'); circ(c, x, y + 3, 2, cols[i % cols.length]);
+  }
+  // hayloft window and big doors
+  c.beginPath(); c.roundRect(-11, top - 22, 22, 18, 2); c.fillStyle = '#5a1a0e'; c.fill();
+  c.strokeStyle = '#f5e9d8'; c.lineWidth = 2; c.strokeRect(-11, top - 22, 22, 18);
+  c.beginPath(); c.roundRect(-26, top + 30, 52, h - 38, 2); c.fillStyle = lin(c, 0, top + 30, 0, top + h, [[0, '#8a2416'], [1, '#5e170c']]); c.fill();
+  c.strokeStyle = '#f5e9d8'; c.lineWidth = 2.4;
+  c.strokeRect(-26, top + 30, 52, h - 38); c.beginPath(); c.moveTo(0, top + 30); c.lineTo(0, top + h - 8);
+  c.moveTo(-26, top + 30); c.lineTo(0, top + h - 8); c.moveTo(0, top + 30); c.lineTo(-26, top + h - 8);
+  c.moveTo(0, top + 30); c.lineTo(26, top + h - 8); c.moveTo(26, top + 30); c.lineTo(0, top + h - 8); c.stroke();
+  // warm windows
+  for (const x of [-60, 46]) {
+    c.beginPath(); c.roundRect(x, top + 30, 16, 16, 2); c.fillStyle = rad(c, x + 8, top + 38, 12, [[0, '#fff6d0'], [1, '#f2a93a']], 0, 0); c.fill();
+    c.strokeStyle = '#f5e9d8'; c.lineWidth = 1.6; c.strokeRect(x, top + 30, 16, 16);
+    circ(c, x + 8, top + 38, 18, 'rgba(255,190,90,.12)');
+  }
+  // wreath with a red bow
+  c.strokeStyle = '#2a7a3a'; c.lineWidth = 6; c.beginPath(); c.arc(0, top + 14, 9, 0, TAU); c.stroke();
+  c.strokeStyle = '#3f9a4f'; c.lineWidth = 2; c.beginPath(); c.arc(0, top + 14, 9, 0, TAU); c.stroke();
+  c.fillStyle = '#c41e3a'; c.beginPath(); c.moveTo(0, top + 22); c.lineTo(-6, top + 18); c.lineTo(-6, top + 26); c.closePath(); c.moveTo(0, top + 22); c.lineTo(6, top + 18); c.lineTo(6, top + 26); c.closePath(); c.fill();
+  // lanterns either side of the doors
+  for (const x of [-34, 34]) { circ(c, x, top + 40, 9, 'rgba(255,190,90,.25)'); c.beginPath(); c.roundRect(x - 3.5, top + 35, 7, 9, 2); c.fillStyle = '#ffd77a'; c.fill(); }
+}
+// Round hay bale with a snow cap and a red bow.
+function hay(c, v) {
+  softShadow(c, 4, 12, 22, 7, 0.3);
+  c.beginPath(); c.ellipse(0, 0, 19, 15, 0, 0, TAU); c.fillStyle = rad(c, 0, 0, 20, [[0, '#e9c776'], [0.7, '#c99a45'], [1, '#8f6a2a']]); c.fill();
+  c.strokeStyle = 'rgba(120,85,30,.45)'; c.lineWidth = 1;
+  for (let r = 4; r < 16; r += 4) { c.beginPath(); c.ellipse(-3, 2, r, r * 0.75, 0, 0, TAU); c.stroke(); }
+  c.beginPath(); c.ellipse(0, -10, 16, 7, 0, 0, TAU); c.fillStyle = rad(c, 0, -10, 16, [[0, '#ffffff'], [1, '#e2e8ef']]); c.fill();
+  if (v === 0) { c.fillStyle = '#c41e3a'; c.fillRect(-2, -15, 4, 28); c.beginPath(); c.moveTo(0, -12); c.lineTo(-8, -17); c.lineTo(-8, -7); c.closePath(); c.moveTo(0, -12); c.lineTo(8, -17); c.lineTo(8, -7); c.closePath(); c.fill(); }
+}
+// Wooden feeding trough full of hay.
+function trough(c) {
+  softShadow(c, 4, 12, 26, 7, 0.3);
+  for (const x of [-18, 18]) { c.strokeStyle = '#6b4426'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x - 6, 12); c.lineTo(x, -4); c.lineTo(x + 6, 12); c.stroke(); }
+  c.beginPath(); c.moveTo(-24, -6); c.lineTo(24, -6); c.lineTo(19, 8); c.lineTo(-19, 8); c.closePath();
+  c.fillStyle = lin(c, 0, -6, 0, 8, [[0, '#a8764a'], [1, '#6b4426']]); c.fill();
+  c.beginPath(); c.ellipse(0, -7, 23, 5, 0, 0, TAU); c.fillStyle = '#d9b25a'; c.fill();
+  c.strokeStyle = 'rgba(140,100,40,.7)'; c.lineWidth = 1;
+  for (let i = -18; i <= 18; i += 5) { c.beginPath(); c.moveTo(i, -8); c.lineTo(i + 3, -12); c.stroke(); }
+  c.beginPath(); c.ellipse(-10, -9, 9, 3, 0, 0, TAU); c.fillStyle = '#ffffff'; c.fill();
+}
+// A reindeer standing in the snow (side view).
+function deer(c) {
+  c.save(); c.scale(1.15, 1.15);
+  softShadow(c, 2, 13, 18, 5, 0.3);
+  c.strokeStyle = '#5a3a22'; c.lineWidth = 2.6; c.lineCap = 'round';
+  for (const x of [-9, -5, 7, 11]) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + (x > 0 ? 1 : -1), 12); c.stroke(); }
+  ell(c, 0, -2, 14, 7, rad(c, 0, -2, 14, [[0, '#b5845a'], [1, '#6e4426']]));
+  ell(c, -2, 1, 9, 3.5, 'rgba(240,226,206,.7)');
+  c.beginPath(); c.moveTo(10, -5); c.lineTo(15, -14); c.lineTo(19, -12); c.lineTo(15, -3); c.closePath(); c.fillStyle = '#8b5a34'; c.fill();
+  ell(c, 18, -15, 5, 3.6, '#9a6a40', -0.3);
+  circ(c, 22.5, -14, 1.6, '#c41e3a');
+  c.strokeStyle = '#e4cfae'; c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(16, -18); c.lineTo(13, -26); c.lineTo(9, -28); c.moveTo(14, -23); c.lineTo(18, -27); c.moveTo(18, -18); c.lineTo(19, -25); c.lineTo(23, -28); c.stroke();
+  circ(c, 18.5, -16, 0.9, '#1d1d1d');
+  ell(c, -14, -5, 3, 2.2, '#f3e9da');
+  c.restore();
 }

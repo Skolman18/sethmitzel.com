@@ -5,7 +5,7 @@ import { RULES } from './config.js';
 // Frozen Lake Crossing unlocks once you reach this round on any map.
 import { MAPS, MAP_ORDER } from './map.js';
 export const MAP_UNLOCK_ROUND = 40; // Frozen Lake (each map has its own unlockRound)
-export const MAP_ACH = { lake: 'lakeMap', candy: 'candyMap' };
+export const MAP_ACH = { lake: 'lakeMap', candy: 'candyMap', ranch: 'ranchMap' };
 
 const KEY = 'elfDefense.v1';
 
@@ -20,6 +20,7 @@ export const ACHIEVEMENTS = [
   { id: 'round100', name: '100 Rounds Survived', desc: 'Complete the campaign.' },
   { id: 'lakeMap', name: 'New Horizons', desc: 'Reach round 40 to unlock Frozen Lake Crossing.' },
   { id: 'candyMap', name: 'Sweet Tooth', desc: 'Reach round 50 to unlock Candy Cane Lane.' },
+  { id: 'ranchMap', name: 'Reindeer Wrangler', desc: 'Reach round 60 to unlock Reindeer Ranch.' },
 ];
 
 export class MemoryBackend {
@@ -72,7 +73,7 @@ export class Store {
     if (r > d.bestRound) d.bestRound = r;
     if (r > RULES.campaignRounds && r > d.bestEndless) d.bestEndless = r;
     if (r >= RULES.snowboxUnlockRound && !d.snowboxUnlocked) { d.snowboxUnlocked = true; out.snowbox = true; }
-    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [40, 'lakeMap'], [50, 'round50'], [50, 'candyMap'], [100, 'round100']];
+    const marks = [[10, 'round10'], [25, 'round25'], [26, 'snowbox'], [40, 'lakeMap'], [50, 'round50'], [50, 'candyMap'], [60, 'ranchMap'], [100, 'round100']];
     for (const [n, id] of marks) if (r >= n && this.unlock(id)) out.achievements.push(id);
     this.save();
     return out;
