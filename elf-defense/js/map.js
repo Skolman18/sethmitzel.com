@@ -221,15 +221,18 @@ export function nearestOnPath(x, y) {
 }
 
 // Can a tower with footprint radius r be placed at (x, y)?
+// How far past the map border towers may be placed (the forest edge shown on wide or tall screens).
+export const EDGE_OUT = 220;
+// Only big buildings and ponds stop a tower; everything else is scenery a tower can stand on.
+const BLOCKERS = new Set(['house', 'stable', 'pond', 'choco']);
 export function placementBlocked(x, y, r, towers) {
-  // Towers can sit right up against the border (their base may hang over a little).
-  const m = 6;
-  if (x < m || y < m || x > WORLD.W - m || y > WORLD.H - m) return 'edge';
+  // Towers can go anywhere you can see, even past the border into the forest edge.
+  if (x < -EDGE_OUT || y < -EDGE_OUT || x > WORLD.W + EDGE_OUT || y > WORLD.H + EDGE_OUT) return 'edge';
   if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + r - 2) return 'path';
   const w = WORKSHOP;
   if (x > w.x - w.w / 2 - r && x < w.x + w.w / 2 + r && y > w.y - w.h / 2 - r && y < w.y + w.h / 2 + r) return 'decor';
   for (const d of DECOR) {
-    if (!d.b) continue;
+    if (!d.b || !BLOCKERS.has(d.t)) continue; // small things (trees, hay, candy...) never block
     if (d.ell) {
       const ex = (x - d.x) / (d.rx + 8 + r * 0.6), ey = (y - d.y) / (d.ry + 8 + r * 0.6);
       if (ex * ex + ey * ey < 1) return 'decor';
