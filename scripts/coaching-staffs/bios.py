@@ -521,8 +521,19 @@ def main():
     for n in list(hist.get('bios', {})):
         careers.pop(n, None)
     people = {n for s in data['nfl'].values() for n, *_ in s} | {n for t in data['cfb'] for n, *_ in t['s']}
+    curk = {}
+    for a, rows in data['nfl'].items():
+        for n, *_ in rows:
+            curk.setdefault(n, set()).add(f'NFL:{a}')
+    for t in data['cfb']:
+        for n, *_ in t['s']:
+            curk.setdefault(n, set()).add(t['t'])
     added = 0
     for n, v in cache.items():
+        if n in people and v.get('car') and 'grokipedia' in (v.get('src') or '') and not any(c[0] in curk.get(n, ()) for c in v['car']):
+            ends = [b or a for _, a, b, _ in v['car'] if a]
+            if ends and max(ends) < NOW - 1:
+                continue   # a Grokipedia page by name that stops years ago: likely someone else with his name
         if n in people and v.get('car') and not careers.get(n):
             car = [[k, a, b, role_fmt(r) or r] for k, a, b, r in v['car']]
             careers[n] = car

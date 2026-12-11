@@ -693,8 +693,10 @@
   // ---------- Coach info card ----------
   const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="Info on ${esc(c.n)}">Info</button>`;
   const WIKI_SUM = {};
+  const namesake = c => !!(HIST && HIST.namesakes && c.src !== 'former' && (HIST.namesakes[c.n] || []).includes(curKey(c)));
   function stints(c) {
     let car = HIST && HIST.careers[c.n];
+    if (namesake(c)) car = null;   // same name as a Former-bank legend, different man
     if (!car || !car.length) return [];
     const m = [];
     // a bio often stops at last season: put his current job on top when the list doesn't already have it
@@ -714,7 +716,7 @@
     lockPage(true);   // the page behind stays put while the card is up
     $('#csb-info').hidden = false;
     dlgOpen($('#csb-info'));
-    const page = HIST && HIST.pages[c.n];
+    const page = HIST && !namesake(c) && HIST.pages[c.n];
     if (page && !WIKI_SUM[page]) {
       WIKI_SUM[page] = 'loading';
       fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(page.replace(/ /g, '_'))}`)
@@ -725,7 +727,7 @@
   let infoFor = null;
   function renderInfo() {
     const c = infoFor; if (!c) return;
-    const page = HIST && HIST.pages[c.n];
+    const page = HIST && !namesake(c) && HIST.pages[c.n];
     const sum = page && WIKI_SUM[page];
     const hot = D.hot && D.hot.list[c.n];
     const side = sideOf(c);
@@ -1350,7 +1352,7 @@
   const yrs = (a, b) => a === b ? String(a) : `${a}–${String(b).slice(-2)}`;
   function stops(c) {
     const out = [];
-    const car = HIST && HIST.careers[c.n];
+    const car = HIST && !namesake(c) && HIST.careers[c.n];
     if (car) car.forEach(([k, a, b]) => { if (!/coach|coordinator|assistant|graduate/i.test(k)) out.push([k, a, b]); });
     const ck = curKey(c);
     if (ck) out.push([ck, 2026, 2026]);
@@ -1544,7 +1546,7 @@
     return `${ROLE[c.r] && TOP.includes(c.r) ? ROLE[c.r].n : c.t}, ${fullTeam(c)}`;
   }
   function careerLine(c) {
-    const car = HIST && HIST.careers[c.n];
+    const car = HIST && !namesake(c) && HIST.careers[c.n];
     if (!car || !car.length) return '';
     const m = [];
     car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });

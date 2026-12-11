@@ -525,6 +525,39 @@ def career(p, alias):
     return out
 
 
+NICKS = [{'mike', 'michael', 'mickey'}, {'bill', 'billy', 'william', 'will', 'willie'}, {'bob', 'bobby', 'robert', 'rob', 'robbie', 'bert'},
+         {'jim', 'jimmy', 'james', 'jamie'}, {'tom', 'tommy', 'thomas'}, {'dan', 'danny', 'daniel'}, {'joe', 'joey', 'joseph'},
+         {'chris', 'christopher'}, {'matt', 'matthew'}, {'steve', 'stephen', 'steven'}, {'rick', 'ricky', 'richard', 'rich', 'dick'},
+         {'jeff', 'jeffrey', 'geoff'}, {'greg', 'gregory'}, {'ron', 'ronnie', 'ronald'}, {'don', 'donnie', 'donald'}, {'tony', 'anthony'},
+         {'nick', 'nicholas'}, {'ben', 'benjamin'}, {'sam', 'samuel', 'sammy'}, {'pat', 'patrick'}, {'zach', 'zack', 'zachary'},
+         {'jon', 'jonathan', 'john', 'johnny', 'jack'}, {'ed', 'eddie', 'edward', 'ted', 'teddy'}, {'larry', 'lawrence'},
+         {'andy', 'andrew', 'drew'}, {'al', 'alan', 'allen', 'albert'}, {'ken', 'kenny', 'kenneth'}, {'jerry', 'gerald'},
+         {'charlie', 'charles', 'chuck'}, {'fred', 'freddie', 'frederick'}, {'tim', 'timothy'}, {'ray', 'raymond'},
+         {'dave', 'david'}, {'doug', 'douglas'}, {'frank', 'francis'}, {'hank', 'henry'}, {'kev', 'kevin'}, {'jake', 'jacob'}, {'nate', 'nathan', 'nathaniel'}, {'bubba', 'ray', 'raymond'}]
+
+
+def same_person(n, title, car, former, year, cur=()):
+    """Is this Wikipedia article really about the coach on the staff, not someone else with the same name?"""
+    strip = lambda s: re.sub(r'\b(jr|sr|ii|iii|iv)\b\.?', '', re.sub(r'\s*\(.*?\)\s*$', '', s), flags=re.I).strip()
+    a, b = strip(n).lower().split(), strip(title).lower().split()
+    if not a or not b or re.sub(r'[^a-z]', '', a[-1]) != re.sub(r'[^a-z]', '', b[-1]):
+        return False                     # a redirect to a different surname
+    fa, fb = re.sub(r'[^a-z]', '', a[0]), re.sub(r'[^a-z]', '', b[0])
+    if fa != fb and not fa.startswith(fb) and not fb.startswith(fa) and not any(fa in g and fb in g for g in NICKS):
+        return False                     # "Jesse Madden" -> John Madden
+    if former or any(c[0] in cur for c in car):
+        return True                      # his article already lists the team he's on now
+    ends = [c[2] or c[1] for c in car if c[1]]
+    starts = [c[1] for c in car if c[1]]
+    if not ends:
+        return True
+    if max(ends) < year - 6:
+        return False                     # his career stops long ago, but he's on a staff now: a namesake (Pete Carmichael Sr.)
+    if max(ends) < year - 1 and min(starts) < year - 45:
+        return False                     # an older coach with the same name (Mack Brown at Seattle)
+    return True
+
+
 def build_history():
     data = json.loads((ROOT / 'coaching-staffs.json').read_text())
     people = {}   # name -> list of words that must appear in his article (his current team)
@@ -596,13 +629,33 @@ def build_history():
             log(f'  checked {done}/{len(todo)}')
     cache_f.write_text(json.dumps(cache, separators=(',', ':'), ensure_ascii=False))
     hist, src = {}, {}
+    rejected = []
+    cur = {}   # name -> the history keys of the staffs he's on now
+    for a, rows in data['nfl'].items():
+        for n, _, _ in rows:
+            cur.setdefault(n, set()).add(f'NFL:{a}')
+    for tm in data['cfb']:
+        for n, _, _ in tm['s']:
+            cur.setdefault(n, set()).add(tm['t'])
     for n, v in cache.items():
         if n in people and v.get('raw'):
             car = career(v['raw'], v.get('alias', {}))   # re-parsed every run, so parser fixes apply without refetching
+            if car and not same_person(n, v['title'], car, '*' in people[n], today.year, cur.get(n, ())):
+                rejected.append(f"{n} -> {v['title']}")
+                continue   # his team-site bio (bios.py) fills in instead
             if car:
                 hist[n] = [c[:4] for c in car]
                 src[n] = v['title']
-    out = {'built': today.isoformat(), 'careers': hist, 'pages': src}
+    if rejected:
+        log(f'Careers: {len(rejected)} Wikipedia matches look like a different person: ' + '; '.join(rejected[:40]))
+    # a Former-bank legend can share a name with a current assistant (Mack Brown, Seahawks TEs): his career isn't theirs
+    namesakes = {}
+    for n in hist:
+        if '*' in people.get(n, ()) and n in cur:
+            other = sorted(k for k in cur[n] if not any(c[0] == k for c in hist[n]))
+            if other:
+                namesakes[n] = other
+    out = {'built': today.isoformat(), 'careers': hist, 'pages': src, 'namesakes': namesakes}
     (ROOT / 'coaching-history.json').write_text(json.dumps(out, separators=(',', ':'), ensure_ascii=False))
     log(f'Careers: {len(hist)} of {len(people)} coaches have a Wikipedia coaching career on file')
     for n in ('Andy Reid', "Kevin O'Connell", 'Kirby Smart', 'Ryan Day', 'Dave Toub', 'Drew Petzing'):
