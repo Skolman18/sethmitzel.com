@@ -4,7 +4,7 @@
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH, nearestOnPath } from './map.js';
 import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
-import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=18';
+import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=19';
 
 const TAU = Math.PI * 2;
 const TS = 1.3;   // towers are drawn a bit larger than their footprint
