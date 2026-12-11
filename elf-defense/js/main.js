@@ -5,6 +5,7 @@ import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { Renderer, towerPortrait } from './render.js?v=18';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=18';
+import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=1';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS, MAP_ACH } from './storage.js';
@@ -127,6 +128,11 @@ $('btnSnowbox').onclick = () => {
 };
 $('btnHow').onclick = () => { audio.unlock(); howToModal(); };
 $('btnGuide').onclick = () => { audio.unlock(); guideModal(); };
+// Any "More" / "How to use it" link opens the guide at that figurine.
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-guide]');
+  if (b) { e.preventDefault(); e.stopPropagation(); guideModal(b.dataset.guide); }
+}, true);
 $('btnBoard').onclick = () => { audio.unlock(); leaderboardModal(); };
 $('btnAch').onclick = () => { audio.unlock(); achModal(); };
 $('btnSettings').onclick = () => { audio.unlock(); settingsModal(); };
@@ -246,7 +252,7 @@ function buildShop() {
     b.appendChild(portrait(k, [0, 0, 0], 72));
     b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(def.name)}</span><span class="pr">$${fmt(def.cost)}</span><span class="lk" hidden>${ICON.lock}</span>`);
     b.onclick = () => selectShop(k);
-    b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(def.blurb)}${S.game && !S.game.isUnlocked(k) ? `<br><i>Unlocks at round ${def.unlock}</i>` : ''}`);
+    b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(TOWER_INFO[k].does)}${matchupChips(k, true)}${S.game && !S.game.isUnlocked(k) ? `<i>Unlocks at round ${def.unlock}</i>` : ''}`);
     b.onmouseleave = hideTip;
     shop.appendChild(b);
   }
@@ -272,7 +278,7 @@ function updateShop(force) {
 function selectShop(k) {
   audio.unlock();
   const g = S.game, def = TOWERS[k];
-  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}. ${esc(def.blurb)}`); return; }
+  if (!g.isUnlocked(k)) { audio.play('deny'); toast(`<b>${esc(def.name)}</b> unlocks at round ${def.unlock}. ${esc(quickMatchup(k) || TOWER_INFO[k].does)}. <button class="linkbtn" data-guide="${k}">More</button>`, 4500); return; }
   if (S.placing === k) { cancelPlace(); return; }
   if (!g.canAfford(def.cost)) { audio.play('deny'); toast(`Not enough money for ${def.name} ($${fmt(def.cost)}).`); return; }
   audio.play('click');
@@ -280,7 +286,7 @@ function selectShop(k) {
   const touch = S.layout === 'lay-port' || S.layout === 'lay-land' || window.matchMedia('(pointer: coarse)').matches;
   $('placeBar').hidden = false;
   $('btnPlace').hidden = true;
-  $('placeText').textContent = `${def.name}: ${def.blurb} ` + (touch ? 'Tap the map to place it.' : 'Click the map to place it · Esc to cancel');
+  $('placeText').innerHTML = `<b>${esc(def.name)}</b>: ${esc(quickMatchup(k) || TOWER_INFO[k].does)}. ${touch ? 'Tap the map to place it.' : 'Click the map to place it · Esc to cancel.'} <button class="linkbtn" data-guide="${k}">More</button>`;
   updateShop(true);
 }
 
@@ -431,7 +437,8 @@ function renderInspect() {
   }).join('');
   const sv = sellValue(t);
   box.innerHTML = `<button class="grab" aria-label="Collapse or expand"></button>
-    <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div><p class="ins-what">${esc(def.blurb)}</p></div><button class="x" aria-label="Close">✕</button></div>
+    <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div><p class="ins-what">${esc(TOWER_INFO[t.type].does)} <button class="linkbtn" data-guide="${t.type}">How to use it</button></p></div><button class="x" aria-label="Close">✕</button></div>
+    ${matchupChips(t.type)}
     <div class="ins-body"><div class="stats">${stats}</div>${tgt}<div class="paths">${paths}</div>
     <div class="sellrow"><button class="sellbtn ${S.sellArm ? 'confirm' : ''}">${S.sellArm ? `Tap again to sell for $${fmt(sv)}` : `Sell for $${fmt(sv)}`}</button></div></div>`;
   box.querySelector('.ins-head').replaceChild(portrait(t.type, t.tiers, 96), box.querySelector('.pc'));
@@ -637,32 +644,57 @@ function pauseMenu() {
     },
   });
 }
-// What each defender is for, in plain words (shown in the guide, shop and upgrade panel).
-const BEST_FOR = {
-  dart: 'Your go-to early defense. Cheap, so buy a few along the path.',
-  melter: 'Tight corners where snowballs pass close by. Its heat hurts ice armor.',
-  sniper: 'Picking off the toughest snowball from anywhere on the map. Great vs. bosses.',
-  ninja: 'Camo snowballs, which most other towers can\'t see.',
-  gingerbread: 'Slowing busy rounds down so your other towers get more hits.',
-  present: 'Big clumps of snowballs. Explosions also break through ice armor.',
-  candy: 'Long straight stretches of path, where one cane can hit a whole line.',
-  wrap: 'Support. Wraps snowballs so they crawl, but does almost no damage on its own.',
-  reindeer: 'Ice-armored snowballs. Its magic orbs home in and ignore armor.',
-  cocoa: 'Making money. Later upgrades make nearby towers attack faster.',
-  workshop: 'Making money every round. It doesn\'t fight until you buy Toy Soldiers.',
-  kris: 'The late game. Santa shreds bosses and Jack Frost himself.',
-};
-function guideModal() {
+const RATE_SYM = ['✗', '~', '✓'];
+const RATE_WORD = ['No', 'Okay', 'Great'];
+function matchupChips(k, small) {
+  const info = TOWER_INFO[k]; if (!info) return '';
+  return `<div class="mu${small ? ' small' : ''}">${TRAITS.map((t) => { const [r, note] = info.rate[t.id];
+    return `<span class="mu-c r${r}" title="${esc(t.name)}: ${esc(note)}"><i>${t.icon}</i>${esc(t.name)}<b>${RATE_SYM[r]}</b></span>`; }).join('')}</div>`;
+}
+function guideRow(k, g, focus) {
+  const d = TOWERS[k], info = TOWER_INFO[k];
+  const locked = g ? !g.isUnlocked(k) : (d.unlock || 0) > Math.max(1, store.data.bestRound || 0);
+  const meta = `${esc(info.role)} · $${fmt(d.cost)}${d.unlock > 1 ? ` · unlocks at round ${d.unlock}` : ''}`;
+  const notes = TRAITS.map((t) => { const [r, note] = info.rate[t.id];
+    return `<li class="r${r}"><span>${t.icon} ${esc(t.name)}: <b>${RATE_WORD[r]}</b></span> ${esc(note)}</li>`; }).join('');
+  return `<div class="guide-row ${locked ? 'locked' : ''}${focus ? ' focus' : ''}" data-k="${k}" id="guide-${k}"><span class="pc"></span><div class="gr-body">
+    <b class="gr-name">${esc(d.name)}</b><div class="meta">${meta}</div>
+    <div class="what">${esc(info.does)}</div>
+    ${matchupChips(k)}
+    <div class="gr-sw"><div><b>Strong:</b> ${esc(info.strengths.join('. '))}.</div><div><b>Weak:</b> ${esc(info.weaknesses.join('. '))}.</div></div>
+    <div class="best"><b>Use it:</b> ${esc(info.best)}</div>
+    <details><summary>Details for each snowball type</summary><ul class="gr-notes">${notes}</ul></details>
+  </div></div>`;
+}
+function guideModal(focus) {
   const g = S.game;
-  const rows = TOWER_ORDER.map((k) => {
-    const d = TOWERS[k];
-    const locked = g ? !g.isUnlocked(k) : (d.unlock || 0) > Math.max(1, store.data.bestRound || 0);
-    const meta = `$${fmt(d.cost)}${d.unlock > 1 ? ` · unlocks at round ${d.unlock}` : ' · available from the start'}`;
-    return `<div class="guide-row ${locked ? 'locked' : ''}" data-k="${k}"><span class="pc"></span><div><b>${esc(d.name)}</b><div class="meta">${meta}</div><div class="what">${esc(d.blurb)}</div><div class="best"><b style="display:inline;color:inherit;font-size:inherit">Best for:</b> ${esc(BEST_FOR[k] || '')}</div></div></div>`;
-  }).join('');
   if (g && !S.paused) { S.paused = true; S.pausedForModal = true; }
-  modal(`<h2>Defenders</h2><p>What each figurine does and when to use it.</p><div class="guide-list">${rows}</div><div class="actions"><button class="btn btn-primary" data-close>Got it</button></div>`);
-  document.querySelectorAll('.guide-row').forEach((r) => r.querySelector('.pc').replaceWith(portrait(r.dataset.k, [0, 0, 0], 64)));
+  const filters = `<div class="g-filter" role="group" aria-label="Show the best towers against"><span>Best against:</span>${TRAITS.map((t) => `<button class="gf" data-t="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`;
+  const snow = `<div class="g-snow">${TRAITS.map((t) => `<div><b>${t.icon} ${esc(t.name)}</b><p>${esc(t.what)}</p></div>`).join('')}</div>`;
+  modal(`<h2>Defenders</h2>
+    <div class="g-tabs"><button class="g-tab on" data-tab="towers">Figurines</button><button class="g-tab" data-tab="snow">Snowball types</button></div>
+    <div class="g-pane" data-pane="towers"><p class="g-key"><span class="r2">✓ Great</span> <span class="r1">~ Okay or needs an upgrade</span> <span class="r0">✗ Can't</span></p>${filters}<div class="guide-list" id="guideList">${TOWER_ORDER.map((k) => guideRow(k, g, k === focus)).join('')}</div></div>
+    <div class="g-pane" data-pane="snow" hidden><p>Different snowballs need different answers. Mix your towers so every type is covered.</p>${snow}</div>
+    <div class="actions"><button class="btn btn-primary" data-close>Got it</button></div>`);
+  const paint = () => document.querySelectorAll('.guide-row .pc').forEach((pc) => pc.replaceWith(portrait(pc.closest('.guide-row').dataset.k, [0, 0, 0], 64)));
+  paint();
+  document.querySelectorAll('.g-tab').forEach((b) => (b.onclick = () => {
+    document.querySelectorAll('.g-tab').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.g-pane').forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+  }));
+  document.querySelectorAll('.gf').forEach((b) => (b.onclick = () => {
+    const on = !b.classList.contains('on');
+    document.querySelectorAll('.gf').forEach((x) => x.classList.toggle('on', on && x === b));
+    const list = $('guideList'); const t = b.dataset.t;
+    const order = on ? [...TOWER_ORDER].sort((x, y) => TOWER_INFO[y].rate[t][0] - TOWER_INFO[x].rate[t][0]) : TOWER_ORDER;
+    for (const k of order) {
+      const row = $(`guide-${k}`); list.appendChild(row);
+      row.classList.toggle('dim', on && TOWER_INFO[k].rate[t][0] === 0);
+      row.querySelectorAll('.mu-c').forEach((c, i) => c.classList.toggle('hl', on && TRAITS[i].id === t));
+    }
+    document.querySelector('.g-filter').scrollIntoView({ block: 'start' });
+  }));
+  if (focus && $(`guide-${focus}`)) setTimeout(() => $(`guide-${focus}`).scrollIntoView({ block: 'center' }), 50);
 }
 function howToModal() {
   modal(`<div class="howto"><h2>How to play</h2>
