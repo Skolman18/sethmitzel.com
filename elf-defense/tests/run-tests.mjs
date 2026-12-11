@@ -7,6 +7,7 @@ import { placementBlocked, pointAt, PATH_LENGTH, nearestOnPath, setMap, MAPS, MA
 import { Store, MemoryBackend } from '../js/storage.js';
 import { playCampaign, Bot, PLAN as PLAN_FOR_TESTS, PLAN_STRONG as PLAN_STRONG_T } from './bot.mjs';
 import { replayRound } from '../js/verify.js';
+import { TOWER_INFO, TRAITS } from '../js/towerinfo.js';
 import { dsin, dcos, datan2 } from '../js/dmath.js';
 
 let pass = 0, fail = 0;
@@ -388,6 +389,19 @@ test('Candy Cane Lane: chocolate pond blocks building, a sensible player survive
   while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }
   assert(g.phase !== 'over', 'died on round ' + g.round);
   setMap('village');
+});
+test('figurine guide covers every tower and names real upgrades', () => {
+  for (const [k, d] of Object.entries(TOWERS)) {
+    const info = TOWER_INFO[k]; assert(info, 'no guide entry for ' + k);
+    for (const t of TRAITS) assert(info.rate[t.id] && [0, 1, 2].includes(info.rate[t.id][0]), `${k}: missing ${t.id}`);
+    const text = Object.values(info.rate).map((r) => r[1]).join(' | ');
+    for (const m of text.matchAll(/\(([^,()]+), tier (\d)\)/g)) {
+      const path = d.paths.find((p) => p.name === m[1].trim());
+      assert(path, `${k}: no path called ${m[1]}`);
+      const before = text.slice(0, m.index).trimEnd();
+      assert(before.endsWith(path.ups[+m[2] - 1].name), `${k}: "${before.slice(-40)}" should name ${path.ups[+m[2] - 1].name}`);
+    }
+  }
 });
 
 // ---------------------------------------------------------------- leaderboard honesty
