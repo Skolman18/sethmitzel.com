@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Build Your 16-Team Playoff — College Football Reform Plan</title>
+<meta name="description" content="Build your own 16-team college football playoff under the reform plan: pick the four Power Four champions, the best Group of Six champion and 11 at-large teams, seed them 1–16, and play out the bracket.">
+<meta name="theme-color" content="#0e1b33">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Build Your 16-Team College Football Playoff">
+<meta property="og:description" content="Pick the champions and the at-large teams, seed them 1–16, and play it out.">
+<meta property="og:url" content="https://sethmitzel.com/cfb-reform/playoff.html">
+<meta property="og:image" content="https://sethmitzel.com/cfb-reform/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="img/icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="fonts/big-shoulders-display-latin-900-normal.woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css?v=1">
+<link rel="stylesheet" href="css/reform.css?v=2">
+<link rel="stylesheet" href="css/builder.css?v=1">
+<link rel="preconnect" href="https://a.espncdn.com">
+</head>
+<body class="pb-page">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="top">
+  <div class="nav-in">
+    <a class="wordmark" href="./" aria-label="College Football Reform Plan home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#b9531f"/><path d="M6 16c3-6 17-6 20 0-3 6-17 6-20 0z" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 16h8M14 14v4M16 14v4M18 14v4" stroke="#fff" stroke-width="1.5"/></svg>
+      <b>CFB <span>Reform</span> Plan</b>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="./#home">Home</a></li>
+      <li><a href="./#problem">The Problem</a></li>
+      <li><a href="./#plan">The Reform Plan</a></li>
+      <li><a href="./#playoff">The Playoff</a></li>
+      <li><a href="playoff.html" class="nav-new" aria-current="true">16-Team Playoff</a></li>
+      <li><a href="./#calendar">The Calendar</a></li>
+      <li><a href="./#player-rules">Player Rules</a></li>
+      <li><a href="./#act">Protect College Sports Act</a></li>
+      <li><a href="./#faq">FAQ</a></li>
+    </ul>
+    <a class="btn btn-primary nav-sign" href="./#sign">Sign the Petition</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="pb-head">
+    <div class="wrap">
+      <p class="eyebrow">Build your own</p>
+      <h1>Your 16-team playoff</h1>
+      <p class="lede">Play committee. Pick the four Power Four champions, the one Group of Six champion who gets the automatic bid, and 11 at-large teams. Rank them 1 through 16 &mdash; seeds follow your ranking, not conferences &mdash; then play out the bracket.</p>
+      <div class="pb-meter" id="pb-meter" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div class="wrap pb-layout">
+    <!-- ======== FIELD + BRACKET ======== -->
+    <section class="pb-main" aria-label="Your playoff">
+      <div class="pb-tabs" role="tablist" aria-label="Builder view">
+        <button type="button" role="tab" id="tab-field" aria-controls="view-field" aria-selected="true">1. Field &amp; seeds</button>
+        <button type="button" role="tab" id="tab-bracket" aria-controls="view-bracket" aria-selected="false">2. Bracket</button>
+      </div>
+
+      <div id="view-field" role="tabpanel" aria-labelledby="tab-field">
+        <div class="pb-champs" id="pb-champs"></div>
+        <div class="pb-field-head">
+          <h2>Ranking &amp; seeds</h2>
+          <p class="fine">Your ranking sets the seeds. Use the arrows or the seed menu to move a team.</p>
+        </div>
+        <ol class="pb-field" id="pb-field"></ol>
+        <div class="pb-actions">
+          <button type="button" class="btn btn-dark" id="go-bracket">Go to the bracket &rarr;</button>
+          <button type="button" class="btn btn-line" id="share">Copy share link</button>
+          <button type="button" class="btn btn-line" id="clear">Start over</button>
+        </div>
+        <p class="fine pb-note" id="pb-note" aria-live="polite"></p>
+      </div>
+
+      <div id="view-bracket" role="tabpanel" aria-labelledby="tab-bracket" hidden>
+        <p class="fine">Tap a team to send it to the next round. First-round games are at the higher seed&rsquo;s stadium; later rounds go to major traditional bowl sites (exact assignments are still pending in the plan).</p>
+        <div class="pb-bracket" id="pb-bracket"></div>
+        <div class="pb-actions">
+          <button type="button" class="btn btn-line" id="back-field">&larr; Back to the field</button>
+          <button type="button" class="btn btn-line" id="share2">Copy share link</button>
+          <button type="button" class="btn btn-line" id="clear-picks">Clear picks</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== TEAM BANK ======== -->
+    <aside class="pb-bank" aria-label="Team bank">
+      <div class="pb-bank-top">
+        <h2>Team bank</h2>
+        <label class="visually-hidden" for="bank-q">Search teams</label>
+        <input type="search" id="bank-q" placeholder="Search FBS teams" autocomplete="off">
+        <div class="pb-confnav" id="pb-confnav" aria-label="Jump to a conference"></div>
+      </div>
+      <div class="pb-bank-list" id="pb-bank"></div>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <p class="fine pb-legal">An independent fan tool for the College Football Reform Plan, not affiliated with or endorsed by the NCAA, the College Football Playoff, any conference or any school. Team names and logos are trademarks of their schools and are shown only to identify the teams; logos load from ESPN. Conference lineups reflect the 2026 season.</p>
+  </div>
+</main>
+
+<dialog class="pb-dialog" id="pb-dialog" aria-labelledby="dlg-title">
+  <form method="dialog">
+    <div class="dlg-team" id="dlg-team"></div>
+    <h3 id="dlg-title">Add this team</h3>
+    <div class="dlg-opts" id="dlg-opts"></div>
+    <button class="btn btn-line dlg-cancel" value="cancel">Cancel</button>
+  </form>
+</dialog>
+
+<div class="pb-toast" id="pb-toast" role="status" aria-live="polite"></div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="disc">This website presents an independent college football reform proposal. It is not an official NCAA, conference, university, or government publication. The policies described are proposals and do not represent current binding rules.</p>
+    <div class="foot-row">
+      <p style="margin:0"><a href="./">&larr; Back to the plan</a></p>
+      <div class="foot-links"><a href="./#sign">Sign the petition</a><a href="privacy.html">Privacy policy</a><a href="../">SethMitzel.com</a></div>
+    </div>
+  </div>
+</footer>
+
+<script src="js/teams.js?v=1"></script>
+<script src="js/builder.js?v=1"></script>
+</body>
+</html>
