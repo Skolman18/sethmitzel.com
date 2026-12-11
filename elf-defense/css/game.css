@@ -368,18 +368,23 @@ body.has-sel.lay-desk .tw .pr, body.has-sel.lay-tab .tw .pr { font-size: 10.5px;
 
 /* ---------- Figurine guide: matchups ---------- */
 .toast .linkbtn { pointer-events: auto; }
-.mu { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 8px 0 6px; }
-.mu-c { display: grid; justify-items: center; gap: 1px; padding: 5px 2px 4px; border-radius: 6px; font-size: 11px; font-weight: 700; line-height: 1.1; text-align: center; border: 1.5px solid transparent; }
-.mu-c i { font-style: normal; font-size: 15px; }
+.mu { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 8px 0 8px; }
+.mu-c { min-width: 0; overflow: hidden; display: grid; justify-items: center; align-content: center; gap: 2px; padding: 6px 2px 5px; border-radius: 7px; font-size: 11.5px; font-weight: 700; line-height: 1.1; text-align: center; border: 1.5px solid transparent; }
+.mu-c i { font-style: normal; font-size: 14px; line-height: 1; height: 16px; }
+.mu-l { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mu-c b { font-size: 15px; line-height: 1; }
 .mu-c.r2 { background: #e3f4e8; color: #17602f; border-color: #b6dfc2; }
 .mu-c.r1 { background: #fff4d6; color: #7a5600; border-color: #f0dc9e; }
 .mu-c.r0 { background: #fbe4e7; color: #9a1b30; border-color: #f2c2c9; }
 .mu-c.hl { outline: 3px solid var(--red); outline-offset: 1px; }
 .mu.small { margin: 6px 0 2px; gap: 3px; }
-.mu.small .mu-c { font-size: 10px; padding: 3px 1px; } .mu.small .mu-c i, .mu.small .mu-c b { font-size: 12px; }
+.mu.small .mu-c { font-size: 10.5px; padding: 4px 1px; } .mu.small .mu-c i { font-size: 12px; height: 13px; } .mu.small .mu-c b { font-size: 12px; }
 #tip .mu { margin-bottom: 4px; }
-.guide-row { grid-template-columns: 64px minmax(0, 1fr); align-items: start; }
+.guide-row { display: block; padding: 12px; }
+.gr-top { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: center; margin-bottom: 6px; }
+.gr-top canvas { width: 56px; height: 56px; }
+.gr-body { min-width: 0; }
+.guide-row .mu-c b { display: block; font-size: 15px; }
 .guide-row.focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(196,30,58,.15); }
 .guide-row.dim { opacity: .45; }
 .gr-name { font-size: 17px !important; }

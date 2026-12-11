@@ -2,7 +2,7 @@
 // In tall (portrait) layouts the whole map is turned 90° so it fills the
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
-import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH } from './map.js';
+import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH, nearestOnPath } from './map.js';
 import { drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js';
 import { ART, drawTower, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=18';
 
@@ -98,6 +98,7 @@ export class Renderer {
     for (let i = 0; i < 260; i++) {
       const x = -BLEED + rnd() * (W + BLEED * 2), y = -BLEED + rnd() * (H + BLEED * 2);
       if (x > -20 && x < W + 20 && y > -20 && y < H + 20) continue;
+      if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + 90) continue; // keep the path entrance clear
       const k = MAP.theme === 'candy' ? rnd() : 0;
       edge.push(MAP.theme === 'candy' ? (k < 0.45 ? { t: 'lollitree', x, y, v: Math.floor(k * 7) } : { t: 'gumdrop', x, y, v: Math.floor(k * 9), s: 1.2 }) : { t: 'pine', x, y, s: 0.7 + rnd() * 0.7 });
     }

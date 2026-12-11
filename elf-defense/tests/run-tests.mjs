@@ -383,7 +383,7 @@ test('Candy Cane Lane unlocks at round 50 (after Frozen Lake)', () => {
 });
 test('Candy Cane Lane: chocolate pond blocks building, a sensible player survives 20 rounds', () => {
   setMap('candy');
-  eq(placementBlocked(1250, 705, 20, []), 'decor');
+  eq(placementBlocked(1280, 755, 20, []), 'decor');
   const g = new Game({ seed: 5, fx: false, map: 'candy' });
   const bot = new Bot(g, PLAN_FOR_TESTS);
   while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }

@@ -5,7 +5,7 @@ import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { Renderer, towerPortrait } from './render.js?v=18';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=18';
-import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=1';
+import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=2';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS, MAP_ACH } from './storage.js';
@@ -649,7 +649,7 @@ const RATE_WORD = ['No', 'Okay', 'Great'];
 function matchupChips(k, small) {
   const info = TOWER_INFO[k]; if (!info) return '';
   return `<div class="mu${small ? ' small' : ''}">${TRAITS.map((t) => { const [r, note] = info.rate[t.id];
-    return `<span class="mu-c r${r}" title="${esc(t.name)}: ${esc(note)}"><i>${t.icon}</i>${esc(t.name)}<b>${RATE_SYM[r]}</b></span>`; }).join('')}</div>`;
+    return `<span class="mu-c r${r}" title="${esc(t.name)}: ${esc(note)}"><i>${t.icon}</i><span class="mu-l">${esc(t.short)}</span><b>${RATE_SYM[r]}</b></span>`; }).join('')}</div>`;
 }
 function guideRow(k, g, focus) {
   const d = TOWERS[k], info = TOWER_INFO[k];
@@ -657,9 +657,9 @@ function guideRow(k, g, focus) {
   const meta = `${esc(info.role)} · $${fmt(d.cost)}${d.unlock > 1 ? ` · unlocks at round ${d.unlock}` : ''}`;
   const notes = TRAITS.map((t) => { const [r, note] = info.rate[t.id];
     return `<li class="r${r}"><span>${t.icon} ${esc(t.name)}: <b>${RATE_WORD[r]}</b></span> ${esc(note)}</li>`; }).join('');
-  return `<div class="guide-row ${locked ? 'locked' : ''}${focus ? ' focus' : ''}" data-k="${k}" id="guide-${k}"><span class="pc"></span><div class="gr-body">
-    <b class="gr-name">${esc(d.name)}</b><div class="meta">${meta}</div>
-    <div class="what">${esc(info.does)}</div>
+  return `<div class="guide-row ${locked ? 'locked' : ''}${focus ? ' focus' : ''}" data-k="${k}" id="guide-${k}">
+    <div class="gr-top"><span class="pc"></span><div><b class="gr-name">${esc(d.name)}</b><div class="meta">${meta}</div></div></div>
+    <div class="gr-body"><div class="what">${esc(info.does)}</div>
     ${matchupChips(k)}
     <div class="gr-sw"><div><b>Strong:</b> ${esc(info.strengths.join('. '))}.</div><div><b>Weak:</b> ${esc(info.weaknesses.join('. '))}.</div></div>
     <div class="best"><b>Use it:</b> ${esc(info.best)}</div>
@@ -676,7 +676,7 @@ function guideModal(focus) {
     <div class="g-pane" data-pane="towers"><p class="g-key"><span class="r2">✓ Great</span> <span class="r1">~ Okay or needs an upgrade</span> <span class="r0">✗ Can't</span></p>${filters}<div class="guide-list" id="guideList">${TOWER_ORDER.map((k) => guideRow(k, g, k === focus)).join('')}</div></div>
     <div class="g-pane" data-pane="snow" hidden><p>Different snowballs need different answers. Mix your towers so every type is covered.</p>${snow}</div>
     <div class="actions"><button class="btn btn-primary" data-close>Got it</button></div>`);
-  const paint = () => document.querySelectorAll('.guide-row .pc').forEach((pc) => pc.replaceWith(portrait(pc.closest('.guide-row').dataset.k, [0, 0, 0], 64)));
+  const paint = () => document.querySelectorAll('.guide-row .pc').forEach((pc) => pc.replaceWith(portrait(pc.closest('.guide-row').dataset.k, [0, 0, 0], 56)));
   paint();
   document.querySelectorAll('.g-tab').forEach((b) => (b.onclick = () => {
     document.querySelectorAll('.g-tab').forEach((x) => x.classList.toggle('on', x === b));
