@@ -15,6 +15,7 @@ export const ART = {
   reindeer: { src: 'art/reindeer.webp', w: 271, h: 320, ax: 134, ay: 160, size: 320, aim: 0.95, boost: 1.2 },
   wrap: { src: 'art/wrap.webp', card: 'art/wrap-card.webp', w: 284, h: 320, ax: 142, ay: 182, size: 320, aim: 0.6, boost: 1.2 },
   cocoa: { src: 'art/cocoa.webp', card: 'art/cocoa-card.webp', w: 320, h: 320, ax: 160, ay: 160, size: 320, aim: null, boost: 1.25 },
+  workshop: { src: 'art/workshop.webp', card: 'art/workshop-card.webp', w: 320, h: 302, ax: 160, ay: 151, size: 320, aim: null, boost: 1.25 },
   melter: { src: 'art/melter.webp', card: 'art/melter-card.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
 };
 function loadImg(src, done) {
