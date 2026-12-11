@@ -59,7 +59,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault());
 // ------------------------------------------------------------------ menu
 function showMenu() {
   if (S.game && S.mode === 'campaign' && S.game.phase === 'build') store.saveCampaign(campaignSave(S.game));
-  S.game = null; S.selected = null; S.placing = null;
+  S.game = null; S.selected = null; S.placing = null; document.body.classList.remove('placing');
   $('game').hidden = true; $('menu').hidden = false;
   audio.stopMusic();
   const d = store.data;
@@ -143,7 +143,7 @@ function startGame(mode, save, mapId = 'village') {
   const g = new Game({ mode, map: save ? save.map : mapId });
   if (save) g.load(save);
   if (mode === 'campaign') openRun(g, save);
-  S.game = g; S.selected = null; S.placing = null; S.ghost = null; S.speed = 1; S.paused = false;
+  S.game = g; S.selected = null; S.placing = null; document.body.classList.remove('placing'); S.ghost = null; S.speed = 1; S.paused = false;
   S.acc = 0; S.insSig = ''; S.shopSig = ''; S.hud = {};
   hookGame(g);
   $('menu').hidden = true; $('game').hidden = false;
@@ -285,6 +285,7 @@ function selectShop(k) {
   S.placing = k; S.ghost = null; deselect(); hideBanner();
   const touch = S.layout === 'lay-port' || S.layout === 'lay-land' || window.matchMedia('(pointer: coarse)').matches;
   $('placeBar').hidden = false;
+  document.body.classList.add('placing');
   $('btnPlace').hidden = true;
   $('placeText').innerHTML = `<b>${esc(def.name)}</b>: ${esc(quickMatchup(k) || TOWER_INFO[k].does)}. ${touch ? 'Tap the map to place it.' : 'Click the map to place it · Esc to cancel.'} <button class="linkbtn" data-guide="${k}">More</button>`;
   updateShop(true);
@@ -293,9 +294,12 @@ function selectShop(k) {
 function cancelPlace() {
   S.placing = null; S.ghost = null;
   $('placeBar').hidden = true;
+  document.body.classList.remove('placing');
   updateShop(true);
 }
 $('btnCancelPlace').onclick = cancelPlace;
+// Any touch on the board clears an information banner so it never hides where you want to build.
+$('stage').addEventListener('pointerdown', () => { if (!$('banner').hidden) hideBanner(); }, true);
 $('btnPlace').onclick = () => { if (S.ghost) tryPlace(S.ghost.x, S.ghost.y); };
 
 const REASONS = { path: "Can't build on the path.", decor: "Something's in the way there.", tower: 'Too close to another tower.', edge: 'Too close to the edge.', money: 'Not enough money.', locked: 'That tower is still locked.' };
