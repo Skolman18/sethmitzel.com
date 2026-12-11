@@ -3,6 +3,7 @@
 // and keeps the score itself. Players can only post what this function worked out.
 import { replayRound, ENGINE_VERSION } from 'https://raw.githubusercontent.com/Skolman18/sethmitzel.com/__SHA__/elf-defense/js/verify.js';
 import { Game } from 'https://raw.githubusercontent.com/Skolman18/sethmitzel.com/__SHA__/elf-defense/js/engine.js';
+import { MAPS } from 'https://raw.githubusercontent.com/Skolman18/sethmitzel.com/__SHA__/elf-defense/js/map.js';
 
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -36,7 +37,7 @@ Deno.serve(async (req) => {
   if (b.engine !== ENGINE_VERSION) return fail('The game was updated. Refresh the page to keep this game on the leaderboard.', 'update', 409);
   try {
     if (b.op === 'start') {
-      const map = ['lake', 'candy'].includes(b.map) ? b.map : 'village';
+      const map = typeof b.map === 'string' && Object.hasOwn(MAPS, b.map) ? b.map : 'village';
       const g = new Game({ mode: 'campaign', fx: false, map });
       const seed = crypto.getRandomValues(new Uint32Array(1))[0];
       const [row] = await db('elf_runs', { method: 'POST', body: JSON.stringify({ seed, map, engine: ENGINE_VERSION, state: g.toSave(), lives: g.lives }) });

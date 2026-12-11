@@ -381,6 +381,20 @@ test('Candy Cane Lane unlocks at round 50 (after Frozen Lake)', () => {
   const res = st.recordRound(50, 'campaign'); eq(res.newMap, 'candy'); assert(st.mapUnlocked('candy'));
   assert(res.achievements.includes('candyMap'));
 });
+test('Reindeer Ranch unlocks at round 60; paddocks are open ground, a sensible player survives 20 rounds', () => {
+  const st = new Store(new MemoryBackend());
+  st.recordRound(55, 'campaign'); assert(st.mapUnlocked('candy')); assert(!st.mapUnlocked('ranch'));
+  const res = st.recordRound(60, 'campaign'); eq(res.newMap, 'ranch'); assert(res.achievements.includes('ranchMap'));
+  setMap('ranch');
+  eq(placementBlocked(760, 480, 20, []), null);
+  eq(placementBlocked(1280, 400, 20, []), null);
+  eq(placementBlocked(160, 820, 20, []), 'decor');
+  const g = new Game({ seed: 5, fx: false, map: 'ranch' });
+  const bot = new Bot(g, PLAN_FOR_TESTS);
+  while (g.round < 20 && g.phase !== 'over') { bot.act(); g.startRound(); runWave(g); }
+  assert(g.phase !== 'over', 'died on round ' + g.round);
+  setMap('village');
+});
 test('Candy Cane Lane: chocolate pond blocks building, a sensible player survives 20 rounds', () => {
   setMap('candy');
   eq(placementBlocked(1280, 755, 20, []), 'decor');
@@ -430,7 +444,7 @@ function verifiedPlay(map, rounds, midWave) {
   return out;
 }
 test('leaderboard server replays every round exactly (moves during rounds too)', () => {
-  for (const map of ['village', 'lake', 'candy']) {
+  for (const map of ['village', 'lake', 'candy', 'ranch']) {
     const rounds = verifiedPlay(map, 30, true);
     assert(rounds.length >= 20, 'played ' + rounds.length);
     for (const r of rounds) {

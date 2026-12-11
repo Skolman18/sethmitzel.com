@@ -101,6 +101,41 @@ const CANDY_DECOR = [
   { t: 'elf', x: 1380, y: 800, b: 0 }, { t: 'elf', x: 760, y: 50, b: 0, v: 1 }, { t: 'elf', x: 300, y: 720, b: 0, v: 2 },
 ];
 
+// Map 4 — Reindeer Ranch (unlocks at round 60): Santa's snowy ranch where the
+// reindeer live and train. Winding trails, barns, hay, feeding troughs, frozen
+// ponds, and fenced paddocks inside the trail loops that make natural tower spots.
+const RANCH_PATH = [
+  [-140, 150], [330, 150], [470, 290], [470, 560], [640, 720], [900, 720], [1020, 600],
+  [1020, 300], [1150, 170], [1400, 170], [1500, 270], [1500, 640], [1420, 745], [1300, 745],
+];
+const RANCH_DECOR = [
+  // paddock fences (no-block; they frame the open ground inside the loops)
+  { t: 'pen', x: 760, y: 480, b: 0, keep: true, pts: [[560, 320], [960, 320], [960, 560], [880, 640], [680, 640], [560, 520]] },
+  { t: 'pen', x: 1280, y: 390, b: 0, keep: true, pts: [[1120, 270], [1190, 225], [1380, 225], [1440, 280], [1440, 560], [1080, 560], [1080, 330]] },
+  // west yard: the big barn, hay and the feeding station
+  { t: 'stable', x: 200, y: 420, b: 72 },
+  { t: 'trough', x: 340, y: 620, b: 22 },
+  { t: 'hay', x: 80, y: 630, b: 18 }, { t: 'hay', x: 125, y: 690, b: 18, v: 1 }, { t: 'hay', x: 390, y: 770, b: 18 },
+  { t: 'deer', x: 300, y: 540, b: 14 }, { t: 'deer', x: 110, y: 290, b: 14, flip: true }, { t: 'deer', x: 380, y: 360, b: 14, flip: true },
+  { t: 'pond', x: 160, y: 820, rx: 95, ry: 45, b: 1, ell: true },
+  { t: 'xmasTree', x: 360, y: 865, b: 34 },
+  { t: 'lamp', x: 60, y: 220, b: 0 }, { t: 'lamp', x: 400, y: 470, b: 0 },
+  // south yard
+  { t: 'stable', x: 770, y: 845, b: 52, s: 0.75 },
+  { t: 'hay', x: 560, y: 850, b: 16 }, { t: 'hay', x: 990, y: 850, b: 16, v: 1 }, { t: 'hay', x: 1045, y: 815, b: 14, s: 0.85 },
+  { t: 'lamp', x: 920, y: 795, b: 0 }, { t: 'lamp', x: 620, y: 790, b: 0 },
+  // north fields
+  { t: 'trough', x: 700, y: 70, b: 22 },
+  { t: 'hay', x: 590, y: 60, b: 16 }, { t: 'hay', x: 820, y: 85, b: 16, v: 1 },
+  { t: 'deer', x: 900, y: 70, b: 14 }, { t: 'deer', x: 990, y: 55, b: 14, flip: true }, { t: 'deer', x: 470, y: 60, b: 14 },
+  { t: 'sign', x: 90, y: 90, b: 22 },
+  { t: 'pine', x: 1250, y: 60, b: 26 }, { t: 'pine', x: 1350, y: 85, b: 22, s: 0.8 }, { t: 'pine', x: 1560, y: 90, b: 24 },
+  // east edge and the workshop yard
+  { t: 'lamp', x: 1560, y: 450, b: 0 }, { t: 'hay', x: 1565, y: 330, b: 16 }, { t: 'hay', x: 1565, y: 560, b: 14, s: 0.85 },
+  { t: 'pond', x: 1520, y: 840, rx: 60, ry: 30, b: 1, ell: true },
+  { t: 'deer', x: 1380, y: 860, b: 14 },
+];
+
 export const MAPS = {
   village: { id: 'village', name: 'North Pole Village', blurb: 'A long, winding path through the village.', unlockRound: 0,
     theme: 'snow', path: VILLAGE_PATH, workshop: { x: 1500, y: 760, w: 170, h: 150 }, decor: VILLAGE_DECOR },
@@ -108,8 +143,10 @@ export const MAPS = {
     theme: 'ice', path: LAKE_PATH, workshop: { x: 990, y: 745, w: 170, h: 150, flip: true }, decor: LAKE_DECOR },
   candy: { id: 'candy', name: 'Candy Cane Lane', blurb: 'A peppermint road through candy land, past a chocolate pond.', unlockRound: 50,
     theme: 'candy', path: CANDY_PATH, workshop: { x: 130, y: 590, w: 170, h: 150, flip: true }, decor: CANDY_DECOR },
+  ranch: { id: 'ranch', name: 'Reindeer Ranch', blurb: 'Winding trails through Santa\'s reindeer ranch. Fenced paddocks make great tower spots.', unlockRound: 60,
+    theme: 'ranch', path: RANCH_PATH, workshop: { x: 1200, y: 740, w: 170, h: 150, flip: true }, decor: RANCH_DECOR },
 };
-export const MAP_ORDER = ['village', 'lake', 'candy'];
+export const MAP_ORDER = ['village', 'lake', 'candy', 'ranch'];
 
 // Is a point inside a pocket of the track (path on at least 3 of 4 sides)?
 // Nothing decorative is allowed there, so those spots stay open for towers.
@@ -133,7 +170,7 @@ function insideTrack(x, y, path) {
   }
   return hits >= 3;
 }
-for (const m of Object.values(MAPS)) m.decor = m.decor.filter((d) => !insideTrack(d.x, d.y, m.path));
+for (const m of Object.values(MAPS)) m.decor = m.decor.filter((d) => d.keep || !insideTrack(d.x, d.y, m.path));
 
 export let MAP = MAPS.village;
 export let WAYPOINTS = MAP.path;

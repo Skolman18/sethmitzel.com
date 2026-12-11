@@ -107,7 +107,11 @@ export class Renderer {
     drawGrassTufts(c, MAP.theme);
     drawPath(c, MAP.theme);
     // decorations (static)
-    const sorted = DECOR.filter((d) => d.t !== 'elf').sort((a, b) => key(a) - key(b));
+    // flat things (ponds, paddock fences) lie on the ground in map space, so they
+    // keep their true shape when the map is turned for a tall screen
+    const FLAT = new Set(['pond', 'choco', 'pen']);
+    for (const d of DECOR) if (FLAT.has(d.t)) drawDecor3D(c, d);
+    const sorted = DECOR.filter((d) => d.t !== 'elf' && !FLAT.has(d.t)).sort((a, b) => key(a) - key(b));
     for (const d of sorted) upright(d, () => drawDecor3D(c, d));
     upright(WORKSHOP, () => drawWorkshop3D(c, WORKSHOP));
     this.bg = cv;

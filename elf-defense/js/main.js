@@ -895,7 +895,7 @@ async function leaderboardModal(after) {
     const rows = await topScores();
     const el = $('board'); if (!el) return;
     if (!rows || !rows.length) { el.innerHTML = '<li class="board-msg">No scores yet. Be the first name on the sign!</li>'; return; }
-    el.innerHTML = rows.map((r, i) => `<li class="${r.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="rd">R${r.round}${r.map === 'lake' ? ' ❄' : r.map === 'candy' ? ' 🍭' : ''}</span><span class="sc">${fmt(r.score)}</span></li>`).join('');
+    el.innerHTML = rows.map((r, i) => `<li class="${r.name.toLowerCase() === me ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="rd">R${r.round}${r.map === 'lake' ? ' ❄' : r.map === 'candy' ? ' 🍭' : r.map === 'ranch' ? ' 🦌' : ''}</span><span class="sc">${fmt(r.score)}</span></li>`).join('');
   } catch (e) {
     const el = $('board'); if (el) el.innerHTML = `<li class="board-msg">${esc(e.message || 'Could not reach the leaderboard.')}</li>`;
   }
@@ -906,17 +906,20 @@ function mapPreview(m) {
   const cv = document.createElement('canvas'); const dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = 320 * dpr; cv.height = 180 * dpr; cv.className = 'map-prev';
   const c = cv.getContext('2d'); c.scale(dpr * 0.2, dpr * 0.2);
-  c.fillStyle = m.theme === 'ice' ? '#dcecf8' : m.theme === 'candy' ? '#fbd9e7' : '#eef4fa'; c.fillRect(0, 0, 1600, 900);
+  c.fillStyle = m.theme === 'ice' ? '#dcecf8' : m.theme === 'candy' ? '#fbd9e7' : m.theme === 'ranch' ? '#f1e7dc' : '#eef4fa'; c.fillRect(0, 0, 1600, 900);
   for (const d of m.decor) {
     if (d.t === 'pond') { c.fillStyle = '#8fcff2'; c.beginPath(); c.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'pine' || d.t === 'xmasTree') { c.fillStyle = '#2a8a49'; c.beginPath(); c.arc(d.x, d.y, 22 * (d.s || 1.4), 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'house') { c.fillStyle = '#b5162d'; c.fillRect(d.x - 40, d.y - 30, 80, 60); }
+    else if (d.t === 'stable') { c.fillStyle = '#a12a19'; c.fillRect(d.x - 80 * (d.s || 1), d.y - 50 * (d.s || 1), 160 * (d.s || 1), 90 * (d.s || 1)); }
+    else if (d.t === 'pen') { c.strokeStyle = '#9b6b42'; c.lineWidth = 8; c.beginPath(); d.pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.stroke(); }
+    else if (d.t === 'hay') { c.fillStyle = '#d9b25a'; c.beginPath(); c.arc(d.x, d.y, 18, 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'choco') { c.fillStyle = '#6e3518'; c.beginPath(); c.ellipse(d.x, d.y, d.rx, d.ry, 0, 0, Math.PI * 2); c.fill(); }
     else if (d.t === 'lollitree' || d.t === 'gumdrop' || d.t === 'cupcake') { c.fillStyle = ['#ff4f7b', '#38c172', '#4aa3ff', '#ffcf33'][(d.v || 0) % 4]; c.beginPath(); c.arc(d.x, d.y - (d.t === 'lollitree' ? 40 : 0), d.t === 'lollitree' ? 26 : 18, 0, Math.PI * 2); c.fill(); }
   }
   c.lineJoin = 'round'; c.lineCap = 'round';
   c.beginPath(); m.path.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-  c.strokeStyle = m.theme === 'candy' ? '#6b3419' : '#7f8a96'; c.lineWidth = 80; c.stroke(); c.strokeStyle = m.theme === 'ice' ? '#bfe3f6' : '#ffffff'; c.lineWidth = 56; c.stroke();
+  c.strokeStyle = m.theme === 'candy' ? '#6b3419' : m.theme === 'ranch' ? '#a58767' : '#7f8a96'; c.lineWidth = 80; c.stroke(); c.strokeStyle = m.theme === 'ice' ? '#bfe3f6' : m.theme === 'ranch' ? '#ebe0d3' : '#ffffff'; c.lineWidth = 56; c.stroke();
   if (m.theme === 'candy') { c.lineCap = 'butt'; c.setLineDash([30, 34]); c.strokeStyle = '#e8304f'; c.lineWidth = 48; c.stroke(); c.setLineDash([]); }
   const w = m.workshop; c.fillStyle = '#c23a2c'; c.fillRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h);
   return cv;
