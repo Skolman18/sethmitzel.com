@@ -4,10 +4,10 @@
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH, nearestOnPath } from './map.js';
 import { scenery, drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js?v=2';
-import { ART, drawTower, drawGiant, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=20';
+import { ART, drawTower, drawEnemyFrame, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=21';
 
 const TAU = Math.PI * 2;
-const TS = 1.3;   // towers are drawn a bit larger than their footprint
+const TS = 1.04;  // 80% of the previous display scale, independent of collision radii
 const BLEED = 260; // forest drawn around the map to fill any spare screen space
 const { W, H } = WORLD;
 
@@ -274,7 +274,7 @@ export class Renderer {
       const stride = Math.max(0, e.d) / (3 * e.r) + e.id;
       const bob = e.boss ? Math.sin(t * 3 + e.id) * 1.5 : 0;
       if (e.camo) c.globalAlpha = 0.72;
-      if (!drawGiant(c, e.type, e.r, stride)) {
+      if (!drawEnemyFrame(c, e.type, e.r, hi ? stride : 0)) {
         const sp = enemySprite(e.type, e.def, ps);
         const sz = sp.size / ps;
         if (hi && !e.boss) {

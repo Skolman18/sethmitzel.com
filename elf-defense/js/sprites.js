@@ -5,18 +5,18 @@
 // ax/ay = the figure's center; aim = the direction (radians, screen space) the
 // weapon points in the image, so the figure can turn to face its target.
 export const ART = {
-  dart: { poses: 'art/dart-poses.webp', crop: [22, 7, 68, 92], src: 'art/dart.webp', card: 'art/dart-card.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
-  sniper: { src: 'art/sniper.webp', card: 'art/sniper-card.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
-  present: { src: 'art/present.webp', card: 'art/present-card.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
-  kris: { src: 'art/kris.webp', card: 'art/kris-card.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
-  gingerbread: { src: 'art/gingerbread.webp', card: 'art/gingerbread-card.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
+  dart: { motion: 'art/dart-motion.webp', src: 'art/dart.webp', card: 'art/dart-card.webp', w: 304, h: 320, ax: 146, ay: 155, size: 320, aim: 0.35 },
+  sniper: { motion: 'art/sniper-motion.webp', src: 'art/sniper.webp', card: 'art/sniper-card.webp', w: 316, h: 320, ax: 118, ay: 149, size: 320, aim: 0.6 },
+  present: { motion: 'art/present-motion.webp', src: 'art/present.webp', card: 'art/present-card.webp', w: 241, h: 320, ax: 107, ay: 162, size: 320, aim: 0.6 },
+  kris: { motion: 'art/kris-motion.webp', src: 'art/kris.webp', card: 'art/kris-card.webp', w: 320, h: 313, ax: 151, ay: 150, size: 320, aim: 1.571 },
+  gingerbread: { motion: 'art/gingerbread-motion.webp', src: 'art/gingerbread.webp', card: 'art/gingerbread-card.webp', w: 261, h: 320, ax: 132, ay: 185, size: 320, aim: 1.571 },
   ninja: { poses: 'art/ninja-poses.webp', crop: [20, 8, 72, 91], src: 'art/ninja.webp', card: 'art/ninja-card.webp', w: 319, h: 320, ax: 160, ay: 160, size: 320, aim: 1.571, boost: 1.2 },
   candy: { src: 'art/candy.webp', card: 'art/candy-card.webp', w: 216, h: 320, ax: 124, ay: 161, size: 320, aim: -1.571, boost: 1.35 },
   reindeer: { src: 'art/reindeer.webp', w: 271, h: 320, ax: 134, ay: 160, size: 320, aim: 0.95, boost: 1.2 },
   wrap: { src: 'art/wrap.webp', card: 'art/wrap-card.webp', w: 284, h: 320, ax: 142, ay: 182, size: 320, aim: 0.48, boost: 1.2 },
   cocoa: { src: 'art/cocoa.webp', card: 'art/cocoa-card.webp', w: 320, h: 320, ax: 160, ay: 160, size: 320, aim: null, boost: 1.25 },
   workshop: { src: 'art/workshop.webp', card: 'art/workshop-card.webp', w: 320, h: 302, ax: 160, ay: 151, size: 320, aim: null, boost: 1.25 },
-  melter: { src: 'art/melter.webp', card: 'art/melter-card.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
+  melter: { motion: 'art/melter-motion.webp', src: 'art/melter.webp', card: 'art/melter-card.webp', w: 320, h: 303, ax: 160, ay: 157, size: 320, aim: null, boost: 1.25 },
 };
 function loadImg(src, done) {
   return new Promise((res) => {
@@ -26,14 +26,19 @@ function loadImg(src, done) {
     img.src = src;
   });
 }
-let giants;
+let giants, rolling;
 export function loadArt() {
   const towers = Object.values(ART).flatMap((a) => [
     loadImg(a.src, (img) => { a.img = img; }),
+    ...(a.motion ? [loadImg(a.motion, img => { a.frames = img; })] : []),
     ...(a.poses ? [loadImg(a.poses, (img) => { a.sheet = img; })] : []),
     ...(a.card ? [loadImg(a.card, (img) => { a.cardImg = img; })] : []),
   ]);
-  return Promise.all([...towers, loadImg('art/frost-poses.webp', img => { giants = img; })]);
+  return Promise.all([
+    ...towers,
+    loadImg('art/frost-poses.webp', img => { giants = img; }),
+    loadImg('art/rolling.webp', img => { rolling = img; }),
+  ]);
 }
 
 export const PATH_COLORS = ['#c41e3a', '#1f7a3c', '#c9a227'];
@@ -461,7 +466,7 @@ export function enemySprite(type, def, pxScale) {
   const c = cv.getContext('2d');
   c.scale(pxScale, pxScale);
   c.translate(def.r + pad, def.r + pad);
-  if (!drawGiant(c, type, def.r, 0)) drawEnemyShape(c, type, def);
+  if (!drawEnemyFrame(c, type, def.r, 0)) drawEnemyShape(c, type, def);
   const out = { cv, half: (def.r + pad), size };
   enemyCache.set(key, out);
   return out;
@@ -469,7 +474,14 @@ export function enemySprite(type, def, pxScale) {
 
 // The guide and game use the same model. Draw the moving pose directly
 // from the sheet to avoid caching a dozen extra canvases per pixel scale.
-export function drawGiant(c, type, r, phase) {
+export function drawEnemyFrame(c, type, r, phase) {
+  if (rolling && (type === 'basic' || type === 'giant')) {
+    const cell = rolling.height, frame = Math.floor(phase * 8) % 16;
+    const lift = .14 * r * Math.sin(phase * Math.PI) ** 2;
+    ell(c, .12 * r, .92 * r, r * .86, r * .23, 'rgba(35,56,100,.23)');
+    c.drawImage(rolling, frame * cell, 0, cell, cell, -1.1*r, -1.1*r - lift, 2.2*r, 2.2*r);
+    return true;
+  }
   if (!giants || (type !== 'frostGiant' && type !== 'colossus')) return false;
   const cell = giants.height / 2;
   const frame = Math.floor(phase * 12) % 12;
@@ -733,7 +745,10 @@ export function drawPresentProjectile(c, p) {
   const sz = p.s && p.s.bossMul >= 4 ? 13 : 10;
   c.save(); c.rotate(p.spin);
   if (p.sprite === 'coal') { circ(c, 0, 0, sz * 0.7, '#2a2a2a'); circ(c, -2, -2, 2, '#555'); c.restore(); return; }
-  rr(c, -sz / 2, -sz / 2, sz, sz, 2, '#c81d25');
+  const paper = c.createLinearGradient(-sz/2, -sz/2, sz/2, sz/2);
+  paper.addColorStop(0, '#ff6450'); paper.addColorStop(1, '#8b0821');
+  rr(c, -sz / 2, -sz / 2, sz, sz, 2, paper, '#7a1628', .6);
+  drawBow(c, 0, -sz/2, sz * .26, '#ffc548');
   c.fillStyle = '#f2b632'; c.fillRect(-1.5, -sz / 2, 3, sz); c.fillRect(-sz / 2, -1.5, sz, 3);
   c.restore();
 }
@@ -903,9 +918,43 @@ function paperCurl(c, time) {
   c.restore();
 }
 
+// Each strip contains rest, anticipation and action poses. Keep the figure
+// upright, turning toward the target without rotating the whole base.
+function drawFigure(c, tw, art, time, angle, size) {
+  const frozen = tw.frozenT > 0;
+  const radial = tw.type === 'melter';
+  const rapid = tw.type === 'kris';
+  const t = frozen ? 0 : time;
+  const phase = t * 3 + (tw.id || 0);
+  const firing = !frozen && tw.fireT > 0;
+  const winding = !frozen && tw.cd > 0 && tw.cd < Math.min(.2, tw.s.cd * .32);
+  let pose = firing ? 2 : winding ? 1 : 0;
+  // Kris attacks faster than a single punch animation. Group consecutive
+  // hits into a readable wind-up and follow-through.
+  if (rapid && firing) pose = Math.sin(12 * t) > 0 ? 2 : 1;
+  const facing = tw.aimed && Math.cos(angle) < 0 ? -1 : 1;
+  if (!radial) {
+    c.scale(facing, 1);
+    const tilt = tw.aimed ? Math.sin(angle) * .12 : 0;
+    c.translate(firing ? size * .035 : 0, Math.sin(phase) * size * .012);
+    c.rotate(tilt + (pose === 1 ? -.075 : pose === 2 ? .055 : 0));
+  }
+  const cell = art.frames.height;
+  c.drawImage(art.frames, pose * cell, 0, cell, cell, -size/2, -size/2, size, size);
+  if (radial && firing) {
+    c.globalAlpha *= Math.min(1, tw.fireT / .12);
+    for (let i = 0; i < 6; i++) {
+      c.rotate(TAU / 6);
+      star(c, size * .405, 0, size * .105, 6, .33, '#ffad36');
+      star(c, size * .405, 0, size * .066, 4, .44, '#fff9cb');
+    }
+  }
+}
+
 function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   const k = artScale(r, sc, art);
-  if (art.sheet) {
+  const standing = art.sheet || (art.frames && tw.type !== 'melter');
+  if (standing) {
     c.save();
     c.translate(-1, r * .73 * sc);
     c.scale(1, .41);
@@ -914,7 +963,7 @@ function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   const sg = c.createRadialGradient(3, 5, 0, 3, 5, r * 1.25 * sc);
   sg.addColorStop(0, 'rgba(30,50,85,.35)'); sg.addColorStop(1, 'rgba(30,50,85,0)');
   c.fillStyle = sg; c.beginPath(); c.arc(3, 5, r * 1.25 * sc, 0, TAU); c.fill();
-  if (art.sheet) c.restore();
+  if (standing) c.restore();
   if (max >= 4) {
     const pulse = 0.55 + Math.sin(time * 3) * 0.2, rad = r * (max === 5 ? 1.9 : 1.6);
     const g = c.createRadialGradient(0, 0, r * 0.4, 0, 0, rad);
@@ -924,7 +973,9 @@ function drawArtTower(c, tw, art, time, aimAngle, r, max, dom, kick, sc) {
   if (max >= 3) { c.strokeStyle = PATH_COLORS[dom]; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, r * 1.18 * sc, 0, TAU); c.stroke(); }
   c.save();
   if (tw.frozenT > 0) c.filter = 'saturate(0.3) brightness(1.15)';
-  if (art.sheet) {
+  if (art.frames) {
+    drawFigure(c, tw, art, time, aimAngle, k * art.size);
+  } else if (art.sheet) {
     drawElf(c, tw, art, time, aimAngle, k);
   } else {
     if (art.aim != null && tw.aimed) {
