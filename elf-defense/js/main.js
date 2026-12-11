@@ -252,7 +252,7 @@ function buildShop() {
     b.appendChild(portrait(k, [0, 0, 0], 72));
     b.insertAdjacentHTML('beforeend', `<span class="nm">${esc(def.name)}</span><span class="pr">$${fmt(def.cost)}</span><span class="lk" hidden>${ICON.lock}</span>`);
     b.onclick = () => selectShop(k);
-    b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(TOWER_INFO[k].does)}${matchupChips(k, true)}${S.game && !S.game.isUnlocked(k) ? `<i>Unlocks at round ${def.unlock}</i>` : ''}`);
+    b.onmouseenter = (e) => showTip(b, `<b>${esc(def.name)}</b><span class="c">$${fmt(def.cost)}</span><br>${esc(TOWER_INFO[k].does)}${S.game && !S.game.isUnlocked(k) ? `<i>Unlocks at round ${def.unlock}</i>` : ''}`);
     b.onmouseleave = hideTip;
     shop.appendChild(b);
   }
@@ -438,7 +438,6 @@ function renderInspect() {
   const sv = sellValue(t);
   box.innerHTML = `<button class="grab" aria-label="Collapse or expand"></button>
     <div class="ins-head"><span class="pc"></span><div><h2>${esc(def.name)}</h2><div class="tier">Upgrades ${t.tiers.join('-')} · ${t.kills || 0} snowballs</div><p class="ins-what">${esc(TOWER_INFO[t.type].does)} <button class="linkbtn" data-guide="${t.type}">How to use it</button></p></div><button class="x" aria-label="Close">✕</button></div>
-    ${matchupChips(t.type)}
     <div class="ins-body"><div class="stats">${stats}</div>${tgt}<div class="paths">${paths}</div>
     <div class="sellrow"><button class="sellbtn ${S.sellArm ? 'confirm' : ''}">${S.sellArm ? `Tap again to sell for $${fmt(sv)}` : `Sell for $${fmt(sv)}`}</button></div></div>`;
   box.querySelector('.ins-head').replaceChild(portrait(t.type, t.tiers, 96), box.querySelector('.pc'));
