@@ -227,8 +227,9 @@ export function nearestOnPath(x, y) {
 
 // Can a tower with footprint radius r be placed at (x, y)?
 export function placementBlocked(x, y, r, towers) {
-  const m = 4;
-  if (x < r + m || y < r + m || x > WORLD.W - r - m || y > WORLD.H - r - m) return 'edge';
+  // Towers can sit right up against the border (their base may hang over a little).
+  const m = 6;
+  if (x < m || y < m || x > WORLD.W - m || y > WORLD.H - m) return 'edge';
   if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + r - 2) return 'path';
   const w = WORKSHOP;
   if (x > w.x - w.w / 2 - r && x < w.x + w.w / 2 + r && y > w.y - w.h / 2 - r && y < w.y + w.h / 2 + r) return 'decor';
