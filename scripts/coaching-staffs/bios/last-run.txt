@@ -1,1 +1,29 @@
-Merged 1072 careers from team bios / Grokipedia into coaching-history.json (2546 of 5055 coaches now have a career on file)
+NFL: 0 coaches without a Wikipedia career to look up
+College: 325 coaches without a Wikipedia career to look up
+  Augustana (IL) Vikings: 14 bio links, 0/11 careers found
+  Augustana (SD) Vikings: 11 bio links, 0/10 careers found
+  Bethel Royals: 18 bio links, 0/11 careers found
+  Butler Bulldogs: 27 bio links, 0/14 careers found
+  Davidson Wildcats: 20 bio links, 7/12 careers found
+  Dayton Flyers: 14 bio links, 0/11 careers found
+  Harvard Crimson: 22 bio links, 0/12 careers found
+  Holy Cross Crusaders: 19 bio links, 0/14 careers found
+  John Carroll Blue Streaks: 36 bio links, 0/19 careers found
+  Johns Hopkins Blue Jays: 10 bio links, 0/9 careers found
+  Marist Red Foxes: 22 bio links, 0/14 careers found
+  Mary Hardin–Baylor Crusaders: 4 bio links, 0/21 careers found
+  Mercer Bears: 29 bio links, 14/20 careers found
+  Morehead State Eagles: 9 bio links, 0/6 careers found
+  Mount Union Purple Raiders: 1 bio links, 0/13 careers found
+  North Central Cardinals: 25 bio links, 0/16 careers found
+  Presbyterian Blue Hose: 13 bio links, 0/11 careers found
+  Saint John's Johnnies: 1 bio links, 0/12 careers found
+  San Diego Toreros: 1 bio links, 0/10 careers found
+  St. Thomas Tommies: 26 bio links, 1/13 careers found
+  Stetson Hatters: 20 bio links, 0/11 careers found
+  Valparaiso Beacons: 17 bio links, 0/11 careers found
+  Villanova Wildcats: 1 bio links, 0/12 careers found
+  Wisconsin–La Crosse Eagles: 12 bio links, 0/12 careers found
+  Wisconsin–Whitewater Warhawks: 1 bio links, 0/10 careers found
+  Yale Bulldogs: 1 bio links, 0/10 careers found
+Merged 1094 careers from team bios / Grokipedia into coaching-history.json (2568 of 5055 coaches now have a career on file)
