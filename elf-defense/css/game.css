@@ -407,9 +407,20 @@ body.has-sel.lay-desk .tw .pr, body.has-sel.lay-tab .tw .pr { font-size: 10.5px;
 .gf { font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
 .gf.on { background: var(--red); color: #fff; border-color: var(--red); }
 .g-snow { display: grid; gap: 10px; }
-.g-snow div { padding: 10px 12px; background: #fff; border: 2px solid var(--line); border-radius: 8px; }
+.g-snow > div { padding: 10px 12px; background: #fff; border: 2px solid var(--line); border-radius: 8px; }
 .g-snow b { font-size: 16px; } .g-snow p { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
 .mu-strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .mu-strip span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; font-size: 12px; line-height: 1.4; }
 .mu-strip b { font-size: 12px; }
 .mu-strip .r2 { background: #e3f4e8; color: #17602f; } .mu-strip .r1 { background: #fff4d6; color: #7a5600; } .mu-strip .r0 { background: #fbe4e7; color: #9a1b30; }
+/* real snowball pictures in the guide */
+img.sb { width: 26px; height: 26px; object-fit: contain; display: block; }
+img.sb.sm { width: 20px; height: 20px; display: inline-block; vertical-align: -5px; }
+img.sb.lg { width: 34px; height: 34px; display: inline-block; vertical-align: middle; }
+.mu-c img.sb { margin-bottom: 1px; }
+.gf { display: inline-flex; align-items: center; gap: 4px; }
+.gs-h { display: flex !important; align-items: center; gap: 8px; }
+.gs-members { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.gs-members figure { margin: 0; display: grid; justify-items: center; gap: 2px; width: 72px; }
+.gs-members img { width: 52px; height: 52px; object-fit: contain; }
+.gs-members figcaption { font-size: 11px; line-height: 1.2; text-align: center; font-weight: 650; color: var(--muted); }

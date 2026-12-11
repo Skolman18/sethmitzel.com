@@ -643,19 +643,41 @@ function pauseMenu() {
     },
   });
 }
+// Real snowball pictures for each snowball type (drawn from the game's own sprites).
+const TRAIT_SNOW = { camo: ['camo'], armor: ['armored'], frozen: ['frozen'], crowds: ['basic', 'fast', 'packed'], bosses: ['frostGiant'] };
+const snowIconCache = {};
+function snowIconURL(id) {
+  if (snowIconCache[id]) return snowIconCache[id];
+  const N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const c = cv.getContext('2d');
+  const types = TRAIT_SNOW[id] || ['basic'];
+  const spots = types.length === 1 ? [[0.5, 0.5, 1]] : [[0.32, 0.6, 0.62], [0.68, 0.6, 0.62], [0.5, 0.36, 0.62]];
+  types.forEach((k, i) => {
+    const def = ENEMIES[k], [fx, fy, f] = spots[i];
+    const sp = enemySprite(k, def, 4);
+    const body = (def.r * 2 + 10) * 4; // fit the snowball itself, not the empty padding
+    const sc = (N * 0.92 * f) / body;
+    const w = sp.size * sc;
+    c.drawImage(sp.cv, N * fx - w / 2, N * fy - w / 2, w, w);
+  });
+  return (snowIconCache[id] = cv.toDataURL());
+}
+const snowImg = (id, cls = 'sb') => `<img class="${cls}" src="${snowIconURL(id)}" alt="">`;
+// The snowballs that belong to each type, with their names, for the Snowball types tab.
+const TRAIT_MEMBERS = { camo: ['camo'], armor: ['armored'], frozen: ['frozen'], crowds: ['basic', 'fast', 'packed', 'explosive', 'giant'], bosses: ['frostGiant', 'colossus', 'jackFrost'] };
 const RATE_SYM = ['✗', '~', '✓'];
 const RATE_WORD = ['No', 'Okay', 'Great'];
 function matchupChips(k, small) {
   const info = TOWER_INFO[k]; if (!info) return '';
   return `<div class="mu${small ? ' small' : ''}">${TRAITS.map((t) => { const [r, note] = info.rate[t.id];
-    return `<span class="mu-c r${r}" title="${esc(t.name)}: ${esc(note)}"><i>${t.icon}</i><span class="mu-l">${esc(t.short)}</span><b>${RATE_SYM[r]}</b></span>`; }).join('')}</div>`;
+    return `<span class="mu-c r${r}" title="${esc(t.name)}: ${esc(note)}">${snowImg(t.id)}<span class="mu-l">${esc(t.short)}</span><b>${RATE_SYM[r]}</b></span>`; }).join('')}</div>`;
 }
 function guideRow(k, g, focus) {
   const d = TOWERS[k], info = TOWER_INFO[k];
   const locked = g ? !g.isUnlocked(k) : (d.unlock || 0) > Math.max(1, store.data.bestRound || 0);
   const meta = `${esc(info.role)} · $${fmt(d.cost)}${d.unlock > 1 ? ` · unlocks at round ${d.unlock}` : ''}`;
   const notes = TRAITS.map((t) => { const [r, note] = info.rate[t.id];
-    return `<li class="r${r}"><span>${t.icon} ${esc(t.name)}: <b>${RATE_WORD[r]}</b></span> ${esc(note)}</li>`; }).join('');
+    return `<li class="r${r}"><span>${snowImg(t.id, 'sb sm')} ${esc(t.name)}: <b>${RATE_WORD[r]}</b></span> ${esc(note)}</li>`; }).join('');
   return `<div class="guide-row ${locked ? 'locked' : ''}${focus ? ' focus' : ''}" data-k="${k}" id="guide-${k}">
     <div class="gr-top"><span class="pc"></span><div><b class="gr-name">${esc(d.name)}</b><div class="meta">${meta}</div></div></div>
     <div class="gr-body"><div class="what">${esc(info.does)}</div>
@@ -668,8 +690,9 @@ function guideRow(k, g, focus) {
 function guideModal(focus) {
   const g = S.game;
   if (g && !S.paused) { S.paused = true; S.pausedForModal = true; }
-  const filters = `<div class="g-filter" role="group" aria-label="Show the best towers against"><span>Best against:</span>${TRAITS.map((t) => `<button class="gf" data-t="${t.id}">${t.icon} ${esc(t.name)}</button>`).join('')}</div>`;
-  const snow = `<div class="g-snow">${TRAITS.map((t) => `<div><b>${t.icon} ${esc(t.name)}</b><p>${esc(t.what)}</p></div>`).join('')}</div>`;
+  const filters = `<div class="g-filter" role="group" aria-label="Show the best towers against"><span>Best against:</span>${TRAITS.map((t) => `<button class="gf" data-t="${t.id}">${snowImg(t.id, 'sb sm')} ${esc(t.name)}</button>`).join('')}</div>`;
+  const member = (k) => { const e = ENEMIES[k]; const sp = enemySprite(k, e, 3); const cv = document.createElement('canvas'); cv.width = cv.height = sp.cv.width; cv.getContext('2d').drawImage(sp.cv, 0, 0); return `<figure><img src="${cv.toDataURL()}" alt=""><figcaption>${esc(e.name)}</figcaption></figure>`; };
+  const snow = `<div class="g-snow">${TRAITS.map((t) => `<div><b class="gs-h">${snowImg(t.id, 'sb lg')} ${esc(t.name)}</b><p>${esc(t.what)}</p><div class="gs-members">${TRAIT_MEMBERS[t.id].filter((k) => ENEMIES[k]).map(member).join('')}</div></div>`).join('')}</div>`;
   modal(`<h2>Defenders</h2>
     <div class="g-tabs"><button class="g-tab on" data-tab="towers">Figurines</button><button class="g-tab" data-tab="snow">Snowball types</button></div>
     <div class="g-pane" data-pane="towers"><p class="g-key"><span class="r2">✓ Great</span> <span class="r1">~ Okay or needs an upgrade</span> <span class="r0">✗ Can't</span></p>${filters}<div class="guide-list" id="guideList">${TOWER_ORDER.map((k) => guideRow(k, g, k === focus)).join('')}</div></div>
