@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Keep this site out of Google and other search engines (site rule). -->
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Contract for the Future</title>
+<meta name="description" content="A campaign platform: share the gains from AI with every American, move to a 32-hour work week by 2034, and make one salary enough to raise a family.">
+<meta name="theme-color" content="#0f1d3d">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* Contract for the Future — campaign page.
+   Navy, flag red and warm paper. Square edges, serif headlines. */
+:root{
+  --navy:#0f1d3d; --navy2:#1b2c57; --red:#b3262d; --red-d:#8e1c22;
+  --paper:#f6f3ec; --paper2:#ece6d9; --ink:#14203f; --slate:#3c4766; --quiet:#6b7391;
+  --rule:#d9d2c3; --white:#fff;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:1.08rem;font-weight:500;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.1;margin:0}
+a{color:var(--red)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+/* Top bar */
+.bar{background:var(--navy);color:#fff;border-bottom:4px solid var(--red)}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.bar a{color:#fff;text-decoration:none}
+.home-link{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.1rem}
+.home-link img{height:26px;width:auto;display:block;filter:brightness(0) invert(1)}
+.bar nav{display:flex;gap:4px;flex-wrap:wrap}
+.bar nav a{font-size:.92rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;opacity:.85}
+.bar nav a:hover{opacity:1;background:var(--navy2)}
+
+/* Hero */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 46px,rgba(255,255,255,.022) 46px 92px)}
+.hero .wrap{position:relative;padding-top:clamp(56px,9vw,120px);padding-bottom:clamp(56px,8vw,104px)}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:var(--red);padding:6px 12px;margin-bottom:26px}
+.hero h1{font-size:clamp(3rem,9vw,6.6rem);letter-spacing:-.015em;max-width:11ch}
+.hero h1 em{font-style:italic;font-weight:500;color:#f1c9cb}
+.hero .lede{font-family:var(--serif);font-size:clamp(1.3rem,2.4vw,1.8rem);font-weight:400;line-height:1.4;max-width:30ch;margin:28px 0 0;color:#e7ebf5}
+.stars{display:flex;gap:10px;margin-top:40px;color:#f1c9cb;font-size:.85rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;flex-wrap:wrap}
+.stars span{border:1px solid rgba(255,255,255,.3);padding:8px 14px}
+
+/* Sections */
+section{padding:clamp(56px,8vw,96px) 0}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red);margin:0 0 12px}
+.h2{font-size:clamp(2rem,4.6vw,3.2rem);max-width:20ch}
+.sub{color:var(--slate);max-width:62ch;margin:16px 0 0;font-size:1.12rem}
+
+/* Promises */
+.promises{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:44px;border:2px solid var(--navy)}
+.promise{background:#fff;padding:30px 28px 32px;border-right:2px solid var(--navy);display:flex;flex-direction:column}
+.promise:last-child{border-right:0}
+.promise .num{font-family:var(--serif);font-size:3.4rem;line-height:1;color:var(--red);font-weight:700}
+.promise h3{font-size:1.65rem;margin:14px 0 10px}
+.promise p{margin:0;color:var(--slate)}
+.promise a{margin-top:auto;padding-top:18px;font-weight:700;text-decoration:none;font-size:.95rem}
+
+/* Quote band */
+.band{background:var(--red);color:#fff;padding:clamp(44px,6vw,72px) 0}
+.band blockquote{margin:0;font-family:var(--serif);font-size:clamp(1.6rem,3.6vw,2.6rem);line-height:1.25;max-width:28ch;font-weight:500}
+.band cite{display:block;margin-top:16px;font-family:var(--sans);font-style:normal;font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:40px;border-top:2px solid var(--navy)}
+.stat{padding:26px 22px 8px 0;border-right:1px solid var(--rule);padding-left:22px}
+.stat:first-child{padding-left:0}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(2.2rem,4vw,3rem);color:var(--navy);line-height:1;font-weight:700}
+.stat span{display:block;margin-top:10px;color:var(--slate);font-size:.98rem;line-height:1.5}
+.stat small{display:block;margin-top:8px;color:var(--quiet);font-size:.82rem}
+
+/* Plank sections */
+.plank{border-top:1px solid var(--rule)}
+.plank-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
+.plank-head .big{font-family:var(--serif);font-size:clamp(4rem,9vw,7rem);line-height:.9;color:var(--red);font-weight:700}
+.plank-head h2{font-size:clamp(2rem,4vw,2.9rem);margin-top:10px}
+.plank-head p{color:var(--slate);margin:16px 0 0}
+.planks{list-style:none;margin:0;padding:0;border-top:2px solid var(--navy)}
+.planks li{padding:18px 0;border-bottom:1px solid var(--rule)}
+.planks b{display:block;font-family:var(--serif);font-size:1.25rem;color:var(--navy);font-weight:600;margin-bottom:4px}
+.planks span{color:var(--slate)}
+.talk{margin-top:26px;background:var(--navy);color:#fff;padding:22px 24px;font-family:var(--serif);font-size:1.25rem;line-height:1.4;border-left:6px solid var(--red)}
+.talk small{display:block;font-family:var(--sans);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+
+/* Roadmap */
+.road{background:#fff;border:2px solid var(--navy);margin-top:40px}
+.road-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding:26px 26px 10px}
+.road-top label{font-weight:700;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--quiet)}
+.road-year{font-family:var(--serif);font-size:clamp(2.6rem,6vw,3.8rem);line-height:1;color:var(--navy);font-weight:700}
+.road-hours{text-align:right}
+.road-hours b{font-family:var(--serif);font-size:clamp(2.6rem,6vw,3.8rem);line-height:1;color:var(--red);font-weight:700}
+.road-hours span{display:block;font-size:.85rem;color:var(--quiet);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.road input[type=range]{width:calc(100% - 52px);margin:8px 26px 4px;accent-color:var(--red);height:28px}
+.ticks{display:flex;justify-content:space-between;margin:0 26px;font-size:.8rem;color:var(--quiet);font-weight:600}
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:24px 26px 8px}
+.day{border:1px solid var(--rule);height:120px;position:relative;background:var(--paper)}
+.day i{position:absolute;left:0;right:0;bottom:0;background:var(--navy);transition:height .35s ease}
+.day em{position:absolute;top:6px;left:8px;font-style:normal;font-size:.78rem;font-weight:700;letter-spacing:.08em;color:#fff;z-index:1;mix-blend-mode:difference}
+.day.off i{background:transparent}
+.day.off{background:repeating-linear-gradient(135deg,#fbecec 0 8px,#fff 8px 16px);border-color:#e7b9bb}
+.day.off::after{content:"Off";position:absolute;inset:auto 0 10px;text-align:center;font-family:var(--serif);font-weight:700;color:var(--red)}
+.road-note{padding:14px 26px 26px;color:var(--slate)}
+.road-note b{color:var(--navy)}
+.phases{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--navy)}
+.phase{display:flex;flex-direction:column;justify-content:flex-start;padding:20px 20px 22px;border-right:1px solid var(--rule);cursor:pointer;background:#fff;text-align:left;font:inherit;color:inherit;border-top:0;border-bottom:0;border-left:0}
+.phase:last-child{border-right:0}
+.phase.on{background:var(--paper2)}
+.phase small{display:block;font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.phase b{display:block;font-family:var(--serif);font-size:1.2rem;margin:4px 0 6px;color:var(--navy)}
+.phase span{font-size:.95rem;color:var(--slate);line-height:1.5;display:block}
+
+.service{margin-top:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--rule);background:#fff}
+.service div{padding:18px 18px 20px;border-right:1px solid var(--rule)}
+.service div:last-child{border-right:0}
+.service b{display:block;color:var(--navy);font-family:var(--serif);font-size:1.1rem;margin-bottom:4px}
+.service span{font-size:.95rem;color:var(--slate)}
+
+/* Math check */
+.math{background:var(--navy);color:#fff}
+.math .sub{color:#cfd6ea}
+.math .h2{color:#fff}
+.math .kicker{color:#f1a3a7}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;margin-top:40px;border:2px solid rgba(255,255,255,.25)}
+.calc-in{padding:26px;border-right:2px solid rgba(255,255,255,.25)}
+.calc-in label{display:block;font-weight:700;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;color:#cfd6ea;margin:0 0 6px}
+.calc-in .row{margin-bottom:22px}
+.calc-in output{font-family:var(--serif);font-size:1.6rem;font-weight:700;color:#fff}
+.calc-in input{width:100%;accent-color:#f1a3a7}
+.calc-out{padding:26px}
+.calc-out .need,.calc-out .have{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(255,255,255,.2);padding:10px 0}
+.calc-out b{font-family:var(--serif);font-size:2rem}
+.meter{height:14px;background:rgba(255,255,255,.12);margin:22px 0 14px;position:relative}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:#f1a3a7;transition:width .3s}
+.meter u{position:absolute;top:-6px;bottom:-6px;width:3px;background:#fff;text-decoration:none}
+.verdict{font-family:var(--serif);font-size:1.35rem;line-height:1.35}
+.fine{font-size:.88rem;color:#aeb7d1;margin-top:14px}
+
+/* Tough questions */
+.qa{margin-top:36px;border-top:2px solid var(--navy)}
+.qa details{border-bottom:1px solid var(--rule);background:transparent}
+.qa summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-family:var(--serif);font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:600;color:var(--navy);position:relative}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:1.8rem;color:var(--red);font-family:var(--sans);font-weight:400}
+.qa details[open] summary::after{content:"\2212"}
+.qa .ans{padding:0 0 22px;color:var(--slate);max-width:70ch}
+.qa .ans p{margin:0 0 10px}
+.qa .ans .reply{border-left:4px solid var(--red);padding-left:14px;color:var(--ink)}
+
+/* Stump speech */
+.stump{background:var(--paper2)}
+.speech{font-family:var(--serif);font-size:clamp(1.35rem,2.6vw,1.9rem);line-height:1.45;max-width:36ch;margin:24px 0 0;color:var(--navy)}
+.slogans{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.slogans span{background:#fff;border:2px solid var(--navy);padding:10px 16px;font-weight:700;color:var(--navy)}
+
+/* Sources */
+.sources ol{padding-left:1.2em;color:var(--slate);font-size:.98rem;max-width:80ch}
+.sources li{margin-bottom:8px}
+footer{background:var(--navy);color:#cfd6ea;padding:28px 0;font-size:.92rem;border-top:4px solid var(--red)}
+footer a{color:#fff}
+
+@media (max-width:860px){
+  .promises,.stats,.phases,.service,.calc{grid-template-columns:1fr}
+  .promise,.phase,.service div{border-right:0;border-bottom:2px solid var(--navy)}
+  .service div{border-bottom:1px solid var(--rule)}
+  .promise:last-child,.phase:last-child,.service div:last-child{border-bottom:0}
+  .stat{border-right:0;border-bottom:1px solid var(--rule);padding:20px 0}
+  .plank-grid{grid-template-columns:1fr}
+  .calc-in{border-right:0;border-bottom:2px solid rgba(255,255,255,.25)}
+  .day{height:90px}
+  .week{gap:5px;padding:20px 16px 6px}
+  .road-top{padding:20px 16px 8px}
+  .road input[type=range]{width:calc(100% - 32px);margin:8px 16px 4px}
+  .ticks{margin:0 16px}
+  .road-note{padding:12px 16px 20px}
+  .bar nav{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="home-link" href="../"><img src="../monogram.png" alt="">SethMitzel.com</a>
+    <nav aria-label="On this page">
+      <a href="#promises">Promises</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#math">The math</a>
+      <a href="#questions">Tough questions</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="wrap">
+      <span class="eyebrow">A platform for the AI age</span>
+      <h1 id="title">Contract for the <em>Future</em></h1>
+      <p class="lede">When technology makes America more productive, Americans should get more of their lives back.</p>
+      <div class="stars" aria-label="Three promises">
+        <span>The AI Dividend</span><span>The 32-Hour Week</span><span>One Salary Is Enough</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="promises" aria-labelledby="promises-title">
+    <div class="wrap">
+      <p class="kicker">Three promises, one contract</p>
+      <h2 class="h2" id="promises-title">Share the gains. Shorten the week. Make one paycheck enough.</h2>
+      <p class="sub">AI is going to make this country richer. The only question is who gets the gains. This contract says regular Americans do, in time and in money, with dates and check-ins you can hold us to.</p>
+      <div class="promises">
+        <article class="promise">
+          <div class="num">01</div>
+          <h3>The AI Dividend</h3>
+          <p>AI-driven growth is treated as a national asset, built on public research, public data and public infrastructure. A share of it comes back to every citizen.</p>
+          <a href="#dividend">Read the plan &rarr;</a>
+        </article>
+        <article class="promise">
+          <div class="num">02</div>
+          <h3>The 32-Hour Week</h3>
+          <p>Over eight years, by 2034, move the standard full-time week from 40 hours to 32, with no cut in pay, phased in so businesses can plan for it.</p>
+          <a href="#week">Read the plan &rarr;</a>
+        </article>
+        <article class="promise">
+          <div class="num">03</div>
+          <h3>One Salary Is Enough</h3>
+          <p>A family should be able to live on one full-time income if they choose to, so a parent can stay home, care for family, or just breathe.</p>
+          <a href="#salary">Read the plan &rarr;</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="band">
+    <div class="wrap">
+      <blockquote>"The machines got faster. Your week should get shorter."<cite>Contract for the Future</cite></blockquote>
+    </div>
+  </div>
+
+  <section aria-labelledby="why-title">
+    <div class="wrap">
+      <p class="kicker">Why now</p>
+      <h2 class="h2" id="why-title">Productivity keeps climbing. Life isn't getting easier.</h2>
+      <p class="sub">Workers produce far more per hour than a generation ago, but many families need two incomes just to stay afloat. AI is about to speed that productivity up again. Now is the time to decide where the gains go.</p>
+      <div class="stats">
+        <div class="stat"><b>$145K</b><span>Income a family with kids needs to be economically secure.</span><small>Urban Institute, 2026</small></div>
+        <div class="stat"><b>$128.7K</b><span>Median income for a married-couple household. Two incomes, and still short.</span><small>U.S. Census, 2024</small></div>
+        <div class="stat"><b>90%+</b><span>Share of companies in the big UK four-day-week trial that kept the schedule.</span><small>UK pilot, 61 companies</small></div>
+        <div class="stat"><b>0.4&ndash;0.9</b><span>Points a year AI could add to labor productivity growth over the next decade.</span><small>OECD estimate</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plank" id="dividend" aria-labelledby="p1">
+    <div class="wrap plank-grid">
+      <div class="plank-head">
+        <div class="big">01</div>
+        <h2 id="p1">The AI Dividend</h2>
+        <p>America already does this with natural resources. Alaska pays every resident a yearly dividend from its oil wealth. AI-driven growth should work the same way: a national resource whose returns belong partly to the people who made it possible.</p>
+      </div>
+      <div>
+        <ul class="planks">
+          <li><b>American Future Fund</b><span>A national investment fund seeded by a small levy on large-scale AI profits or computing, plus a share of federal revenue growth tied to AI productivity. Invested for the long run, like a sovereign wealth fund.</span></li>
+          <li><b>Yearly citizen dividend</b><span>Fund earnings paid out every year to every adult citizen. It starts small and grows as the fund grows.</span></li>
+          <li><b>Worker ownership incentives</b><span>Tax breaks for companies that give employees equity or profit-sharing when AI boosts their output.</span></li>
+          <li><b>Transition guarantee</b><span>Retraining stipends and wage insurance for workers whose jobs are replaced by automation.</span></li>
+        </ul>
+        <div class="talk"><small>Talking point</small>"Your tax dollars funded the research. Your data trained the models. You deserve a cut of what they produce."</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plank" id="week" aria-labelledby="p2">
+    <div class="wrap">
+      <div class="plank-grid">
+        <div class="plank-head">
+          <div class="big">02</div>
+          <h2 id="p2">The 32-Hour Week by 2034</h2>
+          <p>Phase it in on a schedule businesses can plan around, the same way the 40-hour week was phased in after 1938.</p>
+        </div>
+        <div>
+          <ul class="planks">
+            <li><b>How it works</b><span>The law doesn't ban longer hours. It moves the overtime line under the Fair Labor Standards Act from 40 hours to 32, so work past 32 pays time-and-a-half. Businesses choose whether that's four 8-hour days or another setup.</span></li>
+            <li><b>No pay cut</b><span>Employers can't cut pay or benefits because the standard week got shorter.</span></li>
+            <li><b>Sector check-ins</b><span>Every year, the productivity data gets reviewed. If a sector isn't ready, its next step pauses.</span></li>
+          </ul>
+          <div class="talk"><small>Talking point</small>"Henry Ford gave his workers a 40-hour week in 1926 because it made them better workers. A century later, it's time for the next step."</div>
+        </div>
+      </div>
+
+      <div class="road" id="roadmap" aria-labelledby="road-title">
+        <div class="road-top">
+          <div>
+            <label for="year" id="road-title">Slide through the roadmap</label>
+            <div class="road-year" id="yearOut">2027</div>
+          </div>
+          <div class="road-hours"><b id="hoursOut">40</b><span>Hour standard week</span></div>
+        </div>
+        <input type="range" id="year" min="2027" max="2034" step="1" value="2027" aria-describedby="phaseNote">
+        <div class="ticks" aria-hidden="true"><span>2027</span><span>2029</span><span>2031</span><span>2034</span></div>
+        <div class="week" aria-hidden="true">
+          <div class="day"><em>MON</em><i></i></div>
+          <div class="day"><em>TUE</em><i></i></div>
+          <div class="day"><em>WED</em><i></i></div>
+          <div class="day"><em>THU</em><i></i></div>
+          <div class="day"><em>FRI</em><i></i></div>
+        </div>
+        <p class="road-note" id="phaseNote" aria-live="polite"></p>
+        <div class="phases" role="group" aria-label="Phases">
+          <button class="phase" data-year="2027"><small>2027&ndash;2028</small><b>Pilot and prove it</b><span>Grants and tax credits for businesses that try 32-hour weeks with no pay cut. Federal agencies run pilots. Results are public.</span></button>
+          <button class="phase" data-year="2029"><small>2029&ndash;2030</small><b>Lower the line to 38</b><span>Overtime starts after 38 hours. Small businesses get an extra year.</span></button>
+          <button class="phase" data-year="2031"><small>2031&ndash;2032</small><b>Lower it to 35</b><span>More support for health care, service and manufacturing employers.</span></button>
+          <button class="phase" data-year="2033"><small>2033&ndash;2034</small><b>Reach 32</b><span>The standard full-time week becomes 32 hours. Overtime after 32.</span></button>
+        </div>
+      </div>
+
+      <h3 style="font-size:1.6rem;margin-top:48px">The service jobs plan (the hard part, said out loud)</h3>
+      <p class="sub">Hospitals, restaurants, stores, trucking and factories can't just get more done in fewer hours, because someone has to be on shift. For them:</p>
+      <div class="service">
+        <div><b>Staggered schedules</b><span>Four-day rotations, so not everyone is off on Friday.</span></div>
+        <div><b>Hiring credit</b><span>A temporary payroll tax credit to help cover extra hiring.</span></div>
+        <div><b>Small business time</b><span>A longer phase-in for businesses under 50 employees.</span></div>
+        <div><b>A pause button</b><span>If a sector's data says it isn't ready, its next step waits.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plank" id="salary" aria-labelledby="p3">
+    <div class="wrap plank-grid">
+      <div class="plank-head">
+        <div class="big">03</div>
+        <h2 id="p3">One Salary Is Enough</h2>
+        <p>The goal isn't to make anyone stay home. It's to make it a real choice again. That means going after the three big costs families can't control: housing, child care and health care.</p>
+      </div>
+      <div>
+        <ul class="planks">
+          <li><b>Build more homes</b><span>Federal incentives tied to local zoning reform, faster permits and starter-home construction. Lower housing costs are the biggest lever there is.</span></li>
+          <li><b>Family Choice Credit</b><span>A bigger child tax credit that pays the same whether a family uses daycare or a parent stays home, so staying home isn't punished.</span></li>
+          <li><b>Lower health costs</b><span>Cap out-of-pocket costs for families and make coverage portable, so it isn't tied to a second job.</span></li>
+          <li><b>Fair taxes for one-income homes</b><span>One-income households shouldn't pay more than two-income households earning the same total.</span></li>
+          <li><b>Pay that keeps up</b><span>Federal contracting preferences for companies whose wages keep pace with productivity growth.</span></li>
+        </ul>
+        <div class="talk"><small>Talking point</small>"Your parents could raise a family on one paycheck. Your kids should be able to too."</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="math" id="math" aria-labelledby="math-title">
+    <div class="wrap">
+      <p class="kicker">Check the math</p>
+      <h2 class="h2" id="math-title">Can productivity really grow enough?</h2>
+      <p class="sub">Going from 40 hours to 32 with no pay cut means each hour has to produce about 25% more. Move the sliders to see whether the growth gets there by 2034.</p>
+      <div class="calc">
+        <div class="calc-in">
+          <div class="row">
+            <label for="base">Normal productivity growth per year</label>
+            <output id="baseOut">1.7%</output>
+            <input type="range" id="base" min="0.5" max="3" step="0.1" value="1.7">
+          </div>
+          <div class="row">
+            <label for="ai">Extra growth from AI per year</label>
+            <output id="aiOut">0.6%</output>
+            <input type="range" id="ai" min="0" max="3" step="0.1" value="0.6">
+          </div>
+          <div class="row" style="margin-bottom:0">
+            <label for="yrs">Years to get there</label>
+            <output id="yrsOut">8 years</output>
+            <input type="range" id="yrs" min="4" max="15" step="1" value="8">
+          </div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div class="need"><span>Needed for a 32-hour week</span><b>25%</b></div>
+          <div class="have"><span>Growth you'd get</span><b id="haveOut">20%</b></div>
+          <div class="meter" aria-hidden="true"><i id="bar"></i><u style="left:80%"></u></div>
+          <p class="verdict" id="verdict"></p>
+          <p class="fine">U.S. labor productivity usually grows around 1.5% to 2% a year. The OECD puts AI's added boost at about 0.4 to 0.9 points a year. Growth compounds year over year. The white line marks the 25% target.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions" aria-labelledby="q-title">
+    <div class="wrap">
+      <p class="kicker">Honest answers</p>
+      <h2 class="h2" id="q-title">The tough questions</h2>
+      <p class="sub">A plan this big will get hit hard. Here's the strongest pushback, and how we'd answer it.</p>
+      <div class="qa">
+        <details open>
+          <summary>"You can't spend the same gains twice."</summary>
+          <div class="ans"><p>This is the biggest tension in the plan. If all the productivity growth goes to shorter hours, there's less left for higher pay, and higher pay is part of what makes one-salary living possible.</p><p class="reply">That's why Promise 3 leans so hard on lowering housing, child care and health costs. One salary goes further when the biggest bills shrink, not just when paychecks grow.</p></div>
+        </details>
+        <details>
+          <summary>"Small businesses will get crushed."</summary>
+          <div class="ans"><p>Critics say higher overtime costs will force small employers to cut jobs or raise prices.</p><p class="reply">Small businesses get a longer phase-in, a hiring credit, and a pause button if the numbers say they aren't ready.</p></div>
+        </details>
+        <details>
+          <summary>"Who pays for the AI Dividend?"</summary>
+          <div class="ans"><p>Opponents say a levy on AI profits will push companies and investment overseas and slow the very growth it's trying to share.</p><p class="reply">The levy has to stay modest and competitive with other countries. The goal is a share of the upside, not a tax that kills it.</p></div>
+        </details>
+        <details>
+          <summary>"Government shouldn't set work hours."</summary>
+          <div class="ans"><p>Many believe these choices belong to employers and workers, not Washington.</p><p class="reply">Washington set the 40-hour week in 1938. This updates the same law for a much more productive economy, and still lets people work more if they want to.</p></div>
+        </details>
+        <details>
+          <summary>"What if AI doesn't deliver?"</summary>
+          <div class="ans"><p>Forecasts vary wildly, from huge growth booms to barely any boost over a decade.</p><p class="reply">Every step is tied to real data. If the productivity isn't there, the next step waits. That's the difference between a contract and a wish list.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="stump" aria-labelledby="stump-title">
+    <div class="wrap">
+      <p class="kicker">In 30 seconds</p>
+      <h2 class="h2" id="stump-title">The whole thing, out loud</h2>
+      <p class="speech">"AI is going to make this country richer than ever. The only question is who gets the gains. We say you do. A dividend from the growth you helped build. A 32-hour week by 2034 with no pay cut. And an economy where one paycheck can raise a family again. That's not a dream. That's a contract."</p>
+      <div class="slogans" aria-label="Slogans">
+        <span>Work less. Live more. Share the gains.</span>
+        <span>Your productivity. Your dividend.</span>
+        <span>A contract, not a promise.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sources" aria-labelledby="src-title">
+    <div class="wrap">
+      <p class="kicker">Sources</p>
+      <h2 class="h2" id="src-title" style="font-size:1.8rem">Where the numbers come from</h2>
+      <ol>
+        <li><a href="https://www.cbsnews.com/news/income-needed-get-ahead-145k-half-americans-study/" target="_blank" rel="noopener">CBS News: Urban Institute study on the income families need ($145,000) and Census married-couple median income</a></li>
+        <li><a href="https://www.weforum.org/stories/2023/03/four-day-work-week-uk-trial/" target="_blank" rel="noopener">World Economic Forum: results of the UK four-day week trial</a></li>
+        <li><a href="https://www.oecd.org/en/publications/miracle-or-myth-assessing-the-macroeconomic-productivity-gains-from-artificial-intelligence_b524a072-en.html" target="_blank" rel="noopener">OECD: Miracle or Myth? Assessing the macroeconomic productivity gains from AI</a></li>
+        <li><a href="https://www.imf.org/annual-report/2026/in-focus/ai-deployment-and-disruption/" target="_blank" rel="noopener">IMF: AI deployment and disruption (2026)</a></li>
+        <li><a href="https://www.newsweek.com/new-bill-32-hour-work-week-how-it-would-work-12431766" target="_blank" rel="noopener">Newsweek: the 32-hour workweek bill reintroduced in Congress (Sept. 2026)</a></li>
+        <li><a href="https://www.aol.com/finance/report-reveals-much-families-state-140000108.html" target="_blank" rel="noopener">CNBC Make It (via AOL): what a single-income family needs to earn in each state</a></li>
+        <li><a href="https://www.npr.org/2026/05/28/nx-s1-5836525/affordability-report-brookings-inflation-wages" target="_blank" rel="noopener">NPR: Brookings report on how close households are to the financial edge</a></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Contract for the Future &middot; <a href="../">Back to SethMitzel.com</a> &middot; &copy; 2026 Seth Mitzel</div>
+</footer>
+
+<script>
+(function(){
+  // Roadmap: overtime line by year
+  var plan = {2027:40,2028:40,2029:38,2030:38,2031:35,2032:35,2033:32,2034:32};
+  var notes = {
+    2027:"<b>Pilot and prove it.</b> The standard week is still 40 hours. Businesses that try 32 hours with no pay cut get grants and tax credits, and the results are published.",
+    2028:"<b>Pilot and prove it.</b> Pilots wrap up and the data comes in. Still 40 hours on the books.",
+    2029:"<b>Overtime after 38 hours.</b> Small businesses get an extra year before this kicks in.",
+    2030:"<b>Overtime after 38 hours.</b> First yearly check-in: any sector that isn't ready pauses here.",
+    2031:"<b>Overtime after 35 hours.</b> More support for health care, service and manufacturing employers.",
+    2032:"<b>Overtime after 35 hours.</b> Another check-in on the productivity numbers.",
+    2033:"<b>Overtime after 32 hours.</b> The standard full-time week is now 32 hours.",
+    2034:"<b>Contract fulfilled.</b> A 32-hour standard week with no pay cut. Four 8-hour days, or whatever schedule works."
+  };
+  var slider=document.getElementById('year'), yOut=document.getElementById('yearOut'), hOut=document.getElementById('hoursOut'),
+      note=document.getElementById('phaseNote'), days=[].slice.call(document.querySelectorAll('.day')),
+      phases=[].slice.call(document.querySelectorAll('.phase'));
+  function draw(){
+    var y=+slider.value, h=plan[y];
+    yOut.textContent=y; hOut.textContent=h; note.innerHTML=notes[y];
+    // Spread the hours over the week: 8 hours a day until the hours run out.
+    var left=h;
+    days.forEach(function(d,i){
+      var dh=Math.min(8,Math.max(0,left)); left-=dh;
+      d.classList.toggle('off',dh===0);
+      d.querySelector('i').style.height=(dh/8*100)+'%';
+    });
+    phases.forEach(function(p){var s=+p.dataset.year;p.classList.toggle('on',y>=s&&y<=s+1);p.setAttribute('aria-pressed',y>=s&&y<=s+1);});
+  }
+  slider.addEventListener('input',draw);
+  phases.forEach(function(p){p.addEventListener('click',function(){slider.value=p.dataset.year;draw();});});
+  draw();
+
+  // Productivity math
+  var base=document.getElementById('base'), ai=document.getElementById('ai'), yrs=document.getElementById('yrs');
+  function calc(){
+    var b=+base.value, a=+ai.value, n=+yrs.value;
+    document.getElementById('baseOut').textContent=b.toFixed(1)+'%';
+    document.getElementById('aiOut').textContent=a.toFixed(1)+'%';
+    document.getElementById('yrsOut').textContent=n+' years';
+    var g=Math.round((Math.pow(1+(b+a)/100,n)-1)*100);
+    document.getElementById('haveOut').textContent=g+'%';
+    // Bar: 0 to 31.25% so the 25% target sits at 80%
+    document.getElementById('bar').style.width=Math.min(100,g/31.25*100)+'%';
+    var v;
+    if(g>=25) v="Enough. Hours can drop to 32 with no pay cut"+(g>=30?", with some growth left over for raises.":", but there's little left over for raises.");
+    else if(g>=20) v="Close, but short. The 32-hour target would need a longer timeline or the sector pause buttons.";
+    else v="Not enough. At this pace a 32-hour week would mean lower output or lower pay.";
+    document.getElementById('verdict').textContent=v;
+  }
+  [base,ai,yrs].forEach(function(el){el.addEventListener('input',calc);});
+  calc();
+})();
+</script>
+</body>
+</html>
