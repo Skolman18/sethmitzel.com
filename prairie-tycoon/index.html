@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Keep this site out of Google and other search engines (site rule). -->
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Prairie Tycoon: Build It Small. Think Big.</title>
+<meta name="description" content="Prairie Tycoon is an American business empire simulation in development. Start with a small business in Bismarck, North Dakota, and build toward real estate, dealerships, oil fields, casinos and a nationwide holding company.">
+<meta name="theme-color" content="#1e3a2b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prairie Tycoon: Build It Small. Think Big.">
+<meta property="og:description" content="An American business empire simulation in development. Start small in Bismarck, North Dakota. Build an empire.">
+<meta property="og:url" content="https://sethmitzel.com/prairie-tycoon/">
+<meta property="og:image" content="https://sethmitzel.com/shot-prairie-tycoon.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Prairie Tycoon: project page.
+   Forest green, ivory, charcoal, muted gold. Square edges, serif headlines. */
+:root{
+  --forest:#1e3a2b; --forest2:#29503b; --forest3:#14271d;
+  --ivory:#f5f0e4; --ivory2:#ece4d2; --paper:#faf7ef;
+  --char:#24262b; --char2:#30333a;
+  --gold:#b8913a; --gold-l:#dcc07c; --gold-d:#7d5f1c;
+  --earth:#8a6a45; --sage:#7d9473; --sky:#c9d6d0;
+  --ink:#1d221e; --muted:#555a52; --rule:#d6ccb6;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--sans);font-size:1.05rem;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.12;margin:0}
+p{margin:0 0 1em}
+a{color:var(--gold-d)}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* Top bar */
+.bar{background:var(--forest3);color:var(--ivory);border-bottom:1px solid rgba(220,192,124,.35);position:sticky;top:0;z-index:20}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px}
+.bar a{color:var(--ivory);text-decoration:none}
+.home-link{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.02rem;white-space:nowrap}
+.home-link img{height:24px;width:auto;display:block;filter:brightness(0) invert(1)}
+.bar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.bar nav::-webkit-scrollbar{display:none}
+.bar nav a{font-size:.78rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:7px 9px;opacity:.82;white-space:nowrap}
+.bar nav a:hover{opacity:1;background:var(--forest2)}
+@media (max-width:860px){.bar nav{display:none}}
+
+/* Shared section bits */
+section{padding:clamp(60px,8vw,104px) 0}
+.kicker{font-size:.76rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-d);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor}
+.dark .kicker{color:var(--gold-l)}
+h2{font-size:clamp(2rem,4.6vw,3.3rem);letter-spacing:-.01em;max-width:20ch}
+.lede{font-family:var(--serif);font-size:clamp(1.15rem,1.9vw,1.4rem);line-height:1.45;color:var(--muted);max-width:44ch;margin-top:18px}
+.dark{background:var(--forest);color:var(--ivory)}
+.dark .lede{color:#cfd8cf}
+.charcoal{background:var(--char);color:var(--ivory)}
+.charcoal .lede{color:#c9c7c0}
+.charcoal .kicker{color:var(--gold-l)}
+.paper{background:var(--paper)}
+.head-row{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:clamp(30px,4vw,48px)}
+@media (min-width:1000px){
+  .head-row{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);column-gap:56px;align-items:end}
+  .head-row>.kicker{grid-column:1/-1}
+  .head-row>h2{grid-column:1;grid-row:2/span 3}
+  .head-row>*:not(.kicker):not(h2){grid-column:2}
+  .head-row .lede{margin-top:0}
+}
+.note{font-size:.84rem;color:var(--muted);font-style:italic}
+.dark .note,.charcoal .note{color:#b9c2b8}
+.tag{display:inline-block;white-space:nowrap;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border:1px solid currentColor}
+
+/* HERO */
+.hero{background:var(--forest);color:var(--ivory);padding:0;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(0deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/48px 48px;pointer-events:none}
+.hero .wrap:not(.facts-wrap){position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:center;padding-top:clamp(40px,6vw,80px);padding-bottom:clamp(36px,5vw,64px)}
+.status{display:inline-flex;align-items:center;gap:9px;font-size:.74rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--forest3);background:var(--gold-l);padding:7px 12px;margin-bottom:26px}
+.status::before{content:"";width:8px;height:8px;background:var(--forest3);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.hero h1{font-size:clamp(3.1rem,7.4vw,6.2rem);letter-spacing:.01em;line-height:.95;font-weight:700}
+.hero h1 span{display:block;color:var(--gold-l)}
+.hero .tagline{font-family:var(--serif);font-style:italic;font-size:clamp(1.35rem,2.4vw,1.9rem);margin:18px 0 26px;color:var(--ivory)}
+.hero .copy p{color:#d5ddd4;max-width:46ch}
+.hero .copy p.strong{color:var(--ivory);font-family:var(--serif);font-size:1.18rem;border-left:2px solid var(--gold);padding-left:14px;margin-top:22px}
+.city-box{position:relative}
+.city-toggle{display:flex;gap:0;margin:0 0 10px auto;width:max-content;border:1px solid rgba(220,192,124,.5)}
+.city-toggle button{background:transparent;border:0;color:var(--ivory);padding:8px 14px;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.city-toggle button[aria-pressed="true"]{background:var(--gold-l);color:var(--forest3)}
+#city{width:100%;height:auto;display:block}
+.city-cap{font-size:.8rem;color:#aebbad;text-align:right;margin-top:4px}
+#city .rise{animation:rise .55s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.facts-wrap{position:relative}
+.hero-facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(220,192,124,.3);position:relative}
+.hero-facts div{padding:18px 18px 22px 0}
+.hero-facts b{display:block;font-family:var(--serif);font-size:1.5rem;color:var(--gold-l);font-weight:600}
+.hero-facts span{font-size:.85rem;color:#c3cec2}
+@media (max-width:900px){
+  .hero .wrap:not(.facts-wrap){grid-template-columns:1fr}
+  .city-toggle{margin-left:0}
+  .city-cap{text-align:left}
+  .hero-facts{grid-template-columns:repeat(2,1fr)}
+}
+
+/* BISMARCK */
+.bis-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:start}
+.map-frame{background:var(--paper);border:1px solid var(--rule);padding:10px}
+.map-frame svg{display:block;width:100%;height:auto}
+.factors{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
+.factor{background:transparent;border:0;border-bottom:1px solid var(--rule);text-align:left;padding:14px 12px 14px 0;display:flex;flex-direction:column;gap:2px}
+.factor:nth-child(odd){border-right:1px solid var(--rule)}
+.factor:nth-child(even){padding-left:14px}
+.factor b{font-family:var(--serif);font-size:1.06rem;font-weight:600}
+.factor span{font-size:.86rem;color:var(--muted);display:none}
+.factor[aria-expanded="true"]{background:var(--ivory2)}
+.factor[aria-expanded="true"] span{display:block}
+.factor b::after{content:" +";color:var(--gold-d);font-family:var(--sans)}
+.factor[aria-expanded="true"] b::after{content:" –"}
+.expand{margin-top:clamp(40px,5vw,64px);border-top:1px solid var(--rule);padding-top:clamp(28px,3vw,40px)}
+.expand-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:center}
+.waves{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--char);width:max-content;max-width:100%;margin:18px 0 14px}
+.waves button{background:transparent;border:0;border-right:1px solid var(--char);padding:9px 13px;font-size:.8rem;font-weight:700;letter-spacing:.06em}
+.waves button:last-child{border-right:0}
+.waves button[aria-pressed="true"]{background:var(--char);color:var(--ivory)}
+#wave-text{min-height:3.2em;color:var(--muted)}
+#usmap{width:100%;height:auto;display:block;background:var(--paper);border:1px solid var(--rule)}
+#usmap .city circle{transition:r .35s ease,fill .35s ease,opacity .35s}
+#usmap .city text{transition:opacity .35s}
+@media (max-width:900px){.bis-grid,.expand-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.factors{grid-template-columns:1fr}.factor:nth-child(odd){border-right:0}.factor:nth-child(even){padding-left:0}}
+
+/* START SMALL */
+.capital{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:22px}
+.capital b{font-family:var(--mono);font-size:clamp(2.2rem,5vw,3.4rem);color:var(--gold-l);font-weight:600}
+.capital span{color:#c9d3c8}
+.biz-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.biz-list{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(220,192,124,.3)}
+.biz-list button{background:transparent;border:0;border-bottom:1px solid rgba(220,192,124,.22);color:var(--ivory);text-align:left;padding:13px 10px 13px 0;font-size:.98rem;display:flex;gap:10px;align-items:baseline}
+.biz-list button small{font-family:var(--mono);font-size:.72rem;color:var(--gold-l);opacity:.8}
+.biz-list button:hover{color:var(--gold-l)}
+.biz-list button[aria-pressed="true"]{color:var(--forest3);background:var(--gold-l);padding-left:10px}
+.biz-list button[aria-pressed="true"] small{color:var(--forest3)}
+.biz-panel{background:var(--forest3);border:1px solid rgba(220,192,124,.3);padding:clamp(20px,3vw,32px)}
+.biz-panel h3{font-size:clamp(1.6rem,3vw,2.1rem)}
+.biz-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(220,192,124,.25);margin:18px 0 20px}
+.biz-meta div{background:var(--forest3);padding:10px 10px 10px 0}
+.biz-meta div+div{padding-left:12px}
+.biz-meta small{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb09e}
+.biz-meta b{font-weight:600;font-size:.95rem}
+.biz-panel h4{font-family:var(--sans);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-l);margin:0 0 8px}
+.biz-panel ul{margin:0 0 18px;padding:0;list-style:none;columns:2;column-gap:24px}
+.biz-panel li{padding:4px 0 4px 16px;position:relative;break-inside:avoid;color:#d6dfd5;font-size:.95rem}
+.biz-panel li::before{content:"";position:absolute;left:0;top:.8em;width:7px;height:1px;background:var(--gold-l)}
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);margin-top:clamp(36px,5vw,56px);border-top:1px solid rgba(220,192,124,.35)}
+.ladder div{padding:16px 14px 0 0;position:relative}
+.ladder div::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;background:var(--gold-l)}
+.ladder b{display:block;font-family:var(--serif);font-size:1.08rem;margin:6px 0 4px}
+.ladder small{font-family:var(--mono);font-size:.72rem;color:var(--gold-l)}
+.ladder p{font-size:.88rem;color:#c4cfc3;margin:0}
+@media (max-width:900px){.biz-layout{grid-template-columns:1fr}.ladder{grid-template-columns:1fr 1fr}.ladder div{padding-bottom:16px}}
+@media (max-width:520px){.biz-list{grid-template-columns:1fr}.biz-panel ul{columns:1}.biz-meta{grid-template-columns:1fr}.biz-meta div+div{padding-left:0}.ladder{grid-template-columns:1fr}}
+
+/* INDUSTRIES */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filters button{background:transparent;border:1px solid var(--char);padding:8px 14px;font-size:.82rem;font-weight:600}
+.filters button[aria-pressed="true"]{background:var(--char);color:var(--ivory)}
+.ind-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.ind{background:var(--paper);display:flex;flex-direction:column;min-width:0}
+.ind[hidden]{display:none}
+.ind-art{height:96px;background:var(--ivory2);border-bottom:1px solid var(--rule);overflow:hidden}
+.ind-art svg{display:block;width:100%;height:100%}
+.ind-body{padding:16px 16px 18px;display:flex;flex-direction:column;flex:1}
+.ind-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.ind-letter{font-family:var(--serif);font-size:1.5rem;color:var(--gold-d);font-weight:600;line-height:1}
+.ind .tag{color:var(--muted)}
+.ind h3{font-size:1.22rem;margin-bottom:6px}
+.ind p{font-size:.9rem;color:var(--muted);margin:0 0 12px}
+.ind .own{font-size:.84rem;color:var(--ink);margin:0 0 14px}
+.ind .more{margin-top:auto;background:transparent;border:0;border-top:1px solid var(--rule);text-align:left;padding:10px 0 0;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.ind-detail{display:none;border-top:1px solid var(--rule);padding:14px 0 0;margin-top:10px}
+.ind.open .ind-detail{display:block}
+.ind.open{grid-column:span 2}
+.ind-detail h4{font-family:var(--sans);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.ind-detail ul,.ind-detail ol{margin:0 0 12px;padding-left:18px;font-size:.9rem}
+.ind-detail ol li{margin-bottom:3px}
+@media (max-width:1000px){.ind-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.ind-grid{grid-template-columns:1fr}.ind.open{grid-column:auto}}
+
+/* OIL */
+.oil-art{border:1px solid #474a52;background:#1b1d21;margin-bottom:clamp(20px,3vw,32px)}
+.oil-art svg{display:block;width:100%;height:auto}
+#oil .hl{transition:opacity .3s ease}
+#oil.stepping .hl{opacity:.45}
+#oil.stepping .hl.on{opacity:1}
+.oil-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,3vw,40px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;border-top:1px solid #474a52}
+.steps li{border-bottom:1px solid #474a52}
+.steps button{width:100%;background:transparent;border:0;text-align:left;padding:12px 0;display:grid;grid-template-columns:44px 1fr;align-items:baseline;color:var(--ivory)}
+.steps button .n{font-family:var(--mono);font-size:.8rem;color:var(--gold-l)}
+.steps button .t{font-family:var(--serif);font-size:1.08rem}
+.steps button[aria-pressed="true"]{background:#30333a}
+.steps button[aria-pressed="true"] .t{color:var(--gold-l)}
+.step-card{background:#30333a;border:1px solid #474a52;padding:clamp(18px,3vw,28px);position:sticky;top:70px}
+.step-card h3{font-size:1.5rem;margin:6px 0 10px}
+.step-card p{color:#d2d0c9}
+.step-card small{font-family:var(--mono);color:var(--gold-l);font-size:.76rem}
+.decline{margin-top:6px;display:none}
+.decline.show{display:block}
+.risks{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#474a52;border:1px solid #474a52;margin-top:clamp(28px,4vw,44px)}
+.risks div{background:var(--char);padding:16px}
+.risks b{display:block;font-family:var(--serif);font-size:1.05rem;color:var(--gold-l);margin-bottom:4px;font-weight:600}
+.risks span{font-size:.88rem;color:#c3c1ba}
+@media (max-width:900px){.oil-layout{grid-template-columns:1fr}.step-card{position:static}.risks{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.risks{grid-template-columns:1fr}}
+
+/* CASINO */
+.resort-path{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin:8px 0 clamp(30px,4vw,48px)}
+.rp{position:relative;padding:0 10px 0 0}
+.rp-bar{height:10px;background:var(--char);margin-bottom:12px;position:relative}
+.rp:last-child .rp-bar{background:var(--gold)}
+.rp-bar::after{content:"";position:absolute;right:-1px;top:-4px;border-left:8px solid var(--ivory);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.rp:last-child .rp-bar::after{display:none}
+.rp svg{display:block;width:100%;height:70px;margin-bottom:8px}
+.rp b{display:block;font-family:var(--serif);font-size:1.02rem;line-height:1.2;font-weight:600}
+.rp small{font-size:.8rem;color:var(--muted)}
+.mech{display:grid;grid-template-columns:repeat(5,1fr);border-top:2px solid var(--char)}
+.mech div{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule)}
+.mech b{display:block;font-size:.95rem}
+.mech span{font-size:.84rem;color:var(--muted)}
+@media (max-width:1000px){.resort-path{grid-template-columns:repeat(4,1fr);row-gap:22px}.mech{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.resort-path{grid-template-columns:1fr 1fr}.mech{grid-template-columns:1fr 1fr}}
+
+/* FINANCE */
+.fin{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.fin>div{background:var(--paper);padding:clamp(16px,2.5vw,26px);min-width:0}
+.fin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fin-head h3{font-size:1.35rem}
+.fin-head p{font-size:.85rem;color:var(--muted);margin:2px 0 0}
+.illus{font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d);border:1px solid var(--gold);padding:4px 8px;white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--char);margin-bottom:12px;overflow-x:auto}
+.tabs button{background:transparent;border:0;padding:9px 12px;font-size:.84rem;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--gold)}
+table.st{width:100%;border-collapse:collapse;font-size:.92rem}
+table.st td{padding:6px 0;border-bottom:1px solid var(--ivory2)}
+table.st td:last-child{text-align:right;font-family:var(--mono);font-size:.86rem;white-space:nowrap;padding-left:10px}
+table.st tr.sub td{font-weight:700;border-bottom:1px solid var(--char)}
+table.st tr.ind1 td:first-child{padding-left:14px;color:var(--muted)}
+table.st tr.grand td{font-weight:700;border-top:2px solid var(--char);border-bottom:3px double var(--char)}
+table.st tr.hd td{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:14px;font-weight:700}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin-bottom:18px}
+.kpis div{background:var(--paper);padding:12px}
+.kpis small{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpis b{font-family:var(--mono);font-size:1.2rem;font-weight:600}
+#months{display:block;width:100%;height:auto}
+.fin-list{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(24px,3vw,36px);border-top:1px solid var(--rule)}
+.fin-list div{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule);font-size:.9rem}
+.fin-list b{display:block;font-family:var(--serif);font-size:1.02rem}
+@media (max-width:900px){.fin{grid-template-columns:1fr}.fin-list{grid-template-columns:1fr 1fr}}
+
+/* HOLDING CO */
+.hq{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.org{position:relative}
+.org-top{background:var(--gold-l);color:var(--forest3);padding:14px 16px;text-align:center;font-family:var(--serif);font-size:1.2rem;font-weight:700;max-width:340px;margin:0 auto}
+.org-top small{display:block;font-family:var(--sans);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;font-weight:700}
+.org-line{height:24px;width:1px;background:var(--gold-l);margin:0 auto}
+.subs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px solid var(--gold-l);padding-top:16px}
+.subs button{background:var(--forest3);border:1px solid rgba(220,192,124,.3);color:var(--ivory);text-align:left;padding:12px;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.subs button small{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#9fb09e}
+.subs button b{font-family:var(--serif);font-weight:600;font-size:1rem;line-height:1.2}
+.subs button[aria-pressed="true"]{border-color:var(--gold-l);background:var(--forest2)}
+.consol{background:var(--forest3);border:1px solid rgba(220,192,124,.3);padding:clamp(16px,2.5vw,24px);margin-top:16px}
+.consol table{width:100%;border-collapse:collapse;font-size:.88rem}
+.consol th{font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:#9fb09e;text-align:right;font-weight:700;padding:0 0 6px}
+.consol th:first-child{text-align:left}
+.consol td{padding:6px 0;border-bottom:1px solid rgba(220,192,124,.15);text-align:right;font-family:var(--mono);font-size:.82rem}
+.consol td:first-child{text-align:left;font-family:var(--sans);font-size:.88rem}
+.consol tr.on td{color:var(--gold-l)}
+.consol tr.tot td{border-top:1px solid var(--gold-l);border-bottom:0;font-weight:700;padding-top:9px}
+.hq-list{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(220,192,124,.3)}
+.hq-list li{padding:10px 12px 10px 0;border-bottom:1px solid rgba(220,192,124,.18);font-size:.94rem;color:#d6dfd5}
+@media (max-width:900px){.hq{grid-template-columns:1fr}}
+@media (max-width:520px){.subs{grid-template-columns:1fr 1fr}.hq-list{grid-template-columns:1fr}}
+
+/* PEOPLE */
+.people{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:start}
+.roles{list-style:none;margin:0;padding:0;border-top:2px solid var(--char)}
+.roles li{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1.5fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.roles .lv{font-family:var(--mono);font-size:.76rem;color:var(--gold-d)}
+.roles b{font-family:var(--serif);font-weight:600;font-size:1.05rem}
+.roles span{font-size:.88rem;color:var(--muted)}
+.emp{background:var(--paper);border:1px solid var(--rule);padding:20px}
+.emp-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:12px}
+.emp-head b{font-family:var(--serif);font-size:1.25rem;font-weight:600;display:block}
+.emp-head span{font-size:.85rem;color:var(--muted)}
+.meter{display:grid;grid-template-columns:96px 1fr 44px;gap:10px;align-items:center;font-size:.85rem;padding:5px 0}
+.meter i{display:block;height:7px;background:var(--ivory2);position:relative}
+.meter i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v);background:var(--forest2)}
+.meter em{font-style:normal;font-family:var(--mono);font-size:.78rem;text-align:right}
+@media (max-width:900px){.people{grid-template-columns:1fr}}
+@media (max-width:520px){.roles li{grid-template-columns:34px 1fr}.roles span{grid-column:2}}
+
+/* MULTIPLAYER */
+.mp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#474a52;border:1px solid #474a52}
+.mp>div{background:var(--char);padding:clamp(18px,2.5vw,26px)}
+.mp h3{font-size:1.3rem;margin-bottom:12px;color:var(--gold-l)}
+.mp ul{list-style:none;padding:0;margin:0}
+.mp li{padding:7px 0;border-bottom:1px solid #3b3e45;font-size:.95rem;color:#d8d6cf}
+.mp ol{padding-left:22px;margin:0}
+.mp ol li{padding-left:4px}
+.fair{font-family:var(--serif);font-size:1.15rem;line-height:1.4;color:var(--ivory)}
+.fair b{color:var(--gold-l)}
+@media (max-width:900px){.mp{grid-template-columns:1fr}}
+
+/* PROGRESSION */
+.prog{position:relative}
+.prog-track{display:grid;grid-template-columns:repeat(9,1fr);position:relative}
+.prog-track::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:rgba(220,192,124,.3)}
+.prog-fill{position:absolute;left:0;top:21px;height:2px;background:var(--gold-l);transition:width .4s ease}
+.prog-track button{background:transparent;border:0;color:var(--ivory);display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:0 6px 0 0;text-align:left;position:relative}
+.prog-track .dot{width:44px;height:44px;border:2px solid rgba(220,192,124,.5);background:var(--forest);display:grid;place-items:center;font-family:var(--mono);font-size:.85rem;color:var(--gold-l);transition:background .25s,color .25s}
+.prog-track button.done .dot{border-color:var(--gold-l)}
+.prog-track button[aria-pressed="true"] .dot{background:var(--gold-l);color:var(--forest3);border-color:var(--gold-l)}
+.prog-track .lbl{font-family:var(--serif);font-size:.96rem;line-height:1.2}
+.prog-card{margin-top:clamp(24px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:1px;background:rgba(220,192,124,.3);border:1px solid rgba(220,192,124,.3)}
+.prog-card>div{background:var(--forest3);padding:clamp(16px,2.5vw,24px)}
+.prog-card h3{font-size:clamp(1.5rem,3vw,2.1rem);color:var(--gold-l)}
+.prog-card h4{font-family:var(--sans);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:#9fb09e;margin:0 0 8px}
+.prog-card p{color:#d6dfd5;margin:8px 0 0}
+.prog-card ul{margin:0;padding-left:18px;color:#d6dfd5;font-size:.94rem}
+@media (max-width:900px){
+  .prog-track{grid-template-columns:repeat(3,1fr);row-gap:20px}
+  .prog-track::before,.prog-fill{display:none}
+  .prog-card{grid-template-columns:1fr}
+}
+
+/* DIFFERENT */
+.diff{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--char)}
+.diff div{padding:18px 16px 20px 0;border-bottom:1px solid var(--rule)}
+.diff div:nth-child(4n+2),.diff div:nth-child(4n+3),.diff div:nth-child(4n+4){padding-left:16px;border-left:1px solid var(--rule)}
+.diff .n{font-family:var(--mono);font-size:.78rem;color:var(--gold-d)}
+.diff b{display:block;font-family:var(--serif);font-size:1.18rem;margin:6px 0;font-weight:600;line-height:1.2}
+.diff span{font-size:.9rem;color:var(--muted)}
+@media (max-width:900px){.diff{grid-template-columns:1fr 1fr}.diff div:nth-child(n){padding-left:0;border-left:0}.diff div:nth-child(even){padding-left:16px;border-left:1px solid var(--rule)}}
+@media (max-width:520px){.diff{grid-template-columns:1fr}.diff div:nth-child(even){padding-left:0;border-left:0}}
+
+/* ROADMAP */
+.road{list-style:none;margin:0;padding:0;border-top:2px solid var(--char)}
+.road li{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.6fr) 140px;gap:16px;padding:16px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.road .ph{font-family:var(--mono);font-size:.8rem;color:var(--gold-d)}
+.road b{font-family:var(--serif);font-size:1.2rem;font-weight:600}
+.road span{font-size:.9rem;color:var(--muted)}
+.road .st{justify-self:end}
+.road .st .tag{color:var(--muted)}
+.road li.now .st .tag{color:var(--forest3);background:var(--gold-l);border-color:var(--gold-l)}
+@media (max-width:760px){.road li{grid-template-columns:1fr auto}.road .ph{grid-column:1}.road .st{grid-column:2;grid-row:1}.road b,.road span{grid-column:1/-1}}
+
+/* Closing */
+.closing{background:var(--forest3);color:var(--ivory);text-align:left}
+.closing h2{max-width:22ch}
+.closing p{color:#cdd6cc;max-width:56ch}
+.back{display:inline-block;margin-top:14px;color:var(--gold-l);font-weight:600;text-decoration:none;border-bottom:1px solid var(--gold-l);padding-bottom:2px}
+footer{background:var(--forest3);color:#8f9e8e;font-size:.85rem;border-top:1px solid rgba(220,192,124,.2);padding:20px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:#b8c4b7}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="home-link" href="../"><img src="../monogram.png" alt="" width="17" height="24">SethMitzel.com</a>
+    <nav aria-label="Page sections">
+      <a href="#bismarck">Bismarck</a>
+      <a href="#start">Start small</a>
+      <a href="#industries">Industries</a>
+      <a href="#finance">Finance</a>
+      <a href="#empire">Empire</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" aria-labelledby="title">
+  <div class="wrap">
+    <div class="copy">
+      <div class="status">Currently in development</div>
+      <h1 id="title">PRAIRIE <span>TYCOON</span></h1>
+      <p class="tagline">Build It Small. Think Big.</p>
+      <p>What starts as a small business in Bismarck, North Dakota, could eventually become one of America's largest business empires.</p>
+      <p>Start with a few employees, a vehicle, and a dream. Build companies, hire people, acquire property, invest in industries, and expand across the country.</p>
+      <p class="strong">A living American business world where every decision has financial consequences.</p>
+    </div>
+    <div class="city-box">
+      <div class="city-toggle" role="group" aria-label="City view">
+        <button type="button" data-stage="1" aria-pressed="false">Day one</button>
+        <button type="button" data-stage="2" aria-pressed="true">Year 25</button>
+      </div>
+      <svg id="city" viewBox="0 0 1040 530" role="img" aria-label="Isometric illustration of Bismarck and Mandan on either side of the Missouri River, growing from a few small businesses into a city of towers, a marina, oil wells and a resort."></svg>
+      <p class="city-cap" id="city-cap">Year 25: the same map after an empire grows on it. Concept illustration.</p>
+    </div>
+  </div>
+  <div class="wrap facts-wrap">
+    <div class="hero-facts">
+      <div><b class="num">$5,000</b><span>Starting capital</span></div>
+      <div><b>12</b><span>Starting businesses</span></div>
+      <div><b>8</b><span>Industry groups to grow into</span></div>
+      <div><b>9</b><span>Stages from entrepreneur to empire</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BISMARCK -->
+<section id="bismarck" aria-labelledby="bis-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">The beginning</p>
+      <h2 id="bis-title">Bismarck, North Dakota. Where every empire starts.</h2>
+      <p class="lede">The first map is Bismarck and Mandan, not the whole country. Real geography and real local economics, with fictional businesses, competitors and customers.</p>
+    </div>
+    <div class="bis-grid">
+      <div class="map-frame">
+        <svg id="localmap" viewBox="0 0 600 440" role="img" aria-label="Schematic map of Bismarck and Mandan: the Missouri River running north to south, Mandan to the west, Bismarck to the east, I-94 crossing east to west and Highway 83 running north, with downtown, commercial, industrial, residential and developing districts labeled."></svg>
+        <p class="note" style="margin:8px 4px 2px">Schematic, not to scale. All businesses in the game are fictional.</p>
+      </div>
+      <div>
+        <h3 style="font-size:1.4rem;margin-bottom:6px">The local economy is part of the game</h3>
+        <p style="color:var(--muted);font-size:.95rem">Tap a factor to see how it shapes your business.</p>
+        <div class="factors" id="factors"></div>
+      </div>
+    </div>
+
+    <div class="expand">
+      <div class="expand-grid">
+        <div>
+          <p class="kicker">How the world grows</p>
+          <h3 style="font-size:clamp(1.6rem,3vw,2.2rem)">Start local. Spread out along the real map.</h3>
+          <div class="waves" role="group" aria-label="Expansion wave">
+            <button type="button" data-w="1" aria-pressed="true">Home</button>
+            <button type="button" data-w="2">North Dakota</button>
+            <button type="button" data-w="3">Region</button>
+            <button type="button" data-w="4">Nation</button>
+          </div>
+          <p id="wave-text"></p>
+          <p class="note">Expansion order shown here is a design concept.</p>
+        </div>
+        <svg id="usmap" viewBox="0 0 720 440" role="img" aria-label="Map of the upper Midwest showing Bismarck as the starting city, with Fargo, Minot, Dickinson, Grand Forks, Sioux Falls, Rapid City, Billings, Minneapolis, Des Moines and more as later expansion cities."></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- START SMALL -->
+<section class="dark" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Start small</p>
+      <h2 id="start-title">Pick a business. Buy the gear. Land the first customer.</h2>
+      <div class="capital"><b class="num">$5,000</b><span>is about all you start with. Every dollar after that, you earn.</span></div>
+      <p class="lede">Choose a business, buy equipment, hire people, find customers, finish jobs, collect revenue, pay the bills and build a reputation. Each business runs on its own operating model.</p>
+    </div>
+    <div class="biz-layout">
+      <div class="biz-list" id="biz-list" role="group" aria-label="Starting businesses"></div>
+      <div class="biz-panel" id="biz-panel" aria-live="polite"></div>
+    </div>
+    <div class="ladder" aria-label="How a small business grows">
+      <div><small>01</small><b>Owner and a vehicle</b><p>You do the bids, the work and the books.</p></div>
+      <div><small>02</small><b>First crew</b><p>Hire help, add equipment, take bigger jobs.</p></div>
+      <div><small>03</small><b>Multiple crews</b><p>A manager schedules crews so you can sell.</p></div>
+      <div><small>04</small><b>Recurring contracts</b><p>Steady commercial work smooths out cash flow.</p></div>
+      <div><small>05</small><b>Multiple locations</b><p>A second city, then a third. The real game starts.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section id="industries" aria-labelledby="ind-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Expand into the American economy</p>
+      <h2 id="ind-title">From one van to every corner of the economy.</h2>
+      <p class="lede">Eight industry groups open up over a career. Big ones like energy and casinos are long-term goals, not day-one options.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Filter industries">
+      <button type="button" data-f="all" aria-pressed="true">All industries</button>
+      <button type="button" data-f="early" aria-pressed="false">Early game</button>
+      <button type="button" data-f="mid" aria-pressed="false">Mid game</button>
+      <button type="button" data-f="late" aria-pressed="false">Late game</button>
+    </div>
+    <div class="ind-grid" id="ind-grid"></div>
+  </div>
+</section>
+
+<!-- OIL -->
+<section class="charcoal" id="oil-section" aria-labelledby="oil-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Feature industry: oil and gas</p>
+      <h2 id="oil-title">From a service company to an oil field.</h2>
+      <p class="lede">Western North Dakota sits on one of America's great oil plays. In Prairie Tycoon, a player who started with ladders and a trailer can end up owning wells, pipelines and a refinery.</p>
+    </div>
+    <div class="oil-art"><svg id="oil" viewBox="0 0 1200 420" role="img" aria-label="Illustration of a North Dakota oil field at dusk: badlands buttes, lease lines, a drilling rig, pumpjacks, a tank battery, a pipeline, a tanker truck and a refinery in the distance."></svg></div>
+    <div class="oil-layout">
+      <ol class="steps" id="steps"></ol>
+      <div class="step-card" id="step-card" aria-live="polite"></div>
+    </div>
+    <div class="risks">
+      <div><b>Capital investment</b><span>Wells cost millions before the first barrel. Financing decisions matter.</span></div>
+      <div><b>Commodity prices</b><span>Oil prices swing. A great well at $80 can lose money at $45.</span></div>
+      <div><b>Operating costs</b><span>Crews, power, water handling, trucking and maintenance every month.</span></div>
+      <div><b>Declining output</b><span>Wells produce less every year. You have to keep drilling to grow.</span></div>
+      <div><b>Environmental duties</b><span>Spill prevention, site cleanup and plugging old wells cost real money.</span></div>
+      <div><b>Regulation</b><span>Permits, spacing rules, flaring limits and inspections.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASINO -->
+<section id="casino" aria-labelledby="casino-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Feature industry: casinos and resorts</p>
+      <h2 id="casino-title">The long road to a destination resort.</h2>
+      <p class="lede">The biggest hospitality businesses in the game take years to build and real operating skill to run. Here's one path a player could take.</p>
+    </div>
+    <div class="resort-path" id="resort-path"></div>
+    <h3 style="font-size:1.35rem;margin-bottom:12px">What a casino owner has to manage</h3>
+    <div class="mech">
+      <div><b>Licensing</b><span>Background checks, approvals and fees before opening.</span></div>
+      <div><b>Regulators</b><span>Audits, compliance rules and gaming commission oversight.</span></div>
+      <div><b>Gaming revenue</b><span>The house edge on every table and machine.</span></div>
+      <div><b>Payouts</b><span>Jackpots and hot streaks hit the bottom line.</span></div>
+      <div><b>Payroll</b><span>Dealers, cage staff, hotel staff and kitchens.</span></div>
+      <div><b>Security</b><span>Surveillance, staff and loss prevention.</span></div>
+      <div><b>Hospitality</b><span>Rooms, restaurants, shows and events.</span></div>
+      <div><b>Occupancy</b><span>Empty rooms still cost money to run.</span></div>
+      <div><b>Tourism</b><span>Visitors come from the region, then the nation.</span></div>
+      <div><b>Competition</b><span>Rival resorts fight for the same guests.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINANCE -->
+<section class="paper" id="finance" aria-labelledby="fin-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Real financial management</p>
+      <h2 id="fin-title">No free money. Real books underneath.</h2>
+      <p class="lede">Prairie Tycoon is a real business simulation. Every business has revenue, costs, payroll, debt, depreciation and taxes. The screens make the numbers easy to read without taking away the depth.</p>
+    </div>
+    <div class="fin">
+      <div>
+        <div class="fin-head">
+          <div><h3>Northern Glow Lighting Co.</h3><p>A fictional first-year Christmas light company</p></div>
+          <span class="illus">Illustrative game example</span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Financial statements">
+          <button type="button" role="tab" aria-selected="true" data-t="is">Income statement</button>
+          <button type="button" role="tab" aria-selected="false" data-t="bs">Balance sheet</button>
+          <button type="button" role="tab" aria-selected="false" data-t="cf">Cash flow</button>
+        </div>
+        <div id="statement" role="tabpanel"></div>
+      </div>
+      <div>
+        <div class="kpis">
+          <div><small>Gross margin</small><b>52.9%</b></div>
+          <div><small>EBITDA</small><b>$33,000</b></div>
+          <div><small>Net income</small><b>$18,880</b></div>
+          <div><small>Debt / EBITDA</small><b>1.0×</b></div>
+          <div><small>Return on $5k start</small><b>378%</b></div>
+          <div><small>Value at 3× EBITDA</small><b>$99,000</b></div>
+        </div>
+        <h4 style="font-family:var(--sans);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:0 0 6px">Revenue by month</h4>
+        <svg id="months" viewBox="0 0 360 170" role="img" aria-label="Bar chart of monthly revenue: almost nothing from February through August, deposits in September, then October, November and December carrying most of the year."></svg>
+        <p class="note" style="margin-top:8px">Seasonality is real: lights are bought in the fall and the cash comes in November and December.</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:10px">All figures on this page are made-up examples of what the game could show. They are not real financial results.</p>
+    <div class="fin-list">
+      <div><b>Every business tracks</b>Revenue, cost of goods, gross profit, payroll, operating expenses</div>
+      <div><b>Plus the hard parts</b>Insurance, taxes, debt, interest, equipment, depreciation</div>
+      <div><b>Reports you can read</b>Income statement, balance sheet, cash flow statement</div>
+      <div><b>Metrics that matter</b>Margins, EBITDA, return on investment, debt levels, valuation</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOLDING COMPANY -->
+<section class="dark" id="empire" aria-labelledby="hq-title">
+  <div class="wrap">
+    <div class="hq">
+      <div>
+        <p class="kicker">Build a holding company</p>
+        <h2 id="hq-title">Stop running businesses. Start owning them.</h2>
+        <p class="lede">Eventually you stop doing every job yourself. You form a holding company, hire executives, and decide where the capital goes.</p>
+        <ul class="hq-list">
+          <li>Create a holding company</li><li>Acquire other businesses</li>
+          <li>Own many subsidiaries</li><li>Hire executives and managers</li>
+          <li>Centralize accounting</li><li>Allocate capital between companies</li>
+          <li>Finance acquisitions</li><li>Sell businesses</li>
+          <li>Manage multiple cities</li><li>Review consolidated statements</li>
+        </ul>
+      </div>
+      <div class="org">
+        <div class="org-top"><small>Holding company</small>Prairie Holdings</div>
+        <div class="org-line"></div>
+        <div class="subs" id="subs" role="group" aria-label="Subsidiaries"></div>
+        <div class="consol">
+          <div class="fin-head" style="margin-bottom:8px"><div><h3 style="font-size:1.1rem">Consolidated view, year 25</h3></div><span class="illus" style="color:var(--gold-l);border-color:var(--gold-l)">Illustrative</span></div>
+          <table id="consol"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PEOPLE -->
+<section id="people" aria-labelledby="people-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Employees and management</p>
+      <h2 id="people-title">Businesses grow through people, not upgrades.</h2>
+      <p class="lede">Every hire has wages, experience, skills, productivity, morale and training. Good managers take routine work off your plate so you can make the big decisions.</p>
+    </div>
+    <div class="people">
+      <ol class="roles">
+        <li><span class="lv">01</span><b>Entry-level employee</b><span>Does the work. Needs training and supervision.</span></li>
+        <li><span class="lv">02</span><b>Skilled worker</b><span>Faster, better quality, can take on harder jobs.</span></li>
+        <li><span class="lv">03</span><b>Supervisor</b><span>Runs a crew's day without you on site.</span></li>
+        <li><span class="lv">04</span><b>Store manager</b><span>Runs one location: staff, inventory, customers.</span></li>
+        <li><span class="lv">05</span><b>Operations manager</b><span>Schedules every crew and handles daily problems.</span></li>
+        <li><span class="lv">06</span><b>Regional manager</b><span>Runs your businesses in a whole city.</span></li>
+        <li><span class="lv">07</span><b>CFO</b><span>Centralizes accounting, cash and financing.</span></li>
+        <li><span class="lv">08</span><b>COO</b><span>Runs operations across every company.</span></li>
+        <li><span class="lv">09</span><b>CEO</b><span>Runs a subsidiary end to end. You set the strategy.</span></li>
+      </ol>
+      <div class="emp">
+        <div class="emp-head">
+          <div><b>Dana Krueger</b><span>Crew supervisor, 4 years</span></div>
+          <span class="illus">Sample hire</span>
+        </div>
+        <div class="meter"><span>Experience</span><i style="--v:62%"></i><em>62</em></div>
+        <div class="meter"><span>Skill</span><i style="--v:74%"></i><em>74</em></div>
+        <div class="meter"><span>Productivity</span><i style="--v:81%"></i><em>81</em></div>
+        <div class="meter"><span>Morale</span><i style="--v:58%"></i><em>58</em></div>
+        <div class="meter"><span>Training</span><i style="--v:40%"></i><em>40</em></div>
+        <p style="font-size:.88rem;color:var(--muted);margin:12px 0 0;border-top:1px solid var(--rule);padding-top:10px">Wage <span class="num">$24.50/hr</span>. Morale is slipping after a long snow season. A raise or time off could keep her from leaving for a competitor. Fictional employee.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTIPLAYER -->
+<section class="charcoal" id="multiplayer" aria-labelledby="mp-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Multiplayer and competition</p>
+      <h2 id="mp-title">One shared economy. Real rivals.</h2>
+      <p class="lede">Down the road, players share the same world: competing for customers, bidding on the same contracts and buying each other's companies.</p>
+    </div>
+    <div class="mp">
+      <div>
+        <h3>Compete and deal</h3>
+        <ul>
+          <li>Customer markets</li><li>Contracts</li><li>Real estate opportunities</li>
+          <li>Business acquisitions</li><li>Player-to-player asset sales</li>
+          <li>Partnerships and joint ventures</li><li>Corporate alliances</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Leaderboards</h3>
+        <ol>
+          <li>Highest net worth</li><li>Most profitable company</li><li>Highest revenue</li>
+          <li>Largest real estate portfolio</li><li>Most valuable holding company</li>
+          <li>Biggest market share</li><li>Most cities operated in</li>
+        </ol>
+      </div>
+      <div>
+        <h3>The rule</h3>
+        <p class="fair">A fair shared economy. <b>No pay-to-win.</b> You get ahead by making better decisions, not by spending more money.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRESSION -->
+<section class="dark" id="progression" aria-labelledby="prog-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">The long-term progression</p>
+      <h2 id="prog-title">Nine stages from a van to an empire.</h2>
+      <p class="lede">Tap any stage to see what the game looks like there.</p>
+    </div>
+    <div class="prog">
+      <div class="prog-track" id="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-card" id="prog-card" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIFFERENT -->
+<section id="different" aria-labelledby="diff-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">What makes it different</p>
+      <h2 id="diff-title">Not another idle-clicker money game.</h2>
+    </div>
+    <div class="diff">
+      <div><span class="n">01</span><b>Start with almost nothing</b><span>A small service business and $5,000. Everything else is earned.</span></div>
+      <div><span class="n">02</span><b>A real American world</b><span>Start in Bismarck, North Dakota, then expand across the country.</span></div>
+      <div><span class="n">03</span><b>Actual business economics</b><span>Revenue, payroll, debt, cash flow, statements and valuations matter.</span></div>
+      <div><span class="n">04</span><b>Every industry is different</b><span>Running a cleaning company is nothing like running a casino or an oil field.</span></div>
+      <div><span class="n">05</span><b>Build a physical empire</b><span>Your buildings, vehicles, properties and infrastructure visibly spread.</span></div>
+      <div><span class="n">06</span><b>Decisions have consequences</b><span>Economic cycles, interest rates, fuel prices, labor shortages, weather and competition.</span></div>
+      <div><span class="n">07</span><b>Multiplayer economy</b><span>Compete, trade, acquire and partner with other players.</span></div>
+      <div><span class="n">08</span><b>Endless ambition</b><span>There's always another business, property, city or acquisition.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="paper" id="roadmap" aria-labelledby="road-title">
+  <div class="wrap">
+    <div class="head-row">
+      <p class="kicker">Development roadmap</p>
+      <h2 id="road-title">A long-term project, built in phases.</h2>
+      <p class="lede">Prairie Tycoon is at the concept and design stage. Nothing below is built or playable yet, and there's no release date.</p>
+    </div>
+    <ol class="road">
+      <li class="now"><span class="ph">Phase 1</span><b>Foundation</b><span>Bismarck/Mandan map, player accounts, starting capital, business selection, first management screens, financial engine, save and load, phone and desktop layouts.</span><span class="st"><span class="tag">In design</span></span></li>
+      <li><span class="ph">Phase 2</span><b>First businesses</b><span>Christmas lighting, window cleaning, cleaning, painting and landscaping, with employees, jobs, equipment and expenses.</span><span class="st"><span class="tag">Planned</span></span></li>
+      <li><span class="ph">Phase 3</span><b>Business expansion</b><span>Multiple locations, dealerships, restaurants, retail, more service industries, contracts and management.</span><span class="st"><span class="tag">Planned</span></span></li>
+      <li><span class="ph">Phase 4</span><b>Real estate and development</b><span>Land, rentals, commercial property, hotels, marinas, boat slips and large developments.</span><span class="st"><span class="tag">Planned</span></span></li>
+      <li><span class="ph">Phase 5</span><b>Corporate empire</b><span>Holding companies, acquisitions, financing, consolidated statements, executives and management.</span><span class="st"><span class="tag">Planned</span></span></li>
+      <li><span class="ph">Phase 6</span><b>Major industries</b><span>Oil and gas, casinos, energy, mining, manufacturing and infrastructure.</span><span class="st"><span class="tag">Future vision</span></span></li>
+      <li><span class="ph">Phase 7</span><b>Multiplayer and national expansion</b><span>Shared economy, player competition, acquisitions and partnerships, more cities, national corporations.</span><span class="st"><span class="tag">Future vision</span></span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="close-title">
+  <div class="wrap">
+    <p class="kicker" style="color:var(--gold-l)">The vision</p>
+    <h2 id="close-title">Start with a small business in Bismarck. End with an American empire.</h2>
+    <p style="margin-top:18px">Real estate, dealerships, manufacturing, agriculture, oil fields, casinos, energy and entertainment, all built one decision at a time. Prairie Tycoon is just getting started. Check back as it develops.</p>
+    <a class="back" href="../#tools">← Back to all tools</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Seth Mitzel · Prairie Tycoon is a game concept in development.</span><a href="../">SethMitzel.com</a></div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function shade(hex,f){var n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;
+  function c(v){v=Math.round(f<0?v*(1+f):v+(255-v)*f);return Math.max(0,Math.min(255,v))}
+  return "#"+((1<<24)+(c(r)<<16)+(c(g)<<8)+c(b)).toString(16).slice(1)}
+
+/* ---------- HERO: isometric city ---------- */
+var TW=64,TH=32,N=16,OX=520,OY=-10;
+function P(gx,gy,h){return [(gx-gy)*TW/2+OX,(gx+gy)*TH/2+OY-(h||0)]}
+function pts(a){return a.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")}
+function riverAt(gy){return gy<5?3:(gy<11?4:5)}
+function tileType(gx,gy){
+  var r=riverAt(gy);
+  if(gx===r||gx===r+1)return "river";
+  if(gy===6)return "i94";
+  if(gx===11&&gy<6)return "us83";
+  if(gx===11&&gy>6&&gy<12)return "street";
+  if(gy===9&&gx>6&&gx<15)return "street";
+  return "land";
+}
+// objects: s 0 = always, 1 = day one only, 2 = year 25 only
+var OBJ=[
+  // Bismarck homes (always)
+  {k:"house",x:13,y:2,c:"#d9cdb3",s:0},{k:"house",x:14,y:3,c:"#c9b58e",s:0},{k:"house",x:13,y:4,c:"#d4c4a4",s:0},
+  {k:"house",x:9,y:12,c:"#d9cdb3",s:0},{k:"house",x:8,y:13,c:"#c9b58e",s:0},{k:"house",x:10,y:13,c:"#d4c4a4",s:0},
+  {k:"house",x:1,y:12,c:"#d4c4a4",s:0},{k:"house",x:0,y:13,c:"#c9b58e",s:0},{k:"house",x:2,y:14,c:"#d9cdb3",s:0},
+  // Player's first shop + van (always, gold)
+  {k:"box",x:12,y:7,w:1,d:1,h:22,c:"#dcc07c",s:0,me:1},{k:"van",x:12,y:8,s:0},
+  // Day one: modest downtown
+  {k:"box",x:8,y:7,w:1,d:1,h:40,c:"#a9a596",s:1},{k:"box",x:9,y:7,w:1,d:1,h:30,c:"#bdb7a5",s:1},
+  {k:"box",x:8,y:8,w:1,d:1,h:26,c:"#c8c1ad",s:1},{k:"box",x:7,y:10,w:1,d:1,h:16,c:"#b8ad92",s:1},
+  {k:"box",x:13,y:10,w:1,d:1,h:14,c:"#b8ad92",s:1},
+  {k:"tree",x:14,y:12,s:1},{k:"tree",x:13,y:13,s:1},{k:"tree",x:15,y:9,s:1},{k:"tree",x:1,y:3,s:1},{k:"tree",x:0,y:5,s:1},
+  {k:"tree",x:7,y:3,s:1},{k:"tree",x:8,y:2,s:1},{k:"tree",x:9,y:4,s:1},{k:"tree",x:15,y:14,s:1},{k:"tree",x:12,y:14,s:1},
+  // Year 25: towers downtown
+  {k:"tower",x:8,y:7,w:1,d:1,h:150,c:"#4f6b5c",s:2},{k:"tower",x:9,y:7,w:1,d:1,h:112,c:"#5e7466",s:2},
+  {k:"tower",x:8,y:8,w:1,d:1,h:92,c:"#6f8072",s:2},{k:"tower",x:10,y:8,w:1,d:1,h:70,c:"#8d9488",s:2},
+  {k:"box",x:9,y:8,w:1,d:1,h:46,c:"#b4ad98",s:2},{k:"box",x:7,y:7,w:1,d:2,h:38,c:"#a89f88",s:2},
+  // Casino resort (gold crown)
+  {k:"tower",x:13,y:10,w:2,d:1,h:126,c:"#2f3a33",s:2,crown:1},{k:"box",x:13,y:11,w:2,d:1,h:30,c:"#8a7350",s:2},
+  // Warehouse / industrial east
+  {k:"box",x:13,y:7,w:2,d:1,h:24,c:"#9c9a90",s:2},{k:"box",x:14,y:5,w:2,d:1,h:20,c:"#a7a399",s:2},
+  // Apartments north
+  {k:"box",x:8,y:3,w:2,d:1,h:52,c:"#c6b597",s:2},{k:"box",x:8,y:4,w:2,d:1,h:44,c:"#bba98a",s:2},
+  // Crane / construction
+  {k:"crane",x:10,y:11,s:2},{k:"box",x:10,y:11,w:1,d:1,h:34,c:"#c9c2ae",s:2},
+  // Marina at the river
+  {k:"dock",x:6,y:12,s:2},{k:"boat",x:5,y:12,s:2},{k:"boat",x:5,y:13,s:2},{k:"boat",x:6,y:15,s:2},
+  // Mandan: oil + wind + farms
+  {k:"pump",x:1,y:2,s:2},{k:"pump",x:0,y:4,s:2},{k:"tank",x:2,y:4,s:2},
+  {k:"wind",x:1,y:8,s:2},{k:"wind",x:0,y:10,s:2},{k:"wind",x:2,y:9,s:2},
+  {k:"box",x:1,y:6,w:2,d:1,h:18,c:"#9f8e6b",s:2},
+  {k:"tree",x:15,y:14,s:2},{k:"tree",x:12,y:14,s:2},{k:"tree",x:7,y:3,s:2}
+];
+function poly(g,p,fill,extra){var e=document.createElementNS(NS,"polygon");e.setAttribute("points",pts(p));e.setAttribute("fill",fill);if(extra)for(var k in extra)e.setAttribute(k,extra[k]);g.appendChild(e);return e}
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function drawBox(g,x,y,w,d,h,c,opt){
+  opt=opt||{};
+  var top=[P(x,y,h),P(x+w,y,h),P(x+w,y+d,h),P(x,y+d,h)];
+  var left=[P(x,y+d,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x,y+d,h)];
+  var right=[P(x+w,y,0),P(x+w,y+d,0),P(x+w,y+d,h),P(x+w,y,h)];
+  poly(g,left,shade(c,-.18));poly(g,right,shade(c,-.34));poly(g,top,shade(c,.12));
+  if(opt.win&&h>40){
+    for(var yy=14;yy<h-8;yy+=12){
+      var a=P(x+.12,y+d,yy),b=P(x+w-.12,y+d,yy);el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"rgba(255,248,225,.28)","stroke-width":2},g);
+      var a2=P(x+w,y+.12,yy),b2=P(x+w,y+d-.12,yy);el("line",{x1:a2[0],y1:a2[1],x2:b2[0],y2:b2[1],stroke:"rgba(220,192,124,.32)","stroke-width":2},g);
+    }
+  }
+  if(opt.crown){poly(g,[P(x,y,h+6),P(x+w,y,h+6),P(x+w,y+d,h+6),P(x,y+d,h+6)],"#dcc07c")}
+}
+function drawObj(g,o){
+  var cx=P(o.x+.5,o.y+.5,0);
+  switch(o.k){
+    case "house":drawBox(g,o.x+.2,o.y+.2,.6,.6,12,o.c);
+      var r=P(o.x+.5,o.y+.5,22);poly(g,[P(o.x+.2,o.y+.2,12),P(o.x+.8,o.y+.2,12),r],shade("#6b4f3a",.05));poly(g,[P(o.x+.8,o.y+.2,12),P(o.x+.8,o.y+.8,12),r],"#5a4231");
+      poly(g,[P(o.x+.2,o.y+.8,12),P(o.x+.8,o.y+.8,12),r],"#7a5c44");break;
+    case "box":drawBox(g,o.x+.08,o.y+.08,o.w-.16,o.d-.16,o.h,o.c,{me:o.me});break;
+    case "tower":drawBox(g,o.x+.1,o.y+.1,o.w-.2,o.d-.2,o.h,o.c,{win:1,crown:o.crown});break;
+    case "tree":el("ellipse",{cx:cx[0],cy:cx[1]-12,rx:9,ry:12,fill:"#5d7a55"},g);el("ellipse",{cx:cx[0]-2,cy:cx[1]-15,rx:5,ry:7,fill:"#6f8d66"},g);break;
+    case "van":drawBox(g,o.x+.28,o.y+.3,.5,.36,10,"#f2ead6");var v=P(o.x+.53,o.y+.66,5);el("rect",{x:v[0]-6,y:v[1]-2,width:12,height:3,fill:"#b8913a"},g);break;
+    case "dock":for(var i=0;i<3;i++){poly(g,[P(o.x-.9,o.y+i*.9+.2,1),P(o.x,o.y+i*.9+.2,1),P(o.x,o.y+i*.9+.4,1),P(o.x-.9,o.y+i*.9+.4,1)],"#b49a72")}
+      poly(g,[P(o.x-.1,o.y,2),P(o.x+.1,o.y,2),P(o.x+.1,o.y+2.4,2),P(o.x-.1,o.y+2.4,2)],"#9b8160");break;
+    case "boat":el("path",{d:"M"+(cx[0]-11)+","+(cx[1]-2)+" l22,0 l-4,6 l-14,0z",fill:"#f6f1e4"},g);el("rect",{x:cx[0]-3,y:cx[1]-7,width:7,height:5,fill:"#e3dccb"},g);break;
+    case "crane":var b=P(o.x+.5,o.y+.5,0);el("line",{x1:b[0]+16,y1:b[1]-6,x2:b[0]+16,y2:b[1]-120,stroke:"#d9a441","stroke-width":3},g);
+      el("line",{x1:b[0]-40,y1:b[1]-118,x2:b[0]+40,y2:b[1]-118,stroke:"#d9a441","stroke-width":3},g);el("line",{x1:b[0]-26,y1:b[1]-118,x2:b[0]-26,y2:b[1]-70,stroke:"#d9a441","stroke-width":1},g);break;
+    case "pump":var pb=P(o.x+.5,o.y+.5,0);el("path",{d:"M"+(pb[0]-10)+","+pb[1]+" L"+pb[0]+","+(pb[1]-22)+" L"+(pb[0]+10)+","+pb[1],stroke:"#2b2d30","stroke-width":3,fill:"none"},g);
+      var beam=el("g",{transform:"translate("+pb[0]+","+(pb[1]-22)+")"},g);el("rect",{x:-20,y:-2.5,width:36,height:5,fill:"#2b2d30"},beam);el("path",{d:"M-22,-6 q-6,6 0,13 l4,0 0,-13z",fill:"#2b2d30"},beam);
+      if(!reduce){var an=el("animateTransform",{attributeName:"transform",type:"rotate",values:"-9;9;-9",dur:"3s",repeatCount:"indefinite",additive:"sum"},beam)}break;
+    case "tank":drawBox(g,o.x+.2,o.y+.2,.6,.6,20,"#b9b3a2");break;
+    case "wind":var w=P(o.x+.5,o.y+.5,0);el("line",{x1:w[0],y1:w[1],x2:w[0],y2:w[1]-82,stroke:"#eceae2","stroke-width":3},g);
+      var hub=el("g",{transform:"translate("+w[0]+","+(w[1]-82)+")"},g);
+      for(var j=0;j<3;j++)el("path",{d:"M0,0 L-3,-30 L0,-34 L3,-30z",fill:"#f4f2ea",transform:"rotate("+(j*120)+")"},hub);
+      el("circle",{cx:0,cy:0,r:3,fill:"#d7d4ca"},hub);
+      if(!reduce)el("animateTransform",{attributeName:"transform",type:"rotate",from:"0",to:"360",dur:(6+o.y%3)+"s",repeatCount:"indefinite",additive:"sum"},hub);break;
+  }
+}
+function drawCity(stage,animate){
+  var svg=$("#city");svg.innerHTML="";
+  var ground=el("g",{},svg);
+  for(var s=0;s<N*2-1;s++)for(var gx=0;gx<N;gx++){var gy=s-gx;if(gy<0||gy>=N)continue;
+    var t=tileType(gx,gy),fill;
+    if(t==="river")fill=((gx+gy)%2?"#4d7d8a":"#527f8c");
+    else if(t==="i94"||t==="us83")fill="#3d4140";
+    else if(t==="street")fill=stage===2?"#5a5d58":"#6c6a5c";
+    else{var dt=(gx>=7&&gx<=10&&gy>=7&&gy<=9);fill=dt?(stage===2?"#b9b39f":"#9eae7e"):((gx*7+gy*3)%5===0?"#8fa071":(gx<3?"#a7ae7c":"#9aaa78"));}
+    poly(ground,[P(gx,gy),P(gx+1,gy),P(gx+1,gy+1),P(gx,gy+1)],fill,{stroke:"rgba(0,0,0,.06)","stroke-width":"1"});
+    if(t==="i94"||t==="us83"){var a=t==="i94"?P(gx,gy+.5):P(gx+.5,gy),b=t==="i94"?P(gx+1,gy+.5):P(gx+.5,gy+1);
+      el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#d8c27e","stroke-width":1.5,"stroke-dasharray":"6 6"},ground)}
+  }
+  // I-94 bridge over river
+  var r=riverAt(6);poly(ground,[P(r,6,6),P(r+2,6,6),P(r+2,7,6),P(r,7,6)],"#55595a");
+  // labels
+  function lab(x,y,txt,size,fill,anchor){var p=P(x,y,0);var t=el("text",{x:p[0],y:p[1],"text-anchor":anchor||"middle","font-family":"Instrument Sans, sans-serif","font-size":size,"font-weight":"700","letter-spacing":"3",fill:fill},svg);t.textContent=txt}
+  var objs=OBJ.filter(function(o){return o.s===0||o.s===stage}).sort(function(a,b){return (a.x+(a.w||1)+a.y+(a.d||1))-(b.x+(b.w||1)+b.y+(b.d||1))});
+  var layer=el("g",{},svg);
+  objs.forEach(function(o,i){var g=el("g",{},layer);if(animate&&o.s!==0&&!reduce){g.setAttribute("class","rise");g.style.animationDelay=(i*18)+"ms"}drawObj(g,o)});
+  lab(1.6,15.4,"MANDAN",22,"#f5f0e4");lab(14.2,15.6,"BISMARCK",22,"#f5f0e4");
+  var sp=P(12.5,7.5,22);var sx=sp[0]+90,sy=sp[1]-70;
+  el("line",{x1:sp[0]+6,y1:sp[1]-4,x2:sx-4,y2:sy+6,stroke:"#dcc07c","stroke-width":1.5},svg);
+  el("rect",{x:sx-4,y:sy-18,width:178,height:26,fill:"#14271d",stroke:"#dcc07c","stroke-width":1},svg);
+  var st=el("text",{x:sx+85,y:sy+1,"text-anchor":"middle","font-family":"Instrument Sans, sans-serif","font-size":15,"font-weight":"700","letter-spacing":"2",fill:"#dcc07c"},svg);st.textContent="YOUR FIRST SHOP";
+  var rp=P(5.4,16,0);var rt=el("text",{x:rp[0],y:rp[1]+22,"text-anchor":"middle","font-family":"Instrument Sans, sans-serif","font-size":16,"font-weight":"700","letter-spacing":"2",fill:"#bcd3d6"},svg);rt.textContent="MISSOURI RIVER";
+  var ip=P(15.2,6.5,0);var it=el("text",{x:ip[0]+12,y:ip[1]+6,"font-family":"Instrument Sans, sans-serif","font-size":18,"font-weight":"700",fill:"#dcc07c"},svg);it.textContent="I-94";
+  var up=P(11.5,0,0);var ut=el("text",{x:up[0]+10,y:up[1]-6,"font-family":"Instrument Sans, sans-serif","font-size":18,"font-weight":"700",fill:"#dcc07c"},svg);ut.textContent="US-83";
+}
+$$(".city-toggle button").forEach(function(b){b.addEventListener("click",function(){
+  var s=+b.dataset.stage;$$(".city-toggle button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  drawCity(s,true);
+  $("#city-cap").textContent=s===1?"Day one: one shop, one van, a quiet prairie town. Concept illustration.":"Year 25: the same map after an empire grows on it. Concept illustration.";
+})});
+drawCity(2,false);
+
+/* ---------- Local schematic map ---------- */
+(function(){
+  var m=$("#localmap");
+  function t(x,y,s,txt,opt){opt=opt||{};var e=el("text",{x:x,y:y,"font-family":"Instrument Sans, sans-serif","font-size":s,"font-weight":opt.w||"700","letter-spacing":opt.ls||"1.5",fill:opt.fill||"#1d221e","text-anchor":opt.a||"middle"},m);e.textContent=txt;return e}
+  function zone(x,y,w,h,fill,label,sub){el("rect",{x:x,y:y,width:w,height:h,fill:fill,stroke:"#b9ad92","stroke-width":1},m);t(x+w/2,y+h/2-(sub?3:-4),12.5,label);if(sub)t(x+w/2,y+h/2+12,10,sub,{w:"500",ls:"0",fill:"#555a52"})}
+  el("rect",{x:0,y:0,width:600,height:440,fill:"#f1ebdc"},m);
+  // developing land edges
+  el("rect",{x:300,y:12,width:286,height:62,fill:"url(#hatch)"},m);
+  var defs=el("defs",{},m);var pat=el("pattern",{id:"hatch",width:8,height:8,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},defs);el("line",{x1:0,y1:0,x2:0,y2:8,stroke:"#cbbd9c","stroke-width":2},pat);
+  t(512,47,12,"DEVELOPING LAND");
+  zone(300,90,112,70,"#e3d8bf","RESIDENTIAL","northwest");
+  zone(438,90,110,70,"#e8d3a8","COMMERCIAL","north corridor");
+  zone(300,215,110,88,"#d9cdb0","DOWNTOWN","capitol, offices");
+  zone(418,215,110,60,"#dfe0d0","HEALTHCARE","& retail");
+  zone(470,290,116,84,"#cfcabd","INDUSTRIAL","east side");
+  zone(300,318,150,70,"#e3d8bf","RESIDENTIAL","south");
+  zone(30,70,150,90,"#e5dcc6","MANDAN","homes & shops");
+  zone(30,230,150,74,"#d3cec0","MANDAN","rail & industry");
+  zone(30,330,150,60,"#dfe3cc","FARMS & RANCHES","");
+  // river
+  el("path",{d:"M232,0 C214,70 262,120 246,180 C232,236 196,262 214,330 C226,374 262,402 250,440",fill:"none",stroke:"#6e9aa4","stroke-width":26,"stroke-linecap":"round"},m);
+  el("path",{d:"M232,0 C214,70 262,120 246,180 C232,236 196,262 214,330 C226,374 262,402 250,440",fill:"none",stroke:"#7fa9b2","stroke-width":16},m);
+  var rv=t(272,300,11,"MISSOURI RIVER",{fill:"#3b6670"});rv.setAttribute("transform","rotate(-78 272 300)");
+  // highways
+  el("line",{x1:0,y1:186,x2:600,y2:186,stroke:"#24262b","stroke-width":7},m);
+  el("line",{x1:0,y1:186,x2:600,y2:186,stroke:"#dcc07c","stroke-width":1.5,"stroke-dasharray":"8 7"},m);
+  el("line",{x1:425,y1:0,x2:425,y2:186,stroke:"#24262b","stroke-width":6},m);
+  el("line",{x1:425,y1:186,x2:412,y2:440,stroke:"#24262b","stroke-width":4},m);
+  function shield(x,y,txt){el("rect",{x:x-20,y:y-11,width:40,height:22,fill:"#1e3a2b"},m);t(x,y+4,11,txt,{fill:"#dcc07c",ls:"0.5"})}
+  shield(560,186,"I-94");shield(90,186,"I-94");shield(425,40,"US-83");
+  // start marker
+  el("rect",{x:446,y:196,width:12,height:12,fill:"#b8913a",stroke:"#1d221e","stroke-width":1.5},m);
+  t(464,206,10,"YOU START HERE",{a:"start",fill:"#7d5f1c",ls:"1"});
+  
+})();
+
+var FACT=[
+  ["Cold winters","Snow removal demand surges. Outdoor crews slow down. Fuel and heating costs go up."],
+  ["Snow removal","Commercial lots sign seasonal contracts. One big storm can make or break a month."],
+  ["Landscaping season","Lawn and landscape money comes April to October. Plan your cash for winter."],
+  ["Construction","The spring-to-fall build season drives painting, concrete and contracting bids."],
+  ["Holiday lighting","A November and December crunch. Installs book months ahead, takedowns in January."],
+  ["Government & offices","The state capital means steady office cleaning and professional contracts year-round."],
+  ["Healthcare & retail","Big medical campuses and shopping districts buy recurring services."],
+  ["Agriculture & energy","Harvests and oil prices ripple into equipment, trucking and local spending."],
+  ["Regional transportation","I-94 and Highway 83 make the metro a hub for trucking and distribution."],
+  ["Mandan across the river","A second city next door, with its own customers, land prices and competitors."]
+];
+var fbox=$("#factors");
+FACT.forEach(function(f){var b=document.createElement("button");b.type="button";b.className="factor";b.setAttribute("aria-expanded","false");
+  b.innerHTML="<b>"+esc(f[0])+"</b><span>"+esc(f[1])+"</span>";b.addEventListener("click",function(){b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true")});fbox.appendChild(b)});
+
+/* ---------- Expansion map ---------- */
+(function(){
+  var m=$("#usmap");
+  function xy(lat,lon){return [(lon+111)*29+10,(49.6-lat)*37+22]}
+  function path(c){return "M"+c.map(function(p){var q=xy(p[0],p[1]);return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" L")+"z"}
+  var ND=[[49,-104.05],[49,-97.23],[48.2,-97.1],[47,-96.8],[45.94,-96.56],[45.94,-104.05]];
+  var SD=[[45.94,-104.05],[45.94,-96.56],[43.5,-96.45],[42.48,-96.6],[43,-98.2],[43,-104.05]];
+  el("rect",{x:0,y:0,width:720,height:440,fill:"#f8f4ea"},m);
+  el("path",{d:path(SD),fill:"#efe7d5",stroke:"#cdbf9f","stroke-width":1},m);
+  el("path",{d:path(ND),fill:"#e6dcc3",stroke:"#b9a97f","stroke-width":1.5},m);
+  var nd=xy(47.6,-99.3);var tx=el("text",{x:nd[0],y:nd[1],"text-anchor":"middle","font-family":"Instrument Sans, sans-serif","font-size":14,"font-weight":"700","letter-spacing":"3",fill:"#9a8b67"},m);tx.textContent="NORTH DAKOTA";
+  var I94=[[45.78,-108.5],[46.4,-105.8],[46.88,-102.79],[46.81,-100.78],[46.9,-98.7],[46.88,-96.79],[46.3,-95.0],[44.98,-93.27],[44.0,-91.0],[43.07,-89.4],[41.88,-87.63]];
+  var d="M"+I94.map(function(p){var q=xy(p[0],p[1]);return q[0]+","+q[1]}).join(" L");
+  el("path",{d:d,fill:"none",stroke:"#9c9789","stroke-width":2,"stroke-dasharray":"5 5"},m);
+  var lab=xy(46.15,-105.6);var lt=el("text",{x:lab[0],y:lab[1]+18,"font-family":"Instrument Sans, sans-serif","font-size":10,"font-weight":"700",fill:"#8a8576"},m);lt.textContent="I-94";
+  var C=[
+    ["Bismarck",46.81,-100.78,1,"r"],["Mandan",46.83,-100.89,1,"l"],
+    ["Minot",48.23,-101.30,2,"r"],["Dickinson",46.88,-102.79,2,"l"],["Fargo",46.88,-96.79,2,"r"],["Grand Forks",47.93,-97.03,2,"r"],
+    ["Sioux Falls",43.54,-96.73,3,"r"],["Rapid City",44.08,-103.23,3,"r"],["Billings",45.78,-108.50,3,"r"],["Minneapolis",44.98,-93.27,3,"r"],
+    ["Des Moines",41.59,-93.62,4,"r"],["Omaha",41.26,-95.93,4,"l"],["Denver",39.74,-104.99,4,"r"],["Kansas City",39.10,-94.58,4,"r"],["Chicago",41.88,-87.63,4,"l"]
+  ];
+  var g=el("g",{},m);
+  C.forEach(function(c){var p=xy(c[1],c[2]);var cg=el("g",{"class":"city","data-w":c[3]},g);
+    el("circle",{cx:p[0],cy:p[1],r:4},cg);
+    if(c[0]!=="Mandan"){var t=el("text",{x:p[0]+(c[4]==="l"?-11:11),y:p[1]+6,"text-anchor":c[4]==="l"?"end":"start","font-family":"Instrument Sans, sans-serif","font-size":17,"font-weight":"600"},cg);t.textContent=c[0]}
+  });
+  var more=el("text",{x:700,y:425,"text-anchor":"end","font-family":"Source Serif 4, Georgia, serif","font-size":17,"font-style":"italic",fill:"#555a52","class":"more"},m);more.textContent="…and many more";
+  var T={1:"Bismarck and Mandan. Learn the market, build a reputation, survive your first winter.",
+    2:"Fargo, Minot, Dickinson and Grand Forks. Open new locations across North Dakota.",
+    3:"Sioux Falls, Rapid City, Billings and Minneapolis. A true regional operator.",
+    4:"Des Moines, Omaha, Kansas City, Denver, Chicago and many more. A national corporation."};
+  function set(w){
+    $$("#usmap .city").forEach(function(c){var cw=+c.getAttribute("data-w"),on=cw<=w,cur=cw===w;var ci=c.querySelector("circle"),tt=c.querySelector("text");
+      ci.setAttribute("r",cw===1?9:(on?7:4.5));ci.setAttribute("fill",cw===1?"#b8913a":(cur?"#1e3a2b":(on?"#5d7a55":"#c9c1ad")));
+      if(tt){tt.setAttribute("fill",on?"#1d221e":"#a59d8a");tt.style.opacity=on?1:.75}});
+    more.style.opacity=w===4?1:0;
+    $("#wave-text").textContent=T[w];
+    $$(".waves button").forEach(function(b){b.setAttribute("aria-pressed",+b.dataset.w===w?"true":"false")});
+  }
+  $$(".waves button").forEach(function(b){b.addEventListener("click",function(){set(+b.dataset.w)})});
+  set(1);
+})();
+
+/* ---------- Starting businesses ---------- */
+var BIZ=[
+  {n:"Christmas light installation",season:"Oct to Jan",model:"Seasonal bids",start:"$3–5k",
+    ops:["Install residential and commercial holiday lighting","Buy ladders, tools, lighting inventory, a vehicle and trailer","Bid on projects","Schedule installation crews","Complete installations","Take the lights down after the season","Store inventory all year","Build repeat customers who rebook every year","Manage very seasonal cash flow"],
+    grows:"Commercial displays, citywide contracts, a year-round lighting and decor company"},
+  {n:"Window cleaning",season:"Spring to fall",model:"Recurring routes",start:"$1–2k",
+    ops:["Residential customers","Storefront contracts on a monthly route","Commercial offices","Larger buildings with lifts and safety gear","Recurring cleaning agreements","Equipment and productivity upgrades"],
+    grows:"High-rise and commercial building maintenance"},
+  {n:"Cleaning company",season:"Year-round",model:"Recurring + one-time",start:"$1–3k",
+    ops:["Residential cleaning","Deep cleaning","Move-in and move-out cleaning","Office cleaning","Commercial contracts","Recurring customers","Employee scheduling and management"],
+    grows:"Janitorial contracts for offices, clinics and government buildings"},
+  {n:"Painting",season:"Spring to fall",model:"Project bids",start:"$2–4k",
+    ops:["Interior and exterior residential jobs","Estimate square footage, paint and labor","Buy sprayers, ladders and drop cloths","Hire painters and a crew lead","Commercial repaints and new construction"],
+    grows:"Commercial painting, coatings and a general contracting arm"},
+  {n:"Landscaping",season:"Apr to Oct",model:"Projects + upkeep",start:"$4–5k",
+    ops:["Design and install yards","Sod, rock, plantings and edging","Buy a trailer and equipment","Sell maintenance plans after each install","Plan for winter downtime"],
+    grows:"Commercial grounds, hardscaping and land development"},
+  {n:"Lawn care",season:"Apr to Oct",model:"Weekly routes",start:"$2–4k",
+    ops:["Weekly mowing routes","Fertilizing and weed control","Route density keeps fuel costs down","Upgrade from push mowers to zero-turns"],
+    grows:"Pairs with snow removal for year-round crews"},
+  {n:"Snow removal",season:"Nov to Mar",model:"Seasonal contracts",start:"$4–5k",
+    ops:["Plow driveways and commercial lots","Sell seasonal contracts or per-push pricing","Truck, plow and salt costs","Storms decide your month"],
+    grows:"Commercial lots, city contracts and an equipment fleet"},
+  {n:"Pressure washing",season:"Spring to fall",model:"One-time jobs",start:"$1–3k",
+    ops:["Driveways, siding and decks","Fleet washing for trucking companies","Add-on jobs with window cleaning"],
+    grows:"Fleet and industrial cleaning contracts"},
+  {n:"Gutter cleaning",season:"Spring + fall",model:"Seasonal jobs",start:"<$1k",
+    ops:["Two busy seasons a year","Ladders and safety gear","Upsell gutter guards and repairs"],
+    grows:"Roofing and exterior services"},
+  {n:"Handyman services",season:"Year-round",model:"Hourly + jobs",start:"$1–3k",
+    ops:["Small repairs and installs","Tools and a work van","Pricing by the hour or by the job","Referrals from realtors and landlords"],
+    grows:"Remodeling and property maintenance for rental owners"},
+  {n:"Small moving company",season:"Peaks in summer",model:"Hourly jobs",start:"$4–5k",
+    ops:["Rent a box truck to start","Two-person crews","Insurance and damage claims","Partner with realtors and apartments"],
+    grows:"Trucking, storage and logistics"},
+  {n:"Junk removal",season:"Year-round",model:"Per-load pricing",start:"$3–5k",
+    ops:["Trailer or dump truck","Dump fees cut into every job","Cleanouts for estates, landlords and contractors"],
+    grows:"Dumpster rentals and demolition"}
+];
+var bl=$("#biz-list"),bp=$("#biz-panel");
+function showBiz(i){var b=BIZ[i];
+  $$("#biz-list button").forEach(function(x,j){x.setAttribute("aria-pressed",j===i?"true":"false")});
+  bp.innerHTML="<p class='kicker' style='margin-bottom:8px'>Operating model</p><h3>"+esc(b.n)+"</h3>"+
+    "<div class='biz-meta'><div><small>Season</small><b>"+esc(b.season)+"</b></div><div><small>Revenue model</small><b>"+esc(b.model)+"</b></div><div><small>Startup cost</small><b class='num'>"+esc(b.start)+"</b></div></div>"+
+    "<h4>How it runs</h4><ul>"+b.ops.map(function(o){return "<li>"+esc(o)+"</li>"}).join("")+"</ul>"+
+    "<h4>Can grow into</h4><p style='color:#d6dfd5;margin:0'>"+esc(b.grows)+"</p>"+
+    "<p class='note' style='margin:14px 0 0'>Startup costs are illustrative game values.</p>";
+}
+BIZ.forEach(function(b,i){var x=document.createElement("button");x.type="button";x.innerHTML="<small>"+(i<9?"0":"")+(i+1)+"</small>"+esc(b.n);x.addEventListener("click",function(){showBiz(i)});bl.appendChild(x)});
+showBiz(0);
+
+/* ---------- Industries ---------- */
+function art(kind){
+  var s='<svg viewBox="0 0 300 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="300" height="96" fill="#ece4d2"/><rect y="78" width="300" height="18" fill="#d6ccb6"/>';
+  var A={
+    home:'<path d="M40 78V50l30-22 30 22v28z" fill="#8a6a45"/><rect x="62" y="60" width="16" height="18" fill="#ece4d2"/><rect x="120" y="44" width="60" height="34" fill="#b8913a"/><path d="M200 78V30h8v48M180 30h60" stroke="#24262b" stroke-width="4" fill="none"/><path d="M236 30v22" stroke="#24262b" stroke-width="2"/>',
+    auto:'<rect x="30" y="40" width="120" height="38" fill="#29503b"/><rect x="30" y="34" width="120" height="8" fill="#b8913a"/><rect x="40" y="50" width="100" height="22" fill="#ece4d2"/><path d="M180 78v-14l12-12h46l14 12v14z" fill="#24262b"/><circle cx="198" cy="78" r="7" fill="#555"/><circle cx="240" cy="78" r="7" fill="#555"/>',
+    retail:'<rect x="40" y="36" width="220" height="42" fill="#f5f0e4" stroke="#8a6a45" stroke-width="2"/><path d="M40 36h220l-10-14H50z" fill="#b8913a"/><rect x="60" y="50" width="40" height="28" fill="#c9d6d0"/><rect x="130" y="50" width="40" height="28" fill="#c9d6d0"/><rect x="200" y="50" width="40" height="28" fill="#c9d6d0"/>',
+    estate:'<rect x="40" y="20" width="50" height="58" fill="#29503b"/><rect x="100" y="36" width="70" height="42" fill="#8a6a45"/><rect x="180" y="10" width="40" height="68" fill="#24262b"/><rect x="230" y="46" width="40" height="32" fill="#b8913a"/>',
+    marine:'<rect y="60" width="300" height="36" fill="#7fa9b2"/><path d="M0 60h300" stroke="#6e9aa4" stroke-width="2"/><rect x="40" y="56" width="200" height="5" fill="#8a6a45"/><path d="M70 66l40 0-6 8h-28z" fill="#f5f0e4"/><path d="M140 66l50 0-8 9h-34z" fill="#f5f0e4"/><path d="M90 66V40l14 22z" fill="#f5f0e4"/>',
+    ag:'<rect x="40" y="28" width="26" height="50" fill="#b9b3a2"/><rect x="70" y="22" width="26" height="56" fill="#a9a393"/><path d="M40 28l13-10 13 10M70 22l13-10 13 10" fill="#8a8476"/><path d="M130 78c40-20 120-20 160 0" fill="#7d9473"/><path d="M140 70h140M150 64h120" stroke="#b8913a" stroke-width="2"/>',
+    energy:'<path d="M50 78l20-40 20 40" stroke="#24262b" stroke-width="4" fill="none"/><rect x="34" y="34" width="60" height="6" fill="#24262b" transform="rotate(-10 64 37)"/><path d="M180 78V26" stroke="#f5f0e4" stroke-width="4"/><path d="M180 26l-4-26h8zM180 26l22 14-6 5zM180 26l-22 14 6 5z" fill="#f5f0e4"/><rect x="230" y="50" width="40" height="28" fill="#b9b3a2"/>',
+    casino:'<rect x="80" y="12" width="70" height="66" fill="#24262b"/><rect x="80" y="10" width="70" height="6" fill="#b8913a"/><rect x="150" y="40" width="90" height="38" fill="#29503b"/><path d="M88 24h54M88 34h54M88 44h54M88 54h54M88 64h54" stroke="#dcc07c" stroke-opacity=".5" stroke-width="2"/><path d="M40 78V58h40" stroke="#8a6a45" stroke-width="3" fill="none"/>'
+  };
+  return s+(A[kind]||"")+"</svg>";
+}
+var IND=[
+  {l:"A",k:"home",n:"Home Services & Construction",tier:"Early game",tags:["early","mid"],d:"Where most players start, and where many fortunes get built.",own:"Painting, roofing, plumbing, electrical, HVAC, landscaping, concrete, excavation, construction, commercial contracting",
+    m:["Licenses for trades like electrical and plumbing","Crew productivity and job costing","Bidding against competitors","Weather and seasonality"]},
+  {l:"B",k:"auto",n:"Automotive & Transportation",tier:"Mid game",tags:["mid"],d:"High revenue, thin margins and lots of inventory to finance.",own:"Car, truck, luxury, RV and motorcycle dealerships, auto repair, tire stores, car washes, rental companies, trucking and logistics",
+    m:["Floor-plan financing for inventory","Manufacturer franchise rules","Service department profits","Fuel prices and freight demand"]},
+  {l:"C",k:"retail",n:"Retail & Restaurants",tier:"Mid game",tags:["mid"],d:"Location, foot traffic and staffing decide who survives.",own:"Grocery, hardware, sporting goods, furniture, clothing and convenience stores, restaurants, coffee shops, bakeries, shopping centers",
+    m:["Inventory turns and shrink","Food and labor cost percentages","Lease terms and location quality","Competition from national chains"]},
+  {l:"D",k:"estate",n:"Real Estate",tier:"All stages",tags:["early","mid","late"],d:"Start with one rental. End with hotels, warehouses and whole developments.",own:"Single-family rentals, duplexes, apartments, townhomes, commercial and office buildings, warehouses, shopping centers, hotels, self-storage, RV parks, land development",
+    m:["Mortgages, interest rates and refinancing","Occupancy and rent growth","Maintenance and capital repairs","Zoning and development approvals"]},
+  {l:"E",k:"marine",n:"Marine & Recreation",tier:"Mid game",tags:["mid","late"],d:"Waterfront assets with big summers and quiet winters.",own:"Boat, yacht and pontoon dealerships, marinas, boat slips, boat and jet ski rentals, boat repair and storage, waterfront restaurants, golf courses, resorts, campgrounds",
+    m:["Short seasons in the north","Winter storage revenue","Water levels and weather"],
+    marina:["Buy waterfront property","Build a marina and construct docks","Rent boat slips by the season","Add winter storage and a repair shop","Open a waterfront restaurant","Expand into a full waterfront resort"]},
+  {l:"F",k:"ag",n:"Agriculture & Industrial",tier:"Late game",tags:["late"],d:"Big land, big equipment and long payback periods.",own:"Farmland, grain elevators, ag suppliers, equipment dealerships, food processing, manufacturing, warehouses, industrial parks, building materials and distribution",
+    m:["Commodity prices and harvests","Heavy equipment financing","Supply chains and freight","Plant capacity and labor"]},
+  {l:"G",k:"energy",n:"Energy & Natural Resources",tier:"Late game",tags:["late"],d:"Huge capital, huge risk and the biggest potential returns in the game.",own:"Oil wells and fields, drilling, natural gas, pipelines, refineries, wind and solar farms, power plants, coal, mining, mineral rights, energy distribution",
+    m:["Commodity price swings","Permits and environmental rules","Production decline and reinvestment","Long-term contracts"]},
+  {l:"H",k:"casino",n:"Casinos & Major Entertainment",tier:"Late game",tags:["late"],d:"The endgame: destination resorts and major entertainment.",own:"Casinos, casino resorts, hotels, gaming floors, restaurants, convention centers, entertainment venues, sports franchises, stadiums, arenas, theme parks",
+    m:["Gaming licenses and regulators","Tourism and occupancy","Massive payrolls and security","Competing destinations"]}
+];
+var ig=$("#ind-grid");
+IND.forEach(function(x,i){
+  var c=document.createElement("article");c.className="ind";c.dataset.tags=x.tags.join(" ");
+  var det="<div class='ind-detail' id='ind-d"+i+"'><h4>What matters</h4><ul>"+x.m.map(function(q){return "<li>"+esc(q)+"</li>"}).join("")+"</ul>"+
+    (x.marina?"<h4>Example: building a marina</h4><ol>"+x.marina.map(function(q){return "<li>"+esc(q)+"</li>"}).join("")+"</ol>":"")+"</div>";
+  c.innerHTML="<div class='ind-art'>"+art(x.k)+"</div><div class='ind-body'><div class='ind-top'><span class='ind-letter'>"+x.l+"</span><span class='tag'>"+esc(x.tier)+"</span></div>"+
+    "<h3>"+esc(x.n)+"</h3><p>"+esc(x.d)+"</p><p class='own'><b>Own:</b> "+esc(x.own)+"</p>"+det+
+    "<button type='button' class='more' aria-expanded='false' aria-controls='ind-d"+i+"'>Show details +</button></div>";
+  var btn=c.querySelector(".more");btn.addEventListener("click",function(){var o=c.classList.toggle("open");btn.setAttribute("aria-expanded",o?"true":"false");btn.textContent=o?"Hide details –":"Show details +"});
+  ig.appendChild(c);
+});
+$$(".filters button").forEach(function(b){b.addEventListener("click",function(){
+  var f=b.dataset.f;$$(".filters button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
+  $$("#ind-grid .ind").forEach(function(c){c.hidden=!(f==="all"||c.dataset.tags.split(" ").indexOf(f)>-1)});
+})});
+
+/* ---------- Oil field illustration ---------- */
+(function(){
+  var m=$("#oil");
+  var defs=el("defs",{},m);var sg=el("linearGradient",{id:"dusk",x1:0,y1:0,x2:0,y2:1},defs);
+  el("stop",{offset:"0","stop-color":"#2b3040"},sg);el("stop",{offset:"1","stop-color":"#a97b4a"},sg);
+  el("rect",{width:1200,height:420,fill:"url(#dusk)"},m);
+  // buttes
+  el("path",{d:"M0,250 L80,250 L100,205 L210,205 L232,250 L400,250 L420,222 L470,222 L492,250 L760,250 L790,196 L900,196 L930,250 L1200,250 L1200,420 L0,420z",fill:"#5c4636"},m);
+  el("path",{d:"M100,205 L210,205 L216,218 L94,218z M790,196 L900,196 L906,210 L784,210z",fill:"#7a5a40"},m);
+  el("rect",{x:0,y:262,width:1200,height:158,fill:"#6f6a4e"},m);
+  el("rect",{x:0,y:262,width:1200,height:4,fill:"#837c5b"},m);
+  function G(steps){return el("g",{"class":"hl","data-s":steps},m)}
+  // lease grid (steps 1-3)
+  var lease=G("1 2 3");
+  for(var i=0;i<5;i++)el("line",{x1:40+i*150,y1:270,x2:10+i*170,y2:420,stroke:"#dcc07c","stroke-width":1.5,"stroke-dasharray":"6 6"},lease);
+  el("line",{x1:20,y1:330,x2:700,y2:330,stroke:"#dcc07c","stroke-width":1.5,"stroke-dasharray":"6 6"},lease);
+  var lt=el("text",{x:60,y:320,"font-family":"Instrument Sans, sans-serif","font-size":13,"font-weight":"700","letter-spacing":"2",fill:"#dcc07c"},lease);lt.textContent="LEASE 14-NW";
+  // geology core sample (step 2)
+  var geo=G("2");el("rect",{x:300,y:350,width:120,height:50,fill:"none",stroke:"#dcc07c","stroke-width":1},geo);
+  ["#8a6a45","#a58457","#5c4636","#3b2f27"].forEach(function(c,j){el("rect",{x:304,y:354+j*11,width:112,height:10,fill:c},geo)});
+  var gt=el("text",{x:360,y:345,"text-anchor":"middle","font-family":"Instrument Sans, sans-serif","font-size":11,"font-weight":"700",fill:"#dcc07c"},geo);gt.textContent="FORMATION";
+  // drilling rig (step 4)
+  var rig=G("4");el("path",{d:"M520,268 L548,110 L576,268 M530,210 L566,210 M536,170 L560,170 M542,140 L554,140 M524,240 L572,240",stroke:"#d6d1c4","stroke-width":3,fill:"none"},rig);
+  el("rect",{x:506,y:262,width:84,height:12,fill:"#4a4d52"},rig);el("rect",{x:544,y:98,width:8,height:14,fill:"#dcc07c"},rig);
+  // pumpjacks (step 5, 6)
+  function pump(x,y,sc,s){var g=G(s);var w=el("g",{transform:"translate("+x+","+y+") scale("+sc+")"},g);
+    el("rect",{x:-50,y:-6,width:110,height:8,fill:"#2b2d30"},w);
+    el("path",{d:"M-8,-6 L6,-70 L20,-6",stroke:"#2b2d30","stroke-width":6,fill:"none"},w);
+    el("rect",{x:36,y:-34,width:22,height:28,fill:"#3a3d42"},w);
+    var beam=el("g",{transform:"translate(6,-70)"},w);
+    el("rect",{x:-62,y:-5,width:100,height:10,fill:"#24262b"},beam);
+    el("path",{d:"M-62,-14 q-18,14 0,34 l8,0 0,-34z",fill:"#24262b"},beam);
+    el("line",{x1:-70,y1:18,x2:-70,y2:64,stroke:"#24262b","stroke-width":2},beam);
+    el("line",{x1:34,y1:4,x2:42,y2:44,stroke:"#24262b","stroke-width":5},beam);
+    if(!reduce)el("animateTransform",{attributeName:"transform",type:"rotate",values:"-10;10;-10",dur:(3.2+sc)+"s",repeatCount:"indefinite",additive:"sum"},beam);
+    return g}
+  pump(700,300,1.25,"5 6 7");pump(880,282,.9,"5 6 7");pump(300,286,.8,"5 6 7");
+  // workers (step 6)
+  var crew=G("6");[[760,300],[780,302]].forEach(function(p){el("circle",{cx:p[0],cy:p[1]-28,r:5,fill:"#dcc07c"},crew);el("rect",{x:p[0]-5,y:p[1]-22,width:10,height:20,fill:"#c06a2b"},crew);el("rect",{x:p[0]-5,y:p[1]-3,width:10,height:6,fill:"#24262b"},crew)});
+  // pipeline + truck (step 8)
+  var pipe=G("8");el("path",{d:"M720,302 L720,330 L1180,330",stroke:"#b9b3a2","stroke-width":6,fill:"none"},pipe);
+  for(var k=760;k<1180;k+=60)el("rect",{x:k,y:324,width:6,height:16,fill:"#8a8476"},pipe);
+  el("rect",{x:860,y:360,width:120,height:34,rx:0,fill:"#d6d1c4"},pipe);el("rect",{x:980,y:368,width:44,height:26,fill:"#29503b"},pipe);
+  el("circle",{cx:885,cy:398,r:8,fill:"#24262b"},pipe);el("circle",{cx:955,cy:398,r:8,fill:"#24262b"},pipe);el("circle",{cx:1005,cy:398,r:8,fill:"#24262b"},pipe);
+  // tank battery (step 9)
+  var tanks=G("9");[0,1,2].forEach(function(j){var x=1000+j*44;el("rect",{x:x,y:238,width:36,height:62,fill:"#cfc9b8"},tanks);el("ellipse",{cx:x+18,cy:238,rx:18,ry:5,fill:"#e2ddcf"},tanks)});
+  // refinery (step 10)
+  var ref=G("10");el("rect",{x:1080,y:150,width:16,height:100,fill:"#4a4d52"},ref);el("rect",{x:1104,y:178,width:12,height:72,fill:"#55585e"},ref);
+  el("rect",{x:1124,y:200,width:56,height:50,fill:"#4a4d52"},ref);el("path",{d:"M1088,150 q6,-20 0,-36",stroke:"#d6d1c4","stroke-width":3,fill:"none",opacity:".5"},ref);
+  el("circle",{cx:1088,cy:146,r:4,fill:"#e8a64a"},ref);
+})();
+var STEPS=[
+  ["Acquire land and mineral rights","Buy land outright or buy just the mineral rights under it. In North Dakota, surface and minerals are often owned separately."],
+  ["Evaluate geology","Pay for studies and samples to judge the formation. Better data costs money, but drilling blind costs more."],
+  ["Purchase drilling leases","Lease acreage from mineral owners: a bonus up front and a royalty on every barrel."],
+  ["Invest in exploration and drilling","The big check. Rigs, crews and completion work cost millions before the first barrel flows."],
+  ["Build wells and production","Pumpjacks, flowlines and power. Production starts and so does the revenue."],
+  ["Hire engineers and field workers","Petroleum engineers, pumpers and roustabouts keep wells running. Skilled people are scarce in a boom."],
+  ["Manage production and decline","Wells start strong and decline fast. Keep drilling new wells or watch revenue shrink."],
+  ["Transport by truck and pipeline","Trucks are flexible but expensive per barrel. Pipelines cost a fortune to build and are cheap to run."],
+  ["Build storage","Tank batteries and terminals let you hold oil when prices are low and sell when they recover."],
+  ["Refining and fuel distribution","Turn crude into fuel and sell it through your own distribution. Now you're vertically integrated."]
+];
+var stepsEl=$("#steps"),card=$("#step-card"),oilSvg=$("#oil");
+var declineSVG='<svg class="decline" viewBox="0 0 300 120" role="img" aria-label="Illustrative well production curve falling steeply in the first two years then leveling off."><path d="M30 12V100H290" stroke="#6b6e75" fill="none"/><path d="M30 18 C60 60 90 78 140 88 S240 96 290 97" stroke="#dcc07c" stroke-width="2.5" fill="none"/><text x="34" y="114" font-size="10" fill="#c3c1ba" font-family="Instrument Sans,sans-serif">Year 1</text><text x="250" y="114" font-size="10" fill="#c3c1ba" font-family="Instrument Sans,sans-serif">Year 10</text><text x="36" y="12" font-size="10" fill="#c3c1ba" font-family="Instrument Sans,sans-serif">Barrels per day (illustrative)</text></svg>';
+function setStep(i){
+  $$("#steps button").forEach(function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+  card.innerHTML="<small>STEP "+(i+1)+" OF 10</small><h3>"+esc(STEPS[i][0])+"</h3><p>"+esc(STEPS[i][1])+"</p>"+declineSVG;
+  if(i===6)card.querySelector(".decline").classList.add("show");
+  oilSvg.classList.add("stepping");
+  $$("#oil .hl").forEach(function(g){g.classList.toggle("on",g.getAttribute("data-s").split(" ").indexOf(String(i+1))>-1)});
+}
+STEPS.forEach(function(s,i){var li=document.createElement("li");li.innerHTML="<button type='button' aria-pressed='false'><span class='n'>"+(i<9?"0":"")+(i+1)+"</span><span class='t'>"+esc(s[0])+"</span></button>";
+  li.querySelector("button").addEventListener("click",function(){setStep(i)});stepsEl.appendChild(li)});
+setStep(0);
+
+/* ---------- Resort path ---------- */
+var RP=[["Buy the land","A site near the highway"],["Win a license","Approvals and background checks"],["Open the casino floor","Tables, machines, a cage"],["Add a hotel tower","Rooms keep guests longer"],["Restaurants & venues","Dining, shows, a bar"],["Convention center","Weekday business travel"],["Destination resort","A regional draw, then national"]];
+var rpEl=$("#resort-path");
+RP.forEach(function(r,i){var h=10+i*9;var d=document.createElement("div");d.className="rp";
+  d.innerHTML="<svg viewBox='0 0 120 70' aria-hidden='true'><rect x='0' y='66' width='120' height='4' fill='#d6ccb6'/>"+
+    (i===0?"<path d='M10 66h100' stroke='#8a6a45' stroke-dasharray='4 4'/><rect x='50' y='52' width='3' height='14' fill='#24262b'/><rect x='53' y='52' width='16' height='9' fill='#b8913a'/>":
+     "<rect x='"+(60-14-i*2)+"' y='"+(66-h-8)+"' width='"+(28+i*4)+"' height='"+(h+8)+"' fill='"+(i===6?"#24262b":"#29503b")+"'/>"+
+     (i>=3?"<rect x='"+(60+16+i*2)+"' y='"+(66-h*1.4-6)+"' width='18' height='"+(h*1.4+6)+"' fill='#30333a'/>":"")+
+     (i>=4?"<rect x='12' y='50' width='22' height='16' fill='#8a6a45'/>":"")+
+     (i>=5?"<rect x='"+(60+38+i*2-14)+"' y='48' width='10' height='18' fill='#b9b3a2'/>":"")+
+     "<rect x='"+(60-14-i*2)+"' y='"+(66-h-8)+"' width='"+(28+i*4)+"' height='3' fill='#b8913a'/>")+
+    "</svg><div class='rp-bar'></div><b>"+esc(r[0])+"</b><small>"+esc(r[1])+"</small>";
+  rpEl.appendChild(d)});
+
+/* ---------- Financial statements ---------- */
+function money(n){var s=Math.abs(n).toLocaleString("en-US");return n<0?"("+s+")":s}
+var ST={
+  is:[["hd","Revenue"],["","Installation & takedown revenue",148000],["hd","Cost of goods sold"],["ind1","Lighting & materials used",-31500],["ind1","Crew labor",-38200],["sub","Gross profit",78300],
+      ["hd","Operating expenses"],["ind1","Owner & office payroll",-18000],["ind1","Vehicle & fuel",-9400],["ind1","Insurance",-4800],["ind1","Storage rent",-6000],["ind1","Marketing",-5200],["ind1","Software & phone",-1900],
+      ["sub","EBITDA",33000],["ind1","Depreciation",-6200],["ind1","Interest on equipment loan",-2900],["sub","Pre-tax income",23900],["ind1","Income taxes",-5020],["grand","Net income",18880]],
+  bs:[["hd","Assets"],["ind1","Cash",9700],["ind1","Accounts receivable",6800],["ind1","Lighting inventory",11200],["ind1","Equipment, net of depreciation",31800],["sub","Total assets",59500],
+      ["hd","Liabilities"],["ind1","Equipment loan",33620],["ind1","Accounts payable",2000],["sub","Total liabilities",35620],
+      ["hd","Owner's equity"],["ind1","Starting capital",5000],["ind1","Retained earnings",18880],["sub","Total equity",23880],["grand","Liabilities + equity",59500]],
+  cf:[["hd","Operating activities"],["ind1","Net income",18880],["ind1","Add back depreciation",6200],["ind1","Increase in receivables",-6800],["ind1","Increase in inventory",-11200],["ind1","Increase in payables",2000],["sub","Cash from operations",9080],
+      ["hd","Investing activities"],["ind1","Truck, trailer, ladders & tools",-38000],["sub","Cash from investing",-38000],
+      ["hd","Financing activities"],["ind1","Owner's starting capital",5000],["ind1","Equipment loan",36000],["ind1","Loan principal repaid",-2380],["sub","Cash from financing",38620],["grand","Ending cash",9700]]
+};
+function showSt(k){var rows=ST[k];
+  $("#statement").innerHTML="<table class='st'>"+rows.map(function(r){return "<tr class='"+r[0]+"'><td>"+esc(r[1])+"</td><td>"+(r.length>2?money(r[2]):"")+"</td></tr>"}).join("")+"</table>";
+  $$(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===k?"true":"false")});
+}
+$$(".tabs button").forEach(function(b){b.addEventListener("click",function(){showSt(b.dataset.t)})});
+showSt("is");
+(function(){
+  var m=$("#months"),v=[4,0.5,0,0,0,0,0,1.5,9,38,61,34],L="JFMAMJJASOND",max=61;
+  el("line",{x1:0,y1:146,x2:360,y2:146,stroke:"#24262b"},m);
+  v.forEach(function(x,i){var h=x/max*118,bx=8+i*29.5;
+    var r=el("rect",{x:bx,y:146-h,width:20,height:Math.max(h,1),fill:i>=9?"#b8913a":"#29503b"},m);
+    if(!reduce){r.setAttribute("style","transform-origin:"+(bx+10)+"px 146px;transform:scaleY(0);transition:transform .6s ease "+(i*40)+"ms")}
+    var t=el("text",{x:bx+10,y:162,"text-anchor":"middle","font-size":10,"font-family":"Instrument Sans,sans-serif",fill:"#555a52"},m);t.textContent=L[i];
+    if(x>=9){var t2=el("text",{x:bx+10,y:140-h,"text-anchor":"middle","font-size":9.5,"font-family":"JetBrains Mono,monospace",fill:"#1d221e"},m);t2.textContent="$"+x+"k"}
+  });
+  if(!reduce&&"IntersectionObserver" in window){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){$$("#months rect").forEach(function(r){r.style.transform="scaleY(1)"});io.disconnect()}},{threshold:.3});io.observe(m)}
+  else $$("#months rect").forEach(function(r){r.style.transform="none"});
+})();
+
+/* ---------- Holding company ---------- */
+var SUBS=[["Cleaning","Prairie Clean Co.",2.4,0.31,"Where it started: residential, then janitorial contracts across three cities."],
+  ["Dealership","Northline Motors",38.0,1.9,"High revenue, thin margins. Profits come from the service bays."],
+  ["Marina","Riverbend Marina",3.1,0.95,"Slips, storage and a restaurant on the Missouri."],
+  ["Real estate","Capitol Flats Apartments",4.6,2.6,"412 units. Steady rent, funded by long-term debt."],
+  ["Oil & gas","Badlands Energy",21.5,9.8,"Wells in western North Dakota. Strong year at today's oil price."],
+  ["Casino resort","Gold Prairie Resort",64.0,14.2,"The crown jewel: gaming floor, hotel tower and convention center."]];
+var subsEl=$("#subs"),consol=$("#consol");
+function showSub(i){
+  $$("#subs button").forEach(function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false")});
+  var tr=0,te=0;var rows=SUBS.map(function(s,j){tr+=s[2];te+=s[3];return "<tr class='"+(j===i?"on":"")+"'><td>"+esc(s[1])+"</td><td>$"+s[2].toFixed(1)+"M</td><td>$"+s[3].toFixed(2)+"M</td></tr>"}).join("");
+  consol.innerHTML="<tr><th>Subsidiary</th><th>Revenue</th><th>EBITDA</th></tr>"+rows+"<tr class='tot'><td>Consolidated</td><td>$"+tr.toFixed(1)+"M</td><td>$"+te.toFixed(2)+"M</td></tr>"+
+    "<tr><td colspan='3' style='text-align:left;font-family:var(--sans);color:#c3cec2;border:0;padding-top:12px'>"+esc(SUBS[i][1])+": "+esc(SUBS[i][4])+"</td></tr>";
+}
+SUBS.forEach(function(s,i){var b=document.createElement("button");b.type="button";b.innerHTML="<small>"+esc(s[0])+"</small><b>"+esc(s[1])+"</b>";b.addEventListener("click",function(){showSub(i)});subsEl.appendChild(b)});
+showSub(5);
+
+/* ---------- Progression ---------- */
+var PROG=[
+  ["Entrepreneur","Start with a small business and limited capital.",["One business","One vehicle","You do every job"]],
+  ["Local Business Owner","Build a customer base, hire employees and establish a reputation.",["First employees","Repeat customers","A local name"]],
+  ["Established Business Owner","Expand into multiple crews, locations and contracts.",["Multiple crews","Commercial contracts","A first manager"]],
+  ["Regional Operator","Own several companies and expand into nearby cities.",["Several companies","Fargo, Minot, Dickinson","First rental properties"]],
+  ["Business Mogul","Acquire commercial real estate, dealerships, restaurants and larger companies.",["Dealerships","Commercial buildings","Restaurants"]],
+  ["Holding Company Executive","Build a diversified corporate portfolio.",["A holding company","Executives running subsidiaries","Consolidated books"]],
+  ["Industrialist","Own manufacturing, energy, agricultural and infrastructure operations.",["Oil fields","Manufacturing plants","Farmland & elevators"]],
+  ["National Corporation","Expand across the United States.",["Dozens of cities","National brands","Major acquisitions"]],
+  ["American Business Empire","Own an enormous diversified corporation with businesses in dozens of industries.",["Casino resorts","Energy infrastructure","A place on the leaderboards"]]
+];
+var track=$("#prog-track"),pc=$("#prog-card"),fill=$("#prog-fill");
+function showProg(i){
+  $$("#prog-track button").forEach(function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false");b.classList.toggle("done",j<i)});
+  fill.style.width=(i/9*100+2)+"%";
+  var p=PROG[i];
+  pc.innerHTML="<div><h4>Stage "+(i+1)+" of 9</h4><h3>"+esc(p[0])+"</h3></div><div><h4>What you're doing</h4><p style='margin:0'>"+esc(p[1])+"</p></div><div><h4>What you own</h4><ul>"+p[2].map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>";
+}
+PROG.forEach(function(p,i){var b=document.createElement("button");b.type="button";b.innerHTML="<span class='dot'>"+(i+1)+"</span><span class='lbl'>"+esc(p[0])+"</span>";b.addEventListener("click",function(){showProg(i)});track.appendChild(b)});
+showProg(0);
+})();
+</script>
+</body>
+</html>
