@@ -1,4 +1,6 @@
-import {TEAMS,NON_CALLERS,leads,units,group,schemes,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js';
+import {groups,schemes,templates,philosophyMatch} from './architect-philosophy.js';
+import {modes,statuses,assess,reviewOf,reviewKey,modeOf,cycleOf,today} from './architect-hiring.js';
+import {TEAMS,NON_CALLERS,leads,units,group,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js';
 const $=s=>document.querySelector(s), app=$('#app'), drawer=$('#drawer');
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const opt=(v,l,current)=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(l)}</option>`;
@@ -22,7 +24,7 @@ let filters={q:'',src:'',unit:'',experience:'',tag:'',stage:'',sort:'Name'};
 let firm={source:'',experience:'',side:'',connections:true,scheme:true,cycle:true,years:5,showCurrent:false,caller:false};
 let profileId='',rootId='',networkTerm='',networkLimit=12,sortNet='Shared seasons';
 const stages=['Watching','Contact','Interview','Finalist','Offer','Passed'];
-const pages=['Board','Directory','Network','Search firm','Shortlist','Scenarios','Report'];
+const pages=['Board','Directory','Network','Search firm','Shortlist','Hiring','Philosophy','Scenarios','Report'];
 const core=['HC','OC','DC','STC','QB','RB','WR','TE','OL','DL','LB','DB'];
 const responsibilities={attack:'Offensive plays',stop:'Defensive plays',special:'Special teams',game:'Game management',develop:'QB development'};
 const lineup=p=>p.staff.map(row=>({...row,c:people.get(row.id)||row.snapshot}));
@@ -33,10 +35,15 @@ const tags=c=>known(c).tags??(c.unknown?[]:tendencies[c.n]||[]);
 const atHome=c=>c.team==='NFL:'+team;
 const staffRow=id=>plan.staff.find(x=>x.id===id);
 const pick=(p,r)=>p.staff.find(x=>x.jobs.includes(r));
-const person=id=>people.get(id)||plan.staff.find(x=>x.id===id)?.snapshot||plan.short.find(x=>x.id===id)?.snapshot;
+const person=id=>people.get(id)||plan.staff.find(x=>x.id===id)?.snapshot||plan.short.find(x=>x.id===id)?.snapshot||Object.values(plan.reviews||{}).find(x=>x.id===id)?.snapshot;
 function callerDefaults(){
   const defaults={};
   for(const [key,r] of [['attack','OC'],['stop','DC']]){
+    const preferred=plan.callPlan?.[key==='attack'?'off':'def'];
+    if(preferred){
+      const x=pick(plan,preferred);if(x)defaults[key]=x.id;
+      continue;
+    }
     const coordinator=pick(plan,r);
     if(year!==2026||!coordinator)continue;
     const c=person(coordinator.id),hc=person(pick(plan,'HC')?.id);
@@ -53,7 +60,7 @@ const named=id=>person(id)?.n||id||'Unassigned';
 const roleSelect=(id,r,any=false)=>select(id,any?[['','None'],...roleList]:roleList,r);
 const snap=c=>({id:c.id,n:c.n,t:c.t,r:c.r,src:c.src,team:c.team,history:[],years:0});
 function newPlan(name,kind='current'){
-  const p={name,staff:[],short:[],assign:{},off:[],def:[],memo:'',created:new Date().toLocaleDateString(),asof:data.asof};
+  const p={name,cycle:year,staff:[],short:[],assign:{},off:[],def:[],memo:'',created:new Date().toLocaleDateString(),asof:data.asof};
   if(kind==='current')for(const c of people.values()){
     if(atHome(c))p.staff.push({id:c.id,jobs:duties(c),original:c.t,snapshot:snap(c)});
   }
@@ -109,10 +116,10 @@ function render(){
   ${field('Franchise',select('team',TEAMS.map(([a,c,n])=>[a,c+' '+n]),team))}</div>
   ${field('Active scenario',select('plan',book.plans.map((p,i)=>[String(i),p.name]),String(book.active)))}
   <div class="actions">${btn('new','+ Scenario','','primary')}${undo?btn('undo','Undo'):''}</div>
-  <small id="saved">${saveText()}</small></div>
+  ${btn('go',modeOf(plan)+' · Hiring','Hiring','modebadge')}<small id="saved">${saveText()}</small></div>
   <nav aria-label="Workspace">${pages.map(p=>btn('go',p+(p==='Shortlist'?' · '+plan.short.length:''),p,page===p?'active':'')).join('')}</nav>
   <main></main><footer>Roster snapshot · ${esc(data.asof)} &nbsp; / &nbsp; ${people.size.toLocaleString()} records · ${hist.built?'Career index '+esc(hist.built):'History unavailable'}<br>Scenarios and scouting notes stay in this browser. Hiring decisions are hypothetical. Verify availability and permissions separately.</footer>`;
-  $('main').innerHTML=({Board:board,Directory:directoryPage,Network:network,'Search firm':firmPage,Shortlist:shortlist,Scenarios:scenarios,Report:report})[page]();
+  $('main').innerHTML=({Board:board,Directory:directoryPage,Network:network,'Search firm':firmPage,Shortlist:shortlist,Hiring:hiring,Philosophy:philosophy,Scenarios:scenarios,Report:report})[page]();
   const nav=$('nav'),active=$('nav .active');
   if(active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.offsetLeft-nav.clientWidth/2+active.offsetWidth/2);
 }
@@ -130,9 +137,10 @@ const jobText=x=>x.original||x.jobs.map(title).join(' / ');
 function board(){
   const rows=lineup(plan),gaps=missing(plan),calls=Object.keys(responsibilities).filter(k=>!plan.assign[k]);
   const visible=rows.filter(x=>!leads.includes(x.jobs[0])&&(unit==='all'||x.jobs.some(r=>unitOf(r)===unit)));
-  const returning=rows.filter(x=>atHome(x.c)).length;
+  const returning=rows.filter(x=>atHome(x.c)).length,holds=flaggedAssignments();
   return heading('Staff board / '+plan.name,'Coaching staff',btn('add','+ Add coach','','primary')+btn('go','Compare plans','Scenarios'))+
   `<div class="summary">${[[rows.length,'Coaches'],[returning,'From this team'],[gaps.length,'Core roles open'],[calls.length,'Duties open']].map(([n,l])=>`<div><strong>${n}</strong>${l}</div>`).join('')}</div>
+  ${holds.length?`<div class="alert"><b>${holds.length} assigned coach${holds.length===1?'':'es'} on hold</b> · ${esc(holds.map(x=>x.c.n).join(', '))} ${btn('go','Review hiring','Hiring','link')}</div>`:''}
   <div class="leaders">${leads.map(r=>{
     const x=rows.find(x=>x.jobs.includes(r));
     return `<article><div class="row"><span class="kicker">${r==='HC'?'Head coach':units[unitOf(r)]+' · '+r}</span>${btn('search','Find',r,'link')}</div>
@@ -147,20 +155,61 @@ function board(){
   <div class="actions">${gaps.map(r=>btn('search','+ '+title(r),r)).join('')}</div>
   <small>Coverage uses titles, including secondary duties. A dedicated role may be optional for your structure.</small></article>
   <article><h2>Play calling & duties</h2><p>Assign decision makers for this plan.</p>
-  ${Object.keys(callerDefaults()).length?'<small>Suggested from staff titles and Quick Build’s Dec 6, 2026 play-caller assumptions. Review before use.</small>'+btn('defaults','Fill unassigned duties','','link'):''}<div class="stack">${responsibilityFields()}</div></article>
-  <article><div class="row"><h2>Scheme</h2>${btn('scheme','Edit')}</div>${schemeSummary(plan)}</article>
+  ${Object.keys(callerDefaults()).length?'<small>Suggested from your philosophy, titles and Quick Build’s Dec 6, 2026 play-caller assumptions. Review before use.</small>'+btn('defaults','Fill unassigned duties','','link'):''}<div class="stack">${responsibilityFields()}</div></article>
+  <article><div class="row"><h2>Scheme</h2>${btn('scheme','Edit')}</div>${schemeSummary(plan)}${btn('go','Review scheme coverage','Philosophy','link')}</article>
   <article><h2>Next in line</h2>${plan.short.slice().sort((a,b)=>['First choice','Alternative','Watch list'].indexOf(a.priority)-['First choice','Alternative','Watch list'].indexOf(b.priority)).filter(x=>!staffRow(x.id)&&x.stage!=='Passed').slice(0,4).map(x=>identity(person(x.id)||x.snapshot,title(x.role))).join('')||empty('Shortlist candidates to track your alternatives.')}${btn('go','Open shortlist','Shortlist','link')}</article>
   </div></div>`;
 }
 function schemeSummary(p){
-  return ['off','def'].map(k=>`<p><b>${units[k]}</b><br>${esc(p[k].join(' · ')||'Open philosophy')}</p>`).join('');
+  return ['off','def'].map(k=>`<p><b>${units[k]}</b><br>${esc(p[k].join(' · ')||'Open philosophy')}<small>Preferred caller · ${esc(playLabel(p,k))}</small></p>`).join('');
 }
 const checks=(list,selected,name)=>`<div class="checks">${list.map(t=>`<label><input type="checkbox" name="${name}" value="${esc(t)}" ${selected.includes(t)?'checked':''}>${esc(t)}</label>`).join('')}</div>`;
+const playJobs={off:'OC',def:'DC'};
+const playKeys={off:'attack',def:'stop'};
+const playLabel=(p,k)=>p.callPlan?.[k]?title(p.callPlan[k]):'Open';
+function approach(c,r=roleFor(c)){
+  return philosophyMatch(plan,tags(c),unitOf(r),r,known(c).caller);
+}
+function philosophyFields(k,selected,name){
+  return Object.entries(groups[k]).map(([label,list])=>
+    `<div class="traitGroup"><b>${label}</b>${checks(list,selected,name)}</div>`).join('');
+}
 function schemeForm(){
-  modal('Team philosophy',`<form id="schemeForm"><p>Select priorities to compare against candidate scouting tags. Unknown traits stay neutral.</p>
-  ${Object.entries(schemes).map(([k,list])=>`<h3>${units[k]}</h3>${checks(list,plan[k],k)}`).join('')}
+  modal('Coaching philosophy',`<form id="schemeForm"><p>Choose a starting point or combine individual concepts. Each side of the ball has its own priorities. Caller preferences guide hiring without replacing assignments.</p>
+  ${['off','def'].map(k=>`<section class="philosophy"><h2>${units[k]}</h2>
+  <div class="reviewGrid">${field('Starting point',select('preset-'+k,[['','Custom'],...allOptions(Object.keys(templates[k])),['clear','Clear priorities']],''))}
+  ${field('Preferred play caller',select('caller-'+k,[['','Open'],['HC','Head coach'],[playJobs[k],title(playJobs[k])]],plan.callPlan?.[k]||''))}</div>
+  ${philosophyFields(k,plan[k],k)}</section>`).join('')}
+  ${field('Staff philosophy & teaching priorities',`<textarea id="principles" rows="3" maxlength="2000" placeholder="How should this staff teach, develop players and adapt to the roster?">${esc(plan.principles)}</textarea>`)}
   <button class="primary">Save philosophy</button></form>`);
 }
+function unitReview(k){
+  const people=lineup(plan).filter(x=>x.jobs.some(r=>r==='HC'||unitOf(r)===k));
+  const preferred=plan.callPlan?.[k],actual=plan.assign[playKeys[k]];
+  const key=playJobs[k],expected=preferred&&pick(plan,preferred)?.id;
+  const evidence=people.filter(x=>tags(x.c).some(t=>schemes[k].includes(t)));
+  const matched=t=>evidence.filter(x=>tags(x.c).includes(t));
+  const covered=plan[k].filter(t=>matched(t).length);
+  return `<article><div class="row"><h2>${units[k]}</h2>${btn('search','Find '+key,key,'link')}</div>
+    <div class="playbox"><small>Preferred caller · ${esc(playLabel(plan,k))}</small>
+    <b>${esc(named(actual))}</b>${preferred&&(!expected||expected!==actual)?pill('Review assignment','amber'):''}
+    ${preferred&&expected&&expected!==actual?btn('useCaller','Assign '+esc(named(expected)),k,'link'):''}</div>
+    <h3>Scheme coverage</h3>
+    ${plan[k].length?`<p>${covered.length} of ${plan[k].length} priorities have matching tags across the head coach and unit staff.</p>
+      ${plan[k].map(t=>`<div class="line"><b>${esc(t)}</b>${matched(t).map(x=>btn('profile',esc(x.c.n),x.id,'link')).join('')||pill('Research needed','amber')}</div>`).join('')}`:empty('Choose a scheme to see where this staff has experience.')}
+    <h3>Staff research</h3>
+    <p>${people.length-evidence.length} of ${people.length} coaches have no tags for this unit.</p>
+    ${people.map(x=>`<div class="candidate">${identity(x.c,jobText(x))}<div class="actions">${tags(x.c).filter(t=>schemes[k].includes(t)).map(t=>pill(t,plan[k].includes(t)?'green':'')).join('')||pill('Unknown')}${tags(x.c).length?'<small>'+(known(x.c).tags?'Scouting report':'Suggested')+'</small>':''}</div></div>`).join('')}
+    </article>`;
+}
+function philosophy(){
+  return heading('Football strategy / '+plan.name,'Schemes & philosophies',btn('scheme','Edit philosophy','','primary'))+
+    `<article><div class="row"><h2>Coaching priorities</h2>${btn('go','Review play calling','Board','link')}</div>
+    <p>${esc(plan.principles||'Choose your offensive and defensive approach, then review candidates against those priorities.')}</p>
+    <small>Suggested tendencies are starting hypotheses. Update each coach’s profile as you research them. Unknown traits are neutral, and shared employers never count as proof of scheme fit.</small>
+    </article><div class="schemeUnits">${unitReview('off')}${unitReview('def')}</div>`;
+}
+
 function edit(id='',r=''){
   const c=person(id),x=staffRow(id);
   if(!c)return notice('This candidate is no longer in the directory.');
@@ -169,15 +218,28 @@ function edit(id='',r=''){
   ${field('Primary position',roleSelect('job',jobs[0]))}
   ${field('Second title',roleSelect('also',jobs[1]||'',true))}
   ${field('Additional responsibility',roleSelect('third',jobs[2]||'',true))}
-  <div id="consequence"></div><p>${esc(feasibility(c,jobs[0]))}</p>
-  <div class="actions"><button class="primary">Confirm assignment</button>${x?'<button type="button" class="danger" data-act="release" data-id="'+esc(id)+'">Remove from plan</button>':''}</div></form>`);
+  <div id="consequence"></div>
+  <small>${modeOf(plan)} · ${plan.day||today()} · ${modes[modeOf(plan)]}</small>
+  <div id="checks"></div>
+  <div class="actions"><button id="assign" class="primary">Confirm assignment</button><button type="submit" value="review">Save review only</button>${x?'<button type="button" class="danger" data-act="release" data-id="'+esc(id)+'">Remove from plan</button>':''}</div></form>`);
   previewJob();
 }
 function previewJob(){
   const jobs=selectedJobs(),id=$('#jobForm').dataset.id;
   const prev=staffRow(id);
+  const coach=person(id);
+  const drafts=reviewDrafts(coach);
+  $('#checks').innerHTML=jobs.map((r,i)=>reviewFields(coach,r,i)).join('');
+  jobs.forEach((r,i)=>{
+    const draft=drafts.find(v=>v.role===r);if(!draft)return;
+    for(const k of Object.keys(draft)){
+      const input=$('#review-'+i+'-'+k);if(!input)continue;
+      if(input.type==='checkbox')input.checked=draft[k];else input.value=draft[k];
+    }
+  });
+  checkOffer();
   const replaced=plan.staff.filter(x=>x.id!==id&&x.jobs.some(r=>leads.includes(r)&&jobs.includes(r)));
-  $('#consequence').innerHTML=replaced.map(x=>`<p class="alert">Replaces ${esc(named(x.id))} and clears their assignments.</p>`).join('')+
+  $('#consequence').innerHTML='<p>'+esc(approach(coach,jobs[0]).label)+'</p>'+replaced.map(x=>`<p class="alert">Replaces ${esc(named(x.id))} and clears their assignments.</p>`).join('')+
    (prev?.jobs.some(r=>!jobs.includes(r))?'<p>Leaving '+prev.jobs.filter(r=>!jobs.includes(r)).map(title).join(', ')+'. Review duties after changing roles.</p>':'');
 }
 function selectedJobs(){return [...new Set(['#job','#also','#third'].map(k=>$(k).value).filter(Boolean))]}
@@ -191,12 +253,116 @@ function finish(msg){drawer.close();save();render();notice(lastSave?msg:'Storage
 // Research, scouting and candidate pipeline
 const short=id=>plan.short.find(x=>x.id===id);
 const match=(c,p=plan)=>tags(c).filter(t=>p.off.includes(t)||p.def.includes(t));
-const fit=c=>!tags(c).length?'Scheme unknown':!plan.off.length&&!plan.def.length?'No scheme selected':match(c).length?match(c).join(', '):'No recorded match';
-function feasibility(c,r){
-  if(atHome(c))return 'Internal option · verify interest';
-  if(c.src==='NFL')return c.r==='HC'?'Sitting NFL head coach · check contract':c.r===r?'Same title · check permission':'NFL staff · check interview permissions';
-  return c.src==='Former'?'Employment status unconfirmed':'College staff · check contract and interest';
+const fit=c=>approach(c).label;
+// Availability belongs to one role, current employer, season and scenario.
+function statusBadge(a){
+  return pill(statuses[a.status],a.status);
 }
+function roleFor(c){
+  return page==='Search firm'?target:short(c.id)?.role||staffRow(c.id)?.jobs[0]||c.r;
+}
+function accessLine(c,r){
+  const a=assess(c,r,team,plan);
+  return `<div class="actions access">${statusBadge(a)}<small>${esc(r+' · '+a.reason)}</small>${btn('review','Review',c.id,'link')}</div>`;
+}
+function feasibility(c,r){
+  const a=assess(c,r,team,plan);
+  return statuses[a.status]+' · '+a.reason;
+}
+function hiring(){
+  const cycle=cycleOf(plan),day=plan.day||today();
+  const reviews=Object.values(plan.reviews||{}).filter(x=>x.cycle===cycle);
+  const candidates=new Map();
+  function include(c,r){
+    if(c)candidates.set(reviewKey(c,r,plan),{c,r,a:assess(c,r,team,plan)});
+  }
+  for(const x of plan.short)include(person(x.id),x.role);
+  for(const x of lineup(plan))for(const r of x.jobs)if(!atHome(x.c)||!duties(x.c).includes(r))include(x.c,r);
+  for(const x of reviews)include(person(x.id)||x.snapshot,x.role);
+  const entries=[...candidates.values()];
+  const calendar=reviews.flatMap(x=>[['start','Window opens'],['interview','Interview'],['end','Window closes']].filter(([k])=>x[k]).map(([k,label])=>({day:x[k],label,x}))).sort((a,b)=>a.day.localeCompare(b.day));
+  const count=entries.filter(x=>x.a.stop).length;
+  return heading('Hiring / '+plan.name,'Availability & calendar',btn('go','Find candidates','Search firm','primary'))+
+    `<article><div class="filters">
+    ${field('Hiring mode',select('mode',allOptions(Object.keys(modes)),modeOf(plan)))}
+    ${field('Policy season',select('cycle',Array.from({length:9},(_,i)=>[String(year-2+i),String(year-2+i)]),String(cycle)))}
+    ${field('Planning date',`<input id="day" type="date" value="${esc(day)}">`)}</div>
+    <p>${modes[modeOf(plan)]}</p><small>These controls apply only to this scenario. Existing assignments are retained and flagged for review. Changing seasons starts a separate set of reviews. Dates and clearance decisions are entered by you.</small></article>
+    <div class="split hiring"><div class="panel"><div class="row"><h2>Hiring reviews</h2>${pill(count+' on hold',count?'amber':'green')}</div>
+    ${entries.map(({c,r,a})=>{
+      const review=reviewOf(c,r,plan);
+      const backup=plan.short.find(x=>x.role===r&&x.id!==c.id&&x.stage!=='Passed'&&!staffRow(x.id)&&!assess(person(x.id),r,team,plan).stop);
+      return `<div class="candidate">${identity(c,title(r)+' · '+teamName(c.team))}<div class="actions">${statusBadge(a)}${pill(a.stop?'On hold':staffRow(c.id)?.jobs.includes(r)?'Assigned':'Can propose')}${reviewButton(c.id,r)}</div>
+      <p>${esc(a.reason)}</p>${review.notes?`<small>${esc(review.notes)}</small>`:''}
+      ${a.status!=='ready'?(backup?'Alternative · '+btn('profile',esc(named(backup.id)),backup.id,'link'):btn('search','Find alternatives',r,'link')):''}</div>`;
+    }).join('')||empty('Shortlist a coach or review a proposed hire to begin.')}</div>
+    <div class="stack"><article><h2>Hiring calendar</h2><p>As of ${day}</p>
+    ${calendar.map(({day:d,label,x})=>`<div class="candidate"><small>${d} · ${d<day?'Past':d===day?'Today':'Upcoming'}</small><b>${esc(x.snapshot.n)} · ${esc(x.role)}</b><p>${label}</p>${reviewButton(x.id,x.role)}</div>`).join('')||empty('Add interview dates and hiring windows in a review.')}</article>
+    <article><h2>Policy checklist</h2><p>Check the current season’s league memo, the club’s postseason status and the role’s actual duties. Verify permission, interview format, timing and any applicable Rooney Rule requirements.</p>
+    <a href="https://operations.nfl.com/" target="_blank" rel="noopener">NFL Football Operations</a>
+    <p>No live contract or policy feed. A green status reflects the checks entered for this simulation.</p></article></div></div>`;
+}
+function reviewButton(id,r){
+  return `<button class="link" data-act="review" data-id="${esc(id)}" data-role="${esc(r)}">Review ${esc(r)}</button>`;
+}
+function reviewFields(c,r,i){
+  const v=reviewOf(c,r,plan);
+  const pick=(label,key,options)=>field(label,select('review-'+i+'-'+key,Object.entries(options),v[key]||''));
+  const date=(label,key)=>field(label,`<input type="date" id="review-${i}-${key}" value="${esc(v[key])}">`);
+  const check=(label,key)=>`<label><input type="checkbox" id="review-${i}-${key}" ${v[key]?'checked':''}>${label}</label>`;
+  return `<section class="review" data-role="${esc(r)}"><div id="decision-${i}" aria-live="polite"></div>
+    <details ${modeOf(plan)==='Front Office'||assess(c,r,team,plan).stop?'open':''}><summary>Review ${esc(title(r))} · ${cycleOf(plan)} season</summary>
+    <div class="reviewGrid">
+    ${pick('Contract / release','contract',{'':'Unknown',clear:'Clear or released',buyout:'Buyout unresolved',blocked:'Contract blocks move'})}
+    ${pick('Permission','permission',{'':'Unknown',pending:'Requested',granted:'Granted',exempt:'Not required',denied:'Denied'})}
+    ${pick('Interest','interest',{'':'Unknown',interested:'Interested',unlikely:'Unlikely',declined:'Declined'})}
+    ${pick('Required interviews','interviews',{'':'Not checked',pending:'Outstanding',complete:'Completed',exempt:'Not applicable'})}
+    ${date('Earliest hire','start')}${date('Last day to hire','end')}${date('Interview','interview')}
+    ${field('Policy source or memo',`<input maxlength="250" id="review-${i}-source" value="${esc(v.source)}">`)}</div>
+    <div class="checks">${check('No date restrictions apply','noWindow')}${check('Reviewed season policy, postseason timing and applicable interview requirements','rules')}</div>
+    ${field('Evidence & contingency plan',`<textarea rows="2" maxlength="1200" id="review-${i}-notes">${esc(v.notes)}</textarea>`)}
+    </details></section>`;
+}
+function reviewDrafts(c){
+  return [...drawer.querySelectorAll('.review')].map((el,i)=>{
+    const role=el.dataset.role;
+    const v={role,id:c.id,cycle:cycleOf(plan),snapshot:snap(c)};
+    for(const k of ['contract','permission','interest','interviews','start','end','interview','source','notes','noWindow','rules']){
+      const input=$('#review-'+i+'-'+k);
+      v[k]=input.type==='checkbox'?input.checked:input.value;
+    }
+    return v;
+  });
+}
+function checkOffer(){
+  const c=person($('#jobForm').dataset.id);
+  const drafts=reviewDrafts(c);
+  let blocked=false;
+  drafts.forEach((v,i)=>{
+    const a=assess(c,v.role,team,plan,v);
+    blocked ||= a.stop;
+    $('#decision-'+i).innerHTML=`<div class="actions">${pill(v.role)}${statusBadge(a)}<b>${a.stop?'On hold':a.mode==='Sandbox'?'Sandbox override':a.status==='ready'?'Ready':'Review advised'}</b></div>
+    <p>${esc(a.reasons.join(' · ')||a.reason)}</p>`;
+  });
+  $('#assign').disabled=blocked;
+  return {blocked,drafts};
+}
+function storeReviews(c,drafts){
+  plan.reviews??={};
+  for(const v of drafts)plan.reviews[reviewKey(c,v.role,plan)]=v;
+}
+function flaggedAssignments(){
+  return lineup(plan).filter(x=>x.jobs.some(r=>(
+    (!atHome(x.c)||!duties(x.c).includes(r)||plan.reviews?.[reviewKey(x.c,r,plan)])&&
+    assess(x.c,r,team,plan).stop
+  )));
+}
+function reviewReport(){
+  const warnings=lineup(plan).flatMap(x=>x.jobs.map(r=>({x,r,a:assess(x.c,r,team,plan)})))
+    .filter(({x,r,a})=>a.status!=='ready'&&(!atHome(x.c)||!duties(x.c).includes(r)||plan.reviews?.[reviewKey(x.c,r,plan)]));
+  return `<h3>Availability · ${modeOf(plan)} · ${plan.day||today()}</h3>${warnings.map(({x,r,a})=>`<p>${esc(x.c.n)} · ${esc(r)} · ${a.stop?'On hold · ':''}${esc(a.reason)}</p>`).join('')||'No new assignments flagged.'}`;
+}
+
 function tools(c,r){
   const listed=short(c.id),on=staffRow(c.id);
   return `<div class="actions">${btn('star',listed?'★ Listed':'☆ Shortlist',c.id,listed?'gold':'')}${btn('compare',compare.includes(c.id)?'✓ Compare':'Compare',c.id,compare.includes(c.id)?'chosen':'')}${btn(r?'offer':'edit',on?'Edit':r?'Hire as '+r:'Hire',c.id,'primary')}</div>`;
@@ -217,7 +383,7 @@ function results(){
   const rows=[...people.values()].filter(c=>words.every(w=>c.search.includes(w))&&(!filters.src||c.src===filters.src)&&(!filters.unit||unitOf(c.r)===filters.unit)&&(!filters.experience||c.years>=Number(filters.experience))&&(!filters.tag||tags(c).includes(filters.tag)));
   rows.sort((a,b)=>(filters.sort==='NFL seasons'?b.years-a.years:filters.sort==='Scheme matches'?match(b).length-match(a).length:0)||a.n.localeCompare(b.n));
   return `<div class="row"><h2>${rows.length.toLocaleString()} coaches</h2><small>Recorded NFL seasons</small></div>`+
-  rows.slice(0,limit).map(c=>`<div class="line">${identity(c)}${pill(c.years?c.years+' yrs':'—')}${tools(c)}</div>`).join('')+
+  rows.slice(0,limit).map(c=>`<div class="line">${identity(c)}${statusBadge(assess(c,roleFor(c),team,plan))}${pill(c.years?c.years+' yrs':'—')}${tools(c)}</div>`).join('')+
   (rows.length>limit?btn('more','Show 24 more','','wide'):'')+(!rows.length?empty('No matches. Try a broader search.'):'');
 }
 function career(c){
@@ -250,14 +416,14 @@ function profile(id){
   profileId=id;
   modal(c.n,`<div class="bio">${avatar(c)}<div><b>${esc(c.t)}</b><p>${esc(teamName(c.team))} · ${esc(c.src)}</p>
   ${pill(c.years?c.years+' NFL seasons indexed':'NFL tenure unknown')}${on?pill('On staff · '+jobText(on),'green'):''}</div></div>
-  ${tools(c,page==='Search firm'?target:null)}<p>${esc(feasibility(c,short(id)?.role||c.r))}</p>
+  ${tools(c,page==='Search firm'?target:null)}${accessLine(c,roleFor(c))}
   ${reason&&!c.unknown?`<p class="inset">Candidate watch · ${esc(reason)}</p>`:''}
   <div class="row"><h3>${shared.length} links to your staff</h3>${btn('network','Explore network →',id,'link')}</div>
   ${shared.slice(0,4).map(x=>`<p>${esc(x.c.n)} · ${esc(evidence(links.get(x.id)))}</p>`).join('')}
   <div class="actions">${btn('around','Build around as HC',id)}${btn('recommend','Find staff connections',id)}</div>
   <h3>Career timeline</h3>${career(c)}${sourceLinks(c)}${schemeExposure(c,links)}
   <form id="evaluation"><h3>Scouting report</h3><p>${esc(fit(c))} · ${ev.tags?'Your assessment':tags(c).length?'Suggested tendencies, verify before relying on them':'Add your research below'}</p>
-  ${checks([...schemes.off,...schemes.def],tags(c),'traits')}
+  ${['off','def'].map(k=>'<h3>'+units[k]+'</h3>'+philosophyFields(k,tags(c),'traits')).join('')}
   ${field('Play calling experience',select('caller',allOptions(['Unknown','Offense','Defense','Both','No documented experience']),ev.caller||'Unknown'))}
   ${['Strengths','Concerns','Interview questions','Sources and dates'].map((s,i)=>field(s,`<textarea name="note${i}" rows="2">${esc(ev.notes?.[i])}</textarea>`)).join('')}
   <small>Scouting reports apply across your scenarios on this device.</small><button class="primary">Save scouting report</button></form>`);
@@ -277,14 +443,14 @@ function shortlist(){
   `<div class="panel">${field('Stage',select('filter-stage',[['','All stages'],...allOptions(stages)],filters.stage))}
   ${plan.short.slice().filter(x=>!filters.stage||x.stage===filters.stage).sort((a,b)=>a.role.localeCompare(b.role)||order.indexOf(a.priority)-order.indexOf(b.priority)).map(x=>{
     const c=person(x.id)||x.snapshot;
-    return `<div class="candidate"><div class="line">${identity(c)}${tools(c)}</div><div class="actions">${pill(title(x.role))}${pill(x.priority,'green')}${pill(staffRow(x.id)?'On staff':x.stage)}${btn('star','Update',x.id,'link')}${btn('offer','Assign '+x.role,x.id,'link')}</div><p>${esc(x.next)}</p></div>`;
+    return `<div class="candidate"><div class="line">${identity(c)}${tools(c)}</div><div class="actions">${pill(title(x.role))}${pill(x.priority,'green')}${pill(staffRow(x.id)?'On staff':x.stage)}${btn('star','Update',x.id,'link')}${btn('offer','Assign '+x.role,x.id,'link')}</div>${accessLine(c,x.role)}<p>${esc(x.next)}</p></div>`;
   }).join('')||empty('No candidates here. Open the directory or search firm to shortlist a coach.')}</div>`;
 }
 function comparePeople(){
   if(compare.length<2)return notice('Select two to four candidates using Compare.');
   const list=compare.map(person);
   modal('Candidate comparison',`<div class="scroll"><table><thead><tr><th>Candidate</th>${list.map(c=>`<th>${btn('profile',esc(c.n),c.id,'link')}</th>`).join('')}</tr></thead><tbody>
-  ${[['Current job',c=>teamName(c.team)+' · '+c.t],['NFL seasons',c=>c.years||'Unknown'],['Staff links',c=>{const links=edges(c.id);return plan.staff.filter(x=>links.has(x.id)).length}],['Scheme tags',c=>tags(c).join(', ')],['Fit',fit],['Calling',c=>known(c).caller],['Access',c=>feasibility(c,short(c.id)?.role||target)],['Strengths',c=>known(c).notes?.[0]],['Concerns',c=>known(c).notes?.[1]]].map(([label,fn])=>`<tr><th>${label}</th>${list.map(c=>`<td>${esc(fn(c)??'Unknown')||'Unknown'}</td>`).join('')}</tr>`).join('')}
+  ${[['Current job',c=>teamName(c.team)+' · '+c.t],['NFL seasons',c=>c.years||'Unknown'],['Staff links',c=>{const links=edges(c.id);return plan.staff.filter(x=>links.has(x.id)).length}],['Scheme tags',c=>tags(c).join(', ')],['Fit',fit],['Calling',c=>known(c).caller],['Access',c=>feasibility(c,roleFor(c))],['Strengths',c=>known(c).notes?.[0]],['Concerns',c=>known(c).notes?.[1]]].map(([label,fn])=>`<tr><th>${label}</th>${list.map(c=>`<td>${esc(fn(c)??'Unknown')||'Unknown'}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div>${list.slice(1).map(c=>paths(list[0].id,c.id)).join('')}${btn('resetCompare','Clear comparison')}`);
 }
 
@@ -380,12 +546,16 @@ function recommendations(){
       }else if(focus)continue;
     }
     if(firm.scheme){
-      const compatible=match(c).filter(t=>!['off','def'].includes(side)||schemes[side].includes(t));
-      add(Math.min(18,compatible.length*6),compatible.join(', '));
+      const compatible=approach(c,target);
+      add(compatible.points,compatible.matches.join(', '));
+      add(compatible.callPoints,'Preferred play caller experience');
     }
     if(firm.cycle)add(cycle.points(c),(cycle.count.get(c.r)||0)+' of '+cycle.sample.length+' transitions from '+c.r);
-    if(c.src==='NFL'&&!atHome(c)&&c.r==='HC')add(-32,'Sitting head coach');
-    if(score>0)results.push({c,score,why});
+    const status=assess(c,target,team,plan);
+    if(firm.availability==='propose'&&status.stop||firm.availability==='ready'&&status.status!=='ready')continue;
+    if(status.mode!=='Sandbox'&&status.stop)add(-32,'Hiring hold');
+    if(status.mode!=='Sandbox'&&status.status==='ready')add(8,'Cleared');
+    if(score>0||status.stop)results.push({c,score,why});
   }
   results.sort((a,b)=>b.score-a.score||a.c.n.localeCompare(b.c.n));
   return {results,cycle,anchors};
@@ -401,18 +571,20 @@ function firmPage(){
   ${field('Background',select('firm-side',Object.entries({'':'Any background',off:'Offense',def:'Defense',st:'Special teams'}),firm.side))}
   ${field('Experience',select('firm-experience',[['','All experience'],['prior','Held this role'],['first','No recorded prior role']],firm.experience))}
   ${field('Source',select('firm-source',[['','All levels'],...allOptions(['NFL','College','Former'])],firm.source))}
+  ${field('Availability',select('firm-availability',[['','All candidates'],['propose','Can propose'],['ready','Cleared only']],firm.availability||''))}
   ${field('Hiring cycles',select('firm-years',[['3','3 seasons'],['5','5 seasons'],['10','10 seasons']],String(firm.years)))}</div>
   <div class="checks">${check('connections','Staff links')}${check('scheme','Scheme fit')}${check('cycle','Hiring patterns')}${check('showCurrent','Include staff')}${check('caller','Scouted play callers only')}</div>
+  ${firm.scheme?`<small>Team priorities · ${esc([...plan.off,...plan.def].join(' · ')||'Choose a team philosophy to rank scheme fit')}</small>`:''}
   ${firm.connections?`<p>Connections · ${esc(anchors.map(named).join(', ')||'Assign a head coach or coordinator first.')} ${focus?btn('resetFocus','Use staff instead','','link'):''}</p>`:''}
   <details><summary>Ranking method & hiring evidence · ${cycle.sample.length} transitions</summary>
   <p>Each search recalculates from the career index and team rosters. We count consecutive-season NFL destinations with a change in job or team, excluding gaps, interim titles and ambiguous records. Coverage is incomplete. Moves inferred from rosters are supplemented by the sourced hires you enter below. Your hypothetical staff decisions never train this model.</p><h3>Recorded hires on this device · ${state.moves.length}</h3>${outcomeList()}
-  <p>Up to 32 points for role fit, 12 for NFL tenure, 24 for overlap, 18 for tagged scheme matches and 16 for paths seen in recent cycles. Current external head coaches lose 32 points. The hiring adjustment uses 16 × matching prior titles / (most frequent count + 4), rounded. Rank points are not probabilities.</p>
+  <p>Up to 32 points for role fit, 12 for NFL tenure, 24 for overlap, 18 for role-specific scheme matches, 6 for scouted play calling in your preferred role and 16 for paths seen in recent cycles. Outside Sandbox, hiring holds subtract 32 points and cleared reviews add 8. The hiring adjustment uses 16 × matching prior titles / (most frequent count + 4), rounded. Rank points are not probabilities.</p>
   <div class="actions">${[...cycle.count].sort((a,b)=>b[1]-a[1]).map(([r,n])=>pill(r+' → '+target+' · '+n)).join('')||'Insufficient evidence. No hiring adjustment.'}</div>
   <div class="evidence">${cycle.sample.map(e=>`<p>${e.y} · ${esc(named(e.id))} · ${esc(teamName(e.from))} ${e.prior} → ${esc(teamName(e.to))} ${target}</p>`).join('')}</div></details></article>
   <div class="panel"><div class="row"><h2>Ranked candidates</h2>${pill(results.length+' matches')}</div>
   ${results.slice(0,limit).map(({c,score,why},i)=>`<div class="candidate"><div class="line"><b class="rank">${i+1}</b>${identity(c)}${pill(score+' pts','green')}${tools(c,target)}</div>
   <div class="actions">${why.map(([n,s])=>pill((n>0?'+':'')+n+' '+s)).join('')}</div>
-  <small>${esc(feasibility(c,target))} · ${esc(fit(c))}</small></div>`).join('')||empty('No candidates match this brief. Relax a filter or update scouting reports.')}
+  ${accessLine(c,target)}<small>${esc(fit(c))}</small></div>`).join('')||empty('No candidates match this brief. Relax a filter or update scouting reports.')}
   ${results.length>limit?btn('more','More candidates','','wide'):''}</div>`;
 }
 
@@ -429,7 +601,7 @@ function scenarios(){
   const start=heading('Scenario planning','Compare staffs',btn('rename','Rename')+btn('newCopy','Duplicate','','primary')+(list.length?btn('delete','Delete active','','danger'):''));
   if(!other)return start+empty('Duplicate the active plan or add a new scenario to compare assignments side by side.');
   const ids=(p,r)=>lineup(p).filter(x=>x.jobs.includes(r)).map(x=>x.c.n).sort().join(', ');
-  const rows=[['Headcount',p=>p.staff.length],['Core roles open',p=>missing(p).join(', ')||'None'],...['off','def'].map(k=>[units[k]+' scheme',p=>p[k].join(', ')]),
+  const rows=[['Philosophy',p=>p.principles||''],['Preferred offensive caller',p=>playLabel(p,'off')],['Preferred defensive caller',p=>playLabel(p,'def')],['Hiring mode',modeOf],['Planning date',p=>p.day||today()],['Headcount',p=>p.staff.length],['Core roles open',p=>missing(p).join(', ')||'None'],...['off','def'].map(k=>[units[k]+' scheme',p=>p[k].join(', ')]),
   ...Object.entries(responsibilities).map(([k,l])=>[l,p=>p.assign[k]?named(p.assign[k]):'']),
   ...roleList.map(([r,name])=>[name,p=>ids(p,r)])].map(([name,fn])=>[name,fn(plan),fn(other)]).filter(([,a,b])=>a!==''||b!=='');
   return start+`<article><div class="row"><div><small>Active plan</small><h2>${esc(plan.name)}</h2></div>
@@ -443,11 +615,11 @@ function report(){
   const dutiesOf=id=>Object.entries(responsibilities).filter(([k])=>plan.assign[k]===id).map(([,l])=>l);
   return heading(teamName('NFL:'+team)+' / '+plan.name,'Staff report',btn('print','Print / PDF','','primary'))+
   `<article><p>Roster baseline · ${esc(plan.asof)} · ${rows.length} coaches</p>
-  ${schemeSummary(plan)}<p>Open positions · ${esc(missing(plan).map(title).join(', ')||'None')}</p>
+  ${schemeSummary(plan)}<p>${esc(plan.principles)}</p><p>Open positions · ${esc(missing(plan).map(title).join(', ')||'None')}</p>
   <p>Unassigned duties · ${Object.entries(responsibilities).filter(([k])=>!plan.assign[k]).map(([,l])=>l).join(', ')||'None'}</p>
   ${field('Decision notes',`<textarea id="memo" rows="4" placeholder="Priorities, open questions and next steps">${esc(plan.memo)}</textarea>`)}<div id="printmemo">${esc(plan.memo)}</div>
   ${Object.entries({top:'Head coach',...units}).map(([k,n])=>`<h3>${n}</h3>${rows.filter(x=>unitOf(x.jobs[0])===k).map(x=>`<div class="line"><b>${esc(x.c.n)}</b><span>${esc(jobText(x))}</span><small>${esc(dutiesOf(x.id).join(', '))} ${esc(match(x.c).join(', '))}</small></div>`).join('')||'Open'}`).join('')}
-  <h3>Alternatives</h3>${plan.short.filter(x=>!staffRow(x.id)&&x.stage!=='Passed').map(x=>`<p>${esc(title(x.role))} · ${esc(x.snapshot.n)} · ${esc(x.priority)} · ${esc(x.stage)}</p>`).join('')||'None listed'}</article>`;
+  ${reviewReport()}<h3>Alternatives</h3>${plan.short.filter(x=>!staffRow(x.id)&&x.stage!=='Passed').map(x=>`<p>${esc(title(x.role))} · ${esc(x.snapshot.n)} · ${esc(x.priority)} · ${esc(x.stage)}</p>`).join('')||'None listed'}</article>`;
 }
 
 function startSearch(role,anchor=''){
@@ -458,7 +630,7 @@ function startSearch(role,anchor=''){
 function switchPlan(i){
   book.active=i;plan=book.plans[i];peer=i===0?1:0;focus='';compare=[];rootId='';trail=[];save();render();
 }
-function handle(a,id){
+function handle(a,id,role){
   switch(a){
     case 'close':drawer.close();break;
     case 'go':if(id==='Search firm')focus='';go(id);break;
@@ -467,11 +639,22 @@ function handle(a,id){
     case 'newCopy':planForm('copy');break;
     case 'undo':if(undo){book=state.teams[team]=undo;undo=null;switchPlan(book.active);notice('Restored previous plan state')}break;
     case 'add':filters.q='';go('Directory');break;
+    case 'review':{
+      const c=person(id);if(!c)return notice('Coach no longer in directory.');
+      const r=role||roleFor(c);
+      edit(id,staffRow(id)?.jobs.includes(r)?'':r);
+      drawer.querySelectorAll('.review details').forEach(el=>el.open=true);break;
+    }
     case 'edit':edit(id);break;
     case 'search':startSearch(id);break;
     case 'offer':edit(id,page==='Shortlist'?short(id)?.role:target);break;
     case 'release':checkpoint();remove(id);finish('Removed from staff');break;
     case 'scheme':schemeForm();break;
+    case 'useCaller':{
+      const choice=pick(plan,plan.callPlan[id]);
+      if(choice){checkpoint();plan.assign[playKeys[id]]=choice.id;finish('Updated play caller')}
+      break;
+    }
     case 'defaults':checkpoint();Object.assign(plan.assign,callerDefaults());finish('Review suggested duties');break;
     case 'profile':profile(id);break;
     case 'star':pipeline(id,page==='Search firm'?target:null);break;
@@ -506,17 +689,30 @@ function handle(a,id){
   }
 }
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(b)handle(b.dataset.act,b.dataset.id);
+  const b=e.target.closest('[data-act]');if(b)handle(b.dataset.act,b.dataset.id,b.dataset.role);
 });
 document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)e.target.remove()},true);
 document.addEventListener('input',e=>{
   const {id,value}=e.target;
+  if(id.startsWith('review-'))return checkOffer();
   if(id==='query'){filters.q=value;limit=24;$('#results').innerHTML=results()}
   if(id==='netq'){networkTerm=value;networkLimit=12;$('#branches').innerHTML=branchList()}
   if(id==='memo'){plan.memo=value;$('#printmemo').textContent=value;save()}
 });
 document.addEventListener('change',e=>{
   const {id,value,checked,type}=e.target;
+  if(id.startsWith('review-'))return checkOffer();
+  if(['day','mode','cycle'].includes(id)){
+    if(!value)return render();
+    checkpoint();plan.cycle=cycleOf(plan);plan[id]=id==='cycle'?+value:value;
+    save();render();return;
+  }
+  if(id.startsWith('preset-')&&value){
+    const k=id.slice(7);
+    for(const input of drawer.querySelectorAll('input[name="'+k+'"]'))input.checked=(templates[k][value]||[]).includes(input.value);
+    return;
+  }
+  if(e.target.name==='off'||e.target.name==='def')$('#preset-'+e.target.name).value='';
   if(id==='team')return setTeam(value);
   if(id==='plan')return switchPlan(+value);
   if(id==='peer'){peer=+value;render();return}
@@ -535,7 +731,9 @@ drawer.addEventListener('submit',e=>{
   const form=e.target,fd=new FormData(form),id=form.dataset.id;
   switch(form.id){
     case 'schemeForm':
-      checkpoint();plan.off=fd.getAll('off');plan.def=fd.getAll('def');finish('Updated team philosophy');break;
+      checkpoint();plan.off=fd.getAll('off');plan.def=fd.getAll('def');
+      plan.principles=$('#principles').value;
+      plan.callPlan={off:$('#caller-off').value,def:$('#caller-def').value};finish('Updated team philosophy');break;
     case 'outcomeForm':{
       const id=$('#movePerson').value,y=+$('#moveYear').value;
       if(!people.has(id)){
@@ -558,7 +756,11 @@ drawer.addEventListener('submit',e=>{
     }
     case 'jobForm':{
       const jobs=selectedJobs(),c=person(id);
-      checkpoint();
+      const {blocked,drafts}=checkOffer();
+      const reviewOnly=e.submitter?.value==='review';
+      if(blocked&&!reviewOnly)return;
+      checkpoint();plan.cycle=cycleOf(plan);storeReviews(c,drafts);
+      if(reviewOnly){finish('Saved to Hiring · staff unchanged');break}
       for(const r of jobs.filter(r=>leads.includes(r))){
         const old=pick(plan,r);if(old&&old.id!==id)remove(old.id);
       }

@@ -152,3 +152,55 @@ body{background:white}.wrap,article{padding:0;border:none;box-shadow:none}#print
 .line{break-inside:avoid;padding:6px 0}h3{break-after:avoid}
 }
 
+
+/* Hiring and coaching philosophy */
+button:disabled{cursor:not-allowed;opacity:.48}
+.modebadge{background:#e6f3ed;color:#135644;border:1px solid #beddd2}
+.ready{background:#d9f5e9;color:#075641}
+.obstacle{background:#ffe4d2;color:#883508}
+.permission{background:#fff1c7;color:#755108}
+.blocked{background:#fee0e2;color:#94172a}
+.unknown{background:#e9edf3;color:#48586b}
+.access{margin:6px 0}
+.reviewGrid,.schemeUnits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.reviewGrid{margin:14px 0}
+.reviewGrid label{min-width:0}
+.schemeUnits,.hiring{margin-top:16px;align-items:start}
+.review{padding:14px 0;border-top:1px solid var(--line)}
+.review details{border:none;padding:0}
+.review p,.playbox{font-size:13px}
+.playbox{background:#f1f6f7;padding:14px;border-radius:8px;margin:14px 0;display:grid;justify-items:start;gap:5px}
+.traitGroup{padding:12px 0 6px;border-top:1px solid var(--line)}
+.traitGroup b{display:block;margin-bottom:6px}
+.philosophy h2{margin-bottom:14px}
+#jobForm>.actions,#schemeForm>button{position:sticky;bottom:0;z-index:1}
+#jobForm>.actions{background:white;border-top:1px solid var(--line);padding:10px 0}
+#schemeForm>button{box-shadow:0 0 0 6px white}
+#checks{min-width:0}
+@media(max-width:780px){
+.schemeUnits{grid-template-columns:1fr}
+.workspace .modebadge{margin-left:auto}
+.workspace #saved{width:auto;margin-left:0}
+}
+@media(max-width:560px){
+.reviewGrid{grid-template-columns:minmax(0,1fr)}
+#jobForm>.actions{position:static}
+.workspace .modebadge{margin-left:0}
+nav{flex-wrap:wrap;gap:0 12px}
+nav button{font-size:13px;padding-block:6px;min-height:36px}
+#day,.reviewGrid input{min-width:0}
+}
+
+
+@media(max-width:780px){
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .workspace .team{grid-column:1 / -1}
+  .workspace .actions{max-width:none;justify-content:flex-end}
+  .workspace .modebadge{justify-self:start;margin:0}
+  .workspace #saved{justify-self:end;text-align:right}
+  .workspace select{max-width:100%}
+}
+@media(max-width:370px){
+  .workspace .actions{flex-direction:column;gap:3px;align-items:stretch}
+  .workspace .actions button{padding:4px 8px;min-height:34px}
+}
