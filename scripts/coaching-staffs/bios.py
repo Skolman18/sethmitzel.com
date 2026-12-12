@@ -292,6 +292,37 @@ def blank_name(text, name):
     return text
 
 
+YCELL = re.compile(r'^\s*((?:19|20)\d\d)(?:\s*[-–—/]\s*((?:19|20)?\d\d|present|pres\.?|current))?\s*$', re.I)
+TFIRST = re.compile(r'^\s*([A-Z][^,\d]{1,60}?),?\s*\(?\s*((?:19|20)\d\d(?:\s*[-–—]\s*(?:(?:19|20)?\d\d|present|current))?)\s*\)?\s*[,:–—-]\s*(.{3,120})$', re.I)
+
+
+def table_lines(nodes):
+    """Career tables: Year(s) | School | Position [| Bowl | Result] -> '2024 - Texas Tech - Position'."""
+    out = []
+    for n in nodes:
+        for tr in n.find_all('tr'):
+            cells = [c.get_text(' ', strip=True) for c in tr.find_all(['td', 'th'])]
+            for i, c in enumerate(cells):
+                if YCELL.match(c):
+                    rest = [x for x in cells[i + 1:i + 3] if x]
+                    if len(rest) == 2:
+                        out.append(f'{c.strip()} - {rest[0]} - {rest[1]}')
+                    break
+    return out
+
+
+def team_first_lines(nodes):
+    """'North Carolina, 2025, special teams coordinator' / 'Navy (1994-96) - graduate assistant'."""
+    out = []
+    for n in nodes:
+        for p in n.find_all(['p', 'li']):
+            t = p.get_text(' ', strip=True).replace('\xa0', ' ')
+            m = TFIRST.match(t)
+            if m and ROLE_WORD.search(m.group(3)):
+                out.append(f'{m.group(2)} - {m.group(1).strip(" ,")} - {m.group(3)}')
+    return out
+
+
 def from_bio_html(html, teams, name=''):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, 'html.parser')
@@ -314,6 +345,7 @@ def from_bio_html(html, teams, name=''):
             t = p.get_text(' ', strip=True)
             if len(t) > 40:
                 paras.append(t)
+    lines += table_lines(nodes) + team_first_lines(nodes)
     lines = [blank_name(l, name) for l in dict.fromkeys(lines)]
     paras = [blank_name(p, name) for p in dict.fromkeys(paras)]
     car = parse_lines(lines, teams)
@@ -419,6 +451,9 @@ def cfb_links(S, host):
     return []
 
 
+PARSER_DATE = '2026-12-12'
+
+
 def main():
     import requests
     S = requests.Session()
@@ -436,6 +471,8 @@ def main():
         if not v:
             return True
         try:
+            if not v.get('car') and v['checked'] < PARSER_DATE:     # failed before the reader learned tables / 'School, years, role'
+                return True
             return (today - dt.date.fromisoformat(v['checked'])).days > 30
         except Exception:
             return True
