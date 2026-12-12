@@ -16,7 +16,5 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install requests beautifulsoup4
       - run: python scripts/coaching-staffs/bio_dump.py
-      - run: |
-          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
-          git add scripts/coaching-staffs/bios/dump.json
-          git commit -qm "Bio dump for hand research" && for i in 1 2 3; do git pull -q --rebase && git push -q && break; done
+      - uses: actions/upload-artifact@v4
+        with: { name: bio-html, path: scripts/coaching-staffs/bios/html, retention-days: 3 }

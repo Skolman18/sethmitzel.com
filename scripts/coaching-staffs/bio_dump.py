@@ -20,6 +20,8 @@ for t, conf, n, title, r in todo:
     text = ''
     if url:
         h = fetch(S, url)
+        (B / 'bios' / 'html').mkdir(parents=True, exist_ok=True)
+        (B / 'bios' / 'html' / (re.sub(r'[^a-z0-9]+', '-', (t + ' ' + n).lower()) + '.html')).write_text(h)
         soup = BeautifulSoup(h, 'html.parser')
         for x in soup(['script', 'style', 'noscript', 'nav', 'header', 'footer', 'form', 'svg']):
             x.decompose()
