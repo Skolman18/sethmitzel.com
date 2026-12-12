@@ -128,6 +128,8 @@ SITES = {
     'Wisconsin–La Crosse Eagles': 'uwlathletics.com',
     'Mary Hardin–Baylor Crusaders': 'cruathletics.com',
     'Johns Hopkins Blue Jays': 'hopkinssports.com',
+    'University of Mary Marauders': 'goumary.com',
+    'Minot State Beavers': 'msubeavers.com',
 }
 # football pages only: the athletics-wide staff directory mixes in every sport's head coach
 PATHS = ['/sports/football/coaches', '/sports/football/roster/coaches', '/sports/football/roster', '/sports/football/staff',
