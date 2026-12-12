@@ -1,0 +1,53 @@
+name: Coach portraits
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "21 14 * * 3"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/coach-portraits.yml"
+      - "scripts/coaching-staffs/portraits.py"
+      - "scripts/coaching-staffs/cutouts.cjs"
+permissions:
+  contents: read
+concurrency:
+  group: coach-portraits
+  cancel-in-progress: false
+jobs:
+  portraits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install portrait tools and verify model downloads
+        run: |
+          pip install requests==2.32.5 beautifulsoup4==4.14.3
+          mkdir -p .portrait-work
+          cd .portrait-work
+          npm install --no-audit --no-fund --ignore-scripts sharp@0.34.5 onnxruntime-node@1.22.0
+          curl --retry 3 -fsSL https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx -o u2netp.onnx
+          curl --retry 3 -fsSL https://raw.githubusercontent.com/Linzaer/Ultra-Light-Fast-Generic-Face-Detector-1MB/master/models/onnx/version-RFB-320.onnx -o face.onnx
+          echo '309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8  u2netp.onnx' | sha256sum -c -
+          echo '34cd7e60aeff28744c657de7a3dc64e872d506741de66987f3426f2b79f88017  face.onnx' | sha256sum -c -
+      - name: Scan missing portraits and refresh a rotating sample
+        run: python -u scripts/coaching-staffs/portraits.py
+      - name: Verify portraits and make transparent PNGs
+        run: NODE_PATH="$PWD/.portrait-work/node_modules" node scripts/coaching-staffs/cutouts.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coach-portraits-for-review
+          path: |
+            .portrait-work/report.json
+            photos/portraits.json
+            photos/png/*.png
+          include-hidden-files: true
+          retention-days: 7
