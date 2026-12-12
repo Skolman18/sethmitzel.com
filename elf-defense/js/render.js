@@ -7,7 +7,7 @@ import { scenery, drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorksho
 import { ART, drawTower, drawEnemyFrame, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=21';
 
 const TAU = Math.PI * 2;
-const TS = 1.04;  // 80% of the previous display scale, independent of collision radii
+const TS = 1.4;   // how big tower figurines are drawn on the board (display only)
 const BLEED = 260; // forest drawn around the map to fill any spare screen space
 const { W, H } = WORLD;
 

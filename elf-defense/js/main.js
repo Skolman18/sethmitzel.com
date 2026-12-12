@@ -4,7 +4,7 @@ import { TOWERS, TOWER_ORDER, ENEMIES, TARGETING, RULES } from './config.js';
 import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
 import { loadScenery } from './board.js?v=2';
-import { Renderer, towerPortrait } from './render.js?v=21';
+import { Renderer, towerPortrait } from './render.js?v=22';
 import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=21';
 import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=2';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
