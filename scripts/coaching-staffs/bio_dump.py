@@ -8,6 +8,27 @@ from bios import fetch, cfb_links, name_match, B
 from cfb_sites import SITES
 
 todo = json.loads((B / 'bios' / 'todo.json').read_text())
+if '--nourl' in sys.argv:       # second pass: only the coaches the first pass found no bio link for
+    prev = {(x['t'], x['n']) for x in json.loads((B / 'bios' / 'dump.json').read_text()) if not x['url']}
+    todo = [x for x in todo if (x[0], x[2]) in prev]
+from cfb_sites import PATHS
+from urllib.parse import urljoin
+def any_links(host, n):
+    """Every link on the school's football staff pages whose path names the coach (other site layouts)."""
+    parts = [p for p in re.sub(r'[^a-z ]', '', n.lower().replace('-', ' ')).split() if p not in ('jr', 'sr', 'ii', 'iii')]
+    if len(parts) < 2:
+        return []
+    first, last = parts[0], parts[-1]
+    found = []
+    for path in PATHS + ['/staff-directory', '/sports/football/staff-directory', '/football/coaches', '/coaches']:
+        h = fetch(S, f'https://{host}{path}')
+        for href in re.findall(r'href="([^"#]+)"', h):
+            low = href.lower()
+            if first in low and last in low and not re.search(r'\.(jpg|png|pdf)|twitter|instagram|facebook|mailto', low):
+                found.append(urljoin(f'https://{host}{path}', href))
+        if found:
+            break
+    return list(dict.fromkeys(found))
 S = requests.Session()
 links_of, out = {}, []
 for t, conf, n, title, r in todo:
@@ -17,6 +38,9 @@ for t, conf, n, title, r in todo:
     links = links_of[t]
     slug = lambda l: l.rstrip('/').split('/')[-2] if re.search(r'/\d+/?$', l) else l.rstrip('/').split('/')[-1]
     url = next((l for l in links if name_match(n, slug(l))), None)
+    if not url and host:
+        cand = any_links(host, n)
+        url = cand[0] if cand else None
     text = ''
     if url:
         h = fetch(S, url)
