@@ -20,7 +20,6 @@ for t in teams:
     for k in (t.get('displayName'), f"{t.get('location', '')} {t.get('name', '')}", f"{t.get('shortDisplayName', '')} {t.get('name', '')}"):
         if k: by.setdefault(norm(k), t['id'])
 ALIAS = {
-    'University of Mary Marauders': 'Mary Marauders',   # our name -> ESPN's
     'Miami RedHawks': 'Miami (OH) RedHawks', 'Hawaii Rainbow Warriors': "Hawai'i Rainbow Warriors",
     'Appalachian State Mountaineers': 'App State Mountaineers', 'Louisiana Ragin\' Cajuns': "Louisiana Ragin' Cajuns",
     'Louisiana–Monroe Warhawks': 'UL Monroe Warhawks', 'UL Monroe Warhawks': 'UL Monroe Warhawks', 'Sam Houston Bearkats': 'Sam Houston Bearkats', 'San José State Spartans': 'San José State Spartans',
