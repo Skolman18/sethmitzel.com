@@ -23,15 +23,18 @@ for t, conf, n, title, r in todo:
         soup = BeautifulSoup(h, 'html.parser')
         for x in soup(['script', 'style', 'noscript', 'nav', 'header', 'footer', 'form', 'svg']):
             x.decompose()
-        nodes = soup.select('.sidearm-roster-coach-bio, .s-person-details__bio, .sidearm-coach-bio, [class*="coach-bio"], [class*="biography"], [class*="bio-content"]') or [soup.body or soup]
+        lines = [' '.join(l.split()) for l in (soup.body or soup).get_text('\n').split('\n')]
+        lines = [l for l in lines if l]
         parts = []
-        for nd in nodes:
-            for p in nd.find_all(['p', 'li', 'tr', 'h2', 'h3']):
-                if p.find(['p', 'li', 'tr']):
-                    continue
-                s = ' '.join(p.get_text(' ', strip=True).split())
-                if s and s not in parts:
-                    parts.append(s)
+        if 'Bio' in lines:                       # Sidearm: the bio sits between a "Bio" heading and the related videos/news
+            i = lines.index('Bio') + 1
+            for l in lines[i:]:
+                if l in ('Related Videos', 'Related News', 'Related Content') or l.startswith('Skip Ad'):
+                    break
+                parts.append(l)
+        if sum(map(len, parts)) < 300:
+            parts = [l for l in dict.fromkeys(' '.join(p.get_text(' ', strip=True).split()) for p in soup.find_all(['p', 'li', 'tr']))
+                     if len(l) > 50 and 'ad blocker' not in l and 'blocks ads' not in l]
         text = '\n'.join(parts)[:9000]
     out.append({'t': t, 'n': n, 'title': title, 'r': r, 'host': host, 'links': len(links), 'url': url, 'text': text})
     print(f'{t} | {n} | {len(links)} links | {url} | {len(text)} chars', flush=True)
