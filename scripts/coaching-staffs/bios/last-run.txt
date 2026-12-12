@@ -1,5 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 26 coaches without a Wikipedia career to look up
-  Minot State Beavers: 1 bio links, 0/13 careers found
-  University of Mary Marauders: 18 bio links, 0/13 careers found
-Merged 1099 careers from team bios / Grokipedia into coaching-history.json (2559 of 5076 coaches now have a career on file)
+Merged 1186 careers from team bios / Grokipedia into coaching-history.json (2646 of 5076 coaches now have a career on file)
