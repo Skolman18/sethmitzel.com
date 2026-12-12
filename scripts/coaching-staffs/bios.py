@@ -124,7 +124,8 @@ def build_teams(data, hist):
     full.pop('Miami', None)       # Florida or Ohio: too ambiguous on its own
     # longest names first so "Iowa State" wins over "Iowa"
     names = sorted(full, key=len, reverse=True)
-    pat = re.compile(r'(?<![A-Za-z])(' + '|'.join(re.escape(n) for n in names) + r')(?![A-Za-z])')
+    # "Delaware State" must not read as Delaware, nor "Texas Southern" as Texas: a school word right after the match rejects it
+    pat = re.compile(r'(?<![A-Za-z])(' + '|'.join(re.escape(n) for n in names) + r')(?![A-Za-z])(?!\s+(?:State|Tech|A&M|Southern|Christian|Methodist|Baptist|Wesleyan|Lutheran|Poly|University|College|Community)\b)')
     nick = re.compile(r'(?<![A-Za-z])(?:the )?(' + '|'.join(re.escape(n) for n in NICK) + r")(?:'s?)?(?![A-Za-z])")
     return full, pat, nick
 
@@ -172,6 +173,10 @@ def role_fmt(r):
     r = htmlmod.unescape(r or '')
     r = re.sub(r'\s*\((?:[^()]*\d{4}[^()]*|interim)\)', '', r)
     r = re.sub(r'\s+', ' ', r).strip(' ,;:–—-/.')
+    if re.fullmatch(r'\(([^()]*)\)?|([^()]*)\)', r):           # "(wide receivers)" / "(running backs/kickoff return"
+        r = r.strip('()').strip()
+    if re.search(r"\b(?:he|his|him|was|were|is|named|hired|joined|spent|served|helped|after|before|where|when)\b", r, re.I) or re.match(r'^[A-Z][a-z]+ \(', r):
+        return ''                                                # a sentence fragment, not a title
     for pat, full in ABBR:
         r = re.sub(pat, full, r)
     r = re.sub(r'^(?:a|an|the|its|his|team\'s|the team\'s|club\'s)\s+', '', r, flags=re.I)
@@ -326,7 +331,7 @@ def team_first_lines(nodes):
 def from_bio_html(html, teams, name=''):
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, 'html.parser')
-    for t in soup(['script', 'style', 'noscript', 'nav', 'header', 'footer', 'form', 'svg']):
+    for t in soup(['script', 'style', 'noscript', 'nav', 'header', 'footer', 'svg']):   # not 'form': ASP.NET Sidearm pages wrap the whole page in one
         t.decompose()
     for br in soup.find_all('br'):
         br.replace_with('\n')
@@ -451,7 +456,7 @@ def cfb_links(S, host):
     return []
 
 
-PARSER_DATE = '2026-12-12'
+PARSER_DATE = '2026-12-13'
 
 
 def main():
@@ -471,7 +476,7 @@ def main():
         if not v:
             return True
         try:
-            if not v.get('car') and v['checked'] < PARSER_DATE:     # failed before the reader learned tables / 'School, years, role'
+            if (not v.get('car') or v.get('how') == 'text') and v['checked'] < PARSER_DATE:     # re-read after reader fixes (ASP.NET pages, tables, prose titles)
                 return True
             return (today - dt.date.fromisoformat(v['checked'])).days > 30
         except Exception:

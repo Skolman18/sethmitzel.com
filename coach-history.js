@@ -52,7 +52,9 @@
       const exact=shared?[...teams.get(n)].filter(k=>raw.some(([org,,b])=>org===k&&b>=year)): [];
       const excluded=h.namesakes?.[n]||[];
       const ambiguous=excluded.includes(t)||(shared&&!(excluded.length&&!active)&&!(exact.length===1&&exact[0]===t));
-      const src=ambiguous?[]:raw;
+      const scopedFirst=sources.stops?.[t+'|'+n]||[];
+      // A hand-researched career replaces one read automatically from a team bio page (Wikipedia careers still merge).
+      const src=ambiguous?[]:scopedFirst.length&&h.bios?.[n]?[]:raw;
       const incoming=src.filter(([,a])=>Number.isInteger(a)&&a>year&&a<=year+1);
       const next=incoming.find(([k])=>k===t);
       const scoped=sources.stops?.[id]||[];
