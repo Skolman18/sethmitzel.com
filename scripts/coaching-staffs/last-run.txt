@@ -1,4 +1,4 @@
-2026-12-11T03:43:28.260782Z
+2026-12-12T03:32:31.828460Z
 NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
   CHI: /team/coaches-roster/ HTTP 404
 NFL DEN: kept old file (found 17 coaches vs 28 before, head coach yes)
@@ -18,15 +18,16 @@ FBS Wisconsin–Whitewater Warhawks: no season article
 FBS Wisconsin–La Crosse Eagles: no season article
 FBS Mary Hardin–Baylor Crusaders: no season article
 FBS Johns Hopkins Blue Jays: no season article
-FBS: 33 schools changed
+FBS Wake Forest Demon Deacons: head coach Jake Dickert -> Jake Dickert & Justin Kramer (interim)
+FBS: 36 schools changed
 cfb sites: 177 of 187 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   f'{dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC: {updated} of {len(teams)} schools updated from official sites\n' + '\n'.join(log) + '\n')
 
 build: dup Tim Beck ['South Florida Bulls', 'Vanderbilt Commodores'] 
-Careers: 365 coaches to look up (4732 cached)
-  checked 10/365
-  checked 210/365
-Careers: 1514 of 5097 coaches have a Wikipedia coaching career on file
+Careers: 3 coaches to look up (5089 cached)
+  checked 3/3
+Careers: 8 Wikipedia matches look like a different person: Pete Carmichael -> Pete Carmichael; Mike Shanahan -> Mike Shanahan; Bob Quinn -> Bob Quinn (American football); Jesse Madden -> John Madden; Shane Toub -> Dave Toub; Kevin Gilbride -> Kevin Gilbride; Lorenzo Styles -> Lorenzo Styles; Sam Barry -> Sam Barry
+Careers: 1500 of 5092 coaches have a Wikipedia coaching career on file
   sample Andy Reid: [['BYU Cougars', 1982, 1982, 'Graduate assistant'], ['San Francisco State Gators', 1983, 1985, 'Offensive line coach'], ['Northern Arizona Lumberjacks', 1986, 1986, 'Offensive line coach'], ['UTEP Miners', 1987, 1988, 'Offensive line coach'], ['Missouri Tigers', 1989, 1991, 'Offensive line coach'], ['NFL:GB', 1992, 1996, 'Assistant offensive line & tight ends coach'], ['NFL:GB', 1997, 1998, 'Quarterbacks coach & assistant head coach'], ['NFL:PHI', 1999, 2012, 'Head coach'], ['NFL:KC', 2013, 2026, 'Head coach']]
   sample Kevin O'Connell: [['NFL:CLE', 2015, 2015, 'Quarterbacks coach'], ['NFL:SF', 2016, 2016, 'Special projects'], ['NFL:WAS', 2017, 2017, 'Quarterbacks coach'], ['NFL:WAS', 2018, 2018, 'Quarterbacks coach & passing game coordinator'], ['NFL:WAS', 2019, 2019, 'Offensive coordinator'], ['NFL:LA', 2020, 2021, 'Offensive coordinator'], ['NFL:MIN', 2022, 2026, 'Head coach']]
   sample Kirby Smart: [['Georgia Bulldogs', 1999, 1999, 'Administrative assistant'], ['Valdosta State Blazers', 2000, 2000, 'Defensive backs coach'], ['Valdosta State Blazers', 2001, 2001, 'Defensive coordinator'], ['Florida State Seminoles', 2002, 2003, 'Graduate assistant'], ['LSU Tigers', 2004, 2004, 'Defensive backs coach'], ['Georgia Bulldogs', 2005, 2005, 'Running backs coach'], ['NFL:MIA', 2006, 2006, 'Safeties coach'], ['Alabama Crimson Tide', 2007, 2007, 'Assistant head coach / defensive backs coach'], ['Alabama Crimson Tide', 2008, 2015, 'Defensive coordinator'], ['Georgia Bulldogs', 2016, 2026, 'Head coach']]

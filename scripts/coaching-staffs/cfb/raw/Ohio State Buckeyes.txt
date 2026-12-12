@@ -1,10 +1,9 @@
 HC: Ryan Day
 OC: Arthur Smith & Keenan Bailey
-DC: Matt Patricia & Tim Walton
+DC: Tim Walton
 ST: Robby Discher
 Larry Johnson | Associate Head Coach / Defensive Line Coach
 Tim Walton | Asst. / Secondary Coach
-Matt Guerrieri | Safeties Coach / Pass Game Coordinator
 James Laurinaitis | Linebackers Coach
 Keenan Bailey | Tight Ends Coach
 Tyler Bowen | Offensive Line Coach / Run Game Coordinator
@@ -18,7 +17,6 @@ Austin Fields | Football QC, Offense
 Josh Boyer | Senior Analyst, Defense
 Jason Brooks | Football QC, Defense
 Tony Johnson | Senior Analyst & Offensive Personnel Coordinator
-Rob Keys | Senior Analyst
 Joe Kim | Senior Analyst, Defense
 Miguel Patrick | Analyst & Defensive Personnel Coordinator
 Gunner Daniel | Assistant Special Teams Coordinator

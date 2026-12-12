@@ -1,10 +1,1 @@
-NFL: 4 coaches without a Wikipedia career to look up
-  ATL: 31 bio links, 0/1 careers found
-  BUF: 27 bio links, 1/1 careers found
-  WAS: 27 bio links, 2/2 careers found
-College: 4 coaches without a Wikipedia career to look up
-  Indiana Hoosiers: 48 bio links, 1/1 careers found
-  BYU Cougars: 0 bio links, 0/1 careers found
-  Bowling Green Falcons: 25 bio links, 1/1 careers found
-  Washington Huskies: 65 bio links, 0/1 careers found
-Merged 1099 careers from team bios / Grokipedia into coaching-history.json (2565 of 5055 coaches now have a career on file)
+Merged 1099 careers from team bios / Grokipedia into coaching-history.json (2559 of 5050 coaches now have a career on file)
