@@ -109,9 +109,29 @@ function modal(name,body){
   if(!drawer.open)drawer.showModal();
   drawer.scrollTop=0;
 }
+// Headshots, the same ones Quick Build shows: team-site photos for NFL coaches (coaching-photos.json),
+// cut-out webp files, and college cutouts packed ~120 to a JSON file that loads only when a face needs it.
+let photoUrl={},extraNames=new Set();
+const chunks={};
+const canShow=c=>!c.unknown&&(c.src==='NFL'||extraNames.has(c.n));
+function photoOf(c){
+  if(!canShow(c))return '';
+  if(photoUrl[c.n])return photoUrl[c.n];
+  const f=photos[c.n];
+  if(!f)return '';
+  if(/\.webp$/.test(f))return f;
+  if(f.includes('.json')&&!chunks[f])chunks[f]=get(f).then(m=>{Object.assign(photoUrl,m.photos||{});fillFaces()}).catch(()=>{});
+  return '';
+}
+function fillFaces(){   // put photos that just arrived into the avatars already on screen
+  document.querySelectorAll('.avatar[data-ph]:not(.has-ph)').forEach(el=>{
+    const url=photoUrl[el.dataset.ph];
+    if(url){el.insertAdjacentHTML('beforeend',`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`);el.classList.add('has-ph')}
+  });
+}
 function avatar(c){
-  const url=photos[c.n];
-  return `<span class="avatar">${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}${url?.startsWith('photos/')&&!c.unknown?`<img alt="" loading="lazy" src="${esc(url)}">`:''}</span>`;
+  const url=photoOf(c);
+  return `<span class="avatar${url?' has-ph':''}"${canShow(c)?` data-ph="${esc(c.n)}"`:''}>${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}${url?`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`:''}</span>`;
 }
 function identity(c,sub,action='profile'){
   return btn(action,`${avatar(c)}<span><b>${esc(c.n)}</b><small>${esc(sub??(teamName(c.team)+' · '+c.t+(c.game?' · '+(unitOf(c.game.code)==='def'?'Defense':unitOf(c.game.code)==='off'?'Offense':'Confirm unit'):'')))}</small></span>`,c.id,'identity');
@@ -854,7 +874,11 @@ async function init(){
   ({people,year,edges}=directory(data,hist,sources));
   events=transitions(people,year);
   setTeam(team);
-  get('photos/manifest.json').then(m=>{photos=m.files||{};if(page==='Board'&&!drawer.open&&document.activeElement===document.body)render()}).catch(()=>{});
+  Promise.all([get('photos/manifest.json').catch(()=>({})),get('coaching-photos.json').catch(()=>({}))]).then(([m,cp])=>{
+    photos=m.files||{};extraNames=new Set(m.extra||[]);photoUrl={...(cp.photos||{}),...photoUrl};
+    if(!drawer.open&&document.activeElement===document.body)render();
+    else fillFaces();
+  });
 }
 init().catch(err=>{console.error(err);app.innerHTML='<p>Unable to open the coaching workspace. <a href="">Try again</a></p>'});
 
