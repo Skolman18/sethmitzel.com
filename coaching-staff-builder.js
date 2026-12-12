@@ -300,9 +300,16 @@
     toast(`Loaded the ${H[view.team].name}' full current staff (${filled()} coaches)`);
   }
 
-  // ---------- NFL hiring rules ----------
-  // A coach under contract with another NFL team can only leave for a promotion: teams can block lateral moves.
-  // Head coach jobs and real (play-calling) coordinator jobs can't be blocked. College and former coaches are free.
+  // ---------- Hiring rules (researched Dec. 12, 2026) ----------
+  // NFL Anti-Tampering Policy: a club can't stop its assistant from taking a head coach job, and since 2021 it can't
+  // stop a position coach from taking a bona fide offensive, defensive or special teams coordinator job. Everything
+  // else needs the team's permission and can be denied: coordinator-to-coordinator moves and lateral position-coach
+  // moves. A head coach under contract can't leave for another team without his team's OK (and compensation).
+  // College: no league rule on movement. A coach under contract leaves by paying his buyout (in practice the hiring
+  // school pays it), so a college coach can take any job, lateral or not. NFL teams must get the school's athletic
+  // director's permission to talk to a college coach under contract; it's almost always given.
+  // An NFL coach going to college needs his NFL team to let him out of his deal: like a promotion inside the league,
+  // a head coach or coordinator job is the realistic path; a lateral position-coach move can be refused.
   const LEVEL = { HC: 5, OC: 4, DC: 4, STC: 4, AHC: 3, ASSOC: 3, AOC: 3, ADC: 3, PGC: 3, RGC: 3, DPGC: 3, DRGC: 3,
     QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
   const lvl = k => LEVEL[k] || 1;
@@ -316,8 +323,6 @@
     'Jim Bob Cooter', 'Nathaniel Hackett', 'Brian Angelichio', 'Travis Switzer', 'Doug Nussmeier', 'Eric Bieniemy', 'Klayton Adams',
     'Andrew Janocko', 'Dan Pitcher',
     'Aden Durde', 'Anthony Weaver', 'Gus Bradley', 'Brian Duker', 'Sean Duggan', 'Matt Burke']);
-  // a passing / run game coordinator elsewhere can come over to run that position room (common, not blocked)
-  const COORD_TO_POS = { PGC: ['QB', 'WR', 'TE'], RGC: ['RB', 'OL', 'TE'], DPGC: ['DB', 'CB', 'S', 'NB'], DRGC: ['DL', 'EDGE', 'LB', 'ILB'] };
   let rulesOn = store.get('csb:rules') !== false;
   // Settings: how the staff panel is laid out. 'basic' = everyone on one board; 'tabs' = one unit at a time
   const LAYOUTS = { basic: 'Basic', tabs: 'Unit tabs', simple: 'Easy read', program: 'Game program' };
@@ -345,26 +350,39 @@
     if (EX_HC_ASST.has(c.n) && r < 3) return `${c.n} has been a head coach; a position coach job isn't realistic`;
     if (c.src === 'former' && c.r !== 'HC' && r < lvl(c.r)) return `${c.n} last worked as a ${ROLE[c.r] ? ROLE[c.r].n.toLowerCase() : 'coordinator'}; that would be a step down`;
     // NFL to NFL: a position coach doesn't jump straight to head coach
-    if (role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
+    if (role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to ${CFBM ? 'head coach from an NFL staff' : 'NFL head coach'}`;
     return '';
   }
   function blockReason(c, role, always, also) {
     if ((!rulesOn && !always) || !c || c.team === view.team && c.src === HOME) return '';
     // NFL teams can't block a promotion, and a title bump counts: a DBs coach can leave to be "pass game
     // coordinator/DBs" somewhere else. The job is judged by the bigger of its two titles.
-    if (also && !TOP.includes(role) && lvl(also) > lvl(role)) role = also;
-    if (CFBM && c.src === 'cfb' && c.r === 'HC' && role !== 'HC') return `${c.n} is the head coach at ${school(c.team)}; he'd only leave for another head coaching job`;
     const real = realism(c, role);
     if (real) return real;
+    if (c.src !== 'nfl') return '';                  // college coaches leave on a buyout; former coaches are free
+    const cur = c.r, team = T[c.team].name, COORD = ['OC', 'DC', 'STC'];
+    if (cur === 'HC') {
+      if (CFBM && role === 'HC') return '';          // NFL head coaches have left for college head jobs when their deal allowed it
+      return `${c.n} is under contract as the ${team}' head coach; they don't have to let him go`;
+    }
+    if (role === 'HC') return '';                    // can't be blocked
+    if (COORD.includes(role)) return COORD.includes(cur)
+      ? `${c.n} is already the ${team}' ${ROLE[cur].n.toLowerCase()}; a coordinator-to-coordinator move needs their permission and they can deny it`
+      : '';                                          // position coach to bona fide coordinator: can't be blocked
+    return CFBM ? `Not a head coach or coordinator job, so the ${team} can refuse to let him out of his contract` : `Not a head coach or coordinator job, so the ${team} can deny permission`;
+  }
+  // the short rule line shown when hiring someone from another staff
+  function moveNote(c) {
+    if (!c || c.team === view.team && c.src === HOME) return '';
+    if (c.src === 'cfb') return CFBM
+      ? `College move: no league rule stops it. ${c.n} can leave ${school(c.team)} for any job; his contract buyout gets paid (usually by the hiring school).`
+      : `College to NFL: the team needs ${school(c.team)}'s athletic director's permission to talk to him (usually given), and his buyout may apply.`;
     if (c.src !== 'nfl') return '';
-    const cur = c.r;
-    if (cur === 'HC') return `${c.n} is under contract as the ${T[c.team].name}' head coach`;
-    if (role === 'HC') return '';
-    if ((role === 'OC' || role === 'DC') && role === cur) return NON_CALLERS.has(c.n) ? '' : `${c.n} already calls plays as the ${T[c.team].name}' ${ROLE[cur].n.toLowerCase()}; that's a lateral move`;
-    if (lvl(role) > lvl(cur)) return '';
-    if ((COORD_TO_POS[cur] || []).includes(role)) return '';     // a game coordinator taking over his position room is a normal hire
-    if (role === cur || lvl(role) === lvl(cur)) return `${c.n} already coaches ${ROLE[cur] ? ROLE[cur].n.toLowerCase() : 'that job'} for the ${T[c.team].name}; that's a lateral move they can block`;
-    return `Lateral move: the ${T[c.team].name} can block it`;
+    const team = T[c.team].name;
+    if (c.r === 'HC') return CFBM ? `NFL head coach under contract: only a college head coaching job is realistic, and only if the ${team} let him out of his deal.`
+      : `NFL rule: ${c.n} is under contract as the ${team}' head coach, so he can't be hired away.`;
+    if (['OC', 'DC', 'STC'].includes(c.r)) return `NFL rule: as a coordinator he can leave the ${team} for a head coaching job. Another coordinator job is lateral and needs their permission.`;
+    return `NFL rule: the ${team} can't block a head coach or coordinator job, but they can deny any other move${CFBM ? ' out of his contract' : ''}.`;
   }
   // suggestions, the search firm and 'would join as' always follow the hiring rules, even with the switch off
   const canTake = (c, role) => !blockReason(c, role, true);
@@ -391,7 +409,7 @@
     if (c.r === 'STC') return null;
     if (coordFor && openTop(coordFor) && lvl(c.r) >= 2) return coordFor;
     if (lvl(c.r) === 2 && slotsLeft && stepUp && canTake(c, stepUp)) return stepUp;
-    if (head && slotsLeft) return head;
+    if (head && slotsLeft && canTake(c, head)) return head;
     return null;
   }
 
@@ -582,7 +600,7 @@
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
       </div>
-      <div class="csb-rulebar"><span>${rulesOn ? (CFBM ? 'Realistic hiring on: other schools’ head coaches only move for a head coaching job; NFL coaches can only leave for a promotion' : 'Realistic hiring on: NFL-to-NFL moves must be promotions; college coaches can take any job') : 'Realistic hiring off: anyone can be hired for any job'}</span>
+      <div class="csb-rulebar"><span>${rulesOn ? (CFBM ? 'Realistic hiring on: college coaches can move for any job (buyouts get paid); NFL coaches only for a head coach or coordinator job' : 'Realistic hiring on: NFL coaches only for a head coach or coordinator job (NFL rule); college coaches can take any job') : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">`;
     if (layout === 'simple' || layout === 'program') {
@@ -1176,11 +1194,9 @@
     const also = $('#csb-m-also-box').hidden ? '' : $('#csb-m-also').value;
     const no = c && blockReason(c, r, false, also);
     $('[data-act="confirm-hire"]').disabled = !!no;
-    if (c && c.src === 'nfl' && c.team !== view.team && rulesOn) {
-      const rule = c.r === 'HC' ? `NFL rule: ${c.n} is under contract as a head coach, so the ${T[c.team].name} would have to let him go. He can’t be hired.`
-        : `NFL rule: ${c.n} is under contract with the ${T[c.team].name}, who can block lateral moves. He can only come over for a promotion${(c.r === 'OC' || c.r === 'DC') ? (NON_CALLERS.has(c.n) ? ', like the same job but calling plays (he doesn’t now).' : ', like a head coach job. He already calls plays.') : ', like head coach or a coordinator job.'}`;
-      $('#csb-m-rule').textContent = rule; $('#csb-m-rule').hidden = false;
-    } else $('#csb-m-rule').hidden = true;
+    const rule = rulesOn && moveNote(c);
+    if (rule) { $('#csb-m-rule').textContent = rule; $('#csb-m-rule').hidden = false; }
+    else $('#csb-m-rule').hidden = true;
     if (no) n = no + '.';
     else if (c && also && blockReason(c, r) && !blockReason(c, r, false, also)) n = `As ${titleOf(r, also).toLowerCase()} it’s a promotion, so the ${T[c.team].name} can’t block it.`;
     else if (TOP.includes(r) && staff[r]) n = `Replaces ${who(staff[r]).n} as ${titleOf(r, also)}.`;
@@ -1819,7 +1835,7 @@
       const P = wiz.prefs;
       const brief = [P.side === 'O' ? 'an offensive mind' : P.side === 'D' ? 'a defensive mind' : '', P.type === 'ceo' ? 'a CEO type' : P.type === 'scheme' ? 'a hands-on schemer' : '', P.exp === 'proven' ? 'with head coaching experience' : P.exp === 'first' ? 'ready for his first shot' : ''].filter(Boolean).join(', ');
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 3 · Firm report</span><h2>Our ${list.length} head coach finalists${t ? ` for the ${esc(t.name)}` : ''}</h2>
-          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? (CFBM ? ' under the hiring rules: no NFL head coaches under contract' : ' under NFL rules: no head coaches under contract with other teams') : ''}. Ranked by fit. Every search turns up a different slate.</p>
+          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? (CFBM ? ' under the hiring rules: college coaches leave on a buyout' : ' under NFL rules: no head coaches under contract with other teams') : ''}. Ranked by fit. Every search turns up a different slate.</p>
           <button class="csb-btn csb-btn-line csb-reroll" data-wiz="reroll">↻ Run the search again</button></div>
         <div class="csb-wlist">${list.map((x, i) => `<div class="csb-wrank"><span class="csb-wnum">${i + 1}</span>${card(x, 'pickhc', 'Hire')}</div>`).join('') || '<p class="csb-note">No one fits all of that. Go back and loosen a preference.</p>'}</div>`;
     } else if (TOP.includes(st) || POS_STEPS.includes(st)) {
@@ -2100,7 +2116,7 @@
     if (!location.search.includes('nowiz') && !H[linked]) wizOpen('start', true);
     if (H[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
-    if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r, a) => hire(COACH[id], r, a), openHire: c => openHire(c), staffText, COACH };
+    if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, moveNote, coach: id => COACH[id], hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r, a) => hire(COACH[id], r, a), openHire: c => openHire(c), staffText, COACH };
   }
   fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
     CFB_ID = (m && m.ids) || {};
