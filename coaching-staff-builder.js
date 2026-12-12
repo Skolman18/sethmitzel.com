@@ -186,8 +186,26 @@
 
   // ---------- Staff state ----------
   const key = () => 'csb:staff:' + (view.team || 'none');
+  // A visit that starts at the "how do you want to build" screen starts brand new: no team, an empty board,
+  // and a team built here before opens empty too. That old staff is set aside (not deleted) with a one-tap way back.
+  let fresh = false;
+  const freshSeen = new Set();
+  const hasHires = s => !!s && (TOP.some(r => s[r]) || (s.slots || []).length > 0);
   function load() {
     const s = store.get(key());
+    if (fresh && view.team && !freshSeen.has(view.team)) {
+      freshSeen.add(view.team);
+      if (hasHires(s)) {
+        const t = view.team;
+        store.set('csb:prev:' + t, s);
+        staff = blank(); store.set(key(), staff);
+        setTimeout(() => toastAction(`Fresh ${T[t].name} staff. Your earlier one is saved.`, 'Bring it back', () => {
+          const old = store.get('csb:prev:' + t);
+          if (old && view.team === t) { staff = old; staff.slots = staff.slots.filter(x => x && COACH[x.id] || (x && x.c)); save(); render(); toast(`Your earlier ${T[t].name} staff is back`); }
+        }), 400);
+        return;
+      }
+    }
     staff = s && s.slots ? s : blank();
     staff.slots = staff.slots.filter(x => x && COACH[x.id] || (x && x.c));
   }
@@ -1163,8 +1181,15 @@
   let toastT;
   function toast(msg) {
     const el = $('#csb-toast');
-    el.textContent = msg; el.classList.add('show');
+    el.textContent = msg; el.classList.add('show'); el.classList.remove('has-act');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function toastAction(msg, label, fn) {
+    const el = $('#csb-toast');
+    el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="csb-toast-btn">${esc(label)}</button>`;
+    el.classList.add('show', 'has-act');
+    el.querySelector('button').onclick = () => { el.classList.remove('show', 'has-act'); fn(); };
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show', 'has-act'), 9000);
   }
   function arm(btn, name, label, fn) {
     if (armed[name]) { clearTimeout(armed[name].t); btn.textContent = armed[name].txt; delete armed[name]; fn(); return; }
@@ -2047,7 +2072,8 @@
     const sel = $('#csb-team');
     sel.innerHTML = '<option value="">Pick a team</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
     const saved = store.get('csb:team'), linked = (new URLSearchParams(location.search).get('team') || '').toUpperCase();
-    view.team = T[linked] ? linked : T[saved] ? saved : '';      // ?team= wins over the last team picked on this device
+    fresh = !location.search.includes('nowiz') && !T[linked];   // the start screen will show: begin with a clean slate
+    view.team = T[linked] ? linked : fresh ? '' : T[saved] ? saved : '';      // ?team= wins over the last team picked on this device
     sel.value = view.team;
     view.nflTeam = view.team || 'ARI';
     view.cfbTeam = D.cfb[0].t;

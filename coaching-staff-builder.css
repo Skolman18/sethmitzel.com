@@ -1018,3 +1018,10 @@ button.csb-gp-row { width: 100%; border: 0; background: none; cursor: pointer; f
 .csb-jumps { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 2px; }
 .csb-jump { border: 1px solid var(--ink, #151516); background: #fff; padding: 7px 10px; cursor: pointer; font: 700 .8rem/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; color: var(--ink, #151516); }
 .csb-jump:hover, .csb-jump:focus-visible { background: var(--ink, #151516); color: #fff; }
+
+/* start screen: nothing from an earlier visit shows behind it */
+.csb-wiz.is-start { background: radial-gradient(ellipse at 50% 30%, #2a2c31 0%, #141518 70%); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* toast with an action ("Bring it back") */
+.csb-toast.has-act { display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+.csb-toast-btn { flex: none; border: 1px solid rgba(255,255,255,.6); background: none; color: #fff; padding: 6px 10px; cursor: pointer; font: 700 .78rem/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+.csb-toast-btn:hover, .csb-toast-btn:focus-visible { background: #fff; color: #151516; }
