@@ -1,0 +1,15 @@
+Florida Atlantic Owls | Tyler Schovanec | host fausports.com | 38 links | url https://fausports.com/sports/football/roster/coaches/tyler-schovanec/1858 | html 664379 | parsed 0 via text
+Memphis Tigers | David Weeks | host gotigersgo.com | 40 links | url https://gotigersgo.com/sports/football/roster/coaches/david-weeks/4095 | html 536686 | parsed 0 via text
+Navy Midshipmen | Eric Lewis | host navysports.com | 34 links | url https://navysports.com/sports/football/roster/coaches/eric-lewis/2994 | html 755640 | parsed 0 via text
+North Texas Mean Green | Josh Petersen | host meangreensports.com | 34 links | url https://meangreensports.com/sports/football/roster/coaches/josh-petersen/1086 | html 429615 | parsed 0 via text
+Rice Owls | Jon Kay | host riceowls.com | 40 links | url https://riceowls.com/sports/football/roster/coaches/jon-kay/3254 | html 541667 | parsed 0 via text
+South Florida Bulls | Tim Beck | host gousfbulls.com | 54 links | url None | slugs: antwaine-richardson, brian-hartline, chad-creamer, danny-verpaele, elijah-brooks, james-rowe, josh-aldridge, keith-jones-jr
+Temple Owls | John Fisher | host owlsports.com | 43 links | url https://owlsports.com/sports/football/roster/coaches/john-fisher/5934 | html 623853 | parsed 1 via text
+Tulane Green Wave | Tayler Polk | host tulanegreenwave.com | 45 links | url https://tulanegreenwave.com/sports/football/roster/coaches/tayler-polk/8105 | html 682807 | parsed 0 via text
+UTSA Roadrunners | Rick Bowie | host goutsa.com | 0 links | url None | slugs: 
+California Golden Bears | Ryan Barry | host calbears.com | 66 links | url https://calbears.com/sports/football/roster/coaches/ryan-barry/6346 | html 714056 | parsed 0 via text
+Georgia Tech Yellow Jackets | Tim Salem | host ramblinwreck.com | 0 links | url None | slugs: 
+Miami Hurricanes | Danny Kalter | host miamihurricanes.com | 0 links | url None | slugs: 
+Pittsburgh Panthers | Mike Priefer Jr. | host pittsburghpanthers.com | 53 links | url https://pittsburghpanthers.com/sports/football/roster/coaches/mike-priefer/2517 | html 384194 | parsed 0 via text
+Stanford Cardinal | Terry Heffernan | host gostanford.com | 0 links | url None | slugs: 
+Virginia Tech Hokies | Doug Shearer | host hokiesports.com | 0 links | url None | slugs: 
