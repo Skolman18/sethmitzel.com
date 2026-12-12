@@ -63,7 +63,8 @@
   </div>
 </header>
 
-<main class="csb" id="csb">
+<div id="csb-loading" class="csb-wrap" role="status" style="padding-block:12px">Loading staff rosters and coaching history…</div>
+<main class="csb" id="csb" inert>
   <section class="csb-teambar" id="csb-teambar">
     <div class="csb-wrap csb-teambar-in">
       <div class="csb-team-logo" id="csb-team-logo"></div>
@@ -189,7 +190,8 @@
 </div>
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
-<script src="coaching-staff-builder.js?v=66"></script>
+<script src="coach-history.js"></script>
+<script src="coaching-staff-builder.js?v=67"></script>
 <script>
   // Forward the selected franchise without changing the Quick Build save or URL.
   document.querySelectorAll('.csb-architect').forEach(link => {

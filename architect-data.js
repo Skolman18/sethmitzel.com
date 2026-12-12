@@ -1,3 +1,4 @@
+import './coach-history.js';
 // Same team codes as Quick Build.
 export const TEAMS = [
     ['ARI', 'Arizona', 'Cardinals', '#97233F'], ['ATL', 'Atlanta', 'Falcons', '#A71930'],
@@ -44,21 +45,19 @@ const room = [
   [/defensive backs|secondary/i,'DB'],[/safeties/i,'S'],[/cornerbacks/i,'CB'],[/nickels/i,'NB'],
   [/game management/i,'GM'],[/pass(ing)? game coordinator/i,'PGC'],[/run(ning)? game coordinator/i,'RGC']
 ];
-function alignRole(r,t){
-  return ['PGC','RGC'].includes(r) && /defensive|secondary|linebacker|cornerback|safeties/i.test(t) ? 'D'+r : r;
-}
 export function duties(c) {
   const out = [c.r];
+  if(c.game&&!out.includes(c.game.code))out.push(c.game.code);
   for (const part of c.t.split(/\/| & | and /i)) {
     if (/assistant/i.test(part)) continue;
     for (const [re,r] of room) if(re.test(part)){
-      const role = alignRole(r,c.t);
+      const role = CoachHistory.isGame(r) ? (c.game||CoachHistory.resolve(r,c.t,c.history)).code : r;
       if(!out.includes(role) && !(['EDGE','ILB'].includes(c.r)&&role==='LB')) out.push(role);
     }
   }
   return out;
 }
-export function job(title=''){
+export function job(title='',history=[]){
   if(/interim|assistant (to|head|offensive|defensive|special teams)|associate head|co[- ](offensive|defensive)/i.test(title)) return '';
   if(/^head (football )?coach\b/i.test(title))return 'HC';
   if(/offensive coordinator/i.test(title))return 'OC';
@@ -66,14 +65,15 @@ export function job(title=''){
   if(/special teams coordinator/i.test(title))return 'STC';
   const role=room.find(([re])=>re.test(title))?.[1] || '';
   if(/^assistant /i.test(title) && ['QB','OL','DL','RB','WR','TE','LB','DB'].includes(role))return 'A'+role;
-  return alignRole(role,title);
+  return CoachHistory.isGame(role)?CoachHistory.resolve(role,title,history).code:role;
 }
 export const norm = s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’.-]/g,'');
 export const nfl = t=>t.startsWith('NFL:');
-export function directory(d,h){
+export function directory(d,h,sources={}){
+  const lookup=CoachHistory.index(d,h,sources);
   const year=Number(d.asof.match(/20\d\d/)?.[0] || h.built?.slice(0,4))||new Date().getFullYear();
   const rows=[];
-  function add(team,src,[n,t,r],conf=''){rows.push({team,src,n,t,r:alignRole(r,t),conf})}
+  function add(team,src,[n,t,r],conf=''){rows.push({team,src,n,t,r,conf})}
   Object.entries(d.nfl).forEach(([t,a])=>a.forEach(row=>add('NFL:'+t,'NFL',row)));
   d.cfb.forEach(s=>s.s.forEach(row=>add(s.t,'College',row,s.c)));
   d.former.forEach(row=>add('Former','Former',row));
@@ -83,18 +83,21 @@ export function directory(d,h){
     c.ambiguous=counts.get(c.n)>1;
     c.id=c.n+(c.ambiguous?' @ '+c.team:'');
     if(people.has(c.id)) continue;
-    c.unknown=h.namesakes?.[c.n]?.includes(c.team) || (c.ambiguous && !h.namesakes?.[c.n]);
-    c.history=c.unknown?[]:(h.careers[c.n]||[]).filter(([t,a,b])=>t&&a>=1900&&b>=a&&a<=year);
+    c.record=lookup(c.n,c.team,c.t);
+    c.game=CoachHistory.resolve(c.r,c.t,c.record.evidence);
+    if(c.game&&CoachHistory.isGame(c.r))c.r=c.game.code;
+    c.unknown=c.record.ambiguous;
+    c.history=c.record.rows;
     c.seasons=new Map();
     const addYear=(team,y,title)=>{
       const key=team+'|'+y;
       if(!index.has(key))index.set(key,new Set());
       index.get(key).add(c.id); c.seasons.set(key,title);
     };
-    for(const [t,a,b,title] of c.history)for(let y=a;y<=Math.min(year,b);y++)addYear(t,y,title||'');
-    if(c.src!=='Former')addYear(c.team,year,c.t);
+    for(const [t,a,b,title] of c.history)if(!/offseason/i.test(title))for(let y=a;y<=Math.min(year,b);y++)addYear(t,y,title||'');
+    if(c.src!=='Former'&&!c.record.next)addYear(c.team,year,c.t);
     c.years=new Set([...c.seasons.keys()].filter(nfl).map(k=>k.split('|').pop())).size;
-    c.search=norm([c.n,c.t,c.team,c.conf,c.r,TEAMS.find(t=>'NFL:'+t[0]===c.team)?.join(' '),...c.history.flatMap(s=>[s[0],s[3]])].join(' '));
+    c.search=norm([c.n,c.t,CoachHistory.keywords(c),c.team,c.conf,c.r,TEAMS.find(t=>'NFL:'+t[0]===c.team)?.join(' '),...c.history.flatMap(s=>[s[0],s[3]])].join(' '));
     people.set(c.id,c);
   }
   function edges(id){
@@ -127,7 +130,8 @@ export function transitions(people,year){
     for(const [key,title] of c.seasons){
       const [t,y]=key.split('|');
       if(!seasons.has(+y))seasons.set(+y,[]);
-      seasons.get(+y).push({t,title,r:job(title)});
+      const r=job(title,c.record.evidence.filter(s=>s[2]<=+y));
+      seasons.get(+y).push({t,title,r:r==='UPGC'||r==='URGC'?'':r});
     }
     for(const [y,stops] of seasons){
       const prev=seasons.get(y-1);

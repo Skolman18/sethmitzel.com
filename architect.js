@@ -1,6 +1,6 @@
 import {groups,schemes,templates,philosophyMatch} from './architect-philosophy.js';
 import {modes,statuses,assess,reviewOf,reviewKey,modeOf,cycleOf,today} from './architect-hiring.js';
-import {TEAMS,NON_CALLERS,leads,units,group,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js';
+import {TEAMS,NON_CALLERS,leads,units,group,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js?v=3';
 const $=s=>document.querySelector(s), app=$('#app'), drawer=$('#drawer');
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const opt=(v,l,current)=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(l)}</option>`;
@@ -57,7 +57,10 @@ function callerDefaults(){
   return Object.fromEntries(Object.entries(defaults).filter(([key])=>!plan.assign[key]));
 }
 const named=id=>person(id)?.n||id||'Unassigned';
-const roleSelect=(id,r,any=false)=>select(id,any?[['','None'],...roleList]:roleList,r);
+const roleSelect=(id,r,any=false)=>{
+  const items=roleList.filter(([k])=>!['UPGC','URGC'].includes(k)||k===r);
+  return select(id,any?[['','None'],...items]:items,r);
+};
 const snap=c=>({id:c.id,n:c.n,t:c.t,r:c.r,src:c.src,team:c.team,history:[],years:0});
 function newPlan(name,kind='current'){
   const p={name,cycle:year,staff:[],short:[],assign:{},off:[],def:[],memo:'',created:new Date().toLocaleDateString(),asof:data.asof};
@@ -84,6 +87,11 @@ const saveText=()=>lastSave?'Saved on this device':'Storage unavailable · edits
 function checkpoint(){undo=copy(book)}
 function setTeam(t){
   team=t; book=state.teams[t]??={active:0,plans:[newPlan('Current staff')]};
+  // Only reconcile imported titles. Explicit user assignments have no original title.
+  for(const p of book.plans)for(const row of p.staff){
+    const coach=people.get(row.id);
+    if(row.original&&coach?.game&&row.original===coach.t)row.jobs=duties(coach);
+  }
   plan=book.plans[book.active]; peer=book.active===0?1:0;
   undo=null;focus='';compare=[];unit='all';trail=[];rootId='';
   $('#quick').href='coaching-staff-builder.html?team='+team;
@@ -106,7 +114,7 @@ function avatar(c){
   return `<span class="avatar">${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}${url?.startsWith('photos/')&&!c.unknown?`<img alt="" loading="lazy" src="${esc(url)}">`:''}</span>`;
 }
 function identity(c,sub,action='profile'){
-  return btn(action,`${avatar(c)}<span><b>${esc(c.n)}</b><small>${esc(sub??(teamName(c.team)+' · '+c.t))}</small></span>`,c.id,'identity');
+  return btn(action,`${avatar(c)}<span><b>${esc(c.n)}</b><small>${esc(sub??(teamName(c.team)+' · '+c.t+(c.game?' · '+(unitOf(c.game.code)==='def'?'Defense':unitOf(c.game.code)==='off'?'Offense':'Confirm unit'):'')))}</small></span>`,c.id,'identity');
 }
 function render(){
   const club=TEAMS.find(t=>t[0]===team);
@@ -133,7 +141,12 @@ function responsibilityFields(){
   const names=lineup(plan).map(x=>[x.id,x.c.n]).sort((a,b)=>a[1].localeCompare(b[1]));
   return Object.entries(responsibilities).map(([k,l])=>field(l,select('call-'+k,[['','Unassigned'],...names],plan.assign[k]))).join('');
 }
-const jobText=x=>x.original||x.jobs.map(title).join(' / ');
+function jobText(x){
+  if(!x.original)return x.jobs.map(title).join(' / ');
+  if(!x.c?.game)return x.original;
+  const resolved=title(x.c.game.code);
+  return x.original.replace(/(?:(?:offensive|defensive|def\.|off\.)\s+)?(?:pass(?:ing)?|run(?:ning)?)[ -]game[ -]coordinator/i,resolved);
+}
 function board(){
   const rows=lineup(plan),gaps=missing(plan),calls=Object.keys(responsibilities).filter(k=>!plan.assign[k]);
   const visible=rows.filter(x=>!leads.includes(x.jobs[0])&&(unit==='all'||x.jobs.some(r=>unitOf(r)===unit)));
@@ -218,7 +231,7 @@ function edit(id='',r=''){
   ${field('Primary position',roleSelect('job',jobs[0]))}
   ${field('Second title',roleSelect('also',jobs[1]||'',true))}
   ${field('Additional responsibility',roleSelect('third',jobs[2]||'',true))}
-  <div id="consequence"></div>
+  ${c.game?'<small>'+esc(CoachHistory.describe(c))+'</small>':''}<div id="consequence"></div>
   <small>${modeOf(plan)} · ${plan.day||today()} · ${modes[modeOf(plan)]}</small>
   <div id="checks"></div>
   <div class="actions"><button id="assign" class="primary">Confirm assignment</button><button type="submit" value="review">Save review only</button>${x?'<button type="button" class="danger" data-act="release" data-id="'+esc(id)+'">Remove from plan</button>':''}</div></form>`);
@@ -340,7 +353,9 @@ function checkOffer(){
   let blocked=false;
   drafts.forEach((v,i)=>{
     const a=assess(c,v.role,team,plan,v);
-    blocked ||= a.stop;
+    const unresolved=['UPGC','URGC'].includes(v.role);
+    if(unresolved)a.reasons.unshift('Choose an offensive or defensive coordinator title.');
+    blocked ||= a.stop||unresolved;
     $('#decision-'+i).innerHTML=`<div class="actions">${pill(v.role)}${statusBadge(a)}<b>${a.stop?'On hold':a.mode==='Sandbox'?'Sandbox override':a.status==='ready'?'Ready':'Review advised'}</b></div>
     <p>${esc(a.reasons.join(' · ')||a.reason)}</p>`;
   });
@@ -380,19 +395,21 @@ function directoryPage(){
 }
 function results(){
   const words=norm(filters.q.trim()).split(/\s+/);
-  const rows=[...people.values()].filter(c=>words.every(w=>c.search.includes(w))&&(!filters.src||c.src===filters.src)&&(!filters.unit||unitOf(c.r)===filters.unit)&&(!filters.experience||c.years>=Number(filters.experience))&&(!filters.tag||tags(c).includes(filters.tag)));
+  const rows=[...people.values()].filter(c=>words.every(w=>c.search.includes(w))&&(!filters.src||c.src===filters.src)&&(!filters.unit||duties(c).some(r=>unitOf(r)===filters.unit))&&(!filters.experience||c.years>=Number(filters.experience))&&(!filters.tag||tags(c).includes(filters.tag)));
   rows.sort((a,b)=>(filters.sort==='NFL seasons'?b.years-a.years:filters.sort==='Scheme matches'?match(b).length-match(a).length:0)||a.n.localeCompare(b.n));
   return `<div class="row"><h2>${rows.length.toLocaleString()} coaches</h2><small>Recorded NFL seasons</small></div>`+
   rows.slice(0,limit).map(c=>`<div class="line">${identity(c)}${statusBadge(assess(c,roleFor(c),team,plan))}${pill(c.years?c.years+' yrs':'—')}${tools(c)}</div>`).join('')+
   (rows.length>limit?btn('more','Show 24 more','','wide'):'')+(!rows.length?empty('No matches. Try a broader search.'):'');
 }
 function career(c){
-  return c.history.slice().sort((a,b)=>b[2]-a[2]||b[1]-a[1]).map(([t,a,b,job])=>`<div class="stop"><time>${a===b?a:a+'–'+b}</time><div><b>${esc(teamName(t))}</b><small>${esc(job||'Title unrecorded')}</small></div></div>`).join('')||empty('Career history is incomplete. Current staff links are still available.');
+  const record=c.record;
+  if(!record)return empty('Saved roster snapshot. No matching live record.');
+  const upcoming=record.incoming.map(([t,a,,r])=>`<p class="inset">Listed for ${a} · ${esc(teamName(t))} · ${esc(r||'Role not listed')}</p>`).join('');
+  return upcoming+`<small>${record.count} season${record.count===1?'':'s'} listed · Roster ${esc(data.asof)} · ${esc(record.note)}</small>`+
+    c.history.map(([t,a,b,job])=>`<div class="stop"><time>${a===b?a:a+'–'+b}</time><div><b>${esc(CoachHistory.teamLabel(t,a,b,teamName(t)))}</b><small>${esc(job||'Title unrecorded')}</small></div></div>`).join('');
 }
 function sourceLinks(c){
-  if(c.unknown)return '';
-  const bio=hist.bios?.[c.n],wiki=hist.pages?.[c.n];
-  return `<div class="actions">${/^https:\/\//.test(bio)?`<a target="_blank" rel="noopener" href="${esc(bio)}">Staff biography ↗</a>`:''}${wiki?`<a target="_blank" rel="noopener" href="https://en.wikipedia.org/wiki/${encodeURIComponent(wiki)}">Career source ↗</a>`:''}</div>`;
+  return '<div class="actions">'+(c.record?.links||[]).map(([label,url])=>`<a target="_blank" rel="noopener" href="${esc(url)}">${label} →</a>`).join('')+'</div>';
 }
 function schemeExposure(c,links){
   const coaches=[...links.values()].filter(e=>e.boss&&tags(e.c).length);
@@ -415,7 +432,8 @@ function profile(id){
   const reason=data.hot?.top?.list?.find(x=>x.n===c.n)?.why;
   profileId=id;
   modal(c.n,`<div class="bio">${avatar(c)}<div><b>${esc(c.t)}</b><p>${esc(teamName(c.team))} · ${esc(c.src)}</p>
-  ${pill(c.years?c.years+' NFL seasons indexed':'NFL tenure unknown')}${on?pill('On staff · '+jobText(on),'green'):''}</div></div>
+  ${pill(c.years?c.years+' NFL season'+(c.years===1?'':'s')+' indexed':'NFL tenure unknown')}${on?pill('On staff · '+jobText(on),'green'):''}</div></div>
+  ${c.game?'<p class="inset">'+esc(CoachHistory.describe(c))+'</p>':''}
   ${tools(c,page==='Search firm'?target:null)}${accessLine(c,roleFor(c))}
   ${reason&&!c.unknown?`<p class="inset">Candidate watch · ${esc(reason)}</p>`:''}
   <div class="row"><h3>${shared.length} links to your staff</h3>${btn('network','Explore network →',id,'link')}</div>
@@ -521,10 +539,12 @@ function recommendations(){
   const results=[];
   for(const c of people.values()){
     if(staffRow(c.id)&&!firm.showCurrent||firm.source&&c.src!==firm.source||c.id===focus)continue;
-    const prior=c.history.map(s=>job(s[3]));
-    const previous=prior.includes(target)||c.r===target;
+    const prior=c.history.map(s=>job(s[3],c.record.evidence.filter(x=>x[2]<=s[2])));
+    const gameSide=c.game&&unitOf(c.game.code);
+    if(gameSide&&['off','def'].includes(unitOf(target))&&gameSide!==unitOf(target)&&!prior.includes(target))continue;
+    const previous=prior.includes(target)||duties(c).includes(target);
     const side=firm.side||(['off','def','st'].includes(unitOf(target))?unitOf(target):'');
-    const sameUnit=side&&(unitOf(c.r)===side||prior.some(r=>unitOf(r)===side));
+    const sameUnit=side&&(gameSide?gameSide===side:unitOf(c.r)===side||prior.some(r=>unitOf(r)===side));
     if(firm.experience==='prior'&&!previous||firm.experience==='first'&&previous)continue;
     if(firm.side&&!sameUnit)continue;
     const same=duties(c).includes(target);
@@ -794,10 +814,12 @@ async function get(path){
   const res=await fetch(path,{cache:'no-cache'});if(!res.ok)throw Error(path);return res.json();
 }
 async function init(){
-  [data,hist]=await Promise.all([get('coaching-staffs.json'),get('coaching-history.json').catch(()=>({careers:{}}))]);
+  const [roster,historyData,sources]=await Promise.all([get('coaching-staffs.json'),get('coaching-history.json').catch(()=>({careers:{}})),get('coach-sources.json').catch(()=>({}))]);
+  data=roster;hist=historyData;
+  data.roles=CoachHistory.roles(data.roles);
   roles=Object.fromEntries(data.roles.map(r=>[r.k,r]));
   roleList=data.roles.map(r=>[r.k,r.n]);
-  ({people,year,edges}=directory(data,hist));
+  ({people,year,edges}=directory(data,hist,sources));
   events=transitions(people,year);
   setTeam(team);
   get('photos/manifest.json').then(m=>{photos=m.files||{};if(page==='Board'&&!drawer.open&&document.activeElement===document.body)render()}).catch(()=>{});

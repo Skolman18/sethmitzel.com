@@ -169,12 +169,18 @@
   // ---------- Data ----------
   function prep(d) {
     D = d;
+    d.roles=CoachHistory.roles(d.roles);
     d.roles.forEach((r, i) => { ROLE[r.k] = r; ROLE_ORDER[r.k] = i; });
     Object.entries(d.nfl).forEach(([a, rows]) => rows.forEach(([n, t, r]) => add({ id: `n:${a}:${n}`, n, t, r, src: 'nfl', team: a })));
     d.cfb.forEach(tm => tm.s.forEach(([n, t, r]) => add({ id: `c:${tm.t}:${n}`, n, t, r, src: 'cfb', team: tm.t, conf: tm.c })));
     d.former.forEach(([n, t, r]) => add({ id: `f:${n}`, n, t, r, src: 'former', team: 'Former' }));
   }
-  function add(c) { c.key = (c.n + ' ' + c.t + ' ' + (c.team || '')).toLowerCase(); COACH[c.id] = c; }
+  function add(c) {
+    c.game=CoachHistory.resolve(c.r,c.t,recordFor(c)?.evidence);
+    if(c.game&&CoachHistory.isGame(c.r))c.r=c.game.code;
+    c.key = (c.n+' '+c.t+' '+(c.team||'')+' '+CoachHistory.keywords(c)).toLowerCase();
+    COACH[c.id]=c;
+  }
   const school = t => t.replace(/ (Crimson Tide|Razorbacks|Tigers|Gators|Bulldogs|Wildcats|Rebels|Sooners|Gamecocks|Volunteers|Longhorns|Aggies|Commodores|Buckeyes|Wolverines|Ducks|Nittany Lions|Trojans|Fighting Illini|Hoosiers|Hawkeyes|Terrapins|Spartans|Golden Gophers|Cornhuskers|Boilermakers|Scarlet Knights|Bruins|Huskies|Badgers|Eagles|Golden Bears|Blue Devils|Seminoles|Yellow Jackets|Cardinals|Hurricanes|Tar Heels|Wolfpack|Panthers|Mustangs|Cardinal|Orange|Cavaliers|Hokies|Demon Deacons|Sun Devils|Bears|Cougars|Bearcats|Buffaloes|Cyclones|Jayhawks|Cowboys|Horned Frogs|Red Raiders|Knights|Utes|Mountaineers|Fighting Irish|Black Knights|49ers|Pirates|Owls|Midshipmen|Mean Green|Bulls|Green Wave|Golden Hurricane|Blazers|Roadrunners|Fightin' Blue Hens|Gamecocks|Flames|Blue Raiders|Hilltoppers|Bearkats|Zips|Falcons|Chippewas|Golden Flashes|RedHawks|Bobcats|Hornets|Rockets|Minutemen|Broncos|Rainbow Warriors|Wolf Pack|Lobos|Bison|Rebels|Miners|Beavers|Aztecs|Chanticleers|Dukes|Ragin' Cajuns|Warhawks|Thundering Herd|Monarchs|Jaguars|Golden Eagles|Red Wolves)$/, '');
   const fromLabel = c => c.src === 'nfl' ? T[c.team].full : c.src === 'cfb' ? school(c.team) : 'Former coach';
 
@@ -196,6 +202,7 @@
   const who = x => COACH[x.id] || Object.assign({ id: x.id }, x.c);
 
   function hire(c, role, also) {
+    if (['UPGC','URGC'].includes(role)) { toast('Choose an offensive or defensive title');return false; }
     if (onStaff(c.id)) { toast(`${c.n} is already on your staff`); return false; }
     if (also && !alsoOptions(role).includes(also)) also = '';
     const no = blockReason(c, role, false, also);
@@ -253,7 +260,12 @@
     staff = blank();
     rows.forEach(c => {
       if (TOP.includes(c.r) && !staff[c.r]) staff[c.r] = snap(c);
-      else if (staff.slots.length < MAX_SLOTS) staff.slots.push(Object.assign(snap(c), { role: TOP.includes(c.r) ? 'AHC' : c.r }));
+      else if (staff.slots.length < MAX_SLOTS) {
+        const role=TOP.includes(c.r)?'AHC':c.r;
+        const position=/defensive backs?|secondary/i.test(c.t)?'DB':/safeties/i.test(c.t)?'S':/cornerbacks?/i.test(c.t)?'CB':/linebackers?/i.test(c.t)?'LB':/defensive line/i.test(c.t)?'DL':/quarterbacks?/i.test(c.t)?'QB':/offensive line/i.test(c.t)?'OL':/tight ends?/i.test(c.t)?'TE':/running backs?/i.test(c.t)?'RB':/wide receivers?/i.test(c.t)?'WR':'';
+        const also=c.game&&(role===c.game.code?position:c.game.code);
+        staff.slots.push(Object.assign(snap(c), {role},also&&alsoOptions(role).includes(also)?{also}:{}));
+      }
     });
     save(); render();
     toast(`Loaded the ${T[view.team].name}' full current staff (${filled()} coaches)`);
@@ -331,7 +343,8 @@
   // the job a suggested coach would realistically come over for
   function targetRole(c) {
     const g = (ROLE[c.r] || {}).g;
-    const side = ['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) ? ({ O: 'off', D: 'def' })[titleSide(c)] || g : g;
+    const side = c.game ? ({ O: 'off', D: 'def' })[titleSide(c)] : g;
+    if(c.game&&!side)return null;
     const openTop = r => !staff[r] && canTake(c, r);
     const slotsLeft = staff.slots.length < MAX_SLOTS;
     const coordFor = { off: 'OC', def: 'DC', st: 'STC' }[side];
@@ -364,7 +377,7 @@
     if (role === 'STC') return BUMP_ANY;
     if (OFF_POS.includes(role)) return [...BUMP_ANY, ...BUMP_OFF];
     if (DEF_POS.includes(role)) return [...BUMP_ANY, ...BUMP_DEF];
-    if (BUMP_ANY.includes(role)) return [...OFF_POS, ...DEF_POS];
+    if (BUMP_ANY.includes(role)) return [...OFF_POS, ...DEF_POS, 'PGC','RGC','DPGC','DRGC'];
     if (BUMP_OFF.includes(role)) return [...BUMP_ANY, ...OFF_POS];
     if (BUMP_DEF.includes(role)) return [...BUMP_ANY, ...DEF_POS];
     return [];
@@ -373,7 +386,7 @@
   // NFL order: head-coach titles first, then the bigger title, then the room ("Pass Game Coordinator / Defensive Backs")
   function titleOf(role, also) {
     if (!also) return ROLE[role] ? ROLE[role].n : role;
-    const SHORT = { DB: 'Defensive Backs', EDGE: 'Outside Linebackers' };      // their names already have a slash
+    const SHORT = { DB: 'Defensive Backs Coach', EDGE: 'Outside Linebackers' };      // their names already have a slash
     const n = k => SHORT[k] || (ROLE[k] ? ROLE[k].n : k);
     const first = BUMP_ANY.includes(also) || !BUMP_ANY.includes(role) && lvl(also) > lvl(role);
     return first ? `${n(also)} / ${n(role)}` : `${n(role)} / ${n(also)}`;
@@ -411,7 +424,7 @@
     let h = `<select ${attrs} aria-label="Role">`;
     if (top) h += `<optgroup label="Head coach & coordinators">${TOP.map(opt).join('')}</optgroup>`;
     GROUPS.forEach(([g, name]) => {
-      const ks = D.roles.filter(r => r.g === g).map(r => r.k);
+      const ks = D.roles.filter(r => r.g === g&&(!['UPGC','URGC'].includes(r.k)||cur===r.k)).map(r => r.k);
       if (g === 'staff') D.roles.filter(r => r.g === 'staff').forEach(() => {});
       h += `<optgroup label="${name}">${ks.map(opt).join('')}</optgroup>`;
     });
@@ -693,29 +706,19 @@
   // ---------- Coach info card ----------
   const infoBtn = c => `<button class="csb-info-btn" data-info="${esc(c.id)}" aria-label="Info on ${esc(c.n)}">Info</button>`;
   const WIKI_SUM = {};
-  const namesake = c => !!(HIST && HIST.namesakes && c.src !== 'former' && (HIST.namesakes[c.n] || []).includes(curKey(c)));
-  function stints(c) {
-    let car = HIST && HIST.careers[c.n];
-    if (namesake(c)) car = null;   // same name as a Former-bank legend, different man
-    if (!car || !car.length) return [];
-    const m = [];
-    // a bio often stops at last season: put his current job on top when the list doesn't already have it
-    const ck = c.src !== 'former' && curKey(c);
-    if (ck && !car.some(([k, a, b]) => k === ck && b >= 2026)) car = [...car, [ck, 2026, 2026, c.t || '']];
-    // one row per job: same team AND same role back to back merge into one span
-    car.slice().sort((a, b) => a[1] - b[1] || a[2] - b[2]).forEach(([k, a, b, r]) => {
-      const l = m[m.length - 1];
-      if (l && l[0] === k && (l[3] || '') === (r || '') && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b, r || '']);
-    });
-    return m.filter(([k]) => !/coach|coordinator|assistant|graduate|analyst|quality control/i.test(k)).reverse();
-  }
+  let lookupRecord;
+  const recordFor = c => lookupRecord?.(c.n, curKey(c), c.t);
+  const namesake = c => !!recordFor(c)?.ambiguous;
+  function stints(c) { return recordFor(c)?.rows || []; }
   function openInfo(c) {
     if (!c) return;
-    if (!HIST) loadHistory();
     infoFor = c; infoFlip = false; renderInfo();
     lockPage(true);   // the page behind stays put while the card is up
     $('#csb-info').hidden = false;
     dlgOpen($('#csb-info'));
+    loadInfoSummary(c);
+  }
+  function loadInfoSummary(c) {
     const page = HIST && !namesake(c) && HIST.pages[c.n];
     if (page && !WIKI_SUM[page]) {
       WIKI_SUM[page] = 'loading';
@@ -729,15 +732,15 @@
     const c = infoFor; if (!c) return;
     const page = HIST && !namesake(c) && HIST.pages[c.n];
     const sum = page && WIKI_SUM[page];
-    const hot = D.hot && D.hot.list[c.n];
+    const hot = !namesake(c) && D.hot && D.hot.list[c.n];
     const side = sideOf(c);
     const facts = [];
     if (hot) facts.push((D.hot.why && D.hot.why[c.n]) || (hot === 'hc' ? 'On Sports Illustrated’s 2027 head coach candidate list' : 'On Sports Illustrated’s 2027 coordinator candidate list'));
-    if (riseWhy(c.n)) facts.push(riseWhy(c.n));
-    if (beenHC(c) && c.r !== 'HC') facts.push('Has been a head coach');
+    if (!namesake(c) && riseWhy(c.n)) facts.push(riseWhy(c.n));
+    if (!namesake(c) && beenHC(c) && c.r !== 'HC') facts.push('Has been a head coach');
     if (side === 'O') facts.push('Offensive background'); else if (side === 'D') facts.push('Defensive background'); else if (side === 'S') facts.push('Special teams background');
     if (c.src === 'nfl' && NON_CALLERS.has(c.n)) facts.push(`Has the coordinator title but doesn’t call plays for the ${T[c.team].name}`);
-    if (RETIRED.has(c.n)) facts.push('Retired or out of coaching; would take some convincing');
+    if (!namesake(c) && RETIRED.has(c.n)) facts.push('Retired or out of coaching; would take some convincing');
     // who on your staff he has worked with
     const mine = [...TOP.map(r => staff[r]), ...staff.slots].filter(Boolean).map(who).filter(a => a.n !== c.n);
     const ties = [];
@@ -750,7 +753,7 @@
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
-    const photo = (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
+    const photo = !namesake(c) && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
     if (!photo && hasLocal(c)) loadLocalPhoto(c.n);
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
@@ -762,7 +765,10 @@
       const id = CFB_ID[k] || SCHOOL_ID()[school(k)];
       return id ? `<img src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/${id}.png&h=64&w=64" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<i></i>';
     };
-    const years = list.length ? Math.min(2026, Math.max(...list.map(x => x[2]))) - Math.min(...list.map(x => x[1])) + 1 : 0;
+    const record = recordFor(c);
+    const years = record?.count || 0;
+    const future = (record?.incoming || []).map(([k,a,,r]) => '<li><i></i><div><b>'+esc(k.startsWith('NFL:')?T[k.slice(4)]?.full||keyName(k):k)+'</b><small>'+esc(r||'Title unrecorded')+'</small></div><span>Listed '+a+'</span></li>').join('');
+    const linkBar = (record?.links||[]).map(([label,url]) => '<a class="csb-tc-from" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(label)+' →</a>').join('');
     const bio = !page ? '' : sum === 'loading' || !sum ? '<p class="csb-tc-muted">Loading…</p>' : sum === 'none' ? '' : `<p>${esc(sum)}</p>`;
     const keep = $('#csb-info-body').contains(document.activeElement) ? selectorFor(document.activeElement) : '';   // a re-render keeps focus where it was
     $('#csb-info-body').innerHTML = `
@@ -771,10 +777,11 @@
           <section class="csb-tc-face csb-tc-front" aria-label="Coaching history">
             <div class="csb-tc-art${photo ? ' has-photo' : ''}">${photo ? `<img class="csb-tc-photo" src="${photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
             <div class="csb-tc-plate"><b id="csb-i-name">${esc(c.n)}</b><span>${esc(title)}${team && title ? ' · ' : ''}${esc(team)}</span></div>
-            <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} yrs</em>` : ''}</div>
-            ${list.length ? `<ol class="csb-tc-car">${list.map(([k, a2, b2, r]) => `<li>${stintLogo(k)}<div><b>${esc(keyName(k))}</b>${r ? `<small>${esc(r)}</small>` : ''}</div><span>${yrs(a2, Math.min(b2, 2026))}</span></li>`).join('')}</ol>`
-              : `<p class="csb-tc-muted">${HIST ? 'No coaching history on file yet.' : 'Loading…'}</p>`}
-            ${list.length && HIST && HIST.bios && HIST.bios[c.n] ? `<a class="csb-tc-from" href="${esc(HIST.bios[c.n])}" target="_blank" rel="noopener">${/grokipedia/.test(HIST.bios[c.n]) ? 'Career from Grokipedia ›' : 'Career from his team bio ›'}</a>` : ''}
+            ${c.game?'<small style="padding:6px 12px 0">'+esc(CoachHistory.describe(c))+'</small>':''}
+            <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} season${years===1?'':'s'} listed</em>` : ''}</div>
+            ${record ? `<ol class="csb-tc-car">${future}${list.map(([k,a,b,r])=>`<li>${stintLogo(k)}<div><b>${esc(CoachHistory.teamLabel(k,a,b,k.startsWith('NFL:')?T[k.slice(4)]?.full||keyName(k):k))}</b><small>${esc(r||'Title unrecorded')}</small></div><span>${a===b?a:a+'–'+b}</span></li>`).join('')}</ol>
+            <small style="padding:4px 12px;font-size:12px">Roster ${esc(D.asof)} · ${esc(record.note)}</small>
+            <div style="display:flex;flex-wrap:wrap">${linkBar}</div>` : '<p class="csb-tc-muted">Loading…</p>'}
           </section>
           <section class="csb-tc-face csb-tc-back" aria-label="About">
             <div class="csb-tc-head"><span>Scouting report</span></div>
@@ -1338,24 +1345,19 @@
   // Only real, checkable links: coaches on the same staff right now, or coaches whose Wikipedia coaching
   // careers put them on the same team in the same seasons. Anyone else shown is labeled as a top candidate
   // from a published list, never as a connection.
-  let HIST = null, histTried = false, sugPage = 0, sugSig = '', sugShown = [];
+  let HIST = null, sugPage = 0, sugSig = '', sugShown = [];
   const sugSeen = new Set();
   const dismissKey = () => 'csb:skip:' + (view.team || 'none');
   const skipped = () => new Set(store.get(dismissKey()) || []);
-  function loadHistory() {
-    if (histTried) return; histTried = true;
-    const none = { careers: {}, pages: {} };
-    fetch('coaching-history.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : none).then(d => { HIST = d && d.careers ? d : none; sugShown = []; renderSuggest(); if (!$('#csb-wiz').hidden) renderWiz(); }).catch(() => { HIST = none; renderSuggest(); if (!$('#csb-wiz').hidden) renderWiz(); });
-  }
   const curKey = c => c.src === 'nfl' ? 'NFL:' + c.team : c.src === 'cfb' ? c.team : null;
   const keyName = k => k === 'NFL:WAS' ? 'Washington' : k.startsWith('NFL:') ? (T[k.slice(4)] ? T[k.slice(4)].full : k.slice(4)) : school(k);
   const yrs = (a, b) => a === b ? String(a) : `${a}–${String(b).slice(-2)}`;
   function stops(c) {
     const out = [];
-    const car = HIST && !namesake(c) && HIST.careers[c.n];
-    if (car) car.forEach(([k, a, b]) => { if (!/coach|coordinator|assistant|graduate/i.test(k)) out.push([k, a, b]); });
+    const car = recordFor(c)?.rows.slice().reverse();
+    if (car) car.forEach(([k, a, b, role]) => { if (!/offseason/i.test(role) && !/coach|coordinator|assistant|graduate/i.test(k)) out.push([k, a, b]); });
     const ck = curKey(c);
-    if (ck) out.push([ck, 2026, 2026]);
+    if (ck && !lookupRecord) out.push([ck, CoachHistory.yearOf(D), CoachHistory.yearOf(D)]);
     // merge back-to-back or overlapping years at the same place (2016–18 + 2019–23 -> 2016–23)
     out.sort((x, y) => x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : x[1] - y[1]);
     const m = [];
@@ -1364,7 +1366,7 @@
   }
   function links(anchor, c) {
     const found = [];
-    const sameNow = anchor.src !== 'former' && anchor.src === c.src && anchor.team === c.team;
+    const sameNow = !recordFor(anchor)?.next && !recordFor(c)?.next && anchor.src !== 'former' && anchor.src === c.src && anchor.team === c.team;
     if (sameNow) found.push({ score: 60, text: `On the ${c.src === 'nfl' ? T[c.team].name : school(c.team)} staff with ${anchor.n} now`, src: 'staff' });
     const A = stops(anchor), B = stops(c);
     const seen = new Set();
@@ -1474,7 +1476,6 @@
         : 'Pick a head coach, offensive coordinator or defensive coordinator and you’ll get coaches with a real connection to them: guys on their staff now or who coached with them before.'}</p>`;
       return;
     }
-    if (!HIST) loadHistory();
     // the 3 on screen stay put; a dismissed one is replaced in its own spot
     const byId = new Map(list.map(x => [x.c.id, x]));
     if (sig !== sugSig || sugShown.length === 0) sugShown = [];
@@ -1533,9 +1534,9 @@
   const wiz = { step: 'start', prefs: { side: 'any', type: 'any', exp: 'any', n: String(store.get('csb:firmN') || 12) }, hc: null, picks: {}, order: [], hist: [], finalists: null };
   const roleSide = r => ({ OC: 'O', DC: 'D', STC: 'S' })[r] || ({ off: 'O', def: 'D', st: 'S' })[(ROLE[r] || {}).g] || '';
   // a game coordinator listed without a unit goes by the rest of his title (Pass Game Coordinator/Defensive Backs is defense)
-  const sideOf = c => SIDE[c.n] || (['PGC', 'RGC', 'DPGC', 'DRGC'].includes(c.r) && titleSide(c)) || roleSide(c.r);
+  const sideOf = c => c.game ? roleSide(c.game.code) : SIDE[c.n] || roleSide(c.r);
   // a game coordinator's title says which side he's on ("Pass Game Coordinator/Safeties" is defense)
-  const titleSide = c => SIDE[c.n] || (/safet|corner|secondary|defens|linebacker|\bDBs?\b|nickel|pass rush/i.test(c.t || '') ? 'D'
+  const titleSide = c => c.game ? roleSide(c.game.code) : SIDE[c.n] || (/safet|corner|secondary|defens|linebacker|\bDBs?\b|nickel|pass rush/i.test(c.t || '') ? 'D'
     : /quarterback|receiver|tight end|running back|offens|\bQBs?\b|\bWRs?\b|\bTEs?\b|\bRBs?\b/i.test(c.t || '') ? 'O' : '');
   // retired long ago: the firm lists them only if nobody better fits
   const RETIRED = new Set(['Nick Saban', 'Bill Cowher', 'Tony Dungy', 'Jimmy Johnson', 'Mike Holmgren', 'Tom Coughlin', 'Bob Stoops', 'Jim Tressel', 'Steve Spurrier', 'Mack Brown', 'Bruce Arians', 'Wade Phillips', 'Urban Meyer', 'Jon Gruden', 'Rex Ryan', 'Lovie Smith', 'Mike Zimmer']);
@@ -1546,11 +1547,11 @@
     return `${ROLE[c.r] && TOP.includes(c.r) ? ROLE[c.r].n : c.t}, ${fullTeam(c)}`;
   }
   function careerLine(c) {
-    const car = HIST && !namesake(c) && HIST.careers[c.n];
+    const car = recordFor(c)?.rows.slice().reverse();
     if (!car || !car.length) return '';
     const m = [];
     car.slice().sort((a, b) => a[1] - b[1]).forEach(([k, a, b]) => { const l = m[m.length - 1]; if (l && l[0] === k && a <= l[2] + 1) l[2] = Math.max(l[2], b); else m.push([k, a, b]); });
-    return m.slice(-5).map(([k, a, b]) => `${keyName(k)} ${yrs(a, Math.min(b, 2026))}`).join(' · ');
+    return m.slice(-5).map(([k, a, b]) => `${keyName(k)} ${yrs(a, Math.min(b, CoachHistory.yearOf(D)))}`).join(' · ');
   }
 
   function hcCandidates() {
@@ -1700,7 +1701,6 @@
       </div>`;
   }
   function renderWiz() {
-    if (!HIST) loadHistory();
     const st = wiz.step, t = T[view.team];
     const body = $('#csb-wiz-body');
     const idx = Math.max(0, STEPS.indexOf(st));
@@ -2004,7 +2004,12 @@
   }
 
   // ---------- Start ----------
-  function init(d) {
+  async function init(d) {
+    // Resolve ambiguous pass/run titles before a current-staff import can run.
+    const read=path=>fetch(path,{cache:'no-cache',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(12000):undefined}).then(r=>r.ok?r.json():null).catch(()=>null);
+    const [h,sources]=await Promise.all([read('coaching-history.json'),read('coach-sources.json')]);
+    HIST=h?.careers?h:{careers:{},pages:{}};
+    lookupRecord=CoachHistory.index(d,HIST,sources||{});
     prep(d);
     const sel = $('#csb-team');
     sel.innerHTML = '<option value="">Choose an NFL team…</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
@@ -2015,6 +2020,8 @@
     view.cfbTeam = D.cfb[0].t;
     $('#csb-asof').textContent = d.asof ? `Staffs as of ${d.asof}` : '';
     load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
+    $('#csb-loading')?.remove();
+    $('#csb').removeAttribute('inert');
     // a ?team= link opens straight into that team's staff; otherwise the start screen asks how to build
     if (!location.search.includes('nowiz') && !T[linked]) wizOpen('start', true);
     if (T[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
@@ -2036,6 +2043,8 @@
     if (infoFor) renderInfo();
   });
   fetch('coaching-staffs.json?v=8', { cache: 'no-cache' }).then(r => r.json()).then(init).catch(() => {
+    $('#csb-loading')?.remove();
+    $('#csb').removeAttribute('inert');
     $('#csb-staff').innerHTML = '<p class="csb-note">Couldn’t load the coaching staffs. Refresh to try again.</p>';
   });
 })();
