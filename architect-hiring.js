@@ -16,8 +16,9 @@ export const reviewKey=(c,r,p)=>JSON.stringify([cycleOf(p),c.id,c.team,c.r,r]);
 export const reviewOf=(c,r,p)=>p.reviews?.[reviewKey(c,r,p)]||{};
 
 export function assess(c,r,team,p,review=reviewOf(c,r,p)){
-  const mode=modeOf(p), day=p.day||today(), external=c.team!=='NFL:'+team;
-  const nfl=external&&c.src==='NFL', college=c.src==='College';
+  const mode=modeOf(p), day=p.day||today();
+  const home=String(team).startsWith('CFB:')?String(team).slice(4):'NFL:'+team, external=c.team!==home;   // college builder passes 'CFB:<program>'
+  const nfl=external&&c.src==='NFL', college=external&&c.src==='College';
   const open=review.contract==='clear', permission=['granted','exempt'].includes(review.permission);
   const denied=[], risks=[], permissions=[], unknown=[], checks=[];
   if(review.permission==='denied')denied.push('Permission denied');

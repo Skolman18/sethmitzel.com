@@ -46,6 +46,8 @@
   <div class="csb-wrap csb-top-in">
     <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
     <a class="csb-architect" href="nfl-staff-architect.html">NFL Staff Architect →</a>
+  <a class="csb-architect csb-cfb" href="cfb-staff-builder.html">College Football Staff Builder →</a>
+    <a class="csb-architect csb-cfb" href="cfb-staff-builder.html">College Football Staff Builder →</a>
     <nav aria-label="Main">
       <a href="./#tools">Tools</a>
       <a href="./blog.html">Blog</a>
@@ -194,7 +196,7 @@
 <script src="coaching-staff-builder.js?v=71"></script>
 <script>
   // Forward the selected franchise without changing the Quick Build save or URL.
-  document.querySelectorAll('.csb-architect').forEach(link => {
+  document.querySelectorAll('.csb-architect:not(.csb-cfb)').forEach(link => {
     link.addEventListener('click', () => {
       const team = document.querySelector('#csb-team').value;
       link.href = 'nfl-staff-architect.html' + (team ? '?team=' + encodeURIComponent(team) : '');
