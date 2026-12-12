@@ -1,4 +1,4 @@
-2026-12-12 03:32 UTC: 177 of 187 schools updated from official sites
+2026-12-12 19:49 UTC: 179 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
@@ -21,6 +21,7 @@ NOTE  Illinois Fighting Illini: site lists Ben Miller as head coach; kept Bret B
 NOTE  Johns Hopkins Blue Jays: site lists Bobby Van Allen, Peter Milliman as head coach; kept Dan Wodicka
 NOTE  Louisiana Tech Bulldogs: site lists Dan Sharp as head coach; kept Sonny Cumbie
 NOTE  Memphis Tigers: site lists Kate Roll as head coach; kept Charles Huff
+NOTE  Minot State Beavers: site lists Blake Zabinski, Erik Stevens, Gary Brekhus, Gresh Jones, Josh Wastvedt, Keegan Berry, Kristin Korgel, Randall Herbst, Ryan Clark, Sal Rodriguez, Sam Boisner, Wyatt Waselenchuk as head coach; kept Ian Shields
 NOTE  Mississippi State Bulldogs: site lists Elise Johnson as head coach; kept Jeff Lebby
 NOTE  Missouri Tigers: site lists Eli Drinkwitz as head coach; kept Eliah Drinkwitz
 NOTE  Morehead State Eagles: site lists Alan Joseph, Chris Rose, Clay Dixon, Jackie Alexander, Jonathan Mattox, Jordan Gembarski, Kyrsten Becker-McBride, Mallory Borden, Mark Coleman, Matthew Martin, Paul Cox, Shanna Coleman, Stephanie Barker as head coach; kept Jason Woodman
@@ -124,6 +125,7 @@ OK    Michigan State Spartans: 33 coaches from https://msuspartans.com/sports/fo
 OK    Michigan Wolverines: 25 coaches from https://mgoblue.com/sports/football/staff
 OK    Middle Tennessee Blue Raiders: 25 coaches from https://goblueraiders.com/sports/football/coaches
 OK    Minnesota Golden Gophers: 28 coaches from https://gophersports.com/sports/football/coaches
+OK    Minot State Beavers: 25 coaches from https://msubeavers.com/sports/football/staff
 OK    Mississippi State Bulldogs: 29 coaches from https://hailstate.com/sports/football/coaches
 OK    Missouri State Bears: 25 coaches from https://missouristatebears.com/sports/football/coaches
 OK    Missouri Tigers: 32 coaches from https://mutigers.com/sports/football/roster
@@ -203,6 +205,7 @@ OK    UNLV Rebels: 24 coaches from https://unlvrebels.com/sports/football/coache
 OK    USC Trojans: 30 coaches from https://usctrojans.com/sports/football/coaches
 OK    UTEP Miners: 19 coaches from https://utepminers.com/sports/football/coaches
 OK    UTSA Roadrunners: 25 coaches from https://goutsa.com/sports/football/roster
+OK    University of Mary Marauders: 13 coaches from https://goumary.com/sports/football/staff
 OK    Utah State Aggies: 27 coaches from https://utahstateaggies.com/sports/football/coaches
 OK    Utah Tech Trailblazers: 18 coaches from https://utahtechtrailblazers.com/sports/football/coaches
 OK    Utah Utes: 26 coaches from https://utahutes.com/sports/football/coaches
