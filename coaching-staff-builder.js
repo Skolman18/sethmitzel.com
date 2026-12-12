@@ -650,6 +650,16 @@
     const pick = n => Object.values(COACH).find(c => c.n === n && c.src === 'nfl') || Object.values(COACH).find(c => c.n === n && c.src === 'former') || Object.values(COACH).find(c => c.n === n);
     return TOPC().list.map(e => pick(e.n)).filter(Boolean);
   }
+  // typing a team ("wake forest", "packers") offers a one-click jump to that team's whole staff
+  function teamJumps(q) {
+    const w = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    if (!w.length || w.join(' ').length < 3) return '';
+    const hit = s => w.every(x => s.toLowerCase().includes(x));
+    const nfl = TEAMS.filter(([a]) => hit(T[a].full + ' ' + a)).map(([a]) => [`nfl:${a}`, T[a].full]);
+    const cfb = D.cfb.filter(t => hit(t.t)).map(t => [`cfb:${t.t}`, school(t.t)]);
+    const all = [...nfl, ...cfb].slice(0, 4);
+    return all.length ? `<div class="csb-jumps">${all.map(([k, n]) => `<button type="button" class="csb-jump" data-goteam="${esc(k)}">See ${esc(n)}'s staff ›</button>`).join('')}</div>` : '';
+  }
   function renderBank() {
     const { list, more, search } = bankRows();
     let head = '';
@@ -674,7 +684,7 @@
     } else if (!search && view.src === 'cfb') {
       const tm = D.cfb.find(t => t.t === view.cfbTeam);
       head = `<div class="csb-list-head csb-list-head-c">${cfbLogo(tm.t) ? `<img src="${cfbLogo(tm.t)}" alt="" onerror="this.style.visibility='hidden'">` : `<i class="csb-mono">${esc(initials(tm.t))}</i>`}<b>${esc(tm.t)}</b><span>${esc(tm.c)}</span></div>${tm.vac ? '<p class="csb-vacant">Head coach job is open right now.</p>' : ''}`;
-    } else if (search) head = `<div class="csb-list-head csb-list-head-s"><b>${list.length + more} match${list.length + more === 1 ? '' : 'es'}</b><span>${view.src === 'nfl' ? 'all 32 NFL staffs' : view.src === 'cfb' ? 'FBS, plus FCS (Missouri Valley, Big Sky, Pioneer, Patriot, Ivy, Mercer) and top D2/D3 programs' : 'former coaches'}</span></div>`;
+    } else if (search) head = teamJumps(view.q) + `<div class="csb-list-head csb-list-head-s"><b>${list.length + more} match${list.length + more === 1 ? '' : 'es'}</b><span>${view.src === 'nfl' ? 'all 32 NFL staffs' : view.src === 'cfb' ? 'FBS, plus FCS (Missouri Valley, Big Sky, Pioneer, Patriot, Ivy, Mercer) and top D2/D3 programs' : 'former coaches'}</span></div>`;
     const rows = list.map(c => {
       const on = onStaff(c.id);
       const tag = TOP.includes(c.r) ? `<em class="csb-tag">${c.r === 'STC' ? 'ST' : c.r}</em>` : '';
@@ -1224,6 +1234,13 @@
       if (el.dataset.shareDl) { downloadSize(el.dataset.shareDl); return; }
       if (el.dataset.act === 'info-flip') { flipInfo(); return; }
       if (el.dataset.src) { view.src = el.dataset.src; view.q = ''; $('#csb-q').value = ''; document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b === el)); renderFilter(); renderBank(); return; }
+      if (el.dataset.goteam) {
+        const [kind, ...rest] = el.dataset.goteam.split(':'), t = rest.join(':');
+        view.src = kind; view.q = ''; $('#csb-q').value = '';
+        if (kind === 'nfl') view.nflTeam = t; else { view.conf = 'All'; view.cfbTeam = t; }
+        document.querySelectorAll('#csb-src button').forEach(b => b.classList.toggle('on', b.dataset.src === kind));
+        renderFilter(); renderBank(); return;
+      }
       if (el.dataset.nfl) { view.nflTeam = el.dataset.nfl; view.q = ''; $('#csb-q').value = ''; renderFilter(); renderBank(); return; }
       if (el.dataset.pane && el.closest('#csb-mtabs')) { showPane(el.dataset.pane); return; }
       if (el.dataset.hire) { openHire(COACH[el.dataset.hire], el.dataset.as); return; }

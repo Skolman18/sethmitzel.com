@@ -1013,3 +1013,8 @@ button.csb-gp-row { width: 100%; border: 0; background: none; cursor: pointer; f
   .csb-team-pick { flex: 0 1 440px; }
   .csb-team-pick select { width: 100%; max-width: none; }
 }
+
+/* search: jump straight to a team's staff */
+.csb-jumps { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 2px; }
+.csb-jump { border: 1px solid var(--ink, #151516); background: #fff; padding: 7px 10px; cursor: pointer; font: 700 .8rem/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; color: var(--ink, #151516); }
+.csb-jump:hover, .csb-jump:focus-visible { background: var(--ink, #151516); color: #fff; }

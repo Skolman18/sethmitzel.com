@@ -204,3 +204,8 @@ nav button{font-size:13px;padding-block:6px;min-height:36px}
   .workspace .actions{flex-direction:column;gap:3px;align-items:stretch}
   .workspace .actions button{padding:4px 8px;min-height:34px}
 }
+
+/* Staffs page */
+.staffs-unit{margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--team,#151516);font-size:.95rem;text-transform:uppercase;letter-spacing:.06em}
+.staffs-unit small{font-weight:600;color:#6b6e73;margin-left:6px}
+.staffs-unit small{display:inline;font-size:.8rem}
