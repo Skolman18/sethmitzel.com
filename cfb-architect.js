@@ -71,9 +71,9 @@ function newPlan(name,kind='current'){
     if(atHome(c))p.staff.push({id:c.id,jobs:duties(c),original:c.t,snapshot:snap(c)});
   }
   if(kind==='quick'){
-    const s=read('csb:staff:'+team);
+    const s=read('csbc:staff:'+team);
     for(const x of [...leads.map(r=>s?.[r]&&{...s[r],role:r}),...s?.slots||[]].filter(Boolean)){
-      const c=[...people.values()].find(c=>c.n===x.c?.n&&c.team===x.c.team)||people.get(x.c?.n);
+      const c=[...people.values()].find(c=>c.n===x.c?.n&&(c.team==='NFL:'+x.c.team||c.team===x.c.team))||people.get(x.c?.n);
       if(!c)throw Error('Cannot match '+(x.c?.n||x.id)+'. Review Quick Build before importing.');
       p.staff.push({id:c.id,jobs:[x.role,x.also].filter(Boolean),snapshot:snap(c)});
     }
@@ -658,9 +658,9 @@ function firmPage(){
 
 // Scenarios and printable review
 function planForm(kind='current'){
-  const quick=read('csb:staff:'+team);
+  const quick=read('csbc:staff:'+team);
   modal('New scenario',`<form id="planForm">${field('Scenario name','<input id="planName" required maxlength="70" placeholder="e.g. Internal promotions">')}
-  ${field('Starting point',select('start',[['copy','Duplicate active plan'],['current','Latest team roster'],['blank','Empty staff'],...(quick?[['quick','Copy Quick Build staff']]:[])],kind))}
+  ${field('Starting point',select('start',[['copy','Duplicate active plan'],['current','Latest team roster'],['blank','Empty staff'],...(quick?[['quick','Copy College Quick Build staff']]:[])],kind))}
   <p>Changes stay separate. Existing scenarios and Quick Build will be preserved.</p><button class="primary">Create scenario</button></form>`);
 }
 function scenarios(){

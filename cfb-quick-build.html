@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="cfb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>College Football Coaching Staff Builder — Seth Mitzel</title>
+<meta name="description" content="Pick a college football program and build its coaching staff from every NFL staff, every FBS staff, the Missouri Valley and Big Sky FCS staffs, and a bank of former coaches.">
+<link rel="canonical" href="https://sethmitzel.com/cfb-quick-build.html">
+<!-- Link previews (a shared link shows a card, not a bare URL). The page stays noindex above. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Seth Mitzel">
+<meta property="og:title" content="College Football Coaching Staff Builder">
+<meta property="og:description" content="Pick a college football program and build its coaching staff from every NFL staff, every FBS staff and the best former coaches. Build yours and share it.">
+<meta property="og:url" content="https://sethmitzel.com/cfb-quick-build.html">
+<meta property="og:image" content="https://sethmitzel.com/og-coaching-staff.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The College Football Coaching Staff Builder: a team's full coaching staff with the coach bank beside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="College Football Coaching Staff Builder">
+<meta name="twitter:description" content="Pick a college football program and build its coaching staff from every NFL staff, every FBS staff and the best former coaches.">
+<meta name="twitter:image" content="https://sethmitzel.com/og-coaching-staff.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=118">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=52">
+<style>
+  .csb-architect { font: 700 13px/1.2 var(--cond); color: white; text-decoration: none; padding: 9px 12px; margin-left: 12px; border: 1px solid #686971; border-radius: 4px; }
+  .csb-architect:hover { background: #35353b; }
+  .csb-wiz .csb-architect { display:none }
+  .csb-wiz.is-start .csb-architect { display:block; align-self: center; margin: 12px auto 0; background:#19191c; }
+  @media(max-width: 870px) {
+    .csb-top .csb-top-in { height:auto; min-height:48px; flex-wrap:wrap; padding-block:6px; gap:6px; }
+    .csb-top-in .csb-architect { order: 3; width:100%; text-align:center; margin:0; padding:6px; }
+  }
+</style>
+</head>
+<body class="csb-page">
+<header class="csb-top">
+  <div class="csb-wrap csb-top-in">
+    <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
+    <a class="csb-architect" href="cfb-staff-builder.html">College Football Staff Builder →</a>
+    <a class="csb-architect csb-cfb" href="coaching-staff-builder.html">NFL Quick Build →</a>
+    <nav aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </nav>
+    <button class="csb-acct-btn" id="csb-acct-btn" data-act="acct"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="6.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 18c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="csb-acct-label">Sign in to save</span></button>
+  </div>
+  <div class="csb-sub">
+    <div class="csb-wrap csb-sub-in">
+      <span class="csb-sub-tag">CFB</span>
+      <b>College Football Staff Builder · Quick Build</b>
+      <span class="csb-sub-note" id="csb-asof"></span>
+    </div>
+  </div>
+</header>
+
+<div id="csb-loading" class="csb-wrap" role="status" style="padding-block:12px">Loading staff rosters and coaching history…</div>
+<main class="csb" id="csb" inert>
+  <section class="csb-teambar" id="csb-teambar">
+    <div class="csb-wrap csb-teambar-in">
+      <div class="csb-team-logo" id="csb-team-logo"></div>
+      <div class="csb-team-pick">
+        <label for="csb-team">Building the staff for</label>
+        <select id="csb-team"></select>
+      </div>
+      <div class="csb-team-actions">
+        <button class="csb-btn csb-btn-ghost" data-act="load-current">Use current staff</button>
+        <button class="csb-btn csb-btn-ghost" data-wiz="open">Search firm</button>
+        <button class="csb-btn csb-btn-ghost csb-copy" data-act="copy">Copy staff</button>
+        <button class="csb-btn csb-btn-ghost csb-finish" data-act="finish">Finish staff</button>
+        <button class="csb-btn csb-btn-ghost" data-act="clear">Clear</button>
+        <button class="csb-btn csb-btn-ghost csb-settings-btn" data-act="settings" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="csb-wrap">
+    <div class="csb-mtabs" id="csb-mtabs" role="tablist">
+      <button data-pane="staff" class="on">My staff <span id="csb-count-m">0/25</span></button>
+      <button data-pane="bank">Coach bank</button>
+    </div>
+
+    <div class="csb-grid">
+      <section class="csb-panel csb-staff" id="csb-staff" data-pane="staff" aria-label="Your coaching staff"></section>
+      <section class="csb-panel csb-bank" id="csb-bank" data-pane="bank" aria-label="Coach bank">
+        <div class="csb-panel-head">
+          <h2>Coach bank</h2>
+          <div class="csb-tabs" role="tablist" id="csb-src">
+            <button data-src="cfb" class="on">College</button>
+            <button data-src="nfl">NFL</button>
+            <button data-src="former">Former</button>
+            <button data-src="top">Top<span class="csb-src-long"> candidates</span><span class="csb-src-short"> 20</span></button>
+          </div>
+        </div>
+        <div class="csb-bank-tools">
+          <input type="search" id="csb-q" placeholder="Search coaches by name or role" autocomplete="off" spellcheck="false">
+          <div class="csb-bank-filter" id="csb-filter"></div>
+        </div>
+        <div class="csb-bank-list" id="csb-list"></div>
+      </section>
+    </div>
+
+    <section class="csb-panel csb-suggest" id="csb-suggest" data-pane="staff" aria-label="Suggested coaches"></section>
+
+    <p class="csb-foot">Staffs come from each NFL team's official coaches page and each FBS school's 2026 staff listing, plus FCS (Missouri Valley, Big Sky, Pioneer League, Villanova, Holy Cross, Harvard, Yale, Mercer) and top Division II and III programs, updated daily. Coaches who get fired or leave an NFL staff move to the Former bank until they land a new job. Your staffs save in this browser, one per team.</p>
+  </div>
+</main>
+
+<div class="csb-modal" id="csb-modal" hidden>
+  <div class="csb-modal-card" role="dialog" aria-modal="true" aria-labelledby="csb-m-name">
+    <button class="csb-x" data-act="close-modal" aria-label="Close">×</button>
+    <div class="csb-m-who" id="csb-m-who"></div>
+    <label class="csb-m-label" for="csb-m-role">Hire him as</label>
+    <select id="csb-m-role"></select>
+    <div class="csb-m-also" id="csb-m-also-box" hidden><label class="csb-m-label" for="csb-m-also">Second title</label><select id="csb-m-also"></select></div>
+    <p class="csb-m-rule" id="csb-m-rule" hidden></p>
+    <p class="csb-m-note" id="csb-m-note"></p>
+    <div class="csb-m-btns">
+      <button class="csb-btn csb-btn-red" data-act="confirm-hire">Add to staff</button>
+      <button class="csb-btn csb-btn-ghost" data-act="close-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="csb-modal" id="csb-acct" hidden>
+  <div class="csb-modal-card csb-acct-card" role="dialog" aria-modal="true" aria-label="Your account">
+    <button class="csb-x" data-act="acct-close" aria-label="Close">×</button>
+    <div id="csb-acct-body"></div>
+  </div>
+</div>
+<div class="csb-modal csb-info" id="csb-info" hidden>
+  <div class="csb-modal-card csb-info-card" role="dialog" aria-modal="true" aria-labelledby="csb-i-name">
+    <button class="csb-x" data-act="info-close" aria-label="Close">×</button>
+    <div id="csb-info-body"></div>
+  </div>
+</div>
+<div class="csb-prog" id="csb-prog" role="dialog" aria-modal="true" aria-label="Your finished staff" hidden>
+  <div class="csb-prog-bar">
+    <button class="csb-prog-x" data-act="prog-close" aria-label="Close the finished staff"><span aria-hidden="true">×</span> Close</button>
+    <div class="csb-prog-acts"><button class="csb-btn csb-prog-share" data-act="share-open">Share</button><button class="csb-btn csb-btn-line" data-act="prog-copy">Copy</button><button class="csb-btn csb-btn-line csb-prog-print" data-act="prog-print">Print</button></div>
+  </div>
+  <div class="csb-prog-scroll"><div id="csb-prog-body"></div></div>
+</div>
+<div class="csb-modal csb-settings" id="csb-settings" hidden>
+  <div class="csb-modal-card csb-settings-card" role="dialog" aria-modal="true" aria-labelledby="csb-settings-h">
+    <button class="csb-x" data-act="settings-close" aria-label="Close">×</button>
+    <h3 id="csb-settings-h">Settings</h3>
+    <p class="csb-share-sub" id="csb-layout-lbl">Staff layout</p>
+    <div class="csb-layouts" role="radiogroup" aria-labelledby="csb-layout-lbl">
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="basic"><span class="csb-lo-pic csb-lo-basic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Basic</b><small>The whole staff on one board</small></button>
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="tabs"><span class="csb-lo-pic csb-lo-tabs" aria-hidden="true"><em></em><i></i><i></i><i></i></span><b>Unit tabs</b><small>One unit at a time: offense, defense, special teams, support</small></button>
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="simple"><span class="csb-lo-pic csb-lo-simple" aria-hidden="true"><i><b></b><s></s></i><i><b></b><s></s></i><i><b></b><s></s></i></span><b>Easy read</b><small>One clean list: big name on top, job title underneath</small></button>
+      <button type="button" class="csb-layout-opt" role="radio" data-layout="program"><span class="csb-lo-pic csb-lo-program" aria-hidden="true"><em></em><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Game program</b><small>Like a printed team program: job, dotted line, name. Offense and defense side by side</small></button>
+    </div>
+  </div>
+</div>
+<div class="csb-modal csb-share" id="csb-share" hidden>
+  <div class="csb-modal-card csb-share-card" role="dialog" aria-modal="true" aria-labelledby="csb-share-h">
+    <button class="csb-x" data-act="share-close" aria-label="Close">×</button>
+    <h3 id="csb-share-h">Share your staff</h3>
+    <p class="csb-share-sub">We make a picture sized for wherever you post it, with a link so friends can build their own.</p>
+    <div class="csb-share-grid">
+      <button class="csb-share-opt" data-share="x"><i class="csb-sh-ic is-x">𝕏</i><b>X</b><small>Wide post + link</small></button>
+      <button class="csb-share-opt" data-share="story"><i class="csb-sh-ic is-ig">◎</i><b>Instagram Story</b><small>Full-screen vertical</small></button>
+      <button class="csb-share-opt" data-share="snap"><i class="csb-sh-ic is-snap">👻</i><b>Snapchat</b><small>Full-screen vertical</small></button>
+      <button class="csb-share-opt" data-share="fb"><i class="csb-sh-ic is-fb">f</i><b>Facebook</b><small>Feed post + link</small></button>
+      <button class="csb-share-opt" data-share="sms"><i class="csb-sh-ic is-sms">💬</i><b>Text message</b><small>Picture + link</small></button>
+      <button class="csb-share-opt" data-share="save"><i class="csb-sh-ic is-dl">↓</i><b>Download</b><small>Pick a size</small></button>
+    </div>
+    <div class="csb-share-prev" id="csb-share-prev" hidden></div>
+  </div>
+</div>
+<div class="csb-wiz" id="csb-wiz" role="dialog" aria-modal="true" aria-labelledby="csb-wiz-title" hidden>
+  <a class="csb-architect" href="cfb-staff-builder.html">College Football Staff Builder →</a>
+  <a class="csb-architect csb-cfb" href="coaching-staff-builder.html">NFL Quick Build →</a>
+  <div class="csb-wiz-top">
+    <button class="csb-wiz-back" data-wiz="back" aria-label="Back">‹ Back</button>
+    <div class="csb-wiz-title" id="csb-wiz-title"></div>
+    <button class="csb-x csb-wiz-close" data-wiz="close" aria-label="Close">×</button>
+  </div>
+  <div class="csb-wiz-prog"><i id="csb-wiz-bar"></i></div>
+  <div class="csb-wiz-body" id="csb-wiz-body"></div>
+</div>
+<div class="csb-toast" id="csb-toast" role="status"></div>
+
+<script src="coach-history.js"></script>
+<script src="coaching-staff-builder.js?v=72"></script>
+<script>
+  // Forward the selected franchise without changing the Quick Build save or URL.
+  document.querySelectorAll('.csb-architect:not(.csb-cfb)').forEach(link => {
+    link.addEventListener('click', () => {
+      const team = document.querySelector('#csb-team').value;
+      link.href = 'cfb-staff-builder.html' + (team ? '?team=' + encodeURIComponent(team) : '');
+    });
+  });
+</script>
+</body>
+</html>

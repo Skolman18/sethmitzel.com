@@ -1,4 +1,4 @@
-// NFL Coaching Staff Builder — pick a team, hire from every NFL staff, every FBS staff and a bank of former coaches.
+// Coaching Staff Builder (NFL, or college with data-mode="cfb") — pick a team, hire from every NFL staff, every FBS staff and a bank of former coaches.
 (() => {
   'use strict';
 
@@ -25,14 +25,19 @@
     DAL: '#869397', DEN: '#002244', DET: '#B0B7BC', GB: '#FFB612', HOU: '#A71930', IND: '#A2AAAD', JAX: '#D7A22A', KC: '#FFB81C', LV: '#A5ACAF',
     LAC: '#FFC20E', LA: '#FFA300', MIA: '#FC4C02', MIN: '#FFC62F', NE: '#C60C30', NO: '#101820', NYG: '#A71930', NYJ: '#000000', PHI: '#A5ACAF',
     PIT: '#FFB612', SF: '#B3995D', SEA: '#69BE28', TB: '#34302B', TEN: '#4B92DB', WAS: '#FFB612' };
+  // One script, two builders: coaching-staff-builder.html builds NFL staffs; cfb-quick-build.html (<html data-mode="cfb">)
+  // builds college staffs. The college one keeps its own saves (csbc: keys, CFB: account saves) and never touches the NFL ones.
+  const CFBM = document.documentElement.dataset.mode === 'cfb';
+  const HOME = CFBM ? 'cfb' : 'nfl';
   const T = {};
   TEAMS.forEach(([a, city, name, bg]) => { T[a] = { a, city, name, bg, bg2: TEAM2[a] || '#999', full: `${city} ${name}` }; });
   const lum = hex => { const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const ESPN = { LA: 'lar', WAS: 'wsh' };
-  const logo = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
+  const H = CFBM ? {} : T;          // the teams you can build for (college programs are filled in by prep)
+  const logo = a => CFBM && H[a] ? cfbLogo(a) : `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/${ESPN[a] || a.toLowerCase()}.png&h=96&w=96`;
   // transparent logo made for dark backgrounds (for logos sitting on a team color); falls back to the regular one
-  const logoDark = a => `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${ESPN[a] || a.toLowerCase()}.png&h=160&w=160`;
+  const logoDark = a => CFBM && H[a] ? cfbLogo(a) : `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${ESPN[a] || a.toLowerCase()}.png&h=160&w=160`;
   const darkImg = (a, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${logoDark(a)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${logo(a)}'}else{this.style.visibility='hidden'}">`;
   // college logos: ESPN team ids, looked up by our school names (coaching-cfb-logos.json, refreshed by a GitHub Action)
   let CFB_ID = {};
@@ -51,8 +56,9 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+    k(k) { return CFBM ? k.replace(/^csb:/, 'csbc:') : k; },
+    get(k) { try { return JSON.parse(localStorage.getItem(this.k(k))); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(this.k(k), JSON.stringify(v)); } catch (e) { /* private mode */ } },
   };
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
@@ -174,6 +180,10 @@
     Object.entries(d.nfl).forEach(([a, rows]) => rows.forEach(([n, t, r]) => add({ id: `n:${a}:${n}`, n, t, r, src: 'nfl', team: a })));
     d.cfb.forEach(tm => tm.s.forEach(([n, t, r]) => add({ id: `c:${tm.t}:${n}`, n, t, r, src: 'cfb', team: tm.t, conf: tm.c })));
     d.former.forEach(([n, t, r]) => add({ id: `f:${n}`, n, t, r, src: 'former', team: 'Former' }));
+    if (CFBM) d.cfb.filter(tm => tm.s.length).forEach(tm => {
+      const city = school(tm.t), name = tm.t.slice(city.length).trim() || tm.t;
+      H[tm.t] = { a: tm.t, city, name, bg: '#2b2e33', bg2: '#9aa0a6', full: tm.t, conf: tm.c };
+    });
   }
   function add(c) {
     c.game=CoachHistory.resolve(c.r,c.t,recordFor(c)?.evidence);
@@ -199,9 +209,9 @@
         const t = view.team;
         store.set('csb:prev:' + t, s);
         staff = blank(); store.set(key(), staff);
-        setTimeout(() => toastAction(`Fresh ${T[t].name} staff. Your earlier one is saved.`, 'Bring it back', () => {
+        setTimeout(() => toastAction(`Fresh ${H[t].name} staff. Your earlier one is saved.`, 'Bring it back', () => {
           const old = store.get('csb:prev:' + t);
-          if (old && view.team === t) { staff = old; staff.slots = staff.slots.filter(x => x && COACH[x.id] || (x && x.c)); save(); render(); toast(`Your earlier ${T[t].name} staff is back`); }
+          if (old && view.team === t) { staff = old; staff.slots = staff.slots.filter(x => x && COACH[x.id] || (x && x.c)); save(); render(); toast(`Your earlier ${H[t].name} staff is back`); }
         }), 400);
         return;
       }
@@ -274,7 +284,8 @@
     save(); render();
   }
   function loadCurrent() {
-    const rows = (D.nfl[view.team] || []).map(([n]) => COACH[`n:${view.team}:${n}`]);
+    const rows = CFBM ? ((D.cfb.find(t => t.t === view.team) || { s: [] }).s.map(([n]) => COACH[`c:${view.team}:${n}`]))
+      : (D.nfl[view.team] || []).map(([n]) => COACH[`n:${view.team}:${n}`]);
     staff = blank();
     rows.forEach(c => {
       if (TOP.includes(c.r) && !staff[c.r]) staff[c.r] = snap(c);
@@ -286,7 +297,7 @@
       }
     });
     save(); render();
-    toast(`Loaded the ${T[view.team].name}' full current staff (${filled()} coaches)`);
+    toast(`Loaded the ${H[view.team].name}' full current staff (${filled()} coaches)`);
   }
 
   // ---------- NFL hiring rules ----------
@@ -338,10 +349,11 @@
     return '';
   }
   function blockReason(c, role, always, also) {
-    if ((!rulesOn && !always) || !c || c.team === view.team && c.src === 'nfl') return '';
+    if ((!rulesOn && !always) || !c || c.team === view.team && c.src === HOME) return '';
     // NFL teams can't block a promotion, and a title bump counts: a DBs coach can leave to be "pass game
     // coordinator/DBs" somewhere else. The job is judged by the bigger of its two titles.
     if (also && !TOP.includes(role) && lvl(also) > lvl(role)) role = also;
+    if (CFBM && c.src === 'cfb' && c.r === 'HC' && role !== 'HC') return `${c.n} is the head coach at ${school(c.team)}; he'd only leave for another head coaching job`;
     const real = realism(c, role);
     if (real) return real;
     if (c.src !== 'nfl') return '';
@@ -369,7 +381,7 @@
     const stepUp = { OL: 'RGC', RB: 'RGC', TE: 'RGC', QB: 'PGC', WR: 'PGC', SOA: 'PGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC', PRS: 'DRGC',
       DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', SDA: 'DPGC' }[c.r];
     const head = { AQB: 'QB', ARB: 'RB', AWR: 'WR', ATE: 'TE', AOL: 'OL', ADL: 'DL', ALB: 'LB', ADB: 'DB' }[c.r];
-    if (c.src !== 'nfl' || c.team === view.team) {
+    if (c.src !== 'nfl' || c.team === view.team && c.src === HOME) {
       if (TOP.includes(c.r)) return openTop(c.r) ? c.r : (c.r !== 'HC' || !coordFor) ? null : null;
       return slotsLeft ? c.r : (coordFor && openTop(coordFor) ? coordFor : null);
     }
@@ -539,7 +551,7 @@
   const progTop = (r, cls) => staff[r] ? progRow(r, `data-move="${r}"`, staff[r], r, cls, r)
     : `<button type="button" class="csb-gp-row csb-gp-open ${cls || ''}" data-drop="${r}" data-act="find" data-role="${r}" aria-label="${esc(ROLE[r].n)}: open. Find a coach"><span class="csb-gp-job">${esc(ROLE[r].n)}</span><i class="csb-gp-dots" aria-hidden="true"></i><b class="csb-gp-name">+ Hire</b></button>`;
   function staffProgram(by) {
-    const t = T[view.team];
+    const t = H[view.team];
     const hc = staff.HC ? who(staff.HC) : null;
     let h = `<div class="csb-gp"><div class="csb-gp-mast">
         ${t ? `<img src="${logo(view.team)}" alt="" onerror="this.remove()">` : ''}
@@ -559,7 +571,7 @@
     return h + '</div>';
   }
   function renderStaff() {
-    const t = T[view.team];
+    const t = H[view.team];
     const n = filled();
     const order = staff.slots.map((x, i) => ({ x, i })).sort((a, b) => ROLE_ORDER[a.x.role] - ROLE_ORDER[b.x.role]);
     const by = g => order.filter(o => (ROLE[o.x.role] || {}).g === g);
@@ -570,7 +582,7 @@
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
       </div>
-      <div class="csb-rulebar"><span>${rulesOn ? 'Realistic hiring on: NFL-to-NFL moves must be promotions; college coaches can take any job' : 'Realistic hiring off: anyone can be hired for any job'}</span>
+      <div class="csb-rulebar"><span>${rulesOn ? (CFBM ? 'Realistic hiring on: other schools’ head coaches only move for a head coaching job; NFL coaches can only leave for a promotion' : 'Realistic hiring on: NFL-to-NFL moves must be promotions; college coaches can take any job') : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">`;
     if (layout === 'simple' || layout === 'program') {
@@ -716,7 +728,7 @@
   }
 
   function renderTeam() {
-    const t = T[view.team];
+    const t = H[view.team];
     const R = document.body.style;     // the page body defines the defaults, so the team colors go there too
     R.setProperty('--team', t ? t.bg : '#1d1e1f');
     R.setProperty('--team2', t ? t.bg2 : '#d00000');
@@ -725,7 +737,7 @@
     R.setProperty('--team-acc', !t ? '#d00000' : contrast(t.bg, '#ffffff') >= 3 ? t.bg : contrast(t.bg2, '#ffffff') >= 3 ? t.bg2 : '#151516');
     document.body.classList.toggle('csb-themed', !!t);
     const wm = $('#csb-staff'); if (wm) wm.style.setProperty('--team-logo', t ? `url("${logo(t.a)}")` : 'none');
-    $('#csb-team-logo').innerHTML = t ? darkImg(t.a) : '<span>NFL</span>';
+    $('#csb-team-logo').innerHTML = t ? darkImg(t.a) : `<span>${CFBM ? 'CFB' : 'NFL'}</span>`;
     $('#csb-teambar').classList.toggle('has-team', !!t);
     document.querySelector('[data-act="load-current"]').disabled = !t;
     fitTeamSelect();
@@ -788,7 +800,7 @@
     // who on your staff he has worked with
     const mine = [...TOP.map(r => staff[r]), ...staff.slots].filter(Boolean).map(who).filter(a => a.n !== c.n);
     const ties = [];
-    const ownTeam = c.src === 'nfl' && c.team === view.team;
+    const ownTeam = c.src === HOME && c.team === view.team;
     mine.forEach(a => links(a, c).forEach(l => { if (!(ownTeam && / now$/.test(l.text))) ties.push(l.text); }));
     ties.splice(6);
     // what he could realistically be hired as here
@@ -833,7 +845,7 @@
             ${bio}
             ${page && sum && sum !== 'loading' && sum !== 'none' ? `<a class="csb-i-src" href="https://en.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}" target="_blank" rel="noopener">Read more on Wikipedia ›</a>` : ''}
             ${view.team && ties.length ? `<div class="csb-tc-sub">With your staff</div><p>${[...new Set(ties)].map(esc).join('<br>')}</p>` : ''}
-            ${ownTeam ? `<div class="csb-tc-sub">Status</div><p>On the ${esc(T[view.team].name)} staff now.</p>` : view.team ? `<div class="csb-tc-sub">Could join the ${esc(T[view.team].name)} as</div><p>${can.length ? esc(can.join(', ')) : 'An assistant or position coach'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}
+            ${ownTeam ? `<div class="csb-tc-sub">Status</div><p>On the ${esc(H[view.team].name)} staff now.</p>` : view.team ? `<div class="csb-tc-sub">Could join the ${esc(H[view.team].name)} as</div><p>${can.length ? esc(can.join(', ')) : 'An assistant or position coach'}${why && can.length < 3 ? `<br><small>${esc(why)}.</small>` : ''}</p>` : ''}
           </section>
         </div>
         <button class="csb-tc-flip" data-act="info-flip">${infoFlip ? '↻ Flip to coaching history' : '↻ Flip to scouting report'}</button>
@@ -873,7 +885,7 @@
   const PROG_GROUPS = [['off', 'Offense'], ['def', 'Defense'], ['st', 'Special teams'], ['staff', 'Staff & support']];
   function fromLine(c) {
     if (!c) return '';
-    if (c.src === 'nfl' && c.team === view.team) return 'Retained';
+    if (c.src === HOME && c.team === view.team) return 'Retained';
     if (c.src === 'former') return 'Former coach';
     return `From ${c.src === 'nfl' ? T[c.team].full : school(c.team)}`;
   }
@@ -910,7 +922,7 @@
     dlgOpen($('#csb-prog'), null, trigger);
   }
   function renderProgram() {
-    const t = T[view.team];
+    const t = H[view.team];
     const hc = staff.HC ? who(staff.HC) : null;
     const hcPhoto = hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) ? (PHOTOS[hc.n] || '') : '';
     if (!hcPhoto && hasLocal(hc)) loadLocalPhoto(hc.n);
@@ -959,7 +971,7 @@
     return u.toString();
   };
   function shareText() {
-    const t = T[view.team], g = r => staff[r] ? who(staff[r]).n : null;
+    const t = H[view.team], g = r => staff[r] ? who(staff[r]).n : null;
     const top = [['HC', g('HC')], ['OC', g('OC')], ['DC', g('DC')]].filter(x => x[1]).map(([r, n]) => `${r} ${n}`).join(' · ');
     return `My ${t ? t.full + ' ' : ''}coaching staff${top ? ': ' + top : ''}. Build yours:`;
   }
@@ -971,7 +983,7 @@
     return text;
   }
   async function drawShare(fmt) {
-    const F = SHARE[fmt], W = F.w, H = F.h, t = T[view.team];
+    const F = SHARE[fmt], W = F.w, H = F.h, t = H[view.team];
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
     try { await document.fonts.ready; await Promise.all(['800 40px "Roboto Condensed"', '700 40px "Roboto Condensed"', '500 40px Roboto', '700 40px Roboto'].map(f => document.fonts.load(f))); } catch (e) { /* system fonts */ }
@@ -1091,7 +1103,7 @@
     prev.hidden = false; prev.innerHTML = '<p class="csb-share-busy">Making your picture…</p>';
     const cv = await drawShare(isSave ? 'x' : fmt);
     const blob = await toBlob(cv);
-    const team = (T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-');
+    const team = (H[view.team] ? H[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-');
     const file = blob && new File([blob], `${team}-coaching-staff-${isSave ? 'wide' : fmt}.png`, { type: 'image/png' });
     const url = shareURL(isSave ? 'download' : fmt), text = shareText();
     const img = blob ? URL.createObjectURL(blob) : cv.toDataURL('image/png');
@@ -1117,7 +1129,7 @@
     else if (fmt === 'sms') { location.href = `sms:?&body=${enc(`${text} ${url}`)}`; note('Picture saved. Add it to your message.'); }
     else { try { await navigator.clipboard.writeText(url); } catch (e) { /* no clipboard */ } note(`Picture saved for ${F.name}. Post it from your phone; the link to build a staff is copied.`); }
   }
-  async function downloadSize(k) { const cv = await drawShare(k); const b = await toBlob(cv); if (b) download(b, `${(T[view.team] ? T[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-')}-coaching-staff-${k}.png`); }
+  async function downloadSize(k) { const cv = await drawShare(k); const b = await toBlob(cv); if (b) download(b, `${(H[view.team] ? H[view.team].name : 'my').toLowerCase().replace(/\s+/g, '-')}-coaching-staff-${k}.png`); }
   // ---------- Settings ----------
   function renderSettings() {
     document.querySelectorAll('#csb-settings [data-layout]').forEach(b => { const on = b.dataset.layout === layout; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
@@ -1197,7 +1209,7 @@
     btn.textContent = label;
   }
   function staffText() {
-    const t = T[view.team];
+    const t = H[view.team];
     const L = [`${t ? t.full : 'My'} coaching staff (${filled()} coaches)`];
     TOP.forEach(r => staff[r] && L.push(`${jobOf(staff[r], r)}: ${who(staff[r]).n}`));
     staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]).forEach(x => L.push(`${jobOf(x, x.role)}: ${who(x).n}`));
@@ -1222,7 +1234,7 @@
   function bind() {
     $('#csb-team').addEventListener('change', e => {
       view.team = e.target.value;
-      if (view.team) view.nflTeam = view.team;
+      if (view.team) if (!CFBM) view.nflTeam = view.team;
       load(); store.set('csb:team', view.team); renderFilter(); render(); syncURL();
     });
     document.addEventListener('click', e => {
@@ -1291,7 +1303,7 @@
       }
       if (act === 'sug-more') { sugShown.forEach(id => sugSeen.add(id)); sugShown = []; renderSuggest(); return; }
       if (act === 'find') { findFor(el.dataset.role); return; }
-      if (act === 'load-current') { if (!view.team) { toast('Pick an NFL team first'); $('#csb-team').focus(); return; } if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
+      if (act === 'load-current') { if (!view.team) { toast(CFBM ? 'Pick a program first' : 'Pick an NFL team first'); $('#csb-team').focus(); return; } if (filled()) arm(el, 'load', 'Tap again to replace your staff', loadCurrent); else loadCurrent(); return; }
       if (act === 'clear') { if (!filled()) { toast('Your staff is already empty'); return; } arm(el, 'clear', 'Tap again to clear', () => { staff = blank(); save(); render(); toast('Staff cleared'); }); return; }
       if (act === 'copy') { copy(staffText()); return; }
       if (el.classList.contains('csb-row') && !el.classList.contains('is-on') && !e.target.closest('select, a')) openHire(COACH[el.dataset.coach], el.dataset.as);
@@ -1624,7 +1636,7 @@
     Object.values(COACH).forEach(c => { if (c.src === 'nfl' && ['OC', 'DC', 'AHC', 'ASSOC'].includes(c.r)) add(c); });
     const out = [];
     pool.forEach(c => {
-      if (!canTake(c, 'HC') || (c.src === 'nfl' && c.team === view.team && c.r === 'HC')) return;
+      if (!canTake(c, 'HC') || (c.src === HOME && c.team === view.team && c.r === 'HC')) return;
       if (c.n === (staff.HC && who(staff.HC).n)) return;
       const side = sideOf(c), hot = D.hot && D.hot.list[c.n], why = [];
       let s = 0;
@@ -1682,7 +1694,7 @@
       if (names.has(c.n) || onStaff(c.id) || !canTake(c, role)) return;
       if (c.src === 'nfl' && c.r === 'HC' && c.team !== view.team) return;
       // the man who already has this job on your team isn't a hire; same job elsewhere is a lateral move (blocked above)
-      if (c.src === 'nfl' && c.team === view.team && (c.r === role || lvl(c.r) >= lvl(role) && TOP.includes(role))) return;
+      if (c.src === HOME && c.team === view.team && (c.r === role || lvl(c.r) >= lvl(role) && TOP.includes(role))) return;
       if (TOP.includes(role)) {
         const side = sideOf(c);
         if (side !== want) return;
@@ -1759,7 +1771,7 @@
       </div>`;
   }
   function renderWiz() {
-    const st = wiz.step, t = T[view.team];
+    const st = wiz.step, t = H[view.team];
     const body = $('#csb-wiz-body');
     const idx = Math.max(0, STEPS.indexOf(st));
     $('#csb-wiz-bar').style.width = st === 'start' ? '0' : `${Math.round(idx / (STEPS.length - 1) * 100)}%`;
@@ -1774,12 +1786,12 @@
     if (st === 'start') {
       h = `<div class="csb-wiz-intro"><h2>How do you want to build your staff?</h2></div>
         <div class="csb-choice">
-          <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>Pick a team and hire every coach on your own from all 32 NFL staffs, every FBS staff, FCS staffs from the Missouri Valley, Big Sky and Pioneer League plus Villanova, Holy Cross, Harvard, Yale and Mercer, top Division II and III programs like St. John's, Mount Union and John Carroll, and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
+          <button class="csb-choice-card" data-wiz="self"><span class="csb-choice-k">Option 1</span><b>Build it yourself</b><p>${CFBM ? 'Pick a program and hire every coach on your own from' : 'Pick a team and hire every coach on your own from'} all 32 NFL staffs, every FBS staff, FCS staffs from the Missouri Valley, Big Sky and Pioneer League plus Villanova, Holy Cross, Harvard, Yale and Mercer, top Division II and III programs like St. John's, Mount Union and John Carroll, and former coaches.</p><span class="csb-choice-go">Start building ›</span></button>
           <button class="csb-choice-card is-firm" data-wiz="firm"><span class="csb-choice-k">Option 2</span><b>Hire a search firm</b><p>Tell the firm what you want in a head coach. They bring you a slate of finalists (12 unless you pick a different number), then line up coordinator and position coach options around the one you hire.</p><span class="csb-choice-go">Bring in the firm ›</span></button>
         </div>`;
     } else if (st === 'team') {
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 1</span><h2>Which team hired the firm?</h2></div>
-        <div class="csb-wteams">${TEAMS.map(([a]) => `<button class="csb-wteam${view.team === a ? ' on' : ''}" data-wiz="pickteam" data-team="${a}" style="--tc:${T[a].bg}"><img src="${logo(a)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(T[a].city)}<b>${esc(T[a].name)}</b></span></button>`).join('')}</div>`;
+        <div class="csb-wteams">${CFBM ? Object.values(H).map(x => `<button class="csb-wteam${view.team === x.a ? ' on' : ''}" data-wiz="pickteam" data-team="${esc(x.a)}" style="--tc:${x.bg}"><img src="${cfbLogo(x.a)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(x.city)}<b>${esc(x.conf)}</b></span></button>`).join('') : TEAMS.map(([a]) => `<button class="csb-wteam${view.team === a ? ' on' : ''}" data-wiz="pickteam" data-team="${a}" style="--tc:${T[a].bg}"><img src="${logo(a)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(T[a].city)}<b>${esc(T[a].name)}</b></span></button>`).join('')}</div>`;
     } else if (st === 'prefs') {
       const opt = (k, v, label, sub) => `<button class="csb-pref${wiz.prefs[k] === v ? ' on' : ''}" data-wiz="pref" data-k="${k}" data-v="${v}"><b>${label}</b><small>${sub}</small></button>`;
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 2 · ${t ? esc(t.full) : ''}</span><h2>What are you looking for in a head coach?</h2></div>
@@ -1807,7 +1819,7 @@
       const P = wiz.prefs;
       const brief = [P.side === 'O' ? 'an offensive mind' : P.side === 'D' ? 'a defensive mind' : '', P.type === 'ceo' ? 'a CEO type' : P.type === 'scheme' ? 'a hands-on schemer' : '', P.exp === 'proven' ? 'with head coaching experience' : P.exp === 'first' ? 'ready for his first shot' : ''].filter(Boolean).join(', ');
       h = `<div class="csb-wiz-intro"><span class="csb-wiz-k">Step 3 · Firm report</span><h2>Our ${list.length} head coach finalists${t ? ` for the ${esc(t.name)}` : ''}</h2>
-          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? ' under NFL rules: no head coaches under contract with other teams' : ''}. Ranked by fit. Every search turns up a different slate.</p>
+          <p>You asked for ${brief || 'the best coach available'}. Everyone here can actually be hired${rulesOn ? (CFBM ? ' under the hiring rules: no NFL head coaches under contract' : ' under NFL rules: no head coaches under contract with other teams') : ''}. Ranked by fit. Every search turns up a different slate.</p>
           <button class="csb-btn csb-btn-line csb-reroll" data-wiz="reroll">↻ Run the search again</button></div>
         <div class="csb-wlist">${list.map((x, i) => `<div class="csb-wrank"><span class="csb-wnum">${i + 1}</span>${card(x, 'pickhc', 'Hire')}</div>`).join('') || '<p class="csb-note">No one fits all of that. Go back and loosen a preference.</p>'}</div>`;
     } else if (TOP.includes(st) || POS_STEPS.includes(st)) {
@@ -1849,7 +1861,7 @@
       if (a === 'self') { wizClose(); render(); window.scrollTo(0, 0); return; }
       if (a === 'firm') { wizGo(view.team ? 'prefs' : 'team'); return; }
       if (a === 'pickteam') {
-        view.team = el.dataset.team; view.nflTeam = view.team; $('#csb-team').value = view.team;
+        view.team = el.dataset.team; if (!CFBM) view.nflTeam = view.team; $('#csb-team').value = view.team;
         load(); store.set('csb:team', view.team); renderFilter(); render(); syncURL(); wizGo('prefs'); return;
       }
       if (a === 'pref') { wiz.prefs[el.dataset.k] = el.dataset.v; if (el.dataset.k === 'n') store.set('csb:firmN', +el.dataset.v); wiz.finalists = null; renderWiz(); return; }
@@ -1894,7 +1906,7 @@
     try { localStorage.removeItem('pp-token'); localStorage.removeItem('pp-user'); } catch (e) { /* storage off */ }
     renderAcctBtn();
   }
-  const teamKey = () => view.team || '';
+  const teamKey = () => view.team ? (CFBM ? 'CFB:' : '') + view.team : '';
   let autoT = null, lastAuto = '';
   function queueAuto() {
     if (!acct.token) return;
@@ -1923,7 +1935,8 @@
     load(); render();
   }
   async function refreshList() {
-    acct.list = await rpc('csb_list', { p_token: acct.token });
+    const all = await rpc('csb_list', { p_token: acct.token }) || [];
+    acct.list = all.filter(x => String(x.team || '').startsWith('CFB:') === CFBM).map(x => CFBM ? Object.assign({}, x, { team: x.team.slice(4) }) : x);
     return acct.list;
   }
   const fmtWhen = t => {
@@ -1959,12 +1972,12 @@
       h = `<h3 class="csb-acct-h">Saved staffs</h3>
         <div class="csb-acct-top"><span>Signed in as <b>${esc(acct.user)}</b>. Each team’s staff saves as you go.</span><button class="csb-link" data-act="acct-out">Sign out</button></div>
         <form class="csb-acct-save" data-acct-form="save">
-          <input name="n" maxlength="60" placeholder="${view.team ? `Name this ${esc(T[view.team].name)} staff` : 'Name this staff'}" required>
+          <input name="n" maxlength="60" placeholder="${view.team ? `Name this ${esc(H[view.team].name)} staff` : 'Name this staff'}" required>
           <button class="csb-btn csb-btn-red" type="submit" ${acct.busy ? 'disabled' : ''}>Save</button>
         </form>
         ${msg}
         ${acct.list == null ? '<p class="csb-note">Loading your saves…</p>' : named.length ? `<ul class="csb-saves">${named.map(x => {
-          const t = T[x.team];
+          const t = H[x.team];
           const n = x.data ? TOP.filter(r => x.data[r]).length + (x.data.slots || []).length : 0;
           const hc = x.data && x.data.HC ? (x.data.HC.c ? x.data.HC.c.n : (COACH[x.data.HC.id] || {}).n) : '';
           return `<li>
@@ -2034,9 +2047,9 @@
       if (el.dataset.acctLoad) {
         const x = (acct.list || []).find(s => s.id === el.dataset.acctLoad);
         if (!x || !x.data) return;
-        view.team = T[x.team] ? x.team : '';
+        view.team = H[x.team] ? x.team : '';
         $('#csb-team').value = view.team;
-        if (view.team) view.nflTeam = view.team;
+        if (view.team) if (!CFBM) view.nflTeam = view.team;
         staff = Object.assign(blank(), x.data, { slots: (x.data.slots || []).slice(0, MAX_SLOTS) });
         save(); renderFilter(); render(); showPane('staff'); syncURL();
         acct.open = false; renderAcct();
@@ -2070,20 +2083,22 @@
     lookupRecord=CoachHistory.index(d,HIST,sources||{});
     prep(d);
     const sel = $('#csb-team');
-    sel.innerHTML = '<option value="">Pick a team</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
-    const saved = store.get('csb:team'), linked = (new URLSearchParams(location.search).get('team') || '').toUpperCase();
-    fresh = !location.search.includes('nowiz') && !T[linked];   // the start screen will show: begin with a clean slate
-    view.team = T[linked] ? linked : fresh ? '' : T[saved] ? saved : '';      // ?team= wins over the last team picked on this device
+    sel.innerHTML = CFBM ? '<option value="">Pick a program</option>' + [...new Set(Object.values(H).map(x => x.conf))].map(cf => `<optgroup label="${esc(cf)}">${Object.values(H).filter(x => x.conf === cf).map(x => `<option value="${esc(x.a)}">${esc(x.full)}</option>`).join('')}</optgroup>`).join('')
+      : '<option value="">Pick a team</option>' + TEAMS.map(([a]) => `<option value="${a}">${esc(T[a].full)}</option>`).join('');
+    const saved = store.get('csb:team'), rawLink = new URLSearchParams(location.search).get('team') || '', linked = CFBM ? rawLink : rawLink.toUpperCase();
+    fresh = !location.search.includes('nowiz') && !H[linked];   // the start screen will show: begin with a clean slate
+    view.team = H[linked] ? linked : fresh ? '' : H[saved] ? saved : '';      // ?team= wins over the last team picked on this device
     sel.value = view.team;
-    view.nflTeam = view.team || 'ARI';
-    view.cfbTeam = D.cfb[0].t;
+    view.nflTeam = (!CFBM && view.team) || 'ARI';
+    view.cfbTeam = CFBM && H[view.team] ? view.team : D.cfb[0].t;
+    if (CFBM) view.src = 'cfb';
     $('#csb-asof').textContent = d.asof ? `Staffs as of ${d.asof}` : '';
     load(); showPane('staff'); renderFilter(); render(); bind(); bindAcct(); bindWiz(); renderAcctBtn();
     $('#csb-loading')?.remove();
     $('#csb').removeAttribute('inert');
     // a ?team= link opens straight into that team's staff; otherwise the start screen asks how to build
-    if (!location.search.includes('nowiz') && !T[linked]) wizOpen('start', true);
-    if (T[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
+    if (!location.search.includes('nowiz') && !H[linked]) wizOpen('start', true);
+    if (H[linked] && linked !== new URLSearchParams(location.search).get('team')) syncURL();   // ?team=pit -> ?team=PIT
     if (acct.token) refreshList().then(mergeAutos).catch(() => {});
     if (location.search.includes('csbtest')) window.__csbShare = f => drawShare(f); window.__csb = { acct, view, blockReason, hcCandidates, optionsFor, wiz, get staff() { return staff; }, hire: (id, r, a) => hire(COACH[id], r, a), openHire: c => openHire(c), staffText, COACH };
   }
