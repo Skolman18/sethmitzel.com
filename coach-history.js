@@ -24,6 +24,9 @@
     if(start<=to)out.push(fallback);
     return [...new Set(out)].join(' / ');
   }
+  // Not football jobs: bowl games, conferences and honors a bio's awards table lists, and other sports
+  const NOT_JOB_ORG=/\bBowl\b|\b(baseball|basketball|softball|track|soccer|hockey|lacrosse|wrestling|volleyball|golf|swimming|tennis)\b|^(WAC|SEC|ACC|Big Ten|Big 12|Pac-12|Mountain West|Sun Belt|MAC|Conference USA|C-USA|AAC|Big Sky|MVFC|CAA|SoCon|Ivy League|Patriot League)$/i;
+  const NOT_JOB_ROLE=/\((?:coaches|all-|ap|hm)\b|\bcoaches (?:1st|2nd|3rd|hm)\b|honorable mention|all-(?:conference|american|pac|big|sec|acc)/i;
   function seasons(rows){
     const years=new Set();
     for(const [,a,b] of rows)for(let y=a;y<=b;y++)years.add(y);
@@ -58,7 +61,7 @@
       const rejected=sources.omit?.[id]||[];
       const history=src.filter(row=>!rejected.some(bad=>bad.every((x,i)=>row[i]===x)));
       for(let [org,a,b,role] of [...history,...scoped]){
-        if(!org||org==='NFL'||!Number.isInteger(a)||!Number.isInteger(b)||a<1900||a>b||a>year||/coach|coordinator|assistant|graduate|analyst|quality control/i.test(org))continue;
+        if(!org||org==='NFL'||!Number.isInteger(a)||!Number.isInteger(b)||a<1900||a>b||a>year||/coach|coordinator|assistant|graduate|analyst|quality control/i.test(org)||NOT_JOB_ORG.test(org)||NOT_JOB_ROLE.test(role||''))continue;
         role=(sources.titles?.[role]||role||'').replace(/\s*\(\d{4}[-–]\d{2,4}$/,'').trim();
         b=Math.min(year,b);
         if(active&&org===t&&b===year&&!next){

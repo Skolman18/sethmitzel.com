@@ -550,6 +550,43 @@ NAMES = {'nfl_bio_teryl-austin.html': 'Teryl Austin', 'nfl_bio_brent-jackson.htm
          'grok_Kelvin_Sheppard.html': 'Kelvin Sheppard', 'grok_Jimmy_Lake.html': 'Jimmy Lake', 'grok_Patrick_Graham.html': 'Patrick Graham'}
 
 
+def sample(count):
+    """Diagnostics: save the bio pages of coordinators the lookup found nothing for, to see why (bios/samples/)."""
+    import requests
+    S = requests.Session()
+    data = json.loads((ROOT / 'coaching-staffs.json').read_text())
+    hist = json.loads((ROOT / 'coaching-history.json').read_text())
+    teams = Teams(data, hist)
+    from cfb_sites import SITES
+    out = B / 'bios' / 'samples'
+    out.mkdir(parents=True, exist_ok=True)
+    seen, report = set(), []
+    for tm in data['cfb']:
+        if len(seen) >= count:
+            break
+        if tm['t'] in seen:
+            continue
+        miss = [n for n, t, r in tm['s'] if r in ('OC', 'DC', 'STC') and not hist['careers'].get(n)]
+        if not miss:
+            continue
+        seen.add(tm['t'])
+        n, host = miss[0], SITES.get(tm['t'])
+        links = cfb_links(S, host) if host else []
+        url = next((l for l in links if name_match(n, l.rstrip('/').split('/')[-2] if re.search(r'/\d+/?$', l) else l.rstrip('/').split('/')[-1])), None)
+        line = f'{tm["t"]} | {n} | host {host} | {len(links)} links | url {url}'
+        if url:
+            h = fetch(S, url)
+            car, how = from_bio_html(h, teams, n) if h else ([], 'no html')
+            line += f' | html {len(h)} | parsed {len(car)} via {how}'
+            slug = re.sub(r'[^a-z0-9]+', '-', n.lower())
+            (out / f'{slug}.html').write_text(h[:400000])
+        else:
+            line += ' | slugs: ' + ', '.join(l.rstrip('/').split('/')[-2] for l in links[:8])
+        report.append(line)
+        log(line)
+    (out / 'report.txt').write_text('\n'.join(report) + '\n')
+
+
 def test(d):
     data = json.loads((ROOT / 'coaching-staffs.json').read_text())
     hist = json.loads((ROOT / 'coaching-history.json').read_text())
@@ -570,5 +607,7 @@ def test(d):
 if __name__ == '__main__':
     if '--test' in sys.argv:
         test(sys.argv[sys.argv.index('--test') + 1])
+    elif '--sample' in sys.argv:
+        sample(int(sys.argv[sys.argv.index('--sample') + 1]))
     else:
         main()
