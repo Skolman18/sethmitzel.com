@@ -308,8 +308,8 @@
   // College: no league rule on movement. A coach under contract leaves by paying his buyout (in practice the hiring
   // school pays it), so a college coach can take any job, lateral or not. NFL teams must get the school's athletic
   // director's permission to talk to a college coach under contract; it's almost always given.
-  // An NFL coach going to college needs his NFL team to let him out of his deal: like a promotion inside the league,
-  // a head coach or coordinator job is the realistic path; a lateral position-coach move can be refused.
+  // An NFL coach can leave for a college job: the anti-tampering rules govern NFL clubs hiring from each other, and
+  // coaches regularly quit or get released to go to college (any contract buyout gets settled).
   const LEVEL = { HC: 5, OC: 4, DC: 4, STC: 4, AHC: 3, ASSOC: 3, AOC: 3, ADC: 3, PGC: 3, RGC: 3, DPGC: 3, DRGC: 3,
     QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
   const lvl = k => LEVEL[k] || 1;
@@ -350,7 +350,7 @@
     if (EX_HC_ASST.has(c.n) && r < 3) return `${c.n} has been a head coach; a position coach job isn't realistic`;
     if (c.src === 'former' && c.r !== 'HC' && r < lvl(c.r)) return `${c.n} last worked as a ${ROLE[c.r] ? ROLE[c.r].n.toLowerCase() : 'coordinator'}; that would be a step down`;
     // NFL to NFL: a position coach doesn't jump straight to head coach
-    if (role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to ${CFBM ? 'head coach from an NFL staff' : 'NFL head coach'}`;
+    if (!CFBM && role === 'HC' && c.src === 'nfl' && hot !== 'hc' && !beenHC(c) && lvl(c.r) < 3) return `Position coaches don't jump straight to NFL head coach`;
     return '';
   }
   function blockReason(c, role, always, also) {
@@ -360,6 +360,7 @@
     const real = realism(c, role);
     if (real) return real;
     if (c.src !== 'nfl') return '';                  // college coaches leave on a buyout; former coaches are free
+    if (CFBM) return '';                             // an NFL coach can quit or be let out of his deal to take a college job
     const cur = c.r, team = T[c.team].name, COORD = ['OC', 'DC', 'STC'];
     if (cur === 'HC') {
       if (CFBM && role === 'HC') return '';          // NFL head coaches have left for college head jobs when their deal allowed it
@@ -379,10 +380,10 @@
       : `College to NFL: the team needs ${school(c.team)}'s athletic director's permission to talk to him (usually given), and his buyout may apply.`;
     if (c.src !== 'nfl') return '';
     const team = T[c.team].name;
-    if (c.r === 'HC') return CFBM ? `NFL head coach under contract: only a college head coaching job is realistic, and only if the ${team} let him out of his deal.`
-      : `NFL rule: ${c.n} is under contract as the ${team}' head coach, so he can't be hired away.`;
+    if (CFBM) return `NFL to college: the NFL's anti-tampering rules only cover NFL teams hiring from each other. ${c.n} can leave the ${team} for a college job; his NFL contract may need a release or buyout.`;
+    if (c.r === 'HC') return `NFL rule: ${c.n} is under contract as the ${team}' head coach, so he can't be hired away.`;
     if (['OC', 'DC', 'STC'].includes(c.r)) return `NFL rule: as a coordinator he can leave the ${team} for a head coaching job. Another coordinator job is lateral and needs their permission.`;
-    return `NFL rule: the ${team} can't block a head coach or coordinator job, but they can deny any other move${CFBM ? ' out of his contract' : ''}.`;
+    return `NFL rule: the ${team} can't block a head coach or coordinator job, but they can deny any other move.`;
   }
   // suggestions, the search firm and 'would join as' always follow the hiring rules, even with the switch off
   const canTake = (c, role) => !blockReason(c, role, true);
@@ -600,7 +601,7 @@
         <h2>${t ? esc(t.full) : 'Your'} staff</h2>
         <span class="csb-count">${countLabel(n)}</span>
       </div>
-      <div class="csb-rulebar"><span>${rulesOn ? (CFBM ? 'Realistic hiring on: college coaches can move for any job (buyouts get paid); NFL coaches only for a head coach or coordinator job' : 'Realistic hiring on: NFL coaches only for a head coach or coordinator job (NFL rule); college coaches can take any job') : 'Realistic hiring off: anyone can be hired for any job'}</span>
+      <div class="csb-rulebar"><span>${rulesOn ? (CFBM ? 'Realistic hiring on: college and NFL coaches can move to any college job (buyouts get paid)' : 'Realistic hiring on: NFL coaches only for a head coach or coordinator job (NFL rule); college coaches can take any job') : 'Realistic hiring off: anyone can be hired for any job'}</span>
         <button class="csb-rules${rulesOn ? ' on' : ''}" data-act="rules" aria-pressed="${rulesOn}" aria-label="NFL hiring rules"><i></i></button></div>
       <div class="csb-staff-body">`;
     if (layout === 'simple' || layout === 'program') {
