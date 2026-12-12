@@ -30,11 +30,22 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=118">
 <link rel="stylesheet" href="coaching-staff-builder.css?v=48">
+<style>
+  .csb-architect { font: 700 13px/1.2 var(--cond); color: white; text-decoration: none; padding: 9px 12px; margin-left: 12px; border: 1px solid #686971; border-radius: 4px; }
+  .csb-architect:hover { background: #35353b; }
+  .csb-wiz .csb-architect { display:none }
+  .csb-wiz.is-start .csb-architect { display:block; align-self: center; margin: 12px auto 0; background:#19191c; }
+  @media(max-width: 870px) {
+    .csb-top .csb-top-in { height:auto; min-height:48px; flex-wrap:wrap; padding-block:6px; gap:6px; }
+    .csb-top-in .csb-architect { order: 3; width:100%; text-align:center; margin:0; padding:6px; }
+  }
+</style>
 </head>
 <body class="csb-page">
 <header class="csb-top">
   <div class="csb-wrap csb-top-in">
     <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
+    <a class="csb-architect" href="nfl-star-architect.html">NFL Star Architect →</a>
     <nav aria-label="Main">
       <a href="./#tools">Tools</a>
       <a href="./blog.html">Blog</a>
@@ -46,7 +57,7 @@
   <div class="csb-sub">
     <div class="csb-wrap csb-sub-in">
       <span class="csb-sub-tag">NFL</span>
-      <b>Coaching Staff Builder</b>
+      <b>Coaching Staff Builder · Quick Build</b>
       <span class="csb-sub-note" id="csb-asof"></span>
     </div>
   </div>
@@ -167,6 +178,7 @@
   </div>
 </div>
 <div class="csb-wiz" id="csb-wiz" role="dialog" aria-modal="true" aria-labelledby="csb-wiz-title" hidden>
+  <a class="csb-architect" href="nfl-star-architect.html">NFL Star Architect →</a>
   <div class="csb-wiz-top">
     <button class="csb-wiz-back" data-wiz="back" aria-label="Back">‹ Back</button>
     <div class="csb-wiz-title" id="csb-wiz-title"></div>
@@ -178,5 +190,14 @@
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
 <script src="coaching-staff-builder.js?v=66"></script>
+<script>
+  // Forward the selected franchise without changing the Quick Build save or URL.
+  document.querySelectorAll('.csb-architect').forEach(link => {
+    link.addEventListener('click', () => {
+      const team = document.querySelector('#csb-team').value;
+      link.href = 'nfl-star-architect.html' + (team ? '?team=' + encodeURIComponent(team) : '');
+    });
+  });
+</script>
 </body>
 </html>
