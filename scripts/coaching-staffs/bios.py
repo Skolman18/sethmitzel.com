@@ -451,6 +451,8 @@ def cfb_links(S, host):
     for path in PATHS:
         h = fetch(S, f'https://{host}{path}')
         links = sorted(set(re.findall(r'href="((?:https?://[^"/]*' + re.escape(host) + r')?/(?:sports/[^"/]+/roster/coaches|staff-directory|sports/[^"/]+/roster/staff)/[a-z0-9-]+/\d+/?)"', h)))
+        # newer layouts: /sports/football/roster/season/2026/staff/<name>, /roster/coach/<name>/, /staff/<name>
+        links += sorted(set(re.findall(r'href="((?:https?://[^"/]*' + re.escape(host) + r')?/(?:sports/[^"/]+/roster/season/[0-9-]+/staff|sports/[^"/]+/roster/coach|staff)/[a-z0-9-]+/?)"', h)))
         if links:
             return [l if l.startswith('http') else f'https://{host}{l}' for l in links]
     return []
