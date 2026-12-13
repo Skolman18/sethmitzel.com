@@ -20,10 +20,20 @@
 .csb-top nav a { color: #e3e4e6; text-decoration: none; font: 700 .82rem/1 var(--cond); text-transform: uppercase; letter-spacing: .04em; padding: 10px 12px; border-radius: 3px; }
 .csb-top nav a:hover { background: #2a2b2d; color: #fff; }
 .csb-sub { background: #fff; border-bottom: 1px solid var(--line); }
-.csb-sub-in { display: flex; align-items: center; gap: 10px; height: 46px; }
+.csb-sub-in { display: flex; align-items: center; gap: 16px; height: 56px; }
+.csb-sub-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.csb-sub-name { font: 800 1.15rem/1 var(--cond); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); white-space: nowrap; }
+/* league + mode switchers: two square segmented controls */
+.csb-switch { display: flex; gap: 10px; margin-left: auto; }
+.csb-seg { display: flex; border: 1px solid #c9cacd; background: #fff; }
+.csb-seg a { font: 700 .78rem/1 var(--cond); text-transform: uppercase; letter-spacing: .05em; color: #4a4c50; text-decoration: none; padding: 9px 14px 8px; white-space: nowrap; }
+.csb-seg a + a { border-left: 1px solid #c9cacd; }
+.csb-seg a[href]:hover { background: #f0f1f2; color: var(--ink); }
+.csb-seg a.on { background: #151516; color: #fff; cursor: default; }
 .csb-sub-tag { background: var(--red); color: #fff; font: 800 .78rem/1 var(--cond); padding: 5px 7px 4px; letter-spacing: .05em; border-radius: 2px; }
 .csb-sub-in b { font: 800 1.15rem/1 var(--cond); text-transform: uppercase; letter-spacing: .01em; }
-.csb-sub-note { margin-left: auto; color: var(--mute); font-size: .8rem; }
+.csb-sub-note { color: var(--mute); font-size: .78rem; white-space: nowrap; }
+@media (max-width: 1100px) { .csb-sub-note { display: none; } }
 
 /* ---- team bar ---- */
 .csb-teambar { background: linear-gradient(90deg, var(--team) 0%, color-mix(in srgb, var(--team) 82%, #000) 100%); color: #fff; border-bottom: 4px solid var(--red); }
@@ -169,14 +179,16 @@
 /* ---- phones: an app-style layout with a bottom tab bar ---- */
 @media (max-width: 760px) {
   .csb-wrap { padding: 0 12px; }
-  .csb-sub { display: none; }
+  .csb-sub-title, .csb-sub-note { display: none; }
+  .csb-sub-in { height: auto; padding-block: 8px; }
+  .csb-switch { margin: 0; width: 100%; gap: 8px; }
+  .csb-seg { flex: 1; }
+  .csb-seg a { flex: 1; text-align: center; padding: 8px 6px 7px; font-size: .72rem; }
   .csb-top-title { display: block; font: 800 .8rem/1 var(--cond); text-transform: uppercase; letter-spacing: .06em; background: var(--red); color: #fff; padding: 6px 8px 5px; border-radius: 2px; }
   .csb-big .csb-name { font-size: 1.35rem; }
   .csb-top-in { height: 46px; }
   .csb-brand { font-size: 1.05rem; }
   .csb-top nav { display: none; }
-  .csb-sub-in { height: 38px; gap: 8px; }
-  .csb-sub-in b { font-size: .98rem; }
   .csb-sub-note { font-size: .7rem; }
 
   .csb-teambar { border-bottom-width: 3px; }
