@@ -478,7 +478,23 @@ def name_match(n, slug):
     if a == b:
         return True
     last = norm(n.split()[-1] if not re.search(r'\b(Jr|Sr|II|III|IV)\.?$', n) else n.split()[-2])
-    return len(last) > 2 and b.endswith(last) and b[:1] == a[:1]
+    if not (len(last) > 2 and b.endswith(last)):
+        return False
+    # the first name must match too: "Cagen Clark" is not Christian Clark, nor "Skyler Jones" Spencer Jones
+    first, sf = norm(n.split()[0]), b[:-len(last)]
+    if not sf or not first:
+        return False
+    alt = {first} | {x for pair in NICKNAMES for x in pair if first in pair}
+    return any(sf.startswith(f[:3]) or f.startswith(sf) for f in alt if f)
+
+
+NICKNAMES = [('mike', 'michael'), ('matt', 'matthew'), ('chris', 'christopher'), ('tony', 'anthony'), ('bill', 'william'), ('will', 'william'),
+             ('bob', 'robert'), ('rob', 'robert'), ('jim', 'james'), ('joe', 'joseph'), ('dan', 'daniel'), ('danny', 'daniel'), ('dave', 'david'),
+             ('tom', 'thomas'), ('nick', 'nicholas'), ('andy', 'andrew'), ('drew', 'andrew'), ('steve', 'steven'), ('steve', 'stephen'),
+             ('ben', 'benjamin'), ('sam', 'samuel'), ('alex', 'alexander'), ('josh', 'joshua'), ('zach', 'zachary'), ('jon', 'jonathan'),
+             ('tim', 'timothy'), ('pat', 'patrick'), ('ed', 'edward'), ('greg', 'gregory'), ('jeff', 'jeffrey'), ('ken', 'kenneth'),
+             ('kenny', 'kenneth'), ('rick', 'richard'), ('rich', 'richard'), ('ron', 'ronald'), ('larry', 'lawrence'), ('jerry', 'gerald'),
+             ('charlie', 'charles'), ('chuck', 'charles'), ('ted', 'theodore'), ('tj', 'thomas'), ('aj', 'anthony'), ('jj', 'john')]
 
 
 def nfl_links(S, host):
@@ -504,6 +520,7 @@ def cfb_links(S, host):
 
 
 PARSER_DATE = '2026-12-13'
+PARSER_VERSION = 3      # bump after any fix to how bios are read, so every cached bio is read again
 
 
 def main():
@@ -523,7 +540,9 @@ def main():
         if not v:
             return True
         try:
-            if v['checked'] < PARSER_DATE:     # re-read after reader fixes (ASP.NET pages, tables, prose titles)
+            if v.get('manual'):                         # checked by hand against the official bio: keep it
+                return False
+            if v.get('parser') != PARSER_VERSION:      # read by an older version of the reader: read it again     # re-read after reader fixes (ASP.NET pages, tables, prose titles)
                 return True
             return (today - dt.date.fromisoformat(v['checked'])).days > 30
         except Exception:
@@ -570,7 +589,7 @@ def main():
                         car = from_grok_html(h, teams, n)
                         if len(car) >= 2:
                             url, how = gurl, 'grok'
-                cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': t}
+                cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': t, 'parser': PARSER_VERSION}
                 got += bool(car)
             log(f'  {t}: {len(links)} bio links, {got}/{len(names)} careers found')
 
@@ -603,7 +622,7 @@ def main():
                         teams.home = school
                         car, how = from_bio_html(h, teams, n)
                         teams.home = ''
-                cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': school}
+                cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': school, 'parser': PARSER_VERSION}
                 got += bool(car)
             done_schools += 1
             log(f'  {school}: {len(links)} bio links, {got}/{len(names)} careers found')
