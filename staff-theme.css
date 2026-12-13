@@ -1,0 +1,65 @@
+.csb-page{--muted:#565759;--accent:color-mix(in srgb,var(--team) 77%,black);--green:var(--accent);--tint:color-mix(in srgb,var(--team) 6%,white);--banner:linear-gradient(100deg,var(--team),color-mix(in srgb,var(--team) 78%,black))}
+.wrap{max-width:1280px;padding-inline:20px}
+.main-links{display:flex;gap:2px}
+.main-links a{font:700 .82rem/1 var(--cond);text-transform:uppercase;padding:10px 12px;color:#e3e4e6;text-decoration:none;letter-spacing:.04em}
+.main-links a:hover{background:#2a2b2d}
+.workspace{padding-block:16px;gap:18px;min-height:96px}
+.summary{background:var(--banner);border-bottom:4px solid var(--team2)}
+button.primary{background:var(--red);border-color:var(--red)}
+button.primary:hover{background:var(--red-d)}
+button:hover,button.chosen{background:var(--tint);border-color:var(--accent)}
+h1{letter-spacing:0}
+@media(max-width:780px){.workspace{padding-block:14px}}
+/* Quick Build's branded team strip, unit tabs and staff cards. */
+#app>.csb-teambar{margin-inline:calc(50% - 50vw);border-color:var(--team2);background:var(--banner)}
+body{overflow-x:clip}
+.workspace .logo{width:64px;height:64px}
+.workspace label,.workspace small,.workspace select{color:white}
+.workspace label{min-width:0}
+.workspace .team{min-width:0}
+.workspace select{font-family:var(--cond);width:100%;padding-right:4px;border-bottom:2px solid #ffffff75}
+.workspace #team{font-weight:800;font-size:clamp(20px,2.1vw,27px);max-width:328px;text-transform:uppercase;letter-spacing:.005em}
+.workspace select option{color:var(--ink);background:white}
+.workspace button{color:white;border-color:#ffffff70;background:#ffffff18}
+.workspace button:hover{background:#ffffff32;color:white}
+nav{background:white;padding:0 16px;justify-content:space-between}
+nav button,.tabs button,button:not(.identity),label,.kicker,.summary,.rank{font-family:var(--cond);font-weight:700}
+button:not(.identity),h2{letter-spacing:.025em;text-transform:uppercase}
+h2{font-size:1.16rem}
+.kicker,.leaders .row{color:var(--accent)}
+.leaders article{border-left:5px solid var(--team);box-shadow:inset 0 3px 0 var(--team2)}
+.identity b{font-size:16px}
+.bio .avatar{width:128px;height:128px}
+.bio .avatar.has-photo{background:linear-gradient(0deg,var(--tint),transparent);border-bottom:3px solid var(--team2)}
+coach-portrait{position:absolute;width:1px;height:1px}
+@media(max-width:1070px){
+  .workspace #saved{margin:0}
+  .workspace{gap:10px}
+  .workspace #team{font-size:21px;max-width:258px}
+}
+@media(max-width:870px){
+  .main-links{display:none}
+}
+@media(max-width:780px){
+  .wrap{padding-inline:12px}
+  .workspace>label{min-width:0}
+  .workspace #team{max-width:100%}
+  .workspace .logo{width:48px;height:48px}
+  .workspace .team label{flex:1}
+  nav{flex-wrap:wrap;justify-content:flex-start;gap:0 14px}
+  nav button{padding-block:7px;min-height:36px}
+  .csb-brand{font-size:1.05rem}
+  .bio .avatar{width:92px;height:100px}
+}
+@media(max-width:420px){
+  .csb-sub-note{display:none}
+  .workspace #team{font-size:19px}
+  .workspace small{font-size:11px}
+  .workspace .modebadge{font-size:12px;padding:6px}
+  .workspace .actions button{font-size:11px}
+  .csb-seg a{font-size:10px;padding-inline:4px}
+  .bio{gap:10px}
+}
+@media print{.csb-teambar{display:none}}
+
+.csb-top .csb-sub{display:block;color:var(--ink)}.csb-sub-tag{color:white}

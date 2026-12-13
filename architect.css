@@ -214,3 +214,8 @@ nav button{font-size:13px;padding-block:6px;min-height:36px}
 /* College Football Staff Builder: long program names */
 #team{max-width:100%}.cfb .team select{min-width:min(340px,100%)}
 @media (max-width:700px){.switch{font-size:11px;padding:4px 8px}}
+
+/* Headshots in both professional directories. */
+coach-portrait{position:absolute;width:1px;height:1px}
+.avatar.has-photo,.avatar.has-photo img{background:transparent;border-radius:0;object-fit:contain;object-position:center bottom}
+.avatar.has-photo>span{display:none}

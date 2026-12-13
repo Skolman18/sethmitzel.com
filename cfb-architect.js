@@ -21,7 +21,7 @@ const params=new URLSearchParams(location.search);
 let team=params.get('team')||state.team||'Ohio State Buckeyes';
 let CFB=[],CFB_ID={};
 const program=t=>CFB.find(x=>x.t===t);
-let data,hist,people,year,edges,events,roles,roleList,photos={},book,plan,lastSave=true,timer,undo;
+let data,hist,people,year,edges,events,roles,roleList,book,plan,lastSave=true,timer,undo;
 let page='Board',unit='all',focus='',trail=[],relation='All',compare=[],peer=0,target='HC',limit=24;
 let filters={q:'',src:'',unit:'',experience:'',tag:'',stage:'',sort:'Name'};
 let firm={source:'',experience:'',side:'',connections:true,scheme:true,cycle:true,years:5,showCurrent:false,caller:false};
@@ -111,29 +111,8 @@ function modal(name,body){
   if(!drawer.open)drawer.showModal();
   drawer.scrollTop=0;
 }
-// Headshots, the same ones Quick Build shows: team-site photos for NFL coaches (coaching-photos.json),
-// cut-out webp files, and college cutouts packed ~120 to a JSON file that loads only when a face needs it.
-let photoUrl={},extraNames=new Set();
-const chunks={};
-const canShow=c=>!c.unknown&&(c.src==='NFL'||extraNames.has(c.n));
-function photoOf(c){
-  if(!canShow(c))return '';
-  if(photoUrl[c.n])return photoUrl[c.n];
-  const f=photos[c.n];
-  if(!f)return '';
-  if(/\.webp$/.test(f))return f;
-  if(f.includes('.json')&&!chunks[f])chunks[f]=get(f).then(m=>{Object.assign(photoUrl,m.photos||{});fillFaces()}).catch(()=>{});
-  return '';
-}
-function fillFaces(){   // put photos that just arrived into the avatars already on screen
-  document.querySelectorAll('.avatar[data-ph]:not(.has-ph)').forEach(el=>{
-    const url=photoUrl[el.dataset.ph];
-    if(url){el.insertAdjacentHTML('beforeend',`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`);el.classList.add('has-ph')}
-  });
-}
 function avatar(c){
-  const url=photoOf(c);
-  return `<span class="avatar${url?' has-ph':''}"${canShow(c)?` data-ph="${esc(c.n)}"`:''}>${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}${url?`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`:''}</span>`;
+  return `<span class="avatar"><span>${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><coach-portrait data-coach="${esc(CoachPortraits.key(c))}"></coach-portrait></span>`;
 }
 function identity(c,sub,action='profile'){
   return btn(action,`${avatar(c)}<span><b>${esc(c.n)}</b><small>${esc(sub??(teamName(c.team)+' · '+c.t+(c.game?' · '+(unitOf(c.game.code)==='def'?'Defense':unitOf(c.game.code)==='off'?'Offense':'Confirm unit'):'')))}</small></span>`,c.id,'identity');
@@ -869,6 +848,7 @@ async function get(path){
 async function init(){
   const [roster,historyData,sources,logos]=await Promise.all([get('coaching-staffs.json'),get('coaching-history.json').catch(()=>({careers:{}})),get('coach-sources.json').catch(()=>({})),get('coaching-cfb-logos.json').catch(()=>({}))]);
   data=roster;hist=historyData;
+  CoachPortraits.configure(data);
   CFB=data.cfb.filter(t=>t.s?.length);CFB_ID=logos.ids||{};
   if(!program(team))team=program('Ohio State Buckeyes')?'Ohio State Buckeyes':CFB[0].t;
   data.roles=CoachHistory.roles(data.roles);
@@ -877,11 +857,7 @@ async function init(){
   ({people,year,edges}=directory(data,hist,sources));
   events=transitions(people,year);
   setTeam(team);
-  Promise.all([get('photos/manifest.json').catch(()=>({})),get('coaching-photos.json').catch(()=>({}))]).then(([m,cp])=>{
-    photos=m.files||{};extraNames=new Set(m.extra||[]);photoUrl={...(cp.photos||{}),...photoUrl};
-    if(!drawer.open&&document.activeElement===document.body)render();
-    else fillFaces();
-  });
+
 }
 init().catch(err=>{console.error(err);app.innerHTML='<p>Unable to open the coaching workspace. <a href="">Try again</a></p>'});
 

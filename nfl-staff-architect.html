@@ -5,19 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>NFL Staff Architect · Seth Mitzel</title>
-<link rel="icon" href="favicon.png">
-<link rel="stylesheet" href="architect.css?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="architect.css?v=5">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=55">
+<link rel="stylesheet" href="staff-theme.css?v=1">
 </head>
-<body>
-<header><div class="wrap bar">
-<a class="wordmark" href="./">SETHMITZEL<span>.COM</span></a>
-<strong class="product">NFL Staff Architect</strong>
-<a class="switch" href="cfb-staff-builder.html">College Football Staff Builder</a>
-<a class="quick" href="coaching-staff-builder.html?nowiz" id="quick">Quick Build →</a>
-</div></header>
+<body class="csb-page">
+<header class="csb-top">
+  <div class="csb-wrap csb-top-in">
+    <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
+    <div class="main-links" role="navigation" aria-label="Main">
+      <a href="./#tools">Tools</a>
+      <a href="./blog.html">Blog</a>
+      <a href="./youtube.html">YouTube</a>
+      <a href="./about.html">About</a>
+    </div>
+  </div>
+  <div class="csb-sub">
+    <div class="csb-wrap csb-sub-in">
+      <div class="csb-sub-title"><span class="csb-sub-tag">NFL</span><span class="csb-sub-name">Staff Architect</span></div>
+      <div class="csb-switch">
+        <div class="csb-seg" role="group" aria-label="League"><a class="on" aria-current="page">NFL</a><a href="cfb-staff-builder.html">College</a></div>
+        <div class="csb-seg" role="group" aria-label="Mode"><a id="quick" href="coaching-staff-builder.html?nowiz">Quick Build</a><a class="on" aria-current="page">Staff Architect</a></div>
+      </div>
+      <span class="csb-sub-note" id="csb-asof"></span>
+    </div>
+  </div>
+</header>
 <div id="app" class="wrap"><p role="status">Loading the coaching directory and career histories…</p></div>
 <dialog id="drawer" aria-labelledby="dialogtitle"></dialog>
 <div id="notice" role="status"></div>
-<script type="module" src="architect.js?v=6"></script>
+<script src="staff-colors.js"></script>
+<script src="coach-portraits.js?v=1"></script>
+<script type="module" src="architect.js?v=7"></script>
 </body>
 </html>

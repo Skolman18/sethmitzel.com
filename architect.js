@@ -18,7 +18,7 @@ const state=read(key)||{teams:{},evaluations:{}};
 state.moves??=[];
 const params=new URLSearchParams(location.search);
 let team=[params.get('team')?.toUpperCase(),state.team,read('csb:team'),'MIN'].find(x=>TEAMS.some(t=>t[0]===x));
-let data,hist,people,year,edges,events,roles,roleList,photos={},book,plan,lastSave=true,timer,undo;
+let data,hist,people,year,edges,events,roles,roleList,book,plan,lastSave=true,timer,undo;
 let page='Board',unit='all',focus='',trail=[],relation='All',compare=[],peer=0,target='HC',limit=24;
 let filters={q:'',src:'',unit:'',experience:'',tag:'',stage:'',sort:'Name'};
 let firm={source:'',experience:'',side:'',connections:true,scheme:true,cycle:true,years:5,showCurrent:false,caller:false};
@@ -109,29 +109,8 @@ function modal(name,body){
   if(!drawer.open)drawer.showModal();
   drawer.scrollTop=0;
 }
-// Headshots, the same ones Quick Build shows: team-site photos for NFL coaches (coaching-photos.json),
-// cut-out webp files, and college cutouts packed ~120 to a JSON file that loads only when a face needs it.
-let photoUrl={},extraNames=new Set();
-const chunks={};
-const canShow=c=>!c.unknown&&(c.src==='NFL'||extraNames.has(c.n));
-function photoOf(c){
-  if(!canShow(c))return '';
-  if(photoUrl[c.n])return photoUrl[c.n];
-  const f=photos[c.n];
-  if(!f)return '';
-  if(/\.webp$/.test(f))return f;
-  if(f.includes('.json')&&!chunks[f])chunks[f]=get(f).then(m=>{Object.assign(photoUrl,m.photos||{});fillFaces()}).catch(()=>{});
-  return '';
-}
-function fillFaces(){   // put photos that just arrived into the avatars already on screen
-  document.querySelectorAll('.avatar[data-ph]:not(.has-ph)').forEach(el=>{
-    const url=photoUrl[el.dataset.ph];
-    if(url){el.insertAdjacentHTML('beforeend',`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`);el.classList.add('has-ph')}
-  });
-}
 function avatar(c){
-  const url=photoOf(c);
-  return `<span class="avatar${url?' has-ph':''}"${canShow(c)?` data-ph="${esc(c.n)}"`:''}>${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}${url?`<img alt="" loading="lazy" src="${esc(url)}" onerror="this.remove()">`:''}</span>`;
+  return `<span class="avatar"><span>${esc(c.n.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><coach-portrait data-coach="${esc(CoachPortraits.key(c))}"></coach-portrait></span>`;
 }
 function identity(c,sub,action='profile'){
   return btn(action,`${avatar(c)}<span><b>${esc(c.n)}</b><small>${esc(sub??(teamName(c.team)+' · '+c.t+(c.game?' · '+(unitOf(c.game.code)==='def'?'Defense':unitOf(c.game.code)==='off'?'Offense':'Confirm unit'):'')))}</small></span>`,c.id,'identity');
@@ -139,12 +118,13 @@ function identity(c,sub,action='profile'){
 function render(){
   const club=TEAMS.find(t=>t[0]===team);
   const code=({LA:'lar',WAS:'wsh'})[team]||team.toLowerCase();
-  app.style.setProperty('--team',club[3]);
-  app.innerHTML=`<div class="workspace"><div class="team"><div class="logo">${team}<img alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${code}.png"></div>
-  ${field('Franchise',select('team',TEAMS.map(([a,c,n])=>[a,c+' '+n]),team))}</div>
+  document.body.style.setProperty('--team',club[3]);
+  document.body.style.setProperty('--team2',staffColors[team]);
+  app.innerHTML=`<div class="csb-teambar"><div class="wrap workspace"><div class="team"><div class="logo">${team}<img alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${code}.png"></div>
+  ${field('Building the staff for',select('team',TEAMS.map(([a,c,n])=>[a,c+' '+n]),team))}</div>
   ${field('Active scenario',select('plan',book.plans.map((p,i)=>[String(i),p.name]),String(book.active)))}
   <div class="actions">${btn('new','+ Scenario','','primary')}${undo?btn('undo','Undo'):''}</div>
-  ${btn('go',modeOf(plan)+' · Hiring','Hiring','modebadge')}<small id="saved">${saveText()}</small></div>
+  ${btn('go',modeOf(plan)+' · Hiring','Hiring','modebadge')}<small id="saved">${saveText()}</small></div></div>
   <nav aria-label="Workspace">${pages.map(p=>btn('go',p+(p==='Shortlist'?' · '+plan.short.length:''),p,page===p?'active':'')).join('')}</nav>
   <main></main><footer>Roster snapshot · ${esc(data.asof)} &nbsp; / &nbsp; ${people.size.toLocaleString()} records · ${hist.built?'Career index '+esc(hist.built):'History unavailable'}<br>Scenarios and scouting notes stay in this browser. Hiring decisions are hypothetical. Verify availability and permissions separately.</footer>`;
   $('main').innerHTML=({Board:board,Staffs:staffsPage,Directory:directoryPage,Network:network,'Search firm':firmPage,Shortlist:shortlist,Hiring:hiring,Philosophy:philosophy,Scenarios:scenarios,Report:report})[page]();
@@ -868,17 +848,15 @@ async function get(path){
 async function init(){
   const [roster,historyData,sources]=await Promise.all([get('coaching-staffs.json'),get('coaching-history.json').catch(()=>({careers:{}})),get('coach-sources.json').catch(()=>({}))]);
   data=roster;hist=historyData;
+  CoachPortraits.configure(data);
+  $('#csb-asof').textContent='Staffs as of '+data.asof;
   data.roles=CoachHistory.roles(data.roles);
   roles=Object.fromEntries(data.roles.map(r=>[r.k,r]));
   roleList=data.roles.map(r=>[r.k,r.n]);
   ({people,year,edges}=directory(data,hist,sources));
   events=transitions(people,year);
   setTeam(team);
-  Promise.all([get('photos/manifest.json').catch(()=>({})),get('coaching-photos.json').catch(()=>({}))]).then(([m,cp])=>{
-    photos=m.files||{};extraNames=new Set(m.extra||[]);photoUrl={...(cp.photos||{}),...photoUrl};
-    if(!drawer.open&&document.activeElement===document.body)render();
-    else fillFaces();
-  });
+
 }
 init().catch(err=>{console.error(err);app.innerHTML='<p>Unable to open the coaching workspace. <a href="">Try again</a></p>'});
 

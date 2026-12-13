@@ -21,10 +21,7 @@
     ['TEN', 'Tennessee', 'Titans', '#0C2340'], ['WAS', 'Washington', 'Commanders', '#5A1414'],
   ];
   // second team color, for stripes and accents when the board is themed to a team
-  const TEAM2 = { ARI: '#FFB612', ATL: '#000000', BAL: '#9E7C0C', BUF: '#C60C30', CAR: '#101820', CHI: '#C83803', CIN: '#000000', CLE: '#FF3C00',
-    DAL: '#869397', DEN: '#002244', DET: '#B0B7BC', GB: '#FFB612', HOU: '#A71930', IND: '#A2AAAD', JAX: '#D7A22A', KC: '#FFB81C', LV: '#A5ACAF',
-    LAC: '#FFC20E', LA: '#FFA300', MIA: '#FC4C02', MIN: '#FFC62F', NE: '#C60C30', NO: '#101820', NYG: '#A71930', NYJ: '#000000', PHI: '#A5ACAF',
-    PIT: '#FFB612', SF: '#B3995D', SEA: '#69BE28', TB: '#34302B', TEN: '#4B92DB', WAS: '#FFB612' };
+  const TEAM2 = staffColors;
   // One script, two builders: coaching-staff-builder.html builds NFL staffs; cfb-quick-build.html (<html data-mode="cfb">)
   // builds college staffs. The college one keeps its own saves (csbc: keys, CFB: account saves) and never touches the NFL ones.
   const CFBM = document.documentElement.dataset.mode === 'cfb';
@@ -66,46 +63,10 @@
   };
 
   let D = null, ROLE = {}, ROLE_ORDER = {};
-  let PHOTOS = {};                     // coach name -> headshot URL (coaching-photos.json)
-  let EXTRA_NAMES = new Set();         // non-NFL coaches with a cutout (manifest "extra"); needed because several CFB/former coaches share a name with an NFL coach who has a photo, so the lookup must not fall through by name alone
-  let LOCAL_FILES = {};                // coach name -> photos/<slug>.webp, for the locally cut-out headshots (photos/manifest.json)
-  const LOCAL_IMG = {};                // coach name -> promise of his cutout URL once it has loaded ('' if it failed)
-  const LOCAL_JSON = {};               // split data-URI file -> promise of its parsed contents (fetched once per file)
-  // The locally cut-out headshots (the coaches the team CDN won't background-remove) are one small webp
-  // each, fetched only when a card that shows one opens. The promise resolves once that one image has
-  // loaded, so the share-image renderer can await a single coach. A missing file resolves to '' and the
-  // card simply renders without a photo.
-  // The 3613 college cutouts live instead in split data-URI JSONs (coaching-photos-local3..33.json),
-  // ~120 coaches per file: loading one fetches that whole file (cached per file), merges its photos
-  // into PHOTOS, and resolves with just this coach's data URI.
-  function loadLocalPhoto(name) {
-    if (!name || !LOCAL_FILES[name]) return Promise.resolve(PHOTOS[name] || '');
-    if (LOCAL_IMG[name]) return LOCAL_IMG[name];
-    const src = LOCAL_FILES[name];
-    if (src.indexOf('.json') !== -1) {
-      if (!LOCAL_JSON[src]) LOCAL_JSON[src] = fetch(src).then(r => r.ok ? r.json() : {}).catch(() => ({}));
-      LOCAL_IMG[name] = LOCAL_JSON[src].then(m => {
-        Object.assign(PHOTOS, (m && m.photos) || {});
-        if (infoFor && infoFor.n === name) renderInfo();
-        if (!$('#csb-prog').hidden && staff.HC && who(staff.HC).n === name) renderProgram();   // the HC's photo pops in once loaded
-        return PHOTOS[name] || '';
-      });
-      return LOCAL_IMG[name];
-    }
-    LOCAL_IMG[name] = new Promise(res => {
-      const i = new Image();
-      i.onload = () => {
-        PHOTOS[name] = src; res(src);
-        if (infoFor && infoFor.n === name) renderInfo();
-        if (!$('#csb-prog').hidden && staff.HC && who(staff.HC).n === name) renderProgram();   // the HC's photo pops in once loaded
-      };
-      i.onerror = () => res('');
-      i.src = src;
-    });
-    return LOCAL_IMG[name];
-  }
-  // a coach whose cutout is one of the local files (NFL coaches, plus the listed non-NFL ones)
-  const hasLocal = c => !!c && !!LOCAL_FILES[c.n] && (c.src === 'nfl' || EXTRA_NAMES.has(c.n));
+  const portrait=(c,style)=>c ? `<coach-portrait data-coach="${esc(CoachPortraits.key(c))}" data-style="${style}"></coach-portrait>` : '';
+  document.addEventListener('portraitready',e=>{
+    if(e.target.classList.contains('csb-ps-hc-photo'))fitProgramName();
+  });
 
   // ---------- Dialogs: focus moves in, Tab stays in, focus goes back to whatever opened it ----------
   // DLG is the stack of open dialogs, the top one last. Each remembers the element that opened it (plus a selector
@@ -245,7 +206,7 @@
       const prev = staff[role];
       staff[role] = snap(c);
       if (also) staff[role].also = also;
-      if (role === 'HC' && hasLocal(c)) loadLocalPhoto(c.n);   // his cutout is ready when the finished staff opens
+      if (role === 'HC') CoachPortraits.load(c);   // his cutout is ready when the finished staff opens
       toast(prev ? `${c.n} replaces ${who(prev).n} as ${job}` : `${c.n} hired as ${job}`);
     } else {
       if (staff.slots.length >= MAX_SLOTS) { toast('That’s a big staff. Release someone first.'); return false; }
@@ -834,8 +795,6 @@
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
     const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? ((CFB_COLOR[c.team] || [])[0] || '#2b2e33') : '#151516';
-    const photo = !namesake(c) && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
-    if (!photo && hasLocal(c)) loadLocalPhoto(c.n);
     const art = c.src === 'nfl' ? darkImg(c.team)
       : c.src === 'cfb' && cfbLogo(c.team) ? `<img src="${cfbLogo(c.team)}" alt="" onerror="this.remove()">` : '';
     const ini = c.n.split(' ').filter(w => /^[A-Z]/.test(w)).map(w => w[0]).join('').slice(0, 3);
@@ -856,7 +815,7 @@
       <div class="csb-tc${infoFlip ? ' is-flipped' : ''}" style="--tc:${color}">
         <div class="csb-tc-inner">
           <section class="csb-tc-face csb-tc-front" aria-label="Coaching history">
-            <div class="csb-tc-art${photo ? ' has-photo' : ''}">${photo ? `<img class="csb-tc-photo" src="${photo}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
+            <div class="csb-tc-art">${portrait(c,'csb-tc-photo')}<span class="csb-tc-ini">${esc(ini)}</span>${art}</div>
             <div class="csb-tc-plate"><b id="csb-i-name">${esc(c.n)}</b><span>${esc(title)}${team && title ? ' · ' : ''}${esc(team)}</span></div>
             ${c.game?'<small style="padding:6px 12px 0">'+esc(CoachHistory.describe(c))+'</small>':''}
             <div class="csb-tc-head"><span>Coaching history</span>${years ? `<em>${years} season${years===1?'':'s'} listed</em>` : ''}</div>
@@ -949,8 +908,6 @@
   function renderProgram() {
     const t = H[view.team];
     const hc = staff.HC ? who(staff.HC) : null;
-    const hcPhoto = hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n)) ? (PHOTOS[hc.n] || '') : '';
-    if (!hcPhoto && hasLocal(hc)) loadLocalPhoto(hc.n);
     const order = staff.slots.slice().sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role]);
     const col = g => order.filter(x => (ROLE[x.role] || {}).g === g);
     const row = x => { const c = who(x), r = ROLE[x.role] ? jobOf(x, x.role) : x.role; return `<li><span title="${esc(r)}">${esc(r)}</span><i></i><b title="${esc(c.n)}">${esc(c.n)}</b></li>`; };
@@ -967,7 +924,7 @@
             <div><span class="csb-ps-kicker">${yr} Coaching Staff</span><span class="csb-ps-team">${t ? esc(t.full) : 'My team'}</span></div>
           </div>
           <div class="csb-ps-hc">
-            ${hcPhoto ? `<img class="csb-ps-hc-photo" src="${hcPhoto}" alt="">` : ''}
+            ${portrait(hc,'csb-ps-hc-photo')}
             <div>
               <span class="csb-ps-hc-label">Head Coach</span>
               <h2>${hc ? esc(hc.n) : 'Open'}</h2>
@@ -1021,9 +978,8 @@
     // head coach cutout for the header: on the right, standing on the sheet edge
     // (wide + card formats only — tall formats have no room beside the name)
     let hcImg = null;
-    if (hc && (hc.src === 'nfl' || EXTRA_NAMES.has(hc.n))) {
-      if (hasLocal(hc)) await loadLocalPhoto(hc.n);    // just this one coach's cutout
-      const hcSrc = PHOTOS[hc.n] || '';
+    if (hc && !tall) {
+      const hcSrc = await CoachPortraits.load(hc);
       // data: URIs never taint a canvas and must NOT load with crossOrigin (a CORS-mode load of a data: URL fails in
       // some browsers); the local cutouts are same-origin files and the team CDN photos are cross-origin, and both
       // load with crossOrigin so the canvas stays exportable.
@@ -2104,6 +2060,7 @@
     const [h,sources]=await Promise.all([read('coaching-history.json'),read('coach-sources.json')]);
     HIST=h?.careers?h:{careers:{},pages:{}};
     lookupRecord=CoachHistory.index(d,HIST,sources||{});
+    CoachPortraits.configure(d);
     prep(d);
     const sel = $('#csb-team');
     sel.innerHTML = CFBM ? '<option value="">Pick a program</option>' + [...new Set(Object.values(H).map(x => x.conf))].map(cf => `<optgroup label="${esc(cf)}">${Object.values(H).filter(x => x.conf === cf).map(x => `<option value="${esc(x.a)}">${esc(x.full)}</option>`).join('')}</optgroup>`).join('')
@@ -2131,16 +2088,6 @@
     if (CFBM) colorCFB();
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
-  // headshot URLs, then the small manifest of local cutout files (name -> photos/<slug>.webp)
-  Promise.all([
-    fetch('coaching-photos.json?v=6').then(r => r.ok ? r.json() : {}).catch(() => ({})),
-    fetch('photos/manifest.json?v=2').then(r => r.ok ? r.json() : {}).catch(() => ({})),
-  ]).then(([m, lm]) => {
-    PHOTOS = Object.assign((m && m.photos) || {}, PHOTOS);    // keep any local cutout that already loaded
-    LOCAL_FILES = (lm && lm.files) || {};
-    EXTRA_NAMES = new Set([...((m && m.extra) || []), ...((lm && lm.extra) || [])]);
-    if (infoFor) renderInfo();
-  });
   fetch('coaching-staffs.json?v=8', { cache: 'no-cache' }).then(r => r.json()).then(init).catch(() => {
     $('#csb-loading')?.remove();
     $('#csb').removeAttribute('inert');
