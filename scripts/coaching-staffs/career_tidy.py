@@ -99,6 +99,9 @@ def tidy_row(row):
         r = r[pm.end():]
     if r:
         r = r[:1].upper() + r[1:]                       # endowed-chair names: "Balogh family football assistant coach ..."
+    last = k.split()[-1].lower() if not k.startswith('NFL:') else NFL_NICK.get(k[4:], '').lower()
+    if last and r.lower().startswith(last + ' ') and ROLE_WORD.search(r[len(last):]):
+        r = r[len(last) + 1:]                                                              # "Eagles defensive coordinator"
     if r:
         r = r[:1].upper() + r[1:]
     return [k, a, b, r, pm.group(1).split()[-1] if possessive else None]

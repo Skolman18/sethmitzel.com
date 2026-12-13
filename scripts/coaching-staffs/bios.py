@@ -61,6 +61,7 @@ NICK = {'Cardinals': 'ARI', 'Falcons': 'ATL', 'Ravens': 'BAL', 'Bills': 'BUF', '
         'Jaguars': 'JAX', 'Chiefs': 'KC', 'Raiders': 'LV', 'Chargers': 'LAC', 'Rams': 'LA', 'Dolphins': 'MIA', 'Vikings': 'MIN',
         'Patriots': 'NE', 'Saints': 'NO', 'Giants': 'NYG', 'Jets': 'NYJ', 'Eagles': 'PHI', 'Steelers': 'PIT', '49ers': 'SF',
         'Seahawks': 'SEA', 'Buccaneers': 'TB', 'Bucs': 'TB', 'Titans': 'TEN', 'Commanders': 'WAS', 'Redskins': 'WAS'}
+NFL_ONLY = {'Steelers', 'Packers', 'Jets', 'Bills', 'Giants', 'Browns', 'Chiefs', 'Colts', 'Commanders', 'Redskins', 'Bucs'}
 # short names a bio uses -> the college's full name (as Wikipedia / the staff data spell it)
 COLLEGE_ALIAS = {
     'LSU': 'LSU Tigers', 'Louisiana State': 'LSU Tigers', 'Louisiana State University': 'LSU Tigers', 'USC': 'USC Trojans',
@@ -136,6 +137,7 @@ def build_teams(data, hist):
 class Teams:
     def __init__(self, data, hist):
         self.full, self.pat, self.nick = build_teams(data, hist)
+        self.college_nicks = {' '.join(t['t'].split()[-2:]) for t in data['cfb']} | {' '.join(k.split()[-2:]) for k in self.full.values() if not k.startswith('NFL:')}
 
     def find_all(self, text):
         """[(pos, key, matched text)] for every team named in text."""
@@ -146,8 +148,31 @@ class Teams:
             out.append((m.start(), self.full[m.group(1)], m.group(1)))
         for m in self.nick.finditer(text):
             if not any(p <= m.start(1) < p + len(t) for p, _, t in out):
-                out.append((m.start(1), 'NFL:' + NICK[m.group(1)], m.group(1)))
+                k = self.nick_key(m.group(1), text, m.start(1))
+                if k:
+                    out.append((m.start(1), k, m.group(1)))
         return sorted(out)
+
+    home = ''     # the school whose bio is being read
+    def nick_key(self, nick, text, pos):
+        """A bare nickname ("the Lions", "the Cardinals") is the NFL club only when nothing else can be meant:
+        the bio's own school if its name ends with it (Penn State Nittany Lions), nobody if a college name ends with
+        the words in front of it ("Golden Eagles", "Nittany Lions"), and the NFL club only if the nickname is NFL-only
+        or the same text says NFL or names the club's city."""
+        a = NICK[nick]
+        if self.home.startswith('NFL'):
+            return 'NFL:' + a          # an NFL club's own bio page: nicknames are NFL clubs
+        if self.home and not self.home.startswith('NFL') and re.search(r'\b' + re.escape(nick) + r'$', self.home):
+            return self.home
+        before = text[max(0, pos - 30):pos]
+        w = re.search(r"([A-Z][\w.'’-]+)\s+$", before)
+        if w and w.group(1) not in ('The', 'the', 'NFL') and w.group(1) + ' ' + nick in self.college_nicks:
+            return None
+        if nick in NFL_ONLY or re.search(r'\bNFL\b|\bNational Football League\b', text):
+            return 'NFL:' + a
+        if any(re.search(r'\b' + re.escape(full.rsplit(' ', 1)[0]) + r'\b', text) for full in NFL_FULL.get(a, [])):
+            return 'NFL:' + a
+        return None
 
     def lead(self, text):
         """The team a line starts with: (key, rest of line) or (None, text)."""
@@ -160,7 +185,9 @@ class Teams:
             return self.full[m.group(1)], t[m.end():]
         m = self.nick.match(t)
         if m:
-            return 'NFL:' + NICK[m.group(1)], t[m.end():]
+            k = self.nick_key(m.group(1), text, 0)
+            if k:
+                return k, t[m.end():]
         return None, text
 
 
@@ -235,6 +262,11 @@ def parse_lines(lines, teams):
             k, tail = teams.lead(rest)
             if k:
                 key, role = k, role_fmt(tail)
+        if not key:
+            m2 = re.match(r"^((?:[A-Z][\w.&'’()-]*)(?:\s+(?:[A-Z][\w.&'’()-]*|of|the|at|and|de|la))*)\s*,?\s+([a-z].*)$", rest.strip())
+            if m2 and ROLE_WORD.search(m2.group(2)) and not ROLE_WORD.search(m2.group(1)):
+                k, tail = teams.lead(m2.group(1))
+                key, role = (k if k and not tail.strip() else m2.group(1).strip(' ,')), role_fmt(m2.group(2))
         if key and role:
             out.append([key, a, b, role])
     return out
@@ -277,6 +309,16 @@ def parse_prose(text, teams, skip_years=()):
             a, b = min(yms, key=lambda py: min(abs(py[0] - tpos), abs(py[0] - rm.start())))[1]   # the years nearest the team / role
             out.append([ks[0], a, b, role])
     return out
+
+
+def home_team(k, home):
+    """A college bio that says "the Lions" or "the Cardinals" means its own school (Penn State, Louisville), not the NFL team:
+    a bare NFL nickname is matched as the NFL club, so put it back on the school whose name ends in that nickname."""
+    if home and not home.startswith('NFL') and k.startswith('NFL:'):
+        nick = next((n for n, a in NICK.items() if a == k[4:] and ' ' not in n), '')
+        if nick and re.search(r'\b' + re.escape(nick) + r'$', home, re.I):
+            return home
+    return k
 
 
 def clean(car):
@@ -481,7 +523,7 @@ def main():
         if not v:
             return True
         try:
-            if (not v.get('car') or v.get('how') == 'text') and v['checked'] < PARSER_DATE:     # re-read after reader fixes (ASP.NET pages, tables, prose titles)
+            if v['checked'] < PARSER_DATE:     # re-read after reader fixes (ASP.NET pages, tables, prose titles)
                 return True
             return (today - dt.date.fromisoformat(v['checked'])).days > 30
         except Exception:
@@ -516,7 +558,9 @@ def main():
                 if url:
                     h = fetch(S, url)
                     if h:
+                        teams.home = 'NFL:' + ('LA' if t == 'LAR' else t)
                         car, how = from_bio_html(h, teams, n)
+                        teams.home = ''
                 if not car:
                     gurl = 'https://grokipedia.com/page/' + n.replace(' ', '_')
                     h = fetch(S, gurl)
@@ -556,7 +600,9 @@ def main():
                 if url:
                     h = fetch(S, url)
                     if h:
+                        teams.home = school
                         car, how = from_bio_html(h, teams, n)
+                        teams.home = ''
                 cache[n] = {'src': url if car else '', 'car': car, 'how': how, 'checked': today.isoformat(), 'team': school}
                 got += bool(car)
             done_schools += 1
@@ -582,7 +628,7 @@ def main():
             if ends and max(ends) < NOW - 1:
                 continue   # a Grokipedia page by name that stops years ago: likely someone else with his name
         if n in people and v.get('car') and not careers.get(n):
-            car = [[k, a, b, role_fmt(r) or r] for k, a, b, r in v['car']]
+            car = [[home_team(k, v.get('team')), a, b, role_fmt(r) or r] for k, a, b, r in v['car']]
             careers[n] = car
             bios[n] = v['src']
             added += 1
