@@ -1,1 +1,1 @@
-Merged 1606 careers from team bios / Grokipedia into coaching-history.json (3062 of 5078 coaches now have a career on file)
+Merged 1626 careers from team bios / Grokipedia into coaching-history.json (3077 of 5078 coaches now have a career on file)
