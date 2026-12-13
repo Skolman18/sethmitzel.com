@@ -7,39 +7,31 @@
 <title>NFL Staff Architect · Seth Mitzel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,900&family=Roboto:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="architect.css?v=5">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=55">
-<link rel="stylesheet" href="staff-theme.css?v=1">
+<link rel="stylesheet" href="staff-theme.css?v=2">
 </head>
-<body class="csb-page">
-<header class="csb-top">
-  <div class="csb-wrap csb-top-in">
-    <a class="csb-brand" href="./">SETHMITZEL<span>.COM</span></a>
-    <div class="main-links" role="navigation" aria-label="Main">
-      <a href="./#tools">Tools</a>
-      <a href="./blog.html">Blog</a>
-      <a href="./youtube.html">YouTube</a>
-      <a href="./about.html">About</a>
-    </div>
-  </div>
-  <div class="csb-sub">
-    <div class="csb-wrap csb-sub-in">
-      <div class="csb-sub-title"><span class="csb-sub-tag">NFL</span><span class="csb-sub-name">Staff Architect</span></div>
-      <div class="csb-switch">
-        <div class="csb-seg" role="group" aria-label="League"><a class="on" aria-current="page">NFL</a><a href="cfb-staff-builder.html">College</a></div>
-        <div class="csb-seg" role="group" aria-label="Mode"><a id="quick" href="coaching-staff-builder.html?nowiz">Quick Build</a><a class="on" aria-current="page">Staff Architect</a></div>
-      </div>
-      <span class="csb-sub-note" id="csb-asof"></span>
-    </div>
+<body>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a href="./" class="brand" aria-label="NFL Staff Architect · Seth Mitzel home"><span>NFL</span>Staff Architect</a>
+    <a href="coaching-staff-builder.html?nowiz" id="quick">Quick Build</a>
+    <a href="cfb-staff-builder.html" class="college">College</a>
+    <button id="lookup" type="button" data-act="lookup" aria-label="Search coaches and teams" disabled>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Search coaches &amp; teams</span><kbd>/</kbd>
+    </button>
+    <details class="site-menu pop"><summary aria-label="Site menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 5h20M2 12h20M2 19h20"/></svg></summary>
+      <div class="menu"><a href="./">SethMitzel.com</a><a href="coaching-staff-builder.html?nowiz" id="mobileQuick">Quick Build</a><a href="cfb-staff-builder.html">College Staff Builder</a><a href="./#tools">More tools</a><a href="./blog.html">Blog</a><a href="./youtube.html">YouTube</a><a href="./about.html">About</a></div>
+    </details>
   </div>
 </header>
-<div id="app" class="wrap"><p role="status">Loading the coaching directory and career histories…</p></div>
+<div id="app"><p class="wrap" role="status">Loading coaching staffs…</p></div>
 <dialog id="drawer" aria-labelledby="dialogtitle"></dialog>
 <div id="notice" role="status"></div>
 <script src="staff-colors.js"></script>
 <script src="coach-portraits.js?v=1"></script>
-<script type="module" src="architect.js?v=7"></script>
+<script type="module" src="architect.js?v=8"></script>
 </body>
 </html>
