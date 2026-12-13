@@ -24,7 +24,7 @@ let filters={q:'',src:'',unit:'',experience:'',tag:'',stage:'',sort:'Name'};
 let firm={source:'',experience:'',side:'',connections:true,scheme:true,cycle:true,years:5,showCurrent:false,caller:false};
 let staffTeam='',profileId='',rootId='',networkTerm='',networkLimit=12,sortNet='Shared seasons';
 const stages=['Watching','Contact','Interview','Finalist','Offer','Passed'];
-const pages=['Board','Staffs','Directory','Network','Search firm','Shortlist','Hiring','Philosophy','Scenarios','Report'];
+const pages=['Start','Board','Staffs','Directory','Network','Search firm','Shortlist','Hiring','Philosophy','Scenarios','Report'];
 const core=['HC','OC','DC','STC','QB','RB','WR','TE','OL','DL','LB','DB'];
 const responsibilities={attack:'Offensive plays',stop:'Defensive plays',special:'Special teams',game:'Game management',develop:'QB development'};
 const lineup=p=>p.staff.map(row=>({...row,c:people.get(row.id)||row.snapshot}));
@@ -85,8 +85,11 @@ function save(){
 }
 const saveText=()=>lastSave?'Saved locally':'Storage unavailable · edits unsaved';
 function checkpoint(){undo=copy(book)}
-function setTeam(t,first=false){
-  team=t; book=state.teams[t]??={active:0,plans:[newPlan('Current staff')]};
+function setTeam(t,view='Start'){
+  team=t;book=state.teams[t]||{active:0,plans:[]};
+  if(view!=='Start'&&!book.plans.length){
+    book.plans.push(newPlan('Current staff'));state.teams[t]=book;
+  }
   // Only reconcile imported titles. Explicit user assignments have no original title.
   for(const p of book.plans)for(const row of p.staff){
     const coach=people.get(row.id);
@@ -97,19 +100,19 @@ function setTeam(t,first=false){
   $('#quick').href='coaching-staff-builder.html?team='+team;
   $('#mobileQuick').href=$('#quick').href;
   staffTeam='';rosterQuery='';rosterSort='role';
-  save();
-  const view=first&&pages.includes(params.get('view'))?params.get('view'):'Board';
+  if(view!=='Start')save();
   history.replaceState({team,view},'',viewURL(view));go(view,false);
 }
-function viewURL(view){return '?team='+team+(view==='Board'?'':'&view='+encodeURIComponent(view))}
+function viewURL(view){return '?team='+team+(view==='Start'?'':'&view='+encodeURIComponent(view))}
 function go(next,push=true){
   if(push&&next!==page)history.pushState({team,view:next},'',viewURL(next));
+  if(page!==next)$('#notice').textContent='';
   drawer.close();page=next;limit=24;render();window.scrollTo(0,0);
 }
 window.addEventListener('popstate',e=>{
   const entry=e.state;
-  if(!entry||!pages.includes(entry.view)||!plan)return;
-  if(entry.team!==team){setTeam(entry.team);history.replaceState(entry,'',viewURL(entry.view))}
+  if(!entry||!pages.includes(entry.view)||!book)return;
+  if(entry.team!==team)return setTeam(entry.team,entry.view);
   go(entry.view,false);
 });
 function notice(msg){
@@ -158,24 +161,79 @@ function disclosure(id,label,count=''){
 let adding=false;
 let rosterQuery='',rosterSort='role',chooserRole='',chooserQuery='',returnToPicker=false;
 const iconButton=(act,id,mark,label)=>`<button class="iconbtn" data-act="${act}" data-id="${esc(id)}" title="${esc(label)}" aria-label="${esc(label)}">${icon(mark)}</button>`;
-function workspace(){
-  const [,city,mascot,color]=TEAMS.find(t=>t[0]===team);
+function clubPicker(start=false){
+  const [,city,mascot]=TEAMS.find(t=>t[0]===team);
   const code=({LA:'lar',WAS:'wsh'})[team]||team.toLowerCase();
   const div=Object.entries(division).find(([,v])=>v.split(' ').includes(team))[0];
-  document.body.style.setProperty('--team',color);
+  return `<div class="club"><div class="logo">${team}<img alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${code}.png"></div>
+    <label class="switcher"><span>${start?'Choose team':div}</span><b>${city} ${mascot} ${icon('down',20)}</b>
+      <select id="team" aria-label="Choose NFL team">${choices(TEAMS.map(([a,c,n])=>[a,c+' '+n]),team)}</select>
+    </label></div>`;
+}
+// A visit to the start screen never creates a roster or replaces saved work.
+function startScreen(){
+  const roster=newPlan('Current staff');
+  const head=people.get(pick(roster,'HC')?.id);
+  const pair=['OC','DC'].map(r=>people.get(pick(roster,r)?.id));
+  const leaders=head&&pair.every(Boolean)?[pair[0],head,pair[1]]:[head||pair.find(Boolean)].filter(Boolean);
+  const previews=leaders.map(c=>avatar(c)).join('');
+  const count=roster.staff.length;
+  const org=`<svg viewBox="0 0 234 112" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M117 43v31M37 74V61q0-6 6-6h148q6 0 6 6v13" opacity=".6"/>
+    <circle cx="117" cy="24" r="19" fill="white" stroke="white"/><path stroke="#252933" stroke-width="3" d="M117 15v18m-9-9h18"/>
+    ${[37,117,197].map(x=>`<g transform="translate(${x} 90)"><circle r="16" stroke-dasharray="4 3"/><path d="M-7 0H7M0-7V7"/></g>`).join('')}
+  </svg>`;
+  const option=(kind,art,title,description)=>`<button class="start-card ${kind}" data-act="startStaff" data-id="${kind}">
+    <span class="start-art" aria-hidden="true">${art}</span>
+    <span class="start-text"><strong>${title}</strong><small>${description}</small></span>${icon('right',22)}
+  </button>`;
+  const saved=book.plans.map((p,i)=>({p,i})).sort((a,b)=>Number(b.i===book.active)-Number(a.i===book.active));
+  const quick=read('csb:staff:'+team);
+  return `<h1>Build your coaching staff</h1>
+    <div class="team-choice">${clubPicker(true)}</div>
+    <div class="starting-options">
+      ${option('current',previews||icon('team',68),'Start with current staff',`Keep or replace any of the ${count} coaches on the current roster.`)}
+      ${option('blank',org,'Start with empty staff','Hire your head coach and build the staff one position at a time.')}
+    </div>
+    ${saved.length?`<section class="saved-staffs"><h2>Continue a saved staff</h2>
+      ${saved.map(({p,i})=>`<button data-act="resume" data-id="${i}">${icon('clipboard',19)}<span><b>${esc(p.name)}</b><small>${p.staff.length} ${p.staff.length===1?'coach':'coaches'}${pick(p,'HC')?' · HC '+esc(named(pick(p,'HC').id)):''}</small></span>Continue ${icon('right',16)}</button>`).join('')}
+    </section>`:''}
+    <div class="start-note">${icon('saved',17)}${lastSave?'Staffs save automatically in this browser.':'Storage unavailable. Changes are temporary.'}</div>
+    ${quick?btn('importQuick','Import from Quick Build '+icon('right',16),'','link'):''}`;
+}
+function openStaff(index){
+  undo=null;target='HC';
+  state.teams[team]=book;
+  switchPlan(index,true);
+}
+function startStaff(kind){
+  const base=kind==='current'?'Current staff':kind==='quick'?'Quick Build':'Custom staff';
+  let fresh;
+  try{fresh=newPlan(base,kind)}catch(err){notice(err.message);return}
+  // Reopen an untouched starting roster without making duplicate scenarios.
+  const same=p=>JSON.stringify({...p,created:null,name:null});
+  const template=same(fresh);
+  const previous=book.plans.findIndex(p=>(p.name===base||p.name.startsWith(base+' '))&&same(p)===template);
+  if(previous!==-1)return openStaff(previous);
+  const taken=new Set(book.plans.map(p=>p.name.toLowerCase()));
+  for(let n=2;taken.has(fresh.name.toLowerCase());n++)fresh.name=base+' '+n;
+  book.plans.push(fresh);
+  openStaff(book.plans.length-1);
+}
+
+function workspace(){
+  document.body.style.setProperty('--team',TEAMS.find(t=>t[0]===team)[3]);
   document.body.style.setProperty('--team2',staffColors[team]);
+  if(page==='Start')return '';
   const link=(p,cls='')=>`<button data-act="go" data-id="${p}" class="${cls} ${p===page?'active':''}" ${p===page?'aria-current="page"':''}>${secondary[p]?icon(secondary[p]):''}${sectionNames[p]}${p==='Shortlist'&&plan.short.length?`<span class="counter">${plan.short.length}</span>`:''}</button>`;
   return `<div class="club-strip"><div class="wrap workspace">
-    <div class="club"><div class="logo">${team}<img alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${code}.png"></div>
-    <label class="switcher"><span>${div}</span><b>${city} ${mascot} ${icon('down',20)}</b>
-      <select id="team" aria-label="Choose NFL team">${choices(TEAMS.map(([a,c,n])=>[a,c+' '+n]),team)}</select>
-    </label></div>
+    ${clubPicker()}
     <div class="plan-switch">
       <div id="save-mark" class="${lastSave?'':'unsaved'}">${icon('saved',18)}<small id="saved">${saveText()}</small></div>
       <label class="switcher scenario"><span>Scenario</span><b><em>${esc(plan.name)}</em>${icon('down',16)}</b>
         <select id="plan" aria-label="Active scenario">${choices(book.plans.map((p,i)=>[String(i),p.name]),String(book.active))}</select>
       </label>
-      <button class="new-scenario" data-act="new" title="New scenario" aria-label="New scenario">${icon('plus',16)}<span>New Scenario</span></button>
+      <button class="new-scenario" data-act="new" title="Start a new staff" aria-label="New Staff">${icon('plus',16)}<span>New Staff</span></button>
     </div></div></div>
     <div class="nav-shell"><nav class="wrap" aria-label="Staff planning">
       ${['Board','Directory','Shortlist'].map(p=>link(p)).join('')}
@@ -186,13 +244,13 @@ function workspace(){
       ${btn('go',icon('adjust',16)+modeOf(plan)+' hiring','Hiring','modebadge')}
     </nav></div>`;
 }
-const screen={Board:board,Staffs:staffsPage,Directory:directoryPage,Network:network,'Search firm':firmPage,Shortlist:shortlist,Hiring:hiring,Philosophy:philosophy,Scenarios:scenarios,Report:report};
+const screen={Start:startScreen,Board:board,Staffs:staffsPage,Directory:directoryPage,Network:network,'Search firm':firmPage,Shortlist:shortlist,Hiring:hiring,Philosophy:philosophy,Scenarios:scenarios,Report:report};
 function render(){
   const shell=workspace();
   if(!app.querySelector('main')){
     app.innerHTML=`<div id="workspace"></div><main class="wrap"></main><div id="tray"></div><footer class="wrap">Roster updated ${esc(data.asof)} · ${people.size.toLocaleString()} coaches · ${hist.built?'Career index '+esc(hist.built):'History unavailable'}<br>Scenarios and notes are saved in this browser. Hiring decisions are hypothetical.</footer>`;
-    $('#lookup').disabled=false;
   }
+  $('#lookup').disabled=$('#lookup').hidden=page==='Start';
   if($('#workspace').source!==shell){
     $('#workspace').innerHTML=shell;$('#workspace').source=shell;
   }
@@ -202,7 +260,7 @@ function render(){
   updateComparison();
 }
 function updateComparison(){
-  const show=compare.length>0;
+  const show=page!=='Start'&&compare.length>0;
   $('#tray').innerHTML=show?`<div class="comparebar"><span>${compare.length} selected</span>
     ${compare.length>1?btn('compareNow','Compare coaches','','primary'):'<span>Choose one more</span>'}${btn('resetCompare','Clear')}</div>`:'';
   document.querySelectorAll('main .heading [data-act=compareNow]').forEach(b=>{b.hidden=compare.length<2;b.textContent='Compare ('+compare.length+')'});
@@ -227,7 +285,7 @@ function jobText(x){
 function coachCard(r,rows){
   const x=rows.find(x=>x.jobs.includes(r));
   const role={HC:'Head Coach',OC:'Offensive Coordinator',DC:'Defensive Coordinator',STC:'Special Teams Coordinator'}[r];
-  if(!x)return `<article class="vacant"><button data-act="fill" data-id="${r}"><span class="art">${icon('plus',32)}</span><strong>Fill position</strong><small>${role}</small></button></article>`;
+  if(!x)return `<article class="vacant"><button data-act="fill" data-id="${r}"><span class="art">${icon('plus',32)}</span><strong>${role}</strong><small>Find a coach</small></button></article>`;
   return `<article>
     <button data-act="profile" data-id="${esc(x.id)}" class="lead-face">
       <span class="art"><i aria-hidden="true">${r==='STC'?'ST':r}</i>${avatar(x.c)}</span>
@@ -256,6 +314,53 @@ function supportRows(){
 function rosterTabs(){
   return Object.entries({all:'All',...units}).map(([k,v])=>`<button data-act="unit" data-id="${k}" aria-pressed="${k===unit}" class="${unit===k?'active':''}">${v}</button>`).join('');
 }
+// Compute the guide from this scenario so a change or undo updates the next step.
+function hiringSteps(){
+  const gaps=missing(plan),hc=pick(plan,'HC'),coords=gaps.filter(r=>leads.includes(r)&&r!=='HC');
+  const positions=gaps.filter(r=>!leads.includes(r));
+  const duties=Object.keys(responsibilities).filter(k=>!plan.assign[k]);
+  const reviews=hireWarnings();
+  const search=(roles,label,tip)=>{
+    const role=roles[0],listed=plan.short.filter(x=>roles.includes(x.role)&&x.stage!=='Passed'&&!staffRow(x.id));
+    if(listed.length)return {label,tip:'Check availability, record interviews and choose who gets an offer.',action:'openList',text:'Review shortlist'};
+    return {label,tip,action:'search',id:role,text:'Rank candidates'};
+  };
+  return [
+    hc?{label:'Head coach',tip:named(hc.id),action:'profile',id:hc.id,text:'Profile',done:true}
+      :search(['HC'],'Hire a head coach','Rank candidates, then shortlist your favorites for interviews.'),
+    {label:'Set the offensive and defensive schemes',tip:'Use your priorities to rank coaches by fit.',action:'scheme',text:'Set schemes',done:!!(plan.off.length&&plan.def.length)},
+    coords.length?search(coords,'Hire your coordinators','Search for a '+title(coords[0]).toLowerCase()+' with staff connections and scheme fit.')
+      :{label:'Coordinators',tip:'Offense, defense and special teams are covered.',action:'go',id:'Network',text:'See connections',done:true},
+    positions.length?search(positions,'Fill position roles',positions.length+' open · Start with '+title(positions[0])+'.')
+      :{label:'Position coaches',tip:'All core positions are covered. Add assistants or support roles as needed.',action:'add',text:'Add coach',done:true},
+    {label:'Assign play calling and duties',tip:duties.length?duties.map(k=>responsibilities[k]).join(' · '):'All five duties have an owner.',action:'duties',text:'View duties',done:!duties.length},
+    {label:'Review hiring requirements',tip:reviews.length?reviews.length+' assignments to review. Check permission, dates and interview requirements.':'Check your hiring calendar and policy notes.',action:'go',id:'Hiring',text:'Review hires',done:!reviews.length&&!!plan.staff.length},
+    {label:'Review your staff report',tip:'Check your final choices, record decisions and print the report.',action:'go',id:'Report',text:'Open report'}
+  ];
+}
+function guide(){
+  const next=hiringSteps().find(s=>!s.done);
+  return `<div class="guide">
+    ${btn('guide',icon('clipboard',17)+' Hiring plan '+icon('right',15),'','plan-link')}
+    <div><b>${esc(next.label)}</b><small>${esc(next.tip)}</small></div>
+    ${btn(next.action,esc(next.text),next.id,'next-link')}
+  </div>`;
+}
+function showGuide(){
+  const steps=hiringSteps();
+  modal('Hiring plan',`<p>Choose any step. The board suggests what to do next based on your staff.</p>
+    <div class="mode-choice">${field('Hiring rules for this staff',select('guideMode',allOptions(Object.keys(modes)),modeOf(plan)))}
+    <small>${modes[modeOf(plan)]} Use Front Office for full hiring reviews or Sandbox for unrestricted hires.</small></div>
+    <div class="guide-steps">${steps.map((s,i)=>btn(s.action,`<span class="step-no">${s.done?'✓':i+1}</span><span><b>${esc(s.label)}</b><small>${esc(s.tip)}</small></span>${icon('right',18)}`,s.id,s.done?'done':'')).join('')}</div>`);
+}
+function showDuties(){
+  expanded.overview=true;
+  go('Board');
+  $('.duties').scrollIntoView({block:'center'});
+  $('#call-attack').focus({preventScroll:true});
+}
+
+
 function board(){
   const rows=lineup(plan),gaps=missing(plan),holds=flaggedAssignments(),returning=rows.filter(x=>atHome(x.c)).length;
   const support=rows.filter(x=>!x.jobs.some(r=>leads.includes(r)));
@@ -264,6 +369,7 @@ function board(){
     <div class="actions">${undo?btn('undo',icon('undo')+' Undo','','link'):''}
     ${btn('go',icon('compare',16)+' Compare<span> scenarios</span>','Scenarios','compare-plans')}
     ${btn('add',icon('plus',18)+' Add Coach','','primary')}</div></div>
+  ${guide()}
   ${holds.length?`<div class="alert"><b>${holds.length} on hold</b> · ${esc(holds.map(x=>x.c.n).join(', '))} ${btn('go','Review hiring','Hiring','link')}</div>`:''}
   <div class="split board-grid"><div class="roster-side">
     <div class="leaders">${leads.map(r=>coachCard(r,rows)).join('')}</div>
@@ -349,6 +455,7 @@ function edit(id='',r=''){
   <div class="title-grid">${field('Second title',roleSelect('also',jobs[1]||'',true))}
   ${field('Additional responsibility',roleSelect('third',jobs[2]||'',true))}</div>
   ${c.game?'<small>'+esc(CoachHistory.describe(c))+'</small>':''}<div id="consequence"></div>
+  ${!x?'<p class="process-tip">Save a review to track permission and interviews before committing. Confirm hire adds this coach to your staff.</p>':''}
   <small>${modeOf(plan)} · ${plan.day||today()} · ${modes[modeOf(plan)]}</small>
   <div id="checks"></div>
   <div class="actions"><button id="assign" class="primary">${x?'Save changes':'Confirm hire'}</button><button type="submit" value="review">Save review only</button>${x?'<button type="button" class="danger" data-act="release" data-id="'+esc(id)+'">Remove from plan</button>':''}</div></form>`);
@@ -475,7 +582,8 @@ function checkOffer(){
     if(unresolved)a.reasons.unshift('Choose an offensive or defensive coordinator title.');
     blocked ||= a.stop||unresolved;
     $('#decision-'+i).innerHTML=`<div class="actions">${pill(v.role)}${statusBadge(a)}<b>${a.stop?'On hold':a.mode==='Sandbox'?'Sandbox override':a.status==='ready'?'Ready':'Review advised'}</b></div>
-    <p>${esc(a.reasons.join(' · ')||a.reason)}</p>`;
+    <p>${esc(a.reasons.slice(0,2).join(' · ')||a.reason)}</p>
+    ${a.reasons.length>2?`<details class="pending"><summary>${a.reasons.length-2} more items to verify</summary><ul>${a.reasons.slice(2).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`:''}`;
   });
   $('#assign').disabled=blocked;
   return {blocked,drafts};
@@ -490,9 +598,12 @@ function flaggedAssignments(){
     assess(x.c,r,team,plan).stop
   )));
 }
-function reviewReport(){
-  const warnings=lineup(plan).flatMap(x=>x.jobs.map(r=>({x,r,a:assess(x.c,r,team,plan)})))
+function hireWarnings(){
+  return lineup(plan).flatMap(x=>x.jobs.map(r=>({x,r,a:assess(x.c,r,team,plan)})))
     .filter(({x,r,a})=>a.status!=='ready'&&(!atHome(x.c)||!duties(x.c).includes(r)||plan.reviews?.[reviewKey(x.c,r,plan)]));
+}
+function reviewReport(){
+  const warnings=hireWarnings();
   return `<h3>Availability · ${modeOf(plan)} · ${plan.day||today()}</h3>${warnings.map(({x,r,a})=>`<p>${esc(x.c.n)} · ${esc(r)} · ${a.stop?'On hold · ':''}${esc(a.reason)}</p>`).join('')||'No new assignments flagged.'}`;
 }
 
@@ -578,7 +689,7 @@ function profile(id){
   const shared=lineup(plan).filter(x=>links.has(x.id)).sort((a,b)=>links.get(b.id).years-links.get(a.id).years);
   const reason=data.hot?.top?.list?.find(x=>x.n===c.n)?.why;
   profileId=id;
-  modal(c.n,`<div class="bio">${avatar(c)}<div><b>${esc(c.t)}</b><p>${esc(teamName(c.team))} · ${esc(c.src)}${c.src!=='Former'?' '+btn('staffOf','See full staff →',c.team,'link'):''}</p>
+  modal(c.n,`<div class="bio">${avatar(c)}<div><b>${esc(c.t)}</b><p>${c.src==='Former'?'Former coach':esc(teamName(c.team))+' · '+esc(c.src)+' '+btn('staffOf','See full staff →',c.team,'link')}</p>
   ${pill(c.years?c.years+' NFL season'+(c.years===1?'':'s')+' indexed':'NFL tenure unknown')}${on?pill('On staff · '+jobText(on),'green'):''}</div></div>
   ${c.game?'<p class="inset">'+esc(CoachHistory.describe(c))+'</p>':''}
   <div class="jump-links">${btn('jump','Career history','career','link')}${btn('jump','Scouting report','evaluation','link')}${btn('network','Network',id,'link')}</div>
@@ -594,29 +705,50 @@ function profile(id){
   ${['Strengths','Concerns','Interview questions','Sources and dates'].map((s,i)=>field(s,`<textarea name="note${i}" rows="2">${esc(ev.notes?.[i])}</textarea>`)).join('')}
   <small>Scouting reports apply across your scenarios on this device.</small><button class="primary">Save scouting report</button></form>`);
 }
+const interviewTopics=[
+  ['Scheme fit','How would you adapt the scheme to the roster?'],
+  ['Player development','How would you teach a struggling player and track improvement?'],
+  ['Leadership','How would you handle disagreement in the staff room?'],
+  ['Game management','Who makes the call in a critical game situation?']
+];
+function interviewCard(x){
+  const ratings=[['','Unrated'],['1','1 · Poor'],['2','2 · Fair'],['3','3 · Solid'],['4','4 · Strong'],['5','5 · Excellent']];
+  return `<details class="scorecard" ${x?.stage==='Interview'?'open':''}><summary>Interview scorecard</summary>
+    <p>Record your assessment for this staff. Ratings are optional.</p>
+    ${interviewTopics.map(([topic,question],i)=>`<div class="question">${field(topic,select('grade'+i,ratings,x?.grades?.[i]))}<small>${question}</small></div>`).join('')}
+    ${field('Interview notes',`<textarea name="interviewNotes" rows="3" maxlength="2000" placeholder="Evidence, concerns and follow-up questions">${esc(x?.interviewNotes)}</textarea>`)}
+    </details>`;
+}
 function pipeline(id,r){
   const x=short(id),c=person(id)||x?.snapshot;
   modal('Candidate shortlist',`<form id="candidate" data-id="${esc(id)}"><h3>${esc(c.n)}</h3>
   ${field('Target role',roleSelect('position',x?.role||r||c.r))}
   ${field('Stage',select('stage',allOptions(stages),x?.stage||stages[0]))}
   ${field('Priority',select('priority',allOptions(['First choice','Alternative','Watch list']),x?.priority||'Watch list'))}
+  ${interviewCard(x)}
   ${field('Next step',`<textarea name="next">${esc(x?.next)}</textarea>`)}
-  <div class="actions"><button class="primary">Save candidate</button>${x?`<button type="button" data-act="unlist" data-id="${esc(id)}">Remove</button>`:''}</div></form>`);
+  <div class="actions"><button class="primary">Save candidate</button><button value="review">Save & review hire</button>${x?`<button type="button" data-act="unlist" data-id="${esc(id)}">Remove</button>`:''}</div></form>`);
 }
 function shortlist(){
   const order=['First choice','Alternative','Watch list'];
   return heading('Hiring pipeline / '+plan.name,'Shortlist',btn('go','Find coaches','Directory')+btn('compareNow','Compare ('+compare.length+')','','primary'))+
-  `<div class="panel">${field('Stage',select('filter-stage',[['','All stages'],...allOptions(stages)],filters.stage))}
+  `<div class="panel"><p class="process-tip">Move candidates from contact to interview and offer. Use Review &amp; hire to record permission, interview dates and a hiring decision.</p>${field('Stage',select('filter-stage',[['','All stages'],...allOptions(stages)],filters.stage))}
   ${plan.short.slice().filter(x=>!filters.stage||x.stage===filters.stage).sort((a,b)=>a.role.localeCompare(b.role)||order.indexOf(a.priority)-order.indexOf(b.priority)).map(x=>{
     const c=person(x.id)||x.snapshot;
-    return `<div class="candidate"><div class="line">${identity(c)}${tools(c)}</div><div class="actions">${pill(title(x.role))}${pill(x.priority,'green')}${pill(staffRow(x.id)?'On staff':x.stage)}${btn('star','Update',x.id,'link')}${btn('offer','Assign '+x.role,x.id,'link')}</div>${accessLine(c,x.role)}<p>${esc(x.next)}</p></div>`;
+    const hired=staffRow(x.id)?.jobs.includes(x.role),review=reviewOf(c,x.role,plan);
+    return `<div class="candidate"><div class="line">${identity(c)}${pill(title(x.role))}${pill(x.priority,'green')}
+    <div class="actions">${btn('star','Interview notes',x.id)}${btn('compare',compare.includes(x.id)?'✓ Selected':'Compare',x.id,compare.includes(x.id)?'chosen':'')}
+    <button class="primary" data-act="review" data-id="${esc(x.id)}" data-role="${esc(x.role)}">${hired?'Review assignment':'Review &amp; hire'}</button></div></div>
+    <div class="actions stages">${hired?pill('Hired','green'):`<select aria-label="Hiring stage for ${esc(c.n)}" data-stage="${esc(x.id)}">${choices(allOptions(stages),x.stage)}</select>`}
+    ${statusBadge(assess(c,x.role,team,plan))}${review.interview?pill('Interview · '+review.interview):''}</div>
+    ${x.next?`<p>${esc(x.next)}</p>`:''}</div>`;
   }).join('')||empty('No candidates here. Open the directory or search firm to shortlist a coach.')}</div>`;
 }
 function comparePeople(){
   if(compare.length<2)return notice('Select two to four candidates using Compare.');
   const list=compare.map(person);
   modal('Candidate comparison',`<div class="scroll"><table><thead><tr><th>Candidate</th>${list.map(c=>`<th>${btn('profile',esc(c.n),c.id,'link')}</th>`).join('')}</tr></thead><tbody>
-  ${[['Current job',c=>teamName(c.team)+' · '+c.t],['NFL seasons',c=>c.years||'Unknown'],['Staff links',c=>{const links=edges(c.id);return plan.staff.filter(x=>links.has(x.id)).length}],['Scheme tags',c=>tags(c).join(', ')],['Fit',fit],['Calling',c=>known(c).caller],['Access',c=>feasibility(c,roleFor(c))],['Strengths',c=>known(c).notes?.[0]],['Concerns',c=>known(c).notes?.[1]]].map(([label,fn])=>`<tr><th>${label}</th>${list.map(c=>`<td>${esc(fn(c)??'Unknown')||'Unknown'}</td>`).join('')}</tr>`).join('')}
+  ${[['Current job',c=>teamName(c.team)+' · '+c.t],['NFL seasons',c=>c.years||'Unknown'],['Staff links',c=>{const links=edges(c.id);return plan.staff.filter(x=>links.has(x.id)).length}],['Scheme tags',c=>tags(c).join(', ')],['Fit',fit],['Calling',c=>known(c).caller],['Access',c=>feasibility(c,roleFor(c))],...interviewTopics.map(([topic],i)=>[topic,c=>short(c.id)?.grades?.[i]?short(c.id).grades[i]+' / 5':'Unrated']),['Interview notes',c=>short(c.id)?.interviewNotes],['Strengths',c=>known(c).notes?.[0]],['Concerns',c=>known(c).notes?.[1]]].map(([label,fn])=>`<tr><th>${label}</th>${list.map(c=>`<td>${esc(fn(c)??'Unknown')||'Unknown'}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div>${list.slice(1).map(c=>paths(list[0].id,c.id)).join('')}${btn('resetCompare','Clear comparison')}`);
 }
 
@@ -736,7 +868,8 @@ function firmPage(){
   const count=[firm.side,firm.experience,firm.source,firm.availability,firm.years!==5,!firm.scheme,!firm.connections,!firm.cycle,firm.showCurrent,firm.caller].filter(Boolean).length;
   const check=(k,label)=>`<label><input type="checkbox" id="firm-${k}" ${firm[k]?'checked':''}>${label}</label>`;
   return heading('Search firm / '+plan.name,title(target)+' search',btn('outcome','Log actual hire')+btn('scheme','Team philosophy')+btn('compareNow','Compare ('+compare.length+')'))+
-  `<article><div class="filters">${field('Position',roleSelect('target',target))}
+  `<article><div class="row process-tip"><span>Check each profile, compare candidates and shortlist your picks for interviews.</span>${btn('openList','Shortlist ('+plan.short.length+') '+icon('right',14),'','link')}</div>
+  <div class="filters">${field('Position',roleSelect('target',target))}
   ${disclosure('firmFilters','Search options',count)}<div class="extra-fields" id="firmFilters">
   ${field('Background',select('firm-side',Object.entries({'':'Any background',off:'Offense',def:'Defense',st:'Special teams'}),firm.side))}
   ${field('Experience',select('firm-experience',[['','All experience'],['prior','Held this role'],['first','No recorded prior role']],firm.experience))}
@@ -759,11 +892,11 @@ function firmPage(){
 }
 
 // Scenarios and printable review
-function planForm(kind='current'){
-  const quick=read('csb:staff:'+team);
-  modal('New scenario',`<form id="planForm">${field('Scenario name','<input id="planName" required maxlength="70" placeholder="e.g. Internal promotions">')}
-  ${field('Starting point',select('start',[['copy','Duplicate active plan'],['current','Latest team roster'],['blank','Empty staff'],...(quick?[['quick','Copy Quick Build staff']]:[])],kind))}
-  <p>Changes stay separate. Existing scenarios and Quick Build will be preserved.</p><button class="primary">Create scenario</button></form>`);
+function duplicateForm(){
+  modal('Duplicate staff',`<form id="planForm">${field('Scenario name','<input id="planName" required maxlength="70" placeholder="e.g. Internal promotions">')}
+  <p>Make a separate copy of ${esc(plan.name)}, including your shortlist and hiring reviews.</p>
+  <button class="primary">Duplicate staff</button></form>`);
+  $('#planName').focus();
 }
 function scenarios(){
   const other=book.plans[peer];
@@ -789,23 +922,24 @@ function report(){
   <p>Unassigned duties · ${Object.entries(responsibilities).filter(([k])=>!plan.assign[k]).map(([,l])=>l).join(', ')||'None'}</p>
   ${field('Decision notes',`<textarea id="memo" rows="4" placeholder="Priorities, open questions and next steps">${esc(plan.memo)}</textarea>`)}<div id="printmemo">${esc(plan.memo)}</div>
   ${Object.entries({top:'Head coach',...units}).map(([k,n])=>`<h3>${n}</h3>${rows.filter(x=>unitOf(x.jobs[0])===k).map(x=>`<div class="line"><b>${esc(x.c.n)}</b><span>${esc(jobText(x))}</span><small>${esc(dutiesOf(x.id).join(', '))} ${esc(match(x.c).join(', '))}</small></div>`).join('')||'Open'}`).join('')}
-  ${reviewReport()}<h3>Alternatives</h3>${plan.short.filter(x=>!staffRow(x.id)&&x.stage!=='Passed').map(x=>`<p>${esc(title(x.role))} · ${esc(x.snapshot.n)} · ${esc(x.priority)} · ${esc(x.stage)}</p>`).join('')||'None listed'}</article>`;
+  ${reviewReport()}${plan.short.some(x=>x.interviewNotes||x.grades?.some(Boolean))?`<h3>Interview assessments</h3>${plan.short.filter(x=>x.interviewNotes||x.grades?.some(Boolean)).map(x=>`<p><b>${esc(named(x.id))}</b> · ${esc(title(x.role))} · ${esc(staffRow(x.id)?.jobs.includes(x.role)?'Hired':x.stage)}<small>${interviewTopics.map(([t],i)=>x.grades?.[i]?t+' '+esc(x.grades[i])+'/5':'').filter(Boolean).join(' · ')}</small>${esc(x.interviewNotes)}</p>`).join('')}`:''}<h3>Alternatives</h3>${plan.short.filter(x=>!staffRow(x.id)&&x.stage!=='Passed').map(x=>`<p>${esc(title(x.role))} · ${esc(x.snapshot.n)} · ${esc(x.priority)} · ${esc(x.stage)}</p>`).join('')||'None listed'}</article>`;
 }
 
 function startSearch(role,anchor=''){
   target=role;focus=anchor;
-  Object.assign(firm,{side:'',caller:false,experience:'',source:'',connections:true});
+  Object.assign(firm,{side:'',caller:false,experience:'',source:'',availability:'',connections:true});
   go('Search firm');
 }
-function switchPlan(i){
+function switchPlan(i,openBoard=false){
   unit='all';rosterQuery='';
-  book.active=i;plan=book.plans[i];peer=i===0?1:0;focus='';compare=[];rootId='';trail=[];save();render();
+  book.active=i;plan=book.plans[i];peer=i===0?1:0;focus='';compare=[];rootId='';trail=[];save();
+  if(openBoard)go('Board');else render();
 }
 // Search in place, including while working on an assignment or a scenario.
 function chooser(role='',q='',add=false){
   adding=add;
   chooserRole=role;chooserQuery=q;returnToPicker=false;
-  modal(add||role?'Add Coach':'Find coaches & teams',`<div class="picker">
+  modal(role?'Hire · '+title(role):add?'Add Coach':'Find coaches & teams',`<div class="picker">
     <div class="findbox">${icon('search',20)}<input id="instant" type="search" autocomplete="off" aria-label="Search for coaches or teams" placeholder="Coach, team or position" value="${esc(q)}"></div>
     <div class="row picker-options">${field('Assign as',select('pickRole',[['','Current role'],...roleList.filter(([r])=>!['UPGC','URGC'].includes(r))],role))}
     ${btn('browse','All filters '+icon('right',14),'','link')}</div>
@@ -840,7 +974,7 @@ function closeMenus(except){
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeMenus();
-  if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!drawer.open&&!e.target.matches('input,select,textarea,[contenteditable]')&&plan){
+  if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!drawer.open&&page!=='Start'&&!e.target.matches('input,select,textarea,[contenteditable]')&&plan){
     e.preventDefault();chooser();
   }
   if(e.target.id==='instant'&&['Enter','ArrowDown'].includes(e.key)){
@@ -894,16 +1028,22 @@ function handle(a,id,role){
     case 'staffMine':setStaffTeam('NFL:'+team);break;
     case 'staffOf':staffTeam=id;go('Staffs');break;
     case 'unit':unit=id;refreshList();document.querySelector('#units .active').focus({preventScroll:true});break;
-    case 'new':planForm('copy');break;
-    case 'newCopy':planForm('copy');break;
-    case 'blank':planForm('blank');break;
+    case 'guide':showGuide();break;
+    case 'duties':showDuties();break;
+    case 'openList':filters.stage='';go('Shortlist');break;
+    case 'new':go('Start');break;
+    case 'resume':openStaff(+id);break;
+    case 'startStaff':startStaff(id);break;
+    case 'importQuick':startStaff('quick');break;
+    case 'newCopy':duplicateForm();break;
+    case 'blank':startStaff('blank');break;
     case 'undo':if(undo){book=state.teams[team]=undo;undo=null;switchPlan(book.active);notice('Restored previous plan state')}break;
 
     case 'review':{
       const c=person(id);if(!c)return notice('Coach no longer in directory.');
       const r=role||roleFor(c);
       edit(id,staffRow(id)?.jobs.includes(r)?'':r);
-      drawer.querySelectorAll('.review details').forEach(el=>el.open=true);break;
+      drawer.querySelectorAll('.review > details').forEach(el=>el.open=true);break;
     }
     case 'edit':edit(id,returnToPicker?chooserRole:'');break;
     case 'search':startSearch(id);break;
@@ -964,6 +1104,15 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const {id,value,checked,type}=e.target;
   if(id.startsWith('review-'))return checkOffer();
+  if(id==='stage'&&value==='Interview'){$('.scorecard').open=true;return}
+  if(id==='guideMode'){
+    checkpoint();plan.mode=value;save();render();showGuide();$('#guideMode').focus();return;
+  }
+  if(e.target.matches('[data-stage]')){
+    const x=short(e.target.dataset.stage);
+    if(x){checkpoint();x.stage=value;save();render();notice(named(x.id)+' · '+value)}
+    return;
+  }
   if(['day','mode','cycle'].includes(id)){
     if(!value)return render();
     checkpoint();plan.cycle=cycleOf(plan);plan[id]=id==='cycle'?+value:value;
@@ -975,8 +1124,8 @@ document.addEventListener('change',e=>{
     return;
   }
   if(e.target.name==='off'||e.target.name==='def')$('#preset-'+e.target.name).value='';
-  if(id==='pickRole'){chooserRole=value;suggest();return}
-  if(id==='team')return setTeam(value);
+  if(id==='pickRole'){chooserRole=value;$('#dialogtitle').textContent=value?'Hire · '+title(value):adding?'Add Coach':'Find coaches & teams';suggest();return}
+  if(id==='team')return setTeam(value,page!=='Start'&&state.teams[value]?.plans.length?'Board':'Start');
   if(id==='staffTeam')return setStaffTeam(value);
   if(id==='staffFind'){const hit=staffTeams().find(t=>t[1].toLowerCase()===value.trim().toLowerCase());if(hit)return setStaffTeam(hit[0]);return}
   if(id==='plan')return switchPlan(+value);
@@ -1016,8 +1165,11 @@ drawer.addEventListener('submit',e=>{
       checkpoint();
       const entry=short(id)||{id,snapshot:snap(person(id))};
       if(!short(id))plan.short.push(entry);
-      Object.assign(entry,{role:$('#position').value,stage:$('#stage').value,priority:$('#priority').value,next:fd.get('next')});
-      finish('Shortlist updated');break;
+      Object.assign(entry,{grades:interviewTopics.map((_,i)=>$('#grade'+i).value),interviewNotes:fd.get('interviewNotes'),role:$('#position').value,stage:$('#stage').value,priority:$('#priority').value,next:fd.get('next')});
+      if(e.submitter?.value==='review'){
+        save();render();handle('review',id,entry.role);
+      }else finish('Shortlist updated');
+      break;
     }
     case 'jobForm':{
       const jobs=selectedJobs(),c=person(id);
@@ -1029,12 +1181,13 @@ drawer.addEventListener('submit',e=>{
       for(const r of jobs.filter(r=>leads.includes(r))){
         const old=pick(plan,r);if(old&&old.id!==id)remove(old.id);
       }
-      let x=staffRow(id);
+      let x=staffRow(id);const wasOnStaff=!!x;
       if(!x){x={id,snapshot:snap(c)};plan.staff.push(x)}
       if(jobs.join()!==x.jobs?.join())delete x.original;
       x.jobs=jobs;
       finish(c.n+' · '+jobs.map(title).join(' / '));
-      if(jobs.includes('HC')){focus=id;target='OC';if(page!=='Board')go('Board')}
+      if(jobs.includes('HC')){focus=id;target='OC'}
+      if(page!=='Board'&&(!wasOnStaff||jobs.includes('HC')))go('Board');
       break;
     }
     case 'renameForm':
@@ -1046,10 +1199,7 @@ drawer.addEventListener('submit',e=>{
       }
       checkpoint();
       if(form.id==='renameForm'){plan.name=name;finish('Renamed scenario');break}
-      const kind=$('#start').value;
-      let p;try{p=kind==='copy'?{...copy(plan),name}:newPlan(name,kind)}catch(err){
-        form.insertAdjacentHTML('beforeend','<p class="alert">'+esc(err.message)+'</p>');return
-      }
+      const p={...copy(plan),name};
       const prev=book.active;
       book.plans.push(p);switchPlan(book.plans.length-1);peer=prev;go('Board');notice('Created '+name);break;
     }
@@ -1067,7 +1217,8 @@ async function init(){
   roleList=data.roles.map(r=>[r.k,r.n]);
   ({people,year,edges}=directory(data,hist,sources));
   events=transitions(people,year);
-  setTeam(team,true);
+  const view=params.get('view');
+  setTeam(team,pages.includes(view)?view:'Start');
 
 }
 init().catch(err=>{console.error(err);app.innerHTML='<p>Unable to open the coaching workspace. <a href="">Try again</a></p>'});

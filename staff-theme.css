@@ -373,3 +373,109 @@ footer.wrap{margin:28px auto;padding-top:16px}
  .filters .extra-fields{display:grid;flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 }
 @media(max-width:365px){.jump-links{gap:10px}.jump-links button{font-size:12px}}
+
+/* Choose a roster before entering the planning workspace. */
+#lookup[hidden]+.site-menu{margin-left:auto}
+main[data-page="Start"],main[data-page="Start"]~footer{max-width:900px}
+main[data-page="Start"]{padding-top:clamp(28px,6vh,65px);text-align:center}
+main[data-page="Start"]~footer{display:none}
+main[data-page="Start"] h1{font:900 clamp(30px,4vw,42px)/1.12 var(--cond);letter-spacing:-.03em}
+.team-choice{width:fit-content;max-width:100%;margin:24px auto 28px;border:1px solid #d4d6db;background:white;border-radius:12px;padding:10px 20px 10px 14px;text-align:left;position:relative}
+.team-choice .logo{width:55px;height:55px}
+.team-choice .club{gap:12px}
+.team-choice .switcher{position:static}
+.team-choice .switcher b{font-size:24px}
+.team-choice .switcher b svg{margin-left:15px;flex:none}
+.team-choice select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;font-size:16px}
+.team-choice:hover,.team-choice:focus-within{border-color:#1865aa}
+.starting-options{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.start-card{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0;padding:0;border:0;border-radius:15px;box-shadow:0 1px 4px #1112;overflow:hidden;min-width:0}
+.start-card:hover,.start-card:focus-visible{box-shadow:0 4px 16px #10182820,0 0 0 2px var(--red);background:white}
+.start-card>svg{margin-right:18px;color:var(--red);stroke-width:2.5}
+.start-art{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:center;position:relative;height:158px;overflow:hidden;color:#fff;
+ background:linear-gradient(118deg,transparent 24%,#ffffff09 24% 34%,transparent 34% 70%,#ffffff0c 70% 78%,transparent 78%),linear-gradient(120deg,color-mix(in srgb,var(--team) 62%,#111319),var(--team))}
+.start-art:before{content:'';position:absolute;inset:0;background:radial-gradient(#fff3 1px,transparent 1px) 0 0/6px 6px;mask-image:linear-gradient(60deg,#000,transparent 40%,transparent 70%,#000)}
+.start-art .avatar{width:36%;height:78%;font:800 23px var(--cond);color:white;background:none}
+.start-art .avatar.has-photo{filter:drop-shadow(0 2px 7px #0004)}
+.start-art .avatar:nth-child(2){width:43%;height:94%;z-index:1;margin-inline:-13%}
+.start-art:has(.avatar:not(.has-photo)) .avatar{margin:0;width:31%}
+.start-art:has(.avatar:not(.has-photo)) .avatar:not(.has-photo)>span{background:#ffffff24;border-radius:50%;padding:12px}
+.start-art svg{margin:auto;max-width:72%;max-height:76%}
+.blank .start-art{background:linear-gradient(118deg,transparent 24%,#ffffff06 24% 34%,transparent 34% 70%,#ffffff08 70% 78%,transparent 78%),linear-gradient(125deg,#191c23,#404652)}
+.start-text{display:block;padding:21px}
+.start-text strong{display:block;font-size:21px;letter-spacing:-.025em;font-weight:800;color:var(--ink)}
+.start-text small{font-size:14px;font-weight:400;margin-top:6px}
+.saved-staffs{margin-top:25px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px 5px}
+.saved-staffs h2{margin:0 0 10px;font-size:17px}
+.saved-staffs button{border:0;border-top:1px solid var(--line);border-radius:0;gap:12px;padding:12px 0;text-align:left;color:#165ea5;width:100%}
+.saved-staffs button span{flex:1;color:var(--ink);font-size:15px;overflow-wrap:anywhere}
+.saved-staffs button small{font-size:13px;font-weight:400;margin-top:2px}
+.saved-staffs button svg:first-child{color:var(--muted)}
+.start-note{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);margin:24px auto 10px;font-size:13px}
+@media(max-width:660px){
+ .starting-options{grid-template-columns:1fr;gap:14px}
+ .team-choice{margin:18px auto 22px;padding:8px 12px}
+ .team-choice .switcher b{font-size:21px;gap:3px}
+ .team-choice .switcher b svg{margin-left:5px}
+ .team-choice .logo{width:44px;height:44px}
+ .start-card{grid-template-columns:28% 1fr auto;border-radius:12px}
+ .start-card>svg{margin-right:8px;width:18px}
+ .start-art{grid-column:1;height:100%;min-height:118px}
+ .start-art .avatar:not(:nth-child(2)){display:none}
+ .start-art .avatar:nth-child(2),.start-art:has(.avatar:not(.has-photo)) .avatar:nth-child(2){width:121%;height:98%}
+ .start-art:has(.avatar:only-child) .avatar{display:grid;width:100%}
+ .start-art svg{max-width:98%}
+ .start-text{padding:15px 7px 15px 13px}
+ .start-text strong{font-size:18px}
+ .start-text small{font-size:13px}
+ .start-note{font-size:12px;margin-top:18px}
+ .saved-staffs{margin-top:17px;padding:14px 14px 4px}
+ .saved-staffs button{gap:6px}
+ .saved-staffs button svg:first-child{display:none}
+ .plan-switch .new-scenario{width:auto;padding:4px 8px}
+ .plan-switch .new-scenario span{display:inline}
+ .scenario em{max-width:31vw}
+}
+
+
+.guide{display:flex;align-items:center;gap:18px;background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--line)}
+.guide>div{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:18px}
+.guide small,.guide-steps small,.mode-choice small{font-size:13px;font-weight:400;margin-top:2px}
+.guide .plan-link{color:#165ea5;padding:0;gap:7px;border:none}
+.guide .next-link{color:#165ea5;border-color:#d2dfed;border-radius:20px;background:#f4f9ff;min-width:98px}
+.guide .next-link:hover{background:#e5effb}
+.mode-choice{padding:14px 16px;background:#f5f6f8;border-radius:10px;margin:16px 0}
+.mode-choice small{margin-top:9px}
+.guide-steps button{width:100%;border-radius:0;border-width:0 0 1px;gap:14px;text-align:left;padding:16px 2px;font-size:15px}
+.guide-steps button span:nth-child(2){flex:1}
+.step-no{display:grid;place-items:center;font-weight:700;background:#eff1f4;border-radius:50%;width:30px;height:30px}
+.done .step-no{color:#17633e;background:#d9f4e2}
+.guide-steps button>svg{color:#1261ad}
+.process-tip{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}
+.process-tip button.link{min-height:18px;padding:0}
+#jobForm .process-tip{padding:10px 12px;background:#eff5ff;border-radius:8px;color:#344663}
+.stages select{width:auto;font-size:13px;min-height:34px;padding:6px 8px;margin:0}
+.candidate .stages{margin:8px 0 0}
+#jobForm #checks .pending{border:none;padding:0 0 6px;font-size:13px}
+@media(max-width:660px){
+ .guide{display:grid;grid-template-columns:1fr auto;gap:7px 10px;padding:10px 13px 13px;margin-bottom:12px}
+ .guide .plan-link{justify-self:start}
+ .guide .next-link{min-height:32px;padding:6px 10px;grid-area:1/2}
+ .guide>div{grid-column:1/-1;padding:0;border:0}
+ .guide small{font-size:12px}
+ .guide-steps button{gap:10px}
+ .guide-steps button b{font-size:14px}
+ .process-tip{font-size:12px}
+ .panel .candidate .line .actions{flex-wrap:wrap}
+}
+
+.vacant button,.leaders .lead-face{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
+#candidate .scorecard{margin:14px 0;padding:12px 0;border-block:1px solid var(--line)}
+.scorecard .question{display:grid;grid-template-columns:40% 1fr;align-items:center;gap:16px;margin:14px 0}
+.scorecard .question small{font-size:13px}
+.scorecard .question select{font-size:14px;padding:8px 4px}
+@media(max-width:365px){
+ .guide .next-link{font-size:12px;padding-inline:8px}
+ .panel .candidate .line .actions button{padding-inline:6px}
+ .guide .plan-link{gap:4px;font-size:12px}
+}
