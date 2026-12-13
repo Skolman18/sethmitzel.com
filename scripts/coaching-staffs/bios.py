@@ -21,6 +21,9 @@ import re
 import sys
 import time
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from career_tidy import tidy_career
+
 B = pathlib.Path(__file__).parent
 ROOT = B.parents[1]
 sys.path.insert(0, str(B))
@@ -584,6 +587,10 @@ def main():
             bios[n] = v['src']
             added += 1
     hist['bios'] = bios
+    for n in list(careers):                 # last cleanup: no half-parsed schools, bio sentences or personal details in any career
+        careers[n] = tidy_career(careers[n])
+        if not careers[n]:
+            careers.pop(n)
     hist_f.write_text(json.dumps(hist, separators=(',', ':'), ensure_ascii=False))
     log(f'Merged {added} careers from team bios / Grokipedia into coaching-history.json '
         f'({sum(1 for n in people if careers.get(n))} of {len(people)} coaches now have a career on file)')
