@@ -41,7 +41,7 @@ export const tendencies = {
 };
 const room = [
   [/quarterbacks?\b/i,'QB'],[/running backs?\b/i,'RB'],[/wide receivers?/i,'WR'],[/tight ends?/i,'TE'],
-  [/offensive line\b/i,'OL'],[/defensive line\b/i,'DL'],[/linebackers?/i,'LB'],
+  [/offensive line\b/i,'OL'],[/defensive tackles?\b|interior defensive/i,'DT'],[/defensive ends?\b/i,'DE'],[/defensive line\b/i,'DL'],[/linebackers?/i,'LB'],
   [/defensive backs|secondary/i,'DB'],[/safeties/i,'S'],[/cornerbacks/i,'CB'],[/nickels/i,'NB'],
   [/game management/i,'GM'],[/pass(ing)? game coordinator/i,'PGC'],[/run(ning)? game coordinator/i,'RGC']
 ];
@@ -55,6 +55,7 @@ export function duties(c) {
       if(!out.includes(role) && !(['EDGE','ILB'].includes(c.r)&&role==='LB')) out.push(role);
     }
   }
+  if(out.some(r=>r==='DE'||r==='DT') && !out.includes('DL')) out.push('DL');   // an ends or tackles coach covers the defensive line room
   return out;
 }
 export function job(title='',history=[]){

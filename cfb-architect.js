@@ -1,6 +1,6 @@
 import {groups,schemes,templates,philosophyMatch} from './architect-philosophy.js';
 import {modes,statuses,assess as assessAny,reviewOf,reviewKey,modeOf,cycleOf,today} from './architect-hiring.js?v=2';
-import {TEAMS,NON_CALLERS,leads,units,group,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js?v=3';
+import {TEAMS,NON_CALLERS,leads,units,group,tendencies,duties,job,norm,directory,transitions,model} from './architect-data.js?v=4';
 const $=s=>document.querySelector(s), app=$('#app'), drawer=$('#drawer');
 const esc=x=>String(x??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const opt=(v,l,current)=>`<option value="${esc(v)}" ${v===current?'selected':''}>${esc(l)}</option>`;

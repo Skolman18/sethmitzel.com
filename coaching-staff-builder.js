@@ -296,7 +296,7 @@
       if (TOP.includes(c.r) && !staff[c.r]) staff[c.r] = snap(c);
       else if (staff.slots.length < MAX_SLOTS) {
         const role=TOP.includes(c.r)?'AHC':c.r;
-        const position=/defensive backs?|secondary/i.test(c.t)?'DB':/safeties/i.test(c.t)?'S':/cornerbacks?/i.test(c.t)?'CB':/linebackers?/i.test(c.t)?'LB':/defensive line/i.test(c.t)?'DL':/quarterbacks?/i.test(c.t)?'QB':/offensive line/i.test(c.t)?'OL':/tight ends?/i.test(c.t)?'TE':/running backs?/i.test(c.t)?'RB':/wide receivers?/i.test(c.t)?'WR':'';
+        const position=/defensive backs?|secondary/i.test(c.t)?'DB':/safeties/i.test(c.t)?'S':/cornerbacks?/i.test(c.t)?'CB':/linebackers?/i.test(c.t)?'LB':/defensive tackles?/i.test(c.t)?'DT':/defensive ends?/i.test(c.t)?'DE':/defensive line/i.test(c.t)?'DL':/quarterbacks?/i.test(c.t)?'QB':/offensive line/i.test(c.t)?'OL':/tight ends?/i.test(c.t)?'TE':/running backs?/i.test(c.t)?'RB':/wide receivers?/i.test(c.t)?'WR':'';
         const also=c.game&&(role===c.game.code?position:c.game.code);
         staff.slots.push(Object.assign(snap(c), {role},also&&alsoOptions(role).includes(also)?{also}:{}));
       }
@@ -316,7 +316,7 @@
   // An NFL coach can leave for a college job: the anti-tampering rules govern NFL clubs hiring from each other, and
   // coaches regularly quit or get released to go to college (any contract buyout gets settled).
   const LEVEL = { HC: 5, OC: 4, DC: 4, STC: 4, AHC: 3, ASSOC: 3, AOC: 3, ADC: 3, PGC: 3, RGC: 3, DPGC: 3, DRGC: 3,
-    QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
+    QB: 2, RB: 2, WR: 2, TE: 2, OL: 2, DL: 2, DE: 2, DT: 2, EDGE: 2, ILB: 2, LB: 2, DB: 2, CB: 2, S: 2, NB: 2, PRS: 2, SOA: 2, SDA: 2, SC: 2 };
   const lvl = k => LEVEL[k] || 1;
   // NFL coordinators who don't call plays in 2026 (their head coach does). For them, the same title WITH play-calling is a promotion.
   // Every other NFL OC and DC calls plays, so another OC/DC job is a lateral move he can't make.
@@ -402,7 +402,7 @@
     const openTop = r => !staff[r] && canTake(c, r);
     const slotsLeft = staff.slots.length < MAX_SLOTS;
     const coordFor = { off: 'OC', def: 'DC', st: 'STC' }[side];
-    const stepUp = { OL: 'RGC', RB: 'RGC', TE: 'RGC', QB: 'PGC', WR: 'PGC', SOA: 'PGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC', PRS: 'DRGC',
+    const stepUp = { OL: 'RGC', RB: 'RGC', TE: 'RGC', QB: 'PGC', WR: 'PGC', SOA: 'PGC', DL: 'DRGC', DE: 'DRGC', DT: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC', PRS: 'DRGC',
       DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', SDA: 'DPGC' }[c.r];
     const head = { AQB: 'QB', ARB: 'RB', AWR: 'WR', ATE: 'TE', AOL: 'OL', ADL: 'DL', ALB: 'LB', ADB: 'DB' }[c.r];
     if (c.src !== 'nfl' || c.team === view.team && c.src === HOME) {
@@ -423,7 +423,7 @@
   // NFL assistants often carry two titles, but only one of them is a position room: "Pass Game Coordinator /
   // Defensive Backs", "Assistant Head Coach / Offensive Coordinator", "Offensive Coordinator / Quarterbacks".
   // A coach never runs two rooms (no DBs + DL), and a title bump stays on his side of the ball.
-  const OFF_POS = ['QB', 'RB', 'WR', 'TE', 'OL'], DEF_POS = ['DL', 'EDGE', 'ILB', 'LB', 'DB', 'CB', 'S', 'NB'];
+  const OFF_POS = ['QB', 'RB', 'WR', 'TE', 'OL'], DEF_POS = ['DL', 'DE', 'DT', 'EDGE', 'ILB', 'LB', 'DB', 'CB', 'S', 'NB'];
   const BUMP_ANY = ['AHC', 'ASSOC'], BUMP_OFF = ['AOC', 'PGC', 'RGC', 'PGS'], BUMP_DEF = ['ADC', 'DPGC', 'DRGC'];
   function alsoOptions(role) {
     if (role === 'OC') return [...BUMP_ANY, ...OFF_POS];
@@ -466,7 +466,7 @@
 
   // ---------- Render: staff ----------
   // the usual bump for each room: pass-game rooms get the pass game title, run-game rooms the run game title
-  const BUMP_PREF = { QB: 'PGC', WR: 'PGC', TE: 'PGC', RB: 'RGC', OL: 'RGC', DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', DL: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC' };
+  const BUMP_PREF = { QB: 'PGC', WR: 'PGC', TE: 'PGC', RB: 'RGC', OL: 'RGC', DB: 'DPGC', CB: 'DPGC', S: 'DPGC', NB: 'DPGC', DL: 'DRGC', DE: 'DRGC', DT: 'DRGC', EDGE: 'DRGC', ILB: 'DRGC', LB: 'DRGC' };
   // a job he can only take with a title bump (a lateral move made into a promotion), or ''
   const bumpFor = (c, k) => !TOP.includes(k) && blockReason(c, k) ? alsoOptions(k).filter(a => !OFF_POS.includes(a) && !DEF_POS.includes(a)).sort((x, y) => (x !== BUMP_PREF[k]) - (y !== BUMP_PREF[k]) || BUMP_ANY.includes(x) - BUMP_ANY.includes(y)).find(a => !blockReason(c, k, false, a)) || '' : '';
   function roleSelect(cur, attrs, { top = true, coach = null, bump = false } = {}) {
@@ -1700,9 +1700,9 @@
   // and (college) coordinators who coach that room. Another NFL team's coach at the same job is lateral and is
   // filtered out by the hiring rules.
   const POS_GROUP = { QB: ['QB', 'AQB', 'PGC'], RB: ['RB', 'ARB', 'RGC'], WR: ['WR', 'AWR', 'PGC'], TE: ['TE', 'ATE', 'RGC', 'PGC'], OL: ['OL', 'AOL', 'RGC'],
-    DL: ['DL', 'ADL', 'EDGE', 'PRS', 'DRGC'], LB: ['LB', 'ILB', 'EDGE', 'ALB', 'AOLB', 'DRGC'], DB: ['DB', 'CB', 'S', 'NB', 'ADB', 'DPGC'] };
+    DL: ['DL', 'DE', 'DT', 'ADL', 'EDGE', 'PRS', 'DRGC'], DE: ['DE', 'DL', 'ADL', 'EDGE', 'PRS', 'DRGC'], DT: ['DT', 'DL', 'ADL', 'DRGC'], LB: ['LB', 'ILB', 'EDGE', 'ALB', 'AOLB', 'DRGC'], DB: ['DB', 'CB', 'S', 'NB', 'ADB', 'DPGC'] };
   const CFB_COORD_POS = { QB: /quarterback/i, WR: /receiver/i, TE: /tight end/i, RB: /running back/i, OL: /offensive line/i,
-    DL: /defensive line|tackles|defensive ends/i, LB: /linebacker/i, DB: /secondary|safet|cornerback|defensive back/i };
+    DL: /defensive line|tackles|defensive ends/i, DE: /defensive ends?|defensive line/i, DT: /defensive tackles?|interior|defensive line/i, LB: /linebacker/i, DB: /secondary|safet|cornerback|defensive back/i };
   const BIG_CONF = new Set(['SEC', 'Big Ten', 'ACC', 'Big 12', 'Independent']);
   // programs whose assistants NFL teams actually poach, roughly by recent results
   const TOP_PROGRAMS = ['Ohio State', 'Georgia', 'Indiana', 'Oregon', 'Texas', 'Notre Dame', 'Alabama', 'Penn State', 'Michigan', 'Ole Miss',
