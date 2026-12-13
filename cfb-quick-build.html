@@ -29,7 +29,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css?v=118">
-<link rel="stylesheet" href="coaching-staff-builder.css?v=52">
+<link rel="stylesheet" href="coaching-staff-builder.css?v=53">
 <style>
   .csb-architect { font: 700 13px/1.2 var(--cond); color: white; text-decoration: none; padding: 9px 12px; margin-left: 12px; border: 1px solid #686971; border-radius: 4px; }
   .csb-architect:hover { background: #35353b; }
@@ -71,7 +71,7 @@
       <div class="csb-team-logo" id="csb-team-logo"></div>
       <div class="csb-team-pick">
         <label for="csb-team">Building the staff for</label>
-        <select id="csb-team"></select>
+        <span class="csb-team-box"><span class="csb-team-face" id="csb-team-face" aria-hidden="true"></span><select id="csb-team"></select></span>
       </div>
       <div class="csb-team-actions">
         <button class="csb-btn csb-btn-ghost" data-act="load-current">Use current staff</button>
@@ -193,7 +193,7 @@
 <div class="csb-toast" id="csb-toast" role="status"></div>
 
 <script src="coach-history.js"></script>
-<script src="coaching-staff-builder.js?v=74"></script>
+<script src="coaching-staff-builder.js?v=75"></script>
 <script>
   // Forward the selected franchise without changing the Quick Build save or URL.
   document.querySelectorAll('.csb-architect:not(.csb-cfb)').forEach(link => {

@@ -40,7 +40,11 @@
   const logoDark = a => CFBM && H[a] ? cfbLogo(a) : `https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500-dark/${ESPN[a] || a.toLowerCase()}.png&h=160&w=160`;
   const darkImg = (a, cls) => `<img${cls ? ` class="${cls}"` : ''} src="${logoDark(a)}" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${logo(a)}'}else{this.style.visibility='hidden'}">`;
   // college logos: ESPN team ids, looked up by our school names (coaching-cfb-logos.json, refreshed by a GitHub Action)
-  let CFB_ID = {};
+  let CFB_ID = {}, CFB_COLOR = {};
+  // college colors: ESPN's primary/alternate colors per school (same file); white or black alternates fall back to a darker/lighter primary
+  function colorCFB() {
+    Object.values(H).forEach(x => { const c = CFB_COLOR[x.a]; if (c && c[0]) { x.bg = c[0]; x.bg2 = c[1] || c[0]; } });
+  }
   const cfbLogo = t => CFB_ID[t] ? `https://a.espncdn.com/combiner/i?img=/i/teamlogos/ncaa/500/${CFB_ID[t]}.png&h=96&w=96` : '';
   const initials = t => school(t).split(' ').map(w => w[0]).join('').slice(0, 3);
   // a school's logo, or its initials if we don't have the logo (or it fails to load)
@@ -184,6 +188,7 @@
       const city = school(tm.t), name = tm.t.slice(city.length).trim() || tm.t;
       H[tm.t] = { a: tm.t, city, name, bg: '#2b2e33', bg2: '#9aa0a6', full: tm.t, conf: tm.c };
     });
+    if (CFBM) colorCFB();
   }
   function add(c) {
     c.game=CoachHistory.resolve(c.r,c.t,recordFor(c)?.evidence);
@@ -764,15 +769,16 @@
   // the team name shrinks until it fits its box ("Washington Commanders" on a laptop), never below a readable size
   const fitCanvas = document.createElement('canvas').getContext('2d');
   function fitTeamSelect() {
-    const sel = $('#csb-team'); if (!sel || !sel.options.length) return;
-    sel.style.fontSize = '';
-    const cs = getComputedStyle(sel);
-    const room = sel.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+    const sel = $('#csb-team'), face = $('#csb-team-face'); if (!sel || !face || !sel.options.length) return;
     const text = (sel.options[sel.selectedIndex] || {}).text || '';
+    face.textContent = text;
+    face.style.fontSize = '';
+    const cs = getComputedStyle(face);
+    const room = face.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
     let size = parseFloat(cs.fontSize);
     const width = sz => { fitCanvas.font = `${cs.fontWeight} ${sz}px ${cs.fontFamily}`; return fitCanvas.measureText(cs.textTransform === 'uppercase' ? text.toUpperCase() : text).width + (parseFloat(cs.letterSpacing) || 0) * text.length; };
     while (size > 16 && width(size) > room) size -= 1;
-    sel.style.fontSize = size + 'px';
+    face.style.fontSize = size + 'px';
   }
   window.addEventListener('resize', () => fitTeamSelect());
   if (document.fonts) document.fonts.ready.then(() => fitTeamSelect());
@@ -827,7 +833,7 @@
     const can = ['HC', 'OC', 'DC', 'STC'].filter(r => canTake(c, r) && (r === 'HC' || !mySide || roleSide(r) === mySide || (mySide === 'S' && r === 'STC'))).map(r => ROLE[r].n);
     const why = view.team ? ['HC', 'OC', 'DC'].map(r => blockReason(c, r)).find(Boolean) : '';
     const list = stints(c);
-    const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? '#2b2e33' : '#151516';
+    const color = c.src === 'nfl' ? T[c.team].bg : c.src === 'cfb' ? ((CFB_COLOR[c.team] || [])[0] || '#2b2e33') : '#151516';
     const photo = !namesake(c) && (c.src === 'nfl' || EXTRA_NAMES.has(c.n)) ? (PHOTOS[c.n] || '') : '';
     if (!photo && hasLocal(c)) loadLocalPhoto(c.n);
     const art = c.src === 'nfl' ? darkImg(c.team)
@@ -2121,6 +2127,8 @@
   }
   fetch('coaching-cfb-logos.json?v=' + Math.floor(Date.now() / 3.6e6)).then(r => r.ok ? r.json() : {}).then(m => {
     CFB_ID = (m && m.ids) || {};
+    CFB_COLOR = (m && m.colors) || {};
+    if (CFBM) colorCFB();
     if (D) { render(); renderBank(); if (!$('#csb-wiz').hidden) renderWiz(); }
   }).catch(() => {});
   // headshot URLs, then the small manifest of local cutout files (name -> photos/<slug>.webp)

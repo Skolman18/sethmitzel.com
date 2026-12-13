@@ -33,9 +33,12 @@
 .csb-team-logo span { font: 800 1.1rem/1 var(--cond); color: var(--ink); }
 .csb-team-pick { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .csb-team-pick label { font: 700 .72rem/1 var(--cond); text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
-.csb-team-pick select { appearance: none; -webkit-appearance: none; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") no-repeat right 4px center; color: #fff; border: 0; border-bottom: 2px solid rgba(255,255,255,.35); font: 800 clamp(1.4rem, 3vw, 2rem)/1.15 var(--cond); text-transform: uppercase; padding: 2px 28px 3px 0; cursor: pointer; max-width: 100%; }
-.csb-team-pick select option { color: var(--ink); background: #fff; font: 500 1rem var(--body); text-transform: none; }
-.csb-team-pick select:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.csb-team-box { position: relative; display: block; min-width: 0; max-width: 100%; }
+/* the big team name is a plain label; the real <select> sits invisibly on top at normal size, so the list that opens is regular size */
+.csb-team-pick select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; font: 500 16px var(--body); cursor: pointer; }
+.csb-team-face { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3C/svg%3E") no-repeat right 4px center; color: #fff; border: 0; border-bottom: 2px solid rgba(255,255,255,.35); font: 800 clamp(1.4rem, 3vw, 2rem)/1.15 var(--cond); text-transform: uppercase; padding: 2px 28px 3px 0; cursor: pointer; max-width: 100%; }
+.csb-team-pick select option { color: var(--ink); background: #fff; font: 500 16px var(--body); text-transform: none; }
+.csb-team-box:has(select:focus-visible) .csb-team-face { outline: 2px solid #fff; outline-offset: 3px; }
 .csb-team-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---- buttons ---- */
@@ -183,7 +186,7 @@
   .csb-team-logo span { font-size: .8rem; }
   .csb-team-pick { flex: 1; }
   .csb-team-pick label { font-size: .6rem; }
-  .csb-team-pick select { font-size: 1.2rem; width: 100%; }
+  .csb-team-face { font-size: 1.2rem; }
   .csb-team-pick { flex: 1 1 0; }
   .csb-team-actions { flex: 1 0 100%; display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; margin: 0; }
   .csb-team-actions .csb-btn { padding: 9px 4px; font-size: .72rem; border-radius: 6px; }
@@ -1003,15 +1006,15 @@ button.csb-gp-row { width: 100%; border: 0; background: none; cursor: pointer; f
 
 /* ---------- team picker: text sits inside its box with room on both sides ---------- */
 @media (min-width: 761px) {
-  .csb-team-pick select { padding: 4px 40px 5px 12px; margin-left: -12px; background-position: right 12px center; border: 1px solid transparent; border-bottom: 2px solid rgba(255,255,255,.35); min-width: 0; max-width: min(100%, 460px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(1.3rem, 2.3vw, 1.85rem); }
-  .csb-team-pick select:hover { border-color: rgba(255,255,255,.35); }
-  .csb-team-pick select:focus, .csb-team-pick select:focus-visible { outline: 0; border: 1px solid #fff; }
+  .csb-team-box { margin-left: -12px; }
+  .csb-team-face { padding: 4px 40px 5px 12px; background-position: right 12px center; border: 1px solid transparent; border-bottom: 2px solid rgba(255,255,255,.35); min-width: 0; max-width: min(100%, 460px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(1.3rem, 2.3vw, 1.85rem); }
+  .csb-team-box:hover .csb-team-face { border-color: rgba(255,255,255,.35); }
+  .csb-team-box:focus-within .csb-team-face { outline: 0; border: 1px solid #fff; }
   .csb-team-pick label { padding-left: 0; }
-  .csb-team-pick select option { font-size: 1rem; padding: 4px 8px; }
 }
 @media (min-width: 761px) {
   .csb-team-pick { flex: 0 1 440px; }
-  .csb-team-pick select { width: 100%; max-width: none; }
+  .csb-team-face { max-width: none; }
 }
 
 /* search: jump straight to a team's staff */
