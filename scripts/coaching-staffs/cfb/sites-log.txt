@@ -1,8 +1,9 @@
-2026-12-12 19:49 UTC: 179 of 189 schools updated from official sites
+2026-12-13 02:09 UTC: 178 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: page at https://emueagles.com/sports/football/roster lists none of the coaches we know are there (0 of 3); not trusted
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
+KEPT  Harvard Crimson: only 0 coaches read, no head coach at https://gocrimson.com/sports/football/coaches
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/roster lists none of the coaches we know are there (1 of 12); not trusted
 KEPT  Miami Hurricanes: only 0 coaches read, no head coach at https://miamihurricanes.com/sports/football/coaches
@@ -89,7 +90,6 @@ OK    Fresno State Bulldogs: 18 coaches from https://gobulldogs.com/sports/footb
 OK    Georgia Bulldogs: 50 coaches from https://georgiadogs.com/sports/football/coaches
 OK    Georgia Southern Eagles: 29 coaches from https://gseagles.com/sports/football/coaches
 OK    Georgia State Panthers: 27 coaches from https://georgiastatesports.com/sports/football/coaches
-OK    Harvard Crimson: 13 coaches from https://gocrimson.com/sports/football/coaches
 OK    Hawaii Rainbow Warriors: 19 coaches from https://hawaiiathletics.com/sports/football/coaches
 OK    Holy Cross Crusaders: 16 coaches from https://goholycross.com/sports/football/coaches
 OK    Houston Cougars: 25 coaches from https://uhcougars.com/sports/football/coaches
@@ -155,7 +155,7 @@ OK    Ohio State Buckeyes: 33 coaches from https://ohiostatebuckeyes.com/sports/
 OK    Oklahoma Sooners: 30 coaches from https://soonersports.com/sports/football/coaches
 OK    Oklahoma State Cowboys: 33 coaches from https://okstate.com/sports/football/coaches
 OK    Old Dominion Monarchs: 18 coaches from https://odusports.com/sports/football/roster
-OK    Ole Miss Rebels: 36 coaches from https://olemisssports.com/sports/football/coaches
+OK    Ole Miss Rebels: 35 coaches from https://olemisssports.com/sports/football/coaches
 OK    Oregon Ducks: 37 coaches from https://goducks.com/sports/football/coaches
 OK    Oregon State Beavers: 29 coaches from https://osubeavers.com/sports/football/coaches
 OK    Penn State Nittany Lions: 36 coaches from https://gopsusports.com/sports/football/roster
@@ -178,7 +178,7 @@ OK    South Dakota Coyotes: 19 coaches from https://goyotes.com/sports/football/
 OK    South Dakota State Jackrabbits: 21 coaches from https://gojacks.com/sports/football/coaches
 OK    South Florida Bulls: 33 coaches from https://gousfbulls.com/sports/football/coaches
 OK    Southern Illinois Salukis: 15 coaches from https://siusalukis.com/sports/football/coaches
-OK    Southern Miss Golden Eagles: 28 coaches from https://southernmiss.com/sports/football/coaches
+OK    Southern Miss Golden Eagles: 32 coaches from https://southernmiss.com/sports/football/roster
 OK    Southern Utah Thunderbirds: 17 coaches from https://suutbirds.com/sports/football/coaches
 OK    St. Thomas Tommies: 14 coaches from https://tommiesports.com/sports/football/coaches
 OK    Stanford Cardinal: 27 coaches from https://gostanford.com/sports/football/roster
@@ -205,7 +205,7 @@ OK    UNLV Rebels: 24 coaches from https://unlvrebels.com/sports/football/coache
 OK    USC Trojans: 30 coaches from https://usctrojans.com/sports/football/coaches
 OK    UTEP Miners: 19 coaches from https://utepminers.com/sports/football/coaches
 OK    UTSA Roadrunners: 25 coaches from https://goutsa.com/sports/football/roster
-OK    University of Mary Marauders: 13 coaches from https://goumary.com/sports/football/staff
+OK    University of Mary Marauders: 12 coaches from https://goumary.com/sports/football/coaches
 OK    Utah State Aggies: 27 coaches from https://utahstateaggies.com/sports/football/coaches
 OK    Utah Tech Trailblazers: 18 coaches from https://utahtechtrailblazers.com/sports/football/coaches
 OK    Utah Utes: 26 coaches from https://utahutes.com/sports/football/coaches
