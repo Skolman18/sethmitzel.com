@@ -94,6 +94,9 @@ def guess(t):
 
 def clean(t):
     t=t.strip()
+    if t.count(')')>t.count('('): t=t.replace(')','').strip(' ,')   # "Assistant Director, Football)" from a cut-off "(Football)"
+    if t.lower()=='football': t='Football Staff'
+    t=re.sub(r'^(Linebacker|Wide Receiver|Running Back|Tight End|Quarterback|Safety|Cornerback)( Coach)?$',lambda m:{'Safety':'Safeties','Running Back':'Running Backs'}.get(m.group(1),m.group(1)+'s'),t)
     t=re.sub(r'\s*/\s*','/',t)
     t=re.sub(r'(?<!Head)\s+Coach$','',t,flags=re.I)
     return t[:1].upper()+t[1:]

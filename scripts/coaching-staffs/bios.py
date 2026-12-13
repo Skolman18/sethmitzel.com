@@ -588,7 +588,7 @@ def main():
             added += 1
     hist['bios'] = bios
     for n in list(careers):                 # last cleanup: no half-parsed schools, bio sentences or personal details in any career
-        careers[n] = tidy_career(careers[n])
+        careers[n] = tidy_career(careers[n], curk.get(n, ()))
         if not careers[n]:
             careers.pop(n)
     hist_f.write_text(json.dumps(hist, separators=(',', ':'), ensure_ascii=False))
