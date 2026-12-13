@@ -1,5 +1,5 @@
 {
-"built": "2026-12-12",
+"built": "2026-12-13",
 "ids": {
 "Army Black Knights": "349",
 "Charlotte 49ers": "2429",
@@ -190,6 +190,764 @@
 "Johns Hopkins Blue Jays": "118",
 "University of Mary Marauders": "559",
 "Minot State Beavers": "568"
+},
+"colors": {
+"Army Black Knights": [
+"#000000",
+"#d3bc8d"
+],
+"Charlotte 49ers": [
+"#005035",
+"#a49665"
+],
+"East Carolina Pirates": [
+"#582c83",
+"#ffc72c"
+],
+"Florida Atlantic Owls": [
+"#003366",
+"#cc0000"
+],
+"Memphis Tigers": [
+"#004991",
+"#8e908f"
+],
+"Navy Midshipmen": [
+"#00225b",
+"#b5a67c"
+],
+"North Texas Mean Green": [
+"#068f33",
+"#ffffff"
+],
+"Rice Owls": [
+"#00205b",
+"#c1c6c8"
+],
+"South Florida Bulls": [
+"#006747",
+"#cfc493"
+],
+"Temple Owls": [
+"#a41e35",
+"#ffffff"
+],
+"Tulane Green Wave": [
+"#006747",
+"#418fde"
+],
+"Tulsa Golden Hurricane": [
+"#003595",
+"#d0b787"
+],
+"UAB Blazers": [
+"#1a5632",
+"#fdb913"
+],
+"UTSA Roadrunners": [
+"#0c2340",
+"#f15a22"
+],
+"Boston College Eagles": [
+"#8c2232",
+"#dbcca6"
+],
+"California Golden Bears": [
+"#041e42",
+"#ffc72c"
+],
+"Clemson Tigers": [
+"#f56600",
+"#ffffff"
+],
+"Duke Blue Devils": [
+"#00539b",
+"#ffffff"
+],
+"Florida State Seminoles": [
+"#782f40",
+"#ceb888"
+],
+"Georgia Tech Yellow Jackets": [
+"#b3a369",
+"#ffffff"
+],
+"Louisville Cardinals": [
+"#c9001f",
+"#ffffff"
+],
+"Miami Hurricanes": [
+"#f47423",
+"#035131"
+],
+"North Carolina Tar Heels": [
+"#7bafd4",
+"#13294b"
+],
+"NC State Wolfpack": [
+"#cc0000",
+"#ffffff"
+],
+"Pittsburgh Panthers": [
+"#003594",
+"#ffb81c"
+],
+"SMU Mustangs": [
+"#a80000",
+"#0033a1"
+],
+"Stanford Cardinal": [
+"#8c1515",
+"#ffffff"
+],
+"Syracuse Orange": [
+"#000e54",
+"#ff431b"
+],
+"Virginia Cavaliers": [
+"#232d4b",
+"#f84c1e"
+],
+"Virginia Tech Hokies": [
+"#6a2c3e",
+"#cf4520"
+],
+"Wake Forest Demon Deacons": [
+"#ceb888",
+"#2c2a29"
+],
+"Arizona Wildcats": [
+"#cc0033",
+"#003366"
+],
+"Arizona State Sun Devils": [
+"#ffc627",
+"#8c1d40"
+],
+"Baylor Bears": [
+"#154734",
+"#ffb81c"
+],
+"BYU Cougars": [
+"#0047ba",
+"#002e5d"
+],
+"Cincinnati Bearcats": [
+"#000000",
+"#e00122"
+],
+"Colorado Buffaloes": [
+"#cfb87c",
+"#000000"
+],
+"Houston Cougars": [
+"#c8102e",
+"#ffffff"
+],
+"Iowa State Cyclones": [
+"#ae192d",
+"#ffc72a"
+],
+"Kansas Jayhawks": [
+"#0051ba",
+"#e8000d"
+],
+"Kansas State Wildcats": [
+"#330a57",
+"#e2e3e4"
+],
+"Oklahoma State Cowboys": [
+"#fe5c00",
+"#000000"
+],
+"TCU Horned Frogs": [
+"#4d1979",
+"#ffffff"
+],
+"Texas Tech Red Raiders": [
+"#da291c",
+"#000000"
+],
+"UCF Knights": [
+"#000000",
+"#b4a169"
+],
+"Utah Utes": [
+"#be0000",
+"#ffffff"
+],
+"West Virginia Mountaineers": [
+"#eaaa00",
+"#002855"
+],
+"Illinois Fighting Illini": [
+"#ff5f05",
+"#13294b"
+],
+"Indiana Hoosiers": [
+"#970310",
+"#ffffff"
+],
+"Iowa Hawkeyes": [
+"#231f20",
+"#fcd116"
+],
+"Maryland Terrapins": [
+"#ce1126",
+"#ffffff"
+],
+"Michigan Wolverines": [
+"#00274c",
+"#ffcb05"
+],
+"Michigan State Spartans": [
+"#173f35",
+"#ffffff"
+],
+"Minnesota Golden Gophers": [
+"#5e0a2f",
+"#fab41c"
+],
+"Nebraska Cornhuskers": [
+"#e31937",
+"#ffffff"
+],
+"Northwestern Wildcats": [
+"#492f92",
+"#ffffff"
+],
+"Ohio State Buckeyes": [
+"#ba0c2f",
+"#a8adb4"
+],
+"Oregon Ducks": [
+"#00934b",
+"#fff41b"
+],
+"Penn State Nittany Lions": [
+"#061440",
+"#ffffff"
+],
+"Purdue Boilermakers": [
+"#ceb888",
+"#000000"
+],
+"Rutgers Scarlet Knights": [
+"#ce0e2d",
+"#ffffff"
+],
+"UCLA Bruins": [
+"#2774ae",
+"#f2a900"
+],
+"USC Trojans": [
+"#9d2235",
+"#ffc72c"
+],
+"Washington Huskies": [
+"#33006f",
+"#e8d3a2"
+],
+"Wisconsin Badgers": [
+"#a00000",
+"#ffffff"
+],
+"Delaware Fightin' Blue Hens": [
+"#00539f",
+"#ffd200"
+],
+"FIU Panthers": [
+"#091f3f",
+"#c3993f"
+],
+"Jacksonville State Gamecocks": [
+"#cc0000",
+"#000000"
+],
+"Kennesaw State Owls": [
+"#fdbb30",
+"#0b1315"
+],
+"Liberty Flames": [
+"#0a254e",
+"#b72025"
+],
+"Middle Tennessee Blue Raiders": [
+"#036eb7",
+"#ffffff"
+],
+"Missouri State Bears": [
+"#5e0009",
+"#ffffff"
+],
+"New Mexico State Aggies": [
+"#7e141b",
+"#231f20"
+],
+"Sam Houston Bearkats": [
+"#f56423",
+"#ffffff"
+],
+"Western Kentucky Hilltoppers": [
+"#e13a3e",
+"#ffffff"
+],
+"Notre Dame Fighting Irish": [
+"#062340",
+"#c99700"
+],
+"UConn Huskies": [
+"#0c2340",
+"#a2aaad"
+],
+"Akron Zips": [
+"#041e42",
+"#c5b783"
+],
+"Ball State Cardinals": [
+"#ba0c2f",
+"#ffffff"
+],
+"Bowling Green Falcons": [
+"#fd5000",
+"#4f2c1d"
+],
+"Buffalo Bulls": [
+"#005bbb",
+"#ffffff"
+],
+"Central Michigan Chippewas": [
+"#4c0027",
+"#fbab18"
+],
+"Eastern Michigan Eagles": [
+"#006938",
+"#ffffff"
+],
+"Kent State Golden Flashes": [
+"#002664",
+"#eaab00"
+],
+"Miami RedHawks": [
+"#c41230",
+"#ffffff"
+],
+"Ohio Bobcats": [
+"#154734",
+"#ffffff"
+],
+"Sacramento State Hornets": [
+"#00573c",
+"#cdb97d"
+],
+"Toledo Rockets": [
+"#0b2240",
+"#ffcd00"
+],
+"UMass Minutemen": [
+"#881c1c",
+"#ffffff"
+],
+"Western Michigan Broncos": [
+"#532e1f",
+"#f1c500"
+],
+"Air Force Falcons": [
+"#003594",
+"#ffffff"
+],
+"Hawaii Rainbow Warriors": [
+"#005737",
+"#000000"
+],
+"Nevada Wolf Pack": [
+"#041e42",
+"#8a8d8f"
+],
+"New Mexico Lobos": [
+"#ba0c2f",
+"#a7a8aa"
+],
+"North Dakota State Bison": [
+"#01402a",
+"#ffffff"
+],
+"Northern Illinois Huskies": [
+"#c8102e",
+"#000000"
+],
+"San Jose State Spartans": [
+"#0038a8",
+"#ffb81a"
+],
+"UNLV Rebels": [
+"#cf0a2c",
+"#cac8c8"
+],
+"UTEP Miners": [
+"#ff8200",
+"#041e42"
+],
+"Wyoming Cowboys": [
+"#492f24",
+"#ffc425"
+],
+"Boise State Broncos": [
+"#0033a0",
+"#d64309"
+],
+"Colorado State Rams": [
+"#004c23",
+"#c8c372"
+],
+"Fresno State Bulldogs": [
+"#b1102b",
+"#13284c"
+],
+"Oregon State Beavers": [
+"#dc4405",
+"#000000"
+],
+"San Diego State Aztecs": [
+"#a6192e",
+"#000000"
+],
+"Texas State Bobcats": [
+"#501214",
+"#6a5638"
+],
+"Utah State Aggies": [
+"#0f2439",
+"#ffffff"
+],
+"Washington State Cougars": [
+"#a60f2d",
+"#4d4d4d"
+],
+"Alabama Crimson Tide": [
+"#9e1b32",
+"#ffffff"
+],
+"Arkansas Razorbacks": [
+"#a32136",
+"#ffffff"
+],
+"Auburn Tigers": [
+"#002b5c",
+"#f26522"
+],
+"Florida Gators": [
+"#0021a5",
+"#fa4616"
+],
+"Georgia Bulldogs": [
+"#ba0c2f",
+"#2c2a29"
+],
+"Kentucky Wildcats": [
+"#0033a0",
+"#ffffff"
+],
+"LSU Tigers": [
+"#461d76",
+"#fdd023"
+],
+"Mississippi State Bulldogs": [
+"#5d1725",
+"#c1c6c8"
+],
+"Missouri Tigers": [
+"#f1b82d",
+"#000000"
+],
+"Oklahoma Sooners": [
+"#990000",
+"#ffffff"
+],
+"Ole Miss Rebels": [
+"#13294b",
+"#cf142b"
+],
+"South Carolina Gamecocks": [
+"#73000a",
+"#000000"
+],
+"Tennessee Volunteers": [
+"#ff8200",
+"#ffffff"
+],
+"Texas Longhorns": [
+"#af5c37",
+"#ffffff"
+],
+"Texas A&M Aggies": [
+"#500000",
+"#ffffff"
+],
+"Vanderbilt Commodores": [
+"#000000",
+"#cfae70"
+],
+"Appalachian State Mountaineers": [
+"#000000",
+"#ffcd00"
+],
+"Arkansas State Red Wolves": [
+"#cc092f",
+"#000000"
+],
+"Coastal Carolina Chanticleers": [
+"#006f71",
+"#a27752"
+],
+"Georgia Southern Eagles": [
+"#041e42",
+"#a3aaae"
+],
+"Georgia State Panthers": [
+"#0039a6",
+"#ffffff"
+],
+"James Madison Dukes": [
+"#450084",
+"#cbb677"
+],
+"Louisiana Ragin' Cajuns": [
+"#ce181e",
+"#000000"
+],
+"Louisiana–Monroe Warhawks": [
+"#840029",
+"#fdb913"
+],
+"Louisiana Tech Bulldogs": [
+"#003087",
+"#cb333b"
+],
+"Marshall Thundering Herd": [
+"#00b140",
+"#000000"
+],
+"Old Dominion Monarchs": [
+"#003768",
+"#a1d2f1"
+],
+"South Alabama Jaguars": [
+"#00205b",
+"#bf0d3e"
+],
+"Southern Miss Golden Eagles": [
+"#ffc72c",
+"#231f20"
+],
+"Troy Trojans": [
+"#862633",
+"#b1b1b1"
+],
+"Illinois State Redbirds": [
+"#ce1126",
+"#ffe716"
+],
+"Indiana State Sycamores": [
+"#00669a",
+"#f0f0f0"
+],
+"Murray State Racers": [
+"#002148",
+"#000e00"
+],
+"North Dakota Fighting Hawks": [
+"#00a26b",
+"#c2c3c0"
+],
+"Northern Iowa Panthers": [
+"#473282",
+"#ffffff"
+],
+"South Dakota Coyotes": [
+"#cd1241",
+"#f0f0f0"
+],
+"South Dakota State Jackrabbits": [
+"#0033a0",
+"#ffd100"
+],
+"Southern Illinois Salukis": [
+"#85283d",
+"#c2c3c0"
+],
+"Youngstown State Penguins": [
+"#e51936",
+"#690717"
+],
+"Cal Poly Mustangs": [
+"#1e4d2b",
+"#eed897"
+],
+"Eastern Washington Eagles": [
+"#a10022",
+"#abb4bc"
+],
+"Idaho Vandals": [
+"#000000",
+"#8c6e4a"
+],
+"Idaho State Bengals": [
+"#ef8c00",
+"#e9a126"
+],
+"Montana Grizzlies": [
+"#751d4a",
+"#666666"
+],
+"Montana State Bobcats": [
+"#00205c",
+"#bc955c"
+],
+"Northern Arizona Lumberjacks": [
+"#003976",
+"#1b3069"
+],
+"Northern Colorado Bears": [
+"#13558d",
+"#ffc533"
+],
+"Portland State Vikings": [
+"#00311e",
+"#ebebeb"
+],
+"Southern Utah Thunderbirds": [
+"#c72026",
+"#000000"
+],
+"UC Davis Aggies": [
+"#002855",
+"#c3c4c6"
+],
+"Utah Tech Trailblazers": [
+"#000000",
+"#000000"
+],
+"Weber State Wildcats": [
+"#18005a",
+"#ebebeb"
+],
+"Drake Bulldogs": [
+"#005596",
+"#bec0c2"
+],
+"Butler Bulldogs": [
+"#0d1361",
+"#00a3e0"
+],
+"Davidson Wildcats": [
+"#000000",
+"#e51837"
+],
+"Dayton Flyers": [
+"#004b8d",
+"#ffffff"
+],
+"Marist Red Foxes": [
+"#e53730",
+"#f0f0f0"
+],
+"Morehead State Eagles": [
+"#094fa3",
+"#fed91a"
+],
+"Presbyterian Blue Hose": [
+"#194896",
+"#990134"
+],
+"San Diego Toreros": [
+"#2f99d4",
+"#2f99d4"
+],
+"St. Thomas Tommies": [
+"#000000",
+"#000000"
+],
+"Stetson Hatters": [
+"#0a5640",
+"#56854e"
+],
+"Valparaiso Beacons": [
+"#794500",
+"#794500"
+],
+"Mercer Bears": [
+"#ff7f29",
+"#080808"
+],
+"Villanova Wildcats": [
+"#00205b",
+"#13b5ea"
+],
+"Holy Cross Crusaders": [
+"#582c83",
+"#ffffff"
+],
+"Harvard Crimson": [
+"#990000",
+"#dbdbdb"
+],
+"Yale Bulldogs": [
+"#004a81",
+"#286dc0"
+],
+"Augustana (SD) Vikings": [
+"#000000",
+"#000000"
+],
+"Saint John's Johnnies": [
+"#ce153e",
+"#7baed5"
+],
+"Bethel Royals": [
+"#002d62",
+"#b59859"
+],
+"John Carroll Blue Streaks": [
+"#000000",
+"#000000"
+],
+"Mount Union Purple Raiders": [
+"#000000",
+"#000000"
+],
+"Augustana (IL) Vikings": [
+"#000000",
+"#000000"
+],
+"North Central Cardinals": [
+"#000000",
+"#000000"
+],
+"Wisconsin–Whitewater Warhawks": [
+"#000000",
+"#000000"
+],
+"Wisconsin–La Crosse Eagles": [
+"#000000",
+"#000000"
+],
+"Mary Hardin–Baylor Crusaders": [
+"#492f92",
+"#fece1c"
+],
+"Johns Hopkins Blue Jays": [
+"#000000",
+"#000000"
+],
+"University of Mary Marauders": [
+"#000000",
+"#000000"
+],
+"Minot State Beavers": [
+"#000000",
+"#000000"
+]
 },
 "missing": []
 }
