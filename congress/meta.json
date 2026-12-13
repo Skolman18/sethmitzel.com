@@ -5,15 +5,15 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-12T04:09Z",
- "lastSuccess": "2026-12-12T04:09Z",
+ "lastAttempt": "2026-12-13T02:50Z",
+ "lastSuccess": "2026-12-13T02:50Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
   "bills": 553,
   "withCrs": 477,
-  "withPlain": 547,
+  "withPlain": 548,
   "rollCalls": 1682,
   "houseRolls": 717,
   "senateRolls": 965,
@@ -264,7 +264,6 @@
    "hr3978",
    "hr9612",
    "hr185",
-   "hr11270",
    "hr1520"
   ],
   "missingRolls": [],
