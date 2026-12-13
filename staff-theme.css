@@ -599,3 +599,97 @@ main[data-page="Network"] .tabs{flex-wrap:wrap;overflow:visible;gap:3px 15px}
 .saved-staffs.recent button{border:0;min-height:64px}
 .saved-staffs.recent small{line-height:1.35}
 @media(max-width:660px){.saved-staffs.recent{margin-bottom:14px}}
+
+/* Browse a source roster while keeping the destination staff in view. */
+nav .short-name{display:none}
+main[data-page="Staffs"]{max-width:1140px;padding-bottom:80px}
+.roster-nav,.team-tools,.team-head,.team-coach{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.roster-nav{position:sticky;top:48px;z-index:4;background:#f1f2f4;padding:10px 0;min-height:58px}
+.roster-nav .link{padding:5px 2px;min-height:38px}
+.roster-nav .actions{gap:16px}
+.roster-nav .actions button:not(.link){border-radius:20px;background:#fff}
+.pick-title{margin:8px 0 20px}
+.pick-title p{margin:5px 0 0;color:var(--muted)}
+.team-picker{padding:0 20px 20px}
+.team-tools{border-bottom:1px solid var(--line);margin-bottom:16px}
+.team-tools .tabs{border:0;margin:0;gap:24px}
+.team-tools .tabs button{height:64px;font-size:15px}
+.team-tools input{max-width:360px}
+.team-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.team-tile{padding:12px 13px;min-height:70px;text-align:left;justify-content:flex-start;gap:12px;border-color:var(--line);border-radius:9px}
+.team-tile img,.team-head img{object-fit:contain;flex:none}
+.team-tile:hover,.team-tile:focus-visible{background:#f6f8fa;border-color:#98a5b1}
+.team-tile b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.team-tile small{font-size:12px;font-weight:400;line-height:1.45}
+.visiting-staff{max-width:900px;margin:0 auto;overflow:hidden;padding:0}
+main[data-page="Staffs"]:has(.visiting-staff){max-width:980px}
+.team-head{justify-content:flex-start;padding:20px 22px 16px}
+.team-head img{width:55px;height:55px}
+.team-head small{font-size:13px;margin-top:3px}
+.roster-options{padding:0 22px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+.roster-options label{min-width:0}
+.roster-options select{font-size:15px;width:100%;height:42px;text-overflow:ellipsis}
+.roster-help{padding:0 22px;margin:6px 0;color:var(--muted);font-size:13px;line-height:1.4;min-height:30px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.roster-help .link{padding:0;font-size:inherit}
+.roster-groups{padding:0 22px;margin:0;border-bottom:0;gap:24px}
+.roster-groups button{min-height:44px}
+.visiting-staff h2{padding:8px 22px;margin:0;font:800 14px/1.4 Roboto,Arial,sans-serif;background:#f3f4f6;border-block:1px solid #e5e6e8;letter-spacing:-.01em}
+.visiting-staff h2 small{display:inline;margin-left:5px;font-weight:500}
+.team-coach{padding:10px 22px;min-height:72px}
+.team-coach+.team-coach{border-top:1px solid #eceef0}
+.team-coach .identity{flex:1;min-height:44px}
+.team-action{display:flex;align-items:center;gap:12px}
+.team-action small{font-size:12px;color:#36587a}
+.team-action button{min-width:94px;min-height:40px;border-radius:22px}
+.team-action button.on-staff{background:#e9f5ef;color:#146343;border-color:transparent}
+@media(max-width:940px){
+ .team-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ nav.wrap{gap:14px}
+ nav.wrap .modebadge{display:none}
+}
+@media(max-width:720px){
+ nav .short-name{display:inline}
+ nav .long-name{display:none}
+ nav.wrap{gap:6px;justify-content:space-between}
+ .team-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .roster-nav{top:44px;gap:4px;padding:7px 0;min-height:52px}
+ .roster-nav .actions{gap:9px}
+ .roster-nav button{padding:7px 10px;font-size:12px}
+ .pick-title{margin:5px 0 14px}
+ .pick-title h1,.team-head h1{font-size:22px}
+ .team-picker{padding:12px}
+ .team-tools{flex-direction:column-reverse;gap:4px;align-items:stretch;margin-bottom:12px}
+ .team-tools .tabs{gap:18px}
+ .team-tools .tabs button{height:42px;font-size:14px}
+ .team-tools input{max-width:none;font-size:16px}
+ .team-tile{padding:8px;gap:8px;min-height:62px}
+ .team-tile img{width:33px;height:33px}
+ .team-tile b{font-size:14px}
+ .team-tile small{font-size:11px}
+ .team-head{padding:15px 13px;gap:10px}
+ .team-head img{width:43px;height:43px}
+ .team-head small{font-size:12px}
+ .roster-options,.roster-help,.roster-groups,.visiting-staff h2,.team-coach{padding-inline:13px}
+ .roster-options{gap:8px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .roster-options select{padding-inline:7px;font-size:14px}
+ .roster-help{display:block;font-size:12px;min-height:0;margin:8px 0}
+ .roster-help .link{display:inline;min-height:0}
+ .roster-groups{gap:12px}
+ .roster-groups button{font-size:12px;padding-inline:0}
+ .team-coach{gap:6px;padding-block:10px}
+ .team-coach .identity{gap:8px}
+ .team-coach .avatar{width:38px;height:40px}
+ .team-coach .identity small{font-size:12px;line-height:1.33}
+ .team-action{flex-direction:column;gap:4px;max-width:34%;text-align:center}
+ .team-action button{min-width:80px;padding:8px;min-height:42px}
+}
+@media(max-width:365px){
+ .team-tile{gap:6px;padding:6px}
+ .team-tile img{width:25px;height:25px}
+ .team-tile b{font-size:13px}
+ .roster-groups{gap:9px}
+ .roster-groups button{font-size:11px}
+ .roster-nav button svg{display:none}
+ .team-coach .avatar{width:32px;height:34px}
+}
+.team-count{margin:0 0 12px;font-size:13px}

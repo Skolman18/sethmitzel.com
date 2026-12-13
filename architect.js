@@ -64,6 +64,7 @@ const roleSelect=(id,r,any=false)=>{
 const snap=c=>({id:c.id,n:c.n,t:c.t,r:c.r,src:c.src,team:c.team,history:[],years:0});
 function newPlan(name,kind='current'){
   const p={uid:uid(),name,cycle:year,staff:[],short:[],assign:{},off:[],def:[],memo:'',created:new Date().toLocaleDateString(),asof:data.asof};
+  if(kind==='blank')p.mode='Sandbox';
   if(kind==='current')for(const c of people.values()){
     if(atHome(c))p.staff.push({id:c.id,jobs:duties(c),original:c.t,snapshot:snap(c)});
   }
@@ -202,22 +203,32 @@ function setTeam(t,view='Start'){
   undo=undoHistory.get(plan?.uid)?.at(-1);focus='';compare=[];unit='all';trail=[];rootId='';
   $('#quick').href='coaching-staff-builder.html?team='+team;
   $('#mobileQuick').href=$('#quick').href;
-  staffTeam='';rosterQuery='';rosterSort='role';
+  staffTeam='';teamRole='';teamQuery='';rosterQuery='';rosterSort='role';
   if(view!=='Start')save();
-  history.replaceState({team,view},'',viewURL(view));go(view,false);
+  if(view==='Staffs'){
+    const q=new URLSearchParams(location.search);
+    staffTeam=q.get('roster')||'';
+    teamRole=Object.hasOwn(roles,q.get('as'))?q.get('as'):'';
+  }
+  history.replaceState({team,view,roster:staffTeam,teamRole},'',viewURL(view));go(view,false);
 }
-function viewURL(view){return '?team='+team+(view==='Start'?'':'&view='+encodeURIComponent(view))}
+function viewURL(view){return '?team='+team+(view==='Start'?'':'&view='+encodeURIComponent(view))+(view==='Staffs'&&staffTeam?'&roster='+encodeURIComponent(staffTeam):'')+(view==='Staffs'&&teamRole?'&as='+encodeURIComponent(teamRole):'')}
+function updateRosterURL(){
+  history.replaceState({team,view:'Staffs',roster:staffTeam,teamRole},'',viewURL('Staffs'));
+}
 function go(next,push=true){
-  if(push&&next!==page)history.pushState({team,view:next},'',viewURL(next));
+  if(push&&(next!==page||next==='Staffs'&&(history.state?.roster!==staffTeam||history.state?.teamRole!==teamRole)))
+    history.pushState({team,view:next,roster:staffTeam,teamRole},'',viewURL(next));
   if(page!==next)$('#notice').textContent='';
   drawer.close();page=next==='Search firm'?'Directory':next;limit=24;render();window.scrollTo(0,0);const h=$('main h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
 }
 window.addEventListener('popstate',e=>{
   const entry=e.state;
   if(!entry||!pages.includes(entry.view)||!book)return;
-  if(!allowClose()){history.pushState({team,view:page},'',viewURL(page));return}
+  if(!allowClose()){history.pushState({team,view:page,roster:staffTeam,teamRole},'',viewURL(page));return}
   if(!people)return;
   if(entry.team!==team)return setTeam(entry.team,entry.view);
+  if(entry.view==='Staffs'){staffTeam=entry.roster||'';teamRole=entry.teamRole||'';teamUnit='all'}
   go(entry.view,false);
 });
 function notice(msg){
@@ -258,8 +269,8 @@ const division={
  'AFC East':'BUF MIA NE NYJ','AFC West':'DEN KC LV LAC','AFC North':'BAL CIN CLE PIT','AFC South':'HOU IND JAX TEN',
  'NFC East':'DAL NYG PHI WAS','NFC West':'ARI LA SF SEA','NFC North':'CHI DET GB MIN','NFC South':'ATL CAR NO TB'
 };
-const sectionNames={Board:'Board',Directory:'Find Coaches',Shortlist:'Shortlist',Scenarios:'Plans',Organization:'Staff Structure',Staffs:'Team Staffs',Network:'Coaching Network',Hiring:'Hiring & Availability',Philosophy:'Scheme & Philosophy',Report:'Staff Report'};
-const secondary={Organization:'network',Staffs:'team',Network:'network',Hiring:'adjust',Philosophy:'plays',Report:'clipboard'};
+const sectionNames={Board:'Board',Directory:'<span class="long-name">Find Coaches</span><span class="short-name">Search</span>',Shortlist:'Shortlist',Scenarios:'Plans',Organization:'Staff Structure',Staffs:'Teams',Network:'Coaching Network',Hiring:'Hiring & Availability',Philosophy:'Scheme & Philosophy',Report:'Staff Report'};
+const secondary={Organization:'network',Network:'network',Hiring:'adjust',Philosophy:'plays',Report:'clipboard'};
 const expanded={};
 function disclosure(id,label,count=''){
   return `<button class="disclosure" data-act="expand" data-id="${id}" aria-controls="${id}" aria-expanded="${!!expanded[id]}">${icon(id==='overview'?'plays':'adjust',16)}${label}${count?`<span class="counter">${count}</span>`:''}${icon('down',16)}</button>`;
@@ -271,7 +282,7 @@ function clubPicker(start=false){
   const code=({LA:'lar',WAS:'wsh'})[team]||team.toLowerCase();
   const div=Object.entries(division).find(([,v])=>v.split(' ').includes(team))[0];
   return `<div class="club"><div class="logo">${team}<img alt="" src="https://a.espncdn.com/i/teamlogos/nfl/500/${code}.png"></div>
-    <label class="switcher"><span>${start?'Choose team':div}</span><b>${city} ${mascot} ${icon('down',20)}</b>
+    <label class="switcher"><span>${start?'Choose team':page==='Staffs'?'My staff':div}</span><b>${city} ${mascot} ${icon('down',20)}</b>
       <select id="team" aria-label="Choose NFL team">${choices(TEAMS.map(([a,c,n])=>[a,c+' '+n]),team)}</select>
     </label></div>`;
 }
@@ -299,7 +310,7 @@ function startScreen(){
     ${plan?`<section class="saved-staffs recent"><button data-act="resume" data-id="${book.active}">${icon('clipboard',20)}<span><b>${esc(plan.name)}</b><small>${plan.updated?'Edited '+new Date(plan.updated).toLocaleDateString()+' · ':''}${esc(plan.approved?'Approved staff':hiringSteps().find(x=>!x.done).label)}</small></span>Resume ${icon('right',18)}</button></section>`:''}
     <div class="starting-options">
       ${option('current',previews||icon('team',68),'Start with current staff',`Keep or replace any of the ${count} coaches on the current roster.`)}
-      ${option('blank',org,'Start with empty staff','Hire your head coach and build the staff one position at a time.')}
+      ${option('blank',org,'Start with empty staff','Add anyone in Sandbox. Turn on hiring rules whenever you’re ready.')}
     </div>
     ${saved.length?`<section class="saved-staffs"><h2>Other saved staffs</h2>
       ${saved.map(({p,i})=>`<button data-act="resume" data-id="${i}">${icon('clipboard',19)}<span><b>${esc(p.name)}</b><small>${p.staff.length} ${p.staff.length===1?'coach':'coaches'}${p.updated?' · '+new Date(p.updated).toLocaleDateString():''}${pick(p,'HC')?' · HC '+esc(named(pick(p,'HC').id)):''}</small></span>Continue ${icon('right',16)}</button>`).join('')}
@@ -345,7 +356,7 @@ function workspace(){
       <button class="new-scenario" data-act="new" title="Start a new staff" aria-label="New Staff">${icon('plus',16)}<span>New Staff</span></button>
     </div></div></div>
     <div class="nav-shell"><nav class="wrap" aria-label="Staff planning">
-      ${['Board','Directory','Shortlist','Scenarios'].map(p=>link(p)).join('')}
+      ${['Board','Staffs','Directory','Shortlist','Scenarios'].map(p=>link(p)).join('')}
       <details class="pop more"><summary class="${secondary[page]?'active':''}">More ${icon('down',15)}</summary>
         <div class="menu">${Object.keys(secondary).map(p=>link(p)).join('')}</div>
       </details>
@@ -451,6 +462,11 @@ function hiringSteps(){
   ];
 }
 function guide(){
+  if(modeOf(plan)==='Sandbox'&&!plan.staff.length&&!plan.short.length)return `<div class="guide">
+    ${btn('guide',icon('adjust',17)+' Sandbox '+icon('right',15),'','plan-link')}
+    <div><b>Choose your first coach</b><small>Use Add by team to browse a roster, or pick a position below.</small></div>
+    ${btn('add','Find by name','','next-link')}
+  </div>`;
   const next=plan.approved?{label:'Staff approved',tip:plan.approved,action:'go',id:'Report',text:'Open report'}:hiringSteps().find(s=>!s.done);
   return `<div class="guide">
     ${btn('guide',icon('clipboard',17)+' Hiring plan '+icon('right',15),'','plan-link')}
@@ -481,7 +497,7 @@ function board(){
   return `<div class="row heading board-title"><h1>Coaching Staff</h1>
     <div class="actions">${undo?btn('undo',icon('undo')+' Undo '+esc(undo.label),'','link'):''}
     ${btn('go',icon('compare',16)+' Compare<span> scenarios</span>','Scenarios','compare-plans')}
-    ${btn('add',icon('plus',18)+' Add Coach','','primary')}</div></div>
+    ${btn('browseTeams',icon('plus',18)+' Add by team','','primary')}</div></div>
   ${guide()}
   ${holds.length?`<div class="alert"><b>${holds.length} on hold</b> · ${esc(holds.map(x=>x.c.n).join(', '))} ${btn('go','Review hiring','Hiring','link')}</div>`:''}
   <div class="split board-grid"><div class="roster-side">
@@ -679,10 +695,10 @@ function philosophy(){
     </article><div class="schemeUnits">${unitReview('off')}${unitReview('def')}</div>`;
 }
 
-function edit(id='',r=''){
+function edit(id='',r='',presetJobs){
   const c=person(id),x=staffRow(id);
   if(!c)return notice('This candidate is no longer in the directory.');
-  const jobs=r?[r]:x?.jobs||duties(c);
+  const jobs=presetJobs||(r?[r]:x?.jobs||duties(c));
   modal(x?'Edit assignment':'Propose hire',`<form id="jobForm" data-id="${esc(id)}"><div class="bio">${avatar(c)}<div><h2>${esc(c.n)}</h2><p>${esc(teamName(c.team)+' · '+c.t)}</p></div></div>
   ${field('Primary position',roleSelect('job',jobs[0]))}
   <details class="extra-titles" ${jobs.length>1?'open':''}><summary>Additional titles</summary><div class="title-grid">${field('Second title',roleSelect('also',jobs[1]||'',true))}
@@ -717,6 +733,40 @@ function previewJob(){
     (changed&&owned.length?field('Duties · '+owned.map(([,l])=>l).join(', '),select('keepDuties',[['clear','Clear and reassign'],['keep','Keep these duties']],'')):'');
 }
 function selectedJobs(){return [...new Set(['#job','#also','#third'].map(k=>$(k).value).filter(Boolean))]}
+// All routes share replacement, responsibilities, coverage and scenario updates.
+function assignCoach(c,jobs,clearDuties=false){
+  const id=c.id;
+  for(const r of jobs.filter(r=>leads.includes(r))){
+    const old=pick(plan,r);if(old&&old.id!==id)remove(old.id);
+  }
+  let x=staffRow(id);const wasOnStaff=!!x;
+  if(!x){x={id,snapshot:snap(c)};plan.staff.push(x)}
+  if(jobs.join()!==x.jobs?.join())delete x.original;
+  if(clearDuties)for(const k in plan.assign)if(plan.assign[k]===id)delete plan.assign[k];
+  x.jobs=jobs;
+  if(!wasOnStaff&&atHome(c)&&jobs.join()===duties(c).join())x.original=c.t;
+  if(cycleIn(plan.staff.map(row=>({id:row.id,manager:ownerFor(row)}))))x.manager='';
+  for(const r of jobs){
+    if(plan.backups?.[r]===id)delete plan.backups[r];
+    if(plan.cover)delete plan.cover[r];
+  }
+  if(jobs.includes('HC')&&/^Custom staff( [0-9]+)?$/.test(plan.name)&&!plan.renamed){
+    plan.name=uniqueName(book.plans,team+' · '+c.n);
+  }
+  const message=c.n+' · '+jobs.map(title).join(' / ');
+  if(jobs.includes('HC'))focus='';
+  const browsing=page==='Staffs';
+  if(browsing&&jobs.includes(teamRole)){teamRole='';updateRosterURL()}
+  const rosterButton=()=>[...document.querySelectorAll('.team-action button')].find(b=>b.dataset.id===id);
+  const top=browsing?rosterButton()?.getBoundingClientRect().top:null;
+  finish(message);
+  if(browsing){
+    const button=rosterButton();
+    if(button&&top!=null)window.scrollBy(0,button.getBoundingClientRect().top-top);
+    button?.focus({preventScroll:true});
+  }else if(page!=='Board'&&(!wasOnStaff||jobs.includes('HC')))go('Board');
+  notice(browsing&&!wasOnStaff?'Added to '+team+' · '+message:message);
+}
 function remove(id){
   plan.staff=plan.staff.filter(x=>x.id!==id);
   for(const x of plan.staff)if(x.manager===id)delete x.manager;
@@ -735,7 +785,7 @@ function statusBadge(a){
   return pill(a.status==='ready'?'Cleared in plan':statuses[a.status],a.status);
 }
 function roleFor(c){
-  return (compareReturn&&compare.includes(c.id)&&comparedRoles.get(c.id))||(['Directory','Staffs','Network'].includes(page)&&target)||short(c.id)?.role||staffRow(c.id)?.jobs[0]||c.r;
+  return (compareReturn&&compare.includes(c.id)&&comparedRoles.get(c.id))||(page==='Staffs'&&(staffRow(c.id)?.jobs[0]||rosterJobs(c)[0]))||(['Directory','Network'].includes(page)&&target)||short(c.id)?.role||staffRow(c.id)?.jobs[0]||c.r;
 }
 function accessLine(c,r){
   const a=assess(c,r,team,plan);
@@ -851,6 +901,10 @@ function reviewReport(){
 
 function tools(c,r){
   r=r||roleFor(c);
+  if(page==='Staffs'&&!compareReturn&&c.team===staffTeam&&!staffRow(c.id)){
+    const a=rosterAction(c);
+    return `<div class="actions">${btn(a.act,a.act==='rosterAdd'?'Add to '+esc(team)+' staff':a.label,c.id,'primary')}${btn('rosterEdit','Change role',c.id)}${btn('star',short(c.id)?'★ Listed':'☆ Shortlist',c.id)}${btn('compare',compare.includes(c.id)?'✓ Selected':'Compare',c.id)}</div>`;
+  }
   const listed=short(c.id),on=staffRow(c.id)?.jobs.includes(r),status=assess(c,r,team,plan);
   return `<div class="actions">${btn('star',listed?'★ Listed':'☆ Shortlist',c.id,listed?'gold':'')}${btn('compare',compare.includes(c.id)?'✓ Selected':'Compare',c.id,compare.includes(c.id)?'chosen':'')}<button class="primary" data-act="${on?'edit':status.stop?'review':'offer'}" data-role="${esc(r)}" data-id="${esc(c.id)}">${on?'Edit':status.stop?'Review access':'Propose '+esc(r)}</button></div>`;
 }
@@ -861,26 +915,114 @@ function staffTeams(){
   const cfb=data.cfb.map(t=>[t.t,t.t,t.c]);
   return [...nfl,...cfb];
 }
-function staffsPage(){
-  if(!staffTeam)staffTeam='NFL:'+team;
-  const all=staffTeams(),cur=all.find(t=>t[0]===staffTeam)||all[0];
-  const confs=[...new Set(all.map(t=>t[2]))];
-  const picker=`<select id="staffTeam">${confs.map(cf=>`<optgroup label="${esc(cf==='NFL'?'NFL':cf)}">${all.filter(t=>t[2]===cf).map(([v,l])=>opt(v,l,staffTeam)).join('')}</optgroup>`).join('')}</select>`;
-  const finder=`<input type="search" id="staffFind" list="staffList" placeholder="Type a team: Wake Forest, Packers, Montana…" autocomplete="off"><datalist id="staffList">${all.map(t=>`<option value="${esc(t[1])}">`).join('')}</datalist>`;
-  const rows=[...people.values()].filter(c=>c.team===staffTeam&&c.src!=='Former');
-  const order=Object.fromEntries(roleList.map(([k],i)=>[k,i]));
-  const rank=c=>c.r==='HC'?-3:c.r==='OC'?-2:c.r==='DC'?-2:c.r==='STC'?-2:(order[c.r]??999);
-  const sections=[['top','Head coach'],['off','Offense'],['def','Defense'],['st','Special teams'],['staff','Support staff']];
-  const body=sections.map(([g,label])=>{
-    const list=rows.filter(c=>(unitOf(c.r)==='top'?'top':unitOf(c.r))===g).sort((a,b)=>rank(a)-rank(b)||a.n.localeCompare(b.n));
-    return list.length?`<h3 class="staffs-unit">${label} <small>${list.length}</small></h3>`+list.map(c=>`<div class="line">${identity(c,c.t)}${pill(c.years?c.years+' NFL yrs':'—')}${tools(c)}</div>`).join(''):'';
-  }).join('');
-  const isNfl=staffTeam.startsWith('NFL:');
-  return heading('Research / Current staffs',cur[1],isNfl&&staffTeam!=='NFL:'+team?btn('staffMine','Back to '+team):'')+
-  `<article><div class="filters">${field('Find a team',finder)}${field('Or pick from the list',picker)}</div></article>
-  <div class="panel"><div class="row"><h2>${rows.length} coaches</h2><small>${esc(cur[2]==='NFL'?'NFL':cur[2])} · roster ${esc(data.asof)}</small></div>${body||empty('No staff listed for this team yet.')}</div>`;
+// Viewing a roster never changes the club or scenario being built.
+let teamQuery='',teamLevel='NFL',teamUnit='all',teamRole='';
+function teamLogo(code){
+  const slug=({LA:'lar',WAS:'wsh'})[code]||code.toLowerCase();
+  return `<img alt="" width="40" height="40" src="https://a.espncdn.com/i/teamlogos/nfl/500/${slug}.png">`;
 }
-function setStaffTeam(v){staffTeam=v;limit=24;render();window.scrollTo(0,0)}
+function browseTeams(role=''){
+  teamRole=role;staffTeam='';teamUnit='all';teamQuery='';teamLevel='NFL';
+  go('Staffs');
+}
+function rosterNav(){
+  return `<div class="roster-nav">
+    ${staffTeam?btn('browseBack','← All teams','','link'):btn('go',icon('search',16)+' Find by name','Directory','link')}
+    <div class="actions">${undo?btn('undo',icon('undo',15)+' Undo','','link'):''}
+    ${btn('go',esc(team)+' staff ('+plan.staff.length+') '+icon('right',14),'Board')}</div>
+  </div>`;
+}
+function teamChoices(){
+  const words=norm(teamQuery.trim()).split(/\s+/),searching=!!teamQuery.trim();
+  const matches=staffTeams().filter(([key,name,conf])=>{
+    if(!searching)return teamLevel==='NFL'?key.startsWith('NFL:'):!key.startsWith('NFL:');
+    const text=norm([name,key.startsWith('NFL:')?key.slice(4):'',conf,key==='NFL:LA'?'LAR':key==='NFL:WAS'?'WSH':''].join(' '));
+    return words.every(word=>text.includes(word));
+  });
+  if(!matches.length)return `<p class="empty">No matching teams. Try a city, school or nickname.</p>${btn('clearTeam','Clear search')}`;
+  const tiles=matches.map(([key,name,conf])=>{
+    const nfl=key.startsWith('NFL:'),code=key.slice(4);
+    const club=nfl&&TEAMS.find(([id])=>id===code);
+    const label=club?`<small>${esc(club[1])}</small><b>${esc(club[2])}</b>`:`<b>${esc(name)}</b><small>${esc(conf)}</small>`;
+    return btn('staffOf',(club?teamLogo(code):'')+'<span>'+label+'</span>',key,'team-tile');
+  });
+  return `${searching?'<small class="team-count" role="status">'+matches.length+' matching '+(matches.length===1?'team':'teams')+' across NFL and college</small>':''}<div class="team-tiles">${tiles.join('')}</div>`;
+}
+function teamIndex(){
+  return rosterNav()+`<div class="pick-title"><h1>Browse by team</h1>
+    <p>Choose a current staff to add coaches to ${esc(teamName('NFL:'+team))}.${teamRole?' Hiring for <b>'+esc(title(teamRole))+'</b>.':''}</p></div>
+    <section class="panel team-picker"><div class="team-tools"><div class="tabs">${['NFL','College'].map(k=>`<button data-act="teamLevel" data-id="${k}" aria-pressed="${k===teamLevel}" class="${k===teamLevel?'active':''}">${k}</button>`).join('')}</div>
+    <input id="staffFind" type="search" aria-label="Search all NFL and college teams" placeholder="Search NFL and college teams" value="${esc(teamQuery)}"></div>
+    <div id="teamChoices">${teamChoices()}</div></section>`;
+}
+function rosterJobs(c){
+  if(teamRole)return [teamRole];
+  const listed=short(c.id);
+  if(listed&&listed.stage!=='Passed'&&listed.role!==c.r)return [listed.role];
+  return duties(c);
+}
+function rosterAction(c){
+  const assigned=staffRow(c.id),jobs=rosterJobs(c);
+  if(assigned)return {act:'edit',label:'✓ Added',detail:assigned.jobs.join()===duties(c).join()?'':assigned.jobs.map(title).join(' / '),cls:'on-staff'};
+  const detail=jobs[0]!==c.r?'As '+title(jobs[0]):'';
+  if(!teamRole&&detail)return {act:'rosterEdit',label:'Pick role',detail:'Listed · '+title(jobs[0])};
+  if(jobs.some(r=>['UPGC','URGC'].includes(r)))return {act:'rosterEdit',label:'Pick side',detail};
+  if(jobs.some(r=>assess(c,r,team,plan).stop))return {act:'rosterEdit',label:'Review',detail};
+  if(jobs.some(r=>leads.includes(r)&&pick(plan,r)))return {act:'rosterEdit',label:'Replace…',detail};
+  return {act:'rosterAdd',label:'+ Add',detail,cls:'primary'};
+}
+function rosterCandidate(c){
+  const a=rosterAction(c);
+  return `<div class="team-coach">
+    ${identity(c,jobText({original:c.t,c,jobs:duties(c)}))}
+    <div class="team-action">${a.detail?`<small>${esc(a.detail)}</small>`:''}
+      <button class="${a.cls||''}" data-id="${esc(c.id)}" data-act="${a.act}" aria-label="${esc(a.label+' · '+c.n+' · '+(a.detail||c.t))}">${a.label}</button>
+    </div></div>`;
+}
+function staffsPage(){
+  const cur=staffTeams().find(t=>t[0]===staffTeam);
+  if(!cur)return teamIndex();
+  const rows=[...people.values()].filter(c=>c.team===staffTeam&&c.src!=='Former');
+  const order=new Map(roleList.map(([k],i)=>[k,i]));
+  const sections=Object.entries({top:'Head coach',...units}).map(([g,label])=>{
+    const list=rows.filter(c=>unitOf(c.r)===g).sort((a,b)=>(order.get(a.r)??999)-(order.get(b.r)??999)||a.n.localeCompare(b.n));
+    return {g,label,list};
+  }).filter(s=>s.list.length);
+  const groups=[['all','All'],...sections.filter(s=>s.g!=='top').map(s=>[s.g,s.label])];
+  if(!groups.some(([k])=>k===teamUnit))teamUnit='all';
+  const mode=modeOf(plan);
+  return rosterNav()+`<section class="panel visiting-staff">
+    <div class="team-head">${staffTeam.startsWith('NFL:')?teamLogo(staffTeam.slice(4)):''}
+      <div><h1>${esc(cur[1])}</h1><small>${rows.length} coaches · Roster updated ${esc(data.asof)}</small></div>
+    </div>
+    <div class="roster-options">
+    ${field('Add to '+esc(team)+' as',select('teamRole',[['','Current role'],...roleList.filter(([k])=>!['UPGC','URGC'].includes(k))],teamRole))}
+    ${field('Hiring rules',select('rosterMode',allOptions(['Sandbox','Realistic','Front Office']),mode))}
+    </div>
+    <p class="roster-help">${mode==='Sandbox'?'Add any coach. Select a name to see their profile.':(mode==='Front Office'?'Every hire needs clearance.':'Some hires need permission.')+' '+btn('freeBuild','Use Sandbox to add freely','','link')}</p>
+    <div class="tabs roster-groups">${groups.map(([k,n])=>`<button data-act="teamUnit" data-id="${k}" class="${teamUnit===k?'active':''}" aria-pressed="${teamUnit===k}">${n}</button>`).join('')}</div>
+    ${sections.filter(s=>teamUnit==='all'||teamUnit===s.g).map(({label,list})=>`<h2>${label} <small>${list.length}</small></h2>${list.map(rosterCandidate).join('')}`).join('')||empty('No staff listed for this team yet.')}
+    </section>`;
+}
+function setStaffTeam(v){
+  if(!staffTeams().some(([k])=>k===v))return;
+  if(page!=='Staffs')teamRole=['Directory','Network'].includes(page)?target:'';
+  staffTeam=v;teamUnit='all';go('Staffs');
+}
+function setRosterMode(value){
+  if(value===modeOf(plan)||!Object.hasOwn(modes,value))return;
+  checkpoint('hiring rules');plan.mode=value;save();render();
+  notice(value+' hiring for '+plan.name);
+}
+function teamAdd(id){
+  const c=people.get(id);
+  if(!c||c.team!==staffTeam||staffRow(id))return;
+  const jobs=rosterJobs(c);
+  if(rosterAction(c).act!=='rosterAdd')return edit(id,'',jobs);
+  checkpoint('addition');plan.cycle=cycleOf(plan);
+  assignCoach(c,jobs);
+}
+
 
 let searchView='all',ranked=[],cycleEvidence,shortRole='',compareReturn=false,comparePair=1,comparisonScroll;
 const comparedRoles=new Map();
@@ -898,7 +1040,7 @@ function directoryPage(){
     const result=recommendations();ranked=result.results;cycleEvidence=result.cycle;
   }
   const count=[firm.side,firm.experience,firm.source,firm.availability,firm.caller,filters.tag,filters.unit,firm.showCurrent].filter(Boolean).length;
-  return heading('Scouting','Find coaches',btn('go','Team staffs','Staffs')+btn('openList','Shortlist ('+plan.short.length+')',''))+
+  return heading('Scouting','Find coaches',btn('browseRole','By team')+btn('openList','Shortlist ('+plan.short.length+')',''))+
   `<article class="find-hub">
     <div class="search-primary">
       ${field('Hiring for',select('target',[['','Any position'],...roleList.filter(([r])=>!['UPGC','URGC'].includes(r))],target))}
@@ -1232,7 +1374,7 @@ function report(){
 }
 
 function switchPlan(i,openBoard=false){
-  resetSearch();unit='all';rosterQuery='';
+  resetSearch();unit='all';rosterQuery='';teamRole='';if(page==='Staffs')updateRosterURL();
   book.active=i;plan=book.plans[i];undo=undoHistory.get(plan.uid)?.at(-1);target='';shortRole='';searchView='all';peer=i===0?1:0;focus='';compare=[];rootId='';trail=[];save();
   if(openBoard)go('Board');else render();
 }
@@ -1306,9 +1448,17 @@ function handle(a,id,role){
     }
     case 'sortStaff':rosterSort=id;refreshList();break;
     case 'resetRoster':rosterQuery='';$('#rosterQuery').value='';refreshList();break;
-    case 'go':if(id==='Shortlist'){shortRole='';filters.stage=''}go(id);break;
-    case 'staffMine':setStaffTeam('NFL:'+team);break;
-    case 'staffOf':staffTeam=id;go('Staffs');break;
+    case 'go':if(id==='Staffs'){browseTeams();break}if(id==='Shortlist'){shortRole='';filters.stage=''}go(id);break;
+    case 'browseTeams':browseTeams();break;
+    case 'browseRole':browseTeams(target);break;
+    case 'browseBack':teamLevel=staffTeam.startsWith('NFL:')?'NFL':'College';teamQuery='';staffTeam='';go('Staffs');break;
+    case 'teamLevel':teamLevel=id;teamQuery='';render();break;
+    case 'clearTeam':teamQuery='';render();$('#staffFind').focus();break;
+    case 'teamUnit':teamUnit=id;render();$('.roster-groups .active').scrollIntoView({block:'nearest'});break;
+    case 'staffOf':setStaffTeam(id);break;
+    case 'freeBuild':setRosterMode('Sandbox');break;
+    case 'rosterAdd':teamAdd(id);break;
+    case 'rosterEdit':edit(id,'',rosterJobs(person(id)));break;
     case 'unit':unit=id;refreshList();document.querySelector('#units .active').focus({preventScroll:true});break;
     case 'guide':showGuide();break;
     case 'duties':showDuties();break;
@@ -1394,7 +1544,7 @@ document.addEventListener('input',e=>{
   if(id.startsWith('review-'))return checkOffer();
   if(id==='rosterQuery'){rosterQuery=value;$('#staffRows').innerHTML=supportRows();return}
   if(id==='query'){filters.q=value;limit=24;$('#results').innerHTML=results()}
-  if(id==='staffFind'){const hit=staffTeams().find(t=>t[1].toLowerCase()===value.trim().toLowerCase());if(hit)setStaffTeam(hit[0])}
+  if(id==='staffFind'){teamQuery=value;$('#teamChoices').innerHTML=teamChoices()}
   if(id==='netq'){networkTerm=value;networkLimit=12;$('#branches').innerHTML=branchList()}
   if(id==='memo'){plan.memo=value;$('#printmemo').textContent=value;const approved=!!plan.approved;save();if(approved){$('.signoff').outerHTML=approval();$('#approvalStatus').textContent='Draft'}}
 });
@@ -1432,8 +1582,8 @@ document.addEventListener('change',e=>{
   }
   if(id==='team'&&!people){team=value;$('.team-choice').innerHTML=clubPicker(true);$('#team').focus();return}
   if(id==='team')return setTeam(value,page!=='Start'&&state.teams[value]?.plans.length?'Board':'Start');
-  if(id==='staffTeam')return setStaffTeam(value);
-  if(id==='staffFind'){const hit=staffTeams().find(t=>t[1].toLowerCase()===value.trim().toLowerCase());if(hit)return setStaffTeam(hit[0]);return}
+  if(id==='teamRole'){teamRole=value;updateRosterURL();render();$('#teamRole').focus({preventScroll:true});return}
+  if(id==='rosterMode'){setRosterMode(value);$('#rosterMode').focus({preventScroll:true});return}
   if(id==='plan')return switchPlan(+value);
   if(id==='peer'){peer=+value;render();return}
   if(id==='diff'){$('table').classList.toggle('diff',checked);return}
@@ -1502,30 +1652,12 @@ drawer.addEventListener('submit',e=>{
       if(reviewOnly){
         if(!staffRow(id)&&!short(id))plan.short.push({id,snapshot:snap(c),role:jobs[0],stage:'Watching',priority:'Watch list',next:''});
         finish('Review saved');
+        if(page==='Staffs'){notice('Review saved · staff unchanged');break}
         if(!staffRow(id)&&short(id)?.role===jobs[0]){shortRole=jobs[0];filters.stage='';go('Shortlist')}
         else go('Hiring');
         notice('Review saved · staff unchanged');break;
       }
-      for(const r of jobs.filter(r=>leads.includes(r))){
-        const old=pick(plan,r);if(old&&old.id!==id)remove(old.id);
-      }
-      let x=staffRow(id);const wasOnStaff=!!x;
-      if(!x){x={id,snapshot:snap(c)};plan.staff.push(x)}
-      if(jobs.join()!==x.jobs?.join())delete x.original;
-      if($('#keepDuties')?.value==='clear')for(const k in plan.assign)if(plan.assign[k]===id)delete plan.assign[k];
-      x.jobs=jobs;
-      if(cycleIn(plan.staff.map(row=>({id:row.id,manager:ownerFor(row)}))))x.manager='';
-      for(const r of jobs){
-        if(plan.backups?.[r]===id)delete plan.backups[r];
-        if(plan.cover)delete plan.cover[r];
-      }
-      if(jobs.includes('HC')&&/^Custom staff( [0-9]+)?$/.test(plan.name)&&!plan.renamed){
-        plan.name=uniqueName(book.plans,team+' · '+c.n);
-      }
-      finish(c.n+' · '+jobs.map(title).join(' / '));
-      if(jobs.includes('HC'))focus='';
-      if(page!=='Board'&&(!wasOnStaff||jobs.includes('HC')))go('Board');
-      notice(c.n+' · '+jobs.map(title).join(' / '));
+      assignCoach(c,jobs,$('#keepDuties')?.value==='clear');
       break;
     }
     case 'renameForm':
