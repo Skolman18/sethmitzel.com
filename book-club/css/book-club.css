@@ -385,3 +385,7 @@ body.bc-offline .bc-main::before { content: "Offline — read-only copy"; displa
 input[type=range] { accent-color: var(--green); }
 button.bc-bookcard { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 button.bc-bookcard:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 8px; }
+.bc-add { border: 1px solid var(--rule); border-radius: 50%; width: 44px; height: 44px; display: inline-grid; place-items: center; background: var(--card, transparent); color: var(--green); cursor: pointer; }
+.bc-add:hover { background: var(--sage2); }
+#oa-results .grow { min-width: 0; flex: 1 1 auto; }
+@media (max-width: 640px) { #oa-results [data-slot] { flex-direction: column; align-items: flex-end; gap: 2px !important; } #oa-results [data-slot] .bc-btn { padding: 4px 8px; } }
