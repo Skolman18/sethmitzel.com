@@ -1,3 +1,5 @@
+import { tradeWindow } from "./transactions.mjs";
+import { healthWeek } from "./careers.mjs";
 import { random } from "./stats.mjs";
 export { random, totals } from "./stats.mjs";
 import { vote, schedule, calendar } from "./honors.mjs";
@@ -32,11 +34,16 @@ export function prepare(d) {
           return b.att / (b.att + b.rush);
         }),
       ) || 0.55;
-    clubs[t] = { roster, margin, passRate };
+    clubs[t] = {
+      roster,
+      margin: real.length ? margin : (d.priorWins[t] - 8.5) * 1.25,
+      passRate,
+    };
   }
   return clubs;
 }
 export function play(g, clubs, seed, baseWeek) {
+  const future = Number(g.id.slice(0, 4)) > 2026;
   const rand = random(seed + "/" + g.id);
   const norm = () =>
     Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(6.2831853 * rand());
@@ -53,6 +60,7 @@ export function play(g, clubs, seed, baseWeek) {
       .map((p) => {
         let missing =
           p.status === "DEV" ||
+          p.weeks > 0 ||
           (g.week === baseWeek + 1 &&
             (p.designation === "Out" ||
               (p.designation === "Doubtful" && rand() < 0.85) ||
@@ -80,6 +88,16 @@ export function play(g, clubs, seed, baseWeek) {
         (p) => p.ovr,
       ),
     );
+    // Defenses shift coverage when one target dominates. Redistribute the
+    // excess opportunity to other eligible receivers before sampling.
+    if (future) {
+      for (const p of catchers)
+        p.weight =
+          (13 + Math.min(260, p.use.tgt)) ** 1.21 * (p.ovr / 80) ** 1.8;
+      const all = catchers.reduce((s, p) => s + p.weight, 0);
+      for (const p of catchers)
+        p.weight = Math.min(p.weight, (all - p.weight) * 0.615);
+    }
     const defense = mean(defenders.slice(0, 11).map((p) => p.ovr));
     const box = { lines: {}, total: {}, time: 0 };
     // Include participants with no counting stats in game appearances.
@@ -170,7 +188,10 @@ export function play(g, clubs, seed, baseWeek) {
         if (!pick && !score && rand() < 0.072) {
           const rusher = choice(
             d.defenders,
-            (p) => 1 + p.use.sack ** 1.21 + (p.pos === "DL" ? 2 : 0),
+            (p) =>
+              1 +
+              p.use.sack ** (future ? 1.14 : 1.21) +
+              (p.pos === "DL" ? 2 : 0),
           );
           add(qb, "taken");
           add(qb, "lost", -count(6.7, 3, 1, 19));
@@ -178,10 +199,10 @@ export function play(g, clubs, seed, baseWeek) {
           d.add(rusher, "hit");
           d.add(rusher, "tfl");
         } else {
-          const target = choice(
-            o.catchers,
-            (p) =>
-              (13 + Math.min(197, p.use.tgt)) ** 1.09 * (p.ovr / 80) ** 1.8,
+          const target = choice(o.catchers, (p) =>
+            future
+              ? p.weight
+              : (13 + Math.min(197, p.use.tgt)) ** 1.09 * (p.ovr / 80) ** 1.8,
           );
           add(qb, "att");
           add(target, "tgt");
@@ -194,7 +215,8 @@ export function play(g, clubs, seed, baseWeek) {
           } else if (score || rand() < 0.657 + edge * 0.45) {
             const y = score
               ? count(10, 11, 1, 65)
-              : count(9.8 + edge * 18, 8, -4, 48) + (rand() < 0.026 ? 22 : 0);
+              : count((future ? 10.1 : 9.8) + edge * 18, 8, -4, 48) +
+                (rand() < 0.026 ? 22 : 0);
             add(qb, "cmp");
             add(qb, "pass", y);
             add(target, "rec");
@@ -333,6 +355,10 @@ export function advance(d, to, progress = () => {}) {
     const w = ++d.current;
     progress(w);
     if (w > rules.regular) schedule(d, w);
+    if (d.league) {
+      healthWeek(d, w, clubs);
+      tradeWindow(d, w, clubs);
+    }
     for (const g of d.games.filter((g) => g.week === w && g.hs == null))
       play(g, clubs, d.seed, d.week);
     vote(d, w);

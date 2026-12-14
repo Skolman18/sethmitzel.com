@@ -52,7 +52,7 @@ export function schedule(d, w) {
   const { seeds } = standings(d.games);
   const add = (away, home) =>
     d.games.push({
-      id: "2026_" + w + "_" + away + "_" + home,
+      id: (d.year || 2026) + "_" + w + "_" + away + "_" + home,
       away,
       home,
       week: w,
@@ -197,7 +197,7 @@ function replacements(d) {
       const reason = (p) =>
         finalists.includes(p.t)
           ? "Super Bowl"
-          : p.status === "RES"
+          : p.status === "RES" || p.weeks > 0
             ? "Injured"
             : rng() < 0.045
               ? "Withdrew"
@@ -254,7 +254,7 @@ function honors(d, pool, games) {
       title,
       ps.map((p) => ({ id: p.id, t: p.t, score: f(p) })),
     );
-  const rookie = (p) => p.year === "2026";
+  const rookie = (p) => p.year === String(d.year || 2026);
   const defense = pool.filter((p) => ["LB", "DL", "DB"].includes(p.pos));
   const offense = pool.filter((p) => ["WR", "TE", "RB", "QB"].includes(p.pos));
   const bonus = (p) => wins(p.t) * 1.8;
@@ -262,7 +262,7 @@ function honors(d, pool, games) {
     "MVP",
     offense,
     (p) =>
-      p.merit * (p.pos === "QB" ? 1 : 0.51) +
+      p.merit * (p.pos === "QB" ? 1 : d.year > 2026 ? 0.455 : 0.51) +
       wins(p.t) * 4 +
       ([0, 1].includes(seeded(p.t)) ? 21 : 0),
   );
@@ -358,7 +358,10 @@ export function vote(d, w) {
   const pool = Object.values(d.players)
     .filter(
       (p) =>
-        p.status !== "Former" && p.status !== "DEV" && (p.snaps || all[p.id]),
+        T[p.t] &&
+        p.status !== "Former" &&
+        p.status !== "DEV" &&
+        (p.snaps || all[p.id]),
     )
     .map((p) => performance(p, all[p.id]));
   if (w === calendar.proBowl)

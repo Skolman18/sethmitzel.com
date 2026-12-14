@@ -1,3 +1,7 @@
+import { initialize, stages } from "./offseason.mjs";
+import { retirementOdds } from "./careers.mjs";
+import { buildBoard, importBoard, draftOrder } from "./draft.mjs";
+import { finances, money, hit, yearOf, teamPlayers } from "./finance.mjs";
 import { checkpoint } from "./local.mjs";
 import { winner } from "./honors.mjs";
 import { T, ABBRS, standings, recStr } from "./standings.mjs";
@@ -21,6 +25,8 @@ const tabs = {
   leaders: "Leaders",
   playoffs: "Playoffs",
   awards: "Awards",
+  offseason: "Offseason",
+  history: "Seasons",
 };
 let d,
   st,
@@ -31,7 +37,8 @@ const logo = (t) =>
   `<img class="logo" alt="" src="marks/${{ LA: "lar", WAS: "wsh" }[t] || t.toLowerCase()}.png">`;
 const club = (t, short = false) =>
   `<span class="team">${logo(t)}${short ? t : T[t].name}</span>`;
-const team = (t) => `<a href="#team/${t}">${club(t)}</a>`;
+const team = (t) =>
+  !T[t] ? "Free agent" : `<a href="#team/${t}">${club(t)}</a>`;
 const player = (id) => `<a href="#player/${id}">${esc(d.players[id].name)}</a>`;
 const panel = (title, body, link = "") =>
   `<section class="panel"><h2>${title}${link}</h2>${body}</section>`;
@@ -74,16 +81,26 @@ const fixture = (g) =>
   `<a class="fixture" style="--a:${T[g.home].bg}" href="#box/${g.id}"><div class="row"><small>${tag(g)}</small>${mark(g)}</div>${[g.away, g.home].map((t) => `<div class="row">${club(t)}<strong>${score(g, t)}</strong></div>`).join("")}</a>`;
 function hero(g) {
   const { away: a, home: b } = g;
-  return `<a class="hero" href="#box/${g.id}" style="--a:${T[a].bg};--b:${T[b].bg}"><div class="row"><span class="label">${period(g.week)} &nbsp; / &nbsp; ${g.date || "Postseason"}</span>${mark(g)}</div>
+  return `<a class="hero" href="#box/${g.id}" style="--a:${T[a].bg};--b:${T[b].bg}"><div class="row"><span class="label">${period(g.week)} &nbsp; / &nbsp; ${g.date || (g.week <= 18 ? "Regular season" : "Postseason")}</span>${mark(g)}</div>
  <div class="match"><div class="club">${logo(a)}${T[a].name}</div><div><small>${tag(g)}</small><div class="number">${g.hs == null ? "VS" : g.as + " – " + g.hs}</div></div><div class="club">${logo(b)}${T[b].name}</div></div>
- <div class="row"><b>${g.hs == null ? "Matchup" : g.hs === g.as ? "Overtime draw" : g.week === 22 ? T[winner(g)].name + " win Super Bowl LXI" : T[g.as > g.hs ? a : b].name + " win by " + Math.abs(g.hs - g.as)}</b><small>${g.hs == null ? "Preview" : "Box score"} →</small></div></a>`;
+ <div class="row"><b>${g.hs == null ? "Matchup" : g.hs === g.as ? "Overtime draw" : g.week === 22 ? T[winner(g)].name + " win Super Bowl" : T[g.as > g.hs ? a : b].name + " win by " + Math.abs(g.hs - g.as)}</b><small>${g.hs == null ? "Preview" : "Box score"} →</small></div></a>`;
 }
 function controls() {
+  if (viewing)
+    return panel(
+      "Archived season",
+      '<div class="pad">Viewing ' +
+        d.year +
+        ' results.<br><button class="primary" data-return>Back to current season</button></div>',
+    );
+
   const done = d.current >= rules.end;
-  return `<section class="panel pad controls"><div class="row"><span class="label">Season controls</span><small>2026</small></div><h1>${done ? "Season complete" : period(d.current + 1)}</h1>
+  return `<section class="panel pad controls"><div class="row"><span class="label">Season controls</span><small>${d.year}</small></div><h1>${done ? "Season complete" : period(d.current + 1)}</h1>
  <p class="muted">${done ? "Review the season or start a new one." : (d.current >= 18 ? [6, 4, 2, 1][d.current - 18] : games(d.current + 1).length) + (d.current === 21 ? " game ahead" : " games ahead")} · Seed ${esc(d.seed)}</p>
  <div class="track">${Array.from({ length: rules.end }, (_, i) => `<i class="${i < d.week ? "done" : i < d.current ? "future" : ""}"></i>`).join("")}</div>
  ${done ? "" : `<button class="primary full" data-to="${d.current + 1}">Simulate ${period(d.current + 1)} →</button><div class="actions"><select aria-label="Jump destination" id="jump">${Array.from({ length: rules.end - d.current }, (_, i) => `<option value="${rules.end - i}">${period(rules.end - i)}</option>`).join("")}</select><button data-to="jump">Jump to</button></div>`}
+ ${done ? `<div class="actions"><button data-hub class="primary">${d.off ? "Continue offseason" : "Enter offseason"} →</button></div>` : ""}
+ <div class="actions"><select aria-label="Additional seasons" id="years">${[1, 2, 3, 5, 10, 15, 20, 25].map((n) => `<option value="${n}">+${n} season${n > 1 ? "s" : ""}</option>`).join("")}</select><button data-years>Sim seasons</button></div>
  <div class="actions"><button data-new>New season</button><button data-update>Update to today</button></div></section>`;
 }
 function standingsTable(ts, mini = false) {
@@ -134,6 +151,14 @@ const categories = {
   pick: "Interceptions",
 };
 function leaders() {
+  if (!d.current)
+    return panel(
+      "Season opener",
+      '<div class="pad">The roster is set. ' +
+        link("scores/1", "Week 1 schedule") +
+        "</div>",
+    );
+
   return panel(
     "League leaders",
     Object.entries(categories)
@@ -147,7 +172,9 @@ function leaders() {
   );
 }
 function home() {
-  const g = games(d.current).sort(
+  if (d.off && !viewing) return offseasonPage();
+
+  const g = games(d.current || 1).sort(
     (a, b) =>
       b.as +
       b.hs -
@@ -156,9 +183,15 @@ function home() {
   )[0];
   return (
     head(
-      "2026 season  /  " + period(d.current) + " complete",
+      d.year +
+        " season / " +
+        (d.off
+          ? d.off.phase
+          : !d.current
+            ? "Opening week"
+            : period(d.current) + " complete"),
       "League dashboard",
-      `<small>Real data through ${d.asOf} · Week ${d.week}</small>`,
+      `<small>Real data through ${d.asOf} · ${d.year === 2026 ? "Week " + d.week : "Simulated"}</small>`,
     ) +
     `<div class="grid wide">${hero(g)}${controls()}</div><div class="grid three">${["AFC", "NFC"].map((c) => panel(c + " playoff picture", standingsTable(st.order[c].slice(0, 7), true), link("standings/conf", "Full standings"))).join("")}${leaders()}</div>${panel(
       "Latest headlines",
@@ -328,6 +361,7 @@ function teamPage(t) {
     .sort((a, b) => b.ovr - a.ovr);
   return (
     head(T[t].dv + " · " + record(t), club(t), link("team", "All teams")) +
+    (viewing ? "" : capTable(t)) +
     `<div class="grid wide"><div>${panel(
       "Roster · Week " + d.rosterWeeks[t],
       table(
@@ -372,7 +406,11 @@ function playerPage(id) {
           b.lines[id],
         ]);
   return (
-    head(p.role + " / " + (p.designation || p.status), esc(p.name), team(p.t)) +
+    head(
+      p.role + " / " + (p.designation || p.status),
+      esc(p.name),
+      p.t ? team(p.t) : esc(p.status),
+    ) +
     tiles({
       Overall: p.ovr,
       Age: p.age,
@@ -387,6 +425,7 @@ function playerPage(id) {
     }) +
     "<br>" +
     honorsList(id) +
+    (viewing ? "" : playerDeal(p)) +
     panel(
       "Estimated ratings",
       tiles(p.attributes) +
@@ -394,7 +433,7 @@ function playerPage(id) {
         d.asOf +
         " inform these estimates. Blocking and specialist grades rely heavily on workload and depth.</p>",
     ) +
-    head("2026", "Game log") +
+    head(d.year, "Game log") +
     lines(
       [
         ["Regular season", stats[id] || {}],
@@ -420,16 +459,22 @@ function render() {
         `<a href="#${p}" class="${(page === "story" ? "news" : page === "box" ? "scores" : page === "player" ? "team" : page) === p ? "on" : ""}">${l}</a>`,
     )
     .join("");
-  $("#ticker").innerHTML = games(d.current).map(ticker).join("");
-  const w = Number(arg) || d.current;
+  $("#ticker").innerHTML = games(d.current || 1)
+    .map(ticker)
+    .join("");
+  const w = Number(arg) || d.current || 1;
   const pages = {
     home,
-    news: () => news(+arg, scope),
+    offseason: () => (viewing ? seasonList() : offseasonPage(arg, scope)),
+    history: seasonList,
+    news: () => (d.current ? news(+arg, scope) : activity()),
     story: () =>
-      story(
-        d.games.find((g) => g.id === arg && g.box) || games(d.current)[0],
-        true,
-      ),
+      !d.current
+        ? home()
+        : story(
+            d.games.find((g) => g.id === arg && g.box) || games(d.current)[0],
+            true,
+          ),
     leaders: () => leaderPage(arg, scope),
     awards: () => awards(arg),
     playoffs: bracket,
@@ -439,18 +484,31 @@ function render() {
     box: () => box(arg),
     scores: () =>
       head(
-        "2026 season",
+        d.year + " season",
         "Scores & schedule",
         `<select id="week" aria-label="Week">${Array.from({ length: Math.max(18, d.current) }, (_, i) => `<option value="${i + 1}" ${w === i + 1 ? "selected" : ""}>${period(i + 1)}</option>`).join("")}</select>`,
       ) + `<div class="grid three">${games(w).map(fixture).join("")}</div>`,
   };
-  main.innerHTML = (Object.hasOwn(pages, page) ? pages[page] : home)();
+  main.innerHTML =
+    (viewing
+      ? `<div class="list panel"><b>${d.year} · Archived season</b><button data-return>Return to ${viewing.year}</button></div>`
+      : "") + (Object.hasOwn(pages, page) ? pages[page] : home)();
   scrollTo(0, 0);
 }
+const json = async (path) => {
+  const response = await fetch(path, { cache: "no-store" });
+  if (!response.ok) throw Error("Could not load " + path);
+  return response.json();
+};
+let viewing = null,
+  raw;
 const load = async () => {
-  let r = await fetch("season.json", { cache: "no-store" });
-  if (!r.ok) throw Error("Snapshot unavailable");
-  return r.json();
+  const [season, league, prospects] = await Promise.all(
+    ["season.json", "league.json", "prospects.json"].map(json),
+  );
+  raw = { ...league, prospects };
+  initialize(season, raw);
+  return season;
 };
 const worker = new Worker("./worker.mjs", { type: "module" });
 function message(text) {
@@ -465,13 +523,16 @@ function failed(e) {
 worker.onerror = failed;
 worker.onmessage = ({ data }) => {
   if (data.error) return failed({ message: data.error });
-  if (data.week) {
-    message("Simulating 2026 · " + period(data.week));
+  if (data.week != null) {
+    message(
+      "Simulating " + data.year + " · " + (data.stage || period(data.week)),
+    );
     $("#progress").innerHTML +=
-      `<progress max="${rules.end}" value="${data.week}"></progress>`;
+      `<progress max="${rules.end * (data.years || 1)}" value="${(data.i || 0) * 22 + data.week}"></progress>`;
     return;
   }
   d = data.state;
+  if (data.route) location.hash = data.route;
   busy = false;
   $("#progress").hidden = true;
   render();
@@ -484,7 +545,7 @@ function save() {
 }
 function simulate(to) {
   busy = true;
-  message("Preparing 2026…");
+  message("Preparing " + d.year + "…");
   worker.postMessage({ state: d, to });
 }
 function reset(seed) {
@@ -500,6 +561,76 @@ function reset(seed) {
 main.onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || busy) return;
+  if (b.hasAttribute("data-return")) {
+    d = viewing;
+    viewing = null;
+    location.hash = "home";
+    render();
+    return;
+  }
+  if (b.dataset.view) {
+    await openSeason(+b.dataset.view);
+    return;
+  }
+  if (viewing) return;
+  if (b.hasAttribute("data-hub")) {
+    if (!d.off) run({ action: "step" });
+    else location.hash = "offseason";
+    return;
+  }
+  if (b.hasAttribute("data-years")) {
+    run({ years: +$("#years").value });
+    return;
+  }
+  if (b.dataset.step) {
+    run({ action: b.dataset.step, player: b.dataset.pick });
+    return;
+  }
+  if (b.hasAttribute("data-search")) {
+    const name = $("#prospectName").value.trim().toLowerCase();
+    const selected = new Set(d.off.order?.map((s) => s.id));
+    const next = d.off.order?.find((p) => !p.id);
+    const matches = d.off.board
+      .filter((p) => !selected.has(p.id) && p.name.toLowerCase().includes(name))
+      .slice(0, 60);
+    $("#found").innerHTML = matches.length
+      ? table(
+          ["Player", "Role", "School", "Rank", ""],
+          matches.map((p) => [
+            esc(p.name),
+            p.role,
+            esc(p.college),
+            p.rank,
+            next && d.off.phase === "Draft"
+              ? `<button data-step="pick" data-pick="${p.id}">Draft</button>`
+              : "",
+          ]),
+        )
+      : "No matches";
+    return;
+  }
+  if (b.hasAttribute("data-import")) {
+    const eligible = d.league.prospects
+      .filter(
+        ([i, , , , level]) =>
+          !d.players["cfb-" + i] && level + d.off.year - 2027 >= 3,
+      )
+      .map(([i, name, college]) => ({ id: "cfb-" + i, name, college }));
+    const result = importBoard($("#boardText").value, eligible);
+    if (result.order.length) {
+      d.boards[d.off.year] = result.order;
+      d.off.board = buildBoard(d, d.league, d.off.year);
+      save();
+      render();
+    }
+    $("#notice").textContent =
+      result.order.length +
+      " matched. " +
+      result.unmatched.length +
+      " unmatched or ambiguous. " +
+      result.unmatched.slice(0, 10).join(", ");
+    return;
+  }
   if (b.dataset.to) {
     simulate(Number(b.dataset.to === "jump" ? $("#jump").value : b.dataset.to));
     return;
@@ -528,7 +659,12 @@ main.onclick = async (e) => {
     dialog.showModal();
   }
 };
-main.onchange = (e) => {
+main.onchange = async (e) => {
+  if (e.target.id === "boardFile" && e.target.files[0])
+    $("#boardText").value = await e.target.files[0].text();
+  if (e.target.id === "activityTeam")
+    location.hash = "offseason/log/" + e.target.value;
+
   if (["archive", "filter"].includes(e.target.id))
     location.hash = "news/" + $("#archive").value + "/" + $("#filter").value;
   if (e.target.id === "leaders")
@@ -557,6 +693,7 @@ try {
   });
   if (old) {
     d = old;
+    if (!d.league) initialize(d, raw);
     if (!fresh) message("Offline. Playing your saved season.");
     else if (fresh.asOf !== old.asOf)
       message(
@@ -576,7 +713,7 @@ try {
 function bracket() {
   const s = st.seeds;
   let html = head(
-    "Road to Super Bowl LXI",
+    "Road to Super Bowl",
     "Playoffs",
     link("home", "Season controls"),
   );
@@ -636,7 +773,7 @@ function bracket() {
   }
   if (d.current < 22)
     html += panel(
-      "Super Bowl LXI · Neutral site",
+      "Super Bowl · Neutral site",
       d.current === 21
         ? '<div class="pad">' +
             games(21)
@@ -669,7 +806,7 @@ function leaderPage(key = "pass", scope = "reg") {
     .sort((a, b) => b[key] - a[key]);
   return (
     head(
-      "2026 statistics",
+      d.year + " statistics",
       "League leaders",
       `<select id="leaders" aria-label="Stat">${Object.entries(fields)
         .map(
@@ -705,7 +842,7 @@ function leaderPage(key = "pass", scope = "reg") {
 }
 function awards(mode = "honors") {
   let html =
-    head("2026 season", "Awards & honors") +
+    head(d.year + " season", "Awards & honors") +
     sub(
       {
         "awards/honors": "NFL Honors",
@@ -873,7 +1010,7 @@ function honorsList(id) {
   }
   return badges.length
     ? panel(
-        "2026 honors",
+        d.year + " honors",
         '<div class="pad">' + badges.join("<br>") + "</div>",
       ) + "<br>"
     : "";
@@ -929,7 +1066,7 @@ function story(g, full = false) {
     "–" +
     score(g, other) +
     (g.ot ? " in overtime" : "") +
-    (g.week === 22 ? " to win Super Bowl LXI" : "");
+    (g.week === 22 ? " to win Super Bowl" : "");
   if (!full)
     return `<a class="list" href="#story/${g.id}"><span class="player">${logo(t)}<span><small>${period(g.week)} · ${g.real ? "Real" : "Simulation"}</small><br>${title}</span></span><span>→</span></a>`;
   const a = g.box[t].total,
@@ -988,6 +1125,7 @@ function news(w, t = "all") {
   const menu = `<div class="actions"><select id="archive" aria-label="News week">${Array.from({ length: d.current }, (_, i) => `<option value="${i + 1}" ${i + 1 === w ? "selected" : ""}>${period(i + 1)}</option>`).join("")}</select><select id="filter" aria-label="News team"><option value="all">All teams</option>${ABBRS.map((a) => `<option ${a === t ? "selected" : ""} value="${a}">${T[a].name}</option>`).join("")}</select></div>`;
   return (
     head("League news", "Week in review", menu) +
+    (viewing ? "" : newsMoves(w, t)) +
     `<div class="grid wide"><div>${list.length ? hero(list[0]).replace("#box/", "#story/").replace("Box score", "Read story") : '<p class="panel pad">No games for this club.</p>'}${panel("Headlines", headlines(w) + list.map((g) => story(g)).join(""))}${milestones(w, t)}${reports(w, t)}${weekNotes(w)}</div><div>${panel(
       "Players of the week",
       best
@@ -1083,5 +1221,320 @@ function weekNotes(w) {
             .join(""),
         )
       : "")
+  );
+}
+function run(options) {
+  busy = true;
+  message("Preparing " + yearOf(d) + "…");
+  worker.postMessage({ state: d, ...options });
+}
+function capTable(t) {
+  const y = yearOf(d),
+    { limit, payroll, dead, space } = finances(d, t);
+  return (
+    panel(
+      y + " salary cap",
+      tiles({
+        "Adjusted cap": money(limit),
+        [d.off ? "Top 51" : "Payroll"]: money(payroll),
+        "Dead money": money(dead),
+        "Projected room": money(space),
+      }) +
+        "<details><summary>Contracts and future charges</summary>" +
+        table(
+          ["Player", ...Array.from({ length: 5 }, (_, i) => y + i), "Source"],
+          teamPlayers(d, t)
+            .sort((a, b) => hit(b, y) - hit(a, y))
+            .map((p) => [
+              player(p.id),
+              ...Array.from({ length: 5 }, (_, i) =>
+                p.deal?.rows[y + i] ? money(hit(p, y + i)) : "—",
+              ),
+              esc(p.deal?.source),
+            ]),
+        ) +
+        '</details><p class="pad muted">Projected ledger. Original dead money, adjustments and conditional bonuses may be incomplete. Negative room requires moves.</p>',
+    ) + "<br>"
+  );
+}
+function playerDeal(p) {
+  const a = p.deal;
+  if (!a) return "";
+  return (
+    panel(
+      "Contract · " + esc(a.source),
+      tiles({
+        "Annual value": money(a.apy),
+        Guarantees: money(a.guaranteed),
+        Through: a.end,
+      }) +
+        table(
+          ["Season", "Cap", "Base", "Bonus share", "Guaranteed salary", "Cash"],
+          Object.entries(a.rows).map(([y, v]) => [
+            y + (+y > a.end ? " · Void" : ""),
+            ...v.map(money),
+          ]),
+        ),
+    ) + "<br>"
+  );
+}
+async function openSeason(year) {
+  busy = true;
+  try {
+    const base = viewing || d;
+    const data = base.archive.find((a) => a.year === year);
+    const stream = new Blob([data.bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    const snapshot = await new Response(stream).json();
+    viewing = base;
+    d = {
+      ...base,
+      ...snapshot,
+      off: null,
+      current: 22,
+      week: year === 2026 ? base.baseWeek : 0,
+      staffDate: String(year),
+    };
+    location.hash = "home";
+    render();
+  } catch (e) {
+    message("Cannot open this archive. " + e.message);
+  } finally {
+    busy = false;
+  }
+}
+function seasonList() {
+  const live = viewing || d;
+  return (
+    head("Universe history", "Seasons", link("home", "Dashboard")) +
+    panel(
+      "Champions and MVPs",
+      live.archive.length
+        ? table(
+            ["Season", "Champion", "MVP", "Cap", "No. 1 pick"],
+            live.archive
+              .slice()
+              .reverse()
+              .map((a) => [
+                `<button data-view="${a.year}">Open ${a.year} →</button>`,
+                club(a.champion),
+                esc(live.players[a.mvp].name),
+                money(a.cap),
+                esc(live.players[live.drafts?.[a.year]?.[0]?.id]?.name || "—"),
+              ]),
+          )
+        : '<p class="pad">Complete the Super Bowl to archive your first season.</p>',
+    ) +
+    '<p class="pad">Archives preserve game results, box scores, standings, honors and the staff. Open a season to browse it without changing the live timeline.</p>'
+  );
+}
+function activity(filter = "all", limit = 160) {
+  const events = d.log
+    .filter((x) => filter === "all" || x.t === filter)
+    .slice(-limit)
+    .reverse();
+  return panel(
+    "League transactions",
+    events
+      .map(
+        (x) =>
+          `<div class="list"><div><small>${x.year} · ${esc(x.stage)} · ${esc(x.type)}</small><p>${esc(x.text)}</p>${x.id && d.players[x.id] ? link("player/" + x.id, "Player") : ""}</div>${x.t ? team(x.t) : ""}</div>`,
+      )
+      .join("") || '<p class="pad">No moves recorded yet.</p>',
+    `<select id="activityTeam" aria-label="Filter moves"><option value="all">All teams</option>${ABBRS.map((t) => `<option ${t === filter ? "selected" : ""}>${t}</option>`).join("")}</select>`,
+  );
+}
+function watch() {
+  const list = Object.values(d.players)
+    .filter((p) => p.t && p.status !== "Former" && p.age >= 28)
+    .map((p) => [p, retirementOdds(d, p)])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 60);
+  return panel(
+    "Retirement watch",
+    table(
+      ["Player", "Team", "Age", "Pos", "OVR", "Odds"],
+      list.map(([p, odds]) => [
+        player(p.id),
+        team(p.t),
+        p.age,
+        p.role,
+        p.ovr,
+        Math.round(100 * odds) + "%",
+      ]),
+    ),
+  );
+}
+function boardView() {
+  const year = d.year + 1;
+  const o = d.off,
+    order = o?.order || draftOrder(d, year);
+  const board = o?.board || buildBoard(d, d.league, year);
+  const drafted = new Set(order.filter((p) => p.id).map((p) => p.id));
+  const active = o?.phase === "Draft";
+  const current = order.find((x) => !x.id);
+  const selected = order.filter((x) => x.id);
+  const remaining = board.filter((x) => !drafted.has(x.id));
+  const display = remaining.slice(0, 325);
+  const importPanel =
+    o && !selected.length && year <= 2030
+      ? `<details class="panel"><summary>Import a ranked board</summary><div class="pad"><p>Paste one name per line or upload a CSV with name and college. Matching eligible underclassmen enter this class. Unmatched names are skipped. Add a college to distinguish duplicate names.</p><input type="file" accept=".csv,.txt" id="boardFile" aria-label="Board CSV"><textarea id="boardText" rows="4" placeholder="Name,College"></textarea><button data-import>Match prospects</button><p id="notice" aria-live="polite"></p></div></details>`
+      : "";
+  const search = o
+    ? `<div class="pad"><input type="search" id="prospectName" placeholder="Find any available player" aria-label="Prospect name"><button data-search>Search full class</button><div id="found"></div></div>`
+    : "";
+  const list = panel(
+    "Prospect board",
+    search +
+      table(
+        [
+          "Rank",
+          "Prospect",
+          "Pos",
+          "College",
+          "Grade",
+          ...(active ? ["Selection"] : []),
+        ],
+        display.map((p) => [
+          p.rank,
+          esc(p.name),
+          p.role,
+          esc(p.college),
+          p.grade,
+          ...(active
+            ? [
+                `<button data-step="pick" data-pick="${p.id}">Draft #${current.pick}</button>`,
+              ]
+            : []),
+        ]),
+      ),
+  );
+  return `<p class="panel pad">${year <= 2030 ? "Real college players from the 2026 FBS roster. Draft eligibility and rankings are projections." : "Fictional class generated from the college sample."} Known pick transfers through ${esc(d.league.tradeDate)}. Conditional trades and later deals may be missing.</p>${importPanel}
+ ${active ? `<div class="panel pad"><div class="label">On the clock · Round ${current.round}</div><h2>#${current.pick} ${club(current.t)} ${current.via !== current.t ? "via " + current.via : ""}</h2><div class="actions"><button class="primary" data-step="pick">Sim next pick →</button><button data-step="step">Finish draft</button></div></div>` : ""}
+ <div class="grid wide"><div>${list}</div>${panel(
+   "Draft order",
+   table(
+     ["Pick", "Club", "Selection"],
+     order.map((s) => [
+       "R" + s.round + " · " + s.pick,
+       club(s.t, true) +
+         (s.via !== s.t ? " via " + s.via : s.comp ? " · Comp" : ""),
+       s.id ? player(s.id) : "—",
+     ]),
+   ),
+ )}</div>`;
+}
+function offseasonPage(section = "overview", filter = "all") {
+  const o = d.off,
+    yr = d.year + 1;
+  const menu = sub(
+    {
+      "offseason/overview": "Overview",
+      "offseason/draft": "Draft room",
+      "offseason/watch": "Retirement watch",
+      "offseason/staff": "Coaches",
+      "offseason/cap": "Cap tracker",
+      "offseason/log": "Moves",
+    },
+    "offseason/" + section,
+  );
+  const top = head(yr + " league year", "Offseason center") + menu;
+  let control = "";
+  if (o)
+    control = `<section class="panel pad offseason"><div class="label">${o.year} · Next event</div><h2>${o.phase}</h2><div class="actions">${o.phase === "Draft" ? `<a class="link" href="#offseason/draft">Make a pick →</a>` : ""}<button data-step="step" class="primary">${o.phase === "Draft" ? "Sim remaining draft" : "Run " + o.phase} →</button><button data-step="finish">Finish offseason</button></div></section>`;
+  else if (d.current === 22)
+    control =
+      '<div class="panel pad"><button class="primary" data-hub>Enter offseason →</button></div>';
+  else
+    control =
+      '<div class="panel pad">Season in progress. ' +
+      link("home", "Return to season controls") +
+      "</div>";
+  let content = "";
+  if (section === "draft") content = boardView();
+  else if (section === "watch")
+    content =
+      o && stages.indexOf(o.phase) >= 2
+        ? panel(
+            "Retirement announcements",
+            d.log
+              .filter((x) => x.year === yr && x.type === "Retirement")
+              .map(
+                (x) =>
+                  `<div class="list">${player(x.id)}<span>${esc(x.text)}</span></div>`,
+              )
+              .join(""),
+          )
+        : watch();
+  else if (section === "log") content = activity(filter, 1000);
+  else if (section === "cap")
+    content = panel(
+      yearOf(d) + " projected cap",
+      table(
+        ["Team", "Limit", "Payroll", "Dead", "Space"],
+        ABBRS.map((t) => {
+          const f = finances(d, t);
+          return [
+            team(t),
+            money(f.limit),
+            money(f.payroll),
+            money(f.dead),
+            money(f.space),
+          ];
+        }),
+      ),
+    );
+  else if (section === "staff")
+    content =
+      panel(
+        "Coaching tree",
+        table(
+          ["Coach", "Mentor", "From", "To", "Year"],
+          d.tree.map((x) => [
+            esc(x.coach),
+            esc(x.mentor),
+            x.from,
+            x.to,
+            x.year,
+          ]),
+        ),
+      ) +
+      panel(
+        "Former coaches · " + d.bank.length,
+        table(
+          ["Coach", "Last role", "Position"],
+          d.bank
+            .slice()
+            .reverse()
+            .map((c) => c.map(esc)),
+        ),
+      );
+  else
+    content = `<div class="grid wide"><div>${activity("all", 24)}</div><div>${panel("League calendar", stages.map((s, i) => `<div class="list"><b>${s}</b><small>${!o ? "Upcoming" : o.phase === s ? "Next" : i < stages.indexOf(o.phase) ? "Complete" : "Upcoming"}</small></div>`).join(""))}${controls()}</div></div>`;
+  return top + control + content;
+}
+
+function newsMoves(w, t) {
+  const events = d.log.filter(
+    (x) =>
+      x.year === d.year &&
+      x.stage === "Week " + w &&
+      (t === "all" || t === x.t) &&
+      ["Trade", "Injury", "Holdout", "Request"].includes(x.type),
+  );
+  if (!events.length) return "";
+  return (
+    panel(
+      "Around the league",
+      events
+        .slice(0, 4)
+        .map(
+          (x) =>
+            `<div class="list">${club(x.t, true)}<span>${esc(x.text)}</span></div>`,
+        )
+        .join(""),
+      link("offseason/log", "All moves"),
+    ) + "<br>"
   );
 }

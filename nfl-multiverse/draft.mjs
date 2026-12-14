@@ -1,0 +1,421 @@
+import { ABBRS, T, standings } from "./standings.mjs";
+import { winner } from "./honors.mjs";
+import { random } from "./stats.mjs";
+import { shuffle } from "./schedule.mjs";
+import {
+  indexRookie,
+  clamp,
+  round,
+  rookieDeal,
+  contract,
+  minimum,
+  note,
+  teamPlayers,
+} from "./finance.mjs";
+
+export const slots = {
+  QB: 3,
+  RB: 4,
+  WR: 6,
+  TE: 3,
+  OL: 9,
+  DL: 9,
+  LB: 6,
+  DB: 10,
+  K: 1,
+  P: 1,
+  LS: 1,
+};
+export const starters = {
+  QB: 1,
+  RB: 1,
+  WR: 3,
+  TE: 1,
+  OL: 5,
+  DL: 4,
+  LB: 3,
+  DB: 4,
+  K: 1,
+  P: 1,
+  LS: 1,
+};
+const roles = {
+  QB: ["QB"],
+  RB: ["RB", "RB", "RB", "RB", "RB", "RB", "FB"],
+  WR: ["WR"],
+  TE: ["TE"],
+  OL: ["T", "G", "C", "G", "T"],
+  DL: ["DE", "DT", "DE", "DT"],
+  LB: ["ILB", "OLB"],
+  DB: ["CB", "SS", "CB", "FS"],
+  K: ["K"],
+  P: ["P"],
+  LS: ["LS"],
+};
+const map = {
+  PK: "K",
+  EDGE: "DL",
+  OT: "OL",
+  G: "OL",
+  C: "OL",
+  FB: "RB",
+  DT: "DL",
+  DE: "DL",
+  NT: "DL",
+  S: "DB",
+  CB: "DB",
+};
+export const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
+const descending = (a, b) => b.grade - a.grade;
+const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+export function importBoard(text, board) {
+  const entries = text.trim().split(/\r?\n/),
+    order = [],
+    unmatched = [];
+  for (const entry of entries) {
+    const fields = entry
+      .replaceAll('"', "")
+      .split(",")
+      .map((s) => s.trim());
+    const name = fields
+      .find((s) => /[a-z]/i.test(s))
+      ?.replace(/^\d+[.)\s]+/, "");
+    if (!name || /^(player|name|player name)$/i.test(name)) continue;
+    let matches = board.filter((p) => norm(p.name) === norm(name));
+    if (matches.length > 1)
+      matches = matches.filter((p) =>
+        fields.some((s) => norm(s) === norm(p.college)),
+      );
+    if (matches.length === 1) {
+      if (!order.includes(matches[0].id)) order.push(matches[0].id);
+    } else unmatched.push(name);
+  }
+  return { order, unmatched };
+}
+export function buildBoard(d, data, year) {
+  const r = random(d.seed + "/scouting/" + year);
+  const ps = [];
+  if (year <= 2030) {
+    for (const [
+      i,
+      name,
+      college,
+      role,
+      level,
+      height,
+      weight,
+      score,
+    ] of data.prospects) {
+      // Project early declarations from production. No prospect appears twice.
+      const early =
+        random(d.seed + "/declare/" + i)() <
+        Math.min(0.64, 0.2 + score * 0.012);
+      const eligible = level === 4 ? 2027 : 2031 - level - (early ? 1 : 0);
+      const assigned = Object.entries(d.boards || {}).find(([, ids]) =>
+        ids.includes("cfb-" + i),
+      );
+      if (
+        (assigned ? Number(assigned[0]) : eligible) !== year ||
+        d.players["cfb-" + i]
+      )
+        continue;
+      const pos = map[role] || role;
+      if (!Object.hasOwn(slots, pos)) continue;
+      const fit =
+        roles[pos].includes(role) && role !== pos ? role : pick(roles[pos], r);
+      ps.push({
+        id: "cfb-" + i,
+        name,
+        college,
+        role: fit,
+        pos,
+        height,
+        weight,
+        age: 18 + level + year - 2027,
+        level,
+        score,
+      });
+    }
+  } else {
+    const pool = data.prospects;
+    const first = pool.map((p) => p[1].split(" ")[0]),
+      last = pool.map((p) => p[1].split(" ").slice(1).join(" "));
+    const names = new Set(pool.map((p) => p[1]));
+    const groups = Object.fromEntries(
+      Object.keys(slots).map((pos) => [
+        pos,
+        pool.filter((p) => (map[p[3]] || p[3]) === pos),
+      ]),
+    );
+    for (const [pos, n] of Object.entries(slots))
+      for (let i = 0; i < n * 24; i++) {
+        let name;
+        do {
+          name = pick(first, r) + " " + pick(last, r);
+        } while (names.has(name));
+        names.add(name);
+        const group = groups[pos];
+        const sample = pick(group, r);
+        ps.push({
+          id: "gen-" + year + "-" + ps.length,
+          name,
+          college: sample[2],
+          role: pick(roles[pos], r),
+          pos,
+          height: sample[5],
+          weight: sample[6],
+          age: 21 + Math.floor(3 * r()),
+          fictional: true,
+          score: r() * 16,
+        });
+      }
+  }
+  const manual = d.boards?.[year] || [];
+  for (const p of ps) {
+    const film = r() + r() + r();
+    p.scout = film + Math.min(p.score, 27) * 0.073;
+  }
+  // Normalize across positions. Counting stats are sparse for linemen.
+  for (const pos in slots) {
+    const group = ps
+      .filter((p) => p.pos === pos)
+      .sort((a, b) => b.scout - a.scout);
+    group.forEach((p, i) => {
+      const index = manual.indexOf(p.id);
+      p.grade =
+        index >= 0
+          ? 5000 - index
+          : round(
+              100 -
+                18 * Math.log1p((i + r()) / slots[pos]) +
+                r() * 6 -
+                (slots[pos] === 1 ? 46 : 0) -
+                (p.role === "FB" ? 26 : 0),
+            );
+    });
+  }
+  return ps.sort(descending).map((p, i) => ({ ...p, rank: i + 1 }));
+}
+export function draftOrder(d, y = d.year + 1) {
+  const { S, rank } = standings(d.games);
+  const elimination = Object.fromEntries(ABBRS.map((t) => [t, 0]));
+  for (const g of d.games.filter((g) => g.week > 18 && g.hs != null)) {
+    elimination[g.home] = elimination[g.away] = g.week;
+    if (g.week === 22) elimination[winner(g)]++;
+  }
+  const sorted = ABBRS.slice().sort(
+    (a, b) =>
+      elimination[a] - elimination[b] ||
+      S[a].pct - S[b].pct ||
+      S[a].sos - S[b].sos ||
+      (T[a].conf === T[b].conf
+        ? rank([a, b], "wc")[0] === a
+          ? 1
+          : -1
+        : a.localeCompare(b)),
+  );
+  const groups = [];
+  for (const a of sorted) {
+    const b = groups.at(-1)?.[0];
+    if (b && elimination[a] === elimination[b] && S[a].pct === S[b].pct)
+      groups.at(-1).push(a);
+    else groups.push([a]);
+  }
+  const order = [];
+  for (let round = 1; round <= 7; round++) {
+    for (const tied of groups) {
+      const shift = (round - 1) % tied.length;
+      for (const via of tied.slice(shift).concat(tied.slice(0, shift))) {
+        const t = d.picks?.[y + "-" + round + "-" + via] || via;
+        order.push({ round, via, t, pick: order.length + 1 });
+      }
+    }
+    for (const c of (d.comp?.[y] || []).filter((c) => c.round === round))
+      order.push({ ...c, pick: order.length + 1, via: c.t, comp: true });
+  }
+  return order;
+}
+function rookie(d, x, t, roundNo = 0, number = 0) {
+  const y = d.off.year,
+    r = random(d.seed + "/rookie/" + x.id);
+  const [hit, star, retention] = d.league.rates[roundNo - 1] || [
+    0.025, 0.005, 0.16,
+  ];
+  // Elite picks see the field earlier. Use the historical star prior
+  // to allocate additional upside among first-round starters.
+  const roll = r();
+  // Historical starter, Pro Bowl and short-career frequencies set priors,
+  // then opportunity, development and health determine realized results.
+  const ceiling =
+    roll < star
+      ? 89 + r() * 10
+      : roll < hit
+        ? 80 + r() * 10
+        : roll < retention
+          ? 69 + r() * 11
+          : 53 + r() * 14;
+  const ovr = round(
+    clamp(
+      59 + (roundNo ? 8 - roundNo * 1.5 : -5) + r() * 9 + (ceiling - 75) * 0.27,
+      49,
+      84,
+    ),
+  );
+  const p = {
+    ...x,
+    year: String(y),
+    t,
+    round: roundNo || "",
+    pick: number || "",
+    draftTeam: t,
+    ovr,
+    age: x.age,
+    experience: 0,
+    potential: round(ceiling),
+    growth: 0.6 + r() * 0.8,
+    rank: 9,
+    status: "ACT",
+    snaps: 0,
+    st: 0,
+    injuryWeeks: 0,
+    priorOut: 0,
+    risk: round(8 + 38 * r()),
+    durability: round(65 + 34 * r()),
+    attributes: {},
+    use: { rush: 0, tgt: 0, kr: 0, pr: 0, att: 0, sack: 0, tkl: 0 },
+  };
+  const example = d.league.attributes[x.pos] || [];
+  for (const k of example)
+    p.attributes[k] = clamp(ovr + round(12 * r() - 6), 0, 99);
+  p.deal = number
+    ? rookieDeal(p, number, d.league, y, d.cap)
+    : contract(p, y, 3, minimum(y), "UDFA");
+  d.players[p.id] = p;
+  indexRookie(d, p);
+  return p;
+}
+export function draft(d, limit = Infinity, manual) {
+  const f = d.off;
+  f.order ??= draftOrder(d);
+  const rosters = Object.fromEntries(ABBRS.map((t) => [t, teamPlayers(d, t)]));
+  const selected = new Set(f.order.filter((x) => x.id).map((x) => x.id));
+  const board = f.board.filter((x) => !selected.has(x.id));
+  for (const slot of f.order) {
+    if (slot.id) continue;
+    if (limit-- <= 0) break;
+    const r = random(d.seed + "/draft/" + f.year + "/" + slot.pick);
+    let t = slot.t;
+    // Trade up for a sliding prospect in exchange for a later pick and future capital.
+    if (!manual && slot.round <= 5 && !slot.comp && r() < 0.065) {
+      const next = f.order.find(
+        (k) =>
+          k.pick > slot.pick + 3 &&
+          k.pick < slot.pick + 13 &&
+          k.round === slot.round &&
+          !k.comp &&
+          k.t !== t,
+      );
+      if (next) {
+        const cost = slot.round === 1 ? 3 : Math.min(7, slot.round + 2);
+        const key = [f.year + 1, cost, next.t].join("-");
+        if (!d.picks[key]) {
+          d.picks[key] = t;
+          note(
+            d,
+            "Draft trade",
+            next.t,
+            "Moved up from #" +
+              next.pick +
+              " to #" +
+              slot.pick +
+              " with " +
+              t +
+              " for a future round " +
+              cost +
+              " pick.",
+          );
+          slot.t = next.t;
+          next.t = t;
+          t = slot.t;
+        }
+      }
+    }
+    const needs = {};
+    for (const pos in slots) {
+      const depth = rosters[t]
+        .filter((p) => p.pos === pos)
+        .sort((a, b) => b.ovr - a.ovr);
+      needs[pos] =
+        Math.max(0, 80 - (depth[starters[pos] - 1]?.ovr || 56)) * 0.9 +
+        (depth.length < slots[pos] ? 4 : 0);
+      if (pos === "QB") needs[pos] += (depth[0]?.ovr || 0) < 73 ? 14 : -18;
+      if (slots[pos] === 1 && depth.length) needs[pos] -= 30;
+    }
+    let x = manual
+      ? board.find((x) => x.id === manual)
+      : board
+          .slice(0, 70)
+          .map((x, i) => ({ x, value: needs[x.pos] - i * 0.53 + r() * 4 }))
+          .sort((a, b) => b.value - a.value)[0]?.x;
+    if (!x) throw Error("No eligible prospect for pick " + slot.pick);
+    const p = rookie(d, x, t, slot.round, slot.pick);
+    board.splice(board.indexOf(x), 1);
+    rosters[t].push(p);
+    slot.id = p.id;
+    note(
+      d,
+      "Draft",
+      t,
+      "#" +
+        slot.pick +
+        " " +
+        p.name +
+        " · " +
+        p.role +
+        " from " +
+        p.college +
+        (slot.via !== t ? " via " + slot.via : "") +
+        (manual
+          ? " · user selection"
+          : needs[p.pos] >= 10
+            ? " · roster need"
+            : " · board value"),
+      p,
+    );
+    manual = null;
+  }
+  if (f.order.every((x) => x.id)) f.phase = "UDFA";
+}
+export function undrafted(d) {
+  const f = d.off,
+    r = random(d.seed + "/udfa/" + f.year),
+    left = f.board.filter((x) => !d.players[x.id]);
+  for (const t of shuffle(ABBRS, r)) {
+    const list = teamPlayers(d, t);
+    for (const [pos, n] of Object.entries(slots)) {
+      const size = list.filter((p) => p.pos === pos).length;
+      const count = Math.max(0, n + Math.round(0.27 * n) - size);
+      for (let i = 0; i < count; i++) {
+        const idx = left.findIndex((p) => p.pos === pos);
+        if (idx < 0) break;
+        const p = rookie(d, left.splice(idx, 1)[0], t);
+        note(
+          d,
+          "UDFA",
+          t,
+          p.name + " signed after the draft to compete at " + p.role + ".",
+          p,
+        );
+      }
+    }
+  }
+  // Keep undrafted depth available to replace losses during cutdowns.
+  const reserves = {};
+  for (const x of left) {
+    if ((reserves[x.pos] || 0) >= 16) continue;
+    reserves[x.pos] = (reserves[x.pos] || 0) + 1;
+    const p = rookie(d, x, null);
+    p.status = "FA";
+    delete p.deal;
+  }
+}

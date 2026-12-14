@@ -175,7 +175,8 @@ function makeRanker(S) {
     { name: "net points in all games", val: (a) => net(a, () => true) },
     {
       name: "net touchdowns",
-      val: (a) => S[a].td - S[a].games.reduce((n, x) => n + x.allowed, 0),
+      val: (a) =>
+        (S[a].td || 0) - S[a].games.reduce((n, x) => n + x.allowed, 0),
     },
     { name: "coin toss", val: coin },
   ];
@@ -231,7 +232,8 @@ function makeRanker(S) {
     { name: "net points in all games", val: (a) => net(a, () => true) },
     {
       name: "net touchdowns",
-      val: (a) => S[a].td - S[a].games.reduce((n, x) => n + x.allowed, 0),
+      val: (a) =>
+        (S[a].td || 0) - S[a].games.reduce((n, x) => n + x.allowed, 0),
     },
     { name: "coin toss", val: coin },
   ];
@@ -257,7 +259,7 @@ function makeRanker(S) {
       } else {
         const vals = grp.map((a) => st.val(a, grp));
         const mx = Math.max(...vals);
-        keep = grp.filter((a, i) => vals[i] > mx - EPS);
+        keep = grp.filter((a, i) => vals[i] >= mx - EPS);
       }
       if (keep.length < grp.length) {
         if (keep.length === 1) return { team: keep[0], why: st.name };
