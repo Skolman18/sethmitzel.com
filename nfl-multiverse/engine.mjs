@@ -1,3 +1,4 @@
+import { correctWeek } from "./box-edit.mjs";
 import {
   production,
   activate,
@@ -483,6 +484,21 @@ export function advance(d, to, progress = () => {}) {
       }
       if (plan.playerGoals?.length) production(d, g, plan.playerGoals);
     }
+    correctWeek(d, w);
+    const champion = seasonGoal(d);
+    if (
+      w >= 19 &&
+      champion &&
+      d.games.some(
+        (g) =>
+          g.week === w &&
+          [g.away, g.home].includes(champion) &&
+          winner(g) !== champion,
+      )
+    )
+      throw Error(
+        "This result eliminates the locked champion. Remove that lock first.",
+      );
     vote(d, w);
   }
   return d;

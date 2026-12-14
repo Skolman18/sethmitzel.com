@@ -321,7 +321,7 @@ function camp(d) {
     const cost = (p) =>
       (p.deal?.rows[y]?.[2] || 0) + (p.deal?.rows[y]?.[3] || 0);
     const keep = (p) =>
-      (p.startThrough >= y ? 100 : 0) +
+      (p.startThrough >= y || p.keepThrough >= y ? 100 : 0) +
       p.ovr +
       (p.potential || 0) * 0.08 +
       Math.min(13, (cost(p) / dollars) * 1.7);

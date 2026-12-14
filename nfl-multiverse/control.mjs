@@ -17,6 +17,7 @@ import { totals } from "./stats.mjs";
 
 export const kinds = {
   starter: "Make starter",
+  draft: "Draft by position",
   trade: "Trade builder",
   rating: "Edit player & ratings",
   injury: "Injure",
@@ -59,7 +60,7 @@ export const records = {
   sack: [23, "Sacks", "DL", "LB", "DB"],
 };
 export const teamOnly = (e) =>
-  ["champ", "coach", "fire", "pick", "score"].includes(e.kind) ||
+  ["champ", "coach", "fire", "pick", "score", "draft"].includes(e.kind) ||
   (e.kind === "award" && e.prize?.includes("Coach"));
 const star = (e) =>
   ["pro", "ap", "award", "record"].includes(e.kind) && !teamOnly(e);
@@ -78,11 +79,22 @@ const num = (v, a, b) => {
 const club = (t) => check(ABBRS.includes(t), "Select a valid NFL team.");
 export function describe(d, e) {
   const p = d.players[e.id],
-    name = teamOnly(e) ? e.t : p?.name || e.id;
+    name = teamOnly(e)
+      ? e.t
+      : p?.name || (e.ref ? e.ref.split("/").join(" · ") + " rookie" : e.id);
   return [
     name,
     kinds[e.kind],
     e.prize,
+    e.kind === "draft" && "Round " + e.round + " · " + e.pos,
+    e.kind === "sign" &&
+      e.length +
+        " years · $" +
+        Number(e.pay).toLocaleString("en-US") +
+        " per year · $" +
+        Number(e.guarantee || 0).toLocaleString("en-US") +
+        " guaranteed",
+    e.kind === "trade" && e.force && "Forced",
     e.kind === "score" ? e.away + " " + e.as + " – " + e.t + " " + e.hs : "",
     e.stat && records[e.stat]?.[1],
     e.injury,
@@ -104,8 +116,43 @@ export const locks = (d, y = d.year) =>
 const stamp = (e) => e.year * 60 + e.week;
 export function validate(d, e) {
   check(Object.hasOwn(kinds, e.kind), "Unknown event");
-  const p = d.players[e.id],
+  const plan =
+    e.ref &&
+    e.kind !== "draft" &&
+    d.locks?.find((l) => l.kind === "draft" && l.ref === e.ref);
+  const p =
+      d.players[e.id] || (plan && { id: plan.ref, t: plan.t, pos: plan.pos }),
     y = yearOf(d);
+  if (e.kind === "draft") {
+    check(e.year > d.year && e.week === 0 && !e.now, "Choose a future draft.");
+    num(e.round, 1, 7);
+    check(Object.hasOwn(slots, e.pos), "Choose a position.");
+    const ref = [e.year, e.t, e.round, e.pos].join("/");
+    check(
+      !e.ref || e.ref === ref,
+      "Draft details changed. Update linked rookie events too.",
+    );
+    e.ref = ref;
+    check(
+      !(d.locks || []).some(
+        (l) =>
+          l.kind === "draft" &&
+          l.t === e.t &&
+          l.year === e.year &&
+          l.round === e.round,
+      ),
+      "That draft slot already has a lock.",
+    );
+    check(
+      ABBRS.some((t) => (d.picks[[e.year, e.round, t].join("-")] || t) === e.t),
+      "That team has no pick in that round.",
+    );
+  }
+  if (e.ref && e.kind !== "draft")
+    check(
+      plan && (e.year > plan.year || (e.year === plan.year && e.week > 0)),
+      "Keep the draft selection before events involving that rookie.",
+    );
   if (!teamOnly(e))
     check(p?.id === e.id && !!e.id, "Select a player from the list.");
   if (e.t || plays(e) || teamOnly(e)) club(e.t);
@@ -196,6 +243,17 @@ export function validate(d, e) {
   if (["coach", "fire"].includes(e.kind))
     check(["HC", "OC", "DC", "STC"].includes(e.role), "Choose a staff role.");
   for (const b of d.locks || []) {
+    const transfersDraftPick = (a, b) =>
+      a.kind === "draft" &&
+      b.picks?.some(
+        (key) =>
+          key.startsWith(a.year + "-" + a.round + "-") &&
+          (b.kind === "trade" ? b.to : b.t) === a.t,
+      );
+    check(
+      !transfersDraftPick(e, b) && !transfersDraftPick(b, e),
+      "A draft lock needs this pick. Change the draft or the trade first.",
+    );
     const overlap = e.year <= b.end && b.year <= e.end;
     const same = e.id && e.id === b.id;
     if (
@@ -334,10 +392,25 @@ function staff(d, e) {
     typeof name === "string" && name.trim() && name.length <= 90,
     "Enter a coach.",
   );
-  check(
-    !ABBRS.some((t) => d.staff[t].some((s) => s[0] === name)),
-    "That coach is already employed. Release them from their current role first.",
-  );
+  if (e.kind === "coach") {
+    if (old?.[0] === name) return;
+    for (const t of ABBRS) {
+      const current = d.staff[t].find((row) => row[0] === name);
+      if (!current) continue;
+      const role = current[2];
+      if (["HC", "OC", "DC", "STC"].includes(role))
+        staff(d, { kind: "fire", t, role, coach: name });
+      else {
+        d.bank.push([name, t + " through " + yearOf(d), role]);
+        d.staff[t] = d.staff[t].filter((c) => c !== current);
+      }
+      note(d, "Coaching", t, name + " left for " + e.t + " · " + e.role);
+    }
+  }
+  if (e.kind === "fire" && e.coach && old?.[0] !== e.coach) {
+    // A named departure is already satisfied if the coach has left.
+    return;
+  }
   if (old) {
     d.bank.push([old[0], e.t + " through " + yearOf(d), old[2]]);
     list.splice(list.indexOf(old), 1);
@@ -370,6 +443,7 @@ function apply(d, e) {
       if (row && !row.id) row.t = target;
     }
   }
+  if (k === "draft") return;
   if (k === "coach" || k === "fire") staff(d, e);
   if (k === "rating") {
     const f = e.fields;
@@ -473,7 +547,7 @@ export function addEdit(d, input) {
     e.year = yearOf(d);
     e.week = d.off ? 0 : d.current;
   }
-  if (e.kind === "trade") e.from = d.players[e.id]?.t;
+  if (e.kind === "trade") e.from = d.players[e.id]?.t || e.t;
   validate(d, e);
   (d.locks ??= []).push(e);
   if (e.now) apply(d, e);

@@ -1,4 +1,4 @@
-import { readCommand } from "./commands.mjs";
+import { masterBox, bindMaster, takeEdit, saveDraftEdit } from "./master.mjs";
 import { T, ABBRS } from "./standings.mjs";
 import {
   describe,
@@ -93,7 +93,7 @@ const editLink = (kind, id, title) =>
   '">' +
   title +
   " →</a>";
-let parsed = null;
+
 export function shortcuts(d) {
   return (
     '<div class="commandbar"><a href="#universes"><small>Universe</small> <b>' +
@@ -101,7 +101,8 @@ export function shortcuts(d) {
     "</b></a><div>" +
     editLink("trade", "", "Trade") +
     editLink("starter", "", "Edit league") +
-    '<a class="link" href="#universes">Rewind / branch →</a></div></div><form class="quick" id="quick"><label class="label" for="sentence">Direct this universe</label><textarea id="sentence" rows="1" maxlength="240" required placeholder="Joe Burrow wins MVP in 2028"></textarea><button class="primary">Review →</button><span role="status"></span></form>'
+    '<a class="link" href="#universes">Rewind / branch →</a></div></div>' +
+    masterBox(d)
   );
 }
 let changing = null;
@@ -142,6 +143,11 @@ export function eventsPage(d, kind, id) {
                     : "Offseason") +
                 "</small><h3>" +
                 esc(describe(d, c.edit)) +
+                (c.edit.sentence
+                  ? '<small class="sourceText">“' +
+                    esc(c.edit.sentence) +
+                    "”</small>"
+                  : "") +
                 '</h3><div class="actions">' +
                 button("change", "Edit", i) +
                 button("remove", "Remove", i) +
@@ -163,11 +169,13 @@ export function eventsPage(d, kind, id) {
           (c.skip ? " · Undone" : "") +
           "</small><p>" +
           esc(
-            c.edit
-              ? describe(d, c.edit)
-              : c.player
-                ? "Drafted " + (d.players[c.player]?.name || c.player)
-                : "Imported a prospect board",
+            c.box
+              ? "Edited score and box score · " + c.box.id
+              : c.edit
+                ? describe(d, c.edit)
+                : c.player
+                  ? "Drafted " + (d.players[c.player]?.name || c.player)
+                  : "Imported a prospect board",
           ) +
           "</p></div>",
       )
@@ -175,10 +183,21 @@ export function eventsPage(d, kind, id) {
     "</section></div></div>"
   );
 }
-function editor(d, id, existing) {
+function editor(d, id, existing, card = false) {
   const f = $("#director"),
     el = (k) => f.elements.namedItem(k);
-  const players = Object.values(d.players),
+  const virtual =
+    existing?.ref && existing.id === existing.ref
+      ? {
+          id: existing.id,
+          name: existing.ref + " rookie",
+          t: existing.t,
+          role: existing.ref.split("/").at(-1),
+          ovr: 75,
+          age: 22,
+        }
+      : null;
+  const players = [...Object.values(d.players), ...(virtual ? [virtual] : [])],
     year = yearOf(d);
   const selected = () => {
     const v = el("person")?.value?.toLowerCase();
@@ -193,7 +212,7 @@ function editor(d, id, existing) {
   const initialTeam = ABBRS.includes(id) ? id : initial.t || "MIN";
   function form() {
     const k = kind(),
-      p = d.players[initial.id || id];
+      p = d.players[initial.id || id] || virtual;
     $("#who").innerHTML =
       (k === "award"
         ? select("Award", "prize", entries(awards), initial.prize)
@@ -204,7 +223,7 @@ function editor(d, id, existing) {
   function who() {
     const k = kind(),
       only = teamOnly({ kind: k, prize: el("prize")?.value }),
-      p = d.players[initial.id || id];
+      p = d.players[initial.id || id] || virtual;
     $("#subject").innerHTML = only
       ? k === "score"
         ? ""
@@ -237,6 +256,14 @@ function editor(d, id, existing) {
     const to = initial.to || (p?.t === "MIN" ? "CIN" : "MIN"),
       dest = select("Destination", "to", teams, to);
     let html = "";
+    if (k === "draft")
+      html =
+        select(
+          "Position",
+          "pos",
+          entries(Object.keys(slots)),
+          initial.pos || "QB",
+        ) + numeric("Round", "round", initial.round || 1, 1, 7);
     if (k === "score") {
       const games = d.games.filter((g) => g.hs == null);
       html = games.length
@@ -433,7 +460,7 @@ function editor(d, id, existing) {
       const offer = () => {
         const t = k === "trade" ? el("to").value : el("t").value;
         let picks = "";
-        for (let y = d.year + 1; y <= d.year + 4; y++)
+        for (let y = d.year + 1; y <= yearOf(d) + 6; y++)
           for (let n = 1; n <= 7; n++)
             for (const a of ABBRS) {
               const key = [y, n, a].join("-");
@@ -477,7 +504,7 @@ function editor(d, id, existing) {
               (initial.force ? "checked" : "") +
               '> Force trade regardless of value or cap</label><p id="capReview"></p>'
             : "");
-        if (k === "trade" && p) {
+        if (k === "trade" && p && !virtual) {
           const preview = () => {
             const q = estimate(d, {
               id: p.id,
@@ -501,7 +528,9 @@ function editor(d, id, existing) {
       el("to").onchange = offer;
       offer();
     }
-    const future = ["pro", "ap", "award", "champ", "record"].includes(k);
+    const future = ["draft", "pro", "ap", "award", "champ", "record"].includes(
+      k,
+    );
     const targetYear = year + (future && !d.off && d.current >= 16 ? 1 : 0);
     $("#when").innerHTML =
       k === "score"
@@ -510,7 +539,7 @@ function editor(d, id, existing) {
             "When",
             "timing",
             {
-              now: "Now",
+              ...(k === "draft" ? {} : { now: "Now" }),
               ...(k === "contract" ? {} : { scheduled: "Schedule a lock" }),
             },
             initial.year
@@ -536,10 +565,10 @@ function editor(d, id, existing) {
                 "Start",
                 "week",
                 Object.fromEntries(
-                  Array.from({ length: future ? 2 : 23 }, (_, i) => [
-                    i,
-                    i ? "Week " + i : "Offseason before Week 1",
-                  ]),
+                  Array.from(
+                    { length: k === "draft" ? 1 : future ? 2 : 23 },
+                    (_, i) => [i, i ? "Week " + i : "Offseason before Week 1"],
+                  ),
                 ),
                 initial.week ?? (future ? 1 : 0),
               )
@@ -621,7 +650,15 @@ function editor(d, id, existing) {
         e.year = yearOf(d);
         e.week = d.off ? 0 : d.current;
       }
-      if (changing == null) validate(d, e);
+      if (k === "draft") {
+        e.round = +data.get("round");
+        e.pos = data.get("pos");
+        e.ref = [e.year, e.t, e.round, e.pos].join("/");
+      }
+      if (e.id === virtual?.id && virtual) e.ref = virtual.id;
+      if (initial.sentence) e.sentence = initial.sentence;
+      if (k === "fire" && initial.coach) e.coach = initial.coach;
+      if (changing == null && !card) validate(d, e);
       pending = e;
       $("#review").innerHTML =
         '<div class="review"><small>Confirm · ' +
@@ -631,7 +668,7 @@ function editor(d, id, existing) {
         "</small><h3>" +
         esc(describe(d, e)) +
         "</h3>" +
-        button("confirm", "Confirm event", "", true) +
+        button("confirm", card ? "Update preview" : "Confirm event", "", true) +
         "</div>";
       $("#review").scrollIntoView({ block: "nearest" });
     } catch (err) {
@@ -694,22 +731,11 @@ export function connect(d, page, arg, id, api) {
       api.error(e);
     }
   };
-  if ($("#quick"))
-    $("#quick").onsubmit = (ev) => {
-      ev.preventDefault();
-      if (api.busy()) return;
-      try {
-        parsed = readCommand(d, $("#sentence").value);
-        location.hash = "events/" + parsed.kind + "/" + (parsed.id || parsed.t);
-      } catch (e) {
-        $("#quick span").textContent = e.message;
-      }
-    };
+  bindMaster(d, api);
+  let pendingCard;
   if (page === "events") {
-    const incoming = parsed;
-    parsed = null;
-    preview = editor(d, id, incoming);
-    if (incoming) $("#director").requestSubmit();
+    pendingCard = takeEdit(d);
+    preview = editor(d, id, pendingCard?.existing, pendingCard != null);
   }
   if (page === "universes") {
     const tree = $("#tree"),
@@ -800,10 +826,12 @@ export function connect(d, page, arg, id, api) {
       act = b.dataset.desk,
       v = b.value;
     if (act === "confirm" && preview()) {
-      if (changing == null) api.run({ edit: preview() });
+      if (pendingCard) saveDraftEdit(d, pendingCard.index, preview());
+      else if (changing == null) api.run({ edit: preview() });
       else await api.rebuild(modify(u, "change", changing, preview()));
     }
     if (act === "change") {
+      pendingCard = null;
       changing = +v;
       const existing = u.commands[+v].edit;
       $("#director").elements.namedItem("kind").value = existing.kind;

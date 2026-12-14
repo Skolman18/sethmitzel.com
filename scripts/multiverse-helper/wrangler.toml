@@ -1,0 +1,9 @@
+name = "nfl-multiverse-helper"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+[vars]
+FREE_ONLY = "disabled"
+PROVIDER = "gemini"
+# Only use this binding instead of Gemini with a Workers Free account.
+# [ai]
+# binding = "AI"

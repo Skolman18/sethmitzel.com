@@ -300,15 +300,27 @@ export function draft(d, limit = Infinity, manual) {
   const rosters = Object.fromEntries(ABBRS.map((t) => [t, teamPlayers(d, t)]));
   const selected = new Set(f.order.filter((x) => x.id).map((x) => x.id));
   const board = f.board.filter((x) => !selected.has(x.id));
+  const requests = (d.locks || []).filter(
+    (e) => e.kind === "draft" && e.year === f.year && !e.done,
+  );
+  const reserved = (slot) =>
+    requests.find((e) => !e.done && e.t === slot.t && e.round === slot.round);
+  for (const e of requests)
+    if (!f.order.some((s) => !s.id && s.t === e.t && s.round === e.round))
+      throw Error(
+        "The locked draft pick is unavailable. Review the pick transfers.",
+      );
   for (const slot of f.order) {
     if (slot.id) continue;
     if (limit-- <= 0) break;
     const r = random(d.seed + "/draft/" + f.year + "/" + slot.pick);
     let t = slot.t;
     // Trade up for a sliding prospect in exchange for a later pick and future capital.
-    if (!manual && slot.round <= 5 && !slot.comp && r() < 0.065) {
+    const plan = reserved(slot);
+    if (!plan && !manual && slot.round <= 5 && !slot.comp && r() < 0.065) {
       const next = f.order.find(
         (k) =>
+          !reserved(k) &&
           k.pick > slot.pick + 3 &&
           k.pick < slot.pick + 13 &&
           k.round === slot.round &&
@@ -318,7 +330,17 @@ export function draft(d, limit = Infinity, manual) {
       if (next) {
         const cost = slot.round === 1 ? 3 : Math.min(7, slot.round + 2);
         const key = [f.year + 1, cost, next.t].join("-");
-        if (!d.picks[key]) {
+        if (
+          !d.picks[key] &&
+          !d.locks?.some(
+            (e) =>
+              e.picks?.includes(key) ||
+              (e.kind === "draft" &&
+                e.year === f.year + 1 &&
+                e.t === next.t &&
+                e.round === cost),
+          )
+        ) {
           d.picks[key] = t;
           note(
             d,
@@ -351,17 +373,28 @@ export function draft(d, limit = Infinity, manual) {
       if (pos === "QB") needs[pos] += (depth[0]?.ovr || 0) < 73 ? 14 : -18;
       if (slots[pos] === 1 && depth.length) needs[pos] -= 30;
     }
-    let x = manual
-      ? board.find((x) => x.id === manual)
-      : board
-          .slice(0, 70)
-          .map((x, i) => ({ x, value: needs[x.pos] - i * 0.53 + r() * 4 }))
-          .sort((a, b) => b.value - a.value)[0]?.x;
+    if (plan && manual && board.find((x) => x.id === manual)?.pos !== plan.pos)
+      throw Error("Select a " + plan.pos + " or remove this draft lock.");
+    let x =
+      plan && !manual
+        ? board.find((x) => x.pos === plan.pos)
+        : manual
+          ? board.find((x) => x.id === manual)
+          : board
+              .slice(0, 70)
+              .map((x, i) => ({ x, value: needs[x.pos] - i * 0.53 + r() * 4 }))
+              .sort((a, b) => b.value - a.value)[0]?.x;
     if (!x) throw Error("No eligible prospect for pick " + slot.pick);
     const p = rookie(d, x, t, slot.round, slot.pick);
     board.splice(board.indexOf(x), 1);
     rosters[t].push(p);
     slot.id = p.id;
+    if (plan) {
+      plan.done = true;
+      plan.selection = p.id;
+      p.keepThrough = f.year;
+      for (const e of d.locks) if (e.id === plan.ref) e.id = p.id;
+    }
     note(
       d,
       "Draft",
@@ -375,7 +408,7 @@ export function draft(d, limit = Infinity, manual) {
         " from " +
         p.college +
         (slot.via !== t ? " via " + slot.via : "") +
-        (manual
+        (plan || manual
           ? " · user selection"
           : needs[p.pos] >= 10
             ? " · roster need"

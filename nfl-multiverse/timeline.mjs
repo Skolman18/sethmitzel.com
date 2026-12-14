@@ -1,3 +1,4 @@
+import { correctWeek } from "./box-edit.mjs";
 import { advance } from "./engine.mjs";
 import { archive, offseason } from "./offseason.mjs";
 import { addEdit } from "./control.mjs";
@@ -31,7 +32,7 @@ export function fork(d, name, description) {
     cloud: null,
   };
 }
-export const isEdit = (c) => !!(c.edit || c.player || c.board);
+export const isEdit = (c) => !!(c.edit || c.player || c.board || c.box);
 export function modify(u, op, i, edit) {
   const copy = structuredClone(u);
   const { commands, redo } = copy;
@@ -53,7 +54,7 @@ export function modify(u, op, i, edit) {
   return copy;
 }
 export async function execute(d, c, report = () => {}) {
-  if (c.skip && !c.player) return;
+  if (c.box || (c.skip && !c.player)) return;
   if (c.edit) {
     addEdit(d, c.edit);
     return;
@@ -79,6 +80,12 @@ export async function execute(d, c, report = () => {}) {
   }
 }
 export async function record(d, c, report) {
+  if (c.edits) {
+    // Each item has its own undo entry. The worker only publishes the
+    // resulting state if every command in this submission succeeded.
+    for (const edit of c.edits) await record(d, { edit }, report);
+    return;
+  }
   if (c.years) {
     if (!Number.isInteger(c.years) || c.years < 1 || c.years > 50)
       throw Error("Invalid season jump.");
@@ -109,6 +116,16 @@ export async function replay(d, u, until, report = () => {}) {
   d.current ??= d.week;
   const commands = [];
   d.universe = { ...u, commands, redo: until ? [] : u.redo };
+  // Corrections take effect at the game itself, before voting, playoff seeding
+  // and offseason decisions, even when recorded several years later.
+  const applicable = (c) =>
+    !until ||
+    c.year < until.year ||
+    (c.year === until.year && c.week <= until.week);
+  d.revisions = u.commands
+    .filter((c) => c.box && !c.skip && applicable(c.box))
+    .map((c) => c.box);
+  for (let w = 1; w <= d.current; w++) correctWeek(d, w);
   advance(d, d.current);
   for (const item of u.commands) {
     const step = { ...item };
@@ -130,6 +147,11 @@ export async function replay(d, u, until, report = () => {}) {
     await execute(d, step, report);
     commands.push(step);
   }
+  if (until)
+    for (const c of u.commands)
+      if (c.box && applicable(c.box) && !commands.some((s) => s.box === c.box))
+        commands.push(c);
+  delete d.revisions;
   if (until && (d.year !== until.year || d.current !== until.week))
     throw Error("That week is outside the simulated timeline.");
   return d;

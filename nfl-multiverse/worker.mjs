@@ -1,5 +1,7 @@
 import { record, replay } from "./timeline.mjs";
-self.onmessage = async ({ data: { state, restore, until, ...step } }) => {
+self.onmessage = async ({
+  data: { state, restore, until, destination, ...step },
+}) => {
   try {
     const tick = (year, week, i, stage, years) =>
       self.postMessage({ year, week, i, stage, years });
@@ -7,19 +9,21 @@ self.onmessage = async ({ data: { state, restore, until, ...step } }) => {
     else await record(state, step, tick);
     self.postMessage({
       state,
-      route: restore
-        ? "home"
-        : step.edit
-          ? "events"
-          : step.action
-            ? state.off
-              ? state.off.phase === "Draft"
-                ? "offseason/draft"
-                : "offseason"
-              : "home"
-            : step.years
-              ? "home"
-              : null,
+      route:
+        destination ||
+        (restore
+          ? "home"
+          : step.edit || step.edits
+            ? "events"
+            : step.action
+              ? state.off
+                ? state.off.phase === "Draft"
+                  ? "offseason/draft"
+                  : "offseason"
+                : "home"
+              : step.years
+                ? "home"
+                : null),
     });
   } catch (e) {
     self.postMessage({ error: e.message });

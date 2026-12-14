@@ -1,3 +1,6 @@
+import { masterBox } from "./master.mjs";
+import { gameEditor, wireGame } from "./game-editor.mjs";
+import { groups } from "./box-edit.mjs";
 import { initialize, stages } from "./offseason.mjs";
 import { retirementOdds } from "./careers.mjs";
 import { buildBoard, importBoard, draftOrder } from "./draft.mjs";
@@ -72,11 +75,13 @@ const period = (w) =>
   ["Wild Card", "Divisional", "Conference finals", "Super Bowl"][w - 19] ||
   "Week " + w;
 const mark = (g) =>
-  g.real
-    ? '<span class="tag">Real</span>'
-    : g.hs == null
-      ? "<small>Upcoming</small>"
-      : '<span class="tag sim">Simulated</span>';
+  g.edited || g.forced
+    ? '<span class="tag sim">Edited</span>'
+    : g.real
+      ? '<span class="tag">Real</span>'
+      : g.hs == null
+        ? "<small>Upcoming</small>"
+        : '<span class="tag sim">Simulated</span>';
 const games = (w) => d.games.filter((g) => g.week === w);
 const score = (g, t) => g[t === g.home ? "hs" : "as"] ?? "–";
 const record = (t) => recStr(st.S[t].rec);
@@ -244,36 +249,6 @@ function standingsPage(mode = "div") {
     )
   );
 }
-const groups = {
-  Passing: {
-    cmp: "Cmp",
-    att: "Att",
-    pass: "Yds",
-    ptd: "TD",
-    int: "INT",
-    taken: "Sacked",
-    lost: "Yds lost",
-  },
-  Rushing: { rush: "Car", ry: "Yds", rtd: "TD" },
-  Receiving: { rec: "Rec", tgt: "Tgt", yards: "Yds", td: "TD" },
-  Defense: {
-    tkl: "Tkl",
-    solo: "Solo",
-    ast: "Ast",
-    tfl: "TFL",
-    sack: "Sacks",
-    hit: "Hits",
-    pick: "INT",
-    pd: "PD",
-    ff: "FF",
-    fr: "FR",
-    dtd: "TD",
-  },
-  Kicking: { fg: "FG", fga: "Att", xp: "XP", xpa: "Att" },
-  Punting: { punt: "Punts", puntY: "Yds", inside: "In 20" },
-  Returns: { kr: "KR", ky: "KR yds", pr: "PR", py: "PR yds", sttd: "TD" },
-  Discipline: { fum: "Lost fumbles", pen: "Pen", penalty: "Yds" },
-};
 function lines(entries, first = "Player") {
   return Object.entries(groups)
     .map(([name, cols]) => {
@@ -311,6 +286,11 @@ function box(id) {
       (viewing ? "" : link("events/score/" + g.id, "Set score")) +
       standingsTable(pair)
     );
+  html +=
+    '<div class="commandbar">' +
+    link("editbox/" + g.id, "Edit score & box score") +
+    (g.edited ? "<small>Edited in this universe</small>" : "") +
+    "</div>";
   const sides = pair.map((t) => g.box[t]);
   const data = sides.map(({ total: x, time }) => [
     x.pass + x.ry + (x.lost || 0),
@@ -505,6 +485,7 @@ function render() {
   const w = Number(arg) || d.current || 1;
   const pages = {
     home,
+    master: () => (viewing ? seasonList() : masterBox(d)),
     events: () => (viewing ? seasonList() : eventsPage(d, arg, scope)),
     universes: () => (viewing ? seasonList() : hub(d)),
     offseason: () => (viewing ? seasonList() : offseasonPage(arg, scope)),
@@ -524,20 +505,40 @@ function render() {
     team: () => teamPage(arg),
     player: () => playerPage(arg),
     box: () => box(arg),
+    editbox: () => gameEditor(d, arg),
     scores: () =>
       head(
         d.year + " season",
         "Scores & schedule",
         `<select id="week" aria-label="Week">${Array.from({ length: Math.max(18, d.current) }, (_, i) => `<option value="${i + 1}" ${w === i + 1 ? "selected" : ""}>${period(i + 1)}</option>`).join("")}</select>`,
-      ) + `<div class="grid three">${games(w).map(fixture).join("")}</div>`,
+      ) +
+      '<p class="muted">Select a matchup to set the score or edit a completed box score.</p>' +
+      `<div class="grid three">${games(w).map(fixture).join("")}</div>`,
   };
   main.innerHTML =
     (viewing
       ? `<div class="list panel"><b>${d.year} · Archived season</b><button data-return>Return to ${viewing.year}</button></div>`
       : "") + (Object.hasOwn(pages, page) ? pages[page] : home)();
+  $("#masterLink").onclick = (event) => {
+    event.preventDefault();
+    if (busy) return;
+    if (viewing) {
+      d = viewing;
+      viewing = null;
+    }
+    if ($("#sentence")) {
+      $("#sentence").focus();
+      $("#sentence").scrollIntoView({ block: "center" });
+    } else location.hash = "master";
+  };
+  if (page === "editbox") wireGame(d, arg, viewing || d, rebuild, scope);
   if (!viewing)
     deskClick = connect(d, page, arg, scope, {
       busy: () => busy,
+      batch: (edits, destination, done) => {
+        afterBatch = done;
+        run({ edits, destination });
+      },
       run,
       render,
       store,
@@ -546,6 +547,7 @@ function render() {
       error: (e) => message(e.message),
     });
   scrollTo(0, 0);
+  if (page === "master") $("#sentence")?.focus();
 }
 let viewing = null,
   raw;
@@ -580,7 +582,7 @@ const load = async (source) => {
   season.source = hashes;
   return season;
 };
-async function rebuild(u, until) {
+async function rebuild(u, until, destination) {
   busy = true;
   try {
     const state = u.legacy
@@ -592,7 +594,7 @@ async function rebuild(u, until) {
     state.seed = u.seed;
     state.current ??= state.week;
     message("Replaying " + u.name + "…");
-    worker.postMessage({ state, restore: u, until });
+    worker.postMessage({ state, restore: u, until, destination });
   } catch (e) {
     failed(e);
   }
@@ -638,7 +640,9 @@ function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
 }
+let afterBatch = null;
 function failed(e) {
+  afterBatch = null;
   busy = false;
   message("Change stopped. " + e.message);
   $("#progress").scrollIntoView({ block: "nearest" });
@@ -654,6 +658,8 @@ worker.onmessage = ({ data }) => {
       `<progress max="${rules.end * (data.years || 1)}" value="${(data.i || 0) * 22 + data.week}"></progress>`;
     return;
   }
+  afterBatch?.();
+  afterBatch = null;
   d = data.state;
   viewing = null;
   if (data.route) location.hash = data.route;

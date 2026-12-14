@@ -69,6 +69,14 @@ export function tradeWindow(d, w, clubs) {
       const key = [year + 1, round, b].join("-");
       if (
         d.picks[key] ||
+        d.locks?.some(
+          (e) =>
+            e.picks?.includes(key) ||
+            (e.kind === "draft" &&
+              e.year === year + 1 &&
+              e.t === b &&
+              e.round === round),
+        ) ||
         finances(d, b).space < diff ||
         finances(d, a).space < -diff
       )

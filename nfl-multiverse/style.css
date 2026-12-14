@@ -822,49 +822,254 @@ textarea {
     gap: 0 9px;
   }
 }
-.quick {
+.gameFields {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0 15px;
-  background: #202531;
-  color: white;
-  padding: 14px 16px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 0 12px;
+  align-items: end;
 }
-.quick textarea {
+#changeGame {
+  max-width: 1160px;
+  margin: auto;
+}
+#lineEditor .scroll {
+  margin: 0 0 16px;
+  max-height: 58vh;
+}
+#lineEditor td:first-child,
+#lineEditor th:first-child {
+  position: sticky;
+  left: 0;
+  background: #fff;
+  min-width: 112px;
+  max-width: 180px;
+  white-space: normal;
+  box-shadow: 2px 0 var(--line);
+}
+#lineEditor td {
+  padding: 5px;
+}
+#lineEditor td input[type="number"] {
+  width: 78px;
+  max-width: none;
   margin: 0;
-  resize: vertical;
-  min-height: 44px;
+  padding: 8px 4px;
+  text-align: right;
 }
-.quick .label {
-  color: white;
+#gameReview:not(:empty) {
+  margin-top: 16px;
+  color: #94202e;
 }
-.quick span {
+@media (max-width: 620px) {
+  .gameFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #lineEditor td:first-child {
+    width: 110px;
+    min-width: 104px;
+    max-width: 110px;
+  }
+}
+#masterLink {
+  margin-left: auto;
+  border: 1px solid #575f70;
+  border-left: 4px solid #ff293c;
+  padding: 9px 14px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+.master {
+  background: #1c222d;
+  border-top: 4px solid #e42435;
+  color: #fff;
+  margin-bottom: 20px;
+  padding: 17px 20px;
+}
+.masterTitle,
+.masterTools,
+.previewTitle,
+.scenario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.masterTitle label {
+  font: italic 900 23px var(--display);
+  text-transform: uppercase;
+}
+.masterTitle a {
+  color: #cce1ff;
+  font-weight: bold;
+}
+.masterTools {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.masterTools small {
+  margin-left: auto;
+  color: #c0cbd9;
+}
+.masterTools button,
+#matches button,
+#assist button:not(.primary) {
+  border: 1px solid #586577;
+  background: #2d3644;
+  color: #fff;
+  padding: 9px 12px;
+}
+.masterTools button:hover,
+#matches .highlight,
+#matches button:hover,
+#assist button:hover {
+  background: #445a78;
+}
+#quick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  margin: 12px 0;
+}
+#quick textarea {
+  margin: 0;
+  min-height: 64px;
+  max-height: 260px;
+  border: 1px solid #a5afbb;
+  line-height: 1.4;
+}
+#quick .primary {
+  padding: 12px 26px;
+}
+#matches,
+#assist {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#matches:not(:empty),
+#assist:not(:empty) {
+  padding: 12px 0;
+}
+.master #review {
+  color: var(--ink);
+  margin: 0;
+}
+.master #review:not(:empty) {
+  margin-top: 16px;
+  background: white;
+  padding: 15px;
+}
+.previewTitle {
+  color: #10447c;
+  border-bottom: 2px solid #1e5893;
+  padding-bottom: 10px;
+}
+.scenario {
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+.scenarioCopy {
+  flex: 1;
+  min-width: min(250px, 100%);
+  overflow-wrap: anywhere;
+}
+.scenario h3,
+.scenario p {
+  margin: 4px 0;
+}
+.scenario .warn {
+  color: #ad1222;
+}
+.scenario .actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+.sourceText {
+  margin: 7px 0;
+  display: block;
+  text-transform: none;
+  color: var(--muted);
+  letter-spacing: 0;
+  font: normal 14px/1.4 Arial;
+}
+#assist select {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+#assist > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.guided {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.guided label {
+  font-weight: bold;
+  display: block;
+}
+.guided button {
   grid-column: 1/-1;
 }
-.quick span:not(:empty) {
-  padding-top: 10px;
-}
 @media (max-width: 740px) {
-  .quick {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px;
+  #masterLink {
+    padding: 9px 7px;
+    font-size: 12px;
+  }
+  .mast {
+    gap: 4px;
+  }
+  .brand {
+    font-size: clamp(16px, 5vw, 23px);
+  }
+  .brand svg {
+    width: 24px;
+    margin-right: 4px;
+  }
+  .master {
     padding: 12px;
   }
-  .quick label {
-    grid-column: 1/-1;
+  .masterTitle label {
+    font-size: 19px;
   }
-  .quick textarea {
-    min-height: 66px;
+  #quick,
+  .guided {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .quick button {
-    height: 100%;
+  #quick textarea {
+    min-height: 82px;
   }
-  .quick span:empty {
-    display: none;
+  .masterTools button,
+  .scenario .actions button {
+    font-size: 13px;
+    padding: 8px;
   }
-  .commandbar {
-    margin-bottom: 10px;
+  .masterTools small {
+    margin: 0;
+    font-size: 10px;
+  }
+  .scenario .actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .master #review:not(:empty) {
+    padding: 9px;
+  }
+  #assist button {
+    text-align: left;
+    white-space: normal;
   }
 }
