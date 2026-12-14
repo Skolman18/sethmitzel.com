@@ -1,3 +1,13 @@
+import {
+  production,
+  activate,
+  protect,
+  goals,
+  fillDepth,
+  seasonGoal,
+} from "./control.mjs";
+import { winner } from "./honors.mjs";
+import { standings } from "./standings.mjs";
 import { tradeWindow } from "./transactions.mjs";
 import { healthWeek } from "./careers.mjs";
 import { random } from "./stats.mjs";
@@ -42,7 +52,24 @@ export function prepare(d) {
   }
   return clubs;
 }
-export function play(g, clubs, seed, baseWeek) {
+function scoring(n) {
+  const out = [];
+  while (n >= 6 && n !== 8) {
+    let points = n === 6 || n === 9 ? 6 : 7;
+    out.push(points);
+    n -= points;
+  }
+  while (n >= 3 && n !== 4) {
+    out.push(3);
+    n -= 3;
+  }
+  while (n >= 2) {
+    out.push(2);
+    n -= 2;
+  }
+  return out;
+}
+export function play(g, clubs, seed, baseWeek, fixed) {
   const future = Number(g.id.slice(0, 4)) > 2026;
   const rand = random(seed + "/" + g.id);
   const norm = () =>
@@ -65,12 +92,26 @@ export function play(g, clubs, seed, baseWeek) {
             (p.designation === "Out" ||
               (p.designation === "Doubtful" && rand() < 0.85) ||
               (p.designation === "Questionable" && rand() < 0.2)));
-        return { ...p, priority: p.ovr - p.rank * 3 - (missing ? 150 : 0) };
+        return {
+          ...p,
+          priority:
+            p.ovr -
+            p.rank * 3 +
+            (p.startThrough >= Number(g.id.slice(0, 4)) ? 100 : 0) -
+            (missing ? 350 : 0),
+        };
       })
       .sort((a, b) => b.priority - a.priority);
     const get = (...pos) => group(rated, ...pos);
     const active = (pos) => get(pos).filter((p) => p.priority > 0);
-    const qb = get("QB")[rand() < 0.1 && get("QB")[1]?.priority > 0 ? 1 : 0],
+    const qb =
+        get("QB")[
+          !(get("QB")[0].startThrough >= Number(g.id.slice(0, 4))) &&
+          rand() < 0.1 &&
+          get("QB")[1]?.priority > 0
+            ? 1
+            : 0
+        ],
       k = get("K")[0],
       punter = get("P")[0];
     const backs = active("RB").slice(0, 3),
@@ -139,7 +180,15 @@ export function play(g, clubs, seed, baseWeek) {
   }
   const a = side(g.away),
     h = side(g.home);
-  const pace = count(10.7, 0.8, 8, 14);
+  if (fixed) {
+    a.script = scoring(fixed.as);
+    h.script = scoring(fixed.hs);
+  }
+  const pace = Math.max(
+    count(10.7, 0.8, 8, 14),
+    a.script?.length || 0,
+    h.script?.length || 0,
+  );
   for (const [o, d] of [
     [a, h],
     [h, a],
@@ -166,8 +215,13 @@ export function play(g, clubs, seed, baseWeek) {
             : rand(),
       edge =
         o.edge + o.form + clamp((d.score - o.score) * 0.002, -0.055, 0.055);
-    const td = draw < 0.227 + edge,
-      fg = !td && draw < 0.426 + edge * 1.14;
+    const scripted = o.script?.shift() || 0;
+    if (scripted === 2) {
+      o.score += 2;
+      add(o.defenders[0], "safety");
+    }
+    const td = fixed ? scripted >= 6 : draw < 0.227 + edge,
+      fg = fixed ? scripted === 3 : !td && draw < 0.426 + edge * 1.14;
     const turnover = !td && !fg && draw < 0.54 + edge * 0.95;
     const interception = turnover && rand() < 0.62;
     const plays = count(td ? 7.3 : fg ? 7.5 : 4.5, 2.3, turnover ? 1 : 3, 14);
@@ -271,7 +325,7 @@ export function play(g, clubs, seed, baseWeek) {
       }
     }
     let scored = o;
-    if (td || (turnover && rand() < 0.094)) {
+    if (td || (!fixed && turnover && rand() < 0.094)) {
       if (!td) {
         scored = d;
         d.add(defender(), "dtd");
@@ -279,14 +333,14 @@ export function play(g, clubs, seed, baseWeek) {
       scored.score += 6;
       if (!(ot && (sudden || !td || (reply && scored.score > d.score)))) {
         scored.add(scored.k, "xpa");
-        if (rand() < 0.954) {
+        if (fixed ? scripted === 7 : rand() < 0.954) {
           scored.add(scored.k, "xp");
           scored.score++;
         }
       }
     } else if (fg) {
       add(k, "fga");
-      if (rand() < 0.852 + (k.ovr - 80) * 0.004) {
+      if (fixed || rand() < 0.852 + (k.ovr - 80) * 0.004) {
         add(k, "fg");
         o.score += 3;
       }
@@ -309,7 +363,7 @@ export function play(g, clubs, seed, baseWeek) {
   // Both clubs get an opening possession unless the defense scores or
   // regulation overtime expires. Subsequent scores end the game immediately.
   let extra = 0;
-  if (a.score === h.score) {
+  if (a.score === h.score && !fixed) {
     g.ot = 1;
     let first = rand() < 0.5 ? a : h,
       second = first === a ? h : a;
@@ -348,19 +402,87 @@ export function play(g, clubs, seed, baseWeek) {
   });
 }
 export function advance(d, to, progress = () => {}) {
-  const clubs = prepare(d);
+  let clubs = prepare(d);
   if (d.current >= 16 && !d.pro) vote(d, 16);
   if (d.current >= 18 && !d.ap) vote(d, 18);
   while (d.current < Math.min(to, rules.end)) {
     const w = ++d.current;
     progress(w);
+    if (d.locks?.length) {
+      activate(d, d.year, w);
+      fillDepth(d);
+      clubs = prepare(d);
+      if (
+        w === 19 &&
+        seasonGoal(d) &&
+        !Object.values(standings(d.games).seeds).flat().includes(seasonGoal(d))
+      )
+        throw Error(
+          "The locked champion cannot reach the playoffs. Branch earlier or remove conflicting results.",
+        );
+    }
     if (w > rules.regular) schedule(d, w);
     if (d.league) {
       healthWeek(d, w, clubs);
       tradeWindow(d, w, clubs);
+      if (d.locks?.length) protect(d);
     }
-    for (const g of d.games.filter((g) => g.week === w && g.hs == null))
-      play(g, clubs, d.seed, d.week);
+    for (const g of d.games.filter((g) => g.week === w && g.hs == null)) {
+      const plan = d.locks?.length ? goals(d, g) : {};
+      let attempt = 0,
+        best = -Infinity,
+        selected;
+      do {
+        delete g.ot;
+        play(
+          g,
+          clubs,
+          attempt ? d.seed + "/lock/" + attempt : d.seed,
+          d.week,
+          plan.key,
+        );
+        if ((!plan.win && !plan.playerGoals?.length) || plan.key) break;
+        const score =
+          (plan.win && winner(g) !== plan.win ? -1e6 : 0) +
+          (plan.playerGoals || []).reduce((v, e) => {
+            const l = g.box[e.t].lines[e.id] || {};
+            return (
+              v +
+              (l.pass || 0) / 20 +
+              (l.ry || 0) / 8 +
+              (l.yards || 0) / 8 +
+              (l.ptd || l.td || l.rtd || l.sack || l.pick || 0) * 6 -
+              (l.int || 0) * 4
+            );
+          }, 0);
+        if (score > best) {
+          best = score;
+          selected = { ...g };
+        }
+        attempt++;
+      } while (
+        attempt < 80 &&
+        ((plan.win && best < 0) ||
+          (plan.playerGoals?.length && attempt < 2 && g.week % 2 === 0))
+      );
+      if (selected) {
+        delete g.ot;
+        Object.assign(g, selected);
+      }
+      if (plan.win && !plan.key && winner(g) !== plan.win)
+        play(
+          g,
+          clubs,
+          d.seed,
+          d.week,
+          g.home === plan.win ? { as: 20, hs: 24 } : { as: 24, hs: 20 },
+        );
+      if (plan.key) {
+        plan.key.done = true;
+        g.forced = true;
+      }
+      if (plan.playerGoals?.length) production(d, g, plan.playerGoals);
+    }
     vote(d, w);
   }
   return d;

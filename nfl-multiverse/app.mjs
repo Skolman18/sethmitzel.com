@@ -2,7 +2,12 @@ import { initialize, stages } from "./offseason.mjs";
 import { retirementOdds } from "./careers.mjs";
 import { buildBoard, importBoard, draftOrder } from "./draft.mjs";
 import { finances, money, hit, yearOf, teamPlayers } from "./finance.mjs";
-import { checkpoint } from "./local.mjs";
+import { checkpoint, digest, push, legacyBase, token } from "./local.mjs";
+import { createUniverse } from "./timeline.mjs";
+import { eventsPage, hub, connect, shortcuts } from "./desk.mjs";
+let deskClick = null,
+  syncTimer,
+  syncing = false;
 import { winner } from "./honors.mjs";
 import { T, ABBRS, standings, recStr } from "./standings.mjs";
 import { rules, totals } from "./engine.mjs";
@@ -27,6 +32,8 @@ const tabs = {
   awards: "Awards",
   offseason: "Offseason",
   history: "Seasons",
+  events: "Events",
+  universes: "Universes",
 };
 let d,
   st,
@@ -182,6 +189,7 @@ function home() {
       (a.as + a.hs - 2 * Math.abs(a.hs - a.as)),
   )[0];
   return (
+    (viewing ? "" : shortcuts(d)) +
     head(
       d.year +
         " season / " +
@@ -297,7 +305,12 @@ function box(id) {
     ) +
     hero(g) +
     "<br>";
-  if (!g.box) return html + standingsTable(pair);
+  if (!g.box)
+    return (
+      html +
+      (viewing ? "" : link("events/score/" + g.id, "Set score")) +
+      standingsTable(pair)
+    );
   const sides = pair.map((t) => g.box[t]);
   const data = sides.map(({ total: x, time }) => [
     x.pass + x.ry + (x.lost || 0),
@@ -361,7 +374,14 @@ function teamPage(t) {
     .sort((a, b) => b.ovr - a.ovr);
   return (
     head(T[t].dv + " · " + record(t), club(t), link("team", "All teams")) +
-    (viewing ? "" : capTable(t)) +
+    (viewing
+      ? ""
+      : '<div class="commandbar">' +
+        link("events/coach/" + t, "Edit coaches") +
+        link("events/pick/" + t, "Trade picks") +
+        link("events/champ/" + t, "Lock title") +
+        "</div>" +
+        capTable(t)) +
     `<div class="grid wide"><div>${panel(
       "Roster · Week " + d.rosterWeeks[t],
       table(
@@ -411,6 +431,26 @@ function playerPage(id) {
       esc(p.name),
       p.t ? team(p.t) : esc(p.status),
     ) +
+    (viewing
+      ? ""
+      : '<div class="commandbar">' +
+        ["rating", "starter", "trade", "injury", "award", "contract", "retire"]
+          .map((k, i) =>
+            link(
+              "events/" + k + "/" + id,
+              [
+                "Edit player",
+                "Make starter",
+                "Trade",
+                "Injury",
+                "Award",
+                "Contract",
+                "Retire",
+              ][i],
+            ),
+          )
+          .join("") +
+        "</div>") +
     tiles({
       Overall: p.ovr,
       Age: p.age,
@@ -465,6 +505,8 @@ function render() {
   const w = Number(arg) || d.current || 1;
   const pages = {
     home,
+    events: () => (viewing ? seasonList() : eventsPage(d, arg, scope)),
+    universes: () => (viewing ? seasonList() : hub(d)),
     offseason: () => (viewing ? seasonList() : offseasonPage(arg, scope)),
     history: seasonList,
     news: () => (d.current ? news(+arg, scope) : activity()),
@@ -493,23 +535,104 @@ function render() {
     (viewing
       ? `<div class="list panel"><b>${d.year} · Archived season</b><button data-return>Return to ${viewing.year}</button></div>`
       : "") + (Object.hasOwn(pages, page) ? pages[page] : home)();
+  if (!viewing)
+    deskClick = connect(d, page, arg, scope, {
+      busy: () => busy,
+      run,
+      render,
+      store,
+      rebuild,
+      sync,
+      error: (e) => message(e.message),
+    });
   scrollTo(0, 0);
 }
-const json = async (path) => {
-  const response = await fetch(path, { cache: "no-store" });
-  if (!response.ok) throw Error("Could not load " + path);
-  return response.json();
-};
 let viewing = null,
   raw;
-const load = async () => {
+const load = async (source) => {
+  const paths = ["season", "league", "prospects"];
+  const hashes = [];
   const [season, league, prospects] = await Promise.all(
-    ["season.json", "league.json", "prospects.json"].map(json),
+    paths.map(async (path, i) => {
+      const get = async (url) => {
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok)
+          throw Error(
+            "Could not load " + path + ". Your timeline is unchanged.",
+          );
+        const b = await r.arrayBuffer();
+        hashes[i] = await digest(b);
+        return b;
+      };
+      let b = await get(path + ".json");
+      if (source && hashes[i] !== source[i]) {
+        if (!/^[0-9a-f]{64}$/.test(source[i]))
+          throw Error("Invalid source version.");
+        b = await get("snapshots/" + source[i] + ".json");
+        if (hashes[i] !== source[i])
+          throw Error("Unable to verify the original data.");
+      }
+      return JSON.parse(new TextDecoder().decode(b));
+    }),
   );
   raw = { ...league, prospects };
   initialize(season, raw);
+  season.source = hashes;
   return season;
 };
+async function rebuild(u, until) {
+  busy = true;
+  try {
+    const state = u.legacy
+      ? await legacyBase(u.legacy)
+      : fresh && String(fresh.source) === String(u.source)
+        ? structuredClone(fresh)
+        : await load(u.source);
+    if (!state) throw Error("Original data unavailable.");
+    state.seed = u.seed;
+    state.current ??= state.week;
+    message("Replaying " + u.name + "…");
+    worker.postMessage({ state, restore: u, until });
+  } catch (e) {
+    failed(e);
+  }
+}
+async function store(next, open = false) {
+  if (!next) throw Error("That universe was deleted.");
+  await checkpoint(next);
+  d = next;
+  if (open) location.hash = "home";
+  render();
+  save();
+}
+function syncStatus(text) {
+  $("#syncStatus").textContent = text;
+}
+async function sync() {
+  if (syncing || !token) return;
+  clearTimeout(syncTimer);
+  syncing = true;
+  const target = viewing || d;
+  syncStatus("Saving to cloud…");
+  try {
+    const cloud = await push(target.universe);
+    const current = viewing || d;
+    if (current.universe.uid === target.universe.uid) {
+      current.universe.cloud = cloud;
+      await checkpoint(current);
+      if (current !== target) syncTimer = setTimeout(sync, 800);
+    }
+    syncStatus("Saved to your account");
+    if (location.hash === "#universes") render();
+  } catch (e) {
+    syncStatus("Local copy only · " + e.message);
+  } finally {
+    syncing = false;
+  }
+}
+window.addEventListener("storage", (e) => {
+  if (e.key === "pp-token") location.reload();
+});
 const worker = new Worker("./worker.mjs", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
@@ -517,8 +640,8 @@ function message(text) {
 }
 function failed(e) {
   busy = false;
-  message("Simulation stopped. " + e.message);
-  render();
+  message("Change stopped. " + e.message);
+  $("#progress").scrollIntoView({ block: "nearest" });
 }
 worker.onerror = failed;
 worker.onmessage = ({ data }) => {
@@ -532,6 +655,7 @@ worker.onmessage = ({ data }) => {
     return;
   }
   d = data.state;
+  viewing = null;
   if (data.route) location.hash = data.route;
   busy = false;
   $("#progress").hidden = true;
@@ -539,9 +663,15 @@ worker.onmessage = ({ data }) => {
   save();
 };
 function save() {
-  checkpoint(d).catch(() =>
-    message("Could not save on this device. Keep this tab open."),
-  );
+  const target = d;
+  clearTimeout(syncTimer);
+  checkpoint(target)
+    .then(() => {
+      if (target !== d) return;
+      syncStatus("Saved on this device");
+      if (token && d.universe.cloud) syncTimer = setTimeout(sync, 1000);
+    })
+    .catch(() => message("Could not save on this device. Keep this tab open."));
 }
 function simulate(to) {
   busy = true;
@@ -551,6 +681,7 @@ function simulate(to) {
 function reset(seed) {
   d = structuredClone(fresh);
   d.seed = seed;
+  createUniverse(d, form.elements.title.value.trim() || "NFL " + seed);
   d.current = d.week;
   $("#progress").hidden = true;
   if (d.week >= 16) simulate(d.week);
@@ -573,6 +704,7 @@ main.onclick = async (e) => {
     return;
   }
   if (viewing) return;
+  if (b.dataset.desk) return deskClick(e);
   if (b.hasAttribute("data-hub")) {
     if (!d.off) run({ action: "step" });
     else location.hash = "offseason";
@@ -618,10 +750,7 @@ main.onclick = async (e) => {
       .map(([i, name, college]) => ({ id: "cfb-" + i, name, college }));
     const result = importBoard($("#boardText").value, eligible);
     if (result.order.length) {
-      d.boards[d.off.year] = result.order;
-      d.off.board = buildBoard(d, d.league, d.off.year);
-      save();
-      render();
+      run({ board: result.order });
     }
     $("#notice").textContent =
       result.order.length +
@@ -653,6 +782,7 @@ main.onclick = async (e) => {
       " through " +
       fresh.asOf +
       ". The feed refreshes twice a day.";
+    form.elements.title.value = "";
     form.elements.seed.value = String(
       crypto.getRandomValues(new Uint32Array(1))[0],
     );
@@ -694,6 +824,14 @@ try {
   if (old) {
     d = old;
     if (!d.league) initialize(d, raw);
+    if (!d.universe) {
+      const legacy = crypto.randomUUID();
+      await legacyBase(legacy, d);
+      createUniverse(d, "Previous season");
+      d.universe.legacy = legacy;
+      d.universe.week = d.current;
+      save();
+    }
     if (!fresh) message("Offline. Playing your saved season.");
     else if (fresh.asOf !== old.asOf)
       message(
@@ -703,6 +841,8 @@ try {
     d = structuredClone(fresh);
     d.current = d.week;
     d.seed = "2026";
+    createUniverse(d, "Original timeline");
+    save();
     if (d.week >= 16) simulate(d.week);
   }
   render();
@@ -842,7 +982,11 @@ function leaderPage(key = "pass", scope = "reg") {
 }
 function awards(mode = "honors") {
   let html =
-    head(d.year + " season", "Awards & honors") +
+    head(
+      d.year + " season",
+      "Awards & honors",
+      viewing ? "" : link("events/award", "Lock winner"),
+    ) +
     sub(
       {
         "awards/honors": "NFL Honors",

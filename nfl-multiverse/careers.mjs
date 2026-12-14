@@ -43,7 +43,7 @@ export function retire(d) {
   for (const p of Object.values(d.players)) {
     const r = random(d.seed + "/retirement/" + d.year + "/" + p.id);
     if (p.status === "Retired") {
-      if (p.age <= 33 && p.ovr >= 78 && r() < 0.018) {
+      if (!p.permanent && p.age <= 33 && p.ovr >= 78 && r() < 0.018) {
         p.status = "FA";
         p.unsigned = 0;
         note(d, "Comeback", p.lastTeam, p.name + " returns to free agency.", p);
@@ -53,7 +53,14 @@ export function retire(d) {
     if (p.status === "Former") continue;
     p.champion = p.t === champ;
     const odds = retirementOdds(d, p);
-    if (r() < odds) {
+    if (
+      r() < odds &&
+      !(
+        p.protectedUntil >= d.year ||
+        p.startThrough > d.year ||
+        d.locks?.some((e) => e.id === p.id && e.year > d.year)
+      )
+    ) {
       const t = p.t || p.lastTeam;
       if (p.t) {
         const late = (p.deal?.rows[d.year + 1]?.[2] || 0) > 3e6;
@@ -286,7 +293,8 @@ export function healthWeek(d, w, clubs) {
         p.injury = "";
       }
       if (p.weeks) {
-        p.weeks--;
+        if (p.firstAbsence) delete p.firstAbsence;
+        else p.weeks--;
         if (!p.weeks) {
           p.designation = "";
           p.injury = "";
@@ -295,7 +303,7 @@ export function healthWeek(d, w, clubs) {
         }
       }
       if (!playing.has(t)) continue;
-      if (!p.weeks && w > d.week + 1) {
+      if (!(p.startThrough >= d.year) && !p.weeks && w > d.week + 1) {
         const [chance, types] = d.league.health[p.pos] || [0, []];
         if (r() < chance * (0.75 + p.risk / 60) * (p.rank === 1 ? 1.35 : 0.8)) {
           let ticket = r() * types.reduce((s, a) => s + a[2], 0);

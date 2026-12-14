@@ -1,3 +1,4 @@
+import { activate } from "./control.mjs";
 import { T, ABBRS, standings } from "./standings.mjs";
 import { random, totals } from "./stats.mjs";
 import { winner } from "./honors.mjs";
@@ -320,6 +321,7 @@ function camp(d) {
     const cost = (p) =>
       (p.deal?.rows[y]?.[2] || 0) + (p.deal?.rows[y]?.[3] || 0);
     const keep = (p) =>
+      (p.startThrough >= y ? 100 : 0) +
       p.ovr +
       (p.potential || 0) * 0.08 +
       Math.min(13, (cost(p) / dollars) * 1.7);
@@ -412,6 +414,10 @@ export function offseason(d, opts = {}) {
     d.cap = round((d.cap * (1 + growth)) / 100000) * 100000;
     d.off = { year, phase: stages[0], board: buildBoard(d, d.league, year) };
   }
+  if (!d.off.started) {
+    activate(d, d.off.year, 0);
+    d.off.started = true;
+  }
   const o = d.off;
   const i = stages.indexOf(o.phase);
   if (i === 0) carousel(d);
@@ -443,7 +449,9 @@ export async function archive(d) {
   const snapshot = {
     year: d.year,
     players: Object.fromEntries(
-      Object.entries(d.players).filter(([, p]) => p.t || p.lastTeam === p.t),
+      Object.entries(d.players).filter(
+        ([, p]) => p.t || p.lastTeam || p.lastTeam === p.t || d.locks?.length,
+      ),
     ),
     games: d.games,
     awards: d.awards,

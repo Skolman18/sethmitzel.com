@@ -1515,7 +1515,7 @@
   }
   async function refreshList() {
     if (!acct.token) return;
-    try { acct.list = await rpc('pp_list', { p_token: acct.token }); } catch (e) { acct.msg = e.message; }
+    try { acct.list = (await rpc('pp_list', { p_token: acct.token }) || []).filter(x => !x.name.startsWith('[NFL MV] ')); } catch (e) { acct.msg = e.message; }
     renderAcct();
   }
   const fmtWhen = t => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

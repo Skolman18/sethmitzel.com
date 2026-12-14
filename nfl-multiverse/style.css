@@ -710,3 +710,161 @@ textarea {
     min-height: 42px;
   }
 }
+.commandbar,
+.commandbar div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.commandbar {
+  border-left: 4px solid #d7192c;
+  background: white;
+  padding: 12px 14px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+.commandbar small {
+  color: var(--muted);
+  margin-right: 8px;
+}
+.commandbar a {
+  max-width: 100%;
+}
+.editor,
+.entry,
+.editor form {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.editor label {
+  display: block;
+  font-weight: bold;
+  margin: 0 0 15px;
+}
+.editor select,
+.editor input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  min-width: 0;
+}
+.editor input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin: 0 6px 0 0;
+}
+.editor select[multiple] option {
+  padding: 6px;
+}
+.fields {
+  display: grid;
+  gap: 0 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.entry {
+  padding: 14px 17px;
+  border-bottom: 1px solid var(--line);
+}
+.entry h3,
+.review h3 {
+  margin: 4px 0 10px;
+}
+.review,
+.branch {
+  padding: 14px;
+  background: #f1f5f8;
+  border-left: 3px solid #07599a;
+  margin-bottom: 14px;
+}
+.review small,
+.branch small {
+  color: #07599a;
+}
+#review {
+  color: #a10d1f;
+  margin: 12px 0;
+}
+#syncStatus {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: right;
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+#progress {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 740px) {
+  nav .wrap {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .commandbar div {
+    gap: 8px 14px;
+  }
+  .commandbar {
+    gap: 10px;
+  }
+  .editor .actions,
+  .entry .actions {
+    flex-wrap: wrap;
+  }
+  .entry {
+    padding: 12px;
+  }
+  .editor select {
+    padding-left: 6px;
+  }
+  .fields {
+    gap: 0 9px;
+  }
+}
+.quick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 15px;
+  background: #202531;
+  color: white;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.quick textarea {
+  margin: 0;
+  resize: vertical;
+  min-height: 44px;
+}
+.quick .label {
+  color: white;
+}
+.quick span {
+  grid-column: 1/-1;
+}
+.quick span:not(:empty) {
+  padding-top: 10px;
+}
+@media (max-width: 740px) {
+  .quick {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 12px;
+  }
+  .quick label {
+    grid-column: 1/-1;
+  }
+  .quick textarea {
+    min-height: 66px;
+  }
+  .quick button {
+    height: 100%;
+  }
+  .quick span:empty {
+    display: none;
+  }
+  .commandbar {
+    margin-bottom: 10px;
+  }
+}

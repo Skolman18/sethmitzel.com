@@ -1,36 +1,25 @@
-import { advance } from "./engine.mjs";
-import { offseason, archive, simulateYears } from "./offseason.mjs";
-self.onmessage = async ({ data: { state: d, to, years, action, player } }) => {
+import { record, replay } from "./timeline.mjs";
+self.onmessage = async ({ data: { state, restore, until, ...step } }) => {
   try {
-    if (years)
-      await simulateYears(d, years, (year, week, i, stage) =>
-        self.postMessage({ year, week, stage, i, years }),
-      );
-    else if (action) {
-      await archive(d);
-      do {
-        self.postMessage({
-          year: d.year + 1,
-          week: 0,
-          stage: d.off?.phase || "Coaching carousel",
-        });
-        offseason(d, { limit: action === "pick" ? 1 : Infinity, player });
-      } while (action === "finish" && d.off);
-    } else {
-      advance(d, to, (week) => self.postMessage({ year: d.year, week }));
-      if (d.current === 22) await archive(d);
-    }
+    const tick = (year, week, i, stage, years) =>
+      self.postMessage({ year, week, i, stage, years });
+    if (restore) await replay(state, restore, until, tick);
+    else await record(state, step, tick);
     self.postMessage({
-      state: d,
-      route: action
-        ? d.off
-          ? d.off.phase === "Draft"
-            ? "offseason/draft"
-            : "offseason"
-          : "home"
-        : years
-          ? "home"
-          : null,
+      state,
+      route: restore
+        ? "home"
+        : step.edit
+          ? "events"
+          : step.action
+            ? state.off
+              ? state.off.phase === "Draft"
+                ? "offseason/draft"
+                : "offseason"
+              : "home"
+            : step.years
+              ? "home"
+              : null,
     });
   } catch (e) {
     self.postMessage({ error: e.message });

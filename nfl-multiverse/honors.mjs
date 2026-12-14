@@ -1,3 +1,4 @@
+import { locks } from "./control.mjs";
 import { standings, CONFS, T, ABBRS } from "./standings.mjs";
 import { random, totals } from "./stats.mjs";
 
@@ -178,6 +179,18 @@ function selections(d, pool, conference) {
               r.role === "CB" && r.picks.slice(0, 6).some((x) => x.id === p.id),
           ),
       );
+    const guarantees = locks(d).filter(
+      (e) =>
+        e.kind === (pro ? "pro" : "ap") &&
+        candidates.some((p) => p.id === e.id && eligible(p, role)) &&
+        !["Slot", "ST", "Returner", "KR", "PR"].includes(role),
+    );
+    if (guarantees.length > n)
+      throw Error("Too many locks for the " + role + " ballot.");
+    if (guarantees.length)
+      candidates = candidates.map((p) =>
+        guarantees.some((e) => e.id === p.id) ? { ...p, merit: 10000 } : p,
+      );
     const picks = positionVote(
       candidates,
       role,
@@ -219,6 +232,18 @@ function replacements(d) {
 }
 function award(d, title, list, points = [10, 5, 3, 2, 1], voters = 50) {
   const rng = random(d.seed + "vote" + title);
+  const guarantee = locks(d).find((e) => e.prize === title);
+  if (guarantee) {
+    let target = list.find((x) =>
+      guarantee.id ? x.id === guarantee.id : x.t === guarantee.t,
+    );
+    if (!target && guarantee.id) {
+      target = { id: guarantee.id, t: guarantee.t };
+      list.push(target);
+    }
+    if (!target) throw Error("Missing candidate for " + title);
+    target.score = Math.max(10, ...list.map((p) => p.score || 0)) * 2.4;
+  }
   const sorted = list
     .filter((x) => Number.isFinite(x.score))
     .sort((a, b) => b.score - a.score)

@@ -37,7 +37,7 @@ with sync_playwright() as p:
         page.click("#cancel")
         page.click("[data-new]")
         page.fill("input", "Slovis")
-        page.click("form .primary")
+        page.click("#restart .primary")
         view("home")
         if page.locator('#jump option[value="16"]').count():
             jump(16)

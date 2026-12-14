@@ -23,9 +23,18 @@ jobs:
       - run: node nfl-multiverse/test.mjs
       - run: node nfl-multiverse/league.test.mjs
       - run: node nfl-multiverse/multiyear.test.mjs
+      - run: node nfl-multiverse/control.test.mjs
       - name: Publish verified snapshot
         run: |
-          git add nfl-multiverse/season.json nfl-multiverse/league.json nfl-multiverse/prospects.json
+          # Pin previous assets for deterministic replay of older cloud saves.
+          for file in nfl-multiverse/{season,league,prospects}.json; do
+            if ! git diff --quiet -- "$file"; then
+              mkdir -p nfl-multiverse/snapshots
+              hash=$(git show "HEAD:$file" | sha256sum | cut -d' ' -f1)
+              git show "HEAD:$file" > "nfl-multiverse/snapshots/$hash.json"
+              git add "$file" "nfl-multiverse/snapshots/$hash.json"
+            fi
+          done
           if ! git diff --cached --quiet; then
             git config user.name github-actions
             git config user.email github-actions@users.noreply.github.com

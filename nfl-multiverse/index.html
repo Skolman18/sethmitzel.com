@@ -25,6 +25,7 @@
     <div class="wrap">
       <div id="ticker"></div>
       <div id="progress" hidden role="status"></div>
+      <span id="syncStatus" role="status"></span>
       <main>Loading the league…</main>
       <footer>
         NFL MULTIVERSE &nbsp; / &nbsp; Data from
@@ -39,12 +40,18 @@
     </div>
     <dialog>
       <form id="restart">
-        <h2>Start a new season</h2>
+        <h2>Create a universe</h2>
         <p id="dialogText"></p>
         <label
           >Simulation seed<input name="seed" maxlength="48" required
         /></label>
-        <p>This replaces the season on this device.</p>
+        <label
+          >Universe name<input
+            name="title"
+            placeholder="My timeline"
+            maxlength="48"
+        /></label>
+        <p>Your other timelines stay saved on this device.</p>
         <div class="actions">
           <button type="button" id="cancel">Cancel</button
           ><button class="primary">Start season</button>
