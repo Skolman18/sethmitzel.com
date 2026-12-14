@@ -1,0 +1,31 @@
+name: NFL Multiverse snapshot
+on:
+  schedule:
+    - cron: "17 7,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: multiverse-snapshot
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python scripts/multiverse.py
+      - run: node nfl-multiverse/test.mjs
+      - name: Publish verified snapshot
+        run: |
+          git add nfl-multiverse/season.json
+          if ! git diff --cached --quiet; then
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git commit -m "Refresh NFL Multiverse season"
+            git pull --rebase
+            git push
+          fi
