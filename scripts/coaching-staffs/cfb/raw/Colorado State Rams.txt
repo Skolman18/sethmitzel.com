@@ -1,7 +1,7 @@
 HC: VACANT
 OC: Pryce Tracy
 DC: Kenny McClendon
-ST: -
+ST: Kyle Krantz
 Christian Pace | Associate Head Coach / Run Game Coordinator / Offensive Line
 Kenny McClendon | Assistant/Defensive Line
 Matty Ah You | Nickelbacks
@@ -12,8 +12,8 @@ Mickey Grace | Director of Player Development / Pass Rush Specialist / Assistant
 Brayden Herdic | Safeties
 David Hill | Running Backs
 Luke Hyde | Assistant Offensive Line
-Rante Jones | Assistant Cornerbacks
 Isiah Lee | Assistant Defensive Line
+Rante Jones | Assistant Cornerbacks
 Trent Matthews | Cornerbacks
 Jackson Mitchell | Assistant Special Teams / Assistant Jacks
 Matt Mitchell | Passing Game Coordinator / Quarterbacks
@@ -21,12 +21,8 @@ Trey Mora | Assistant Quarterbacks
 Jagger Pagano | Assistant Running Backs
 Kort Shankweiler | Senior Offensive Analyst / Assistant Offensive Line
 Beau Sidwell | Assistant Tight Ends
-Cam Smith | Assistant Defensive Backs
-William Vlachos | Senior Defensive Analyst
-Pat Welsh | Tight Ends
 Caleb Wilson | Wide Receivers
-Shelton Bynum | Director of Football Strength & Conditioning
-Tim Hicks | Associate Director of Football Strength & Conditioning
-Drew Stefanelli | Assistant Strength & Conditioning Coach
-Cody Swanson | Assistant Strength & Conditioning Coach
-Gabe Watson | Assistant Strength & Conditioning Coach
+Pat Welsh | Tight Ends
+William Vlachos | Senior Defensive Assistant
+Colton Bosnos | Associate A.D. / Football Chief of Staff
+Cam Smith | Assistant Defensive Backs
