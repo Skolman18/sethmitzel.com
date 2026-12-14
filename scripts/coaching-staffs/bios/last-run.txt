@@ -1,1 +1,5 @@
-Merged 1605 careers from team bios / Grokipedia into coaching-history.json (3058 of 5071 coaches now have a career on file)
+NFL: 0 coaches without a Wikipedia career to look up
+College: 5 coaches without a Wikipedia career to look up
+  Colorado State Rams: 1 bio links, 0/2 careers found
+  Wake Forest Demon Deacons: 49 bio links, 1/3 careers found
+Merged 1606 careers from team bios / Grokipedia into coaching-history.json (3059 of 5071 coaches now have a career on file)
