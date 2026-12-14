@@ -1,0 +1,44 @@
+name: NFL Multiverse snapshot
+on:
+  schedule:
+    - cron: "17 7,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: multiverse-snapshot
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python scripts/multiverse.py
+      - run: python -m pip install duckdb==2.0.1
+      - run: python scripts/multiverse_league.py
+      - run: node nfl-multiverse/test.mjs
+      - run: node nfl-multiverse/league.test.mjs
+      - run: node nfl-multiverse/multiyear.test.mjs
+      - run: node nfl-multiverse/control.test.mjs
+      - name: Publish verified snapshot
+        run: |
+          # Pin previous assets for deterministic replay of older cloud saves.
+          for file in nfl-multiverse/{season,league,prospects}.json; do
+            if ! git diff --quiet -- "$file"; then
+              mkdir -p nfl-multiverse/snapshots
+              hash=$(git show "HEAD:$file" | sha256sum | cut -d' ' -f1)
+              git show "HEAD:$file" > "nfl-multiverse/snapshots/$hash.json"
+              git add "$file" "nfl-multiverse/snapshots/$hash.json"
+            fi
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name github-actions
+            git config user.email github-actions@users.noreply.github.com
+            git commit -m "Refresh NFL Multiverse season"
+            git pull --rebase
+            git push
+          fi

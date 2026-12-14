@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow, noarchive, noimageindex" />
+    <title>NFL Multiverse • Seth Mitzel</title>
+    <link rel="icon" href="../favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <a href="#home" class="brand"
+          ><svg viewBox="0 0 48 32" aria-hidden="true">
+            <path
+              fill="#ee2536"
+              d="M0 30 12 2h10L10 30zm15 0L27 2h9L24 30zm14 0L41 2h7L36 30z"
+            /></svg
+          >NFL <i>Multiverse</i></a
+        ><a href="/" class="back">SETHMITZEL.COM ↗</a>
+      </div>
+    </header>
+    <nav><div class="wrap" id="nav"></div></nav>
+    <div class="wrap">
+      <div id="ticker"></div>
+      <div id="progress" hidden role="status"></div>
+      <span id="syncStatus" role="status"></span>
+      <main>Loading the league…</main>
+      <footer>
+        NFL MULTIVERSE &nbsp; / &nbsp; Data from
+        <a href="https://nflverse.nflverse.com/">nflverse</a>, Pro Football
+        Reference, OverTheCap,
+        <a href="https://github.com/sportsdataverse/cfbfastR-data"
+          >cfbfastR (CFBD, CC BY 4.0)</a
+        >
+        and the Coaching Staff Builder. Team marks via ESPN. Independent
+        simulation.
+      </footer>
+    </div>
+    <dialog>
+      <form id="restart">
+        <h2>Create a universe</h2>
+        <p id="dialogText"></p>
+        <label
+          >Simulation seed<input name="seed" maxlength="48" required
+        /></label>
+        <label
+          >Universe name<input
+            name="title"
+            placeholder="My timeline"
+            maxlength="48"
+        /></label>
+        <p>Your other timelines stay saved on this device.</p>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="primary">Start season</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>

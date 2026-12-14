@@ -1,0 +1,22 @@
+export function random(key) {
+  let x = 1779033703;
+  for (const c of String(key)) x = Math.imul(x ^ c.charCodeAt(0), 3432918353);
+  return () => {
+    x = (x + 0x6d2b79f5) | 0;
+    let t = Math.imul(x ^ (x >>> 15), 1 | x);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function totals(games) {
+  const all = {};
+  for (const g of games)
+    for (const [t, b] of Object.entries(g.box || {}))
+      for (const [id, line] of Object.entries(b.lines)) {
+        const r = (all[id] ??= { id, t, gp: 0 });
+        r.t = t;
+        r.gp++;
+        for (const [k, v] of Object.entries(line)) r[k] = (r[k] || 0) + v;
+      }
+  return all;
+}
