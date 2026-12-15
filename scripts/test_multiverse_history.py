@@ -49,7 +49,7 @@ with sync_playwright() as playwright:
         view("connect/staff/MIN", "#sourceForm button:enabled")
         p.click("#sourceForm button")
         p.click("#incoming button")
-        p.wait_for_url("**/#team/MIN")
+        p.wait_for_url("**#team/MIN")
         p.wait_for_selector("main td:has-text('Test coach')")
         p.wait_for_selector("main td:has-text('Test assistant')")
         view("connect/predictor", "#sourceForm button:enabled")
@@ -74,6 +74,11 @@ with sync_playwright() as playwright:
             p.evaluate("localStorage.getItem('pp-nfl-2026')") == "p=.271h&sc=271.17.34"
         )
         p.click('[data-week="po"]')
+        # Changing a regular-season pick may open an earlier round.
+        # Mobile shows only one round at a time.
+        p.wait_for_selector(".pp-bracket")
+        if p.locator('.pp-rounds button[data-round="sb"]').is_visible():
+            p.click('.pp-rounds button[data-round="sb"]')
         p.wait_for_selector(".pp-sb")
         p.click("#mv-replay a")
         p.wait_for_selector("[data-view='2026']")
