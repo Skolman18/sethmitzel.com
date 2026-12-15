@@ -134,3 +134,28 @@ assert(d.tree.length > 0);
 assert(d.bank.length > l.former.length);
 assert(d.archive.every((a) => a.champion && a.bytes.byteLength > 0));
 console.log("Continuous 20-season checks passed");
+
+// Reconstruct the full archive, as a late-career history page would.
+const { append, inflate, startIndex } = await import("./history.mjs");
+const { readFile } = await import("node:fs/promises");
+const index = startIndex(
+  await inflate(await readFile(new URL("./history.gz", import.meta.url))),
+  d.seed,
+);
+const inducted = new Set();
+console.time("21-season history");
+for (const a of d.archive) {
+  const snapshot = await inflate(a.bytes);
+  append(index, { ...snapshot, current: 22 });
+  assert.equal(index.years.at(-1).champion, a.champion);
+  const { year, slate } = index.pool.classes.at(-1);
+  assert.equal(year, a.year + 1);
+  const elected = slate.filter((x) => x.in);
+  assert(elected.length >= 3 && elected.length <= 7);
+  for (const x of elected) {
+    assert(!inducted.has(x.id) && x.first <= year && x.votes >= 80);
+    inducted.add(x.id);
+  }
+}
+console.timeEnd("21-season history");
+console.log(inducted.size, "different Hall of Fame inductees");

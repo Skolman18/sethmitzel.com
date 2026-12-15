@@ -376,7 +376,7 @@ export function estimate(d, e) {
     fair: offer >= value(p) * 0.7 && offer <= value(p) * 1.5,
   };
 }
-function staff(d, e) {
+export function staff(d, e) {
   const list = d.staff[e.t],
     old = list.find((x) => x[2] === e.role);
   const name =
@@ -652,6 +652,7 @@ export function production(d, g, goals) {
     const target = e.stat
       ? Math.max(
           records[stat][0],
+          d.seasonHighs?.[stat] || 0,
           ...Object.values(totals(season)).map((l) => l[stat] || 0),
         ) + 1
       : { pass: 4600, ry: 1480, yards: 1450, sack: 15 }[stat];

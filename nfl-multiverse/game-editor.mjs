@@ -1,3 +1,4 @@
+import { count } from "./format.mjs";
 import { groups, reviseGame } from "./box-edit.mjs";
 const esc = (s) =>
   String(s)
@@ -192,9 +193,9 @@ export function wireGame(d, id, live, rebuild, scope) {
                 (k) =>
                   cols[k] +
                   " " +
-                  (before.lines[player]?.[k] || 0) +
+                  count(before.lines[player]?.[k] || 0) +
                   " → " +
-                  (l[k] || 0),
+                  count(l[k] || 0),
               );
             if (delta.length)
               differences.push(

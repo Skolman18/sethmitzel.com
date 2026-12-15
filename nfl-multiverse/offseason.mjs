@@ -446,6 +446,11 @@ export async function archive(d) {
   if (d.archive.at(-1)?.year === d.year) return;
   const { S } = standings(d.games);
   const game = d.games.at(-1);
+  // A future record lock must beat the high-water mark in this timeline.
+  d.seasonHighs ??= {};
+  for (const line of Object.values(totals(d.games.filter((g) => g.week <= 18))))
+    for (const key of ["pass", "ry", "yards", "sack"])
+      d.seasonHighs[key] = Math.max(d.seasonHighs[key] || 0, line[key] || 0);
   const snapshot = {
     year: d.year,
     players: Object.fromEntries(

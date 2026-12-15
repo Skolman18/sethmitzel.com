@@ -1,3 +1,4 @@
+import { prediction } from "./bridge.mjs";
 import { correctWeek } from "./box-edit.mjs";
 import {
   production,
@@ -430,6 +431,13 @@ export function advance(d, to, progress = () => {}) {
     }
     for (const g of d.games.filter((g) => g.week === w && g.hs == null)) {
       const plan = d.locks?.length ? goals(d, g) : {};
+      const pick = prediction(d, g);
+      if (pick && !plan.key) {
+        if (pick.as != null || pick.win === "Tie")
+          plan.key = { as: pick.as ?? 20, hs: pick.hs ?? 20 };
+        else plan.win = pick.win;
+        g.forced = true;
+      }
       let attempt = 0,
         best = -Infinity,
         selected;

@@ -1,3 +1,6 @@
+import { count } from "./format.mjs";
+import { museum, shelf } from "./museum.mjs";
+import { connections, wireConnections, sendSeason } from "./connections.mjs";
 import { masterBox } from "./master.mjs";
 import { gameEditor, wireGame } from "./game-editor.mjs";
 import { groups } from "./box-edit.mjs";
@@ -34,11 +37,14 @@ const tabs = {
   playoffs: "Playoffs",
   awards: "Awards",
   offseason: "Offseason",
-  history: "Seasons",
+  history: "History",
+  records: "Records",
+  hall: "Hall of Fame",
   events: "Events",
   universes: "Universes",
 };
-let d,
+let renderedState,
+  d,
   st,
   stats,
   fresh,
@@ -56,7 +62,9 @@ const link = (url, label) => `<a class="link" href="#${url}">${label} →</a>`;
 const table = (cols, rows) =>
   `<div class="scroll"><table><thead><tr>${cols.map((c) => "<th>" + c + "</th>").join("")}</tr></thead><tbody>${rows.map((r) => "<tr>" + r.map((v) => "<td>" + (v ?? "—") + "</td>").join("") + "</tr>").join("")}</tbody></table></div>`;
 const tiles = (items) =>
-  `<div class="tile">${Object.entries(items)
+  `<div class="tile ${Object.values(items).some((v) => typeof v === "string" && v.includes("$")) ? "financial" : ""}">${Object.entries(
+    items,
+  )
     .map(
       ([k, v]) =>
         `<div class="stat"><small>${esc(k)}</small><b>${v ?? "—"}</b></div>`,
@@ -178,7 +186,7 @@ function leaders() {
         let r = Object.values(stats).sort(
           (a, b) => (b[key] || 0) - (a[key] || 0),
         )[0];
-        return `<a href="#player/${r.id}" class="list"><span class="player">${logo(r.t)}<span><small>${title}</small><br>${esc(d.players[r.id].name)}</span></span><b>${r[key]}</b></a>`;
+        return `<a href="#player/${r.id}" class="list"><span class="player">${logo(r.t)}<span><small>${title}</small><br>${esc(d.players[r.id].name)}</span></span><b>${count(r[key])}</b></a>`;
       })
       .join(""),
   );
@@ -206,7 +214,7 @@ function home() {
       "League dashboard",
       `<small>Real data through ${d.asOf} · ${d.year === 2026 ? "Week " + d.week : "Simulated"}</small>`,
     ) +
-    `<div class="grid wide">${hero(g)}${controls()}</div><div class="grid three">${["AFC", "NFC"].map((c) => panel(c + " playoff picture", standingsTable(st.order[c].slice(0, 7), true), link("standings/conf", "Full standings"))).join("")}${leaders()}</div>${panel(
+    `<div class="grid wide">${hero(g)}${controls()}</div>${shelf}<div class="grid three">${["AFC", "NFC"].map((c) => panel(c + " playoff picture", standingsTable(st.order[c].slice(0, 7), true), link("standings/conf", "Full standings"))).join("")}${leaders()}</div>${panel(
       "Latest headlines",
       headlines(d.current) +
         games(d.current)
@@ -249,20 +257,25 @@ function standingsPage(mode = "div") {
     )
   );
 }
-function lines(entries, first = "Player") {
+function lines(entries, first = "Player", chronological = false) {
   return Object.entries(groups)
     .map(([name, cols]) => {
       const keys = Object.keys(cols);
       const rows = entries
         .filter(([, l]) => keys.some((k) => l[k]))
-        .sort((a, b) => (b[1][keys[0]] || 0) - (a[1][keys[0]] || 0));
+        .sort((a, b) =>
+          chronological ? 0 : (b[1][keys[0]] || 0) - (a[1][keys[0]] || 0),
+        );
       return !rows.length
         ? ""
         : panel(
             name,
             table(
               [first, ...Object.values(cols)],
-              rows.map(([label, l]) => [label, ...keys.map((k) => l[k] || 0)]),
+              rows.map(([label, l]) => [
+                label,
+                ...keys.map((k) => count(l[k] || 0)),
+              ]),
             ),
           ) + "<br>";
     })
@@ -323,7 +336,7 @@ function box(id) {
           "Sacks",
           "Penalties / yards",
           "Possession",
-        ].map((k, i) => [k, ...data.map((s) => s[i])]),
+        ].map((k, i) => [k, ...data.map((s) => count(s[i]))]),
       ),
     ) +
     `<div class="grid">${pair.map((t) => `<div>${head(period(g.week), team(t))}${lines(Object.entries(g.box[t].lines).map(([i, l]) => [player(i), l]))}</div>`).join("")}</div>`
@@ -354,10 +367,12 @@ function teamPage(t) {
     .sort((a, b) => b.ovr - a.ovr);
   return (
     head(T[t].dv + " · " + record(t), club(t), link("team", "All teams")) +
+    shelf +
     (viewing
       ? ""
       : '<div class="commandbar">' +
         link("events/coach/" + t, "Edit coaches") +
+        link("connect/staff/" + t, "Import staff") +
         link("events/pick/" + t, "Trade picks") +
         link("events/champ/" + t, "Lock title") +
         "</div>" +
@@ -440,10 +455,11 @@ function playerPage(id) {
       Weight: p.weight ? p.weight + " lb" : "—",
       Birth: esc(p.birth) || "—",
       "Draft round": esc(p.round) || "—",
-      "Real snaps": p.snaps,
+      "Real snaps": count(p.snaps),
       Injury: esc(p.injury) || "—",
     }) +
     "<br>" +
+    shelf +
     honorsList(id) +
     (viewing ? "" : playerDeal(p)) +
     panel(
@@ -471,8 +487,11 @@ function render() {
     arg = "div";
   if (page === "awards" && !["honors", "AFC", "NFC", "ap"].includes(arg))
     arg = "honors";
-  st = standings(d.games);
-  stats = totals(d.games.filter((g) => g.week <= 18));
+  if (renderedState !== d) {
+    st = standings(d.games);
+    stats = totals(d.games.filter((g) => g.week <= 18));
+    renderedState = d;
+  }
   $("#nav").innerHTML = Object.entries(tabs)
     .map(
       ([p, l]) =>
@@ -490,6 +509,12 @@ function render() {
     universes: () => (viewing ? seasonList() : hub(d)),
     offseason: () => (viewing ? seasonList() : offseasonPage(arg, scope)),
     history: seasonList,
+    hall: () => shelf,
+    records: () => shelf,
+    connect: () =>
+      viewing
+        ? seasonList()
+        : connections(d, arg, scope, { head, panel, sub, esc }),
     news: () => (d.current ? news(+arg, scope) : activity()),
     story: () =>
       !d.current
@@ -507,6 +532,9 @@ function render() {
     box: () => box(arg),
     editbox: () => gameEditor(d, arg),
     scores: () =>
+      '<div class="commandbar"><button data-export>Open ' +
+      d.year +
+      " in Playoff Predictor ↗</button></div>" +
       head(
         d.year + " season",
         "Scores & schedule",
@@ -531,6 +559,42 @@ function render() {
       $("#sentence").scrollIntoView({ block: "center" });
     } else location.hash = "master";
   };
+  if ($("#museum"))
+    museum(
+      d,
+      viewing &&
+        ["connect", "events", "master", "universes", "offseason"].includes(page)
+        ? "history"
+        : page,
+      arg,
+      scope,
+      { panel, head, table, tiles, sub, club, link, player, esc, lines },
+    );
+  if (page === "connect" && !viewing)
+    wireConnections(arg, {
+      esc,
+      panel,
+      table,
+      run,
+      busy: () => busy,
+      base: async () => fresh ?? (fresh = await load()),
+      start: (data, title, picks) => {
+        const state = structuredClone(data);
+        state.seed = String(crypto.getRandomValues(new Uint32Array(1))[0]);
+        state.current = state.week;
+        createUniverse(
+          state,
+          title || "Predictor timeline",
+          "Imported from Playoff Predictor",
+        );
+        state.universe.commands.push({
+          forecast: picks,
+          year: state.year,
+          week: state.week,
+        });
+        rebuild(state.universe, null, "events");
+      },
+    });
   if (page === "editbox") wireGame(d, arg, viewing || d, rebuild, scope);
   if (!viewing)
     deskClick = connect(d, page, arg, scope, {
@@ -698,6 +762,14 @@ function reset(seed) {
 main.onclick = async (e) => {
   const b = e.target.closest("button");
   if (!b || busy) return;
+  if (b.hasAttribute("data-export")) {
+    try {
+      sendSeason(d);
+    } catch {
+      message("Enable browser storage to open this season in the Predictor.");
+    }
+    return;
+  }
   if (b.hasAttribute("data-return")) {
     d = viewing;
     viewing = null;
@@ -808,7 +880,11 @@ main.onchange = async (e) => {
       "leaders/" +
       e.target.value +
       "/" +
-      (location.hash.endsWith("post") ? "post" : "reg");
+      (location.hash.endsWith("post")
+        ? "post"
+        : location.hash.endsWith("career")
+          ? "career"
+          : "reg");
   if (e.target.id === "week") location.hash = "scores/" + e.target.value;
 };
 form.onsubmit = (e) => {
@@ -943,7 +1019,7 @@ function leaderPage(key = "pass", scope = "reg") {
     ff: "Forced fumbles",
     puntY: "Punting yards",
   };
-  if (!["reg", "post"].includes(scope)) scope = "reg";
+  if (!["reg", "post", "career"].includes(scope)) scope = "reg";
   if (!Object.hasOwn(fields, key)) key = "pass";
   const data =
     scope === "post" ? totals(d.games.filter((g) => g.week > 18)) : stats;
@@ -965,25 +1041,28 @@ function leaderPage(key = "pass", scope = "reg") {
       {
         ["leaders/" + key + "/reg"]: "Regular season",
         ["leaders/" + key + "/post"]: "Postseason",
+        ["leaders/" + key + "/career"]: "Career",
       },
       "leaders/" + key + "/" + scope,
     ) +
-    panel(
-      fields[key],
-      rows.length
-        ? table(
-            ["Player", "Team", "Pos", "GP", fields[key], "Per game"],
-            rows.map((r, i) => [
-              i + 1 + ". " + player(r.id),
-              team(r.t),
-              d.players[r.id].role,
-              r.gp,
-              r[key],
-              (r[key] / r.gp).toFixed(1),
-            ]),
-          )
-        : '<p class="pad">No stats yet for this category.</p>',
-    )
+    (scope === "career"
+      ? shelf
+      : panel(
+          fields[key],
+          rows.length
+            ? table(
+                ["Player", "Team", "Pos", "GP", fields[key], "Per game"],
+                rows.map((r, i) => [
+                  i + 1 + ". " + player(r.id),
+                  team(r.t),
+                  d.players[r.id].role,
+                  r.gp,
+                  count(r[key]),
+                  (r[key] / r.gp).toFixed(1),
+                ]),
+              )
+            : '<p class="pad">No stats yet for this category.</p>',
+        ))
   );
 }
 function awards(mode = "honors") {
@@ -1172,17 +1251,22 @@ function star(g, t) {
     if (r.pass)
       add(
         r.pass / 65 + (r.ptd || 0) * 1.5 - (r.int || 0),
-        r.pass + " passing yards and " + (r.ptd || 0) + " TD",
+        count(r.pass) + " passing yards and " + (r.ptd || 0) + " TD",
       );
     if (r.ry)
       add(
         r.ry / 24 + 2 * (r.rtd || 0),
-        r.ry + " rushing yards and " + (r.rtd || 0) + " TD",
+        count(r.ry) + " rushing yards and " + (r.rtd || 0) + " TD",
       );
     if (r.yards)
       add(
         r.yards / 24 + 2 * (r.td || 0),
-        r.rec + " catches for " + r.yards + " yards and " + (r.td || 0) + " TD",
+        r.rec +
+          " catches for " +
+          count(r.yards) +
+          " yards and " +
+          (r.td || 0) +
+          " TD",
       );
     if (r.sack) add(2.5 * r.sack, r.sack + " sack" + (r.sack === 1 ? "" : "s"));
     if (r.pick)
@@ -1228,7 +1312,7 @@ function story(g, full = false) {
       period(g.week) + " / " + (g.real ? "Real result" : "Simulation"),
       title,
     ) +
-    `<div class="grid wide"><div>${hero(g)}<article class="panel pad"><p>${player(x.id)} led the way for the ${team(t)} with ${x.text}. ${player(y.id)} finished with ${y.text} for the ${team(other)}.</p><p>${T[t].city} totaled ${yards(a)} yards of offense, including ${a.ry || 0} on the ground. ${T[other].city} finished with ${yards(b)} total yards. ${turns(a) === turns(b) ? "The turnover battle was even." : T[turns(a) < turns(b) ? t : other].name + " won the turnover battle " + Math.max(turns(a), turns(b)) + "–" + Math.min(turns(a), turns(b)) + "."}</p>${link("box/" + g.id, "Full box score")}</article></div>${panel(
+    `<div class="grid wide"><div>${hero(g)}<article class="panel pad"><p>${player(x.id)} led the way for the ${team(t)} with ${x.text}. ${player(y.id)} finished with ${y.text} for the ${team(other)}.</p><p>${T[t].city} totaled ${count(yards(a))} yards of offense, including ${count(a.ry || 0)} on the ground. ${T[other].city} finished with ${count(yards(b))} total yards. ${turns(a) === turns(b) ? "The turnover battle was even." : T[turns(a) < turns(b) ? t : other].name + " won the turnover battle " + Math.max(turns(a), turns(b)) + "–" + Math.min(turns(a), turns(b)) + "."}</p>${link("box/" + g.id, "Full box score")}</article></div>${panel(
       "More from " + period(g.week),
       games(g.week)
         .filter((x) => x !== g)
@@ -1275,6 +1359,7 @@ function news(w, t = "all") {
   const menu = `<div class="actions"><select id="archive" aria-label="News week">${Array.from({ length: d.current }, (_, i) => `<option value="${i + 1}" ${i + 1 === w ? "selected" : ""}>${period(i + 1)}</option>`).join("")}</select><select id="filter" aria-label="News team"><option value="all">All teams</option>${ABBRS.map((a) => `<option ${a === t ? "selected" : ""} value="${a}">${T[a].name}</option>`).join("")}</select></div>`;
   return (
     head("League news", "Week in review", menu) +
+    shelf +
     (viewing ? "" : newsMoves(w, t)) +
     `<div class="grid wide"><div>${list.length ? hero(list[0]).replace("#box/", "#story/").replace("Box score", "Read story") : '<p class="panel pad">No games for this club.</p>'}${panel("Headlines", headlines(w) + list.map((g) => story(g)).join(""))}${milestones(w, t)}${reports(w, t)}${weekNotes(w)}</div><div>${panel(
       "Players of the week",
@@ -1455,28 +1540,18 @@ async function openSeason(year) {
   }
 }
 function seasonList() {
-  const live = viewing || d;
   return (
-    head("Universe history", "Seasons", link("home", "Dashboard")) +
-    panel(
-      "Champions and MVPs",
-      live.archive.length
-        ? table(
-            ["Season", "Champion", "MVP", "Cap", "No. 1 pick"],
-            live.archive
-              .slice()
-              .reverse()
-              .map((a) => [
-                `<button data-view="${a.year}">Open ${a.year} →</button>`,
-                club(a.champion),
-                esc(live.players[a.mvp].name),
-                money(a.cap),
-                esc(live.players[live.drafts?.[a.year]?.[0]?.id]?.name || "—"),
-              ]),
-          )
-        : '<p class="pad">Complete the Super Bowl to archive your first season.</p>',
+    head(
+      "Universe history",
+      "Seasons",
+      "<button data-export>Open " + d.year + " in Playoff Predictor ↗</button>",
     ) +
-    '<p class="pad">Archives preserve game results, box scores, standings, honors and the staff. Open a season to browse it without changing the live timeline.</p>'
+    '<div class="commandbar">' +
+    link("records", "Record book") +
+    link("hall", "Hall of Fame") +
+    link("leaders/pass/career", "Career leaders") +
+    "</div>" +
+    shelf
   );
 }
 function activity(filter = "all", limit = 160) {

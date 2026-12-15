@@ -156,7 +156,31 @@ export function eventsPage(d, kind, id) {
           )
           .join("")
       : '<p class="pad">Choose an event and review it before adding it to this timeline.</p>') +
-    '</section><section class="panel"><h2>Edit log</h2>' +
+    "</section>" +
+    (d.forecast?.length
+      ? '<details class="panel"><summary>Predictor picks · ' +
+        d.forecast.length +
+        "</summary>" +
+        d.forecast
+          .map(
+            (p) =>
+              '<div class="list">' +
+              esc(
+                p.year +
+                  " · " +
+                  p.away +
+                  " vs " +
+                  p.home +
+                  (p.week ? " W" + p.week : ""),
+              ) +
+              "<b>" +
+              esc(p.win + (p.as != null ? " · " + p.as + "–" + p.hs : "")) +
+              "</b></div>",
+          )
+          .join("") +
+        "</details>"
+      : "") +
+    '<section class="panel"><h2>Edit log</h2>' +
     actions
       .filter(isEdit)
       .reverse()
@@ -169,13 +193,20 @@ export function eventsPage(d, kind, id) {
           (c.skip ? " · Undone" : "") +
           "</small><p>" +
           esc(
-            c.box
-              ? "Edited score and box score · " + c.box.id
-              : c.edit
-                ? describe(d, c.edit)
-                : c.player
-                  ? "Drafted " + (d.players[c.player]?.name || c.player)
-                  : "Imported a prospect board",
+            c.staffImport
+              ? "Imported " +
+                  c.staffImport.rows.length +
+                  " coaches for " +
+                  c.staffImport.t
+              : c.forecast
+                ? "Imported " + c.forecast.length + " Predictor picks"
+                : c.box
+                  ? "Edited score and box score · " + c.box.id
+                  : c.edit
+                    ? describe(d, c.edit)
+                    : c.player
+                      ? "Drafted " + (d.players[c.player]?.name || c.player)
+                      : "Imported a prospect board",
           ) +
           "</p></div>",
       )
@@ -681,7 +712,7 @@ function editor(d, id, existing, card = false) {
 export function hub(d) {
   const u = d.universe;
   return (
-    '<div class="head"><div><div class="label">Timeline manager</div><h1>My universes</h1></div><button class="primary" data-new>New universe</button></div><div class="grid wide"><div><section class="panel"><h2>Timeline tree</h2><div id="tree" class="pad">Loading…</div></section><section class="panel"><h2>Rewind & branch</h2><form id="branch" class="pad editor"><p>Create a separate timeline at the end of a simulated week. Your original stays here.</p>' +
+    '<div class="head"><div><div class="label">Timeline manager</div><h1>My universes</h1></div><div class="actions"><a class="link" href="#connect/predictor">Start from Predictor →</a><a class="link" href="#connect/staff">Import a staff →</a><button class="primary" data-new>New universe</button></div></div><div class="grid wide"><div><section class="panel"><h2>Timeline tree</h2><div id="tree" class="pad">Loading…</div></section><section class="panel"><h2>Rewind & branch</h2><form id="branch" class="pad editor"><p>Create a separate timeline at the end of a simulated week. Your original stays here.</p>' +
     field("New timeline name", "name", u.name + " · branch", "required") +
     '<div class="fields">' +
     numeric("Season", "year", d.year, u.start, d.year) +

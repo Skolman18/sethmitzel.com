@@ -1,7 +1,9 @@
 import { correctWeek } from "./box-edit.mjs";
 import { advance } from "./engine.mjs";
 import { archive, offseason } from "./offseason.mjs";
-import { addEdit } from "./control.mjs";
+import { install } from "./bridge.mjs";
+import { note } from "./finance.mjs";
+import { addEdit, staff } from "./control.mjs";
 import { buildBoard } from "./draft.mjs";
 
 export function createUniverse(d, name, description = "", parent = null) {
@@ -32,7 +34,8 @@ export function fork(d, name, description) {
     cloud: null,
   };
 }
-export const isEdit = (c) => !!(c.edit || c.player || c.board || c.box);
+export const isEdit = (c) =>
+  !!(c.edit || c.player || c.staffImport || c.forecast || c.board || c.box);
 export function modify(u, op, i, edit) {
   const copy = structuredClone(u);
   const { commands, redo } = copy;
@@ -55,6 +58,11 @@ export function modify(u, op, i, edit) {
 }
 export async function execute(d, c, report = () => {}) {
   if (c.box || (c.skip && !c.player)) return;
+  if (c.staffImport) return install(d, c.staffImport, staff, note);
+  if (c.forecast) {
+    d.forecast = structuredClone(c.forecast);
+    return;
+  }
   if (c.edit) {
     addEdit(d, c.edit);
     return;

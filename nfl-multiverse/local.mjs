@@ -85,7 +85,8 @@ async function rpc(method, args = {}) {
   if (token !== storage("token"))
     throw Error("Your session changed. Reload and sign in again.");
   const r = await fetch(
-    "https://yrkwfjhmlueelbqxveqo.supabase.co/rest/v1/rpc/pp_" + method,
+    "https://yrkwfjhmlueelbqxveqo.supabase.co/rest/v1/rpc/" +
+      (method === "csb_list" ? method : "pp_" + method),
     {
       method: "POST",
       headers: {
@@ -157,4 +158,18 @@ export async function push(universe) {
 export async function removeCloud(id) {
   await pull(id);
   await rpc("delete", { p_id: id });
+}
+
+export async function importSources(staff) {
+  if (!token) return [];
+  const list = (await rpc(staff ? "csb_list" : "list")) || [];
+  return list.filter((x) =>
+    staff ? !String(x.team).startsWith("CFB:") : !x.name.startsWith(prefix),
+  );
+}
+export async function readScenario(id) {
+  const { data } = await rpc("get", { p_id: id });
+  if (typeof data?.enc !== "string")
+    throw Error("Choose a Playoff Predictor save.");
+  return data.enc;
 }

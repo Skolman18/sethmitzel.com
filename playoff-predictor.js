@@ -447,6 +447,7 @@
   }
   function save() {
     sync();
+    if (cur === 'R' && SEAS.R.mv) return;
     autoSave();
     const s27 = SEAS[2027];
     if (s27.G.length) {
@@ -529,6 +530,7 @@
     const d = await fetch(`nfl-history/${year}.json?v=1`).then(r => r.json());
     const R = SEAS.R;
     if (cur === 'R') setCities(false);
+    R.mv = false; R.finals = {};
     R.year = year; R.start = start; R.cities = d.cities || {};
     R.G = d.games.filter(g => g.type === 'REG').map((g, i) => {
       const x = { ...g, i, ras: g.as, rhs: g.hs };
@@ -734,7 +736,9 @@
     const line = (a, isHome) => {
       if (!a) return `<div class="pp-bt tbd"><span class="pp-bseed"></span>${badge(null, 'sm')}<span class="pp-bname">TBD</span></div>`;
       const won = g.winner === a, lost = g.winner && !won;
-      const score = g.actual ? (g.actual.home === a ? g.actual.hs : g.actual.as) : '';
+      const original = cur === 'R' && SEAS.R.mv && g.home && g.away && SEAS.R.finals[pairKey(g.r, g.home, g.away)];
+      const final = g.actual || (original && g.winner === (original.hs > original.as ? original.home : original.away) && original);
+      const score = final ? (final.home === a ? final.hs : final.as) : '';
       return `<button class="pp-bt${won ? ' win' : ''}${lost ? ' lose' : ''}" style="--tc:${T[a].bg}" data-po="${g.r}" data-a="${g.home}" data-b="${g.away}" data-w="${a}"
         ${!g.home || !g.away || g.actual ? 'disabled' : ''} aria-pressed="${won}">
         <span class="pp-bseed">${seedOf(a) || ''}</span>${badge(a, 'sm')}<span class="pp-bname${T[a].name.length > 8 ? ' long' : ''}">${esc(T[a].name)}</span>${score !== '' ? `<span class="pp-score">${score}</span>` : ''}</button>`;
@@ -844,6 +848,12 @@
   function render() {
     sync();
     ensure2027();
+    const mv = cur === 'R' && SEAS.R.mv;
+    const banner = $('#mv-replay');
+    if (banner) {
+      banner.hidden = !mv;
+      if (mv) banner.innerHTML = '<b>Multiverse · ' + SEAS.R.year + '</b> · Editable replay. Changes stay in this tab. <a href="nfl-multiverse/#history">Return to Multiverse →</a>';
+    }
     renderWeeks();
     if (cur === 2027 && !SEAS[2027].G.length) { renderLocked(); save(); return; }
     document.querySelector('.pp').classList.remove('locked');
@@ -2175,6 +2185,40 @@
     });
   }
 
+  // A Multiverse replay is private to this tab. Do not write Predictor picks
+  // or trigger account autosave while the imported schedule is on screen.
+  function openMultiverse() {
+    const match = location.hash.match(/^#multiverse=([a-f0-9-]{36})$/);
+    if (!match) return;
+    try {
+      const {year, games} = JSON.parse(sessionStorage.getItem('mv-' + match[1]));
+      if (!Number.isInteger(year) || year < 2026 || !Array.isArray(games) || games.length > 285) throw Error();
+      const R = SEAS.R;
+      const regular = [], picks = {}, scores = {}, ppicks = {}, finals = {};
+      for (const {week, home, away, as, hs} of games) {
+        if (!ABBRS.includes(home) || !ABBRS.includes(away) || home === away || !Number.isInteger(week) || week < 1 || week > 22) throw Error();
+        const i = regular.length;
+        if (week <= 18) regular.push({i, week, home, away, as: null, hs: null, spread: null, edge: 1.5});
+        if (as == null || hs == null) continue;
+        if (![as, hs].every(n => Number.isInteger(n) && n >= 0 && n <= 199)) throw Error();
+        if (week <= 18) {
+          scores[i] = [as, hs];
+          picks[i] = as > hs ? 'a' : as < hs ? 'h' : 't';
+        } else {
+          const key = pairKey('wdcs'[week - 19], home, away);
+          ppicks[key] = as > hs ? away : home;
+          finals[key] = {home, away, as, hs};
+        }
+      }
+      if (regular.length !== 272) throw Error();
+      Object.assign(R, {mv: true, year, start: 1, G: regular, POST: [], picks, scores, ppicks, finals});
+      switchSeason('R');
+      view.week = 1;
+    } catch {
+      toast('Could not open this replay. Return to Multiverse and export the season again.');
+    }
+  }
+
   // ---------- Start ----------
   async function start() {
     try {
@@ -2194,6 +2238,7 @@
     load();
     const open = G.find(g => !isFinal(g));
     view.week = view.week26 = open ? open.week : 'po';
+    openMultiverse();
     showUpdated();
     bind();
     bindAcct();

@@ -3,7 +3,8 @@ export const dollars = 1e6;
 export const cap2026 = 301.2 * dollars;
 export const round = Math.round;
 export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
-export const money = (x) => "$" + (x / dollars).toFixed(2) + "M";
+export { money };
+import { dollarsText as money } from "./format.mjs";
 export const yearOf = (d) => d.off?.year || d.year || 2026;
 const pools = new WeakMap();
 export function indexPlayers(d) {
