@@ -1,3 +1,4 @@
+import { modern } from "./stats.mjs";
 import { activate } from "./control.mjs";
 import { T, ABBRS, standings } from "./standings.mjs";
 import { random, totals } from "./stats.mjs";
@@ -254,11 +255,26 @@ function freeAgency(d) {
         round(value * (0.9 + r() * 0.23)),
       );
       const odds = d.priorWins[c.t] / 17;
+      const rebuilding = odds < 0.4,
+        contender = odds >= 0.59;
+      if (
+        modern(d) &&
+        (bid > c.space - d.cap * 0.15 ||
+          (rebuilding && p.age >= 32 && bid > d.cap * 0.035))
+      )
+        continue;
       offers.push({
         c,
         bid,
         start,
         score:
+          (modern(d)
+            ? rebuilding && p.age <= 25
+              ? 0.09
+              : contender && start && p.ovr >= 78
+                ? 0.07
+                : 0
+            : 0) +
           bid / value +
           Number(start) * 0.21 +
           odds * (p.age > 29 ? 0.33 : 0.1) +
@@ -275,7 +291,19 @@ function freeAgency(d) {
       bid,
       p.ovr >= 75 && p.age < 31 ? 3 : 1,
       "Signing",
-      start ? "opportunity to start at " + p.role : "added depth at " + p.role,
+      (start
+        ? "opportunity to start at " + p.role
+        : "added depth at " + p.role) +
+        (modern(d)
+          ? (d.priorWins[c.t] <= 6 && p.age <= 25
+              ? " during the rebuild"
+              : d.priorWins[c.t] >= 10 && start
+                ? " for a playoff push"
+                : "") +
+            " · " +
+            offers.length +
+            (offers.length === 1 ? " offer" : " competing offers")
+          : ""),
     );
     c.space -= Math.max(hit(p, y), p.deal.apy);
     c.list.push(p);

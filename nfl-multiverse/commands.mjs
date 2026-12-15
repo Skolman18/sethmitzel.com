@@ -95,7 +95,11 @@ function clauses(sentence) {
     fail("Enter a scenario of up to 700 characters.");
   const parts = sentence
     .replace(/\b([a-z])\.([a-z])\./gi, "$1$2")
-    .replace(/(\d)\s*[,-]\s*(\d{3})\b/g, "$1$2")
+    .replace(/(\d),(?=\d{3}\b)/g, "$1")
+    .replace(
+      /(?:,|\band)\s+(?=\$?[\d.]+\s*(?:m(?:illion)?)?\s*guaranteed\b)/gi,
+      " with ",
+    )
     .replace(/\band then\b/gi, "then")
     .split(
       /\s*(?:[;\n]+|\.(?=\s+[A-Z][a-z])|,?\s*\bthen\b|\s+and\s+(?![a-z0-9]+ (?:first|second|third|fourth|fifth|sixth|seventh|[1-7](?:st|nd|rd|th)))|,\s*(?!(?:in|for|after|week|wk)\b))\s*/i,
@@ -199,7 +203,8 @@ function resolve(d, raw, i, answers, previous) {
       )
     )
       fail("Specify which team wins the Super Bowl.");
-    return [{ ...e, t: findTeam(s) }];
+    const implied = /^(they|the team)\b/.test(s) && (prev?.to || prev?.t);
+    return [{ ...e, t: implied || findTeam(s) }];
   }
   if (kind === "draft") {
     const pos = draft[1] === "quarterback" ? "QB" : draft[1].toUpperCase(),
@@ -286,7 +291,7 @@ function resolve(d, raw, i, answers, previous) {
     (!options.length &&
       previousPlayer &&
       /^(?:wins|makes|becomes|retires|starts|signs|gets|plays|breaks)\b/.test(
-        subject,
+        s,
       ))
   ) {
     p = d.players[previousPlayer.id] || {
@@ -334,7 +339,7 @@ function resolve(d, raw, i, answers, previous) {
     e.fields = { ovr: +n[1] };
   }
   if (kind === "trade" || kind === "sign" || kind === "return") {
-    const destination = s
+    const destination = (kind === "sign" ? s.split(/\bfor\b/)[0] : s)
       .split(/\b(?:to|with|joins?|by)\b/)
       .at(-1)
       .split(/\bfor\b/)[0];
@@ -389,18 +394,31 @@ function resolve(d, raw, i, answers, previous) {
       e.length = duration
         ? num(duration[1])
         : num(s.match(/(\w+) year deal/)?.[1] || 1);
-      const dollars = raw.match(
-        /\$?([0-9]+(?:\.[0-9]+)?)\s*(?:m(?:illion)?\b)/i,
-      );
-      if ((/\$/.test(raw) && !dollars) || /guaranteed/.test(s))
-        fail("Use the guided form for detailed terms.");
-      const total = dollars ? Math.round(+dollars[1] * 1e6) : 0;
+      const amounts = [
+        ...raw.matchAll(
+          /(?:\$\s*(\d+(?:\.\d+)?)\s*(m(?:illion)?\b)?|\b(\d+(?:\.\d+)?)\s*(m(?:illion)?\b))/gi,
+        ),
+      ].map((m) => Math.round(+(m[1] || m[3]) * (m[2] || m[4] ? 1e6 : 1)));
+      const guaranteed = /\bguaranteed\b/.test(s);
+      const full = /\bfully guaranteed\b/.test(s);
+      if (
+        (/\$/.test(raw) && !amounts.length) ||
+        amounts.length > 2 ||
+        (amounts.length === 2 && (!guaranteed || full)) ||
+        (guaranteed && (!amounts.length || (!full && amounts.length !== 2)))
+      )
+        fail(
+          "Give the total contract value followed by the guaranteed amount.",
+        );
+      const total = amounts[0];
       e.pay = total
         ? Math.round(
             total / (/per year|annually|a year/.test(s) ? 1 : e.length),
           )
         : market(p, d.cap, e.year);
-      e.guarantee = 0;
+      e.guarantee = full ? e.pay * e.length : amounts[1] || 0;
+      if (e.guarantee > e.pay * e.length)
+        fail("The guarantee exceeds the contract value.");
     }
   }
   return [e];

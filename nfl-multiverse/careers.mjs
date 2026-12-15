@@ -1,3 +1,4 @@
+import { modern } from "./stats.mjs";
 import { random, totals } from "./stats.mjs";
 import { ABBRS, standings } from "./standings.mjs";
 import { winner } from "./honors.mjs";
@@ -25,7 +26,11 @@ export function retirementOdds(d, p) {
     (p.injuryWeeks || 0) * 0.004 +
     (p.concussions || 0) * 0.025 +
     (p.major || 0) * 0.04 +
-    (p.unsigned || 0) * 0.15;
+    (p.unsigned || 0) * 0.15 +
+    (modern(d)
+      ? Math.min(0.09, (p.missed || 0) * 0.005) +
+        (p.concussions >= 3 ? 0.045 : 0)
+      : 0);
   const star = p.ovr > 82 ? 0.47 : p.t && p.deal?.end > d.year ? 0.63 : 0.84;
   return clamp(
     (age < 0
@@ -193,7 +198,27 @@ export function progress(d) {
       before = p.ovr;
     const [exit, workload] = curve(d, p);
     const youth = p.experience < 4;
-    const opportunity = clamp((l.gp || 0) / 17, 0, 1);
+    const reps = {
+      QB: l.att / 440,
+      RB: l.rush / 175,
+      WR: l.tgt / 90,
+      TE: l.tgt / 60,
+    }[p.pos];
+    const games = clamp((l.gp || 0) / 17, 0, 1);
+    const opportunity =
+      modern(d) && Number.isFinite(reps)
+        ? games * 0.45 + 0.55 * clamp(reps, 0, 1)
+        : games;
+    const recovery =
+      modern(d) && p.major && p.missed >= 6
+        ? ["WR", "RB", "DB"].includes(p.pos)
+          ? 1.5
+          : 0.5
+        : 0;
+    const contractYear =
+      modern(d) && p.deal?.end === d.year && opportunity > 0.65 && p.age < 30
+        ? 0.5
+        : 0;
     const development =
       (p.growth || 1) *
       (youth ? 0.21 + 0.15 * opportunity : 0.075) *
@@ -204,6 +229,8 @@ export function progress(d) {
     const cliff = p.age >= 28 && r() < exit * 0.14 ? 7 : 0;
     const delta =
       development +
+      contractYear -
+      recovery +
       workload * 11 -
       agePenalty +
       (coaching[p.t] || 0) * 1.5 +
@@ -232,8 +259,12 @@ export function progress(d) {
             : cliff
               ? "sudden decline"
               : p.ovr > before
-                ? "development and playing time"
-                : "age and regression"),
+                ? contractYear
+                  ? "development in a contract year"
+                  : "development and playing time"
+                : recovery
+                  ? "recovery from a major injury"
+                  : "age and regression"),
         p,
       );
     p.priorOut = p.missed || 0;
@@ -278,6 +309,21 @@ export function depth(d, t, list) {
     });
   }
 }
+export function recordInjury(p) {
+  if (/concussion/i.test(p.injury)) p.concussions = (p.concussions || 0) + 1;
+  if (p.weeks >= 20) {
+    p.major = (p.major || 0) + 1;
+    const loss = Math.min(
+      Math.max(0, p.ovr - 40),
+      /achilles/i.test(p.injury) && ["RB", "WR", "DB"].includes(p.pos) ? 5 : 3,
+    );
+    p.ovr -= loss;
+    for (const k in p.attributes)
+      p.attributes[k] = Math.max(0, p.attributes[k] - loss);
+  }
+  p.risk = Math.min(99, (p.risk || 0) + 3);
+  p.durability = Math.max(1, (p.durability || 75) - (p.weeks >= 20 ? 4 : 1));
+}
 export function healthWeek(d, w, clubs) {
   const r = random(d.seed + "/health/" + d.year + "/" + w);
   d.reports[w] = [];
@@ -318,14 +364,17 @@ export function healthWeek(d, w, clubs) {
           if (/achilles/i.test(type)) {
             p.weeks = 37 + Math.floor(16 * r());
           }
-          if (/concussion/i.test(type))
-            p.concussions = (p.concussions || 0) + 1;
-          if (p.weeks >= 20) {
-            p.major = (p.major || 0) + 1;
-            p.ovr = Math.max(40, p.ovr - 3);
+          if (modern(d)) recordInjury(p);
+          else {
+            if (/concussion/i.test(type))
+              p.concussions = (p.concussions || 0) + 1;
+            if (p.weeks >= 20) {
+              p.major = (p.major || 0) + 1;
+              p.ovr = Math.max(40, p.ovr - 3);
+            }
+            p.risk = Math.min(99, p.risk + 3);
           }
           p.ir = p.weeks >= 4;
-          p.risk = Math.min(99, p.risk + 3);
           p.designation = "Out";
           note(
             d,

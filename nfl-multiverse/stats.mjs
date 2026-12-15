@@ -1,3 +1,5 @@
+// Replays and branches retain the model in use when the parent was created.
+export const modern = (d) => !d.universe || d.universe.model >= 7;
 export function random(key) {
   let x = 1779033703;
   for (const c of String(key)) x = Math.imul(x ^ c.charCodeAt(0), 3432918353);

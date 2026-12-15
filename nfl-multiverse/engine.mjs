@@ -1,3 +1,4 @@
+import { modern } from "./stats.mjs";
 import { prediction } from "./bridge.mjs";
 import { correctWeek } from "./box-edit.mjs";
 import {
@@ -28,10 +29,13 @@ const group = (list, ...positions) =>
   list.filter((p) => positions.includes(p.pos));
 export function prepare(d) {
   const clubs = {};
+  // Preserve player iteration order across worker resumes and trades.
+  const rosters = Object.fromEntries(ABBRS.map((t) => [t, []]));
+  for (const p of Object.values(d.players))
+    if (rosters[p.t] && ["ACT", "INA", "DEV"].includes(p.status))
+      rosters[p.t].push(p);
   for (const t of ABBRS) {
-    const roster = Object.values(d.players).filter(
-      (p) => p.t === t && ["ACT", "INA", "DEV"].includes(p.status),
-    );
+    const roster = rosters[t];
     const real = (d.history || d.games).filter(
       (g) => g.real && [g.home, g.away].includes(t),
     );
@@ -48,6 +52,7 @@ export function prepare(d) {
       ) || 0.55;
     clubs[t] = {
       roster,
+      modern: modern(d),
       margin: real.length ? margin : (d.priorWins[t] - 8.5) * 1.25,
       passRate,
     };
@@ -109,7 +114,12 @@ export function play(g, clubs, seed, baseWeek, fixed) {
     const qb =
         get("QB")[
           !(get("QB")[0].startThrough >= Number(g.id.slice(0, 4))) &&
-          rand() < 0.1 &&
+          rand() <
+            (future && clubs[t].modern
+              ? get("QB")[0].ovr >= 83
+                ? 0.075
+                : 0.12
+              : 0.1) &&
           get("QB")[1]?.priority > 0
             ? 1
             : 0

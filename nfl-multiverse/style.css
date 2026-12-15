@@ -1292,3 +1292,286 @@ details.panel summary {
     font-size: 13px;
   }
 }
+/* Player cards */
+.bio {
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  overflow-wrap: anywhere;
+}
+.bio .identity {
+  margin: 0;
+  color: white;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--club), #101620 18%),
+    #111821 96%
+  );
+  display: grid;
+  grid-template-columns: clamp(140px, 14vw, 205px) 1fr auto;
+  gap: 16px;
+  padding-right: 20px;
+}
+.portrait {
+  aspect-ratio: 1;
+  align-self: end;
+  display: grid;
+  place-items: center;
+  font: 900 3em var(--display);
+}
+.portrait img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.portrait .logo {
+  width: 74%;
+}
+.bioTitle {
+  padding: 18px 0;
+}
+.bioTitle h1 {
+  font: 900 clamp(28px, 3.2vw, 50px)/1 var(--display);
+  margin: 8px 0 12px;
+}
+.bioTitle .label,
+.grade small {
+  color: #fff;
+}
+.bioTitle a:hover {
+  color: white;
+  text-decoration: underline;
+}
+.bioTitle .logo {
+  background: white;
+  padding: 2px;
+}
+.grade {
+  text-align: center;
+  border-left: 1px solid #ffffff55;
+  padding-left: 16px;
+}
+.grade strong {
+  display: block;
+  font: bold 40px/1 var(--display);
+}
+.bio dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+  padding: 16px 24px;
+  margin: 0;
+  align-self: center;
+}
+.bio dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.bio dd {
+  font-weight: bold;
+  margin: 0;
+}
+.credit {
+  grid-column: 1/-1;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 5px 12px;
+}
+.credit a {
+  text-decoration: underline;
+}
+.credit:empty {
+  display: none;
+}
+.bio nav {
+  grid-column: 1/-1;
+  display: flex;
+}
+.bio nav [aria-current] {
+  background: #333842;
+  border-color: #f1273b;
+}
+.cardActions .commandbar {
+  font-size: 13px;
+}
+#playerList a:hover {
+  text-decoration: underline;
+}
+.gameLogs summary {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  grid-template-columns: 130px 155px 170px 1fr;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  padding: 14px 40px 14px 18px;
+  position: relative;
+  font-weight: 600;
+}
+.gameLogs summary::-webkit-details-marker {
+  display: none;
+}
+.gameLogs summary:after {
+  content: "+";
+  position: absolute;
+  right: 14px;
+  color: var(--muted);
+  font-size: 20px;
+}
+.gameLogs [open] summary:after {
+  content: "−";
+}
+.gameLogs [open] summary,
+.gameLogs summary:hover {
+  background: #f3f6fa;
+}
+.gameLogs .won {
+  color: #087747;
+}
+.gameLogs .lost {
+  color: #b91228;
+}
+.gameLogs small {
+  display: block;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.gameLogs .tag {
+  margin-left: 5px;
+}
+.gameLogs .link {
+  display: inline-block;
+  margin-bottom: 10px;
+}
+@media (max-width: 1000px) {
+  .bio {
+    grid-template-columns: 100%;
+  }
+  .bio dl {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 14px;
+  }
+  .bio .identity {
+    grid-template-columns: 170px 1fr auto;
+  }
+  .bioTitle h1 {
+    font-size: 40px;
+  }
+  .gameLogs summary {
+    grid-template-columns: 1fr 1.2fr 1.2fr;
+  }
+  .gameLogs summary > span:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  .bio .identity {
+    grid-template-columns: min(30vw, 150px) 1fr auto;
+    gap: 8px;
+    padding-right: 10px;
+  }
+  .bioTitle {
+    font-size: 12px;
+    padding: 14px 0;
+  }
+  .bioTitle h1 {
+    font-size: clamp(23px, 6.8vw, 34px);
+    margin: 6px 0;
+  }
+  .bioTitle .logo {
+    width: 22px;
+    height: 22px;
+  }
+  .bioTitle .team {
+    gap: 5px;
+  }
+  .grade {
+    padding-left: 8px;
+  }
+  .grade strong {
+    font-size: 27px;
+  }
+  .bio dl {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .bio nav a {
+    flex: auto;
+    text-align: center;
+    padding: 12px 3px 9px;
+    font-size: clamp(11px, 3.4vw, 14px);
+  }
+  .cardActions .commandbar {
+    gap: 6px 12px;
+    justify-content: flex-start;
+    padding: 6px 10px;
+  }
+  .cardActions .commandbar a {
+    padding: 7px 0;
+  }
+  .gameLogs summary {
+    font-size: 13px;
+    padding: 12px 25px 12px 12px;
+    gap: 8px;
+    grid-template-columns: 1fr 1.3fr 1fr;
+  }
+  .gameLogs .tag {
+    display: table;
+    margin: 3px 0 0;
+    font-size: 9px;
+  }
+  .gameLogs small {
+    font-size: 9px;
+  }
+  .gameLogs summary:after {
+    right: 8px;
+  }
+  .gameLogs .team {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .gameLogs .logo {
+    width: 19px;
+    height: 19px;
+  }
+  .gameLogs h2 select {
+    font-size: 16px;
+  }
+  #playerList .team {
+    gap: 5px;
+    min-width: 0;
+  }
+  #playerList .list {
+    flex-wrap: wrap;
+  }
+}
+
+.cardActions {
+  margin: -12px 0 16px;
+  background: white;
+}
+.cardActions summary {
+  padding: 10px 14px;
+  color: #324c72;
+  font-size: 13px;
+}
+.cardActions .commandbar {
+  margin: 0;
+}
+@media (min-width: 641px) {
+  .cardActions[open] summary {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  body:has(.bio) #ticker {
+    display: none;
+  }
+  .cardActions summary {
+    padding: 12px 14px;
+  }
+}

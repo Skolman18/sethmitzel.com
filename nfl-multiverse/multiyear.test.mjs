@@ -68,6 +68,7 @@ for (let i = 0; i < 20; i++) {
     points: avg(games.map((g) => (g.as + g.hs) / 2)),
     wins: Math.max(...ABBRS.map((t) => S[t].rec.w)),
     pass: leader("pass"),
+    pass4000: stats.filter((p) => p.pass >= 4000).length,
     ry: leader("ry"),
     yards: leader("yards"),
     sack: leader("sack"),
@@ -106,7 +107,15 @@ for (let n = 1; n <= 7; n++) {
     l.rates[n - 1],
   );
 }
-for (const key of ["points", "wins", "pass", "ry", "yards", "sack"]) {
+for (const key of [
+  "points",
+  "wins",
+  "pass",
+  "pass4000",
+  "ry",
+  "yards",
+  "sack",
+]) {
   const historical = data.bench.map((b) => b[key]);
   const mean = avg(results.map((row) => row[key]));
   assert(

@@ -1,3 +1,4 @@
+import { modern } from "./stats.mjs";
 import { ABBRS, T, standings } from "./standings.mjs";
 import { winner } from "./honors.mjs";
 import { random } from "./stats.mjs";
@@ -362,7 +363,8 @@ export function draft(d, limit = Infinity, manual) {
         }
       }
     }
-    const needs = {};
+    const needs = {},
+      succession = {};
     for (const pos in slots) {
       const depth = rosters[t]
         .filter((p) => p.pos === pos)
@@ -371,6 +373,28 @@ export function draft(d, limit = Infinity, manual) {
         Math.max(0, 80 - (depth[starters[pos] - 1]?.ovr || 56)) * 0.9 +
         (depth.length < slots[pos] ? 4 : 0);
       if (pos === "QB") needs[pos] += (depth[0]?.ovr || 0) < 73 ? 14 : -18;
+      if (modern(d)) {
+        const starter = depth[0];
+        const successionAge = pos === "QB" ? 34 : pos === "RB" ? 28 : 31;
+        if (
+          starter &&
+          starter.age >= successionAge &&
+          starter.deal?.end <= f.year + 1
+        ) {
+          succession[pos] = true;
+          needs[pos] += pos === "QB" ? 14 : 4;
+        }
+        // Give recent high picks a development window, especially at quarterback.
+        if (
+          pos === "QB" &&
+          depth.some(
+            (p) => p.experience <= 1 && +p.round === 1 && p.potential >= 75,
+          )
+        )
+          needs[pos] -= 35;
+        if (slot.round <= 2 && ["OL", "DL", "DB"].includes(pos))
+          needs[pos] += 2;
+      }
       if (slots[pos] === 1 && depth.length) needs[pos] -= 30;
     }
     if (plan && manual && board.find((x) => x.id === manual)?.pos !== plan.pos)
@@ -410,9 +434,11 @@ export function draft(d, limit = Infinity, manual) {
         (slot.via !== t ? " via " + slot.via : "") +
         (plan || manual
           ? " · user selection"
-          : needs[p.pos] >= 10
-            ? " · roster need"
-            : " · board value"),
+          : succession[p.pos]
+            ? " · developing a successor behind an aging starter"
+            : needs[p.pos] >= 10
+              ? " · roster need"
+              : " · board value"),
       p,
     );
     manual = null;

@@ -1,3 +1,5 @@
+import { modern } from "./stats.mjs";
+import { recordInjury } from "./careers.mjs";
 import { ABBRS } from "./standings.mjs";
 import {
   accelerate,
@@ -501,6 +503,7 @@ function apply(d, e) {
     // of a user-imposed absence, including a one-week suspension.
     p.firstAbsence = !!p.weeks;
     p.injury = k === "injury" ? e.injury : k === "suspend" ? "Suspension" : "";
+    if (modern(d) && k === "injury" && p.weeks) recordInjury(p);
     p.ir = k === "injury" && p.weeks >= 4;
     p.designation = p.weeks ? "Out" : "";
     if (!p.weeks && p.t) p.status = "ACT";

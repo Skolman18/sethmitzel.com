@@ -106,10 +106,21 @@ for r in rows("draft_picks/draft_picks"):
 teams = defaultdict(
     lambda: defaultdict(lambda: dict(w=0, l=0, t=0, coach=[], post="", title=False))
 )
+games = defaultdict(dict)
+(root / "logs").mkdir(exist_ok=True)
 for r in rows("games"):
     y = int(r["season"])
     if y >= 2026:
         continue
+    games[y][r["game_id"]] = [
+        r["game_type"],
+        int(r["week"]),
+        r["gameday"],
+        code(r["away_team"]),
+        code(r["home_team"]),
+        int(r["away_score"]),
+        int(r["home_score"]),
+    ]
     for side, other in (("home", "away"), ("away", "home")):
         t = code(r[side + "_team"])
         a = teams[y][t]
@@ -137,6 +148,7 @@ def track(t, mode, id, stats, y, w=0):
 
 
 for y in range(1999, 2026):
+    logs = defaultdict(list)
     annual = defaultdict(Counter)
     for r in rows(f"stats_player/stats_player_week_{y}"):
         pid, t = r["player_id"], code(r["team"])
@@ -146,12 +158,23 @@ for y in range(1999, 2026):
         s = line(r)
         post = r["season_type"] != "REG"
         if pid in people:
+            assert t in games[y][r["game_id"]][3:5], (pid, t, r["game_id"])
+            logs[pid].append([r["game_id"], t, s])
             lines[pid, y, t, post].update(s)
         if post:
             continue
         track(t, "game", pid, s, y, int(r["week"]))
         annual[t, pid].update(s)
         career[t, pid].update(s)
+    if logs:
+        (root / "logs" / f"{y}.gz").write_bytes(
+            gzip.compress(
+                json.dumps(
+                    dict(games=games[y], players=logs), separators=(",", ":")
+                ).encode(),
+                mtime=0,
+            )
+        )
     for (t, pid), s in annual.items():
         track(t, "season", pid, s, y)
     if y >= 2010:

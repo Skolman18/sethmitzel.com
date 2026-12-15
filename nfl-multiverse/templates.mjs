@@ -24,8 +24,8 @@ export const injuries = [
   ["Back", 4, /\bback injury\b/],
 ];
 export const templates = [
-  ["trade", /\b(?:trades?|traded|dealt|send|sends|sent|deal)\b/],
   ["sign", /\b(?:signs?|signed|joins?|re signs?)\b/],
+  ["trade", /\b(?:trades?|traded|dealt|send|sends|sent|deal)\b/],
   [
     "return",
     /\b(?:unretires?|comes? out of retirement|returns? from retirement)\b/,

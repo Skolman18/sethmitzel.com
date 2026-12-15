@@ -26,6 +26,7 @@ jobs:
       - run: node nfl-multiverse/control.test.mjs
       - run: node nfl-multiverse/phase5.test.mjs
       - run: node nfl-multiverse/phase6.test.mjs
+      - run: node nfl-multiverse/phase7.test.mjs
       - name: Publish verified snapshot
         run: |
           # Pin previous assets for deterministic replay of older cloud saves.

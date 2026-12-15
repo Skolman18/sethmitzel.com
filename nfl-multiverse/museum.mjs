@@ -264,7 +264,8 @@ export function museum(d, page, arg, scope, ui) {
             [
               ["Career", total],
               ...selected.map((r) => [
-                r.y + " · " + esc(r.t) + " " + tag(r.source),
+                `<a class="link" href="#player/${arg}/log/${r.y}">${r.y} · ${esc(r.t)}</a> ` +
+                  tag(r.source),
                 r.line,
               ]),
             ],
@@ -287,6 +288,7 @@ export function museum(d, page, arg, scope, ui) {
           ? money(pay.reduce((n, [, v]) => n + v, 0))
           : "—",
       }) +
+      books +
       panel(
         "Hall of Fame",
         '<p class="pad">' +
@@ -304,7 +306,6 @@ export function museum(d, page, arg, scope, ui) {
           "</p>",
       ) +
       (held ? panel("Records held", '<p class="pad">' + held + "</p>") : "") +
-      books +
       "<details><summary>Teams, honors & earnings</summary>" +
       table(
         ["Season", "Teams", "Cash on file", "Honors"],

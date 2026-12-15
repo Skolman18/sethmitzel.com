@@ -1,3 +1,4 @@
+import { modern } from "./stats.mjs";
 import { standings, ABBRS } from "./standings.mjs";
 import { random } from "./stats.mjs";
 import {
@@ -28,6 +29,10 @@ export function tradeWindow(d, w, clubs) {
   );
   const eligible = (p) =>
     p.status === "ACT" &&
+    (!modern(d) ||
+      (!(p.keepThrough >= year) &&
+        !(p.startThrough >= year) &&
+        !d.locks?.some((e) => e.id === p.id && !e.done && e.year >= year))) &&
     !p.weeks &&
     p.moved !== year &&
     p.deal?.end === year &&
@@ -39,7 +44,24 @@ export function tradeWindow(d, w, clubs) {
       .filter((p) => eligible(p) && p.age >= 26 && p.ovr >= 76)
       .sort((x, y) => y.ovr - x.ovr)[0];
     if (!veteran) continue;
-    for (const b of buyers) {
+    // Rank suitors by actual starter upgrade, injury cover and playoff position.
+    // Stable ties retain the deterministic shuffle from above.
+    function fit(t) {
+      const group = clubs[t].roster.filter(
+        (p) => p.pos === veteran.pos && p.rank === 1,
+      );
+      return (
+        S[t].pct * 4 +
+        Math.max(
+          0,
+          ...group.map((p) => veteran.ovr - p.ovr + Math.min(10, p.weeks || 0)),
+        )
+      );
+    }
+    const market = modern(d)
+      ? buyers.slice().sort((a, b) => fit(b) - fit(a))
+      : buyers;
+    for (const b of market) {
       const backup = clubs[b].roster
         .filter(
           (p) =>
@@ -115,7 +137,16 @@ export function tradeWindow(d, w, clubs) {
           a +
           " to strengthen " +
           veteran.pos +
-          " for a playoff run. Net salary " +
+          (modern(d)
+            ? (starters.some((p) => p.weeks)
+                ? " while a starter recovers"
+                : " with a " + veteran.ovr + " OVR veteran") +
+              " for a round " +
+              round +
+              " pick and " +
+              backup.name +
+              ". Net salary "
+            : " for a playoff run. Net salary ") +
           money(diff) +
           ".",
         veteran,
