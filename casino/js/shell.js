@@ -35,7 +35,7 @@ export function mountBar({ root = '../', title = '' } = {}) {
   const host = document.getElementById('casino-bar');
   const amt = el('b', { class: 'bal-amt', 'data-v': wallet.balance, text: fmt(wallet.balance) });
   const bar = el('div', { class: 'bar-in' },
-    el('a', { class: 'bar-brand', href: root }, el('span', { class: 'bar-mark', 'aria-hidden': 'true' }), el('span', {}, 'Mitzel ', el('em', {}, 'Casino'))),
+    el('a', { class: 'bar-brand', href: root }, el('img', { class: 'bar-logo', src: root + 'icons/logo-mark.png', alt: '', width: 34, height: 34 }), el('span', {}, 'Mitzel ', el('em', {}, 'Casino'))),
     title ? el('span', { class: 'bar-title' }, title) : null,
     el('a', { class: 'bar-bal', href: root + '#cage', title: 'Your bankroll' },
       el('span', { class: 'chip-dot', 'aria-hidden': 'true' }), amt, el('small', {}, 'chips')),

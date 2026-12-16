@@ -3,6 +3,8 @@
   background: radial-gradient(80% 90% at 50% 100%, oklch(0.33 0.08 158), transparent 70%); }
 .sunburst { position: absolute; left: 50%; bottom: 0; width: max(1300px, 120%); height: auto; aspect-ratio: 2 / 1; transform: translateX(-50%); color: oklch(0.8 0.115 82 / .07); pointer-events: none; }
 .marquee-in { position: relative; text-align: center; }
+.hero-logo { display: block; width: clamp(110px, 14vw, 168px); height: auto; margin: 0 auto 22px; border-radius: 22%;
+  box-shadow: 0 0 0 1px oklch(0.8 0.115 82 / .5), 0 24px 50px -18px oklch(0 0 0 / .85), 0 0 60px oklch(0.8 0.115 82 / .18); animation: lightup 1.2s var(--ease) both; }
 .est { margin: 0 0 18px; font-size: .78rem; letter-spacing: .3em; text-transform: uppercase; color: var(--brass); display: inline-flex; align-items: center; gap: 14px; }
 .est::before, .est::after { content: ""; width: 38px; height: 1px; background: var(--brass); opacity: .6; }
 .marquee h1 { font-family: var(--marquee); font-weight: 400; font-size: clamp(3.4rem, 11.5vw, 9.6rem); line-height: .92; letter-spacing: .02em; color: var(--ivory);
