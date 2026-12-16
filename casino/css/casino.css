@@ -1,0 +1,109 @@
+/* Mitzel Casino — after-hours art deco. Billiard-green felt, brass, ivory, oxblood.
+   Shared by the lobby and every game. */
+:root {
+  --night: oklch(0.19 0.035 165);      /* the room */
+  --night-2: oklch(0.23 0.04 165);
+  --felt: oklch(0.36 0.085 158);       /* table cloth */
+  --felt-deep: oklch(0.29 0.07 160);
+  --felt-line: oklch(0.78 0.07 150 / .55);
+  --brass: oklch(0.8 0.115 82);
+  --brass-hi: oklch(0.9 0.09 88);
+  --brass-lo: oklch(0.58 0.1 70);
+  --ivory: oklch(0.96 0.02 88);
+  --ivory-dim: oklch(0.83 0.03 120);
+  --muted: oklch(0.72 0.04 150);
+  --oxblood: oklch(0.47 0.16 25);
+  --oxblood-hi: oklch(0.58 0.18 27);
+  --ink: oklch(0.2 0.01 250);
+  --win: oklch(0.85 0.15 140);
+  --display: "DM Serif Display", Georgia, serif;
+  --marquee: "Limelight", "DM Serif Display", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --radius: 4px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--night); color: var(--ivory);
+  font-family: var(--sans); font-size: 1rem; line-height: 1.55; font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+}
+/* a faint deco pattern in the carpet */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(120% 70% at 50% -10%, oklch(0.32 0.07 160 / .9), transparent 60%),
+    repeating-linear-gradient(45deg, oklch(1 0 0 / .018) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(-45deg, oklch(1 0 0 / .018) 0 1px, transparent 1px 28px);
+}
+main { flex: 1; }
+a { color: var(--brass); }
+::selection { background: var(--brass); color: var(--night); }
+:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; margin: 0; letter-spacing: .005em; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3.5vw, 40px); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.suit { font-variant-emoji: text; }
+
+/* ---------- top bar ---------- */
+#casino-bar { position: sticky; top: 0; z-index: 30; background: oklch(0.16 0.03 165 / .92); backdrop-filter: blur(6px); border-bottom: 1px solid oklch(0.8 0.115 82 / .28); }
+.bar-in { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 3.5vw, 40px); height: 56px; display: flex; align-items: center; gap: 18px; }
+.bar-brand { display: flex; align-items: center; gap: 10px; color: var(--ivory); text-decoration: none; font-family: var(--marquee); font-size: 1.12rem; letter-spacing: .04em; min-height: 44px; }
+.bar-brand em { font-style: normal; color: var(--brass); }
+.bar-mark { width: 22px; height: 22px; background: conic-gradient(from 0deg, var(--brass) 0 12.5%, transparent 0 25%, var(--brass) 0 37.5%, transparent 0 50%, var(--brass) 0 62.5%, transparent 0 75%, var(--brass) 0 87.5%, transparent 0); border-radius: 50%; box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 6px var(--night); }
+.bar-title { color: var(--muted); font-size: .95rem; padding-left: 18px; border-left: 1px solid oklch(1 0 0 / .14); }
+.bar-bal { margin-left: auto; display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ivory); min-height: 44px; padding: 0 4px; }
+.bar-bal b { font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 650; }
+.bar-bal small { color: var(--muted); font-size: .8rem; }
+.chip-dot { width: 18px; height: 18px; border-radius: 50%; background: repeating-conic-gradient(var(--brass) 0 30deg, var(--ivory) 0 60deg); box-shadow: inset 0 0 0 4px var(--brass-lo); }
+@media (max-width: 560px) { .bar-title { display: none; } .bar-brand { font-size: 1rem; } }
+
+/* ---------- buttons ---------- */
+.btn {
+  appearance: none; border: 1px solid oklch(0.8 0.115 82 / .5); background: transparent; color: var(--ivory);
+  font: 600 .95rem/1 var(--sans); letter-spacing: .02em; padding: 0 18px; min-height: 44px; border-radius: var(--radius);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+  transition: background .2s var(--ease), border-color .2s var(--ease), color .2s, transform .15s var(--ease);
+}
+.btn:hover:not(:disabled) { border-color: var(--brass); background: oklch(0.8 0.115 82 / .08); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: .38; cursor: not-allowed; }
+.btn.primary { background: linear-gradient(180deg, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); color: oklch(0.2 0.03 70); border-color: var(--brass-lo); box-shadow: 0 1px 0 oklch(1 0 0 / .35) inset, 0 8px 22px -10px oklch(0.8 0.115 82 / .7); }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, oklch(0.94 0.08 90), var(--brass-hi) 55%, var(--brass)); }
+.btn.quiet { border-color: transparent; color: var(--ivory-dim); }
+.btn.quiet:hover:not(:disabled) { color: var(--ivory); border-color: oklch(1 0 0 / .15); }
+
+/* ---------- casino chips ---------- */
+.chip {
+  --c: var(--ivory); --t: var(--ink);
+  width: 52px; height: 52px; border-radius: 50%; flex: none; position: relative;
+  display: grid; place-items: center; font: 700 .8rem/1 var(--sans); color: var(--t); font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(circle, var(--c) 0 52%, transparent 53%),
+    repeating-conic-gradient(var(--c) 0 22.5deg, oklch(0.97 0.01 90) 0 45deg);
+  box-shadow: inset 0 0 0 2px oklch(0 0 0 / .18), inset 0 0 0 7px oklch(1 0 0 / .0), 0 3px 0 oklch(0 0 0 / .35), 0 6px 14px -4px oklch(0 0 0 / .6);
+}
+.chip::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px dashed oklch(1 0 0 / .45); }
+.chip[data-d="1"]    { --c: oklch(0.93 0.02 90); --t: var(--ink); }
+.chip[data-d="1"]::after { border-color: oklch(0 0 0 / .22); }
+.chip[data-d="5"]    { --c: var(--oxblood); --t: var(--ivory); }
+.chip[data-d="25"]   { --c: oklch(0.5 0.12 155); --t: var(--ivory); }
+.chip[data-d="100"]  { --c: oklch(0.24 0.02 250); --t: var(--ivory); }
+.chip[data-d="500"]  { --c: oklch(0.42 0.13 305); --t: var(--ivory); }
+.chip[data-d="1000"] { --c: var(--brass); --t: oklch(0.22 0.04 70); }
+
+/* ---------- toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; z-index: 60; pointer-events: none;
+  background: var(--ivory); color: var(--night); padding: 12px 18px; border-radius: var(--radius); font-weight: 600; box-shadow: 0 14px 40px -12px oklch(0 0 0 / .7);
+  transition: opacity .25s var(--ease), transform .35s var(--ease); max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- footer ---------- */
+.casino-foot { border-top: 1px solid oklch(1 0 0 / .08); margin-top: 56px; padding: 22px 0 30px; color: var(--muted); font-size: .85rem; }
+.casino-foot .wrap { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; }
+.casino-foot a { color: var(--ivory-dim); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

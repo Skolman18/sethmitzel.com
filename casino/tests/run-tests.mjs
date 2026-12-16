@@ -1,0 +1,200 @@
+// Mitzel Casino rule tests. Run: node casino/tests/run-tests.mjs (plain Node, no installs).
+import { Wallet, MemoryBackend, START_BALANCE, REFILL_TO } from '../js/wallet.js';
+import { randomInt, seeded } from '../js/rng.js';
+import * as R from '../roulette/engine.js';
+import * as L from '../lineup/engine.js';
+
+let pass = 0, fail = 0;
+const out = [];
+function test(name, fn) { try { fn(); pass++; out.push('  ok   ' + name); } catch (e) { fail++; out.push('  FAIL ' + name + '\n       ' + e.message); } }
+const assert = (c, m) => { if (!c) throw new Error(m || 'assertion failed'); };
+const eq = (a, b, m) => { if (a !== b) throw new Error(`${m || ''} expected ${b}, got ${a}`); };
+
+// ---------- wallet ----------
+test('wallet starts with the opening bankroll', () => eq(new Wallet(new MemoryBackend()).balance, START_BALANCE));
+test('wager and settle move chips and keep stats', () => {
+  const w = new Wallet(new MemoryBackend());
+  assert(w.wager('roulette', 100));
+  eq(w.balance, START_BALANCE - 100);
+  eq(w.settle('roulette', 3600, 100), 3500);
+  eq(w.balance, START_BALANCE + 3500);
+  eq(w.state.stats.biggestWin, 3500);
+  eq(w.state.games.roulette.rounds, 1);
+});
+test('wallet refuses bets it cannot cover, fractions and negatives', () => {
+  const w = new Wallet(new MemoryBackend());
+  assert(!w.wager('x', START_BALANCE + 1)); assert(!w.wager('x', 1.5)); assert(!w.wager('x', -5)); assert(!w.wager('x', 0));
+  eq(w.balance, START_BALANCE);
+});
+test('wallet persists across instances and survives junk', () => {
+  const m = new MemoryBackend();
+  new Wallet(m).wager('x', 250);
+  eq(new Wallet(m).balance, START_BALANCE - 250);
+  m.setItem('mitzel-casino:wallet:v1', '{not json');
+  eq(new Wallet(m).balance, START_BALANCE);
+  m.setItem('mitzel-casino:wallet:v1', JSON.stringify({ balance: -40 }));
+  eq(new Wallet(m).balance, START_BALANCE);
+});
+test('refill only when low', () => {
+  const w = new Wallet(new MemoryBackend());
+  assert(!w.refill());
+  w.wager('x', START_BALANCE - 10);
+  assert(w.refill()); eq(w.balance, REFILL_TO); eq(w.state.refills, 1);
+});
+
+// ---------- rng ----------
+test('randomInt is uniform enough over 37 pockets', () => {
+  const c = Array(37).fill(0), N = 74000;
+  for (let k = 0; k < N; k++) c[randomInt(37)]++;
+  const exp = N / 37, chi = c.reduce((a, x) => a + (x - exp) ** 2 / exp, 0);
+  assert(chi < 80, 'chi-square too high: ' + chi.toFixed(1)); // 36 dof, p≈1e-5 cutoff
+});
+
+// ---------- roulette ----------
+test('wheel has 37 distinct pockets, 18 red', () => {
+  eq(new Set(R.WHEEL).size, 37); eq(R.REDS.size, 18);
+  eq(R.WHEEL.filter((n) => R.color(n) === 'red').length, 18);
+});
+test('payout odds by bet size', () => {
+  eq(R.oddsFor('n:17'), 35); eq(R.oddsFor('s:17-20'), 17); eq(R.oddsFor('s:0-2'), 17);
+  eq(R.oddsFor('st:1'), 11); eq(R.oddsFor('tr:0-1-2'), 11); eq(R.oddsFor('c:1'), 8);
+  eq(R.oddsFor('f:0-1-2-3'), 8); eq(R.oddsFor('l:31'), 5); eq(R.oddsFor('d:2'), 2);
+  eq(R.oddsFor('col:3'), 2); eq(R.oddsFor('red'), 1); eq(R.oddsFor('high'), 1);
+});
+test('covers is right for edge bets', () => {
+  eq(R.covers('c:32').join(), '32,33,35,36'); eq(R.covers('l:31').join(), '31,32,33,34,35,36');
+  eq(R.covers('col:1').length, 12); assert(R.covers('col:1').includes(34));
+  eq(R.covers('d:3')[0], 25);
+});
+test('fake bets are rejected', () => {
+  for (const k of ['s:3-4', 's:1-3', 's:0-4', 'c:3', 'c:33', 'st:2', 'l:34', 'n:37', 'n:-1', 'n:01', 'tr:0-1-3', 'd:4', 'zzz', 's:5-2'])
+    assert(R.covers(k) === null, k + ' should be invalid');
+});
+test('every number is covered by the right number of splits/corners', () => {
+  const all = [];
+  for (let n = 1; n <= 33; n++) all.push('s:' + n + '-' + (n + 3));
+  for (let n = 1; n <= 35; n++) if (n % 3) all.push('s:' + n + '-' + (n + 1));
+  all.forEach((k) => assert(R.covers(k), k));
+  eq(all.length, 57);
+});
+test('settle pays stake plus winnings and zero beats outside bets', () => {
+  const b = { 'n:0': 10, red: 100, 'd:1': 50, 'f:0-1-2-3': 20 };
+  const r0 = R.settle(b, 0); eq(r0.returned, 10 * 36 + 20 * 9); eq(r0.staked, 180);
+  const r1 = R.settle(b, 1); eq(r1.returned, 200 + 150 + 180);
+  const r2 = R.settle(b, 2); eq(r2.returned, 150 + 180); // 2 is black
+});
+test('every bet has the same 2.70% house edge', () => {
+  for (const k of ['n:5', 's:1-4', 'st:4', 'c:5', 'l:7', 'd:1', 'col:2', 'red', 'odd', 'low', 'tr:0-2-3', 'f:0-1-2-3']) {
+    let ret = 0; for (let n = 0; n <= 36; n++) ret += R.settle({ [k]: 37 }, n).returned;
+    eq(ret, 36 * 37, k);
+  }
+});
+test('limits', () => {
+  assert(R.validate({ 'n:1': R.SPOT_MAX + 1 })); assert(!R.validate({ 'n:1': R.SPOT_MAX }));
+  const big = {}; for (let n = 1; n <= 11; n++) big['n:' + n] = 5000; assert(R.validate(big));
+  assert(R.validate({ 'n:1': 2.5 }));
+});
+
+// ---------- lineup ----------
+test('board: 4 free corners, 48 cards twice, no jacks', () => {
+  eq(L.BOARD.filter((c) => c === 'FREE').length, 4);
+  eq(Object.keys(L.SPOTS).length, 48);
+  assert(Object.values(L.SPOTS).every((v) => v.length === 2));
+  assert(!L.BOARD.some((c) => c.startsWith('J')));
+});
+test('the board is the same every time it loads', async () => {
+  const again = await import('../lineup/engine.js?again');
+  eq(again.BOARD.join(), L.BOARD.join());
+});
+test('192 windows of five on a 10x10 board', () => eq(L.WINDOWS.length, 192));
+test('new game deals 7 each from 104 cards', () => {
+  const s = L.newGame({ rand: seeded(3) });
+  eq(s.hands.P.length, 7); eq(s.hands.H.length, 7); eq(s.deck.length, 90);
+});
+const blank = (o = {}) => ({ ...L.newGame({ rand: seeded(9) }), ...o });
+test('five in a row makes a line; corners count for both', () => {
+  const s = blank();
+  [1, 2, 3, 4].forEach((i) => (s.chips[i] = 'P'));            // with corner 0 -> 0..4
+  s.chips[5] = 'P';
+  const lines = L.findNewLines(s, 'P', 4);
+  eq(lines.length, 1);
+  eq(lines[0].join(), '0,1,2,3,4');
+});
+test('a second line may share only one square', () => {
+  const s = blank();
+  for (let i = 11; i <= 15; i++) s.chips[i] = 'P';
+  s.lines.P.push([11, 12, 13, 14, 15]); s.locked.push(11, 12, 13, 14, 15);
+  for (let i = 16; i <= 18; i++) s.chips[i] = 'P';
+  s.chips[19] = 'P';
+  // 15..19 shares one square (15): legal
+  eq(L.findNewLines(s, 'P', 19).length, 1);
+  const t = blank();
+  for (let i = 11; i <= 16; i++) t.chips[i] = 'P';
+  t.lines.P.push([11, 12, 13, 14, 15]);
+  // 12..16 would share four squares: not a new line
+  eq(L.findNewLines(t, 'P', 16).length, 0);
+});
+test('nine in a row through the middle makes two lines at once', () => {
+  const s = blank();
+  for (let i = 21; i <= 29; i++) if (i !== 25) s.chips[i] = 'P';
+  s.chips[25] = 'P';
+  eq(L.findNewLines(s, 'P', 25).length, 2);
+});
+test('jacks: two-eyed wild, one-eyed removes unlocked enemy chips', () => {
+  const s = blank();
+  s.chips[44] = 'H'; s.chips[45] = 'H'; s.locked.push(45);
+  eq(L.targets(s, 'P', 'JD').length, 100 - 4 - 2);
+  eq(L.targets(s, 'P', 'JH').join(), '44');
+});
+test('dead card can be swapped once per turn and keeps the turn', () => {
+  let s = blank();
+  const card = s.hands.P[0].startsWith('J') ? 'AS' : s.hands.P[0];
+  s.hands.P[0] = card;
+  for (const i of L.SPOTS[card]) s.chips[i] = 'H';
+  assert(L.isDead(s, 'P', card));
+  const m = L.legalMoves(s).find((x) => x.type === 'dead');
+  assert(m, 'dead move offered');
+  s = L.play(s, m);
+  eq(s.turn, 'P'); eq(s.hands.P.length, 7); assert(s.deadUsed);
+  assert(!L.legalMoves(s).some((x) => x.type === 'dead'));
+});
+test('illegal moves throw', () => {
+  const s = blank();
+  let threw = false; try { L.play(s, { type: 'place', h: 0, card: 'XX', i: 5 }); } catch { threw = true; }
+  assert(threw);
+});
+test('full games against itself always finish with a winner', () => {
+  const rand = seeded(42);
+  const rf = () => rand(1e9) / 1e9;
+  let wins = { P: 0, H: 0, draw: 0 };
+  for (let g = 0; g < 30; g++) {
+    let s = L.newGame({ rand, first: g % 2 ? 'P' : 'H' });
+    let guard = 0;
+    while (!s.winner && guard++ < 600) {
+      const lvl = s.turn === 'P' ? 'hard' : 'easy';
+      const m = L.houseMove(s, lvl, rf);
+      s = L.play(s, m);
+      // invariants
+      eq(s.hands.P.length + s.hands.H.length + s.deck.length + s.discard.length, 104, 'card count');
+    }
+    assert(s.winner, 'game ' + g + ' did not finish');
+    wins[s.winner]++;
+  }
+  assert(wins.P > wins.H, `the strong level should beat the easy one (${JSON.stringify(wins)})`);
+});
+test('the House finishes a line when it can and blocks four in a row', () => {
+  const s = blank({ turn: 'H' });
+  s.hands.H = ['JD', 'AS', 'AS', 'AS', 'AS', 'AS', 'AS'];
+  [51, 52, 53, 54].forEach((i) => (s.chips[i] = 'H'));
+  const m = L.houseMove(s, 'hard', () => 0.5);
+  assert(m.i === 50 || m.i === 55, 'should complete its line, played ' + m.i);
+  const t = blank({ turn: 'H' });
+  t.hands.H = ['JC', 'AS', 'AS', 'AS', 'AS', 'AS', 'AS'];
+  [61, 62, 63, 64].forEach((i) => (t.chips[i] = 'P'));
+  const b = L.houseMove(t, 'hard', () => 0.5);
+  assert(b.i === 60 || b.i === 65, 'should block, played ' + b.i);
+});
+
+console.log(out.join('\n'));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
