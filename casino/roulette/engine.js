@@ -68,31 +68,42 @@ export function label(key) {
 
 export const spin = (rand = randomInt) => WHEEL[rand(WHEEL.length)];
 
-// Lucky numbers: on most spins, after bets close, one or two pockets are lit.
-// A straight-up bet on a lit pocket pays the tier's odds instead of 35 to 1.
-// The tiers can't both happen on one spin.
+// Lucky numbers: after bets close, pockets can light up. Each tier is drawn on its
+// own, so a spin can have 90x numbers, 120x numbers, both, or neither. Each lit
+// tier has one or two pockets, never shared with the other tier. A straight-up
+// bet on a lit pocket pays that tier's odds instead of 35 to 1.
 export const BOOST_TIERS = [
-  { odds: 120, chance: 1 / 5 },   // about one spin in 5
-  { odds: 90, chance: 1 / 2 },    // about one spin in 2
+  { odds: 90, chance: 1 / 2 },    // about every other spin
+  { odds: 120, chance: 1 / 5 },   // about every fifth spin
 ];
-const NO_BOOST = Object.freeze({ odds: 0, numbers: [] });
+const NO_BOOST = Object.freeze({ tiers: [], numbers: [] });
+const withNumbers = (tiers) => ({ tiers, numbers: tiers.flatMap((t) => t.numbers) });
 export function drawBoost(rand = randomInt) {
-  const roll = rand(1000) / 1000;
-  let edge = 0, tier = null;
-  for (const t of BOOST_TIERS) { edge += t.chance; if (roll < edge) { tier = t; break; } }
-  if (!tier) return NO_BOOST;
-  const count = rand(3) === 0 ? 2 : 1;
-  const numbers = [];
-  while (numbers.length < count) { const n = WHEEL[rand(WHEEL.length)]; if (!numbers.includes(n)) numbers.push(n); }
-  return { odds: tier.odds, numbers };
+  const taken = [];
+  const tiers = [];
+  for (const t of BOOST_TIERS) {
+    if (rand(1000) >= t.chance * 1000) continue;
+    const count = rand(3) === 0 ? 2 : 1;
+    const numbers = [];
+    while (numbers.length < count) { const n = WHEEL[rand(WHEEL.length)]; if (!taken.includes(n)) { numbers.push(n); taken.push(n); } }
+    tiers.push({ odds: t.odds, numbers });
+  }
+  return tiers.length ? withNumbers(tiers) : NO_BOOST;
 }
-// Accept the older saved form (a bare list of 90x numbers).
-export const asBoost = (b) => (Array.isArray(b) ? { odds: 90, numbers: b } : b && Array.isArray(b.numbers) ? b : NO_BOOST);
+// Accept older saved forms: a bare list of 90x numbers, or one { odds, numbers } tier.
+export function asBoost(b) {
+  if (Array.isArray(b)) return withNumbers([{ odds: 90, numbers: b }]);
+  if (b && Array.isArray(b.tiers)) return withNumbers(b.tiers);
+  if (b && Array.isArray(b.numbers) && b.odds) return withNumbers([{ odds: b.odds, numbers: b.numbers }]);
+  return NO_BOOST;
+}
+// The lucky odds for one pocket this spin, or 0.
+export const luckyOdds = (n, boost = NO_BOOST) => boost.tiers.reduce((m, t) => (t.numbers.includes(n) ? Math.max(m, t.odds) : m), 0);
 // Odds for a bet on this spin, counting lucky numbers.
 export function oddsOn(key, boost = NO_BOOST) {
   const c = covers(key);
-  if (c && c.length === 1 && boost.numbers.includes(c[0])) return boost.odds;
-  return oddsFor(key);
+  const lucky = c && c.length === 1 ? luckyOdds(c[0], boost) : 0;
+  return lucky || oddsFor(key);
 }
 
 // bets: { key: amount }. Returns total returned (stakes + winnings) and the winning keys.

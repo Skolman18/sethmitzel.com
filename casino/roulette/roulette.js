@@ -229,23 +229,24 @@ function drawChips(winners = null) {
 }
 
 // ---------- lucky numbers ----------
-function showLucky({ odds, numbers: list }) {
-  document.body.classList.toggle('mega', odds >= 120);
-  for (const n of list) {
+function showLucky(boost) {
+  for (const t of boost.tiers) for (const n of t.numbers) {
+    const mega = t.odds >= 120 ? ' mega' : '';
     const cell = cells.get(n);
-    if (cell) { cell.classList.add('lucky'); cell.append(el('span', { class: 'lucky-tag', 'aria-hidden': 'true' }, odds + '×')); }
+    if (cell) { cell.classList.add('lucky'); if (mega) cell.classList.add('mega'); cell.append(el('span', { class: 'lucky-tag' + mega, 'aria-hidden': 'true' }, t.odds + '×')); }
     const pk = pockets.get(n);
-    if (pk) { const glow = pk.cloneNode(); glow.setAttribute('class', 'pk-glow'); glow.setAttribute('fill', 'none'); rotor.append(glow); }
+    if (pk) { const glow = pk.cloneNode(); glow.setAttribute('class', 'pk-glow' + mega); glow.setAttribute('fill', 'none'); rotor.append(glow); }
   }
-  const names = list.map(name);
-  const word = odds >= 120 ? 'Super lucky' : 'Lucky';
-  setResult(`${word} ${list.length > 1 ? 'numbers' : 'number'}! ${odds}×`, null,
-    `${names.join(' and ')} ${list.length > 1 ? 'pay' : 'pays'} ${odds} to 1 straight up this spin.`, 'lucky');
+  const both = boost.tiers.length > 1;
+  const top = Math.max(...boost.tiers.map((t) => t.odds));
+  const count = boost.numbers.length;
+  const kicker = both ? 'Double lucky! 90× and 120×' : `${top >= 120 ? 'Super lucky' : 'Lucky'} ${count > 1 ? 'numbers' : 'number'}! ${top}×`;
+  const line = boost.tiers.map((t) => `${t.numbers.map(name).join(' and ')} ${t.numbers.length > 1 ? 'pay' : 'pays'} ${t.odds} to 1`).join(', ');
+  setResult(kicker, null, `${line} straight up this spin.`, 'lucky');
 }
 function clearLucky() {
-  document.querySelectorAll('.cell.lucky').forEach((c) => c.classList.remove('lucky'));
+  document.querySelectorAll('.cell.lucky').forEach((c) => c.classList.remove('lucky', 'mega'));
   document.querySelectorAll('.lucky-tag').forEach((t) => t.remove());
-  document.body.classList.remove('mega');
   rotor.querySelectorAll('.pk-glow').forEach((g) => g.remove());
 }
 
@@ -374,7 +375,7 @@ $('spin').addEventListener('click', async () => {
   const called = `${name(n)} ${color(n)}`;
   if (r.returned > 0) {
     const best = r.winners.map((k) => `${label(k)} pays ${oddsOn(k, boost)} to 1`).slice(0, 3).join(' · ');
-    const luckyHit = boost.odds && r.winners.some((k) => oddsOn(k, boost) === boost.odds);
+    const luckyHit = r.winners.some((k) => oddsOn(k, boost) >= 90);
     setResult(luckyHit ? `Lucky hit! You win ${fmt(net)}` : net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
   } else {
     setResult(`${fmt(r.staked)} to the house`, n, `${called}. No winning bets this time.`, 'loss');

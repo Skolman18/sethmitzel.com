@@ -97,28 +97,40 @@ test('every bet has the 5.26% house edge (five-number: 7.89%)', () => {
   eq(ret, 35 * 38, 'five number');
 });
 test('labels show 00', () => { eq(R.label('s:0-00'), 'Split 0-00'); eq(R.label('n:00'), 'Straight 00'); });
+const boostOf = (...tiers) => R.asBoost({ tiers: tiers.map(([odds, numbers]) => ({ odds, numbers })) });
 test('lucky numbers pay their odds straight up only', () => {
   const b = { 'n:17': 10, 's:17-20': 10, red: 10, 'n:5': 10 };
-  eq(R.settle(b, 17, { odds: 90, numbers: [17] }).returned, 10 * 91 + 10 * 18);   // split and red don't get the boost
-  eq(R.settle(b, 17, { odds: 120, numbers: [17] }).returned, 10 * 121 + 10 * 18);
+  eq(R.settle(b, 17, boostOf([90, [17]])).returned, 10 * 91 + 10 * 18);   // split and red don't get the boost
+  eq(R.settle(b, 17, boostOf([120, [17]])).returned, 10 * 121 + 10 * 18);
   eq(R.settle(b, 17).returned, 10 * 36 + 10 * 18);
-  eq(R.settle({ 'n:00': 1 }, R.DZ, { odds: 120, numbers: [R.DZ, 4] }).returned, 121);
-  eq(R.settle({ 'n:5': 1 }, 17, { odds: 90, numbers: [5] }).returned, 0);
-  eq(R.settle({ 'n:5': 1 }, 5, R.asBoost([5])).returned, 91);   // older saved spins still settle
+  eq(R.settle({ 'n:00': 1 }, R.DZ, boostOf([120, [R.DZ, 4]])).returned, 121);
+  eq(R.settle({ 'n:5': 1 }, 17, boostOf([90, [5]])).returned, 0);
 });
-test('lucky tiers: 120x about 1 in 5, 90x about 1 in 2, never both', () => {
-  const N = 20000; let t90 = 0, t120 = 0, two = 0, lit = 0;
+test('a spin with both tiers pays each number its own odds', () => {
+  const both = boostOf([90, [5]], [120, [17, 32]]);
+  eq(R.settle({ 'n:5': 1 }, 5, both).returned, 91);
+  eq(R.settle({ 'n:32': 1 }, 32, both).returned, 121);
+  eq(R.settle({ 'n:5': 1, 'n:32': 1, 'n:17': 1 }, 17, both).returned, 121);
+});
+test('older saved spins still settle', () => {
+  eq(R.settle({ 'n:5': 1 }, 5, R.asBoost([5])).returned, 91);
+  eq(R.settle({ 'n:5': 1 }, 5, R.asBoost({ odds: 120, numbers: [5] })).returned, 121);
+  eq(R.settle({ 'n:5': 1 }, 5, R.asBoost(undefined)).returned, 36);
+});
+test('lucky tiers: 90x about 1 in 2, 120x about 1 in 5, both about 1 in 10', () => {
+  const N = 20000; let t90 = 0, t120 = 0, both = 0;
   for (let k = 0; k < N; k++) {
     const b = R.drawBoost();
-    if (!b.numbers.length) { eq(b.odds, 0); continue; }
-    lit++;
-    assert(b.numbers.length <= 2 && new Set(b.numbers).size === b.numbers.length && b.numbers.every((n) => R.WHEEL.includes(n)));
-    if (b.odds === 90) t90++; else if (b.odds === 120) t120++; else throw new Error('odd tier ' + b.odds);
-    if (b.numbers.length === 2) two++;
+    eq(new Set(b.numbers).size, b.numbers.length, 'tiers never share a pocket');
+    for (const t of b.tiers) assert(t.numbers.length >= 1 && t.numbers.length <= 2 && t.numbers.every((n) => R.WHEEL.includes(n)));
+    const odds = b.tiers.map((t) => t.odds);
+    if (odds.includes(90)) t90++;
+    if (odds.includes(120)) t120++;
+    if (odds.length === 2) both++;
   }
-  assert(Math.abs(t120 / N - 0.2) < 0.015, '120x rate ' + t120 / N);
   assert(Math.abs(t90 / N - 0.5) < 0.015, '90x rate ' + t90 / N);
-  assert(Math.abs(two / lit - 1 / 3) < 0.03, 'two-number rate ' + two / lit);
+  assert(Math.abs(t120 / N - 0.2) < 0.015, '120x rate ' + t120 / N);
+  assert(Math.abs(both / N - 0.1) < 0.012, 'both rate ' + both / N);
 });
 test('limits', () => {
   assert(R.validate({ 'n:1': R.SPOT_MAX + 1 })); assert(!R.validate({ 'n:1': R.SPOT_MAX }));
