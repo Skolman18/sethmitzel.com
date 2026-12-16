@@ -113,7 +113,13 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
+function callNumber(n) {
+  const c = $('wheel-call');
+  if (n == null) { c.classList.remove('on'); return; }
+  c.textContent = name(n); c.dataset.color = color(n); c.classList.add('on');
+}
 function throwBall(n) {
+  callNumber(null);
   const i = WHEEL.indexOf(n);
   const target = i * A;
   const rel0 = ballShown ? ballRel : 180 + Math.random() * 180;
@@ -160,7 +166,7 @@ function betPoint(key) {
 const cells = new Map(); // number -> cell node (for highlights)
 const spotNodes = new Map(); // bet key -> node
 function buildLayout() {
-  layout.classList.toggle('narrow', layout.clientWidth < 620);
+  layout.classList.toggle('narrow', layout.clientWidth < 480);
   layout.replaceChildren();
   cells.clear(); spotNodes.clear();
   const mk = (key, x, y, w, h, cls, content, aria) => {
@@ -336,6 +342,7 @@ $('spin').addEventListener('click', async () => {
   spinning = false; settledView = true;
   document.body.classList.remove('is-spinning');
   cells.get(n)?.classList.add('hit');
+  callNumber(n);
   drawChips(r.winners);
   drawHistory();
   const called = `${name(n)} ${color(n)}`;
@@ -355,7 +362,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'z' || e.key === 'Z') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('undo').click(); }
 });
 
-new ResizeObserver(() => layout.classList.toggle('narrow', layout.clientWidth < 620)).observe(layout);
+new ResizeObserver(() => layout.classList.toggle('narrow', layout.clientWidth < 480)).observe(layout);
 buildLayout();
 drawHistory();
-if (history.length) { ballShown = true; ballRel = WHEEL.indexOf(history[0]) * A; ballR = 120; }
+if (history.length) { ballShown = true; ballRel = WHEEL.indexOf(history[0]) * A; ballR = 120; callNumber(history[0]); }

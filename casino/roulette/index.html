@@ -11,14 +11,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&family=Limelight&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../css/casino.css?v=1">
-<link rel="stylesheet" href="roulette.css?v=1">
+<link rel="stylesheet" href="roulette.css?v=3">
 </head>
 <body>
 <header id="casino-bar"></header>
-<main class="wrap roulette">
-  <section class="rl-top">
+<main class="roulette">
+  <div class="stage">
     <div class="wheel-wrap">
       <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Roulette wheel"></svg>
+      <p class="wheel-call" id="wheel-call" aria-hidden="true"></p>
     </div>
     <aside class="rl-side">
       <div class="result" id="result" aria-live="polite">
@@ -32,25 +33,26 @@
         <dl class="split" id="split"></dl>
       </div>
     </aside>
-  </section>
 
-  <section class="table-wrap" aria-label="Betting layout">
-    <div class="layout" id="layout"></div>
-    <p class="table-hint">Turn your phone sideways for a bigger table.</p>
-  </section>
+    <section class="table-wrap" aria-label="Betting layout">
+      <div class="layout" id="layout"></div>
+      <p class="table-hint">Turn your phone sideways for a bigger table.</p>
+    </section>
 
-  <section class="rack" aria-label="Chips and actions">
-    <div class="chips" id="chips" role="radiogroup" aria-label="Chip value"></div>
-    <div class="bet-total"><span>On the table</span><b id="bet-total">0</b></div>
-    <div class="actions">
-      <button class="btn quiet" id="undo" type="button">Undo</button>
-      <button class="btn quiet" id="clear" type="button">Clear</button>
-      <button class="btn" id="rebet" type="button">Rebet</button>
-      <button class="btn" id="double" type="button">Double</button>
-      <button class="btn primary spin" id="spin" type="button">Spin</button>
-    </div>
-  </section>
+    <section class="rack" aria-label="Chips and actions">
+      <div class="chips" id="chips" role="radiogroup" aria-label="Chip value"></div>
+      <div class="bet-total"><span>Bet</span><b id="bet-total">0</b></div>
+      <div class="actions">
+        <button class="btn quiet" id="undo" type="button">Undo</button>
+        <button class="btn quiet" id="clear" type="button">Clear</button>
+        <button class="btn" id="rebet" type="button">Rebet</button>
+        <button class="btn" id="double" type="button">Double</button>
+        <button class="btn primary spin" id="spin" type="button">Spin</button>
+      </div>
+    </section>
+  </div>
 
+  <div class="wrap">
   <details class="rules">
     <summary>Payouts and rules</summary>
     <div class="rules-body">
@@ -68,8 +70,9 @@
       <p>American wheel: 38 pockets with a green 0 and 00. Both zeros lose every outside bet. House edge 5.26% on every bet except the five number (7.89%). Each spin is drawn with your browser's cryptographic random number generator before the ball is thrown. Most on one spot: 5,000. Most on the table: 50,000. Right-click (or long-press) a spot to take a chip back.</p>
     </div>
   </details>
+  </div>
 </main>
 <footer class="casino-foot"><div class="wrap"><span>Virtual chips only. No real money, no purchases, no prizes.</span><a href="../">Back to the casino floor</a></div></footer>
-<script type="module" src="roulette.js?v=1"></script>
+<script type="module" src="roulette.js?v=3"></script>
 </body>
 </html>
