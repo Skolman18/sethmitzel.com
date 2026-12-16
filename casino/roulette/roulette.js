@@ -1,5 +1,5 @@
 import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
-import { WHEEL, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsFor, label, spin, settle, validate } from './engine.js';
+import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsFor, label, spin, settle, validate } from './engine.js';
 
 const GAME = 'roulette';
 const SAVE = 'mitzel-casino:roulette:v1';
@@ -11,7 +11,7 @@ mountBar({ root: '../', title: 'Roulette' });
 
 // ---------- saved state: history, last bets, a spin that was interrupted ----------
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { return {}; } })();
-let history = Array.isArray(saved.history) ? saved.history.filter((n) => Number.isInteger(n) && n >= 0 && n <= 36).slice(0, 60) : [];
+let history = Array.isArray(saved.history) ? saved.history.filter((n) => Number.isInteger(n) && n >= 0 && n <= DZ).slice(0, 60) : [];
 let lastBets = saved.lastBets && !validate(saved.lastBets) ? saved.lastBets : null;
 const persist = (extra = {}) => { try { localStorage.setItem(SAVE, JSON.stringify({ history, lastBets, ...extra })); } catch {} };
 
@@ -25,16 +25,16 @@ if (saved.pending) {    // the page closed mid-spin: pay it out now
   const { pending } = saved;
   try {
     const r = settle(pending.bets, pending.n);
-    wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${pending.n}`);
+    wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(pending.n)}`);
     history.unshift(pending.n);
-    toast(`Your last spin landed on ${pending.n}. ${r.returned ? fmt(r.returned) + ' paid back.' : 'No winners.'}`);
+    toast(`Your last spin landed on ${name(pending.n)}. ${r.returned ? fmt(r.returned) + ' paid back.' : 'No winners.'}`);
   } catch {}
   persist();
 }
 
 // ---------- the wheel ----------
 const wheelSvg = $('wheel');
-const A = 360 / 37;
+const A = 360 / WHEEL.length;
 const svg = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.append(n); return n; };
 const polar = (r, deg) => { const t = (deg - 90) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
 
@@ -62,11 +62,11 @@ function buildWheel() {
   WHEEL.forEach((n, i) => {
     const a0 = i * A - A / 2, a1 = a0 + A;
     const [x0, y0] = polar(158, a0), [x1, y1] = polar(158, a1), [x2, y2] = polar(112, a1), [x3, y3] = polar(112, a0);
-    const fill = n === 0 ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
+    const fill = color(n) === 'green' ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
     svg('path', { d: `M${x0} ${y0} A158 158 0 0 1 ${x1} ${y1} L${x2} ${y2} A112 112 0 0 0 ${x3} ${y3} Z`, fill, stroke: 'oklch(0.85 0.1 85 / .9)', 'stroke-width': .8 }, rotor);
     const g = svg('g', { transform: `rotate(${i * A}) translate(0 -144)` }, rotor);
-    const t = svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'oklch(0.97 0.02 88)', 'font-size': 12.5, 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700 }, g);
-    t.textContent = n;
+    const t = svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'oklch(0.97 0.02 88)', 'font-size': n === DZ ? 11 : 12, 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700 }, g);
+    t.textContent = name(n);
     // pocket floor
     const [p0x, p0y] = polar(128, a0), [p1x, p1y] = polar(128, a1), [p2x, p2y] = polar(112, a1), [p3x, p3y] = polar(112, a0);
     svg('path', { d: `M${p0x} ${p0y} A128 128 0 0 1 ${p1x} ${p1y} L${p2x} ${p2y} A112 112 0 0 0 ${p3x} ${p3y} Z`, fill: 'oklch(0 0 0 / .28)' }, rotor);
@@ -126,23 +126,19 @@ function throwBall(n) {
 }
 
 // ---------- the layout ----------
-// Everything is placed in "table units": horizontal is 14 wide by 5 tall
-// (zero, 12 number columns, the 2-to-1 column; then dozens, then even-money).
-// On narrow screens the same layout is turned on end: 5 wide by 14 tall.
+// Everything is placed in "table units", 14 wide by 5 tall: the 0/00 column,
+// 12 number columns, the 2-to-1 column; then the dozens row and the even-money row.
 const layout = $('layout');
-let vertical = false;
-const pos = (x, y) => (vertical ? { l: (5 - y) / 5, t: x / 14 } : { l: x / 14, t: y / 5 });
+const pos = (x, y) => ({ l: x / 14, t: y / 5 });
 function place(node, x, y, w, h) {
-  let L, T, W, H;
-  if (vertical) { L = (5 - y - h) / 5; T = x / 14; W = h / 5; H = w / 14; } else { L = x / 14; T = y / 5; W = w / 14; H = h / 5; }
-  Object.assign(node.style, { left: L * 100 + '%', top: T * 100 + '%', width: W * 100 + '%', height: H * 100 + '%' });
+  Object.assign(node.style, { left: (x / 14) * 100 + '%', top: (y / 5) * 100 + '%', width: (w / 14) * 100 + '%', height: (h / 5) * 100 + '%' });
 }
 const numCell = (n) => ({ x: Math.ceil(n / 3), y: 2 - ((n - 1) % 3) }); // top-left in units
 
 // Center of each bet in table units (where its chips sit).
 function betPoint(key) {
   const [t, a] = key.split(':'); const n = Number(a);
-  if (t === 'n') { if (n === 0) return [0.5, 1.5]; const c = numCell(n); return [c.x + 0.5, c.y + 0.5]; }
+  if (t === 'n') { if (a === '00') return [0.5, 0.75]; if (n === 0) return [0.5, 2.25]; const c = numCell(n); return [c.x + 0.5, c.y + 0.5]; }
   if (t === 'col') return [13.5, 3 - n + 0.5];
   if (t === 'd') return [1 + 4 * (n - 1) + 2, 3.5];
   const even = { low: 2, even: 4, red: 6, black: 8, odd: 10, high: 12 };
@@ -150,11 +146,12 @@ function betPoint(key) {
   if (t === 'st') { const c = numCell(n); return [c.x + 0.5, 3]; }
   if (t === 'l') { const c = numCell(n); return [c.x + 1, 3]; }
   if (t === 'c') { const c = numCell(n); return [c.x + 1, c.y]; }
-  if (t === 'tr') return a === '0-1-2' ? [1, 2] : [1, 1];
+  if (t === 'tr') return { '0-1-2': [1, 2], '0-00-2': [1, 1.5], '00-2-3': [1, 1] }[a];
   if (t === 'f') return [1, 3];
   if (t === 's') {
+    const zs = { '0-00': [0.5, 1.5], '0-1': [1, 2.5], '00-3': [1, 0.5] };
+    if (zs[a]) return zs[a];
     const [x, y] = a.split('-').map(Number);
-    if (x === 0) return [1, 3 - y + 0.5];
     const c = numCell(x);
     return y - x === 3 ? [c.x + 1, c.y + 0.5] : [c.x + 0.5, c.y];
   }
@@ -163,23 +160,23 @@ function betPoint(key) {
 const cells = new Map(); // number -> cell node (for highlights)
 const spotNodes = new Map(); // bet key -> node
 function buildLayout() {
-  vertical = layout.clientWidth < 620;
-  layout.classList.toggle('vertical', vertical);
+  layout.classList.toggle('narrow', layout.clientWidth < 620);
   layout.replaceChildren();
   cells.clear(); spotNodes.clear();
   const mk = (key, x, y, w, h, cls, content, aria) => {
     const b = el('button', { type: 'button', class: 'cell ' + cls, 'data-bet': key, 'aria-label': aria || label(key) }, content);
     place(b, x, y, w, h); layout.append(b); spotNodes.set(key, b); return b;
   };
-  const z = mk('n:0', 0, 0, 1, 3, 'zero', el('span', {}, '0'));
-  cells.set(0, z);
+  const pocket = (t) => el('span', { class: 'pocket' }, el('b', {}, t));
+  cells.set(DZ, mk('n:00', 0, 0, 1, 1.5, 'zero dz', pocket('00')));
+  cells.set(0, mk('n:0', 0, 1.5, 1, 1.5, 'zero', pocket('0')));
   for (let n = 1; n <= 36; n++) {
     const c = numCell(n);
-    cells.set(n, mk('n:' + n, c.x, c.y, 1, 1, 'num ' + color(n), el('span', {}, String(n)), `Straight ${n}, ${color(n)}`));
+    cells.set(n, mk('n:' + n, c.x, c.y, 1, 1, 'num ' + color(n), pocket(String(n)), `Straight ${n}, ${color(n)}`));
   }
-  for (let k = 1; k <= 3; k++) mk('col:' + k, 13, 3 - k, 1, 1, 'out col', el('span', {}, '2 to 1'));
-  ['1st 12', '2nd 12', '3rd 12'].forEach((t, i) => mk('d:' + (i + 1), 1 + 4 * i, 3, 4, 1, 'out dozen', el('span', {}, t)));
-  const ev = [['low', '1–18'], ['even', 'Even'], ['red', ''], ['black', ''], ['odd', 'Odd'], ['high', '19–36']];
+  ['1st', '2nd', '3rd'].forEach((t, i) => mk('col:' + (i + 1), 13, 2 - i, 1, 1, 'out col', el('span', {}, el('b', {}, t[0]), el('sup', {}, t.slice(1).toUpperCase())), `${t} column, 2 to 1`));
+  ['1-12', '13-24', '25-36'].forEach((t, i) => mk('d:' + (i + 1), 1 + 4 * i, 3, 4, 1, 'out dozen', el('span', {}, t)));
+  const ev = [['low', '1-18'], ['even', 'EVEN'], ['red', ''], ['black', ''], ['odd', 'ODD'], ['high', '19-36']];
   ev.forEach(([k, t], i) => mk(k, 1 + 2 * i, 4, 2, 1, 'out even ' + k, k === 'red' || k === 'black' ? el('i', { class: 'lozenge' }) : el('span', {}, t)));
   // hot spots on the lines between numbers
   const hot = [];
@@ -190,7 +187,7 @@ function buildLayout() {
     if (n % 3 === 1) hot.push('st:' + n);
     if (n % 3 === 1 && n <= 31) hot.push('l:' + n);
   }
-  hot.push('s:0-1', 's:0-2', 's:0-3', 'tr:0-1-2', 'tr:0-2-3', 'f:0-1-2-3');
+  hot.push('s:0-00', 's:0-1', 's:00-3', 'tr:0-1-2', 'tr:0-00-2', 'tr:00-2-3', 'f:0-00-1-2-3');
   for (const key of hot) {
     const [x, y] = betPoint(key);
     const p = pos(x, y);
@@ -299,7 +296,7 @@ $('double').addEventListener('click', () => {
 function setResult(kicker, n, line, tone = '') {
   $('result-kicker').textContent = kicker;
   const num = $('result-num');
-  num.textContent = n == null ? '\u00a0' : String(n);
+  num.textContent = n == null ? '\u00a0' : name(n);
   num.dataset.color = n == null ? 'none' : color(n);
   num.classList.remove('pop'); void num.offsetWidth; if (n != null) num.classList.add('pop');
   $('result-line').textContent = line;
@@ -307,7 +304,7 @@ function setResult(kicker, n, line, tone = '') {
 }
 function drawHistory() {
   const ol = $('hist'); ol.replaceChildren();
-  history.slice(0, 18).forEach((n, i) => ol.append(el('li', { class: color(n) + (i === 0 ? ' latest' : ''), 'aria-label': `${n} ${color(n)}` }, String(n))));
+  history.slice(0, 18).forEach((n, i) => ol.append(el('li', { class: color(n) + (i === 0 ? ' latest' : ''), 'aria-label': `${name(n)} ${color(n)}` }, name(n))));
   const last = history.slice(0, 50);
   const dl = $('split'); dl.replaceChildren();
   if (!last.length) return;
@@ -332,7 +329,7 @@ $('spin').addEventListener('click', async () => {
   setResult('No more bets', null, 'The ball is in play.');
   await throwBall(n);
   const r = settle(placed, n);
-  const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${n}`);
+  const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(n)}`);
   history.unshift(n); history = history.slice(0, 60);
   lastBets = placed;
   persist();
@@ -341,12 +338,12 @@ $('spin').addEventListener('click', async () => {
   cells.get(n)?.classList.add('hit');
   drawChips(r.winners);
   drawHistory();
-  const name = `${n} ${color(n) === 'green' ? 'green' : color(n)}`;
+  const called = `${name(n)} ${color(n)}`;
   if (r.returned > 0) {
     const best = r.winners.map((k) => `${label(k)} pays ${oddsFor(k)} to 1`).slice(0, 3).join(' · ');
-    setResult(net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${name.charAt(0).toUpperCase() + name.slice(1)}. ${best}.`, net > 0 ? 'win' : '');
+    setResult(net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
   } else {
-    setResult(`${fmt(r.staked)} to the house`, n, `${name.charAt(0).toUpperCase() + name.slice(1)}. No winning bets this time.`, 'loss');
+    setResult(`${fmt(r.staked)} to the house`, n, `${called}. No winning bets this time.`, 'loss');
   }
   if (wallet.canRefill()) toast('Running low? The cage on the casino floor will top you up.');
 });
@@ -358,7 +355,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.key === 'z' || e.key === 'Z') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('undo').click(); }
 });
 
-new ResizeObserver(() => { const v = layout.clientWidth < 620; if (v !== vertical || !layout.childElementCount) buildLayout(); }).observe(layout);
+new ResizeObserver(() => layout.classList.toggle('narrow', layout.clientWidth < 620)).observe(layout);
 buildLayout();
 drawHistory();
 if (history.length) { ballShown = true; ballRel = WHEEL.indexOf(history[0]) * A; ballR = 120; }

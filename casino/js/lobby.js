@@ -24,11 +24,11 @@ const $ = (id) => document.getElementById(id);
 // ---------- table previews ----------
 function wheelArt() {
   const stops = WHEEL.map((n, i) => {
-    const c = n === 0 ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
-    return `${c} ${(i / 37) * 360}deg ${((i + 1) / 37) * 360}deg`;
+    const c = color(n) === 'green' ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
+    return `${c} ${(i / WHEEL.length) * 360}deg ${((i + 1) / WHEEL.length) * 360}deg`;
   }).join(',');
   const w = el('div', { class: 'art-wheel', 'aria-hidden': 'true' }, el('div', { class: 'aw-ring' }), el('div', { class: 'aw-hub' }), el('div', { class: 'aw-ball' }));
-  w.querySelector('.aw-ring').style.background = `conic-gradient(from -4.86deg, ${stops})`;
+  w.querySelector('.aw-ring').style.background = `conic-gradient(from ${-180 / WHEEL.length}deg, ${stops})`;
   return w;
 }
 function boardArt() {

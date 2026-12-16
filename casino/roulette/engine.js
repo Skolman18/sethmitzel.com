@@ -1,9 +1,12 @@
-// Single-zero roulette rules: wheel, bet types, payouts. No DOM here.
+// American (double-zero) roulette rules: wheel, bet types, payouts. No DOM here.
+// Double zero is stored as the number 37 and shown as "00".
 import { randomInt } from '../js/rng.js';
 
-export const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+export const DZ = 37;
+export const WHEEL = [0, 28, 9, 26, 30, 11, 7, 20, 32, 17, 5, 22, 34, 15, 3, 24, 36, 13, 1, DZ, 27, 10, 25, 29, 12, 8, 19, 31, 18, 6, 21, 33, 16, 4, 23, 35, 14, 2];
 export const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-export const color = (n) => (n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black');
+export const color = (n) => (n === 0 || n === DZ ? 'green' : REDS.has(n) ? 'red' : 'black');
+export const name = (n) => (n === DZ ? '00' : String(n));
 
 export const CHIPS = [1, 5, 25, 100, 500, 1000];
 export const SPOT_MAX = 5000;     // most on any one spot
@@ -11,13 +14,16 @@ export const TABLE_MAX = 50000;   // most on the table per spin
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const isNum = (n) => Number.isInteger(n) && n >= 0 && n <= 36;
+// "00" -> 37, "17" -> 17; anything else (e.g. "017") -> NaN
+const tok = (t) => (t === '00' ? DZ : /^(0|[1-9]\d?)$/.test(t) && Number(t) <= 36 ? Number(t) : NaN);
+const ZERO_SPLITS = ['0-00', '0-1', '00-3'];
 
 // A bet is a key string. Returns the numbers it covers, or null if the key isn't a real bet.
 export function covers(key) {
   const [t, a] = key.split(':');
   const n = Number(a);
   switch (t) {
-    case 'n': return isNum(n) && String(n) === a ? [n] : null;
+    case 'n': { const x = tok(a); return Number.isNaN(x) ? null : [x]; }
     case 'red': return range(1, 36).filter((x) => REDS.has(x));
     case 'black': return range(1, 36).filter((x) => !REDS.has(x));
     case 'odd': return range(1, 36).filter((x) => x % 2 === 1);
@@ -30,36 +36,37 @@ export function covers(key) {
     case 'l': return n >= 1 && n <= 31 && n % 3 === 1 ? range(n, n + 5) : null;
     case 'c': return n >= 1 && n <= 32 && n % 3 !== 0 ? [n, n + 1, n + 3, n + 4] : null;
     case 's': {
-      const p = a.split('-').map(Number);
-      if (p.length !== 2 || !p.every(isNum) || p[0] >= p[1]) return null;
+      if (ZERO_SPLITS.includes(a)) return a.split('-').map(tok);
+      const p = a.split('-').map(tok);
+      if (p.length !== 2 || !p.every(isNum) || p[0] >= p[1] || p[0] === 0) return null;
       const [x, y] = p;
-      if (x === 0) return y <= 3 ? [0, y] : null;
       if (y - x === 3) return [x, y];
       if (y - x === 1 && x % 3 !== 0) return [x, y];
       return null;
     }
-    case 'tr': return a === '0-1-2' ? [0, 1, 2] : a === '0-2-3' ? [0, 2, 3] : null;
-    case 'f': return a === '0-1-2-3' ? [0, 1, 2, 3] : null;
+    case 'tr': return { '0-1-2': [0, 1, 2], '0-00-2': [0, DZ, 2], '00-2-3': [DZ, 2, 3] }[a] || null;
+    case 'f': return a === '0-00-1-2-3' ? [0, DZ, 1, 2, 3] : null; // the five-number bet
     default: return null;
   }
 }
 
-// Payout odds "to 1" for a bet covering k numbers: 35, 17, 11, 8, 5, 2, 1.
-export const oddsFor = (key) => { const c = covers(key); return c ? 36 / c.length - 1 : 0; };
+// Payout odds "to 1" for a bet covering k numbers: 35, 17, 11, 8, 6 (five-number), 5, 2, 1.
+export const oddsFor = (key) => { const c = covers(key); return c ? Math.floor(36 / c.length) - 1 : 0; };
 
 export function label(key) {
   const [t, a] = key.split(':');
   const names = { red: 'Red', black: 'Black', odd: 'Odd', even: 'Even', low: '1 to 18', high: '19 to 36' };
   if (names[t]) return names[t];
   if (t === 'n') return `Straight ${a}`;
+  if (t === 'f') return 'Five number 0-00-1-2-3';
   if (t === 'd') return ['1st', '2nd', '3rd'][a - 1] + ' dozen';
   if (t === 'col') return ['1st', '2nd', '3rd'][a - 1] + ' column';
   const c = covers(key);
-  const word = { s: 'Split', st: 'Street', l: 'Six line', c: 'Corner', tr: 'Trio', f: 'First four' }[t];
-  return `${word} ${c.join('-')}`;
+  const word = { s: 'Split', st: 'Street', l: 'Six line', c: 'Corner', tr: 'Trio' }[t];
+  return `${word} ${c.map(name).join('-')}`;
 }
 
-export const spin = (rand = randomInt) => WHEEL[rand(37)];
+export const spin = (rand = randomInt) => WHEEL[rand(WHEEL.length)];
 
 // bets: { key: amount }. Returns total returned (stakes + winnings) and the winning keys.
 export function settle(bets, n) {

@@ -43,56 +43,67 @@ test('refill only when low', () => {
 });
 
 // ---------- rng ----------
-test('randomInt is uniform enough over 37 pockets', () => {
-  const c = Array(37).fill(0), N = 74000;
-  for (let k = 0; k < N; k++) c[randomInt(37)]++;
-  const exp = N / 37, chi = c.reduce((a, x) => a + (x - exp) ** 2 / exp, 0);
-  assert(chi < 80, 'chi-square too high: ' + chi.toFixed(1)); // 36 dof, p≈1e-5 cutoff
+test('randomInt is uniform enough over 38 pockets', () => {
+  const c = Array(38).fill(0), N = 76000;
+  for (let k = 0; k < N; k++) c[randomInt(38)]++;
+  const exp = N / 38, chi = c.reduce((a, x) => a + (x - exp) ** 2 / exp, 0);
+  assert(chi < 82, 'chi-square too high: ' + chi.toFixed(1)); // 37 dof, p≈1e-5 cutoff
 });
 
-// ---------- roulette ----------
-test('wheel has 37 distinct pockets, 18 red', () => {
-  eq(new Set(R.WHEEL).size, 37); eq(R.REDS.size, 18);
+// ---------- roulette (American, double zero) ----------
+test('wheel has 38 distinct pockets incl. 00, 18 red', () => {
+  eq(R.WHEEL.length, 38); eq(new Set(R.WHEEL).size, 38); assert(R.WHEEL.includes(R.DZ));
   eq(R.WHEEL.filter((n) => R.color(n) === 'red').length, 18);
+  eq(R.color(R.DZ), 'green'); eq(R.name(R.DZ), '00');
+  // 0 and 00 sit opposite each other
+  eq(Math.abs(R.WHEEL.indexOf(0) - R.WHEEL.indexOf(R.DZ)), 19);
 });
 test('payout odds by bet size', () => {
-  eq(R.oddsFor('n:17'), 35); eq(R.oddsFor('s:17-20'), 17); eq(R.oddsFor('s:0-2'), 17);
-  eq(R.oddsFor('st:1'), 11); eq(R.oddsFor('tr:0-1-2'), 11); eq(R.oddsFor('c:1'), 8);
-  eq(R.oddsFor('f:0-1-2-3'), 8); eq(R.oddsFor('l:31'), 5); eq(R.oddsFor('d:2'), 2);
+  eq(R.oddsFor('n:17'), 35); eq(R.oddsFor('n:00'), 35); eq(R.oddsFor('s:17-20'), 17); eq(R.oddsFor('s:0-00'), 17);
+  eq(R.oddsFor('s:00-3'), 17); eq(R.oddsFor('st:1'), 11); eq(R.oddsFor('tr:0-00-2'), 11); eq(R.oddsFor('c:1'), 8);
+  eq(R.oddsFor('f:0-00-1-2-3'), 6); eq(R.oddsFor('l:31'), 5); eq(R.oddsFor('d:2'), 2);
   eq(R.oddsFor('col:3'), 2); eq(R.oddsFor('red'), 1); eq(R.oddsFor('high'), 1);
 });
 test('covers is right for edge bets', () => {
   eq(R.covers('c:32').join(), '32,33,35,36'); eq(R.covers('l:31').join(), '31,32,33,34,35,36');
   eq(R.covers('col:1').length, 12); assert(R.covers('col:1').includes(34));
-  eq(R.covers('d:3')[0], 25);
+  eq(R.covers('d:3')[0], 25); eq(R.covers('n:00').join(), '37'); eq(R.covers('tr:00-2-3').join(), '37,2,3');
 });
 test('fake bets are rejected', () => {
-  for (const k of ['s:3-4', 's:1-3', 's:0-4', 'c:3', 'c:33', 'st:2', 'l:34', 'n:37', 'n:-1', 'n:01', 'tr:0-1-3', 'd:4', 'zzz', 's:5-2'])
+  for (const k of ['s:3-4', 's:1-3', 's:0-4', 's:0-3', 's:00-1', 's:0-37', 'c:3', 'c:33', 'st:2', 'l:34', 'n:37', 'n:38', 'n:-1', 'n:01', 'n:000',
+    'tr:0-1-3', 'tr:0-2-3', 'f:0-1-2-3', 'd:4', 'zzz', 's:5-2', 's:0-0'])
     assert(R.covers(k) === null, k + ' should be invalid');
 });
-test('every number is covered by the right number of splits/corners', () => {
+test('every inside split between numbers is valid', () => {
   const all = [];
   for (let n = 1; n <= 33; n++) all.push('s:' + n + '-' + (n + 3));
   for (let n = 1; n <= 35; n++) if (n % 3) all.push('s:' + n + '-' + (n + 1));
   all.forEach((k) => assert(R.covers(k), k));
   eq(all.length, 57);
 });
-test('settle pays stake plus winnings and zero beats outside bets', () => {
-  const b = { 'n:0': 10, red: 100, 'd:1': 50, 'f:0-1-2-3': 20 };
-  const r0 = R.settle(b, 0); eq(r0.returned, 10 * 36 + 20 * 9); eq(r0.staked, 180);
-  const r1 = R.settle(b, 1); eq(r1.returned, 200 + 150 + 180);
-  const r2 = R.settle(b, 2); eq(r2.returned, 150 + 180); // 2 is black
+test('settle pays stake plus winnings; zeros beat outside bets', () => {
+  const b = { 'n:0': 10, 'n:00': 5, red: 100, 'd:1': 50, 'f:0-00-1-2-3': 20 };
+  const r0 = R.settle(b, 0); eq(r0.returned, 10 * 36 + 20 * 7); eq(r0.staked, 185);
+  const rz = R.settle(b, R.DZ); eq(rz.returned, 5 * 36 + 20 * 7);
+  const r1 = R.settle(b, 1); eq(r1.returned, 200 + 150 + 140);
+  const r2 = R.settle(b, 2); eq(r2.returned, 150 + 140); // 2 is black
 });
-test('every bet has the same 2.70% house edge', () => {
-  for (const k of ['n:5', 's:1-4', 'st:4', 'c:5', 'l:7', 'd:1', 'col:2', 'red', 'odd', 'low', 'tr:0-2-3', 'f:0-1-2-3']) {
-    let ret = 0; for (let n = 0; n <= 36; n++) ret += R.settle({ [k]: 37 }, n).returned;
-    eq(ret, 36 * 37, k);
+test('every bet has the 5.26% house edge (five-number: 7.89%)', () => {
+  for (const k of ['n:5', 'n:00', 's:1-4', 's:0-00', 'st:4', 'tr:0-00-2', 'c:5', 'l:7', 'd:1', 'col:2', 'red', 'odd', 'low']) {
+    let ret = 0; for (const n of R.WHEEL) ret += R.settle({ [k]: 38 }, n).returned;
+    eq(ret, 36 * 38, k);
   }
+  let ret = 0; for (const n of R.WHEEL) ret += R.settle({ 'f:0-00-1-2-3': 38 }, n).returned;
+  eq(ret, 35 * 38, 'five number');
 });
+test('labels show 00', () => { eq(R.label('s:0-00'), 'Split 0-00'); eq(R.label('n:00'), 'Straight 00'); });
 test('limits', () => {
   assert(R.validate({ 'n:1': R.SPOT_MAX + 1 })); assert(!R.validate({ 'n:1': R.SPOT_MAX }));
   const big = {}; for (let n = 1; n <= 11; n++) big['n:' + n] = 5000; assert(R.validate(big));
   assert(R.validate({ 'n:1': 2.5 }));
+});
+test('spin lands on every pocket, 00 included', () => {
+  const seen = new Set(); for (let k = 0; k < 4000; k++) seen.add(R.spin()); eq(seen.size, 38);
 });
 
 // ---------- lineup ----------
