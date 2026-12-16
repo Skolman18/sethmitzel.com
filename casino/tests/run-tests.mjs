@@ -97,22 +97,28 @@ test('every bet has the 5.26% house edge (five-number: 7.89%)', () => {
   eq(ret, 35 * 38, 'five number');
 });
 test('labels show 00', () => { eq(R.label('s:0-00'), 'Split 0-00'); eq(R.label('n:00'), 'Straight 00'); });
-test('lucky numbers pay 90 to 1 straight up only', () => {
+test('lucky numbers pay their odds straight up only', () => {
   const b = { 'n:17': 10, 's:17-20': 10, red: 10, 'n:5': 10 };
-  eq(R.settle(b, 17, [17]).returned, 10 * 91 + 10 * 18);   // split and red don't get the boost (17 is black)
+  eq(R.settle(b, 17, { odds: 90, numbers: [17] }).returned, 10 * 91 + 10 * 18);   // split and red don't get the boost
+  eq(R.settle(b, 17, { odds: 120, numbers: [17] }).returned, 10 * 121 + 10 * 18);
   eq(R.settle(b, 17).returned, 10 * 36 + 10 * 18);
-  eq(R.settle({ 'n:00': 1 }, R.DZ, [R.DZ, 4]).returned, 91);
-  eq(R.settle({ 'n:5': 1 }, 17, [5]).returned, 0);         // a lit number that doesn't hit pays nothing
+  eq(R.settle({ 'n:00': 1 }, R.DZ, { odds: 120, numbers: [R.DZ, 4] }).returned, 121);
+  eq(R.settle({ 'n:5': 1 }, 17, { odds: 90, numbers: [5] }).returned, 0);
+  eq(R.settle({ 'n:5': 1 }, 5, R.asBoost([5])).returned, 91);   // older saved spins still settle
 });
-test('lucky numbers: about 1 spin in 3, one or two distinct pockets', () => {
-  let lit = 0, two = 0; const N = 16000;
+test('lucky tiers: 120x about 1 in 5, 90x about 1 in 2, never both', () => {
+  const N = 20000; let t90 = 0, t120 = 0, two = 0, lit = 0;
   for (let k = 0; k < N; k++) {
     const b = R.drawBoost();
-    if (b.length) { lit++; assert(b.length <= 2 && new Set(b).size === b.length && b.every((n) => R.WHEEL.includes(n))); if (b.length === 2) two++; }
+    if (!b.numbers.length) { eq(b.odds, 0); continue; }
+    lit++;
+    assert(b.numbers.length <= 2 && new Set(b.numbers).size === b.numbers.length && b.numbers.every((n) => R.WHEEL.includes(n)));
+    if (b.odds === 90) t90++; else if (b.odds === 120) t120++; else throw new Error('odd tier ' + b.odds);
+    if (b.numbers.length === 2) two++;
   }
-  assert(Math.abs(lit / N - 1 / R.BOOST_EVERY) < 0.015, 'lit rate ' + lit / N);
-  eq(R.BOOST_EVERY, 3);
-  assert(Math.abs(two / lit - 1 / 3) < 0.05, 'two-number rate ' + two / lit);
+  assert(Math.abs(t120 / N - 0.2) < 0.015, '120x rate ' + t120 / N);
+  assert(Math.abs(t90 / N - 0.5) < 0.015, '90x rate ' + t90 / N);
+  assert(Math.abs(two / lit - 1 / 3) < 0.03, 'two-number rate ' + two / lit);
 });
 test('limits', () => {
   assert(R.validate({ 'n:1': R.SPOT_MAX + 1 })); assert(!R.validate({ 'n:1': R.SPOT_MAX }));

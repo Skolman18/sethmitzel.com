@@ -68,33 +68,42 @@ export function label(key) {
 
 export const spin = (rand = randomInt) => WHEEL[rand(WHEEL.length)];
 
-// Lucky numbers: on some spins, after bets close, one or two pockets are lit.
-// A straight-up bet on a lit pocket pays BOOST_ODDS to 1 instead of 35 to 1.
-export const BOOST_ODDS = 90;
-export const BOOST_EVERY = 3;   // about one spin in 3
+// Lucky numbers: on most spins, after bets close, one or two pockets are lit.
+// A straight-up bet on a lit pocket pays the tier's odds instead of 35 to 1.
+// The tiers can't both happen on one spin.
+export const BOOST_TIERS = [
+  { odds: 120, chance: 1 / 5 },   // about one spin in 5
+  { odds: 90, chance: 1 / 2 },    // about one spin in 2
+];
+const NO_BOOST = Object.freeze({ odds: 0, numbers: [] });
 export function drawBoost(rand = randomInt) {
-  if (rand(BOOST_EVERY) !== 0) return [];
+  const roll = rand(1000) / 1000;
+  let edge = 0, tier = null;
+  for (const t of BOOST_TIERS) { edge += t.chance; if (roll < edge) { tier = t; break; } }
+  if (!tier) return NO_BOOST;
   const count = rand(3) === 0 ? 2 : 1;
-  const picks = [];
-  while (picks.length < count) { const n = WHEEL[rand(WHEEL.length)]; if (!picks.includes(n)) picks.push(n); }
-  return picks;
+  const numbers = [];
+  while (numbers.length < count) { const n = WHEEL[rand(WHEEL.length)]; if (!numbers.includes(n)) numbers.push(n); }
+  return { odds: tier.odds, numbers };
 }
+// Accept the older saved form (a bare list of 90x numbers).
+export const asBoost = (b) => (Array.isArray(b) ? { odds: 90, numbers: b } : b && Array.isArray(b.numbers) ? b : NO_BOOST);
 // Odds for a bet on this spin, counting lucky numbers.
-export function oddsOn(key, boosted = []) {
+export function oddsOn(key, boost = NO_BOOST) {
   const c = covers(key);
-  if (c && c.length === 1 && boosted.includes(c[0])) return BOOST_ODDS;
+  if (c && c.length === 1 && boost.numbers.includes(c[0])) return boost.odds;
   return oddsFor(key);
 }
 
 // bets: { key: amount }. Returns total returned (stakes + winnings) and the winning keys.
-export function settle(bets, n, boosted = []) {
+export function settle(bets, n, boost = NO_BOOST) {
   let returned = 0, staked = 0;
   const winners = [];
   for (const [key, amt] of Object.entries(bets)) {
     const c = covers(key);
     if (!c || !Number.isSafeInteger(amt) || amt <= 0) throw new Error('bad bet ' + key);
     staked += amt;
-    if (c.includes(n)) { returned += amt * (oddsOn(key, boosted) + 1); winners.push(key); }
+    if (c.includes(n)) { returned += amt * (oddsOn(key, boost) + 1); winners.push(key); }
   }
   return { returned, staked, winners };
 }

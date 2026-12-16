@@ -1,5 +1,5 @@
 import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
-import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsOn, label, spin, settle, validate, drawBoost, BOOST_ODDS } from './engine.js';
+import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsOn, label, spin, settle, validate, drawBoost, asBoost } from './engine.js';
 
 const GAME = 'roulette';
 const SAVE = 'mitzel-casino:roulette:v1';
@@ -24,7 +24,7 @@ let settledView = false; // the table shows the last result until the next bet
 if (saved.pending) {    // the page closed mid-spin: pay it out now
   const { pending } = saved;
   try {
-    const r = settle(pending.bets, pending.n, pending.boosted || []);
+    const r = settle(pending.bets, pending.n, asBoost(pending.boost || pending.boosted));
     wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(pending.n)}`);
     history.unshift(pending.n);
     toast(`Your last spin landed on ${name(pending.n)}. ${r.returned ? fmt(r.returned) + ' paid back.' : 'No winners.'}`);
@@ -229,20 +229,23 @@ function drawChips(winners = null) {
 }
 
 // ---------- lucky numbers ----------
-function showLucky(list) {
+function showLucky({ odds, numbers: list }) {
+  document.body.classList.toggle('mega', odds >= 120);
   for (const n of list) {
     const cell = cells.get(n);
-    if (cell) { cell.classList.add('lucky'); cell.append(el('span', { class: 'lucky-tag', 'aria-hidden': 'true' }, BOOST_ODDS + '×')); }
+    if (cell) { cell.classList.add('lucky'); cell.append(el('span', { class: 'lucky-tag', 'aria-hidden': 'true' }, odds + '×')); }
     const pk = pockets.get(n);
     if (pk) { const glow = pk.cloneNode(); glow.setAttribute('class', 'pk-glow'); glow.setAttribute('fill', 'none'); rotor.append(glow); }
   }
   const names = list.map(name);
-  setResult(list.length > 1 ? 'Lucky numbers!' : 'Lucky number!', null,
-    `${names.join(' and ')} ${list.length > 1 ? 'pay' : 'pays'} ${BOOST_ODDS} to 1 straight up this spin.`, 'lucky');
+  const word = odds >= 120 ? 'Super lucky' : 'Lucky';
+  setResult(`${word} ${list.length > 1 ? 'numbers' : 'number'}! ${odds}×`, null,
+    `${names.join(' and ')} ${list.length > 1 ? 'pay' : 'pays'} ${odds} to 1 straight up this spin.`, 'lucky');
 }
 function clearLucky() {
   document.querySelectorAll('.cell.lucky').forEach((c) => c.classList.remove('lucky'));
   document.querySelectorAll('.lucky-tag').forEach((t) => t.remove());
+  document.body.classList.remove('mega');
   rotor.querySelectorAll('.pk-glow').forEach((g) => g.remove());
 }
 
@@ -350,14 +353,14 @@ $('spin').addEventListener('click', async () => {
   spinning = true; drawChips();
   document.body.classList.add('is-spinning');
   const n = spin();
-  const boosted = drawBoost();   // drawn with the result, after bets are locked in
+  const boost = drawBoost();   // drawn with the result, after bets are locked in
   const placed = { ...bets };
-  persist({ pending: { bets: placed, n, boosted } });
+  persist({ pending: { bets: placed, n, boost } });
   setResult('No more bets', null, 'The ball is in play.');
   const landed = throwBall(n);
-  if (boosted.length) setTimeout(() => showLucky(boosted), reduced ? 100 : 1100);
+  if (boost.numbers.length) setTimeout(() => showLucky(boost), reduced ? 100 : 1100);
   await landed;
-  const r = settle(placed, n, boosted);
+  const r = settle(placed, n, boost);
   const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(n)}`);
   history.unshift(n); history = history.slice(0, 60);
   lastBets = placed;
@@ -370,8 +373,8 @@ $('spin').addEventListener('click', async () => {
   drawHistory();
   const called = `${name(n)} ${color(n)}`;
   if (r.returned > 0) {
-    const best = r.winners.map((k) => `${label(k)} pays ${oddsOn(k, boosted)} to 1`).slice(0, 3).join(' · ');
-    const luckyHit = r.winners.some((k) => oddsOn(k, boosted) === BOOST_ODDS);
+    const best = r.winners.map((k) => `${label(k)} pays ${oddsOn(k, boost)} to 1`).slice(0, 3).join(' · ');
+    const luckyHit = boost.odds && r.winners.some((k) => oddsOn(k, boost) === boost.odds);
     setResult(luckyHit ? `Lucky hit! You win ${fmt(net)}` : net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
   } else {
     setResult(`${fmt(r.staked)} to the house`, n, `${called}. No winning bets this time.`, 'loss');
