@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Roulette · Mitzel Casino</title>
+<meta name="description" content="Single-zero roulette at Mitzel Casino. Virtual chips only.">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/casino.css?v=1">
+<link rel="stylesheet" href="roulette.css?v=1">
+</head>
+<body>
+<header id="casino-bar"></header>
+<main class="wrap roulette">
+  <section class="rl-top">
+    <div class="wheel-wrap">
+      <svg class="wheel" id="wheel" viewBox="-200 -200 400 400" role="img" aria-label="Roulette wheel"></svg>
+    </div>
+    <aside class="rl-side">
+      <div class="result" id="result" aria-live="polite">
+        <p class="result-kicker" id="result-kicker">Place your bets</p>
+        <p class="result-num" id="result-num" data-color="none">&nbsp;</p>
+        <p class="result-line" id="result-line">Pick a chip, then tap the layout. Tap a line or corner between numbers to cover several at once.</p>
+      </div>
+      <div class="history">
+        <h2 class="mini-h">Last spins</h2>
+        <ol class="hist" id="hist" aria-label="Most recent first"></ol>
+        <dl class="split" id="split"></dl>
+      </div>
+    </aside>
+  </section>
+
+  <section class="table-wrap" aria-label="Betting layout">
+    <div class="layout" id="layout"></div>
+  </section>
+
+  <section class="rack" aria-label="Chips and actions">
+    <div class="chips" id="chips" role="radiogroup" aria-label="Chip value"></div>
+    <div class="bet-total"><span>On the table</span><b id="bet-total">0</b></div>
+    <div class="actions">
+      <button class="btn quiet" id="undo" type="button">Undo</button>
+      <button class="btn quiet" id="clear" type="button">Clear</button>
+      <button class="btn" id="rebet" type="button">Rebet</button>
+      <button class="btn" id="double" type="button">Double</button>
+      <button class="btn primary spin" id="spin" type="button">Spin</button>
+    </div>
+  </section>
+
+  <details class="rules">
+    <summary>Payouts and rules</summary>
+    <div class="rules-body">
+      <table>
+        <tr><th>Bet</th><th>Covers</th><th>Pays</th></tr>
+        <tr><td>Straight up</td><td>1 number</td><td>35 to 1</td></tr>
+        <tr><td>Split</td><td>2 side by side</td><td>17 to 1</td></tr>
+        <tr><td>Street / trio</td><td>3 in a row (or 0 with two)</td><td>11 to 1</td></tr>
+        <tr><td>Corner / first four</td><td>4 numbers</td><td>8 to 1</td></tr>
+        <tr><td>Six line</td><td>Two streets</td><td>5 to 1</td></tr>
+        <tr><td>Dozen / column</td><td>12 numbers</td><td>2 to 1</td></tr>
+        <tr><td>Red, black, odd, even, 1–18, 19–36</td><td>18 numbers</td><td>1 to 1</td></tr>
+      </table>
+      <p>One green zero, 37 pockets. Zero loses every outside bet. Each spin is drawn with your browser's cryptographic random number generator before the ball is thrown. Most on one spot: 5,000. Most on the table: 50,000. Right-click (or long-press) a spot to take a chip back.</p>
+    </div>
+  </details>
+</main>
+<footer class="casino-foot"><div class="wrap"><span>Virtual chips only. No real money, no purchases, no prizes.</span><a href="../">Back to the casino floor</a></div></footer>
+<script type="module" src="roulette.js?v=1"></script>
+</body>
+</html>

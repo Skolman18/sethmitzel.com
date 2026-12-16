@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Lineup · Mitzel Casino</title>
+<meta name="description" content="Lineup at Mitzel Casino: play a card, claim its square, get five in a row before the House. Virtual chips only.">
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/casino.css?v=1">
+<link rel="stylesheet" href="lineup.css?v=1">
+</head>
+<body>
+<header id="casino-bar"></header>
+<main class="wrap lineup">
+  <!-- setup: shown when no game is in progress -->
+  <section class="setup" id="setup" hidden>
+    <div class="setup-intro">
+      <p class="kicker">Card and board game</p>
+      <h1>Lineup</h1>
+      <p class="lede">Every card in the deck has two squares on the board. Play a card, put a chip on one of its squares, and be first to make two lines of five. The four corners are free for both sides.</p>
+      <ul class="rules-short">
+        <li><b>Jack of diamonds or clubs</b> is wild: put a chip on any open square.</li>
+        <li><b>Jack of hearts or spades</b> takes one of the House's chips off the board (not from a finished line).</li>
+        <li><b>Dead card?</b> If both its squares are taken, trade it for a new card once per turn.</li>
+        <li>Your second line can share one chip with your first.</li>
+      </ul>
+    </div>
+    <form class="setup-form" id="setup-form">
+      <fieldset>
+        <legend>Who's dealing</legend>
+        <div class="levels" id="levels"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Length</legend>
+        <div class="seg" id="length">
+          <label><input type="radio" name="len" value="2" checked><span>Standard<small>Two lines to win</small></span></label>
+          <label><input type="radio" name="len" value="1"><span>Quick<small>One line wins</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Buy-in</legend>
+        <div class="buyins" id="buyins"></div>
+      </fieldset>
+      <div class="deal-row">
+        <p class="payline" id="payline"></p>
+        <button class="btn primary" id="deal" type="submit">Deal me in</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- the game -->
+  <section class="game" id="game" hidden>
+    <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Lineup board"></div></div>
+    <aside class="side">
+      <div class="score">
+        <div class="who you"><span class="chip-s you" aria-hidden="true"></span><span>You</span><b id="lines-P">0</b></div>
+        <div class="vs" id="target">first to 2</div>
+        <div class="who house"><b id="lines-H">0</b><span id="house-name">House</span><span class="chip-s house" aria-hidden="true"></span></div>
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="hand-head"><h2 class="mini-h">Your hand</h2><span class="deck" id="deck"></span></div>
+      <div class="hand" id="hand"></div>
+      <div class="hand-tools">
+        <button class="btn" id="dead" type="button" hidden>Trade dead card</button>
+        <span class="pot" id="pot"></span>
+        <button class="btn quiet" id="forfeit" type="button">Fold</button>
+      </div>
+      <div class="end" id="end" hidden>
+        <p class="end-k" id="end-k"></p>
+        <p class="end-line" id="end-line"></p>
+        <div class="end-btns">
+          <button class="btn primary" id="again" type="button">Same table again</button>
+          <button class="btn" id="change" type="button">Change table</button>
+        </div>
+      </div>
+      <ol class="log" id="log" aria-label="Recent moves"></ol>
+    </aside>
+  </section>
+</main>
+<footer class="casino-foot"><div class="wrap"><span>Virtual chips only. No real money, no purchases, no prizes.</span><a href="../">Back to the casino floor</a></div></footer>
+<script type="module" src="lineup.js?v=1"></script>
+</body>
+</html>

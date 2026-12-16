@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Mitzel Casino</title>
+<meta name="description" content="Mitzel Casino: take a seat, play your hand, build your fortune. Roulette and Lineup with virtual chips.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400..700&family=Limelight&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/casino.css?v=1">
+<link rel="stylesheet" href="css/lobby.css?v=1">
+</head>
+<body>
+<header id="casino-bar"></header>
+<main>
+  <section class="marquee" aria-labelledby="casino-name">
+    <svg class="sunburst" viewBox="-500 -500 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="sunburst"></svg>
+    <div class="wrap marquee-in">
+      <p class="est">Est. 2026 · SethMitzel.com</p>
+      <h1 id="casino-name"><span>Mitzel</span> <span>Casino</span></h1>
+      <p class="tagline">Take a seat. Play your hand. Build your fortune.</p>
+      <div class="marquee-bal">
+        <span>Your stack</span>
+        <b id="hero-bal">0</b>
+        <a href="#floor" class="btn primary">Find a table</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap floor" id="floor" aria-labelledby="floor-h">
+    <div class="sec-head"><h2 id="floor-h">The floor</h2><p>Every game shares one stack of chips.</p></div>
+    <div class="tables" id="tables"></div>
+    <div class="soon" id="soon"></div>
+  </section>
+
+  <section class="wrap cage" id="cage" aria-labelledby="cage-h">
+    <div class="sec-head"><h2 id="cage-h">The cage</h2><p>Your bankroll, saved in this browser.</p></div>
+    <div class="cage-grid">
+      <div class="cage-stats" id="cage-stats"></div>
+      <div class="cage-desk">
+        <p class="cage-note" id="cage-note"></p>
+        <div class="cage-btns">
+          <button class="btn primary" id="refill" type="button">Collect free chips</button>
+          <button class="btn quiet" id="reset" type="button">Start over at 10,000</button>
+        </div>
+      </div>
+    </div>
+    <h3 class="mini-h">Recent activity</h3>
+    <ol class="ledger" id="ledger"></ol>
+  </section>
+
+  <section class="wrap house-rules" aria-labelledby="hr-h">
+    <h2 id="hr-h">House rules</h2>
+    <p>Mitzel Casino is a game. Chips are virtual: they can't be bought, sold, cashed out or traded, and nothing here pays real money or prizes. Every result comes from your browser's cryptographic random number generator. Your stack lives only in this browser, so clearing site data starts you fresh.</p>
+  </section>
+</main>
+<footer class="casino-foot"><div class="wrap"><span>Virtual chips only. No real money, no purchases, no prizes.</span><a href="../">Back to SethMitzel.com</a></div></footer>
+<script type="module" src="js/lobby.js?v=1"></script>
+</body>
+</html>

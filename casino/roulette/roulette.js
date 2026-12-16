@@ -1,0 +1,364 @@
+import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
+import { WHEEL, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsFor, label, spin, settle, validate } from './engine.js';
+
+const GAME = 'roulette';
+const SAVE = 'mitzel-casino:roulette:v1';
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+mountBar({ root: '../', title: 'Roulette' });
+
+// ---------- saved state: history, last bets, a spin that was interrupted ----------
+const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { return {}; } })();
+let history = Array.isArray(saved.history) ? saved.history.filter((n) => Number.isInteger(n) && n >= 0 && n <= 36).slice(0, 60) : [];
+let lastBets = saved.lastBets && !validate(saved.lastBets) ? saved.lastBets : null;
+const persist = (extra = {}) => { try { localStorage.setItem(SAVE, JSON.stringify({ history, lastBets, ...extra })); } catch {} };
+
+let bets = {};          // key -> amount
+let undoStack = [];     // snapshots of bets
+let chip = 25;
+let spinning = false;
+let settledView = false; // the table shows the last result until the next bet
+
+if (saved.pending) {    // the page closed mid-spin: pay it out now
+  const { pending } = saved;
+  try {
+    const r = settle(pending.bets, pending.n);
+    wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${pending.n}`);
+    history.unshift(pending.n);
+    toast(`Your last spin landed on ${pending.n}. ${r.returned ? fmt(r.returned) + ' paid back.' : 'No winners.'}`);
+  } catch {}
+  persist();
+}
+
+// ---------- the wheel ----------
+const wheelSvg = $('wheel');
+const A = 360 / 37;
+const svg = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent && parent.append(n); return n; };
+const polar = (r, deg) => { const t = (deg - 90) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
+
+function buildWheel() {
+  const defs = svg('defs', {}, wheelSvg);
+  defs.innerHTML = `
+    <radialGradient id="wood" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset=".8" stop-color="oklch(0.33 0.07 45)"/><stop offset=".9" stop-color="oklch(0.42 0.09 50)"/><stop offset="1" stop-color="oklch(0.24 0.05 40)"/></radialGradient>
+    <radialGradient id="cone" cx="0" cy="-30" r="130" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="oklch(0.42 0.08 50)"/><stop offset="1" stop-color="oklch(0.22 0.05 40)"/></radialGradient>
+    <linearGradient id="brass" x1="0" y1="-1" x2="0" y2="1">
+      <stop offset="0" stop-color="oklch(0.93 0.08 90)"/><stop offset=".5" stop-color="oklch(0.78 0.12 80)"/><stop offset="1" stop-color="oklch(0.52 0.1 65)"/></linearGradient>
+    <radialGradient id="ballg" cx="-.35" cy="-.35" r="1.1"><stop offset="0" stop-color="#fffdf6"/><stop offset=".55" stop-color="oklch(0.9 0.01 90)"/><stop offset="1" stop-color="oklch(0.6 0.01 90)"/></radialGradient>`;
+  svg('circle', { r: 198, fill: 'url(#wood)' }, wheelSvg);
+  svg('circle', { r: 186, fill: 'none', stroke: 'url(#brass)', 'stroke-width': 2 }, wheelSvg);
+  // the ball track
+  svg('circle', { r: 172, fill: 'oklch(0.27 0.05 42)' }, wheelSvg);
+  svg('circle', { r: 160, fill: 'none', stroke: 'oklch(0 0 0 / .45)', 'stroke-width': 3 }, wheelSvg);
+  // deco diamonds on the track
+  for (let i = 0; i < 8; i++) {
+    const g = svg('g', { transform: `rotate(${i * 45 + 22.5}) translate(0 -166)` }, wheelSvg);
+    svg('path', { d: 'M0 -5 L3 0 L0 5 L-3 0 Z', fill: 'url(#brass)' }, g);
+  }
+  const rotor = svg('g', { id: 'rotor' }, wheelSvg);
+  WHEEL.forEach((n, i) => {
+    const a0 = i * A - A / 2, a1 = a0 + A;
+    const [x0, y0] = polar(158, a0), [x1, y1] = polar(158, a1), [x2, y2] = polar(112, a1), [x3, y3] = polar(112, a0);
+    const fill = n === 0 ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
+    svg('path', { d: `M${x0} ${y0} A158 158 0 0 1 ${x1} ${y1} L${x2} ${y2} A112 112 0 0 0 ${x3} ${y3} Z`, fill, stroke: 'oklch(0.85 0.1 85 / .9)', 'stroke-width': .8 }, rotor);
+    const g = svg('g', { transform: `rotate(${i * A}) translate(0 -144)` }, rotor);
+    const t = svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'oklch(0.97 0.02 88)', 'font-size': 12.5, 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700 }, g);
+    t.textContent = n;
+    // pocket floor
+    const [p0x, p0y] = polar(128, a0), [p1x, p1y] = polar(128, a1), [p2x, p2y] = polar(112, a1), [p3x, p3y] = polar(112, a0);
+    svg('path', { d: `M${p0x} ${p0y} A128 128 0 0 1 ${p1x} ${p1y} L${p2x} ${p2y} A112 112 0 0 0 ${p3x} ${p3y} Z`, fill: 'oklch(0 0 0 / .28)' }, rotor);
+  });
+  svg('circle', { r: 128, fill: 'none', stroke: 'url(#brass)', 'stroke-width': 1.6 }, rotor);
+  svg('circle', { r: 112, fill: 'url(#cone)', stroke: 'url(#brass)', 'stroke-width': 2 }, rotor);
+  // the turret: a four-armed deco cross
+  for (let i = 0; i < 4; i++) {
+    const g = svg('g', { transform: `rotate(${i * 90})` }, rotor);
+    svg('path', { d: 'M-5 -16 L-2.5 -84 Q0 -94 2.5 -84 L5 -16 Z', fill: 'url(#brass)' }, g);
+    svg('circle', { cx: 0, cy: -88, r: 6, fill: 'url(#brass)' }, g);
+  }
+  svg('circle', { r: 64, fill: 'none', stroke: 'oklch(0.8 0.115 82 / .35)', 'stroke-width': 1, 'stroke-dasharray': '2 5' }, rotor);
+  svg('circle', { r: 20, fill: 'url(#brass)' }, rotor);
+  svg('circle', { r: 9, fill: 'oklch(0.3 0.06 45)' }, rotor);
+  const ball = svg('circle', { id: 'ball', r: 6.5, fill: 'url(#ballg)', opacity: 0 }, wheelSvg);
+  return { rotor, ball };
+}
+const { rotor, ball } = buildWheel();
+
+// Wheel motion: the rotor always turns; a spin speeds it up and throws the ball.
+let wheelAngle = Math.random() * 360, wheelSpeed = 14, ballRel = 0, ballR = 172, ballShown = false;
+let spinAnim = null; // { t0, dur, rel0, rel1, resolve }
+const IDLE = 14;
+function frame(now) {
+  const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
+  wheelSpeed += (IDLE - wheelSpeed) * (1 - Math.exp(-dt * 0.55));
+  wheelAngle = (wheelAngle + wheelSpeed * dt) % 360;
+  if (spinAnim) {
+    const p = Math.min(1, (now - spinAnim.t0) / spinAnim.dur);
+    const q = Math.min(1, p / 0.84);
+    const e = 1 - Math.pow(1 - q, 3);
+    ballRel = spinAnim.rel0 + (spinAnim.rel1 - spinAnim.rel0) * e;
+    if (p < 0.5) ballR = 172;
+    else { const d = Math.min(1, (p - 0.5) / 0.3); ballR = 172 - 52 * d + Math.abs(Math.sin(d * Math.PI * 3)) * 9 * (1 - d); }
+    if (p >= 1) { ballR = 120; ballRel = spinAnim.rel1; const r = spinAnim.resolve; spinAnim = null; r(); }
+  }
+  rotor.setAttribute('transform', `rotate(${wheelAngle})`);
+  if (ballShown) {
+    const [x, y] = polar(ballR, wheelAngle + ballRel);
+    ball.setAttribute('cx', x); ball.setAttribute('cy', y); ball.setAttribute('opacity', 1);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function throwBall(n) {
+  const i = WHEEL.indexOf(n);
+  const target = i * A;
+  const rel0 = ballShown ? ballRel : 180 + Math.random() * 180;
+  let rel1 = target;
+  while (rel1 > rel0 - 360 * 5) rel1 -= 360;   // the ball runs the other way, five-plus laps
+  ballShown = true;
+  wheelSpeed = 120;
+  const dur = reduced ? 900 : 6200;
+  return new Promise((resolve) => { spinAnim = { t0: performance.now(), dur, rel0, rel1, resolve }; });
+}
+
+// ---------- the layout ----------
+// Everything is placed in "table units": horizontal is 14 wide by 5 tall
+// (zero, 12 number columns, the 2-to-1 column; then dozens, then even-money).
+// On narrow screens the same layout is turned on end: 5 wide by 14 tall.
+const layout = $('layout');
+let vertical = false;
+const pos = (x, y) => (vertical ? { l: (5 - y) / 5, t: x / 14 } : { l: x / 14, t: y / 5 });
+function place(node, x, y, w, h) {
+  let L, T, W, H;
+  if (vertical) { L = (5 - y - h) / 5; T = x / 14; W = h / 5; H = w / 14; } else { L = x / 14; T = y / 5; W = w / 14; H = h / 5; }
+  Object.assign(node.style, { left: L * 100 + '%', top: T * 100 + '%', width: W * 100 + '%', height: H * 100 + '%' });
+}
+const numCell = (n) => ({ x: Math.ceil(n / 3), y: 2 - ((n - 1) % 3) }); // top-left in units
+
+// Center of each bet in table units (where its chips sit).
+function betPoint(key) {
+  const [t, a] = key.split(':'); const n = Number(a);
+  if (t === 'n') { if (n === 0) return [0.5, 1.5]; const c = numCell(n); return [c.x + 0.5, c.y + 0.5]; }
+  if (t === 'col') return [13.5, 3 - n + 0.5];
+  if (t === 'd') return [1 + 4 * (n - 1) + 2, 3.5];
+  const even = { low: 2, even: 4, red: 6, black: 8, odd: 10, high: 12 };
+  if (t in even) return [even[t], 4.5];
+  if (t === 'st') { const c = numCell(n); return [c.x + 0.5, 3]; }
+  if (t === 'l') { const c = numCell(n); return [c.x + 1, 3]; }
+  if (t === 'c') { const c = numCell(n); return [c.x + 1, c.y]; }
+  if (t === 'tr') return a === '0-1-2' ? [1, 2] : [1, 1];
+  if (t === 'f') return [1, 3];
+  if (t === 's') {
+    const [x, y] = a.split('-').map(Number);
+    if (x === 0) return [1, 3 - y + 0.5];
+    const c = numCell(x);
+    return y - x === 3 ? [c.x + 1, c.y + 0.5] : [c.x + 0.5, c.y];
+  }
+}
+
+const cells = new Map(); // number -> cell node (for highlights)
+const spotNodes = new Map(); // bet key -> node
+function buildLayout() {
+  vertical = layout.clientWidth < 620;
+  layout.classList.toggle('vertical', vertical);
+  layout.replaceChildren();
+  cells.clear(); spotNodes.clear();
+  const mk = (key, x, y, w, h, cls, content, aria) => {
+    const b = el('button', { type: 'button', class: 'cell ' + cls, 'data-bet': key, 'aria-label': aria || label(key) }, content);
+    place(b, x, y, w, h); layout.append(b); spotNodes.set(key, b); return b;
+  };
+  const z = mk('n:0', 0, 0, 1, 3, 'zero', el('span', {}, '0'));
+  cells.set(0, z);
+  for (let n = 1; n <= 36; n++) {
+    const c = numCell(n);
+    cells.set(n, mk('n:' + n, c.x, c.y, 1, 1, 'num ' + color(n), el('span', {}, String(n)), `Straight ${n}, ${color(n)}`));
+  }
+  for (let k = 1; k <= 3; k++) mk('col:' + k, 13, 3 - k, 1, 1, 'out col', el('span', {}, '2 to 1'));
+  ['1st 12', '2nd 12', '3rd 12'].forEach((t, i) => mk('d:' + (i + 1), 1 + 4 * i, 3, 4, 1, 'out dozen', el('span', {}, t)));
+  const ev = [['low', '1–18'], ['even', 'Even'], ['red', ''], ['black', ''], ['odd', 'Odd'], ['high', '19–36']];
+  ev.forEach(([k, t], i) => mk(k, 1 + 2 * i, 4, 2, 1, 'out even ' + k, k === 'red' || k === 'black' ? el('i', { class: 'lozenge' }) : el('span', {}, t)));
+  // hot spots on the lines between numbers
+  const hot = [];
+  for (let n = 1; n <= 36; n++) {
+    if (n <= 33) hot.push('s:' + n + '-' + (n + 3));
+    if (n % 3 !== 0) hot.push('s:' + n + '-' + (n + 1));
+    if (n % 3 !== 0 && n <= 32) hot.push('c:' + n);
+    if (n % 3 === 1) hot.push('st:' + n);
+    if (n % 3 === 1 && n <= 31) hot.push('l:' + n);
+  }
+  hot.push('s:0-1', 's:0-2', 's:0-3', 'tr:0-1-2', 'tr:0-2-3', 'f:0-1-2-3');
+  for (const key of hot) {
+    const [x, y] = betPoint(key);
+    const p = pos(x, y);
+    const b = el('button', { type: 'button', class: 'hot', 'data-bet': key, 'aria-label': label(key) });
+    b.style.left = p.l * 100 + '%'; b.style.top = p.t * 100 + '%';
+    layout.append(b); spotNodes.set(key, b);
+  }
+  layout.append(el('div', { class: 'chip-layer', id: 'chip-layer', 'aria-hidden': 'true' }));
+  drawChips();
+}
+
+// ---------- chips on the table ----------
+function chipFor(amount) { let d = CHIPS[0]; for (const c of CHIPS) if (c <= amount) d = c; return d; }
+const short = (n) => (n >= 10000 ? Math.round(n / 1000) + 'K' : n >= 1000 ? (n / 1000).toFixed(n % 1000 ? 1 : 0) + 'K' : String(n));
+function drawChips(winners = null) {
+  const layer = $('chip-layer'); if (!layer) return;
+  layer.replaceChildren();
+  for (const [key, amt] of Object.entries(bets)) {
+    const [x, y] = betPoint(key); const p = pos(x, y);
+    const c = el('span', { class: 'chip on-table' + (winners ? (winners.includes(key) ? ' won' : ' lost') : ''), 'data-d': chipFor(amt) }, short(amt));
+    c.style.left = p.l * 100 + '%'; c.style.top = p.t * 100 + '%';
+    layer.append(c);
+  }
+  const total = Object.values(bets).reduce((a, b) => a + b, 0);
+  tween($('bet-total'), total, 300);
+  const empty = total === 0;
+  $('spin').disabled = spinning || empty;
+  $('undo').disabled = spinning || !undoStack.length;
+  $('clear').disabled = spinning || empty;
+  $('rebet').disabled = spinning || !lastBets || !empty;
+  $('double').disabled = spinning || empty;
+}
+
+function snapshot() { undoStack.push({ ...bets }); if (undoStack.length > 80) undoStack.shift(); }
+function clearResultView() {
+  if (!settledView) return;
+  settledView = false;
+  bets = {}; undoStack = [];
+  document.querySelectorAll('.cell.hit').forEach((c) => c.classList.remove('hit'));
+  setResult('Place your bets', null, 'Pick a chip, then tap the layout.');
+}
+function tableTotal(b = bets) { return Object.values(b).reduce((a, x) => a + x, 0); }
+
+function addBet(key, amount) {
+  if (spinning) return;
+  clearResultView();
+  const cur = bets[key] || 0;
+  const room = Math.min(SPOT_MAX - cur, TABLE_MAX - tableTotal(), wallet.balance - tableTotal());
+  if (room <= 0) {
+    toast(wallet.balance - tableTotal() <= 0 ? 'Not enough chips for that bet.' : cur >= SPOT_MAX ? 'That spot is at its 5,000 limit.' : 'The table limit is 50,000 per spin.');
+    return;
+  }
+  snapshot();
+  bets[key] = cur + Math.min(amount, room);
+  if (Math.min(amount, room) < amount) toast('Bet trimmed to fit the limit.');
+  drawChips();
+}
+function removeBet(key) {
+  if (spinning || !bets[key]) return;
+  clearResultView();
+  snapshot();
+  bets[key] -= Math.min(bets[key], chip);
+  if (!bets[key]) delete bets[key];
+  drawChips();
+}
+
+layout.addEventListener('click', (e) => { const t = e.target.closest('[data-bet]'); if (t) addBet(t.dataset.bet, chip); });
+layout.addEventListener('contextmenu', (e) => { const t = e.target.closest('[data-bet]'); if (t) { e.preventDefault(); removeBet(t.dataset.bet); } });
+// show what a spot covers
+layout.addEventListener('pointerover', (e) => {
+  const t = e.target.closest('[data-bet]'); if (!t) return;
+  const c = covers(t.dataset.bet) || [];
+  c.forEach((n) => cells.get(n)?.classList.add('cover'));
+});
+layout.addEventListener('pointerout', () => document.querySelectorAll('.cell.cover').forEach((c) => c.classList.remove('cover')));
+// keyboard focus shows coverage too
+layout.addEventListener('focusin', (e) => { const t = e.target.closest('[data-bet]'); if (t) (covers(t.dataset.bet) || []).forEach((n) => cells.get(n)?.classList.add('cover')); });
+layout.addEventListener('focusout', () => document.querySelectorAll('.cell.cover').forEach((c) => c.classList.remove('cover')));
+
+// ---------- chip rack ----------
+const rack = $('chips');
+CHIPS.forEach((d) => {
+  const b = el('button', { type: 'button', class: 'chip pick', 'data-d': d, role: 'radio', 'aria-checked': d === chip ? 'true' : 'false', 'aria-label': d + ' chip' }, short(d));
+  b.addEventListener('click', () => { chip = d; rack.querySelectorAll('.pick').forEach((x) => x.setAttribute('aria-checked', x === b ? 'true' : 'false')); });
+  rack.append(b);
+});
+
+$('undo').addEventListener('click', () => { if (undoStack.length) { bets = undoStack.pop(); drawChips(); } });
+$('clear').addEventListener('click', () => { clearResultView(); if (tableTotal()) { snapshot(); bets = {}; drawChips(); } });
+$('rebet').addEventListener('click', () => {
+  clearResultView();
+  if (!lastBets) return;
+  if (tableTotal(lastBets) > wallet.balance) { toast('Not enough chips to repeat that bet.'); return; }
+  snapshot(); bets = { ...lastBets }; drawChips();
+});
+$('double').addEventListener('click', () => {
+  clearResultView();
+  const next = Object.fromEntries(Object.entries(bets).map(([k, v]) => [k, v * 2]));
+  const err = validate(next);
+  if (err) { toast(err); return; }
+  if (tableTotal(next) > wallet.balance) { toast('Not enough chips to double.'); return; }
+  snapshot(); bets = next; drawChips();
+});
+
+// ---------- result panel ----------
+function setResult(kicker, n, line, tone = '') {
+  $('result-kicker').textContent = kicker;
+  const num = $('result-num');
+  num.textContent = n == null ? '\u00a0' : String(n);
+  num.dataset.color = n == null ? 'none' : color(n);
+  num.classList.remove('pop'); void num.offsetWidth; if (n != null) num.classList.add('pop');
+  $('result-line').textContent = line;
+  $('result').dataset.tone = tone;
+}
+function drawHistory() {
+  const ol = $('hist'); ol.replaceChildren();
+  history.slice(0, 18).forEach((n, i) => ol.append(el('li', { class: color(n) + (i === 0 ? ' latest' : ''), 'aria-label': `${n} ${color(n)}` }, String(n))));
+  const last = history.slice(0, 50);
+  const dl = $('split'); dl.replaceChildren();
+  if (!last.length) return;
+  const cnt = { red: 0, black: 0, green: 0 }; last.forEach((n) => cnt[color(n)]++);
+  for (const k of ['red', 'black', 'green']) dl.append(el('div', { class: k }, el('dt', {}, k === 'green' ? 'Zero' : k[0].toUpperCase() + k.slice(1)), el('dd', {}, Math.round(cnt[k] / last.length * 100) + '%')));
+  dl.append(el('div', { class: 'of' }, el('dt', {}, 'of last'), el('dd', {}, String(last.length))));
+}
+
+// ---------- spin ----------
+$('spin').addEventListener('click', async () => {
+  if (spinning || settledView) return;
+  const total = tableTotal();
+  const err = validate(bets);
+  if (!total) return;
+  if (err) { toast(err); return; }
+  if (!wallet.wager(GAME, total, `Spin · ${Object.keys(bets).length} bet${Object.keys(bets).length > 1 ? 's' : ''}`)) { toast('Not enough chips for these bets.'); return; }
+  spinning = true; drawChips();
+  document.body.classList.add('is-spinning');
+  const n = spin();
+  const placed = { ...bets };
+  persist({ pending: { bets: placed, n } });
+  setResult('No more bets', null, 'The ball is in play.');
+  await throwBall(n);
+  const r = settle(placed, n);
+  const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${n}`);
+  history.unshift(n); history = history.slice(0, 60);
+  lastBets = placed;
+  persist();
+  spinning = false; settledView = true;
+  document.body.classList.remove('is-spinning');
+  cells.get(n)?.classList.add('hit');
+  drawChips(r.winners);
+  drawHistory();
+  const name = `${n} ${color(n) === 'green' ? 'green' : color(n)}`;
+  if (r.returned > 0) {
+    const best = r.winners.map((k) => `${label(k)} pays ${oddsFor(k)} to 1`).slice(0, 3).join(' · ');
+    setResult(net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${name.charAt(0).toUpperCase() + name.slice(1)}. ${best}.`, net > 0 ? 'win' : '');
+  } else {
+    setResult(`${fmt(r.staked)} to the house`, n, `${name.charAt(0).toUpperCase() + name.slice(1)}. No winning bets this time.`, 'loss');
+  }
+  if (wallet.canRefill()) toast('Running low? The cage on the casino floor will top you up.');
+});
+
+// keyboard: space spins, Z undoes
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); $('spin').click(); }
+  if ((e.key === 'z' || e.key === 'Z') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('undo').click(); }
+});
+
+new ResizeObserver(() => { const v = layout.clientWidth < 620; if (v !== vertical || !layout.childElementCount) buildLayout(); }).observe(layout);
+buildLayout();
+drawHistory();
+if (history.length) { ballShown = true; ballRel = WHEEL.indexOf(history[0]) * A; ballR = 120; }
