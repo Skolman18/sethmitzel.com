@@ -1,1 +1,5 @@
-Merged 1597 careers from team bios / Grokipedia into coaching-history.json (3046 of 5044 coaches now have a career on file)
+NFL: 0 coaches without a Wikipedia career to look up
+College: 4 coaches without a Wikipedia career to look up
+  Iowa State Cyclones: 50 bio links, 1/1 careers found
+  New Mexico State Aggies: 9 bio links, 0/3 careers found
+Merged 1598 careers from team bios / Grokipedia into coaching-history.json (3047 of 5044 coaches now have a career on file)
