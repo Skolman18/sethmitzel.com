@@ -71,7 +71,7 @@ export const spin = (rand = randomInt) => WHEEL[rand(WHEEL.length)];
 // Lucky numbers: on some spins, after bets close, one or two pockets are lit.
 // A straight-up bet on a lit pocket pays BOOST_ODDS to 1 instead of 35 to 1.
 export const BOOST_ODDS = 90;
-export const BOOST_EVERY = 8;   // about one spin in 8
+export const BOOST_EVERY = 3;   // about one spin in 3
 export function drawBoost(rand = randomInt) {
   if (rand(BOOST_EVERY) !== 0) return [];
   const count = rand(3) === 0 ? 2 : 1;

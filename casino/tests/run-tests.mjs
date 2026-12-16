@@ -104,13 +104,14 @@ test('lucky numbers pay 90 to 1 straight up only', () => {
   eq(R.settle({ 'n:00': 1 }, R.DZ, [R.DZ, 4]).returned, 91);
   eq(R.settle({ 'n:5': 1 }, 17, [5]).returned, 0);         // a lit number that doesn't hit pays nothing
 });
-test('lucky numbers: about 1 spin in 8, one or two distinct pockets', () => {
+test('lucky numbers: about 1 spin in 3, one or two distinct pockets', () => {
   let lit = 0, two = 0; const N = 16000;
   for (let k = 0; k < N; k++) {
     const b = R.drawBoost();
     if (b.length) { lit++; assert(b.length <= 2 && new Set(b).size === b.length && b.every((n) => R.WHEEL.includes(n))); if (b.length === 2) two++; }
   }
-  assert(Math.abs(lit / N - 1 / 8) < 0.015, 'lit rate ' + lit / N);
+  assert(Math.abs(lit / N - 1 / R.BOOST_EVERY) < 0.015, 'lit rate ' + lit / N);
+  eq(R.BOOST_EVERY, 3);
   assert(Math.abs(two / lit - 1 / 3) < 0.05, 'two-number rate ' + two / lit);
 });
 test('limits', () => {
