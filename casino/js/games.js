@@ -6,8 +6,8 @@ export const GAMES = [
   {
     id: 'roulette', name: 'Roulette', href: 'roulette/', status: 'open',
     kind: 'Table game', limits: 'Chips 1 to 1,000 · 5,000 max per spot',
-    blurb: 'An American double-zero wheel with every inside and outside bet: straight up, splits, streets, corners, the five number, lines, dozens, columns and even money.',
-    odds: 'House edge 5.26%',
+    blurb: 'An American double-zero wheel with every inside and outside bet: straight up, splits, streets, corners, the five number, lines, dozens, columns and even money. Now and then, lucky numbers light up mid-spin and pay 90 to 1.',
+    odds: 'Lucky numbers pay 90 to 1',
   },
   {
     id: 'lineup', name: 'Lineup', href: 'lineup/', status: 'open',

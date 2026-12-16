@@ -68,15 +68,33 @@ export function label(key) {
 
 export const spin = (rand = randomInt) => WHEEL[rand(WHEEL.length)];
 
+// Lucky numbers: on some spins, after bets close, one or two pockets are lit.
+// A straight-up bet on a lit pocket pays BOOST_ODDS to 1 instead of 35 to 1.
+export const BOOST_ODDS = 90;
+export const BOOST_EVERY = 8;   // about one spin in 8
+export function drawBoost(rand = randomInt) {
+  if (rand(BOOST_EVERY) !== 0) return [];
+  const count = rand(3) === 0 ? 2 : 1;
+  const picks = [];
+  while (picks.length < count) { const n = WHEEL[rand(WHEEL.length)]; if (!picks.includes(n)) picks.push(n); }
+  return picks;
+}
+// Odds for a bet on this spin, counting lucky numbers.
+export function oddsOn(key, boosted = []) {
+  const c = covers(key);
+  if (c && c.length === 1 && boosted.includes(c[0])) return BOOST_ODDS;
+  return oddsFor(key);
+}
+
 // bets: { key: amount }. Returns total returned (stakes + winnings) and the winning keys.
-export function settle(bets, n) {
+export function settle(bets, n, boosted = []) {
   let returned = 0, staked = 0;
   const winners = [];
   for (const [key, amt] of Object.entries(bets)) {
     const c = covers(key);
     if (!c || !Number.isSafeInteger(amt) || amt <= 0) throw new Error('bad bet ' + key);
     staked += amt;
-    if (c.includes(n)) { returned += amt * (oddsFor(key) + 1); winners.push(key); }
+    if (c.includes(n)) { returned += amt * (oddsOn(key, boosted) + 1); winners.push(key); }
   }
   return { returned, staked, winners };
 }

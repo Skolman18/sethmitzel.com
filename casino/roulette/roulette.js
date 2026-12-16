@@ -1,5 +1,5 @@
 import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
-import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsFor, label, spin, settle, validate } from './engine.js';
+import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsOn, label, spin, settle, validate, drawBoost, BOOST_ODDS } from './engine.js';
 
 const GAME = 'roulette';
 const SAVE = 'mitzel-casino:roulette:v1';
@@ -24,7 +24,7 @@ let settledView = false; // the table shows the last result until the next bet
 if (saved.pending) {    // the page closed mid-spin: pay it out now
   const { pending } = saved;
   try {
-    const r = settle(pending.bets, pending.n);
+    const r = settle(pending.bets, pending.n, pending.boosted || []);
     wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(pending.n)}`);
     history.unshift(pending.n);
     toast(`Your last spin landed on ${name(pending.n)}. ${r.returned ? fmt(r.returned) + ' paid back.' : 'No winners.'}`);
@@ -59,11 +59,12 @@ function buildWheel() {
     svg('path', { d: 'M0 -5 L3 0 L0 5 L-3 0 Z', fill: 'url(#brass)' }, g);
   }
   const rotor = svg('g', { id: 'rotor' }, wheelSvg);
+  const pockets = new Map();
   WHEEL.forEach((n, i) => {
     const a0 = i * A - A / 2, a1 = a0 + A;
     const [x0, y0] = polar(158, a0), [x1, y1] = polar(158, a1), [x2, y2] = polar(112, a1), [x3, y3] = polar(112, a0);
     const fill = color(n) === 'green' ? 'oklch(0.5 0.13 155)' : color(n) === 'red' ? 'oklch(0.48 0.17 25)' : 'oklch(0.2 0.015 250)';
-    svg('path', { d: `M${x0} ${y0} A158 158 0 0 1 ${x1} ${y1} L${x2} ${y2} A112 112 0 0 0 ${x3} ${y3} Z`, fill, stroke: 'oklch(0.85 0.1 85 / .9)', 'stroke-width': .8 }, rotor);
+    pockets.set(n, svg('path', { class: 'pk', d: `M${x0} ${y0} A158 158 0 0 1 ${x1} ${y1} L${x2} ${y2} A112 112 0 0 0 ${x3} ${y3} Z`, fill, stroke: 'oklch(0.85 0.1 85 / .9)', 'stroke-width': .8 }, rotor));
     const g = svg('g', { transform: `rotate(${i * A}) translate(0 -144)` }, rotor);
     const t = svg('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'oklch(0.97 0.02 88)', 'font-size': n === DZ ? 11 : 12, 'font-family': 'Instrument Sans, sans-serif', 'font-weight': 700 }, g);
     t.textContent = name(n);
@@ -83,9 +84,9 @@ function buildWheel() {
   svg('circle', { r: 20, fill: 'url(#brass)' }, rotor);
   svg('circle', { r: 9, fill: 'oklch(0.3 0.06 45)' }, rotor);
   const ball = svg('circle', { id: 'ball', r: 6.5, fill: 'url(#ballg)', opacity: 0 }, wheelSvg);
-  return { rotor, ball };
+  return { rotor, ball, pockets };
 }
-const { rotor, ball } = buildWheel();
+const { rotor, ball, pockets } = buildWheel();
 
 // Wheel motion: the rotor always turns; a spin speeds it up and throws the ball.
 let wheelAngle = Math.random() * 360, wheelSpeed = 14, ballRel = 0, ballR = 172, ballShown = false;
@@ -227,12 +228,31 @@ function drawChips(winners = null) {
   $('double').disabled = spinning || empty;
 }
 
+// ---------- lucky numbers ----------
+function showLucky(list) {
+  for (const n of list) {
+    const cell = cells.get(n);
+    if (cell) { cell.classList.add('lucky'); cell.append(el('span', { class: 'lucky-tag', 'aria-hidden': 'true' }, BOOST_ODDS + '×')); }
+    const pk = pockets.get(n);
+    if (pk) { const glow = pk.cloneNode(); glow.setAttribute('class', 'pk-glow'); glow.setAttribute('fill', 'none'); rotor.append(glow); }
+  }
+  const names = list.map(name);
+  setResult(list.length > 1 ? 'Lucky numbers!' : 'Lucky number!', null,
+    `${names.join(' and ')} ${list.length > 1 ? 'pay' : 'pays'} ${BOOST_ODDS} to 1 straight up this spin.`, 'lucky');
+}
+function clearLucky() {
+  document.querySelectorAll('.cell.lucky').forEach((c) => c.classList.remove('lucky'));
+  document.querySelectorAll('.lucky-tag').forEach((t) => t.remove());
+  rotor.querySelectorAll('.pk-glow').forEach((g) => g.remove());
+}
+
 function snapshot() { undoStack.push({ ...bets }); if (undoStack.length > 80) undoStack.shift(); }
 function clearResultView() {
   if (!settledView) return;
   settledView = false;
   bets = {}; undoStack = [];
   document.querySelectorAll('.cell.hit').forEach((c) => c.classList.remove('hit'));
+  clearLucky();
   setResult('Place your bets', null, 'Pick a chip, then tap the layout.');
 }
 function tableTotal(b = bets) { return Object.values(b).reduce((a, x) => a + x, 0); }
@@ -330,11 +350,14 @@ $('spin').addEventListener('click', async () => {
   spinning = true; drawChips();
   document.body.classList.add('is-spinning');
   const n = spin();
+  const boosted = drawBoost();   // drawn with the result, after bets are locked in
   const placed = { ...bets };
-  persist({ pending: { bets: placed, n } });
+  persist({ pending: { bets: placed, n, boosted } });
   setResult('No more bets', null, 'The ball is in play.');
-  await throwBall(n);
-  const r = settle(placed, n);
+  const landed = throwBall(n);
+  if (boosted.length) setTimeout(() => showLucky(boosted), reduced ? 100 : 1100);
+  await landed;
+  const r = settle(placed, n, boosted);
   const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(n)}`);
   history.unshift(n); history = history.slice(0, 60);
   lastBets = placed;
@@ -347,8 +370,9 @@ $('spin').addEventListener('click', async () => {
   drawHistory();
   const called = `${name(n)} ${color(n)}`;
   if (r.returned > 0) {
-    const best = r.winners.map((k) => `${label(k)} pays ${oddsFor(k)} to 1`).slice(0, 3).join(' · ');
-    setResult(net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
+    const best = r.winners.map((k) => `${label(k)} pays ${oddsOn(k, boosted)} to 1`).slice(0, 3).join(' · ');
+    const luckyHit = r.winners.some((k) => oddsOn(k, boosted) === BOOST_ODDS);
+    setResult(luckyHit ? `Lucky hit! You win ${fmt(net)}` : net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
   } else {
     setResult(`${fmt(r.staked)} to the house`, n, `${called}. No winning bets this time.`, 'loss');
   }

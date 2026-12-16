@@ -97,6 +97,22 @@ test('every bet has the 5.26% house edge (five-number: 7.89%)', () => {
   eq(ret, 35 * 38, 'five number');
 });
 test('labels show 00', () => { eq(R.label('s:0-00'), 'Split 0-00'); eq(R.label('n:00'), 'Straight 00'); });
+test('lucky numbers pay 90 to 1 straight up only', () => {
+  const b = { 'n:17': 10, 's:17-20': 10, red: 10, 'n:5': 10 };
+  eq(R.settle(b, 17, [17]).returned, 10 * 91 + 10 * 18);   // split and red don't get the boost (17 is black)
+  eq(R.settle(b, 17).returned, 10 * 36 + 10 * 18);
+  eq(R.settle({ 'n:00': 1 }, R.DZ, [R.DZ, 4]).returned, 91);
+  eq(R.settle({ 'n:5': 1 }, 17, [5]).returned, 0);         // a lit number that doesn't hit pays nothing
+});
+test('lucky numbers: about 1 spin in 8, one or two distinct pockets', () => {
+  let lit = 0, two = 0; const N = 16000;
+  for (let k = 0; k < N; k++) {
+    const b = R.drawBoost();
+    if (b.length) { lit++; assert(b.length <= 2 && new Set(b).size === b.length && b.every((n) => R.WHEEL.includes(n))); if (b.length === 2) two++; }
+  }
+  assert(Math.abs(lit / N - 1 / 8) < 0.015, 'lit rate ' + lit / N);
+  assert(Math.abs(two / lit - 1 / 3) < 0.05, 'two-number rate ' + two / lit);
+});
 test('limits', () => {
   assert(R.validate({ 'n:1': R.SPOT_MAX + 1 })); assert(!R.validate({ 'n:1': R.SPOT_MAX }));
   const big = {}; for (let n = 1; n <= 11; n++) big['n:' + n] = 5000; assert(R.validate(big));
