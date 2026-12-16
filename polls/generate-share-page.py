@@ -25,6 +25,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>{title} — Seth Mitzel Polls</title>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
