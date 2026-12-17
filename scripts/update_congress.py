@@ -177,6 +177,11 @@ def run_congress(n, current, log, now, legis, lis_map, current_ids, committees, 
             return None if age < 60 else 3
         if not inf.get('crs'):
             return 1 if age >= 1 else None
+        # A bill sitting with the President can be signed or vetoed any day; the weekly
+        # cadence left H.R. 185 showing "Sent to President" after its Dec 16, 2026 veto.
+        la = ((inf.get('latestAction') or {}).get('text') or '').lower()
+        if 'presented to president' in la:
+            return 1 if age >= 1 else None
         return 2 if age >= 7 else None
     order = sorted((p, k) for k in votes_by_bill for p in [need(k)] if p is not None)
     done = failed = 0
@@ -261,6 +266,20 @@ def run_congress(n, current, log, now, legis, lis_map, current_ids, committees, 
             rec['plainSummary'] = old['plainSummary']
             rec['plainWho'] = old.get('plainWho', '')
             rec['plainSourceHash'] = old['plainSourceHash']
+        # Status anti-regression: govinfo can lag a signing/veto by days. If the record
+        # already on disk carries a later latest action than today's official fetch,
+        # keep its status/latest action/steps instead of downgrading (e.g. Vetoed back
+        # to Sent to President) until the official record catches up.
+        _rank = ['Pending', 'Failed', 'Passed Senate', 'Passed House', 'Passed Congress',
+                 'Adopted', 'Sent to President', 'Vetoed', 'Became Law']
+        _old_la = (old.get('latestAction') or {}).get('actionDate', '')
+        _new_la = (rec.get('latestAction') or {}).get('actionDate', '')
+        if (_old_la > _new_la and old.get('status') in _rank and rec.get('status') in _rank
+                and _rank.index(old['status']) > _rank.index(rec['status'])):
+            rec['status'] = old['status']
+            rec['latestAction'] = old['latestAction']
+            rec['steps'] = {**steps, **(old.get('steps') or {})}
+            steps = rec['steps']
         write(base / 'bill' / f'{k}.json', rec)
         idx = {f: rec.get(f) for f in cc.INDEX_FIELDS}
         idx.update({'originChamber': rec['originChamber'], 'introduced': rec['introduced'],
