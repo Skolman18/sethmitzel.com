@@ -1,0 +1,28 @@
+name: Congress front-page photos
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/congress_photos.py", ".github/workflows/congress-photos.yml"]
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pillow
+      - name: Fetch public-domain photos from Wikimedia Commons
+        run: python scripts/congress_photos.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add assets/congress-photos congress/photos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Congress Tracker: front-page photos"
+            for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          fi
