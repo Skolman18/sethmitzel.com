@@ -1,0 +1,130 @@
+{
+ "capitol": {
+  "file": "assets/congress-photos/capitol.jpg",
+  "title": "Capitol Building Full View.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Capitol_Building_Full_View.jpg",
+  "license": "Public domain",
+  "credit": "Noclip",
+  "sig": "a8ae3e6239"
+ },
+ "house": {
+  "file": "assets/congress-photos/house.jpg",
+  "title": "House of Representatives Chamber in the United States Capitol building, undated (27603233240).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:House_of_Representatives_Chamber_in_the_United_States_Capitol_building,_undated_(27603233240).jpg",
+  "license": "No restrictions",
+  "credit": "DC Public Library Commons",
+  "sig": "7e7d0e736f"
+ },
+ "senate": {
+  "file": "assets/congress-photos/senate.jpg",
+  "title": "Flickr - USCapitol - Old Senate Chamber (1).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Flickr_-_USCapitol_-_Old_Senate_Chamber_(1).jpg",
+  "license": "Public domain",
+  "credit": "USCapitol",
+  "sig": "128d803328"
+ },
+ "whitehouse": {
+  "file": "assets/congress-photos/whitehouse.jpg",
+  "title": "Marine One Lands on the South Lawn of the White House (32522707937).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Marine_One_Lands_on_the_South_Lawn_of_the_White_House_(32522707937).jpg",
+  "license": "Public domain",
+  "credit": "The White House from Washington, DC",
+  "sig": "2d2ac4e755"
+ },
+ "defense": {
+  "file": "assets/congress-photos/defense.jpg",
+  "title": "US Navy 030926-F-2828D-405 Aerial view of the Pentagon.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:US_Navy_030926-F-2828D-405_Aerial_view_of_the_Pentagon.jpg",
+  "license": "Public domain",
+  "credit": "U.S. Navy photo",
+  "sig": "8846b80701"
+ },
+ "foreign": {
+  "file": "assets/congress-photos/foreign.jpg",
+  "title": "Exterior of the United States Department of State Harry S. Truman Building, Washington, D.C., spring 2024 - 15.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_the_United_States_Department_of_State_Harry_S._Truman_Building,_Washington,_D.C.,_spring_2024_-_15.jpg",
+  "license": "Public domain",
+  "credit": "U.S. Department of State",
+  "sig": "95ce73a2d4"
+ },
+ "trade": {
+  "file": "assets/congress-photos/trade.jpg",
+  "title": "Aerial photograph of the Port of Miami Container Port.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Aerial_photograph_of_the_Port_of_Miami_Container_Port.jpg",
+  "license": "Public domain",
+  "credit": "James R. Tourtellotte",
+  "sig": "f25322b561"
+ },
+ "health": {
+  "file": "assets/congress-photos/health.jpg",
+  "title": "NIH Clinical Center (29414704287).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:NIH_Clinical_Center_(29414704287).jpg",
+  "license": "Public domain",
+  "credit": "NIH Image Gallery from Bethesda, Maryland, USA",
+  "sig": "2b112196db"
+ },
+ "finance": {
+  "file": "assets/congress-photos/finance.jpg",
+  "title": "Eccles Building (26088200676).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Eccles_Building_(26088200676).jpg",
+  "license": "Public domain",
+  "credit": "Federalreserve",
+  "sig": "bc968a207b"
+ },
+ "agriculture": {
+  "file": "assets/congress-photos/agriculture.jpg",
+  "title": "Wheat harvest on the Palouse.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wheat_harvest_on_the_Palouse.jpg",
+  "license": "Public domain",
+  "credit": "Unknown authorUnknown author",
+  "sig": "dd3d2a58bc"
+ },
+ "energy": {
+  "file": "assets/congress-photos/energy.jpg",
+  "title": "High voltage transmission tower and lines. Auburn WA.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:High_voltage_transmission_tower_and_lines._Auburn_WA.jpg",
+  "license": "CC0",
+  "credit": "Ron Clausen",
+  "sig": "43c6682284"
+ },
+ "environment": {
+  "file": "assets/congress-photos/environment.jpg",
+  "title": "Wetland at Seedskadee National Wildlife Refuge (47727711251).jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Wetland_at_Seedskadee_National_Wildlife_Refuge_(47727711251).jpg",
+  "license": "Public domain",
+  "credit": "USFWS Mountain Prairie",
+  "sig": "25a1654a1d"
+ },
+ "lands": {
+  "file": "assets/congress-photos/lands.jpg",
+  "title": "Barns grand tetons.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Barns_grand_tetons.jpg",
+  "license": "Public domain",
+  "credit": "Jon Sullivan, PD Photo.",
+  "sig": "d950b5d6b2"
+ },
+ "law": {
+  "file": "assets/congress-photos/law.jpg",
+  "title": "Supreme Court from Library of Congress.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:Supreme_Court_from_Library_of_Congress.jpg",
+  "license": "CC0",
+  "credit": "Packer1028",
+  "sig": "18f0e5287a"
+ },
+ "science": {
+  "file": "assets/congress-photos/science.jpg",
+  "title": "The Earth seen from Apollo 17.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+  "license": "Public domain",
+  "credit": "NASA/Apollo 17 crew; taken by either Harrison Schmitt or Ron Evans",
+  "sig": "33bb302c34"
+ },
+ "emergency": {
+  "file": "assets/congress-photos/emergency.jpg",
+  "title": "FEMA - 44001 - Mobile Disaster Recovery Center in Nashville, TN.jpg",
+  "source": "https://commons.wikimedia.org/wiki/File:FEMA_-_44001_-_Mobile_Disaster_Recovery_Center_in_Nashville,_TN.jpg",
+  "license": "Public domain",
+  "credit": "David Fine",
+  "sig": "3afae26348"
+ }
+}
