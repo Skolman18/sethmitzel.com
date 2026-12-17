@@ -142,15 +142,16 @@ body.ct-page { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 v
 /* progress tracker */
 .ct-steps { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 26px 0 0; padding: 0; counter-reset: s; }
 .ct-steps li { position: relative; text-align: center; padding-top: 34px; font: 600 .9rem/1.25 var(--sans); color: var(--mute); }
-.ct-steps li::before { content: ""; position: absolute; top: 12px; left: -50%; right: 50%; height: 4px; background: var(--gray3); }
+.ct-steps li::before { content: ""; position: absolute; z-index: 0; top: 12px; left: -50%; right: 50%; height: 4px; background: var(--gray3); }
 .ct-steps li:first-child::before { display: none; }
-.ct-steps li::after { content: ""; position: absolute; top: 4px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--gray3); }
+.ct-steps li::after { content: ""; position: absolute; z-index: 1; top: 4px; left: calc(50% - 10px); width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--gray3); }
 .ct-steps li.done { color: var(--navy); }
 .ct-steps li.done::before { background: var(--navy); }
 .ct-steps li.done::after { background: var(--navy); border-color: var(--navy); box-shadow: inset 0 0 0 3px #fff; }
 .ct-steps li.cur { color: var(--navy); font-weight: 700; }
 .ct-steps li.cur::after { background: var(--gold); border-color: var(--navy); }
 .ct-steps li.bad { color: #6f3331; font-weight: 700; }
+.ct-steps li.bad::before { background: linear-gradient(90deg, var(--navy), #6f3331); }
 .ct-steps li.bad::after { background: #f4e3db; border-color: #6f3331; }
 
 .ct-bill { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; margin: 30px auto 56px; align-items: start; }
