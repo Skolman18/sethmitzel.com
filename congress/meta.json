@@ -5,18 +5,18 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-16T20:16Z",
- "lastSuccess": "2026-12-16T20:16Z",
+ "lastAttempt": "2026-12-17T14:47Z",
+ "lastSuccess": "2026-12-17T14:47Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
-  "bills": 558,
-  "withCrs": 481,
+  "bills": 570,
+  "withCrs": 491,
   "withPlain": 550,
-  "rollCalls": 1694,
-  "houseRolls": 726,
-  "senateRolls": 968,
+  "rollCalls": 1713,
+  "houseRolls": 740,
+  "senateRolls": 973,
   "members": 558,
   "becameLaw": 68
  },
@@ -98,7 +98,9 @@
    "hres1697",
    "hres1699",
    "hres1698",
-   "hres1696"
+   "hr11346",
+   "s6019",
+   "hres1704"
   ],
   "staleSummary": [
    "hr471",
@@ -191,7 +193,6 @@
    "hr6422",
    "hres1128",
    "hr7084",
-   "hr7613",
    "hr1689",
    "hr7959",
    "hr7567",
@@ -222,6 +223,7 @@
    "hr7128",
    "hr8897",
    "hr8595",
+   "hr9237",
    "hr4541",
    "hr8823",
    "hr1118",
@@ -247,9 +249,12 @@
    "hr9640",
    "hr3100",
    "hr185",
-   "s675"
+   "s675",
+   "s1353"
   ],
-  "noOfficialRecord": [],
+  "noOfficialRecord": [
+   "hres1704"
+  ],
   "statusNotes": [
    {
     "id": "s4668",
@@ -258,15 +263,38 @@
    {
     "id": "hconres126",
     "note": "A House roll call shows passage; the official action list does not yet"
+   },
+   {
+    "id": "hr11424",
+    "note": "A House roll call shows passage; the official action list does not yet"
+   },
+   {
+    "id": "hr1144",
+    "note": "A House roll call shows passage; the official action list does not yet"
+   },
+   {
+    "id": "hr7273",
+    "note": "A House roll call shows passage; the official action list does not yet"
    }
   ],
   "needsPlain": [
+   "hr7613",
    "s4668",
    "hr3978",
    "hr9612",
    "hr185",
    "hr1520",
-   "hr11373"
+   "hr11373",
+   "hres1696",
+   "s1353",
+   "hr11244",
+   "hr11424",
+   "hr1144",
+   "hr11158",
+   "hr11115",
+   "hjres152",
+   "hr4931",
+   "hr7273"
   ],
   "missingRolls": [],
   "senateRetrying": []
