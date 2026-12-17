@@ -1,6 +1,6 @@
 HC: Lane Kiffin
-OC: Joe Cox & Charlie Weis Jr.
-DC: Blake Baker & Chris Kiffin
+OC: Joe Cox
+DC: Chris Kiffin
 ST: Joe Houston
 Joe Cox | Tight Ends
 James Cregg | Run-Game Specialist - Offensive Line
@@ -9,11 +9,9 @@ Chris Kiffin | Linebackers
 Sterling Lucas | Defensive Line
 George McDonald | Passing Game Coordinator / Wide Receivers
 Jake Olsen | Safeties
-Kevin Peoples | Interior Defensive Line
 Corey Raymond | Secondary
 Kevin Smith | Assistant Head Coach / Running Backs
 Lou Spanos | Assistant Defensive Line / Pass Rush Specialist
-Dane Stevens | Quarterbacks
 Eric Wolford | Offensive Line
 Ed Orgeron | Special Assistant to Recruiting and Defense
 Cason Bicknell | Special Teams Analyst
