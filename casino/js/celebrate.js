@@ -112,13 +112,24 @@ function coins(canvas, level, wrap, calm) {
   g.scale(dpr, dpr);
   const size = Math.max(12, Math.min(W, H) / 32);
   const list = [];
-  const burst = [40, 70, 110][level - 1], rain = [50, 100, 190][level - 1];
-  for (let i = 0; i < burst; i++) {
-    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.9, v = H * (1 + Math.random());
-    list.push({ x: W / 2, y: H * 0.55, vx: Math.cos(a) * v * 0.65, vy: Math.sin(a) * v, delay: Math.random() * 0.3 });
+  const L = level - 1;
+  // The payout: jets of coins and bills shooting up out of the bottom, like a machine paying out.
+  const jets = level >= 2 ? [[W / 2, 0], [W * 0.08, 0.55], [W * 0.92, -0.55]] : [[W / 2, 0]];
+  const shots = [70, 120, 180][L], spray = [1.2, 1.7, 2.3][L];
+  for (let i = 0; i < shots; i++) {
+    const [jx, lean] = jets[i % jets.length];
+    const a = -Math.PI / 2 + lean + (Math.random() - 0.5) * 0.7, v = H * (1.25 + Math.random() * 0.6);
+    list.push({ kind: Math.random() < 0.28 ? 'bill' : 'coin', x: jx + (Math.random() - 0.5) * 30, y: H + size,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v, delay: Math.pow(Math.random(), 1.3) * spray });
   }
-  for (let i = 0; i < rain; i++) list.push({ x: Math.random() * W, y: -size * 2 - Math.random() * H * 0.5, vx: (Math.random() - 0.5) * 70, vy: H * (0.1 + Math.random() * 0.35), delay: 0.2 + Math.random() * (1.4 + level * 0.6) });
-  for (const c of list) { c.spin = 4 + Math.random() * 9; c.phase = Math.random() * 6.28; c.r = size * (0.7 + Math.random() * 0.6); }
+  // Then it rains: bills flutter down among the coins.
+  const rain = [40, 80, 150][L];
+  for (let i = 0; i < rain; i++) list.push({ kind: Math.random() < 0.4 ? 'bill' : 'coin', x: Math.random() * W, y: -size * 3 - Math.random() * H * 0.4,
+    vx: (Math.random() - 0.5) * 70, vy: H * (0.08 + Math.random() * 0.3), delay: 0.5 + Math.random() * (1.4 + level * 0.6) });
+  for (const c of list) {
+    c.spin = 4 + Math.random() * 9; c.phase = Math.random() * 6.28; c.r = size * (0.7 + Math.random() * 0.6);
+    c.rot = Math.random() * 6.28; c.vr = (Math.random() - 0.5) * 6; c.sway = Math.random() * 6.28;
+  }
   const t0 = performance.now();
   let last = t0;
   const frame = (now) => {
@@ -129,9 +140,16 @@ function coins(canvas, level, wrap, calm) {
     let live = 0;
     for (const c of list) {
       if (age < c.delay) { live++; continue; }
-      c.vy += H * 1.15 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.phase += c.spin * dt;
-      if (c.y > H + c.r * 2) continue;
+      if (c.kind === 'bill') {
+        // paper: heavy air drag, a slow tumble and a side-to-side sway once it starts falling
+        c.vy += H * 1.15 * dt; c.vx *= Math.pow(0.35, dt);
+        if (c.vy > H * 0.22) c.vy = H * 0.22;
+        c.sway += dt * 3; c.rot += c.vr * dt;
+        c.x += (c.vx + (c.vy > 0 ? Math.sin(c.sway) * 60 : 0)) * dt; c.y += c.vy * dt;
+      } else { c.vy += H * 1.15 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.phase += c.spin * dt; }
+      if (c.y > H + c.r * 4 && c.vy > 0) continue;
       live++;
+      if (c.kind === 'bill') { bill(g, c, size); continue; }
       const sx = Math.abs(Math.cos(c.phase)) * c.r + 1.5;
       const grad = g.createLinearGradient(c.x - sx, c.y - c.r, c.x + sx, c.y + c.r);
       grad.addColorStop(0, '#fff6cc'); grad.addColorStop(0.45, '#e8b94a'); grad.addColorStop(1, '#8a6420');
@@ -143,4 +161,15 @@ function coins(canvas, level, wrap, calm) {
     if (live) requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+// A banknote, foreshortened as it tumbles.
+function bill(g, c, size) {
+  const w = size * 2.5, h = size * 1.15 * (0.25 + 0.75 * Math.abs(Math.cos(c.rot * 0.7)));
+  g.save(); g.translate(c.x, c.y); g.rotate(c.rot);
+  g.fillStyle = '#5fa86f'; g.fillRect(-w / 2, -h / 2, w, h);
+  g.strokeStyle = '#2f6b3d'; g.lineWidth = 1.2; g.strokeRect(-w / 2 + 2, -h / 2 + 2, w - 4, Math.max(0, h - 4));
+  g.fillStyle = '#c9e6c4'; g.beginPath(); g.ellipse(0, 0, w * 0.18, h * 0.32, 0, 0, Math.PI * 2); g.fill();
+  if (h > size * 0.6) { g.fillStyle = '#1f4f2c'; g.font = `700 ${Math.round(h * 0.5)}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 1); }
+  g.restore();
 }

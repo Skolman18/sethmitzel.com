@@ -289,7 +289,7 @@ function drawChips(winners = null) {
   const total = Object.values(bets).reduce((a, b) => a + b, 0);
   tween($('bet-total'), total, 300);
   const empty = total === 0;
-  $('spin').disabled = spinning || empty;
+  $('spin').disabled = !spinning && empty;   // while the ball rolls, Spin skips to the number
   $('undo').disabled = spinning || !undoStack.length;
   $('clear').disabled = spinning || empty;
   $('rebet').disabled = spinning || !lastBets || !empty;
@@ -412,8 +412,15 @@ function drawHistory() {
 }
 
 // ---------- spin ----------
+// A second click on Spin (a double-click) skips straight to the number.
+function skipSpin() {
+  if (!spinAnim) return;
+  spinAnim.plan.clacks.forEach((c) => { c.done = true; });
+  spinAnim.t0 = performance.now() - spinAnim.plan.total * 1000;
+}
 $('spin').addEventListener('click', async () => {
-  if (spinning || settledView) return;
+  if (spinning) { skipSpin(); return; }
+  if (settledView) return;
   const total = tableTotal();
   const err = validate(bets);
   if (!total) return;
@@ -428,8 +435,12 @@ $('spin').addEventListener('click', async () => {
   persist({ pending: { bets: placed, n, boost } });
   setResult('No more bets', null, 'The ball is in play.');
   const landed = throwBall(n);
-  if (boost.numbers.length) setTimeout(() => showLucky(boost), 1100);
+  $('spin').textContent = 'Skip';
+  let luckyShown = false;
+  const luckyTimer = boost.numbers.length ? setTimeout(() => { luckyShown = true; showLucky(boost); }, 1100) : 0;
   await landed;
+  $('spin').textContent = 'Spin';
+  if (boost.numbers.length && !luckyShown) { clearTimeout(luckyTimer); showLucky(boost); }
   const r = settle(placed, n, boost);
   const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(n)}`);
   history.unshift(n); history = history.slice(0, 60);
