@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/update_congress.py", "scripts/congress_*.py", "scripts/tests/test_congress.py", ".github/workflows/update-congress.yml"]
+    paths: ["scripts/update_congress.py", "scripts/congress_*.py", "!scripts/congress_live.py", "!scripts/congress_photos.py", "scripts/tests/test_congress.py", ".github/workflows/update-congress.yml"]
 permissions:
   contents: write
 concurrency:
@@ -39,8 +39,7 @@ jobs:
           git add congress shot-congress.png 2>/dev/null || git add congress
           if ! git diff --cached --quiet; then
             git commit -m "Update Congress bills"
-            git pull --rebase
-            git push
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i*5)); done
           fi
       - name: Build past Congresses (one time, resumes if cut short)
         continue-on-error: true
@@ -55,6 +54,5 @@ jobs:
           git add congress
           if ! git diff --cached --quiet; then
             git commit -m "Congress Tracker: archive data"
-            git pull --rebase
-            git push
+            for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep $((i*5)); done
           fi
