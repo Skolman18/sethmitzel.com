@@ -50,7 +50,8 @@
   function billPhoto(b) {
     const vets = (b.subjects || []).some(s => /veteran/i.test(s)) ? 'veterans' : '';
     const ch = ((b.headline || {}).chamber || b.originChamber || '').toLowerCase();
-    return photoFor([vets, AREA[b.policyArea], ch === 'house' || ch === 'senate' ? ch : '', 'capitol', 'house', 'senate']);
+    const wh = ['Became Law', 'Vetoed', 'Sent to President', 'Passed Congress'].includes(b.status) ? 'whitehouse' : '';
+    return photoFor([vets, AREA[b.policyArea], wh, ch === 'house' || ch === 'senate' ? ch : '', 'capitol', 'house', 'senate', 'whitehouse']);
   }
   function img(p, cls, alt) {
     if (!p) return `<div class="cf-ph ${cls || ''} cf-ph-none" aria-hidden="true"><span>U.S. Congress</span></div>`;
@@ -78,7 +79,11 @@
       case 'Vetoed': return `President Vetoes ${s}`;
       case 'Sent to President': return `Congress Sends ${s} to the President`;
       case 'Passed Congress': return /conres/.test(b.type) ? `Congress Approves ${s}` : `Congress Sends ${s} to the President`;
-      case 'Failed': return withTally(`${ch} Votes Down ${s}`);
+      case 'Failed': {
+        // more yeas than nays but still failed = it needed two-thirds (suspension, veto override) or 60 votes
+        const t = h.total || {};
+        return withTally(t.yea > t.nay ? `${s} Falls Short in the ${ch}` : `${ch} Votes Down ${s}`);
+      }
       case 'Adopted': return withTally(`${ch} Adopts ${s}`);
       case 'Passed House': case 'Passed Senate': return withTally(`${b.status.replace('Passed ', '')} Passes ${s}`);
       default: return `${ch} Votes on ${s}`;

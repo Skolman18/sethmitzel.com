@@ -32,6 +32,8 @@ BAD = re.compile(r'(map|logo|seal|flag of|diagram|chart|poster|painting|drawing|
                  r'illustration|stereograph|postcard|19\d\d|18\d\d|nara|lccn|portrait|official photo|'
                  r'\.djvu|\.pdf|\.ogg|\.ogv|\.webm|\.tif|\.svg|\.gif)', re.I)
 
+# Topics without a good public-domain photo (education, transportation, labor, sports, taxes,
+# immigration, crime, veterans, housing) fall back to a chamber or Capitol photo on the page.
 # topic -> how to find it. "must" words (any) have to appear in the file title.
 TOPICS = {
     'capitol':     {'pin': 'File:Capitol Building Full View.jpg'},
@@ -43,23 +45,14 @@ TOPICS = {
     'foreign':     {'q': ['Harry S Truman Building State Department', 'State Department building Washington'], 'must': ['truman', 'state department']},
     'trade':       {'q': ['container ship port cranes cargo', 'Port of Long Beach container terminal'], 'must': ['port', 'container', 'cargo']},
     'health':      {'q': ['National Institutes of Health Clinical Center', 'NIH Clinical Center Bethesda'], 'must': ['nih', 'national institutes', 'clinical center']},
-    'taxes':       {'pins': ['File:United States Treasury building 2023.jpg', 'File:Treasury Building, Washington, D.C. 2012.JPG'], 'q': ['Treasury Building Washington', 'United States Treasury Department building'], 'must': ['treasury']},
     'finance':     {'q': ['Marriner S. Eccles Federal Reserve Board Building', 'Federal Reserve building Washington'], 'must': ['eccles', 'federal reserve']},
     'agriculture': {'pin': 'File:Wheat harvest on the Palouse.jpg'},
-    'immigration': {'q': ['CBP officers port of entry inspection', 'U.S. Customs and Border Protection port of entry', 'naturalization ceremony oath citizens'], 'must': ['port of entry', 'naturalization', 'cbp']},
     'energy':      {'q': ['wind turbines farm Department of Energy', 'high voltage transmission lines', 'oil pump jack'], 'must': ['wind', 'transmission', 'power', 'pump']},
     'environment': {'q': ['national wildlife refuge wetland Fish and Wildlife Service', 'river forest Forest Service'], 'must': ['refuge', 'wetland', 'river', 'forest']},
     'lands':       {'q': ['Grand Teton National Park NPS', 'Yellowstone National Park NPS photo'], 'must': ['national park', 'teton', 'yellowstone']},
-    'crime':       {'pins': ['File:J. Edgar Hoover Building, Washington, D.C., January 7, 2017.jpg'], 'q': ['J. Edgar Hoover Building FBI headquarters', 'Robert F. Kennedy Department of Justice Building'], 'must': ['fbi', 'hoover building', 'justice']},
     'law':         {'pins': ['File:Flickr - USCapitol - Supreme Court Building.jpg', 'File:US Supreme Court.jpg'], 'q': ['United States Supreme Court Building', 'Supreme Court building Washington front'], 'must': ['supreme court']},
-    'education':   {'q': ['classroom students teacher', 'school students classroom learning', 'high school building students'], 'must': ['classroom', 'school', 'student', 'teacher']},
-    'transport':   {'q': ['interstate highway', 'highway interchange aerial', 'freeway traffic'], 'must': ['highway', 'interstate', 'interchange', 'freeway', 'i-']},
     'science':     {'pin': 'File:The Earth seen from Apollo 17.jpg'},
-    'veterans':    {'pins': ['File:Arlington National Cemetery gravestones with various "Emblems of Belief" on government headstones and markers - 5.jpg'], 'q': ['Arlington National Cemetery headstones', 'Arlington National Cemetery graves rows'], 'must': ['arlington']},
     'emergency':   {'q': ['FEMA disaster recovery flooding', 'FEMA hurricane damage response'], 'must': ['fema']},
-    'housing':     {'q': ['housing development homes HUD', 'residential neighborhood houses', 'suburban housing aerial'], 'must': ['housing', 'homes', 'houses', 'neighborhood', 'residential', 'suburb']},
-    'labor':       {'q': ['Frances Perkins Building', 'workers factory manufacturing', 'construction workers'], 'must': ['perkins', 'labor', 'worker', 'factory', 'manufactur']},
-    'sports':      {'q': ['football stadium', 'college football game stadium', 'athletics track stadium'], 'must': ['stadium', 'football', 'field']},
 }
 
 

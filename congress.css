@@ -563,10 +563,9 @@ a.ct-stat:hover b { text-decoration: underline; }
 .cf-checked { margin: 0; font-size: .72rem; color: var(--mute); }
 
 /* photo cards */
-.cf-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 22px 0; border-bottom: 1px solid var(--line); }
-.cf-card { padding: 0 18px; border-left: 1px solid var(--line); }
-.cf-card:first-child { padding-left: 0; border-left: 0; }
-.cf-card:last-child { padding-right: 0; }
+.cf-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 36px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.cf-card { position: relative; }
+.cf-card + .cf-card::before { content: ""; position: absolute; left: -18px; top: 0; bottom: 0; border-left: 1px solid var(--line); }
 .cf-card .cf-ph { margin-bottom: 10px; }
 .cf-card h3 { margin: 0; font: 700 1.02rem/1.3 var(--serif); color: var(--ink); }
 
@@ -591,9 +590,8 @@ a.ct-stat:hover b { text-decoration: underline; }
   .cf-center { grid-column: 1 / -1; order: -1; padding: 0 0 22px; margin-bottom: 22px; border-bottom: 1px solid var(--line); }
   .cf-left { padding-right: 18px; }
   .cf-right { padding-left: 18px; }
-  .cf-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 0; }
-  .cf-card:nth-child(odd) { padding-left: 0; border-left: 0; }
-  .cf-card:nth-child(even) { padding-right: 0; }
+  .cf-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cf-card:nth-child(odd)::before { display: none; }
 }
 @media (max-width: 640px) {
   .cf-dateline { font-size: .7rem; }
@@ -603,7 +601,9 @@ a.ct-stat:hover b { text-decoration: underline; }
   .cf-center { order: -2; }
   .cf-lead-hl { font-size: 1.55rem; }
   .cf-cards { grid-template-columns: minmax(0, 1fr); }
-  .cf-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding: 0 0 14px !important; border: 0; border-bottom: 1px solid var(--line); }
+  .cf-cards { gap: 14px; }
+  .cf-card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 0 12px; padding: 0 0 14px; border-bottom: 1px solid var(--line); }
+  .cf-card::before { display: none; }
   .cf-card > a { grid-row: span 3; }
   .cf-card .cf-ph { margin: 0; }
   .cf-bottom { grid-template-columns: minmax(0, 1fr); }

@@ -134,37 +134,5 @@
   "license": "Public domain",
   "credit": "Architect of the Capitol",
   "sig": "18155a7df4"
- },
- "education": {
-  "file": "assets/congress-photos/education.jpg",
-  "title": "Aviano high school students go back to in person learning (6521135).jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Aviano_high_school_students_go_back_to_in_person_learning_(6521135).jpg",
-  "license": "Public domain",
-  "credit": "Airman Daekwon Stith",
-  "sig": "db2d4ce2a6"
- },
- "transport": {
-  "file": "assets/congress-photos/transport.jpg",
-  "title": "Interstate Highway System.webp",
-  "source": "https://commons.wikimedia.org/wiki/File:Interstate_Highway_System.webp",
-  "license": "CC0",
-  "credit": "Wikideas1",
-  "sig": "cf81d06d1d"
- },
- "labor": {
-  "file": "assets/congress-photos/labor.jpg",
-  "title": "A break for the construction workers at the Rokin at the building site of the future metro station underground; free photo of Amsterdam streets by Fons Heijnsbroek, 2007.jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:A_break_for_the_construction_workers_at_the_Rokin_at_the_building_site_of_the_future_metro_station_underground;_free_photo_of_Amsterdam_streets_by_Fons_Heijnsbroek,_2007.jpg",
-  "license": "CC0",
-  "credit": "Fons Heijnsbroek",
-  "sig": "981d861500"
- },
- "sports": {
-  "file": "assets/congress-photos/sports.jpg",
-  "title": "Sydney Football Stadium DSS Women's World Cup (53122778469).jpg",
-  "source": "https://commons.wikimedia.org/wiki/File:Sydney_Football_Stadium_DSS_Women%27s_World_Cup_(53122778469).jpg",
-  "license": "Public domain",
-  "credit": "Diplomatic Security Service from Washington, D.C., United States of America",
-  "sig": "9953ef20d4"
  }
 }
