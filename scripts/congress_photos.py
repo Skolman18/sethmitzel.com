@@ -76,7 +76,7 @@ def get(url, tries=4):
 
 
 def api(**params):
-    params.update(format='json', formatversion='2', maxlag='5')
+    params.update(action='query', format='json', formatversion='2', maxlag='5')
     url = API + '?' + urllib.parse.urlencode(params)
     for i in range(4):
         raw = get(url)
@@ -141,7 +141,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     meta = json.loads(META.read_text()) if META.exists() else {}
     only = set(sys.argv[1:])
+    t0 = time.time()
     for topic, spec in TOPICS.items():
+        if time.time() - t0 > 600:
+            print('time budget used up; the rest will be fetched on the next run')
+            break
         sig = hashlib.sha1(json.dumps(spec, sort_keys=True).encode()).hexdigest()[:10]
         f = OUT / f'{topic}.jpg'
         if not only and f.exists() and meta.get(topic, {}).get('sig') == sig:
@@ -166,6 +170,7 @@ def main():
         meta[topic] = {'file': f'assets/congress-photos/{topic}.jpg', 'title': c['title'][5:], 'source': c['page'],
                        'license': c['license'], 'credit': re.sub(r'\s+', ' ', who), 'sig': sig}
         print(f'  -> {c["title"]} ({c["license"]})')
+        META.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
         time.sleep(1)
     META.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
 

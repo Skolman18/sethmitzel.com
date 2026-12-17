@@ -9,7 +9,7 @@ permissions:
 jobs:
   photos:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,6 +18,7 @@ jobs:
       - name: Fetch public-domain photos from Wikimedia Commons
         run: python scripts/congress_photos.py
       - name: Commit
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
