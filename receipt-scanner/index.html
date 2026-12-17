@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Keep this site out of Google and other search engines. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Tax Check — Seth Mitzel</title>
+<meta name="description" content="Scan a receipt and see if the right North Dakota sales tax was charged, or work out what the tax should be.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121311" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tax Check">
+<meta name="format-detection" content="telephone=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="back" href="../" aria-label="Back to SethMitzel.com">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span>SethMitzel.com</span>
+    </a>
+    <h1>Tax Check</h1>
+    <p class="tag">Was the right North Dakota sales tax charged?</p>
+  </header>
+
+  <main>
+    <!-- ============ SCAN ============ -->
+    <section class="view" id="view-scan" aria-labelledby="t-scan">
+      <h2 class="sr" id="t-scan">Scan a receipt</h2>
+
+      <div class="scan-start" id="scanStart">
+        <label class="scan-btn">
+          <input type="file" accept="image/*" capture="environment" id="camInput">
+          <span class="scan-ring">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 16v-4a4 4 0 0 1 4-4h4M32 8h4a4 4 0 0 1 4 4v4M40 32v4a4 4 0 0 1-4 4h-4M16 40h-4a4 4 0 0 1-4-4v-4"/><path d="M15 20h18M15 25h18M15 30h11"/></svg>
+          </span>
+          <span class="scan-label">Scan a receipt</span>
+          <span class="scan-sub">Receipt or invoice, flat and in good light</span>
+        </label>
+        <label class="ghost-btn">
+          <input type="file" accept="image/*" id="libInput">
+          Choose a photo instead
+        </label>
+        <p class="fine">The photo is read right here on your phone. It isn't uploaded anywhere.</p>
+      </div>
+
+      <div class="reading" id="reading" hidden>
+        <div class="reading-photo"><img id="readingImg" alt=""><i class="beam"></i></div>
+        <p class="reading-text" id="readingText">Reading the receipt…</p>
+        <div class="bar"><i id="readingBar"></i></div>
+      </div>
+
+      <div id="scanResult" hidden>
+        <div class="photo-strip">
+          <img id="thumb" alt="Your receipt">
+          <div>
+            <b id="storeName">Receipt</b>
+            <span id="readNote">Check what we read and fix anything that's off.</span>
+          </div>
+          <button class="link-btn" type="button" id="rescan">New scan</button>
+        </div>
+        <div data-form="scan"></div>
+        <details class="raw">
+          <summary>What the scanner read</summary>
+          <pre id="rawText"></pre>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ CALCULATE ============ -->
+    <section class="view" id="view-calc" aria-labelledby="t-calc" hidden>
+      <h2 class="sr" id="t-calc">Work out the tax</h2>
+      <div data-form="calc"></div>
+    </section>
+
+    <!-- ============ HISTORY ============ -->
+    <section class="view" id="view-history" aria-labelledby="t-hist" hidden>
+      <h2 class="sec-title" id="t-hist">Past checks</h2>
+      <p class="fine">Saved on this phone only.</p>
+      <ul class="history" id="historyList"></ul>
+      <p class="empty" id="historyEmpty">Nothing yet. Scan a receipt or work out a tax and it shows up here.</p>
+      <button class="ghost-btn danger" type="button" id="clearHistory" hidden>Clear all</button>
+    </section>
+
+    <p class="source" id="sourceNote"></p>
+  </main>
+
+  <nav class="tabs" aria-label="Tax Check">
+    <button type="button" data-tab="scan" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 10h8M8 14h5"/></svg>
+      <span>Scan</span>
+    </button>
+    <button type="button" data-tab="calc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg>
+      <span>Calculate</span>
+    </button>
+    <button type="button" data-tab="history">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4v4h4"/><path d="M12 8v4.5l3 2"/></svg>
+      <span>History</span>
+    </button>
+  </nav>
+</div>
+
+<!-- The check form (one copy for Scan, one for Calculate). -->
+<template id="formTpl">
+  <article class="verdict" data-v="empty" aria-live="polite">
+    <div class="v-head">
+      <span class="v-icon" aria-hidden="true"></span>
+      <div>
+        <p class="v-kicker"></p>
+        <p class="v-title"></p>
+      </div>
+    </div>
+    <div class="v-big">
+      <div><span>Should be</span><b class="v-expected">—</b></div>
+      <div class="v-charged-wrap"><span>Charged</span><b class="v-charged">—</b></div>
+    </div>
+    <ul class="v-lines"></ul>
+    <p class="v-explain"></p>
+    <ul class="v-notes"></ul>
+  </article>
+
+  <div class="card form">
+    <label class="field">
+      <span>Taxable amount <em class="amt-hint">before tax</em></span>
+      <div class="money"><i>$</i><input type="text" inputmode="decimal" autocomplete="off" name="amount" placeholder="0.00"></div>
+    </label>
+
+    <label class="field charged-field">
+      <span>Tax charged <em>optional</em></span>
+      <div class="money"><i>$</i><input type="text" inputmode="decimal" autocomplete="off" name="charged" placeholder="0.00"></div>
+    </label>
+
+    <div class="field">
+      <span>Where you bought it</span>
+      <button type="button" class="picker" name="place">
+        <span class="picker-val">Pick a town or county</span>
+        <span class="picker-from"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="link-btn locate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+        Use where I am now
+      </button>
+    </div>
+
+    <label class="field">
+      <span>Date of purchase</span>
+      <input type="date" name="date" class="date">
+    </label>
+
+    <div class="field">
+      <span>What you bought</span>
+      <div class="cats" role="radiogroup" aria-label="What you bought"></div>
+    </div>
+
+    <p class="total-line" hidden><span>Receipt total</span><b class="receipt-total"></b></p>
+    <button type="button" class="primary save">Save to history</button>
+  </div>
+</template>
+
+<!-- Location sheet -->
+<div class="sheet-back" id="sheetBack" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h3 id="sheetTitle">Where did you buy it?</h3>
+    <button type="button" class="link-btn" id="sheetClose">Done</button>
+  </div>
+  <div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input type="search" id="sheetSearch" placeholder="Search towns and counties, or a ZIP" autocomplete="off" enterkeyhint="search">
+  </div>
+  <p class="sheet-hint" id="sheetHint"></p>
+  <ul class="places" id="placeList"></ul>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="tax.js?v=1"></script>
+<script src="parse.js?v=1"></script>
+<script src="vendor/tesseract/tesseract.min.js" defer></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
