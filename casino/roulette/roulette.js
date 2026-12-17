@@ -1,5 +1,7 @@
 import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
-import { unlock } from '../js/sound.js';
+import * as sound from '../js/sound.js';
+const { unlock } = sound;
+const clack = (g) => sound.clack?.(g);
 import { celebrate } from '../js/celebrate.js';
 import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsOn, label, spin, settle, validate, drawBoost, asBoost } from './engine.js';
 
@@ -7,7 +9,6 @@ const GAME = 'roulette';
 const SAVE = 'mitzel-casino:roulette:v1';
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 mountBar({ root: '../', title: 'Roulette', sound: true });
 
@@ -94,21 +95,23 @@ function buildWheel() {
 const { rotor, ball, pockets } = buildWheel();
 
 // Wheel motion: the rotor always turns; a spin speeds it up and throws the ball.
+// The ball's path is planned relative to the rotor, in three acts:
+//   1. it rides the outer track for about six seconds, slowing all the while,
+//   2. it loses speed, drops off the track and clacks over the diamonds,
+//   3. it bounces across a few pockets, each hop smaller, and settles.
 let wheelAngle = Math.random() * 360, wheelSpeed = 14, ballRel = 0, ballR = 172, ballShown = false;
-let spinAnim = null; // { t0, dur, rel0, rel1, resolve }
-const IDLE = 14;
+let spinAnim = null; // { t0, plan, resolve }
+const IDLE = 14, TRACK = 172, FLOOR = 120;
 function frame(now) {
   const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
-  wheelSpeed += (IDLE - wheelSpeed) * (1 - Math.exp(-dt * 0.55));
+  wheelSpeed += (IDLE - wheelSpeed) * (1 - Math.exp(-dt * 0.3));
   wheelAngle = (wheelAngle + wheelSpeed * dt) % 360;
   if (spinAnim) {
-    const p = Math.min(1, (now - spinAnim.t0) / spinAnim.dur);
-    const q = Math.min(1, p / 0.84);
-    const e = 1 - Math.pow(1 - q, 3);
-    ballRel = spinAnim.rel0 + (spinAnim.rel1 - spinAnim.rel0) * e;
-    if (p < 0.5) ballR = 172;
-    else { const d = Math.min(1, (p - 0.5) / 0.3); ballR = 172 - 52 * d + Math.abs(Math.sin(d * Math.PI * 3)) * 9 * (1 - d); }
-    if (p >= 1) { ballR = 120; ballRel = spinAnim.rel1; const r = spinAnim.resolve; spinAnim = null; r(); }
+    const t = (now - spinAnim.t0) / 1000;
+    const pos = spinAnim.plan.at(t);
+    ballRel = pos.rel; ballR = pos.r;
+    for (const c of spinAnim.plan.clacks) if (!c.done && t >= c.t) { c.done = true; clack(c.g); }
+    if (pos.done) { const r = spinAnim.resolve; spinAnim = null; r(); }
   }
   rotor.setAttribute('transform', `rotate(${wheelAngle})`);
   if (ballShown) {
@@ -124,17 +127,77 @@ function callNumber(n) {
   if (n == null) { c.classList.remove('on'); return; }
   c.textContent = name(n); c.dataset.color = color(n); c.classList.add('on');
 }
+
+// Plan a throw that ends in pocket i. Returns { at(t) -> {rel, r, done}, clacks, total }.
+function planThrow(i, rel0) {
+  const target = i * A;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  // Where the ball first lands: a few pockets before the winner (it travels toward lower rel).
+  const H = 3 + Math.floor(Math.random() * 3);            // 3..5 pockets out
+  const m = 1 + Math.floor(Math.random() * (H - 1));      // second landing
+  const k = pick([1, -1, 1, 2 <= m ? 2 : 1]);             // third: sometimes kicks back past it
+  const stops = [H, m, k, 0];
+  // Act 1+2: the roll. Speed relative to the rotor eases from v0 down to v1 over T1 seconds.
+  const T1 = 6.4, P = 1.7, v1 = -55;
+  let S = (target + H * A) - rel0;
+  S = ((S % 360) + 360) % 360 - 360;                      // in (-360, 0]
+  const want = (-720 - v1) * T1 / (P + 1) + v1 * T1;      // what a v0 near -720 would cover
+  S += -360 * Math.max(0, Math.round((S - want) / 360));
+  const v0 = (S - v1 * T1) * (P + 1) / T1 + v1;
+  const K = (v0 - v1) * T1 / (P + 1);
+  const DROP = 1.25;                                      // last seconds of the roll: off the track
+  const clacks = [];
+  const dropAt = T1 - DROP;
+  // Diamonds: two or three knocks on the way down.
+  const knocks = [0.22, 0.5, 0.78].filter(() => Math.random() < 0.85);
+  for (const f of knocks) clacks.push({ t: dropAt + f * DROP, g: 0.7 });
+  // Act 3: the hops.
+  const hops = [];
+  const durs = [0.52, 0.4, 0.3, 0.22], highs = [15, 9, 5, 2.4];
+  let t = T1;
+  for (let h = 1; h < stops.length; h++) {
+    const d = durs[h - 1];
+    hops.push({ t0: t, d, a: target + stops[h - 1] * A, b: target + stops[h] * A, hi: highs[h - 1] });
+    t += d;
+    clacks.push({ t, g: 1 - h * 0.2 });
+  }
+  clacks.push({ t: T1, g: 1 });                           // first landing
+  const SETTLE = 0.45, total = t + SETTLE;
+  function at(t) {
+    if (t <= T1) {
+      const u = Math.max(0, t) / T1;
+      const rel = rel0 + v1 * t + K * (1 - Math.pow(1 - u, P + 1));
+      let r = TRACK;
+      if (t > dropAt) {
+        const d = (t - dropAt) / DROP;
+        const fall = d * d * (3 - 2 * d);                 // smoothstep off the track
+        r = Math.min(TRACK, TRACK - (TRACK - 128) * fall + Math.abs(Math.sin(d * Math.PI * 3)) * 6 * (1 - d));
+      }
+      return { rel, r, done: false };
+    }
+    for (let h = 0; h < hops.length; h++) {
+      const hp = hops[h];
+      if (t <= hp.t0 + hp.d) {
+        const u = (t - hp.t0) / hp.d;
+        const base = h === 0 ? 128 + (FLOOR - 128) * u : FLOOR;
+        return { rel: hp.a + (hp.b - hp.a) * u, r: base + hp.hi * Math.sin(Math.PI * u), done: false };
+      }
+    }
+    // Settling: a last tiny rattle in the pocket.
+    const u = Math.min(1, (t - (total - SETTLE)) / SETTLE);
+    return { rel: target + Math.sin(u * Math.PI * 4) * 1.2 * (1 - u), r: FLOOR, done: u >= 1 };
+  }
+  return { at, clacks, total };
+}
+
 function throwBall(n) {
   callNumber(null);
   const i = WHEEL.indexOf(n);
-  const target = i * A;
   const rel0 = ballShown ? ballRel : 180 + Math.random() * 180;
-  let rel1 = target;
-  while (rel1 > rel0 - 360 * 5) rel1 -= 360;   // the ball runs the other way, five-plus laps
   ballShown = true;
-  wheelSpeed = 120;
-  const dur = reduced ? 900 : 6200;
-  return new Promise((resolve) => { spinAnim = { t0: performance.now(), dur, rel0, rel1, resolve }; });
+  wheelSpeed = 95;
+  const plan = planThrow(i, rel0);
+  return new Promise((resolve) => { spinAnim = { t0: performance.now(), plan, resolve }; });
 }
 
 // ---------- the layout ----------
@@ -365,7 +428,7 @@ $('spin').addEventListener('click', async () => {
   persist({ pending: { bets: placed, n, boost } });
   setResult('No more bets', null, 'The ball is in play.');
   const landed = throwBall(n);
-  if (boost.numbers.length) setTimeout(() => showLucky(boost), reduced ? 100 : 1100);
+  if (boost.numbers.length) setTimeout(() => showLucky(boost), 1100);
   await landed;
   const r = settle(placed, n, boost);
   const net = wallet.settle(GAME, r.returned, r.staked, `Ball landed on ${name(n)}`);

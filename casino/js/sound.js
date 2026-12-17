@@ -98,3 +98,21 @@ export function tick(delay = 0) {
   v.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
   o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + 0.05);
 }
+// The ball clacking off a diamond or a pocket fret: a short, hard, woody knock.
+export function clack(gain = 1) {
+  if (!soundOn() || !ctx) return;
+  const t = ctx.currentTime;
+  const len = Math.floor(ctx.sampleRate * 0.03);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+  const n = ctx.createBufferSource(); n.buffer = buf;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2600 + Math.random() * 900; f.Q.value = 3;
+  const v = ctx.createGain(); v.gain.value = 0.5 * gain;
+  n.connect(f).connect(v).connect(ctx.destination); n.start(t);
+  const o = ctx.createOscillator(), og = ctx.createGain();
+  o.type = 'triangle'; o.frequency.value = 900 + Math.random() * 300;
+  og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(0.12 * gain, t + 0.002);
+  og.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(og).connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+}
