@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keep this site out of Google and other search engines, like the rest of sethmitzel.com. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+  <title>ND Sales Tax Watch — North Dakota local sales tax changes, in plain English</title>
+  <meta name="description" content="Unofficial plain-English guide to North Dakota sales and use tax: upcoming local rate changes, a rate lookup for every city and county with a local tax, and short guides. Every fact links to its official source.">
+  <meta name="theme-color" content="#f2eee6">
+  <link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='19' text-anchor='middle' fill='%23f2eee6'%3E%25%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="notice">Unofficial site. Not the ND Office of State Tax Commissioner. Not tax advice.</p>
+
+  <header class="masthead">
+    <div class="masthead__row">
+      <a class="wordmark" href="#top" aria-label="ND Sales Tax Watch, home">ND Sales Tax Watch</a>
+      <nav aria-label="Sections">
+        <ul class="nav">
+          <li><a href="#changes">Changes</a></li>
+          <li><a href="#guides">Guides</a></li>
+          <li><a href="#library">Sources</a></li>
+        </ul>
+      </nav>
+      <a class="pill pill--dark masthead__cta" href="#rates">Find your rate</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <h1 id="hero-title">What changed.<br>What it costs.<br><em>Where you are.</em></h1>
+      <p class="hero__dek">North Dakota sales and use tax in plain English, for business owners and auditors. Every number links to the official source.</p>
+      <form class="search" role="search" id="hero-search" action="#rates">
+        <label for="hero-q" class="visually-hidden">Find your rate: city or county</label>
+        <input id="hero-q" name="q" type="search" placeholder="Try Mandan or Cass" autocomplete="off" spellcheck="false">
+        <button type="submit" class="pill pill--dark">Look up</button>
+      </form>
+
+      <a class="next" href="#changes" aria-describedby="countdown">
+        <span class="next__label">Taking effect next</span>
+        <span class="next__what"><span id="strip-count">7</span> local changes · January 1, 2027</span>
+        <span class="badge badge--date" id="countdown" role="status">—</span>
+      </a>
+    </section>
+
+    <!-- Stats -->
+    <section class="stats" aria-label="At a glance">
+      <div class="stat">
+        <p class="stat__num" id="stat-changes">7</p>
+        <p class="stat__label">local changes on <strong>Jan 1, 2027</strong></p>
+      </div>
+      <div class="stat">
+        <p class="stat__num" id="stat-cities">152</p>
+        <p class="stat__label">cities with a <strong>local tax</strong> as of Jan 1, 2027</p>
+      </div>
+      <div class="stat">
+        <p class="stat__num" id="stat-counties">8</p>
+        <p class="stat__label">counties with a <strong>county tax</strong></p>
+      </div>
+      <p class="stats__note">Counts from the Tax Commissioner's Local Taxes by Location Guideline (rates effective Oct 1, 2026) and the Jan 1, 2027 changes notice. Arnegard's new tax is included in the city count.</p>
+    </section>
+
+    <!-- Changes feed -->
+    <section class="section" id="changes" aria-labelledby="changes-title">
+      <div class="section__grid">
+        <p class="section__label"><span>01</span> Changes</p>
+        <div>
+          <h2 id="changes-title">What changed.</h2>
+          <p class="section__dek">Every local change the Tax Commissioner has announced, newest first. Each one links to the official notice.</p>
+          <p class="callout"><strong>Contractors:</strong> <span id="change-note"></span></p>
+          <div class="chips" role="group" aria-label="Filter changes">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="rate" aria-pressed="false">Rate changes</button>
+            <button type="button" class="chip" data-filter="new" aria-pressed="false">New taxes</button>
+            <button type="button" class="chip" data-filter="cap" aria-pressed="false">Cap removals</button>
+          </div>
+        </div>
+      </div>
+      <ol class="feed" id="feed" aria-live="polite"></ol>
+    </section>
+
+    <!-- Rate finder -->
+    <section class="section" id="rates" aria-labelledby="rates-title">
+      <div class="section__grid">
+        <p class="section__label"><span>02</span> Rates</p>
+        <div>
+          <h2 id="rates-title">Where you are.</h2>
+          <p class="section__dek">Every North Dakota city and county with a local sales, use, and gross receipts tax. Rates as of October 1, 2026, with the January 1, 2027 changes marked.</p>
+          <div class="finder">
+            <label for="q" class="visually-hidden">Search by city or county</label>
+            <input id="q" type="search" placeholder="Search by city or county" autocomplete="off" spellcheck="false" aria-describedby="finder-help result-count">
+            <p id="result-count" class="finder__count" aria-live="polite"></p>
+          </div>
+          <p id="finder-help" class="finder__help">Combined rate = 5% state + city + county. Not listed? The guideline shows no local sales tax there, so the general state rate is 5%. Lodging and restaurant taxes are separate and not included.</p>
+        </div>
+      </div>
+      <ul class="results" id="results"></ul>
+      <p class="more" id="more-wrap" hidden><button type="button" id="more" class="pill pill--line">Show all locations</button></p>
+      <p class="source-line">Source: <a id="rates-src" href="#" rel="noopener"></a>; Jan 1, 2027 changes from <a id="rates-src2" href="#" rel="noopener"></a>. Verified <span class="js-verified"></span>.</p>
+    </section>
+
+    <!-- Guides -->
+    <section class="section" id="guides" aria-labelledby="guides-title">
+      <div class="section__grid">
+        <p class="section__label"><span>03</span> Guides</p>
+        <div>
+          <h2 id="guides-title">What it costs.</h2>
+          <p class="section__dek">The short version of the rules. Each one links to where the Tax Commissioner says it.</p>
+
+          <div class="guides">
+            <details class="guide">
+              <summary><span>Do I need a permit?</span></summary>
+              <div class="guide__body">
+                <p>If you sell taxable goods, admissions to recreational activities, or rent out lodging in North Dakota, you need a sales tax permit. Apply about 30 days before you open. Buying an existing business? You need your own new permit; permits don't transfer.</p>
+                <p><strong>Out-of-state and online sellers:</strong> you have to collect North Dakota state and local tax once your taxable sales delivered into North Dakota go over <strong>$100,000</strong> in the current or prior calendar year. You get 60 days after crossing that line to register and start collecting. Marketplace facilitators follow the same $100,000 rule.</p>
+                <p><strong>How to register:</strong> the permit application is in <a href="https://tap.tax.nd.gov/" rel="noopener">ND TAP</a>, the state's online tax portal.</p>
+                <p class="cite">Sources: <a href="https://www.tax.nd.gov/sales-and-use-tax" rel="noopener">Sales and Use Tax page</a>; <a class="js-guideline" href="#" rel="noopener">Local Taxes by Location Guideline</a>, p.13. Verified <span class="js-verified"></span>.</p>
+              </div>
+            </details>
+
+            <details class="guide">
+              <summary><span>What is taxable and exempt?</span></summary>
+              <div class="guide__body">
+                <p>Three state rates to know:</p>
+                <ul>
+                  <li><strong>5%</strong> — most retail sales of goods and taxable services.</li>
+                  <li><strong>3%</strong> — new farm machinery and new irrigation equipment used only for agriculture, and new mobile homes. Used farm machinery, used irrigation equipment, and used mobile homes are exempt.</li>
+                  <li><strong>7%</strong> — alcoholic beverages, whether drunk on site or taken out.</li>
+                </ul>
+                <p>City and county taxes stack on top. Some cities exempt new farm machinery from their city tax; the rate finder shows which.</p>
+                <p><strong>Exempt buyers</strong> include government entities, public and private nonprofit schools, licensed hospitals and care facilities (on qualifying purchases), and certain other organizations. Being a nonprofit or church does <em>not</em> by itself make purchases exempt.</p>
+                <p>Businesses can also buy without tax by giving the seller the right certificate: resale, processing, contractor's, or the Streamlined Sales Tax certificate of exemption. A certificate exempts state and local tax together; it can't knock out just one level.</p>
+                <p class="cite">Sources: <a href="https://www.tax.nd.gov/sales-and-use-tax" rel="noopener">Sales and Use Tax page</a>; <a class="js-guideline" href="#" rel="noopener">Local Taxes by Location Guideline</a>, pp.11, 13. Verified <span class="js-verified"></span>.</p>
+              </div>
+            </details>
+
+            <details class="guide">
+              <summary><span>Filing frequencies and due dates</span></summary>
+              <div class="guide__body">
+                <p>Your filing frequency is set when you apply for your permit, based on how often you make sales. Call the Tax Commissioner if you need it changed. Returns are filed and paid in ND TAP.</p>
+                <ul>
+                  <li><strong>Monthly:</strong> due the last day of the following month (December's return is due January 31).</li>
+                  <li><strong>Quarterly:</strong> due the last day of the month after the quarter ends (April 30, July 31, October 31, January 31).</li>
+                  <li><strong>Semi-annual:</strong> due July 31 for January–June, and January 31 for July–December.</li>
+                  <li><strong>Annual:</strong> due January 31 for the prior calendar year.</li>
+                </ul>
+                <p>If a due date falls on a weekend, it moves to the next business day.</p>
+                <p><strong>Late costs:</strong> 5% (minimum $5) for filing late, plus 5% more for each extra month up to 25%; a separate 5% (minimum $5) for paying late; and interest at 12% a year.</p>
+                <p class="cite">Sources: <a href="https://www.tax.nd.gov/sales-and-use-tax" rel="noopener">Sales and Use Tax page</a>; <a href="https://www.tax.nd.gov/sales-and-use-tax-deadlines" rel="noopener">Sales and Use Tax Deadlines</a>. Verified <span class="js-verified"></span>.</p>
+              </div>
+            </details>
+
+            <details class="guide">
+              <summary><span>Contractors and the limited exemption</span></summary>
+              <div class="guide__body">
+                <p>A contractor is treated as the final consumer of materials it builds into real property, so the contractor owes the state and local tax on those materials (labor-only contracts aside).</p>
+                <p><strong>The default rule:</strong> if you buy tax-free with a contractor's certificate, you owe local use tax to the city or county <em>where you bought</em> the materials, no matter where you install them.</p>
+                <p><strong>The limited exemption:</strong> in the 60 jurisdictions whose ordinance allows it, materials bought there but installed somewhere else can escape that city or county's tax. You give the supplier a certificate at purchase, pay state use tax when you use the goods, and owe local use tax only where they're installed, if that place has a local use tax. The rate finder marks each location yes or no.</p>
+                <p><strong>Tax caps apply per purchase,</strong> not per purchase order or per contract. When you accrue use tax yourself, accrue it only up to the cap.</p>
+                <p><strong>Rate changes:</strong> for the January 1, 2027 changes, the new rates apply to contract bids submitted on or after January 1, 2027.</p>
+                <p class="cite">Sources: <a class="js-guideline" href="#" rel="noopener">Local Taxes by Location Guideline</a>, pp.14–15; <a class="js-q1" href="#" rel="noopener">Jan 1, 2027 Local Tax Changes</a>. Verified <span class="js-verified"></span>.</p>
+              </div>
+            </details>
+
+            <details class="guide">
+              <summary><span>Use tax: when you owe it yourself</span></summary>
+              <div class="guide__body">
+                <p>Use tax is sales tax's other half. If the seller didn't charge North Dakota tax on something you bring or ship into the state to use here, you owe use tax on it yourself, figured on the same basis as sales tax.</p>
+                <ul>
+                  <li><strong>Online and out-of-state purchases</strong> with no ND tax charged.</li>
+                  <li><strong>Goods bought for use elsewhere</strong> and later brought into North Dakota: tax is on fair market value when they arrive.</li>
+                  <li><strong>Paid tax in another state?</strong> You owe the difference if that state's rate was lower than ND's rate plus local tax.</li>
+                  <li><strong>Local use tax:</strong> if you didn't pay a local tax at purchase and you take the goods into a city or county with a local use tax, you owe that local tax. Credit is given for local tax paid elsewhere, if the other place gives a like credit.</li>
+                </ul>
+                <p>Example from the guideline: buy in Fargo (2.25% city + 0.5% county), use it in West Fargo (2.5% city + 0.5% county), and you owe the extra 0.25% to West Fargo.</p>
+                <p>Report it on your sales and use tax return, or on the Tax Commissioner's One-Time Remittance Form.</p>
+                <p class="cite">Sources: <a href="https://www.tax.nd.gov/sales-and-use-tax" rel="noopener">Sales and Use Tax page</a>; <a class="js-guideline" href="#" rel="noopener">Local Taxes by Location Guideline</a>, p.14. Verified <span class="js-verified"></span>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Library -->
+    <section class="section" id="library" aria-labelledby="library-title">
+      <div class="section__grid">
+        <p class="section__label"><span>04</span> Sources</p>
+        <div>
+          <h2 id="library-title">Reference library.</h2>
+          <p class="section__dek">The official documents this site is built from. When in doubt, these win.</p>
+          <ul class="library" id="library-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="disclaimer">
+      <p class="disclaimer__big">This is an unofficial site.</p>
+      <div class="disclaimer__cols">
+        <p>It is not the North Dakota Office of State Tax Commissioner and is not affiliated with it. Nothing here is tax advice. Rates and rules change every quarter. Always confirm against the official sources before you file, bill, or bid.</p>
+        <p>Questions? The Tax Commissioner's Sales Tax Compliance Section:<br><a href="tel:+17013281246">701-328-1246</a> · <a href="mailto:salestax@nd.gov">salestax@nd.gov</a></p>
+      </div>
+    </div>
+    <dl class="stamp">
+      <div><dt>Data verified</dt><dd class="js-verified"></dd></div>
+      <div><dt>Rates effective</dt><dd>Oct 1, 2026, plus Jan 1, 2027 changes</dd></div>
+      <div><dt>Next quarterly check</dt><dd id="next-check"></dd></div>
+    </dl>
+    <p class="footer__mark" aria-hidden="true">ND Sales Tax Watch</p>
+    <p class="fineprint">Free. No tracking, no cookies, no accounts. Built from public documents only. A project on <a href="../">SethMitzel.com</a>.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

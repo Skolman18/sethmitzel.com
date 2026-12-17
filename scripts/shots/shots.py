@@ -49,6 +49,7 @@ def page(url, ms=2500):
 # key: (file, how to get the page ready)
 SHOTS = {
     'sales-tax': ('shot-sales-tax.png', page('https://sales-tax-ledger.lovable.app', 4000)),
+    'tax-watch': ('shot-tax-watch.png', page('tax/')),
     'mortgage': ('shot-mortgage.png', page('mortgage.html')),
     'true-pay': ('shot-true-pay.png', page('true-pay.html')),
     'sports-book': ('shot-sports-book.png', page('sports-book/', 3000)),
