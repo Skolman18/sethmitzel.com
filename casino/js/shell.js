@@ -1,5 +1,6 @@
 // Shared casino chrome: the top bar with the live balance, and small helpers.
 import { Wallet, fmt } from './wallet.js';
+import { soundOn, setSound, unlock } from './sound.js';
 
 export const wallet = new Wallet();
 window.addEventListener('storage', (e) => { if (e.key && e.key.startsWith('mitzel-casino:wallet')) wallet.reload(); });
@@ -31,18 +32,35 @@ export function tween(node, to, ms = 600) {
   requestAnimationFrame(step);
 }
 
-export function mountBar({ root = '../', title = '' } = {}) {
+export function mountBar({ root = '../', title = '', sound = false } = {}) {
   const host = document.getElementById('casino-bar');
   const amt = el('b', { class: 'bal-amt', 'data-v': wallet.balance, text: fmt(wallet.balance) });
   const bar = el('div', { class: 'bar-in' },
     el('a', { class: 'bar-brand', href: root }, el('img', { class: 'bar-logo', src: root + 'icons/logo-mark.png', alt: '', width: 34, height: 34 }), el('span', {}, 'Mitzel ', el('em', {}, 'Casino'))),
     title ? el('span', { class: 'bar-title' }, title) : null,
+    sound ? soundSwitch() : null,
     el('a', { class: 'bar-bal', href: root + '#cage', title: 'Your bankroll' },
       el('span', { class: 'chip-dot', 'aria-hidden': 'true' }), amt, el('small', {}, 'chips')),
   );
   host.append(bar);
   wallet.onChange((s) => tween(amt, s.balance));
   return { amt };
+}
+
+// Speaker button: turns game sounds on and off (remembered in this browser).
+function soundSwitch() {
+  const b = el('button', { type: 'button', class: 'bar-sound', 'aria-label': 'Sound', 'aria-pressed': soundOn() ? 'true' : 'false', title: 'Sound on or off' });
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/>'
+    + '<path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11"/>'
+    + '<path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    setSound(on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) unlock();
+    toast(on ? 'Sound on.' : 'Sound off.');
+  });
+  return b;
 }
 
 let toastTimer;

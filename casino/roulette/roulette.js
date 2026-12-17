@@ -1,4 +1,6 @@
 import { mountBar, wallet, el, fmt, toast, tween } from '../js/shell.js';
+import { unlock } from '../js/sound.js';
+import { celebrate } from '../js/celebrate.js';
 import { WHEEL, DZ, name, color, CHIPS, SPOT_MAX, TABLE_MAX, covers, oddsOn, label, spin, settle, validate, drawBoost, asBoost } from './engine.js';
 
 const GAME = 'roulette';
@@ -7,7 +9,10 @@ const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-mountBar({ root: '../', title: 'Roulette' });
+mountBar({ root: '../', title: 'Roulette', sound: true });
+
+// Any winning bet that pays more than 5 to 1 gets the jackpot treatment.
+const CELEBRATE_ABOVE = 5;
 
 // ---------- saved state: history, last bets, a spin that was interrupted ----------
 const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { return {}; } })();
@@ -352,6 +357,7 @@ $('spin').addEventListener('click', async () => {
   if (err) { toast(err); return; }
   if (!wallet.wager(GAME, total, `Spin · ${Object.keys(bets).length} bet${Object.keys(bets).length > 1 ? 's' : ''}`)) { toast('Not enough chips for these bets.'); return; }
   spinning = true; drawChips();
+  unlock();   // sound may only start from a tap, so wake it up now
   document.body.classList.add('is-spinning');
   const n = spin();
   const boost = drawBoost();   // drawn with the result, after bets are locked in
@@ -379,6 +385,14 @@ $('spin').addEventListener('click', async () => {
     setResult(luckyHit ? `Lucky hit! You win ${fmt(net)}` : net > 0 ? `You win ${fmt(net)}` : net === 0 ? 'Even' : `Back ${fmt(r.returned)} of ${fmt(r.staked)}`, n, `${called}. ${best}.`, net > 0 ? 'win' : '');
   } else {
     setResult(`${fmt(r.staked)} to the house`, n, `${called}. No winning bets this time.`, 'loss');
+  }
+  // the long shots: anything paying more than 5 to 1
+  const shots = r.winners.map((k) => ({ k, odds: oddsOn(k, boost) })).filter((w) => w.odds > CELEBRATE_ABOVE).sort((a, b) => b.odds - a.odds);
+  if (shots.length) {
+    const top = shots[0];
+    const level = top.odds >= 90 ? 3 : top.odds >= 17 ? 2 : 1;
+    const hit = placed[top.k] * (top.odds + 1);
+    celebrate({ level, amount: net > 0 ? net : hit, detail: `${label(top.k)} pays ${top.odds} to 1`, fmt });
   }
   if (wallet.canRefill()) toast('Running low? The cage on the casino floor will top you up.');
 });

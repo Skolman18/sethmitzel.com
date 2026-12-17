@@ -107,3 +107,73 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.08; m
 .casino-foot a { color: var(--ivory-dim); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---------- sound switch ---------- */
+.bar-sound { appearance: none; border: 0; background: transparent; color: var(--ivory-dim); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; cursor: pointer; }
+.bar-sound:hover { color: var(--brass-hi); background: oklch(1 0 0 / .06); }
+.bar-sound svg { width: 22px; height: 22px; }
+.bar-sound .waves { transition: opacity .2s; }
+.bar-sound[aria-pressed="false"] .waves { opacity: 0; }
+.bar-sound .cross { opacity: 0; }
+.bar-sound[aria-pressed="false"] .cross { opacity: 1; }
+.bar-sound + .bar-bal { margin-left: 4px; }
+
+/* ---------- win celebration ---------- */
+.celebrate { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; cursor: pointer; overflow: hidden; transition: opacity .5s var(--ease);
+  background: radial-gradient(70% 60% at 50% 50%, oklch(0.3 0.08 80 / .55), oklch(0.08 0.02 165 / .72)); animation: dim .3s var(--ease) both; }
+@keyframes dim { from { opacity: 0; } }
+.celebrate.out { opacity: 0; }
+.celebrate canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* spinning spotlight rays */
+.cb-rays { position: absolute; left: 50%; top: 50%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; opacity: .0;
+  background: repeating-conic-gradient(oklch(0.92 0.12 90 / .16) 0 7deg, transparent 7deg 18deg); animation: rays 7s linear infinite, raysin .6s .3s var(--ease) forwards; }
+.lv3 .cb-rays { background: repeating-conic-gradient(oklch(0.95 0.12 92 / .24) 0 6deg, transparent 6deg 13deg); animation-duration: 4s, .6s; }
+@keyframes rays { to { transform: rotate(360deg); } }
+@keyframes raysin { to { opacity: 1; } }
+/* the flash on every slam */
+.cb-flash { position: absolute; inset: 0; background: oklch(0.99 0.04 95); opacity: 0; pointer-events: none; }
+.cb-flash.go { animation: flash .38s ease-out; }
+@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+/* the whole page shakes on each hit */
+.cb-shake main, .cb-shake #casino-bar { animation: shake .4s cubic-bezier(.36, .07, .19, .97); }
+@keyframes shake {
+  10%, 90% { transform: translate(calc(var(--shake) * -.3), calc(var(--shake) * .2)); }
+  20%, 80% { transform: translate(calc(var(--shake) * .6), calc(var(--shake) * -.4)); }
+  30%, 50%, 70% { transform: translate(calc(var(--shake) * -1), calc(var(--shake) * .5)); }
+  40%, 60% { transform: translate(var(--shake), calc(var(--shake) * -.6)); } }
+.cb-stage { position: relative; display: grid; place-items: center; pointer-events: none; }
+/* BOOM! */
+.cb-slam { margin: 0; font-family: var(--marquee); font-size: clamp(4.2rem, 21vw, 13rem); line-height: .9; letter-spacing: .02em; white-space: nowrap;
+  color: oklch(0.99 0.04 95); -webkit-text-stroke: 2px oklch(0.55 0.13 65);
+  text-shadow: 0 0 12px oklch(0.95 0.14 90), 0 0 40px oklch(0.85 0.17 80), 0 0 90px oklch(0.75 0.2 60), 0 6px 0 oklch(0.45 0.12 60);
+  animation: slam .42s cubic-bezier(.2, 1.4, .4, 1) both; }
+.cb-slam.big { font-size: clamp(3.4rem, 15vw, 10rem); color: oklch(0.93 0.16 92); animation: slam .5s cubic-bezier(.2, 1.4, .4, 1) both, throb .5s .5s ease-in-out infinite alternate; }
+@keyframes slam { 0% { transform: scale(3.4) rotate(-6deg); opacity: 0; filter: blur(8px); } 60% { opacity: 1; filter: none; } 100% { transform: scale(1) rotate(-2deg); } }
+@keyframes throb { to { transform: scale(1.06) rotate(-2deg); } }
+/* the YOU WIN banner */
+.cb-banner { position: relative; text-align: center; padding: clamp(26px, 4vw, 42px) clamp(28px, 6vw, 70px) clamp(22px, 3.4vw, 34px); border-radius: 22px; max-width: 94vw;
+  background: radial-gradient(120% 140% at 50% 0%, oklch(0.32 0.08 158), oklch(0.15 0.035 165));
+  box-shadow: inset 0 0 0 2px var(--brass-hi), inset 0 0 0 20px oklch(0.15 0.035 165), inset 0 0 0 21px oklch(0.8 0.115 82 / .6), 0 40px 100px -20px oklch(0 0 0 / .9), 0 0 120px oklch(0.85 0.15 85 / .55);
+  animation: bannerin .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+@keyframes bannerin { from { opacity: 0; transform: scale(.3) rotate(-8deg); } }
+.cb-lights { position: absolute; inset: 0; pointer-events: none; }
+.cb-lights i { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: oklch(0.97 0.1 92); box-shadow: 0 0 8px 2px oklch(0.92 0.15 88);
+  animation: bulb .36s var(--d) steps(1) infinite; }
+@keyframes bulb { 50% { background: oklch(0.45 0.08 70); box-shadow: none; } }
+.cb-kick { margin: 0 0 6px; font-family: var(--marquee); font-size: clamp(1.1rem, 3.6vw, 1.7rem); letter-spacing: .14em; color: var(--brass-hi); }
+.cb-title { margin: 0; font-family: var(--marquee); font-size: clamp(3.4rem, 14vw, 8.4rem); line-height: .95; white-space: nowrap; }
+.cb-title span { display: inline-block; animation: letter .5s cubic-bezier(.2, 1.5, .4, 1) calc(var(--i) * 55ms) both, neon .9s calc(var(--i) * 110ms) steps(1) infinite; }
+@keyframes letter { from { transform: translateY(-70%) scale(1.8); opacity: 0; } }
+@keyframes neon {
+  0% { color: oklch(0.99 0.04 95); text-shadow: 0 0 10px #fff, 0 0 30px oklch(0.9 0.16 88), 0 0 60px oklch(0.8 0.18 75); }
+  33% { color: oklch(0.88 0.17 88); text-shadow: 0 0 10px oklch(0.95 0.12 90), 0 0 34px oklch(0.85 0.18 80); }
+  66% { color: oklch(0.7 0.22 25); text-shadow: 0 0 10px oklch(0.8 0.2 25), 0 0 34px oklch(0.65 0.24 25); } }
+.cb-amount { margin: 12px 0 4px; font-family: var(--display); font-size: clamp(2.6rem, 10vw, 5.4rem); line-height: 1; color: oklch(0.92 0.2 140); font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 22px oklch(0.85 0.2 140 / .75); }
+.cb-amount.done { animation: thump .5s ease-out; }
+@keyframes thump { 40% { transform: scale(1.18); } }
+.cb-detail { margin: 0; color: var(--ivory); font-size: clamp(.95rem, 2.6vw, 1.15rem); }
+.cb-skip { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: 0; right: 0; margin: 0; text-align: center; font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: oklch(0.9 0.03 100 / .6); }
+@media (prefers-reduced-motion: reduce) { .cb-rays { display: none; } }
+.bar-brand { white-space: nowrap; }
+@media (max-width: 420px) { .bar-in { gap: 6px; } .bar-brand { font-size: .95rem; gap: 8px; } .bar-bal small { display: none; } }
