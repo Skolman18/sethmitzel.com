@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / 'assets' / 'congress-photos'
 META = ROOT / 'congress' / 'photos.json'
 API = 'https://commons.wikimedia.org/w/api.php'
-UA = 'SethMitzel.com Congress Tracker photo fetcher (https://sethmitzel.com; contact via site)'
+UA = 'SethMitzelCongressTracker/1.0 (https://sethmitzel.com/congress.html; github.com/Skolman18) python-urllib'
 SIZE = 900
 
 PD = ('public domain', 'no restrictions', 'cc0', 'pd')
@@ -76,8 +76,16 @@ def get(url, tries=4):
 
 
 def api(**params):
-    params.update(format='json', formatversion='2')
-    return json.loads(get(API + '?' + urllib.parse.urlencode(params)))
+    params.update(format='json', formatversion='2', maxlag='5')
+    url = API + '?' + urllib.parse.urlencode(params)
+    for i in range(4):
+        raw = get(url)
+        try:
+            return json.loads(raw)
+        except ValueError:
+            print(f'  non-JSON reply ({len(raw)} bytes): {raw[:160]!r}')
+            time.sleep(8 * (i + 1))
+    raise RuntimeError('Commons API kept returning non-JSON')
 
 
 def info_for(pages):
@@ -141,7 +149,11 @@ def main():
         if only and topic not in only:
             continue
         print(f'{topic}: searching')
-        c = pick(spec)
+        try:
+            c = pick(spec)
+        except Exception as e:  # noqa: BLE001
+            print(f'  ! {topic}: {e}')
+            continue
         if not c:
             print(f'  ! no public-domain photo found for {topic}')
             continue

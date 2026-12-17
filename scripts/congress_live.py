@@ -49,10 +49,17 @@ def bill_ids(s):
     return out
 
 
+ABBR = re.compile(r'(\b[A-Z]\.|\bRes\.|\bCon\.|\bJ\.|\bMr\.|\bMs\.|\bMrs\.|\bDr\.|\bNo\.|\bSec\.|\bU\.S\.|\bv\.)$')
+
+
 def first_sentence(s, n=260):
+    """First sentence, without cutting inside "H.R. 185" or "U.S." style abbreviations."""
     s = re.sub(r'\s+', ' ', s or '').strip()
-    m = re.match(r'(.+?[.!?])(\s|$)', s)
-    s = m.group(1) if m and len(m.group(1)) > 40 else s
+    for m in re.finditer(r'[.!?](?=\s+[A-Z"“(]|$)', s):
+        head = s[:m.end()]
+        if len(head) > 40 and not ABBR.search(head):
+            s = head
+            break
     return s if len(s) <= n else s[:n - 1].rsplit(' ', 1)[0] + '…'
 
 

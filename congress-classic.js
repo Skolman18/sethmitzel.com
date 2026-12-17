@@ -218,7 +218,7 @@ window.CT = (function () {
   }
 
   /* ----------------------------------------------------------- bill page */
-  const crumbs = last => `<ol class="ct-crumbs" aria-label="Breadcrumb"><li><a href="./">Home</a></li><li><a href="./congress.html">Bills &amp; votes</a></li>${last ? `<li aria-current="page">${esc(last)}</li>` : ''}</ol>`;
+  const crumbs = last => `<ol class="ct-crumbs" aria-label="Breadcrumb"><li><a href="./">Home</a></li><li><a href="./congress-list.html">Bills &amp; votes</a></li>${last ? `<li aria-current="page">${esc(last)}</li>` : ''}</ol>`;
 
   // Where the bill stands, as a row of steps. Based on its status and the floor votes we have.
   function steps(b) {
@@ -258,7 +258,7 @@ window.CT = (function () {
       if (!id) throw new Error('no id');
       b = await getJSON(`congress/bill/${id}.json`);
     } catch (e) {
-      root.innerHTML = `<section class="ct-band ct-band-bill"><div class="ct-wrap">${crumbs('Not found')}<h1>Bill not found</h1><p class="ct-official">That bill isn't in the tracker. It may not have had a floor vote yet. <a href="./congress.html">See all bills</a></p></div></section>`;
+      root.innerHTML = `<section class="ct-band ct-band-bill"><div class="ct-wrap">${crumbs('Not found')}<h1>Bill not found</h1><p class="ct-official">That bill isn't in the tracker. It may not have had a floor vote yet. <a href="./congress-list.html">See all bills</a></p></div></section>`;
       return;
     }
     document.title = `${b.label}: ${shortTitle(b)} — Congress Tracker`;
