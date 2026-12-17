@@ -72,27 +72,6 @@
   "channel": "sethmitzelextras"
  },
  {
-  "id": "92F16M_XBK4",
-  "title": "Burning Dry Brush Spring 2026",
-  "published": "2026-06-18",
-  "channel": "sethmitzelextras",
-  "approx": true
- },
- {
-  "id": "URYz8se7y6s",
-  "title": "Bismarck Apartment Fire 2026",
-  "published": "2026-06-18",
-  "channel": "sethmitzelextras",
-  "approx": true
- },
- {
-  "id": "ZQUiC1akLiQ",
-  "title": "Asking Amanda to Be My Girlfriend",
-  "published": "2026-06-18",
-  "channel": "sethmitzelextras",
-  "approx": true
- },
- {
   "id": "dtCJzMI8jbQ",
   "title": "Random Summer Chores",
   "published": "2026-06-09",
@@ -109,6 +88,27 @@
   "title": "Memorial Day 2026",
   "published": "2026-05-30",
   "channel": "sethmitzelextras"
+ },
+ {
+  "id": "92F16M_XBK4",
+  "title": "Burning Dry Brush Spring 2026",
+  "published": "2026-05-18",
+  "channel": "sethmitzelextras",
+  "approx": true
+ },
+ {
+  "id": "URYz8se7y6s",
+  "title": "Bismarck Apartment Fire 2026",
+  "published": "2026-05-18",
+  "channel": "sethmitzelextras",
+  "approx": true
+ },
+ {
+  "id": "ZQUiC1akLiQ",
+  "title": "Asking Amanda to Be My Girlfriend",
+  "published": "2026-05-18",
+  "channel": "sethmitzelextras",
+  "approx": true
  },
  {
   "id": "MYAt3OqoaJs",
