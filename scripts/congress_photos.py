@@ -35,31 +35,31 @@ BAD = re.compile(r'(map|logo|seal|flag of|diagram|chart|poster|painting|drawing|
 # topic -> how to find it. "must" words (any) have to appear in the file title.
 TOPICS = {
     'capitol':     {'pin': 'File:Capitol Building Full View.jpg'},
-    'house':       {'q': ['United States House of Representatives chamber', 'House chamber United States Capitol'], 'must': ['house']},
-    'senate':      {'q': ['United States Senate chamber Capitol', 'Senate floor United States Capitol'], 'must': ['senate']},
-    'hearing':     {'q': ['congressional hearing room testifies committee', 'Senate committee hearing testifies'], 'must': ['hearing', 'testif']},
-    'whitehouse':  {'q': ['White House north portico', 'White House Washington south lawn'], 'must': ['white house']},
+    'house':       {'pins': ['File:Flickr - USCapitol - House Chamber.jpg'], 'q': ['United States House of Representatives chamber', 'House chamber United States Capitol'], 'must': ['house']},
+    'senate':      {'pins': ['File:US Senate Session Chamber.jpg', 'File:United States Senate Floor.jpg'], 'q': ['United States Senate chamber Capitol', 'Senate floor United States Capitol'], 'must': ['senate']},
+    'hearing':     {'pins': ['File:Hart Senate Office Building Hearing Room.jpg', 'File:FEMA - 39464 - Senate Hearing Room during a hearing.jpg'], 'q': ['congressional hearing room testifies committee', 'Senate committee hearing testifies'], 'must': ['hearing', 'testif']},
+    'whitehouse':  {'pins': ['File:The White House June 2024.jpg', 'File:North Façade White House.JPG'], 'q': ['White House north portico', 'White House Washington south lawn'], 'must': ['white house']},
     'defense':     {'pin': 'File:US Navy 030926-F-2828D-405 Aerial view of the Pentagon.jpg'},
     'foreign':     {'q': ['Harry S Truman Building State Department', 'State Department building Washington'], 'must': ['truman', 'state department']},
     'trade':       {'q': ['container ship port cranes cargo', 'Port of Long Beach container terminal'], 'must': ['port', 'container', 'cargo']},
     'health':      {'q': ['National Institutes of Health Clinical Center', 'NIH Clinical Center Bethesda'], 'must': ['nih', 'national institutes', 'clinical center']},
-    'taxes':       {'q': ['Treasury Building Washington', 'United States Treasury Department building'], 'must': ['treasury']},
+    'taxes':       {'pins': ['File:United States Treasury building 2023.jpg', 'File:Treasury Building, Washington, D.C. 2012.JPG'], 'q': ['Treasury Building Washington', 'United States Treasury Department building'], 'must': ['treasury']},
     'finance':     {'q': ['Marriner S. Eccles Federal Reserve Board Building', 'Federal Reserve building Washington'], 'must': ['eccles', 'federal reserve']},
     'agriculture': {'pin': 'File:Wheat harvest on the Palouse.jpg'},
-    'immigration': {'q': ['border fence Mexico United States CBP', 'U.S. Border Patrol border wall'], 'must': ['border']},
+    'immigration': {'q': ['CBP officers port of entry inspection', 'U.S. Customs and Border Protection port of entry', 'naturalization ceremony oath citizens'], 'must': ['port of entry', 'naturalization', 'cbp']},
     'energy':      {'q': ['wind turbines farm Department of Energy', 'high voltage transmission lines', 'oil pump jack'], 'must': ['wind', 'transmission', 'power', 'pump']},
     'environment': {'q': ['national wildlife refuge wetland Fish and Wildlife Service', 'river forest Forest Service'], 'must': ['refuge', 'wetland', 'river', 'forest']},
     'lands':       {'q': ['Grand Teton National Park NPS', 'Yellowstone National Park NPS photo'], 'must': ['national park', 'teton', 'yellowstone']},
-    'crime':       {'q': ['J. Edgar Hoover Building FBI headquarters', 'Robert F. Kennedy Department of Justice Building'], 'must': ['fbi', 'hoover building', 'justice']},
-    'law':         {'q': ['United States Supreme Court Building', 'Supreme Court building Washington front'], 'must': ['supreme court']},
-    'education':   {'q': ['classroom students teacher Department of Education', 'elementary school classroom students'], 'must': ['classroom', 'school', 'students']},
-    'transport':   {'q': ['interstate highway traffic interchange', 'Federal Highway Administration highway'], 'must': ['highway', 'interstate', 'interchange']},
+    'crime':       {'pins': ['File:J. Edgar Hoover Building, Washington, D.C., January 7, 2017.jpg'], 'q': ['J. Edgar Hoover Building FBI headquarters', 'Robert F. Kennedy Department of Justice Building'], 'must': ['fbi', 'hoover building', 'justice']},
+    'law':         {'pins': ['File:Flickr - USCapitol - Supreme Court Building.jpg', 'File:US Supreme Court.jpg'], 'q': ['United States Supreme Court Building', 'Supreme Court building Washington front'], 'must': ['supreme court']},
+    'education':   {'q': ['classroom students teacher', 'school students classroom learning', 'high school building students'], 'must': ['classroom', 'school', 'student', 'teacher']},
+    'transport':   {'q': ['interstate highway', 'highway interchange aerial', 'freeway traffic'], 'must': ['highway', 'interstate', 'interchange', 'freeway', 'i-']},
     'science':     {'pin': 'File:The Earth seen from Apollo 17.jpg'},
-    'veterans':    {'q': ['Arlington National Cemetery headstones', 'Arlington National Cemetery graves rows'], 'must': ['arlington']},
+    'veterans':    {'pins': ['File:Arlington National Cemetery gravestones with various "Emblems of Belief" on government headstones and markers - 5.jpg'], 'q': ['Arlington National Cemetery headstones', 'Arlington National Cemetery graves rows'], 'must': ['arlington']},
     'emergency':   {'q': ['FEMA disaster recovery flooding', 'FEMA hurricane damage response'], 'must': ['fema']},
-    'housing':     {'q': ['suburban houses neighborhood aerial', 'residential neighborhood homes street'], 'must': ['house', 'home', 'neighborhood', 'residential']},
-    'labor':       {'q': ['Frances Perkins Building Department of Labor', 'factory workers assembly line'], 'must': ['perkins', 'labor', 'worker', 'factory']},
-    'sports':      {'q': ['college football stadium', 'football stadium crowd'], 'must': ['stadium']},
+    'housing':     {'q': ['housing development homes HUD', 'residential neighborhood houses', 'suburban housing aerial'], 'must': ['housing', 'homes', 'houses', 'neighborhood', 'residential', 'suburb']},
+    'labor':       {'q': ['Frances Perkins Building', 'workers factory manufacturing', 'construction workers'], 'must': ['perkins', 'labor', 'worker', 'factory', 'manufactur']},
+    'sports':      {'q': ['football stadium', 'college football game stadium', 'athletics track stadium'], 'must': ['stadium', 'football', 'field']},
 }
 
 
@@ -108,7 +108,7 @@ def ok(c, must):
     t = c['title'].lower()
     if not any(w in c['license'].lower() for w in PD):
         return False
-    if BAD.search(c['title']) or c['w'] < 1200 or c['h'] < 700:
+    if BAD.search(c['title']) or c['w'] < 1000 or c['h'] < 650:
         return False
     if c['h'] > c['w'] * 1.4:
         return False
@@ -116,10 +116,13 @@ def ok(c, must):
 
 
 def pick(spec):
-    if spec.get('pin'):
-        c = info_for(api(titles=spec['pin'], **IIPROPS)['query']['pages'])
-        return c[0] if c and c[0].get('thumb') else None
-    for q in spec['q']:
+    pins = spec.get('pins') or ([spec['pin']] if spec.get('pin') else [])
+    for t in pins:
+        c = info_for(api(titles=t, **IIPROPS)['query'].get('pages', []))
+        if c and c[0].get('thumb') and any(w in c[0]['license'].lower() for w in PD):
+            return c[0]
+        print(f'  pin skipped: {t} ({c[0]["license"] if c else "missing"})')
+    for q in spec.get('q', []):
         try:
             res = api(generator='search', gsrnamespace='6', gsrlimit='25', gsrsearch=q, **IIPROPS)
         except Exception as e:  # noqa: BLE001
