@@ -1,0 +1,4844 @@
+{
+"locations": [
+{
+"name": "Alexander",
+"city": "Alexander",
+"county": "",
+"code": 237,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Anamoose",
+"city": "Anamoose",
+"county": "",
+"code": 220,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Aneta",
+"city": "Aneta",
+"county": "",
+"code": 203,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Ashley",
+"city": "Ashley",
+"county": "",
+"code": 162,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Beach",
+"city": "Beach",
+"county": "",
+"code": 156,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Belfield",
+"city": "Belfield",
+"county": "",
+"code": 133,
+"farmExempt": false,
+"useStart": "",
+"note": "Cap history starts 10-1-97, after the tax began 4-1-95."
+},
+{
+"name": "Berthold",
+"city": "Berthold",
+"county": "Ward County",
+"code": 138,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Beulah",
+"city": "Beulah",
+"county": "",
+"code": 200,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Binford",
+"city": "Binford",
+"county": "",
+"code": 246,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Bisbee",
+"city": "Bisbee",
+"county": "",
+"code": 229,
+"farmExempt": false,
+"useStart": "None",
+"note": "Sales and gross receipts tax only; no local use tax."
+},
+{
+"name": "Bismarck",
+"city": "Bismarck",
+"county": "Burleigh County",
+"code": 102,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Bottineau",
+"city": "Bottineau",
+"county": "",
+"code": 122,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Bowman",
+"city": "Bowman",
+"county": "",
+"code": 126,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Buffalo",
+"city": "Buffalo",
+"county": "Cass County",
+"code": 196,
+"farmExempt": false,
+"useStart": "",
+"note": "Cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Burleigh County (outside city limits)",
+"city": "",
+"county": "Burleigh County",
+"code": 506,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Burlington",
+"city": "Burlington",
+"county": "Ward County",
+"code": 244,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Cando",
+"city": "Cando",
+"county": "",
+"code": 161,
+"farmExempt": false,
+"useStart": "None",
+"note": "Sales and gross receipts tax only; no local use tax."
+},
+{
+"name": "Carpio",
+"city": "Carpio",
+"county": "Ward County",
+"code": 240,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Carrington",
+"city": "Carrington",
+"county": "",
+"code": 124,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Carson",
+"city": "Carson",
+"county": "",
+"code": 191,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Cass County (outside city limits)",
+"city": "",
+"county": "Cass County",
+"code": 501,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Casselton",
+"city": "Casselton",
+"county": "Cass County",
+"code": 163,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Cavalier",
+"city": "Cavalier",
+"county": "",
+"code": 127,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Center",
+"city": "Center",
+"county": "",
+"code": 238,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Colfax",
+"city": "Colfax",
+"county": "",
+"code": 251,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Cooperstown",
+"city": "Cooperstown",
+"county": "",
+"code": 141,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Crosby",
+"city": "Crosby",
+"county": "",
+"code": 116,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Devils Lake",
+"city": "Devils Lake",
+"county": "",
+"code": 104,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Dickinson",
+"city": "Dickinson",
+"county": "",
+"code": 106,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Drake",
+"city": "Drake",
+"county": "",
+"code": 209,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Drayton",
+"city": "Drayton",
+"county": "",
+"code": 157,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Dunseith",
+"city": "Dunseith",
+"county": "",
+"code": 204,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Edgeley",
+"city": "Edgeley",
+"county": "",
+"code": 148,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Edinburg",
+"city": "Edinburg",
+"county": "Walsh County",
+"code": 176,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Elgin",
+"city": "Elgin",
+"county": "",
+"code": 179,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Ellendale",
+"city": "Ellendale",
+"county": "",
+"code": 131,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Enderlin",
+"city": "Enderlin",
+"county": "",
+"code": 166,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Fairmount",
+"city": "Fairmount",
+"county": "",
+"code": 206,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Fargo",
+"city": "Fargo",
+"county": "Cass County",
+"code": 105,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Fessenden",
+"city": "Fessenden",
+"county": "",
+"code": 243,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Finley",
+"city": "Finley",
+"county": "Steele County",
+"code": 167,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Forman",
+"city": "Forman",
+"county": "",
+"code": 221,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Fort Ransom",
+"city": "Fort Ransom",
+"county": "",
+"code": 177,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Fredonia",
+"city": "Fredonia",
+"county": "",
+"code": 235,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Frontier",
+"city": "Frontier",
+"county": "Cass County",
+"code": 248,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Gackle",
+"city": "Gackle",
+"county": "",
+"code": 210,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Garrison",
+"city": "Garrison",
+"county": "",
+"code": 139,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Glen Ullin",
+"city": "Glen Ullin",
+"county": "Morton County",
+"code": 212,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Glenburn",
+"city": "Glenburn",
+"county": "",
+"code": 219,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Grafton",
+"city": "Grafton",
+"county": "Walsh County",
+"code": 107,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Grand Forks",
+"city": "Grand Forks",
+"county": "",
+"code": 101,
+"farmExempt": false,
+"useStart": "2000-07-01",
+"note": "Sales tax 1% (1-1-85), +0.75% (1-1-96); use tax 1.75% began 7-1-00."
+},
+{
+"name": "Granville",
+"city": "Granville",
+"county": "",
+"code": 225,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Grenora",
+"city": "Grenora",
+"county": "Williams County",
+"code": 192,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Gwinner",
+"city": "Gwinner",
+"county": "",
+"code": 207,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Halliday",
+"city": "Halliday",
+"county": "",
+"code": 143,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hankinson",
+"city": "Hankinson",
+"county": "",
+"code": 158,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hannaford",
+"city": "Hannaford",
+"county": "",
+"code": 202,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Harvey",
+"city": "Harvey",
+"county": "",
+"code": 112,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Harwood",
+"city": "Harwood",
+"county": "Cass County",
+"code": 222,
+"farmExempt": false,
+"useStart": "",
+"note": "Guideline lists a $25 cap from 4-1-98, before the tax began 1-1-09."
+},
+{
+"name": "Hatton",
+"city": "Hatton",
+"county": "",
+"code": 164,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hazelton",
+"city": "Hazelton",
+"county": "",
+"code": 180,
+"farmExempt": false,
+"useStart": "",
+"note": "Guideline lists only a 1% increase (10-1-00) but a 2% current rate. History shows 1% until 10-1-26 placeholder; verify the date of the second 1%."
+},
+{
+"name": "Hazen",
+"city": "Hazen",
+"county": "",
+"code": 134,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hettinger",
+"city": "Hettinger",
+"county": "",
+"code": 142,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hettinger County (outside city limits)",
+"city": "",
+"county": "Hettinger County",
+"code": 508,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hillsboro",
+"city": "Hillsboro",
+"county": "",
+"code": 168,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hoople",
+"city": "Hoople",
+"county": "Walsh County",
+"code": 172,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hope",
+"city": "Hope",
+"county": "Steele County",
+"code": 185,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Horace",
+"city": "Horace",
+"county": "Cass County",
+"code": 239,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Hunter",
+"city": "Hunter",
+"county": "Cass County",
+"code": 250,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Jamestown",
+"city": "Jamestown",
+"county": "",
+"code": 110,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Kenmare",
+"city": "Kenmare",
+"county": "Ward County",
+"code": 117,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Killdeer",
+"city": "Killdeer",
+"county": "",
+"code": 135,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Kindred",
+"city": "Kindred",
+"county": "Cass County",
+"code": 230,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Kulm",
+"city": "Kulm",
+"county": "",
+"code": 165,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Lakota",
+"city": "Lakota",
+"county": "",
+"code": 213,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "LaMoure",
+"city": "LaMoure",
+"county": "",
+"code": 149,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Landa",
+"city": "Landa",
+"county": "",
+"code": 249,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Langdon",
+"city": "Langdon",
+"county": "",
+"code": 123,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Larimore",
+"city": "Larimore",
+"county": "",
+"code": 128,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Leeds",
+"city": "Leeds",
+"county": "",
+"code": 234,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Leonard",
+"city": "Leonard",
+"county": "Cass County",
+"code": 215,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Lidgerwood",
+"city": "Lidgerwood",
+"county": "",
+"code": 181,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Lignite",
+"city": "Lignite",
+"county": "",
+"code": 236,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Lincoln",
+"city": "Lincoln",
+"county": "Burleigh County",
+"code": 242,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Linton",
+"city": "Linton",
+"county": "",
+"code": 121,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Lisbon",
+"city": "Lisbon",
+"county": "",
+"code": 136,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Maddock",
+"city": "Maddock",
+"county": "",
+"code": 193,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Mandan",
+"city": "Mandan",
+"county": "Morton County",
+"code": 108,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Mapleton",
+"city": "Mapleton",
+"county": "Cass County",
+"code": 218,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Max",
+"city": "Max",
+"county": "",
+"code": 227,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Mayville",
+"city": "Mayville",
+"county": "",
+"code": 150,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "McClusky",
+"city": "McClusky",
+"county": "",
+"code": 140,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "McVille",
+"city": "McVille",
+"county": "",
+"code": 188,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Medina",
+"city": "Medina",
+"county": "",
+"code": 247,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Medora",
+"city": "Medora",
+"county": "",
+"code": 178,
+"farmExempt": false,
+"useStart": "",
+"note": "Cap is per single unit purchase."
+},
+{
+"name": "Michigan",
+"city": "Michigan",
+"county": "",
+"code": 187,
+"farmExempt": true,
+"useStart": "",
+"note": "$25 cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Milnor",
+"city": "Milnor",
+"county": "",
+"code": 169,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Minnewaukan",
+"city": "Minnewaukan",
+"county": "",
+"code": 214,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Minot",
+"city": "Minot",
+"county": "Ward County",
+"code": 103,
+"farmExempt": true,
+"useStart": "1990-07-01",
+"note": "Use tax began 7-1-90. Caps before 7-1-14 were per customer/vendor/day, not per sale."
+},
+{
+"name": "Minto",
+"city": "Minto",
+"county": "Walsh County",
+"code": 216,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Mohall",
+"city": "Mohall",
+"county": "",
+"code": 114,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Morton County (outside city limits)",
+"city": "",
+"county": "Morton County",
+"code": 507,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Mott",
+"city": "Mott",
+"county": "Hettinger County",
+"code": 153,
+"farmExempt": false,
+"useStart": "",
+"note": "Cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Munich",
+"city": "Munich",
+"county": "",
+"code": 173,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Napoleon",
+"city": "Napoleon",
+"county": "",
+"code": 144,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Neche",
+"city": "Neche",
+"county": "",
+"code": 201,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "New England",
+"city": "New England",
+"county": "Hettinger County",
+"code": 194,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "New Leipzig",
+"city": "New Leipzig",
+"county": "",
+"code": 174,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "New Rockford",
+"city": "New Rockford",
+"county": "",
+"code": 145,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "New Salem",
+"city": "New Salem",
+"county": "Morton County",
+"code": 217,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "New Town",
+"city": "New Town",
+"county": "",
+"code": 241,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Northwood",
+"city": "Northwood",
+"county": "",
+"code": 197,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Oakes",
+"city": "Oakes",
+"county": "",
+"code": 146,
+"farmExempt": false,
+"useStart": "",
+"note": "$25 cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Oxbow",
+"city": "Oxbow",
+"county": "Cass County",
+"code": 189,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Page",
+"city": "Page",
+"county": "Cass County",
+"code": 208,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Park River",
+"city": "Park River",
+"county": "Walsh County",
+"code": 130,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Pembina",
+"city": "Pembina",
+"county": "",
+"code": 119,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Portland",
+"city": "Portland",
+"county": "",
+"code": 151,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Powers Lake",
+"city": "Powers Lake",
+"county": "",
+"code": 154,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Ray",
+"city": "Ray",
+"county": "Williams County",
+"code": 232,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Reeder",
+"city": "Reeder",
+"county": "",
+"code": 198,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Regent",
+"city": "Regent",
+"county": "Hettinger County",
+"code": 152,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Richardton",
+"city": "Richardton",
+"county": "",
+"code": 159,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Rolette",
+"city": "Rolette",
+"county": "",
+"code": 199,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Rolla",
+"city": "Rolla",
+"county": "",
+"code": 125,
+"farmExempt": true,
+"useStart": "",
+"note": "$25 cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Rugby",
+"city": "Rugby",
+"county": "",
+"code": 118,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Scranton",
+"city": "Scranton",
+"county": "",
+"code": 190,
+"farmExempt": false,
+"useStart": "2026-07-01",
+"note": "Sales and gross receipts only until 7-1-26; use tax added 7-1-26."
+},
+{
+"name": "Sherwood",
+"city": "Sherwood",
+"county": "",
+"code": 252,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "South Heart",
+"city": "South Heart",
+"county": "",
+"code": 233,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "St. John",
+"city": "St. John",
+"county": "",
+"code": 186,
+"farmExempt": false,
+"useStart": "",
+"note": "Cap listed with no date; assumed from start of tax."
+},
+{
+"name": "Stanley",
+"city": "Stanley",
+"county": "",
+"code": 137,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Steele",
+"city": "Steele",
+"county": "",
+"code": 147,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Steele County (outside city limits)",
+"city": "",
+"county": "Steele County",
+"code": 503,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Strasburg",
+"city": "Strasburg",
+"county": "",
+"code": 120,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Streeter",
+"city": "Streeter",
+"county": "",
+"code": 223,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Surrey",
+"city": "Surrey",
+"county": "Ward County",
+"code": 231,
+"farmExempt": true,
+"useStart": "",
+"note": "No cap until 1-1-26."
+},
+{
+"name": "Thompson",
+"city": "Thompson",
+"county": "",
+"code": 245,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Tioga",
+"city": "Tioga",
+"county": "Williams County",
+"code": 132,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Tower City (Barnes portion)",
+"city": "Tower City",
+"county": "",
+"code": 195,
+"farmExempt": true,
+"useStart": "",
+"note": "Barnes County has no county tax."
+},
+{
+"name": "Tower City (Cass portion)",
+"city": "Tower City",
+"county": "Cass County",
+"code": 195,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Towner",
+"city": "Towner",
+"county": "",
+"code": 170,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Turtle Lake",
+"city": "Turtle Lake",
+"county": "",
+"code": 182,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Underwood",
+"city": "Underwood",
+"county": "",
+"code": 211,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Valley City",
+"city": "Valley City",
+"county": "",
+"code": 113,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Velva",
+"city": "Velva",
+"county": "",
+"code": 175,
+"farmExempt": true,
+"useStart": "",
+"note": "Tax dropped to 1% from 7-1-14 to 12-31-14."
+},
+{
+"name": "Wahpeton",
+"city": "Wahpeton",
+"county": "",
+"code": 111,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Walhalla",
+"city": "Walhalla",
+"county": "",
+"code": 160,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Walsh County (outside city limits)",
+"city": "",
+"county": "Walsh County",
+"code": 502,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Ward County (outside city limits)",
+"city": "",
+"county": "Ward County",
+"code": 505,
+"farmExempt": false,
+"useStart": "",
+"note": "Guideline shows '0.5% 4-1-13, 10-1-15'; current rate 0.5% used from 4-1-13."
+},
+{
+"name": "Washburn",
+"city": "Washburn",
+"county": "",
+"code": 183,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Watford City",
+"city": "Watford City",
+"county": "",
+"code": 171,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "West Fargo",
+"city": "West Fargo",
+"county": "Cass County",
+"code": 129,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Westhope",
+"city": "Westhope",
+"county": "",
+"code": 226,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Williams County (outside city limits)",
+"city": "",
+"county": "Williams County",
+"code": 504,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Williston",
+"city": "Williston",
+"county": "Williams County",
+"code": 109,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Wilton (Burleigh portion)",
+"city": "Wilton",
+"county": "Burleigh County",
+"code": 184,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Wilton (McLean portion)",
+"city": "Wilton",
+"county": "",
+"code": 184,
+"farmExempt": false,
+"useStart": "",
+"note": "McLean County has no county tax."
+},
+{
+"name": "Wimbledon",
+"city": "Wimbledon",
+"county": "",
+"code": 205,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Wishek",
+"city": "Wishek",
+"county": "",
+"code": 155,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Woodworth",
+"city": "Woodworth",
+"county": "",
+"code": 224,
+"farmExempt": false,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Wyndmere",
+"city": "Wyndmere",
+"county": "",
+"code": 228,
+"farmExempt": true,
+"useStart": "",
+"note": ""
+},
+{
+"name": "Other ND location (state tax only)",
+"city": "",
+"county": "",
+"code": null,
+"farmExempt": false,
+"useStart": "",
+"note": "No city or county tax."
+},
+{
+"name": "Arnegard",
+"city": "Arnegard",
+"county": "",
+"code": 253,
+"farmExempt": false,
+"useStart": "",
+"note": "New 1% city tax starts 1-1-2027. No county tax."
+}
+],
+"rates": [
+{
+"j": "Alexander",
+"date": "2016-01-01",
+"rate": 0.02
+},
+{
+"j": "Anamoose",
+"date": "2009-01-01",
+"rate": 0.01
+},
+{
+"j": "Aneta",
+"date": "2005-01-01",
+"rate": 0.01
+},
+{
+"j": "Ashley",
+"date": "1998-04-01",
+"rate": 0.01
+},
+{
+"j": "Ashley",
+"date": "2025-01-01",
+"rate": 0.02
+},
+{
+"j": "Beach",
+"date": "1997-10-01",
+"rate": 0.01
+},
+{
+"j": "Beach",
+"date": "2023-01-01",
+"rate": 0.02
+},
+{
+"j": "Belfield",
+"date": "1995-04-01",
+"rate": 0.01
+},
+{
+"j": "Belfield",
+"date": "2007-04-01",
+"rate": 0.02
+},
+{
+"j": "Berthold",
+"date": "1996-01-01",
+"rate": 0.01
+},
+{
+"j": "Beulah",
+"date": "2003-10-01",
+"rate": 0.01
+},
+{
+"j": "Beulah",
+"date": "2015-01-01",
+"rate": 0.02
+},
+{
+"j": "Binford",
+"date": "2021-01-01",
+"rate": 0.02
+},
+{
+"j": "Bisbee",
+"date": "2012-01-01",
+"rate": 0.02
+},
+{
+"j": "Bismarck",
+"date": "1986-04-01",
+"rate": 0.01
+},
+{
+"j": "Bismarck",
+"date": "2019-04-01",
+"rate": 0.015
+},
+{
+"j": "Bismarck",
+"date": "2025-04-01",
+"rate": 0.02
+},
+{
+"j": "Bottineau",
+"date": "1993-10-01",
+"rate": 0.01
+},
+{
+"j": "Bottineau",
+"date": "1999-10-01",
+"rate": 0.02
+},
+{
+"j": "Bottineau",
+"date": "2011-10-01",
+"rate": 0.02
+},
+{
+"j": "Bowman",
+"date": "1994-10-01",
+"rate": 0.01
+},
+{
+"j": "Bowman",
+"date": "2019-01-01",
+"rate": 0.02
+},
+{
+"j": "Buffalo",
+"date": "2003-01-01",
+"rate": 0.01
+},
+{
+"j": "Buffalo",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Burleigh County",
+"date": "2014-10-01",
+"rate": 0.005
+},
+{
+"j": "Burleigh County",
+"date": "2024-10-01",
+"rate": 0.01
+},
+{
+"j": "Burlington",
+"date": "2019-01-01",
+"rate": 0.015
+},
+{
+"j": "Cando",
+"date": "1998-07-01",
+"rate": 0.01
+},
+{
+"j": "Cando",
+"date": "2007-04-01",
+"rate": 0.02
+},
+{
+"j": "Carpio",
+"date": "2017-07-01",
+"rate": 0.015
+},
+{
+"j": "Carrington",
+"date": "1994-01-01",
+"rate": 0.01
+},
+{
+"j": "Carrington",
+"date": "2014-04-01",
+"rate": 0.02
+},
+{
+"j": "Carson",
+"date": "2002-10-01",
+"rate": 0.01
+},
+{
+"j": "Cass County",
+"date": "1999-10-01",
+"rate": 0.005
+},
+{
+"j": "Cass County",
+"date": "2003-04-01",
+"rate": 0
+},
+{
+"j": "Cass County",
+"date": "2011-04-01",
+"rate": 0.005
+},
+{
+"j": "Casselton",
+"date": "1998-04-01",
+"rate": 0.01
+},
+{
+"j": "Casselton",
+"date": "2017-10-01",
+"rate": 0.02
+},
+{
+"j": "Cavalier",
+"date": "1994-10-01",
+"rate": 0.01
+},
+{
+"j": "Cavalier",
+"date": "1998-10-01",
+"rate": 0.015
+},
+{
+"j": "Cavalier",
+"date": "2010-01-01",
+"rate": 0.02
+},
+{
+"j": "Center",
+"date": "2016-01-01",
+"rate": 0.02
+},
+{
+"j": "Colfax",
+"date": "2025-10-01",
+"rate": 0.02
+},
+{
+"j": "Cooperstown",
+"date": "1996-07-01",
+"rate": 0.01
+},
+{
+"j": "Cooperstown",
+"date": "2008-07-01",
+"rate": 0.015
+},
+{
+"j": "Crosby",
+"date": "1993-01-01",
+"rate": 0.01
+},
+{
+"j": "Crosby",
+"date": "2013-04-01",
+"rate": 0.02
+},
+{
+"j": "Crosby",
+"date": "2013-10-01",
+"rate": 0.03
+},
+{
+"j": "Devils Lake",
+"date": "1988-07-01",
+"rate": 0.01
+},
+{
+"j": "Devils Lake",
+"date": "1997-01-01",
+"rate": 0.015
+},
+{
+"j": "Devils Lake",
+"date": "2007-04-01",
+"rate": 0.02
+},
+{
+"j": "Devils Lake",
+"date": "2018-10-01",
+"rate": 0.0225
+},
+{
+"j": "Devils Lake",
+"date": "2023-01-01",
+"rate": 0.025
+},
+{
+"j": "Dickinson",
+"date": "1990-07-01",
+"rate": 0.01
+},
+{
+"j": "Dickinson",
+"date": "2002-01-01",
+"rate": 0.015
+},
+{
+"j": "Drake",
+"date": "2005-07-01",
+"rate": 0.01
+},
+{
+"j": "Drake",
+"date": "2008-07-01",
+"rate": 0.02
+},
+{
+"j": "Drayton",
+"date": "1997-10-01",
+"rate": 0.01
+},
+{
+"j": "Drayton",
+"date": "2010-10-01",
+"rate": 0.015
+},
+{
+"j": "Drayton",
+"date": "2026-07-01",
+"rate": 0.035
+},
+{
+"j": "Dunseith",
+"date": "2005-01-01",
+"rate": 0.01
+},
+{
+"j": "Dunseith",
+"date": "2011-01-01",
+"rate": 0.01
+},
+{
+"j": "Dunseith",
+"date": "2025-07-01",
+"rate": 0.02
+},
+{
+"j": "Edgeley",
+"date": "1997-01-01",
+"rate": 0.01
+},
+{
+"j": "Edgeley",
+"date": "2006-10-01",
+"rate": 0.02
+},
+{
+"j": "Edgeley",
+"date": "2018-04-01",
+"rate": 0.03
+},
+{
+"j": "Edinburg",
+"date": "1999-04-01",
+"rate": 0.01
+},
+{
+"j": "Elgin",
+"date": "2000-04-01",
+"rate": 0.01
+},
+{
+"j": "Ellendale",
+"date": "1995-01-01",
+"rate": 0.01
+},
+{
+"j": "Ellendale",
+"date": "2017-01-01",
+"rate": 0.02
+},
+{
+"j": "Enderlin",
+"date": "1998-10-01",
+"rate": 0.01
+},
+{
+"j": "Enderlin",
+"date": "2011-10-01",
+"rate": 0.02
+},
+{
+"j": "Enderlin",
+"date": "2019-01-01",
+"rate": 0.025
+},
+{
+"j": "Fairmount",
+"date": "2005-04-01",
+"rate": 0.01
+},
+{
+"j": "Fairmount",
+"date": "2012-01-01",
+"rate": 0.02
+},
+{
+"j": "Fargo",
+"date": "1989-04-01",
+"rate": 0.005
+},
+{
+"j": "Fargo",
+"date": "1992-07-01",
+"rate": 0.01
+},
+{
+"j": "Fargo",
+"date": "2005-01-01",
+"rate": 0.015
+},
+{
+"j": "Fargo",
+"date": "2006-07-01",
+"rate": 0.01
+},
+{
+"j": "Fargo",
+"date": "2009-01-01",
+"rate": 0.015
+},
+{
+"j": "Fargo",
+"date": "2010-01-01",
+"rate": 0.02
+},
+{
+"j": "Fargo",
+"date": "2012-07-01",
+"rate": 0.015
+},
+{
+"j": "Fargo",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Fargo",
+"date": "2025-04-01",
+"rate": 0.0225
+},
+{
+"j": "Fessenden",
+"date": "2018-10-01",
+"rate": 0.02
+},
+{
+"j": "Finley",
+"date": "1998-10-01",
+"rate": 0.01
+},
+{
+"j": "Finley",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Forman",
+"date": "2009-01-01",
+"rate": 0.01
+},
+{
+"j": "Forman",
+"date": "2012-04-01",
+"rate": 0.015
+},
+{
+"j": "Forman",
+"date": "2023-10-01",
+"rate": 0.025
+},
+{
+"j": "Fort Ransom",
+"date": "2000-01-01",
+"rate": 0.01
+},
+{
+"j": "Fort Ransom",
+"date": "2011-10-01",
+"rate": 0.02
+},
+{
+"j": "Fredonia",
+"date": "2015-01-01",
+"rate": 0.02
+},
+{
+"j": "Frontier",
+"date": "2023-07-01",
+"rate": 0.015
+},
+{
+"j": "Gackle",
+"date": "2006-01-01",
+"rate": 0.01
+},
+{
+"j": "Garrison",
+"date": "1996-01-01",
+"rate": 0.01
+},
+{
+"j": "Garrison",
+"date": "2006-10-01",
+"rate": 0.02
+},
+{
+"j": "Glen Ullin",
+"date": "2007-01-01",
+"rate": 0.01
+},
+{
+"j": "Glenburn",
+"date": "2008-07-01",
+"rate": 0.01
+},
+{
+"j": "Glenburn",
+"date": "2012-10-01",
+"rate": 0.02
+},
+{
+"j": "Grafton",
+"date": "1991-01-01",
+"rate": 0.01
+},
+{
+"j": "Grafton",
+"date": "2007-04-01",
+"rate": 0.02
+},
+{
+"j": "Grafton",
+"date": "2015-04-01",
+"rate": 0.025
+},
+{
+"j": "Grafton",
+"date": "2024-10-01",
+"rate": 0.0275
+},
+{
+"j": "Grand Forks",
+"date": "1985-01-01",
+"rate": 0.01
+},
+{
+"j": "Grand Forks",
+"date": "1996-01-01",
+"rate": 0.0175
+},
+{
+"j": "Grand Forks",
+"date": "2018-04-01",
+"rate": 0.0225
+},
+{
+"j": "Granville",
+"date": "2010-07-01",
+"rate": 0.02
+},
+{
+"j": "Grenora",
+"date": "2002-10-01",
+"rate": 0.01
+},
+{
+"j": "Gwinner",
+"date": "2005-04-01",
+"rate": 0.01
+},
+{
+"j": "Gwinner",
+"date": "2016-04-01",
+"rate": 0.02
+},
+{
+"j": "Halliday",
+"date": "1996-07-01",
+"rate": 0.01
+},
+{
+"j": "Hankinson",
+"date": "1997-10-01",
+"rate": 0.01
+},
+{
+"j": "Hankinson",
+"date": "2010-01-01",
+"rate": 0.02
+},
+{
+"j": "Hankinson",
+"date": "2021-10-01",
+"rate": 0.03
+},
+{
+"j": "Hannaford",
+"date": "2004-10-01",
+"rate": 0.01
+},
+{
+"j": "Harvey",
+"date": "1991-10-01",
+"rate": 0.01
+},
+{
+"j": "Harvey",
+"date": "2015-01-01",
+"rate": 0.02
+},
+{
+"j": "Harwood",
+"date": "2009-01-01",
+"rate": 0.01
+},
+{
+"j": "Harwood",
+"date": "2017-01-01",
+"rate": 0.02
+},
+{
+"j": "Hatton",
+"date": "1998-04-01",
+"rate": 0.01
+},
+{
+"j": "Hatton",
+"date": "2010-10-01",
+"rate": 0.02
+},
+{
+"j": "Hatton",
+"date": "2019-04-01",
+"rate": 0.025
+},
+{
+"j": "Hazelton",
+"date": "2000-10-01",
+"rate": 0.01
+},
+{
+"j": "Hazelton",
+"date": "2007-01-01",
+"rate": 0.02
+},
+{
+"j": "Hazen",
+"date": "1995-04-01",
+"rate": 0.01
+},
+{
+"j": "Hazen",
+"date": "2014-01-01",
+"rate": 0.015
+},
+{
+"j": "Hettinger",
+"date": "2002-07-01",
+"rate": 0.01
+},
+{
+"j": "Hettinger",
+"date": "2011-01-01",
+"rate": 0.015
+},
+{
+"j": "Hettinger County",
+"date": "2017-01-01",
+"rate": 0.005
+},
+{
+"j": "Hillsboro",
+"date": "1998-10-01",
+"rate": 0.01
+},
+{
+"j": "Hillsboro",
+"date": "2003-01-01",
+"rate": 0.02
+},
+{
+"j": "Hillsboro",
+"date": "2021-07-01",
+"rate": 0.025
+},
+{
+"j": "Hillsboro",
+"date": "2025-04-01",
+"rate": 0.03
+},
+{
+"j": "Hoople",
+"date": "1999-01-01",
+"rate": 0.01
+},
+{
+"j": "Hope",
+"date": "2001-01-01",
+"rate": 0.01
+},
+{
+"j": "Hope",
+"date": "2012-01-01",
+"rate": 0.02
+},
+{
+"j": "Horace",
+"date": "2017-04-01",
+"rate": 0.02
+},
+{
+"j": "Hunter",
+"date": "2024-01-01",
+"rate": 0.01
+},
+{
+"j": "Jamestown",
+"date": "1991-07-01",
+"rate": 0.01
+},
+{
+"j": "Jamestown",
+"date": "2002-04-01",
+"rate": 0.02
+},
+{
+"j": "Jamestown",
+"date": "2015-04-01",
+"rate": 0.01
+},
+{
+"j": "Jamestown",
+"date": "2016-04-01",
+"rate": 0.02
+},
+{
+"j": "Jamestown",
+"date": "2020-01-01",
+"rate": 0.025
+},
+{
+"j": "Kenmare",
+"date": "1993-01-01",
+"rate": 0.01
+},
+{
+"j": "Kenmare",
+"date": "2007-10-01",
+"rate": 0.02
+},
+{
+"j": "Killdeer",
+"date": "1995-04-01",
+"rate": 0.01
+},
+{
+"j": "Killdeer",
+"date": "2007-01-01",
+"rate": 0.015
+},
+{
+"j": "Killdeer",
+"date": "2015-04-01",
+"rate": 0.02
+},
+{
+"j": "Kindred",
+"date": "2012-04-01",
+"rate": 0.015
+},
+{
+"j": "Kindred",
+"date": "2015-04-01",
+"rate": 0.02
+},
+{
+"j": "Kulm",
+"date": "1998-04-01",
+"rate": 0.01
+},
+{
+"j": "Kulm",
+"date": "2007-10-01",
+"rate": 0.02
+},
+{
+"j": "LaMoure",
+"date": "1997-01-01",
+"rate": 0.01
+},
+{
+"j": "LaMoure",
+"date": "2005-01-01",
+"rate": 0.015
+},
+{
+"j": "LaMoure",
+"date": "2010-04-01",
+"rate": 0.02
+},
+{
+"j": "LaMoure",
+"date": "2025-04-01",
+"rate": 0.03
+},
+{
+"j": "Lakota",
+"date": "2007-01-01",
+"rate": 0.01
+},
+{
+"j": "Landa",
+"date": "2024-01-01",
+"rate": 0.01
+},
+{
+"j": "Langdon",
+"date": "1994-01-01",
+"rate": 0.01
+},
+{
+"j": "Langdon",
+"date": "2008-10-01",
+"rate": 0.02
+},
+{
+"j": "Langdon",
+"date": "2025-07-01",
+"rate": 0.03
+},
+{
+"j": "Larimore",
+"date": "1995-01-01",
+"rate": 0.01
+},
+{
+"j": "Larimore",
+"date": "2019-07-01",
+"rate": 0.02
+},
+{
+"j": "Leeds",
+"date": "2014-10-01",
+"rate": 0.02
+},
+{
+"j": "Leeds",
+"date": "2024-01-01",
+"rate": 0.03
+},
+{
+"j": "Leonard",
+"date": "2007-04-01",
+"rate": 0.01
+},
+{
+"j": "Leonard",
+"date": "2011-01-01",
+"rate": 0.02
+},
+{
+"j": "Lidgerwood",
+"date": "2000-10-01",
+"rate": 0.01
+},
+{
+"j": "Lidgerwood",
+"date": "2013-10-01",
+"rate": 0.02
+},
+{
+"j": "Lidgerwood",
+"date": "2021-01-01",
+"rate": 0.03
+},
+{
+"j": "Lignite",
+"date": "2015-01-01",
+"rate": 0.02
+},
+{
+"j": "Lincoln",
+"date": "2018-04-01",
+"rate": 0.01
+},
+{
+"j": "Linton",
+"date": "1993-10-01",
+"rate": 0.01
+},
+{
+"j": "Linton",
+"date": "2006-10-01",
+"rate": 0.02
+},
+{
+"j": "Lisbon",
+"date": "1995-07-01",
+"rate": 0.01
+},
+{
+"j": "Lisbon",
+"date": "2009-01-01",
+"rate": 0.015
+},
+{
+"j": "Lisbon",
+"date": "2010-04-01",
+"rate": 0.02
+},
+{
+"j": "Lisbon",
+"date": "2018-10-01",
+"rate": 0.025
+},
+{
+"j": "Maddock",
+"date": "2002-10-01",
+"rate": 0.015
+},
+{
+"j": "Maddock",
+"date": "2011-07-01",
+"rate": 0.02
+},
+{
+"j": "Mandan",
+"date": "1991-04-01",
+"rate": 0.01
+},
+{
+"j": "Mandan",
+"date": "2015-10-01",
+"rate": 0.0175
+},
+{
+"j": "Mandan",
+"date": "2025-01-01",
+"rate": 0.0225
+},
+{
+"j": "Mapleton",
+"date": "2007-07-01",
+"rate": 0.01
+},
+{
+"j": "Mapleton",
+"date": "2011-01-01",
+"rate": 0.015
+},
+{
+"j": "Mapleton",
+"date": "2024-07-01",
+"rate": 0.02
+},
+{
+"j": "Max",
+"date": "2011-04-01",
+"rate": 0.01
+},
+{
+"j": "Max",
+"date": "2023-04-01",
+"rate": 0.025
+},
+{
+"j": "Mayville",
+"date": "1997-01-01",
+"rate": 0.01
+},
+{
+"j": "Mayville",
+"date": "2003-07-01",
+"rate": 0.02
+},
+{
+"j": "McClusky",
+"date": "1996-01-01",
+"rate": 0.01
+},
+{
+"j": "McClusky",
+"date": "2021-07-01",
+"rate": 0.02
+},
+{
+"j": "McVille",
+"date": "2002-01-01",
+"rate": 0.01
+},
+{
+"j": "McVille",
+"date": "2010-07-01",
+"rate": 0.02
+},
+{
+"j": "Medina",
+"date": "2021-07-01",
+"rate": 0.01
+},
+{
+"j": "Medora",
+"date": "2000-01-01",
+"rate": 0.02
+},
+{
+"j": "Medora",
+"date": "2002-04-01",
+"rate": 0.025
+},
+{
+"j": "Michigan",
+"date": "2001-10-01",
+"rate": 0.01
+},
+{
+"j": "Michigan",
+"date": "2004-04-01",
+"rate": 0.015
+},
+{
+"j": "Michigan",
+"date": "2014-07-01",
+"rate": 0.02
+},
+{
+"j": "Milnor",
+"date": "2002-10-01",
+"rate": 0.015
+},
+{
+"j": "Milnor",
+"date": "2016-10-01",
+"rate": 0.025
+},
+{
+"j": "Minnewaukan",
+"date": "2007-01-01",
+"rate": 0.015
+},
+{
+"j": "Minnewaukan",
+"date": "2011-07-01",
+"rate": 0.02
+},
+{
+"j": "Minot",
+"date": "1986-04-01",
+"rate": 0.01
+},
+{
+"j": "Minot",
+"date": "1998-01-01",
+"rate": 0.02
+},
+{
+"j": "Minot",
+"date": "2014-07-01",
+"rate": 0.02
+},
+{
+"j": "Minot",
+"date": "2021-10-01",
+"rate": 0.02
+},
+{
+"j": "Minot",
+"date": "2026-10-01",
+"rate": 0.025
+},
+{
+"j": "Minto",
+"date": "2007-04-01",
+"rate": 0.01
+},
+{
+"j": "Mohall",
+"date": "1992-10-01",
+"rate": 0.01
+},
+{
+"j": "Mohall",
+"date": "2018-04-01",
+"rate": 0.02
+},
+{
+"j": "Morton County",
+"date": "2014-10-01",
+"rate": 0.005
+},
+{
+"j": "Morton County",
+"date": "2025-04-01",
+"rate": 0.01
+},
+{
+"j": "Mott",
+"date": "1997-04-01",
+"rate": 0.01
+},
+{
+"j": "Mott",
+"date": "2004-04-01",
+"rate": 0.015
+},
+{
+"j": "Mott",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Munich",
+"date": "1999-01-01",
+"rate": 0.01
+},
+{
+"j": "Napoleon",
+"date": "1996-10-01",
+"rate": 0.01
+},
+{
+"j": "Napoleon",
+"date": "2008-10-01",
+"rate": 0.02
+},
+{
+"j": "Neche",
+"date": "2004-01-01",
+"rate": 0.01
+},
+{
+"j": "Neche",
+"date": "2009-10-01",
+"rate": 0.02
+},
+{
+"j": "New England",
+"date": "2002-10-01",
+"rate": 0.01
+},
+{
+"j": "New England",
+"date": "2008-01-01",
+"rate": 0.02
+},
+{
+"j": "New Leipzig",
+"date": "1999-01-01",
+"rate": 0.01
+},
+{
+"j": "New Leipzig",
+"date": "2023-01-01",
+"rate": 0.02
+},
+{
+"j": "New Rockford",
+"date": "1996-10-01",
+"rate": 0.01
+},
+{
+"j": "New Rockford",
+"date": "2008-04-01",
+"rate": 0.02
+},
+{
+"j": "New Rockford",
+"date": "2019-07-01",
+"rate": 0.025
+},
+{
+"j": "New Salem",
+"date": "2007-04-01",
+"rate": 0.01
+},
+{
+"j": "New Salem",
+"date": "2019-01-01",
+"rate": 0.02
+},
+{
+"j": "New Town",
+"date": "2018-01-01",
+"rate": 0.01
+},
+{
+"j": "New Town",
+"date": "2023-01-01",
+"rate": 0.02
+},
+{
+"j": "Northwood",
+"date": "2003-01-01",
+"rate": 0.01
+},
+{
+"j": "Northwood",
+"date": "2006-10-01",
+"rate": 0.015
+},
+{
+"j": "Northwood",
+"date": "2021-01-01",
+"rate": 0.025
+},
+{
+"j": "Northwood",
+"date": "2023-01-01",
+"rate": 0.03
+},
+{
+"j": "Oakes",
+"date": "1996-10-01",
+"rate": 0.01
+},
+{
+"j": "Oakes",
+"date": "2003-10-01",
+"rate": 0.015
+},
+{
+"j": "Oakes",
+"date": "2010-10-01",
+"rate": 0.02
+},
+{
+"j": "Oxbow",
+"date": "2002-01-01",
+"rate": 0.01
+},
+{
+"j": "Page",
+"date": "2005-04-01",
+"rate": 0.01
+},
+{
+"j": "Page",
+"date": "2016-07-01",
+"rate": 0.02
+},
+{
+"j": "Park River",
+"date": "1995-01-01",
+"rate": 0.01
+},
+{
+"j": "Park River",
+"date": "2005-07-01",
+"rate": 0.02
+},
+{
+"j": "Park River",
+"date": "2025-04-01",
+"rate": 0.025
+},
+{
+"j": "Pembina",
+"date": "1993-01-01",
+"rate": 0.01
+},
+{
+"j": "Pembina",
+"date": "2009-10-01",
+"rate": 0.015
+},
+{
+"j": "Pembina",
+"date": "2010-01-01",
+"rate": 0.025
+},
+{
+"j": "Portland",
+"date": "1997-01-01",
+"rate": 0.01
+},
+{
+"j": "Portland",
+"date": "2003-07-01",
+"rate": 0.02
+},
+{
+"j": "Powers Lake",
+"date": "1997-04-01",
+"rate": 0.01
+},
+{
+"j": "Ray",
+"date": "2013-01-01",
+"rate": 0.015
+},
+{
+"j": "Ray",
+"date": "2014-04-01",
+"rate": 0.02
+},
+{
+"j": "Reeder",
+"date": "2003-01-01",
+"rate": 0.01
+},
+{
+"j": "Regent",
+"date": "1997-01-01",
+"rate": 0.01
+},
+{
+"j": "Regent",
+"date": "2009-04-01",
+"rate": 0.02
+},
+{
+"j": "Richardton",
+"date": "1997-10-01",
+"rate": 0.01
+},
+{
+"j": "Richardton",
+"date": "2008-01-01",
+"rate": 0.02
+},
+{
+"j": "Richardton",
+"date": "2022-01-01",
+"rate": 0.025
+},
+{
+"j": "Rolette",
+"date": "2003-01-01",
+"rate": 0.01
+},
+{
+"j": "Rolette",
+"date": "2014-01-01",
+"rate": 0.02
+},
+{
+"j": "Rolla",
+"date": "1994-01-01",
+"rate": 0.01
+},
+{
+"j": "Rolla",
+"date": "2004-10-01",
+"rate": 0.015
+},
+{
+"j": "Rolla",
+"date": "2010-01-01",
+"rate": 0.02
+},
+{
+"j": "Rolla",
+"date": "2024-07-01",
+"rate": 0.03
+},
+{
+"j": "Rugby",
+"date": "1993-01-01",
+"rate": 0.01
+},
+{
+"j": "Rugby",
+"date": "2009-10-01",
+"rate": 0.02
+},
+{
+"j": "Scranton",
+"date": "2002-04-01",
+"rate": 0.01
+},
+{
+"j": "Scranton",
+"date": "2026-07-01",
+"rate": 0.02
+},
+{
+"j": "Sherwood",
+"date": "2026-01-01",
+"rate": 0.02
+},
+{
+"j": "South Heart",
+"date": "2013-04-01",
+"rate": 0.02
+},
+{
+"j": "St. John",
+"date": "2001-01-01",
+"rate": 0.01
+},
+{
+"j": "Stanley",
+"date": "1995-10-01",
+"rate": 0.01
+},
+{
+"j": "Stanley",
+"date": "2013-04-01",
+"rate": 0.015
+},
+{
+"j": "Steele",
+"date": "1996-10-01",
+"rate": 0.01
+},
+{
+"j": "Steele",
+"date": "2007-04-01",
+"rate": 0.02
+},
+{
+"j": "Steele",
+"date": "2022-07-01",
+"rate": 0.025
+},
+{
+"j": "Steele County",
+"date": "2005-04-01",
+"rate": 0.01
+},
+{
+"j": "Strasburg",
+"date": "1993-04-01",
+"rate": 0.01
+},
+{
+"j": "Strasburg",
+"date": "2011-01-01",
+"rate": 0.02
+},
+{
+"j": "Streeter",
+"date": "2009-01-01",
+"rate": 0.01
+},
+{
+"j": "Surrey",
+"date": "2012-07-01",
+"rate": 0.02
+},
+{
+"j": "Surrey",
+"date": "2026-01-01",
+"rate": 0.03
+},
+{
+"j": "Thompson",
+"date": "2020-10-01",
+"rate": 0.02
+},
+{
+"j": "Tioga",
+"date": "1995-01-01",
+"rate": 0.01
+},
+{
+"j": "Tioga",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Tioga",
+"date": "2013-04-01",
+"rate": 0.025
+},
+{
+"j": "Tioga",
+"date": "2021-01-01",
+"rate": 0.025
+},
+{
+"j": "Tower City",
+"date": "2002-10-01",
+"rate": 0.01
+},
+{
+"j": "Tower City",
+"date": "2014-01-01",
+"rate": 0.02
+},
+{
+"j": "Towner",
+"date": "1998-10-01",
+"rate": 0.01
+},
+{
+"j": "Towner",
+"date": "2019-01-01",
+"rate": 0.02
+},
+{
+"j": "Turtle Lake",
+"date": "2000-10-01",
+"rate": 0.01
+},
+{
+"j": "Turtle Lake",
+"date": "2009-04-01",
+"rate": 0.02
+},
+{
+"j": "Turtle Lake",
+"date": "2025-01-01",
+"rate": 0.03
+},
+{
+"j": "Underwood",
+"date": "2006-10-01",
+"rate": 0.015
+},
+{
+"j": "Underwood",
+"date": "2015-04-01",
+"rate": 0.02
+},
+{
+"j": "Valley City",
+"date": "1992-01-01",
+"rate": 0.01
+},
+{
+"j": "Valley City",
+"date": "2003-07-01",
+"rate": 0.015
+},
+{
+"j": "Valley City",
+"date": "2007-07-01",
+"rate": 0.02
+},
+{
+"j": "Valley City",
+"date": "2010-10-01",
+"rate": 0.025
+},
+{
+"j": "Velva",
+"date": "1999-01-01",
+"rate": 0.01
+},
+{
+"j": "Velva",
+"date": "2007-10-01",
+"rate": 0.02
+},
+{
+"j": "Velva",
+"date": "2014-07-01",
+"rate": 0.01
+},
+{
+"j": "Velva",
+"date": "2015-01-01",
+"rate": 0.02
+},
+{
+"j": "Wahpeton",
+"date": "1991-07-01",
+"rate": 0.01
+},
+{
+"j": "Wahpeton",
+"date": "1999-10-01",
+"rate": 0.015
+},
+{
+"j": "Wahpeton",
+"date": "2010-01-01",
+"rate": 0.02
+},
+{
+"j": "Wahpeton",
+"date": "2025-10-01",
+"rate": 0.03
+},
+{
+"j": "Walhalla",
+"date": "1997-10-01",
+"rate": 0.01
+},
+{
+"j": "Walhalla",
+"date": "2009-01-01",
+"rate": 0.02
+},
+{
+"j": "Walsh County",
+"date": "2001-04-01",
+"rate": 0.0025
+},
+{
+"j": "Walsh County",
+"date": "2026-01-01",
+"rate": 0.01
+},
+{
+"j": "Ward County",
+"date": "2013-04-01",
+"rate": 0.005
+},
+{
+"j": "Washburn",
+"date": "2000-10-01",
+"rate": 0.01
+},
+{
+"j": "Washburn",
+"date": "2009-01-01",
+"rate": 0.02
+},
+{
+"j": "Watford City",
+"date": "1998-10-01",
+"rate": 0.01
+},
+{
+"j": "Watford City",
+"date": "2014-10-01",
+"rate": 0.015
+},
+{
+"j": "West Fargo",
+"date": "1994-10-01",
+"rate": 0.01
+},
+{
+"j": "West Fargo",
+"date": "2014-10-01",
+"rate": 0.02
+},
+{
+"j": "West Fargo",
+"date": "2023-07-01",
+"rate": 0.025
+},
+{
+"j": "Westhope",
+"date": "2010-07-01",
+"rate": 0.01
+},
+{
+"j": "Westhope",
+"date": "2019-04-01",
+"rate": 0.02
+},
+{
+"j": "Williams County",
+"date": "2006-10-01",
+"rate": 0.005
+},
+{
+"j": "Williams County",
+"date": "2012-10-01",
+"rate": 0
+},
+{
+"j": "Williams County",
+"date": "2015-04-01",
+"rate": 0.01
+},
+{
+"j": "Williston",
+"date": "1991-07-01",
+"rate": 0.01
+},
+{
+"j": "Williston",
+"date": "2003-04-01",
+"rate": 0.02
+},
+{
+"j": "Williston",
+"date": "2011-04-01",
+"rate": 0.01
+},
+{
+"j": "Williston",
+"date": "2012-04-01",
+"rate": 0.02
+},
+{
+"j": "Wilton",
+"date": "2000-10-01",
+"rate": 0.01
+},
+{
+"j": "Wilton",
+"date": "2013-01-01",
+"rate": 0.02
+},
+{
+"j": "Wimbledon",
+"date": "2005-01-01",
+"rate": 0.01
+},
+{
+"j": "Wimbledon",
+"date": "2021-01-01",
+"rate": 0.02
+},
+{
+"j": "Wishek",
+"date": "1997-04-01",
+"rate": 0.01
+},
+{
+"j": "Wishek",
+"date": "2013-01-01",
+"rate": 0.015
+},
+{
+"j": "Wishek",
+"date": "2023-01-01",
+"rate": 0.02
+},
+{
+"j": "Woodworth",
+"date": "2009-01-01",
+"rate": 0.01
+},
+{
+"j": "Wyndmere",
+"date": "2011-10-01",
+"rate": 0.02
+},
+{
+"j": "Wyndmere",
+"date": "2021-01-01",
+"rate": 0.03
+},
+{
+"j": "Arnegard",
+"date": "2027-01-01",
+"rate": 0.01
+},
+{
+"j": "Bottineau",
+"date": "2027-01-01",
+"rate": 0.03
+},
+{
+"j": "Harvey",
+"date": "2027-01-01",
+"rate": 0.03
+},
+{
+"j": "Minto",
+"date": "2027-01-01",
+"rate": 0.015
+},
+{
+"j": "Walhalla",
+"date": "2027-01-01",
+"rate": 0.03
+},
+{
+"j": "Wilton",
+"date": "2027-01-01",
+"rate": 0.03
+}
+],
+"caps": [
+{
+"j": "Aneta",
+"date": "2005-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Ashley",
+"date": "1998-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Ashley",
+"date": "2025-01-01",
+"hasCap": true,
+"max": 250
+},
+{
+"j": "Beach",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Beach",
+"date": "2023-01-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Belfield",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Belfield",
+"date": "2007-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Belfield",
+"date": "2018-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Berthold",
+"date": "1996-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Beulah",
+"date": "2003-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Binford",
+"date": "2021-01-01",
+"hasCap": true,
+"max": 200
+},
+{
+"j": "Binford",
+"date": "2021-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Bismarck",
+"date": "1986-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Bismarck",
+"date": "2019-04-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Bottineau",
+"date": "1993-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Bottineau",
+"date": "1999-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Bowman",
+"date": "1994-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Bowman",
+"date": "2019-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Buffalo",
+"date": "2003-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Burleigh County",
+"date": "2014-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Cando",
+"date": "1998-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Cando",
+"date": "2007-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Carpio",
+"date": "2017-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Carrington",
+"date": "1994-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Carson",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Cass County",
+"date": "2011-04-01",
+"hasCap": true,
+"max": 12.5
+},
+{
+"j": "Casselton",
+"date": "1998-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Casselton",
+"date": "2025-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Cavalier",
+"date": "1994-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Cavalier",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Cooperstown",
+"date": "1996-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Cooperstown",
+"date": "2008-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Cooperstown",
+"date": "2019-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Crosby",
+"date": "1993-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Crosby",
+"date": "2013-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Crosby",
+"date": "2014-01-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Devils Lake",
+"date": "2018-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Devils Lake",
+"date": "2023-01-01",
+"hasCap": true,
+"max": 35
+},
+{
+"j": "Dickinson",
+"date": "1990-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Dickinson",
+"date": "2002-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Dickinson",
+"date": "2017-07-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Drayton",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Drayton",
+"date": "2026-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Dunseith",
+"date": "2005-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Edgeley",
+"date": "1997-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Edgeley",
+"date": "2006-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Edgeley",
+"date": "2013-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Edinburg",
+"date": "1999-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Elgin",
+"date": "2000-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Ellendale",
+"date": "1995-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Ellendale",
+"date": "2017-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Ellendale",
+"date": "2018-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Enderlin",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Enderlin",
+"date": "2017-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Fargo",
+"date": "1989-04-01",
+"hasCap": true,
+"max": 12.5
+},
+{
+"j": "Fargo",
+"date": "1992-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Fargo",
+"date": "2005-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Fargo",
+"date": "2006-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Fargo",
+"date": "2009-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Fargo",
+"date": "2010-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Fargo",
+"date": "2012-07-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Fargo",
+"date": "2013-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Fargo",
+"date": "2025-04-01",
+"hasCap": true,
+"max": 56.25
+},
+{
+"j": "Fessenden",
+"date": "2018-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Finley",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Finley",
+"date": "2013-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Forman",
+"date": "2009-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Forman",
+"date": "2017-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Fort Ransom",
+"date": "2000-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Garrison",
+"date": "1996-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Garrison",
+"date": "2006-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Glen Ullin",
+"date": "2007-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Glenburn",
+"date": "2008-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Grafton",
+"date": "1991-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Grafton",
+"date": "2015-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Grand Forks",
+"date": "1985-01-01",
+"hasCap": true,
+"max": 43.75
+},
+{
+"j": "Grand Forks",
+"date": "2018-04-01",
+"hasCap": true,
+"max": 56.25
+},
+{
+"j": "Grenora",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Halliday",
+"date": "1996-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hankinson",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hankinson",
+"date": "2010-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Hankinson",
+"date": "2021-10-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Hannaford",
+"date": "2004-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Harvey",
+"date": "1991-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Harvey",
+"date": "2015-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Harwood",
+"date": "1998-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Harwood",
+"date": "2017-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Hatton",
+"date": "1998-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hazelton",
+"date": "2000-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hazelton",
+"date": "2007-01-01",
+"hasCap": true,
+"max": 35
+},
+{
+"j": "Hazen",
+"date": "1995-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hettinger",
+"date": "2002-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hettinger",
+"date": "2011-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Hettinger County",
+"date": "2017-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hillsboro",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hillsboro",
+"date": "2003-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Hillsboro",
+"date": "2021-07-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Hillsboro",
+"date": "2025-04-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Hoople",
+"date": "1999-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Hope",
+"date": "2012-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Hunter",
+"date": "2024-01-01",
+"hasCap": true,
+"max": 150
+},
+{
+"j": "Jamestown",
+"date": "1991-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Jamestown",
+"date": "2002-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Jamestown",
+"date": "2015-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Jamestown",
+"date": "2016-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Jamestown",
+"date": "2020-01-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Kenmare",
+"date": "1993-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Kenmare",
+"date": "2007-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Killdeer",
+"date": "1995-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Killdeer",
+"date": "2007-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Killdeer",
+"date": "2015-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Kindred",
+"date": "2012-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Kindred",
+"date": "2026-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Kulm",
+"date": "1998-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Kulm",
+"date": "2007-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "LaMoure",
+"date": "1997-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "LaMoure",
+"date": "2010-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Langdon",
+"date": "1994-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Langdon",
+"date": "2008-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Langdon",
+"date": "2025-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Larimore",
+"date": "1995-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Larimore",
+"date": "2019-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Lidgerwood",
+"date": "2000-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Lidgerwood",
+"date": "2021-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Lincoln",
+"date": "2018-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Linton",
+"date": "1993-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Linton",
+"date": "2006-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Linton",
+"date": "2018-04-01",
+"hasCap": true,
+"max": 250
+},
+{
+"j": "Lisbon",
+"date": "1995-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Lisbon",
+"date": "2009-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Lisbon",
+"date": "2010-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Lisbon",
+"date": "2018-10-01",
+"hasCap": true,
+"max": 62.5
+},
+{
+"j": "Maddock",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mandan",
+"date": "1995-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mandan",
+"date": "2025-01-01",
+"hasCap": true,
+"max": 56.25
+},
+{
+"j": "Mapleton",
+"date": "2007-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mapleton",
+"date": "2024-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Max",
+"date": "2011-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Max",
+"date": "2023-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Mayville",
+"date": "1997-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mayville",
+"date": "2003-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "McClusky",
+"date": "1996-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "McVille",
+"date": "2002-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "McVille",
+"date": "2010-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Medina",
+"date": "2021-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Medora",
+"date": "2000-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Medora",
+"date": "2002-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Michigan",
+"date": "2001-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Michigan",
+"date": "2024-10-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Milnor",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Minot",
+"date": "1986-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Minot",
+"date": "1998-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Minot",
+"date": "2014-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Minot",
+"date": "2015-01-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Minot",
+"date": "2026-10-01",
+"hasCap": true,
+"max": 150
+},
+{
+"j": "Minto",
+"date": "2007-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mohall",
+"date": "1992-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Morton County",
+"date": "2014-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Mott",
+"date": "1997-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Munich",
+"date": "1999-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Napoleon",
+"date": "1996-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Napoleon",
+"date": "2008-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Neche",
+"date": "2004-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Neche",
+"date": "2009-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "New England",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "New England",
+"date": "2008-01-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "New Leipzig",
+"date": "1999-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "New Leipzig",
+"date": "2023-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "New Rockford",
+"date": "1996-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "New Rockford",
+"date": "2008-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "New Town",
+"date": "2018-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "New Town",
+"date": "2023-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Northwood",
+"date": "2003-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Northwood",
+"date": "2006-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Northwood",
+"date": "2007-01-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Northwood",
+"date": "2021-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Oakes",
+"date": "1996-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Oakes",
+"date": "2026-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Page",
+"date": "2005-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Page",
+"date": "2016-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Park River",
+"date": "1995-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Park River",
+"date": "2012-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Pembina",
+"date": "1993-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Pembina",
+"date": "2009-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Portland",
+"date": "1997-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Portland",
+"date": "2003-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Powers Lake",
+"date": "1997-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Reeder",
+"date": "2003-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Regent",
+"date": "1997-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Regent",
+"date": "2009-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Richardton",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Richardton",
+"date": "2008-01-01",
+"hasCap": true,
+"max": 100
+},
+{
+"j": "Richardton",
+"date": "2022-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Rolette",
+"date": "2003-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Rolla",
+"date": "1994-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Rolla",
+"date": "2024-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Rugby",
+"date": "1993-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Rugby",
+"date": "2025-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Scranton",
+"date": "2002-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Scranton",
+"date": "2026-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Sherwood",
+"date": "2026-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "St. John",
+"date": "2001-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Stanley",
+"date": "1995-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Steele",
+"date": "1996-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Steele",
+"date": "2013-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Steele County",
+"date": "2005-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Strasburg",
+"date": "1993-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Strasburg",
+"date": "2011-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Surrey",
+"date": "2026-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Tioga",
+"date": "1995-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Tioga",
+"date": "2017-07-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Tower City",
+"date": "2002-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Towner",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Turtle Lake",
+"date": "2000-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Turtle Lake",
+"date": "2009-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Turtle Lake",
+"date": "2025-01-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Valley City",
+"date": "1992-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Valley City",
+"date": "2003-07-01",
+"hasCap": true,
+"max": 37.5
+},
+{
+"j": "Valley City",
+"date": "2007-07-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Valley City",
+"date": "2010-10-01",
+"hasCap": true,
+"max": 62.5
+},
+{
+"j": "Velva",
+"date": "1999-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Velva",
+"date": "2010-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Velva",
+"date": "2014-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Wahpeton",
+"date": "1991-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Wahpeton",
+"date": "2010-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Wahpeton",
+"date": "2025-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Wahpeton",
+"date": "2025-10-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Walhalla",
+"date": "1997-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Walhalla",
+"date": "2009-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Walhalla",
+"date": "2026-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Walsh County",
+"date": "2001-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Walsh County",
+"date": "2026-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Ward County",
+"date": "2013-04-01",
+"hasCap": true,
+"max": 12.5
+},
+{
+"j": "Ward County",
+"date": "2023-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Washburn",
+"date": "2000-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Washburn",
+"date": "2015-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Watford City",
+"date": "1998-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Watford City",
+"date": "2018-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "West Fargo",
+"date": "2004-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "West Fargo",
+"date": "2014-10-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Westhope",
+"date": "2010-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Williams County",
+"date": "2006-10-01",
+"hasCap": true,
+"max": 12.5
+},
+{
+"j": "Williams County",
+"date": "2015-04-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Williston",
+"date": "1991-07-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Williston",
+"date": "2003-04-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Williston",
+"date": "2011-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Williston",
+"date": "2012-10-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Wilton",
+"date": "2000-10-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Wilton",
+"date": "2013-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Wimbledon",
+"date": "2005-01-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Wimbledon",
+"date": "2021-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Wishek",
+"date": "1997-04-01",
+"hasCap": true,
+"max": 25
+},
+{
+"j": "Wishek",
+"date": "2007-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Woodworth",
+"date": "2009-01-01",
+"hasCap": true,
+"max": 30
+},
+{
+"j": "Arnegard",
+"date": "2027-01-01",
+"hasCap": true,
+"max": 50
+},
+{
+"j": "Bottineau",
+"date": "2027-01-01",
+"hasCap": true,
+"max": 75
+},
+{
+"j": "Harvey",
+"date": "2027-01-01",
+"hasCap": false,
+"max": 0
+},
+{
+"j": "Mandan",
+"date": "2027-01-01",
+"hasCap": false,
+"max": 0
+}
+],
+"leJurisdictions": [
+"Alexander",
+"Anamoose",
+"Aneta",
+"Binford",
+"Bismarck",
+"Bottineau",
+"Burleigh County",
+"Carpio",
+"Cooperstown",
+"Devils Lake",
+"Dickinson",
+"Drake",
+"Drayton",
+"Dunseith",
+"Edgeley",
+"Enderlin",
+"Fairmount",
+"Fargo",
+"Forman",
+"Fort Ransom",
+"Gackle",
+"Garrison",
+"Glen Ullin",
+"Glenburn",
+"Grenora",
+"Gwinner",
+"Halliday",
+"Hankinson",
+"Hannaford",
+"Hettinger County",
+"Lakota",
+"LaMoure",
+"Landa",
+"Leonard",
+"Lidgerwood",
+"Lincoln",
+"Lisbon",
+"Max",
+"McVille",
+"Mohall",
+"Morton County",
+"New Leipzig",
+"New Salem",
+"Northwood",
+"Page",
+"Ray",
+"Rolla",
+"Sherwood",
+"St. John",
+"Streeter",
+"Surrey",
+"Thompson",
+"Underwood",
+"Wahpeton",
+"Ward County",
+"Washburn",
+"Williston",
+"Wimbledon",
+"Woodworth",
+"Wyndmere"
+],
+"stateRates": [
+{
+"type": "General retail sale",
+"rate": 0.05
+},
+{
+"type": "New farm machinery / irrigation",
+"rate": 0.03
+},
+{
+"type": "New mobile home",
+"rate": 0.03
+},
+{
+"type": "Alcoholic beverages",
+"rate": 0.07
+}
+],
+"source": "ND Office of State Tax Commissioner, Local Taxes by Location Guideline, rates effective October 1, 2026 (21847, rev. 10-2026), plus Local Tax Changes Effective January 1, 2027"
+}
