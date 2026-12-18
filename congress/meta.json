@@ -5,18 +5,18 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-17T17:12Z",
- "lastSuccess": "2026-12-17T17:12Z",
+ "lastAttempt": "2026-12-18T16:45Z",
+ "lastSuccess": "2026-12-18T16:45Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
   "bills": 571,
-  "withCrs": 492,
-  "withPlain": 550,
-  "rollCalls": 1715,
+  "withCrs": 493,
+  "withPlain": 556,
+  "rollCalls": 1718,
   "houseRolls": 742,
-  "senateRolls": 973,
+  "senateRolls": 976,
   "members": 558,
   "becameLaw": 68
  },
@@ -63,7 +63,6 @@
    "sjres82",
    "sres532",
    "hconres64",
-   "hr6703",
    "hr1834",
    "sjres84",
    "sjres95",
@@ -252,16 +251,10 @@
    "s1353",
    "hr8730"
   ],
-  "noOfficialRecord": [
-   "hres1704"
-  ],
+  "noOfficialRecord": [],
   "statusNotes": [
    {
     "id": "s4668",
-    "note": "A House roll call shows passage; the official action list does not yet"
-   },
-   {
-    "id": "hconres126",
     "note": "A House roll call shows passage; the official action list does not yet"
    },
    {
@@ -278,22 +271,17 @@
    }
   ],
   "needsPlain": [
-   "hr7613",
+   "hr973",
+   "hr6703",
+   "hr2478",
    "s4668",
    "hr3978",
    "hr9612",
-   "hr185",
    "hr1520",
    "hr11373",
    "hres1696",
-   "s1353",
-   "hr11244",
-   "hr11424",
    "hr1144",
-   "hr11158",
    "hr11115",
-   "hjres152",
-   "hr4931",
    "hr7273",
    "hr8730"
   ],
