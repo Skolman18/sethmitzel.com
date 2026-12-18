@@ -1,22 +1,20 @@
 HC: VACANT
-OC: Lanear Sampson & Joe Pappalardo
-DC: Kelvin Sigler
-ST: -
-Lanear Sampson | Wide Receivers
-Joe Pappalardo | Quarterbacks
-Kelvin Sigler | Safeties/Spurs
-Chris Jones | Defensive Line/Defensive Run Game Coordinator
-Payton Pardee | Wefense Coordinator/Tight Ends
-Andy Townsend | Offensive Line/Run Game Coordinator
-Ray Pickering | Running Backs
-Keelon Brookins | Cornerbacks
-Austin Schmidt | Offensive Quality Control
-Garrison Wheatley | Assistant Offensive Line
+OC: Nick Petrino
+DC: Ty Nichols
+ST: Miles Fishback & Ronnie Fouch
+Nick Petrino | Quarterbacks
+Nick Holt | Assistant Head Coach/Defensive Line
+Miles Fishback | Tight Ends
+Grayson Reed | Offensive Line
+Alonzo Highsmith Jr. | Linebackers
+Ronnie Fouch | Running Backs
+Dakari Monroe | Cornerbacks
+Jacoby Walker | Wide Receivers
+Adam Clark | Safeties
 Devin Bacchus | Assistant Linebackers
-Jacob Liebert | Assistant Defensive Line
-Tahj Capehart | Assistant Wide Receivers
-Jack Dolan | Wefense Quality Control
+Marcus Dumervil | Offensive Line Quality Control
+Jack Dolan | Special Teams Quality Control
 Ryan Freed | Volunteer Running Backs Quality Control
-Sam Salinas | Quality Control
-Dalton Elliott | Director of Strength & Conditioning
+Sam Salinas | Volunteer Defensive Backs Quality Control
+Blair Vaughan | Director of Strength and Conditioning
 Norma Posada | Special Assistant to the Head Coach
