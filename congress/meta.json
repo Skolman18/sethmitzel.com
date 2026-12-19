@@ -5,8 +5,8 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-18T16:45Z",
- "lastSuccess": "2026-12-18T16:45Z",
+ "lastAttempt": "2026-12-19T15:52Z",
+ "lastSuccess": "2026-12-19T15:52Z",
  "ok": true,
  "errors": {},
  "warnings": {},
@@ -14,11 +14,11 @@
   "bills": 571,
   "withCrs": 493,
   "withPlain": 556,
-  "rollCalls": 1718,
+  "rollCalls": 1730,
   "houseRolls": 742,
-  "senateRolls": 976,
+  "senateRolls": 988,
   "members": 558,
-  "becameLaw": 68
+  "becameLaw": 69
  },
  "quality": {
   "missingSummary": [
