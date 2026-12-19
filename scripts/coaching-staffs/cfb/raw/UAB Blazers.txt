@@ -2,7 +2,7 @@ HC: Alex Mortensen
 OC: -
 DC: Todd Grantham
 ST: John Jones
-John Jones | Defensive Ends
+John Jones | Outside Linebackers
 Danny Mitchell | Quarterbacks
 Hindley Brigham | Running Backs
 Matt McCants | Offensive Line
