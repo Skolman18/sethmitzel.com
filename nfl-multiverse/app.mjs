@@ -417,7 +417,10 @@ function teamPage(t) {
       "Staff · " + esc(d.staffDate),
       table(
         ["Coach", "Title"],
-        d.staff[t].map(([n, r]) => [esc(n), esc(r)]),
+        d.staff[t].map(([n, r]) => [
+          esc(n) + (d.coaching?.generated?.includes(n) ? " · Fictional" : ""),
+          esc(r),
+        ]),
       ),
     )}</div></div>`
   );
@@ -703,7 +706,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=8", { type: "module" });
+const worker = new Worker("./worker.mjs?v=9", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
@@ -1800,6 +1803,32 @@ function boardView() {
    ),
  )}</div>`;
 }
+function hiringReport() {
+  const moves = d.coaching?.moves || [];
+  if (!moves.length)
+    return panel(
+      "Coaching hires",
+      '<div class="pad">After the Super Bowl, enter the offseason to see who changed jobs and why.</div>',
+    );
+  const year = moves.at(-1).year;
+  const rows = moves.filter((x) => x.year === year);
+  const hiringList = (items) =>
+    items
+      .map(
+        (x) =>
+          `<div class="list"><div><small>${esc(x.t)} · ${esc(x.k)}</small><br><b>${esc(x.n)}</b>${d.coaching.generated?.includes(x.n) ? " · Fictional" : ""}<br><small>From ${esc(x.source)}</small><br>${esc(x.why)}</div>${team(x.t)}</div>`,
+      )
+      .join("");
+  const heads = rows.filter((x) => x.k === "HC"),
+    coords = rows.filter((x) => x.k !== "HC");
+  return (
+    panel(
+      year + " head coaching hires · " + heads.length,
+      hiringList(heads) || '<p class="pad">All head coaches returned.</p>',
+    ) +
+    `<details class="panel"><summary>Coordinator hires · ${coords.length}</summary>${hiringList(coords)}</details>`
+  );
+}
 function offseasonPage(section = "overview", filter = "all") {
   const o = d.off,
     yr = d.year + 1;
@@ -1862,17 +1891,15 @@ function offseasonPage(section = "overview", filter = "all") {
     );
   else if (section === "staff")
     content =
+      hiringReport() +
       panel(
         "Coaching tree",
         table(
           ["Coach", "Mentor", "From", "To", "Year"],
-          d.tree.map((x) => [
-            esc(x.coach),
-            esc(x.mentor),
-            x.from,
-            x.to,
-            x.year,
-          ]),
+          d.tree
+            .slice()
+            .reverse()
+            .map((x) => [esc(x.coach), esc(x.mentor), x.from, x.to, x.year]),
         ),
       ) +
       panel(
@@ -1887,6 +1914,13 @@ function offseasonPage(section = "overview", filter = "all") {
       );
   else
     content = `<div class="grid wide"><div>${activity("all", 24)}</div><div>${panel("League calendar", stages.map((s, i) => `<div class="list"><b>${s}</b><small>${!o ? "Upcoming" : o.phase === s ? "Next" : i < stages.indexOf(o.phase) ? "Complete" : "Upcoming"}</small></div>`).join(""))}${controls()}</div></div>`;
+  if (section === "overview" && d.off?.phase === "Retirements")
+    control += panel(
+      "Coaching changes",
+      '<div class="pad">' +
+        link("offseason/staff", "See new hires and why they were chosen") +
+        "</div>",
+    );
   return top + control + content;
 }
 

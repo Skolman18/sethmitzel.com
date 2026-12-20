@@ -20,7 +20,7 @@ export function createUniverse(d, name, description = "", parent = null) {
     commands: [],
     redo: [],
     version: 4,
-    model: 8,
+    model: 9,
   };
   return d;
 }
@@ -58,6 +58,7 @@ export function modify(u, op, i, edit) {
   return copy;
 }
 export async function execute(d, c, report = () => {}) {
+  if (c.hiringVersion === 9) d.hiringVersion = 9;
   if (c.box || (c.skip && !c.player)) return;
   if (c.staffImport) return install(d, c.staffImport, staff, note);
   if (c.forecast) {
@@ -107,7 +108,13 @@ export async function record(d, c, report) {
     return;
   }
   const u = d.universe;
-  const step = { ...c, year: d.year, week: d.current, phase: d.off?.phase };
+  const step = {
+    ...c,
+    hiringVersion: 9,
+    year: d.year,
+    week: d.current,
+    phase: d.off?.phase,
+  };
   await execute(d, step, report);
   if (u) {
     if (isEdit(step)) u.redo = [];

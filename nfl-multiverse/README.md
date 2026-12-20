@@ -95,3 +95,15 @@ The 2026 Week 14 snapshot was replayed over 1,000 regular schedules, in four bat
 | Completion rate | 64.62% | 64.54% |
 | Field goals made per attempt | 85.13% | 84.14% |
 | Home win share with half credit for ties | 54.08% | 55.04% |
+
+## Model 9 · Coaching hires
+
+New universes use the revised hiring rules. Existing timelines apply them to new commands and preserve the original rules for previously recorded commands. After the Super Bowl, select **Enter offseason → Coaches**. The report shows the latest head coach and coordinator appointments, previous jobs and reasons. The Moves tab records exits, promotions and assistant hires. Explicit staff edits and imports still allow custom choices.
+
+Automated head coaching searches prioritize NFL offensive and defensive coordinators, including internal promotions, and recent former NFL head coaches. Strong special teams coordinators can compete. A direct college hire must be a current college head coach with at least three NFL seasons, three college head coaching seasons and NFL experience within ten years. College coordinators enter through assistant jobs. Interim replacements come from the staff when possible. Head coaches have more job security in their first year, after strong seasons and in the playoffs.
+
+The scoring model uses regular-season offensive and defensive points with adjustments for return scores. Special teams uses field goals relative to attempts, punts inside the 20 and return touchdowns. Those rankings, career length, staff connections and interview variation are approximations. The model does not know contract terms or actual coaching interest. The game labels fictional assistant coaches when it needs additional staff.
+
+The profile builder combines the site's Staff Builder histories with [nflverse opening-game coaching data](https://github.com/nflverse/nfldata/blob/master/data/games.csv). Run `python scripts/build_coach_profiles.py /path/to/games.csv` from the repository root to regenerate profiles for a future model release. Names and source coverage can be incomplete. Preserve this release's frozen profiles for replays.
+
+Run `node nfl-multiverse/coaching.test.mjs` to verify hiring sources, staff uniqueness, manual overrides, interim replacement, deterministic replay and staffing across 290 offseason scenarios. The stress test rotates a completed schedule between teams for five 50-year runs. The separate multiyear test plays full seasons. Run `python scripts/test_multiverse_hiring.py` against the local server to check the hiring report and persistence on mobile and desktop.

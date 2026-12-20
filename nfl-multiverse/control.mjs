@@ -1,3 +1,4 @@
+import { modernHiring, interimReplacement } from "./hiring.mjs";
 import { modern } from "./stats.mjs";
 import { recordInjury } from "./careers.mjs";
 import { ABBRS } from "./standings.mjs";
@@ -381,8 +382,11 @@ export function estimate(d, e) {
 export function staff(d, e) {
   const list = d.staff[e.t],
     old = list.find((x) => x[2] === e.role);
-  const name =
-    e.kind === "fire"
+  if (e.kind === "fire" && e.coach && old?.[0] !== e.coach) return;
+  const appoint = e.kind === "fire" && modernHiring(d);
+  const name = appoint
+    ? interimReplacement(d, e.t, e.role, old)
+    : e.kind === "fire"
       ? d.bank.find(
           (c) =>
             c[2] === e.role &&
@@ -404,20 +408,27 @@ export function staff(d, e) {
         staff(d, { kind: "fire", t, role, coach: name });
       else {
         d.bank.push([name, t + " through " + yearOf(d), role]);
-        d.staff[t] = d.staff[t].filter((c) => c !== current);
+        if (modernHiring(d)) d.staff[t].splice(d.staff[t].indexOf(current), 1);
+        else d.staff[t] = d.staff[t].filter((c) => c !== current);
       }
       note(d, "Coaching", t, name + " left for " + e.t + " · " + e.role);
     }
   }
-  if (e.kind === "fire" && e.coach && old?.[0] !== e.coach) {
-    // A named departure is already satisfied if the coach has left.
-    return;
-  }
+
   if (old) {
     d.bank.push([old[0], e.t + " through " + yearOf(d), old[2]]);
     list.splice(list.indexOf(old), 1);
   }
-  list.unshift([name, old?.[1] || e.role, e.role]);
+  if (modernHiring(d)) d.bank = d.bank.filter((c) => c[0] !== name);
+  list.unshift([
+    name,
+    appoint
+      ? "Interim " + e.role
+      : old?.[1]?.startsWith("Interim ")
+        ? e.role
+        : old?.[1] || e.role,
+    e.role,
+  ]);
 }
 function apply(d, e) {
   const p = d.players[e.id],

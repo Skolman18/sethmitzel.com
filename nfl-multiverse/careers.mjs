@@ -1,3 +1,4 @@
+import { hireStaff, modernHiring } from "./hiring.mjs";
 import { modern, playByPlay } from "./stats.mjs";
 import { random, totals } from "./stats.mjs";
 import { ABBRS, standings } from "./standings.mjs";
@@ -110,6 +111,7 @@ export function retire(d) {
   }
 }
 export function carousel(d) {
+  if (modernHiring(d)) return hireStaff(d);
   const { S } = standings(d.games);
   const r = random(d.seed + "/staff/" + d.year);
   const hot = ABBRS.filter((t) => S[t].rec.w < 8 && r() < (9 - S[t].rec.w) / 7);
