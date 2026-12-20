@@ -1,4 +1,4 @@
-2026-12-19T15:33:04.470911Z
+2026-12-20T15:45:51.639387Z
 NFL BAL: kept old file (found 9 coaches vs 30 before, head coach yes)
   CHI: /team/coaches-roster/ HTTP 404
 NFL DEN: kept old file (found 17 coaches vs 28 before, head coach yes)
@@ -14,19 +14,18 @@ FBS John Carroll Blue Streaks: no season article
 FBS Mount Union Purple Raiders: no season article
 FBS Augustana (IL) Vikings: no season article
 FBS North Central Cardinals: no season article
-FBS Wisconsin–Whitewater Warhawks: no season article
 FBS Wisconsin–La Crosse Eagles: no season article
 FBS Mary Hardin–Baylor Crusaders: no season article
 FBS Johns Hopkins Blue Jays: no season article
 FBS University of Mary Marauders: no season article
 FBS Minot State Beavers: no season article
-FBS: 42 schools changed
+FBS: 43 schools changed
 cfb sites: 177 of 189 updated cnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   f'{dt.datetime.utcnow():%Y-%m-%d %H:%M} UTC: {updated} of {len(teams)} schools updated from official sites\n' + '\n'.join(log) + '\n')
 
-build: nfl 881 cfb 4191 former 43 
-Careers: 9 coaches to look up (5057 cached)
-  checked 9/9
+build: nfl 881 cfb 4190 former 43 
+Careers: 1 coaches to look up (5065 cached)
+  checked 1/1
 Careers: 8 Wikipedia matches look like a different person: Pete Carmichael -> Pete Carmichael; Mike Shanahan -> Mike Shanahan; Bob Quinn -> Bob Quinn (American football); Jesse Madden -> John Madden; Shane Toub -> Dave Toub; Kevin Gilbride -> Kevin Gilbride; Lorenzo Styles -> Lorenzo Styles; Sam Barry -> Sam Barry
 Careers: 1492 of 5066 coaches have a Wikipedia coaching career on file
   sample Andy Reid: [['BYU Cougars', 1982, 1982, 'Graduate assistant'], ['San Francisco State Gators', 1983, 1985, 'Offensive line coach'], ['Northern Arizona Lumberjacks', 1986, 1986, 'Offensive line coach'], ['UTEP Miners', 1987, 1988, 'Offensive line coach'], ['Missouri Tigers', 1989, 1991, 'Offensive line coach'], ['NFL:GB', 1992, 1996, 'Assistant offensive line & tight ends coach'], ['NFL:GB', 1997, 1998, 'Quarterbacks coach & assistant head coach'], ['NFL:PHI', 1999, 2012, 'Head coach'], ['NFL:KC', 2013, 2026, 'Head coach']]

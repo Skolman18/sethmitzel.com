@@ -1,8 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 10 coaches without a Wikipedia career to look up
-  Akron Zips: 6 bio links, 0/3 careers found
-  FIU Panthers: 32 bio links, 0/3 careers found
-  NC State Wolfpack: 54 bio links, 0/1 careers found
-  West Virginia Mountaineers: 63 bio links, 1/1 careers found
-  Western Kentucky Hilltoppers: 40 bio links, 1/2 careers found
-Merged 1595 careers from team bios / Grokipedia into coaching-history.json (3038 of 5024 coaches now have a career on file)
+Merged 1594 careers from team bios / Grokipedia into coaching-history.json (3037 of 5024 coaches now have a career on file)

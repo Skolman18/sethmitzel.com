@@ -1,4 +1,4 @@
-2026-12-19 15:32 UTC: 177 of 189 schools updated from official sites
+2026-12-20 15:45 UTC: 177 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
@@ -112,7 +112,7 @@ OK    Kentucky Wildcats: 36 coaches from https://ukathletics.com/sports/football
 OK    LSU Tigers: 30 coaches from https://lsusports.net/sports/football/roster
 OK    Liberty Flames: 26 coaches from https://libertyflames.com/sports/football/coaches
 OK    Louisiana Ragin' Cajuns: 26 coaches from https://ragincajuns.com/sports/football/coaches
-OK    Louisiana Tech Bulldogs: 22 coaches from https://latechsports.com/sports/football/coaches
+OK    Louisiana Tech Bulldogs: 21 coaches from https://latechsports.com/sports/football/coaches
 OK    Louisville Cardinals: 28 coaches from https://gocards.com/sports/football/coaches
 OK    Marist Red Foxes: 16 coaches from https://goredfoxes.com/sports/football/coaches
 OK    Marshall Thundering Herd: 18 coaches from https://herdzone.com/sports/football/coaches
