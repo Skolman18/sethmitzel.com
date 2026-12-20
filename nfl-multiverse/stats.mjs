@@ -22,3 +22,4 @@ export function totals(games) {
       }
   return all;
 }
+export const playByPlay = (d) => !d.universe || d.universe.model >= 8;

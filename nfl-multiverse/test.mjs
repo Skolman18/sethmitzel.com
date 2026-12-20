@@ -115,6 +115,7 @@ for (let seed = 1; seed <= 24; seed++) {
       assert.equal(x.taken, opp.sack);
       assert.equal(
         (x.xp || 0) +
+          2 * ((x.two || 0) + (x.safety || 0)) +
           (x.fg || 0) * 3 +
           ((x.ptd || 0) + (x.rtd || 0) + (x.dtd || 0)) * 6,
         g.home === t ? g.hs : g.as,

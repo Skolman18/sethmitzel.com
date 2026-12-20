@@ -59,4 +59,39 @@ Open Players to search by name, team or position. The card shows career splits a
 
 The historical builder writes one compressed file per available season under logs. Run `node nfl-multiverse/phase7.test.mjs` to reconcile regular season and playoff entries to the career archive, check PNGs and test linked scenarios. Run `python3 scripts/test_multiverse_cards.py` with the local server running for mobile and desktop flows.
 
-New universes use simulation model 7. Older universes and branches keep their existing model for reproducible replays. Model 7 weighs starting opportunities, injuries, aging starters, draft investments and playoff windows in roster decisions. These weights are modeling assumptions. The annual league simulations check league-wide distributions. Individual decisions can still be unrealistic. Week recaps use only results through that week for streaks and season highs. The offseason report groups moves from the transaction log.
+Model 7 is retained for existing universes. Older universes and branches keep their existing model for reproducible replays. Model 7 weighs starting opportunities, injuries, aging starters, draft investments and playoff windows in roster decisions. These weights are modeling assumptions. The annual league simulations check league-wide distributions. Individual decisions can still be unrealistic. Week recaps use only results through that week for streaks and season highs. The offseason report groups moves from the transaction log.
+
+## Model 8 · Play-by-play simulation
+
+Choose **New season** to use the new engine. The dashboard identifies the active model as Play-by-play or Classic. Original save data and the pinned model travel with branches. The snapshots directory holds earlier data for linked saves.
+
+Open Game center after an unedited simulation for third and fourth down conversions, the longest successful field goal, and scoring lines. Explicit score locks use a constrained box score because the final is already known. A two-point conversion is credited to the quarterback as a team conversion proxy. The game does not retain full play logs. An in-game quarterback exit after a sack affects the rest of that game. The weekly injury model handles longer absences separately.
+
+The browser worker loads compact fitted coefficients and empirical distributions once. Weighted player selection uses cumulative weights per matchup. No remote inference service is involved. Field position, downs, game clock, passing depth, blocking, coverage, rushing, kicking, and fourth-down decisions affect outcomes. Coach fourth-down preferences use historical data where available. Scheme variation, late clock management, special teams, offseason growth, injury risk, and offer adjustments remain approximations. Penalty totals are sampled separately and do not change field position. The simulator does not model every NFL rule.
+
+### Offline verification
+
+Run the existing test suite and these additional checks from the site root.
+
+- `node nfl-multiverse/compatibility.test.mjs` compares a model 7 replay with the pre-release game digest and checks conversion edits and quarterback availability.
+- `node nfl-multiverse/accuracy.test.mjs` tests all supported locked scores and runs 24 complete regular schedules. Use SEASONS and START to vary the sample and seed range.
+- `node nfl-multiverse/validate-seeds.mjs /path/to/wasm /path/to/games.csv` uses the [nflseedR clinching engine](https://github.com/nflverse/nflseedR/releases/tag/wasm-latest) and [nfldata](https://github.com/nflverse/nfldata/blob/master/data/games.csv). Use the JS wrapper, clinching.js and clinching.wasm from the same release. Verified with version 2.1.0. This checks 70 historical seeds across 2021–25. It does not exercise every theoretical tiebreak.
+
+For training, install pandas, NumPy, scikit-learn and optionally nflreadpy and pyarrow. Run `python scripts/train_multiverse.py` to load [nflfastR](https://github.com/nflverse/nflfastR) plays using [nflreadpy](https://github.com/nflverse/nflreadpy), or supply a cache directory with [nflverse play-by-play CSVs](https://github.com/nflverse/nflverse-data/releases/tag/pbp) named 2021.gz through 2025.gz. Model 8 used cached CSVs. The script trains on 2021–24 and checks 2025 Brier scores against constant-rate baselines. Preserve published coefficients for replay and assign a new model version for future changes.
+
+For the independent fourth-down comparison, install rdata and save the [nfl4th precomputed data](https://github.com/nflverse/nfl4th/releases/download/nfl4th_infrastructure/pre_computed_go_boost.rds) as go.rds in the cache. Run `python scripts/validate_multiverse.py /path/to/cache > /tmp/reference.json` followed by `node nfl-multiverse/accuracy.test.mjs /tmp/reference.json`. This compares the tendency to go for it in situations where nfl4th strongly favors or disfavors the decision. It does not optimize play calls for win probability.
+
+### December 2026 validation
+
+The 2026 Week 14 snapshot was replayed over 1,000 regular schedules, in four batches of 250 starting at seeds 0, 250, 500 and 750. The historical reference covers 1,359 regular-season games in 2021–25. The full simulation was tuned against historical ranges. This measures statistical realism. It does not establish the accuracy of future game predictions.
+
+| Per team per game unless specified | Historical | Simulation |
+| --- | ---: | ---: |
+| Points | 22.51 | 22.61 |
+| Gross passing yards | 234.66 | 230.07 |
+| Rushing yards | 117.23 | 114.09 |
+| Sacks taken | 2.41 | 2.39 |
+| Interceptions thrown | 0.76 | 0.77 |
+| Completion rate | 64.62% | 64.54% |
+| Field goals made per attempt | 85.13% | 84.14% |
+| Home win share with half credit for ties | 54.08% | 55.04% |

@@ -1,4 +1,5 @@
-import { modern } from "./stats.mjs";
+import { simulate, splitScore } from "./field.mjs";
+import { modern, playByPlay } from "./stats.mjs";
 import { prediction } from "./bridge.mjs";
 import { correctWeek } from "./box-edit.mjs";
 import {
@@ -53,8 +54,13 @@ export function prepare(d) {
     clubs[t] = {
       roster,
       modern: modern(d),
+      field: playByPlay(d),
+      coach: d.staff?.[t]?.find((c) => c[2] === "HC")?.[0],
       margin: real.length ? margin : (d.priorWins[t] - 8.5) * 1.25,
-      passRate,
+      passRate:
+        playByPlay(d) && !real.length && d.clubs?.[t]?.passing
+          ? 0.55 + 0.77 * (d.clubs[t].passing - 0.54)
+          : passRate,
     };
   }
   return clubs;
@@ -77,6 +83,7 @@ function scoring(n) {
   return out;
 }
 export function play(g, clubs, seed, baseWeek, fixed) {
+  const field = clubs[g.home].field;
   const future = Number(g.id.slice(0, 4)) > 2026;
   const rand = random(seed + "/" + g.id);
   const norm = () =>
@@ -101,6 +108,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
               (p.designation === "Questionable" && rand() < 0.2)));
         return {
           ...p,
+          missing,
           priority:
             p.ovr -
             p.rank * 3 +
@@ -111,19 +119,20 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       .sort((a, b) => b.priority - a.priority);
     const get = (...pos) => group(rated, ...pos);
     const active = (pos) => get(pos).filter((p) => p.priority > 0);
-    const qb =
-        get("QB")[
-          !(get("QB")[0].startThrough >= Number(g.id.slice(0, 4))) &&
-          rand() <
-            (future && clubs[t].modern
-              ? get("QB")[0].ovr >= 83
-                ? 0.075
-                : 0.12
-              : 0.1) &&
-          get("QB")[1]?.priority > 0
-            ? 1
-            : 0
-        ],
+    const qb = field
+        ? get("QB").find((p) => !p.missing) || get("QB")[0]
+        : get("QB")[
+            !(get("QB")[0].startThrough >= Number(g.id.slice(0, 4))) &&
+            rand() <
+              (future && clubs[t].modern
+                ? get("QB")[0].ovr >= 83
+                  ? 0.075
+                  : 0.12
+                : 0.1) &&
+            get("QB")[1]?.priority > 0
+              ? 1
+              : 0
+          ],
       k = get("K")[0],
       punter = get("P")[0];
     const backs = active("RB").slice(0, 3),
@@ -143,10 +152,11 @@ export function play(g, clubs, seed, baseWeek, fixed) {
     );
     // Defenses shift coverage when one target dominates. Redistribute the
     // excess opportunity to other eligible receivers before sampling.
-    if (future) {
+    if (future || field) {
       for (const p of catchers)
         p.weight =
-          (13 + Math.min(260, p.use.tgt)) ** 1.21 * (p.ovr / 80) ** 1.8;
+          (13 + Math.min(260, p.use.tgt)) ** (field ? 1.11 : 1.21) *
+          (p.ovr / 80) ** 1.8;
       const all = catchers.reduce((s, p) => s + p.weight, 0);
       for (const p of catchers)
         p.weight = Math.min(p.weight, (all - p.weight) * 0.615);
@@ -173,6 +183,9 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       choice([...catchers, ...active("DB")], (p) => 0.01 + p.use[key] ** 2);
     return {
       t,
+      coach: clubs[t].coach,
+      reserve: field ? get("QB").find((p) => p !== qb && !p.missing) : null,
+      line: get("OL").slice(0, 5),
       qb,
       k,
       punter,
@@ -193,8 +206,9 @@ export function play(g, clubs, seed, baseWeek, fixed) {
   const a = side(g.away),
     h = side(g.home);
   if (fixed) {
-    a.script = scoring(fixed.as);
-    h.script = scoring(fixed.hs);
+    const split = field ? splitScore : scoring;
+    a.script = split(fixed.as);
+    h.script = split(fixed.hs);
   }
   const pace = Math.max(
     count(10.7, 0.8, 8, 14),
@@ -216,6 +230,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
     );
     o.form = norm() * 0.011;
   }
+  if (field && !fixed) return simulate(g, a, h, rand, count, choice);
   function drive(o, d, ot = false, sudden = false, reply = false) {
     const { add, qb, k } = o;
     // Late clock management: end a tied game safely or set up a tying field goal.
@@ -266,7 +281,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
           d.add(rusher, "tfl");
         } else {
           const target = choice(o.catchers, (p) =>
-            future
+            future || field
               ? p.weight
               : (13 + Math.min(197, p.use.tgt)) ** 1.09 * (p.ovr / 80) ** 1.8,
           );
@@ -344,6 +359,11 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       }
       scored.score += 6;
       if (!(ot && (sudden || !td || (reply && scored.score > d.score)))) {
+        if (scripted === 8) {
+          scored.add(qb, "two");
+          scored.score += 2;
+          return;
+        }
         scored.add(scored.k, "xpa");
         if (fixed ? scripted === 7 : rand() < 0.954) {
           scored.add(scored.k, "xp");
@@ -437,6 +457,8 @@ export function advance(d, to, progress = () => {}) {
     if (d.league) {
       healthWeek(d, w, clubs);
       tradeWindow(d, w, clubs);
+      if (playByPlay(d) && w >= 6 && w <= 9 && d.year > 2026)
+        clubs = prepare(d);
       if (d.locks?.length) protect(d);
     }
     for (const g of d.games.filter((g) => g.week === w && g.hs == null)) {

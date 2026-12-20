@@ -1,4 +1,4 @@
-import { modern } from "./stats.mjs";
+import { modern, playByPlay } from "./stats.mjs";
 import { random, totals } from "./stats.mjs";
 import { ABBRS, standings } from "./standings.mjs";
 import { winner } from "./honors.mjs";
@@ -185,6 +185,15 @@ export function carousel(d) {
 }
 export function progress(d) {
   const all = totals(d.games.filter((g) => g.week <= 18));
+  // Imported weeks have reports but never passed through healthWeek.
+  const reported = new Map();
+  if (playByPlay(d))
+    for (let w = 1; w <= d.week; w++) {
+      const out = new Set(
+        (d.reports[w] || []).filter((r) => r[3] === "Out").map((r) => r[0]),
+      );
+      for (const id of out) reported.set(id, (reported.get(id) || 0) + 1);
+    }
   const coaching = {};
   for (const t of ABBRS)
     coaching[t] = random(d.staff[t].find((c) => c[2] === "HC")?.[0])() - 0.5;
@@ -223,7 +232,14 @@ export function progress(d) {
       (p.growth || 1) *
       (youth ? 0.21 + 0.15 * opportunity : 0.075) *
       (p.potential - before);
-    const agePenalty = Math.max(0, exit - 0.17) * 7;
+    const agePenalty =
+      Math.max(0, exit - 0.17) * 7 +
+      (playByPlay(d)
+        ? Math.max(
+            0,
+            p.age - (p.pos === "RB" ? 27 : p.pos === "QB" ? 35 : 31),
+          ) * 0.13
+        : 0);
     const jump =
       youth && r() < 0.06 ? 5 : !youth && p.age < 29 && r() < 0.02 ? 4 : 0;
     const cliff = p.age >= 28 && r() < exit * 0.14 ? 7 : 0;
@@ -267,7 +283,7 @@ export function progress(d) {
                   : "age and regression"),
         p,
       );
-    p.priorOut = p.missed || 0;
+    p.priorOut = (p.missed || 0) + (reported.get(p.id) || 0);
     p.missed = 0;
     p.weeks = Math.max(0, (p.weeks || 0) - 28);
     if (!p.weeks) {
@@ -351,7 +367,19 @@ export function healthWeek(d, w, clubs) {
       if (!playing.has(t)) continue;
       if (!(p.startThrough >= d.year) && !p.weeks && w > d.week + 1) {
         const [chance, types] = d.league.health[p.pos] || [0, []];
-        if (r() < chance * (0.75 + p.risk / 60) * (p.rank === 1 ? 1.35 : 0.8)) {
+        const exposure = playByPlay(d)
+          ? clamp(
+              1 +
+                (75 - (p.durability ?? 75)) * 0.003 +
+                Math.max(0, p.age - 30) * 0.012,
+              0.9,
+              1.2,
+            )
+          : 1;
+        if (
+          r() <
+          exposure * chance * (0.75 + p.risk / 60) * (p.rank === 1 ? 1.35 : 0.8)
+        ) {
           let ticket = r() * types.reduce((s, a) => s + a[2], 0);
           const [type, n] =
             types.find((a) => (ticket -= a[2]) <= 0) || types[0];

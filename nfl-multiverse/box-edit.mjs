@@ -24,6 +24,7 @@ export const groups = {
     dtd: "TD",
     safety: "Safeties",
   },
+  Conversions: { two: "Two-point conversions" },
   Kicking: { fg: "FG", fga: "Att", xp: "XP", xpa: "XP att" },
   Punting: { punt: "Punts", puntY: "Yds", inside: "In 20" },
   Returns: { kr: "KR", ky: "KR yds", pr: "PR", py: "PR yds", sttd: "TD" },
@@ -42,7 +43,12 @@ function sum(b) {
   return (b.total = t);
 }
 function points(t) {
-  return 6 * (t.ptd + t.rtd + t.dtd + t.sttd) + 3 * t.fg + t.xp + 2 * t.safety;
+  return (
+    6 * (t.ptd + t.rtd + t.dtd + t.sttd) +
+    3 * t.fg +
+    t.xp +
+    2 * (t.safety + t.two)
+  );
 }
 // Compute the same changes for the preview and the replay. Only direct user
 // inputs are logged. Other games and linked stat lines stay reproducible.
@@ -103,6 +109,7 @@ export function reviseGame(d, g, change) {
       rtd: "RB",
       fg: "K",
       xp: "K",
+      two: "QB",
       sack: "DL",
       pick: "DB",
       safety: "DL",
@@ -179,24 +186,28 @@ export function reviseGame(d, g, change) {
       const min = baseTD - editable.reduce((n, k) => n + x[k], 0);
       for (let td = min; td <= Math.floor(target / 6); td++) {
         if (!editable.length && td !== baseTD) continue;
-        for (let xp = 0; xp <= td; xp++)
-          for (let safe = 0; safe <= Math.max(2, x.safety); safe++) {
-            const fg = (target - td * 6 - xp - safe * 2) / 3;
-            if (!Number.isInteger(fg) || fg < 0) continue;
-            if (
-              ["xp", "fg", "safety"].some(
-                (k) => changed(t, k) && x[k] !== { xp, fg, safety: safe }[k],
+        for (let two = 0; two <= (d.universe?.model >= 8 ? td : 0); two++)
+          for (let xp = 0; xp <= td - two; xp++)
+            for (let safe = 0; safe <= Math.max(2, x.safety); safe++) {
+              const fg = (target - td * 6 - xp - two * 2 - safe * 2) / 3;
+              if (!Number.isInteger(fg) || fg < 0) continue;
+              if (
+                ["xp", "fg", "safety", "two"].some(
+                  (k) =>
+                    changed(t, k) && x[k] !== { xp, fg, safety: safe, two }[k],
+                )
               )
-            )
-              continue;
-            const cost =
-              Math.abs(baseTD - td) * 6 +
-              Math.abs(fg - x.fg) * 2 +
-              Math.abs(xp - x.xp) +
-              Math.abs(x.safety - safe) * 8 +
-              Math.max(0, td - xp - 1) * 3;
-            if (!best || cost < best.cost) best = { td, xp, fg, safe, cost };
-          }
+                continue;
+              const cost =
+                Math.abs(baseTD - td) * 6 +
+                Math.abs(fg - x.fg) * 2 +
+                Math.abs(xp - x.xp) +
+                Math.abs(x.safety - safe) * 8 +
+                Math.abs(two - x.two) * 2 +
+                Math.max(0, td - xp - two - 1) * 3;
+              if (!best || cost < best.cost)
+                best = { td, xp, fg, safe, two, cost };
+            }
       }
       demand(
         best,
@@ -211,6 +222,9 @@ export function reviseGame(d, g, change) {
       setTotal(t, "td", sum(b).ptd);
       setTotal(t, "fg", best.fg);
       setTotal(t, "xp", best.xp);
+      setTotal(t, "two", best.two);
+      if (d.universe?.model >= 8 && x.xpa > best.td - best.two)
+        setTotal(t, "xpa", best.td - best.two);
       setTotal(t, "safety", best.safe);
     }
     for (const [id, l] of Object.entries(b.lines)) {
@@ -280,6 +294,13 @@ export function reviseGame(d, g, change) {
       }
     }
     const result = sum(b);
+    if (d.universe?.model >= 8 && (changed(t, "two") || result.two)) {
+      demand(
+        result.two + result.xpa <=
+          result.ptd + result.rtd + result.dtd + result.sttd,
+        "Extra-point attempts and successful two-point tries cannot exceed touchdowns.",
+      );
+    }
     demand(
       result.cmp === result.rec &&
         result.pass === result.yards &&

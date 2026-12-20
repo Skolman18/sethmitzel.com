@@ -20,7 +20,7 @@ export function createUniverse(d, name, description = "", parent = null) {
     commands: [],
     redo: [],
     version: 4,
-    model: 7,
+    model: 8,
   };
   return d;
 }

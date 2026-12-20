@@ -1,4 +1,4 @@
-import { modern } from "./stats.mjs";
+import { modern, playByPlay } from "./stats.mjs";
 import { ABBRS, T, standings } from "./standings.mjs";
 import { winner } from "./honors.mjs";
 import { random } from "./stats.mjs";
@@ -273,7 +273,7 @@ function rookie(d, x, t, roundNo = 0, number = 0) {
     age: x.age,
     experience: 0,
     potential: round(ceiling),
-    growth: 0.6 + r() * 0.8,
+    growth: (playByPlay(d) && roundNo === 1 ? 0.78 : 0.6) + r() * 0.8,
     rank: 9,
     status: "ACT",
     snaps: 0,
@@ -375,6 +375,12 @@ export function draft(d, limit = Infinity, manual) {
       if (pos === "QB") needs[pos] += (depth[0]?.ovr || 0) < 73 ? 14 : -18;
       if (modern(d)) {
         const starter = depth[0];
+        if (playByPlay(d) && starter)
+          needs[pos] +=
+            Math.min(5, (starter.weeks || 0) * 0.25) -
+            (starter.age <= 24
+              ? Math.max(0, starter.potential - starter.ovr) * 0.25
+              : 0);
         const successionAge = pos === "QB" ? 34 : pos === "RB" ? 28 : 31;
         if (
           starter &&

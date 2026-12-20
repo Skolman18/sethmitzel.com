@@ -118,7 +118,7 @@ function controls() {
 
   const done = d.current >= rules.end;
   return `<section class="panel pad controls"><div class="row"><span class="label">Season controls</span><small>${d.year}</small></div><h1>${done ? "Season complete" : period(d.current + 1)}</h1>
- <p class="muted">${done ? "Review the season or start a new one." : (d.current >= 18 ? [6, 4, 2, 1][d.current - 18] : games(d.current + 1).length) + (d.current === 21 ? " game ahead" : " games ahead")} · Seed ${esc(d.seed)}</p>
+ <p class="muted">${done ? "Review the season or start a new one." : (d.current >= 18 ? [6, 4, 2, 1][d.current - 18] : games(d.current + 1).length) + (d.current === 21 ? " game ahead" : " games ahead")} · Seed ${esc(d.seed)} · ${d.universe?.model >= 8 ? "Play-by-play" : "Classic"}</p>
  <div class="track">${Array.from({ length: rules.end }, (_, i) => `<i class="${i < d.week ? "done" : i < d.current ? "future" : ""}"></i>`).join("")}</div>
  ${done ? "" : `<button class="primary full" data-to="${d.current + 1}">Simulate ${period(d.current + 1)} →</button><div class="actions"><select aria-label="Jump destination" id="jump">${Array.from({ length: rules.end - d.current }, (_, i) => `<option value="${rules.end - i}">${period(rules.end - i)}</option>`).join("")}</select><button data-to="jump">Jump to</button></div>`}
  ${done ? `<div class="actions"><button data-hub class="primary">${d.off ? "Continue offseason" : "Enter offseason"} →</button></div>` : ""}
@@ -307,14 +307,22 @@ function box(id) {
     (g.edited ? "<small>Edited in this universe</small>" : "") +
     "</div>";
   const sides = pair.map((t) => g.box[t]);
-  const data = sides.map(({ total: x, time }) => [
-    x.pass + x.ry + (x.lost || 0),
-    x.pass + (x.lost || 0),
-    x.ry,
+  const situations = !g.edited && !g.forced && sides.every((b) => b.situations);
+  const data = sides.map(({ total: x, time, situations: detail }) => [
+    (x.pass || 0) + (x.ry || 0) + (x.lost || 0),
+    (x.pass || 0) + (x.lost || 0),
+    x.ry || 0,
     (x.int || 0) + (x.fum || 0),
     x.sack || 0,
     (x.pen || 0) + " / " + (x.penalty || 0),
     Math.floor(time / 60) + ":" + String(time % 60).padStart(2, "0"),
+    ...(situations
+      ? [
+          detail.third.join(" / "),
+          detail.fourth.join(" / "),
+          detail.long ? detail.long + " yd" : "–",
+        ]
+      : []),
   ]);
   return (
     html +
@@ -338,6 +346,9 @@ function box(id) {
           "Sacks",
           "Penalties / yards",
           "Possession",
+          ...(situations
+            ? ["Third downs", "Fourth downs", "Longest field goal"]
+            : []),
         ].map((k, i) => [k, ...data.map((s) => count(s[i]))]),
       ),
     ) +
@@ -692,7 +703,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs", { type: "module" });
+const worker = new Worker("./worker.mjs?v=8", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
@@ -855,7 +866,7 @@ main.onclick = async (e) => {
       fresh.week +
       " through " +
       fresh.asOf +
-      ". The feed refreshes twice a day.";
+      ". New seasons use the play-by-play engine. Your saved timelines keep their original simulation rules.";
     form.elements.title.value = "";
     form.elements.seed.value = String(
       crypto.getRandomValues(new Uint32Array(1))[0],

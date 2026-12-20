@@ -59,6 +59,9 @@ with sync_playwright() as p:
         assert before == page.locator(".number").first.inner_text()
         page.click(".hero")
         page.wait_for_selector("text=Super Bowl MVP")
+        page.wait_for_selector("text=Third downs")
+        page.wait_for_selector("text=Fourth downs")
+        page.wait_for_selector("text=Longest field goal")
         for r in [
             "news/13",
             "news/14",

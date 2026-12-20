@@ -1,4 +1,4 @@
-import { modern } from "./stats.mjs";
+import { modern, playByPlay } from "./stats.mjs";
 import { activate } from "./control.mjs";
 import { T, ABBRS, standings } from "./standings.mjs";
 import { random, totals } from "./stats.mjs";
@@ -252,7 +252,11 @@ function freeAgency(d) {
       if ((!hole && !start) || (!start && value > d.cap * 0.018)) continue;
       const bid = Math.max(
         minimum(y, p.experience),
-        round(value * (0.9 + r() * 0.23)),
+        round(
+          value *
+            (0.9 + r() * 0.23) *
+            (playByPlay(d) ? 1 - Math.min(0.12, (p.priorOut || 0) * 0.007) : 1),
+        ),
       );
       const odds = d.priorWins[c.t] / 17;
       const rebuilding = odds < 0.4,
@@ -435,6 +439,18 @@ export function offseason(d, opts = {}) {
       year = d.year + 1;
     for (const t of ABBRS) {
       d.priorWins[t] = S[t].rec.w;
+      if (playByPlay(d)) {
+        let attempts = 0,
+          runs = 0;
+        for (const game of d.games) {
+          const line = game.box?.[t]?.total;
+          if (line && game.week <= 18) {
+            attempts += line.att || 0;
+            runs += line.rush || 0;
+          }
+        }
+        d.clubs[t].passing = (attempts + 110) / (attempts + runs + 200);
+      }
       d.clubs[t].roll = d.year === 2026 ? 0 : Math.max(0, finances(d, t).space);
     }
     for (const p of Object.values(d.players)) p.lastPay = hit(p, d.year);
