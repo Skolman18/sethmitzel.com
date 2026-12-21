@@ -70,6 +70,8 @@ export function simulate(g, a, h, rand, count, choice) {
       o.pressure += 4 * d.plan.DC.shift;
       o.cover -= 1.5 * d.plan.DC.shift;
     }
+    if (o.impact && d.impact)
+      o.edge += 0.009 * (o.impact.OC.effect - d.impact.DC.effect);
     o.target = sampler(o.catchers, (p) => p.weight, rand);
     o.runner = sampler(
       [...o.backs, o.qb, ...o.catchers.filter((p) => p.pos === "WR")],
@@ -172,7 +174,13 @@ export function simulate(g, a, h, rand, count, choice) {
           must
         ) {
           add(o.k, "fga");
-          if (rand() < kickChance(kick, skill(o.k, "Accuracy"))) {
+          if (
+            rand() <
+            kickChance(
+              kick,
+              skill(o.k, "Accuracy") + 4 * (o.impact?.STC.effect ?? 0),
+            )
+          ) {
             o.box.situations.long = Math.max(o.box.situations.long, kick);
             add(o.k, "fg");
             o.score += 3;

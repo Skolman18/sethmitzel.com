@@ -1,3 +1,8 @@
+import {
+  candidateBonus,
+  growthEnabled,
+  strengths,
+} from "./coaching-growth.mjs";
 import profiles from "./coach-profiles.mjs";
 import { ABBRS, standings } from "./standings.mjs";
 import { random } from "./stats.mjs";
@@ -544,6 +549,16 @@ export function hireStaff(d) {
         value: 22 + Math.min(exp, 5),
         why: "Prior NFL " + (exp ? k : "head coaching") + " experience.",
       });
+    }
+    if (growthEnabled(d) && d.players) {
+      const difference = strengths(
+        Object.values(d.players).filter((p) => p.t === t),
+      )[k];
+      for (const candidate of pool) {
+        const { fit, bonus } = candidateBonus(d, k, candidate.n, difference);
+        candidate.value += bonus;
+        if (fit >= 0.2) candidate.why += " Scheme matches the roster.";
+      }
     }
     const best = choose(pool);
     if (!best) throw Error("No qualified " + k + " for " + t);

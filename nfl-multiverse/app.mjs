@@ -1,3 +1,4 @@
+import { growthEnabled, staffImpact, specialties } from "./coaching-growth.mjs";
 import { gamePlan } from "./playbook.mjs";
 import { bio, gameLog, wireCard, directory } from "./cards.mjs";
 import { count } from "./format.mjs";
@@ -356,6 +357,50 @@ function box(id) {
     `<div class="grid">${pair.map((t) => `<div>${head(period(g.week), team(t))}${lines(Object.entries(g.box[t].lines).map(([i, l]) => [player(i), l]))}</div>`).join("")}</div>`
   );
 }
+function growthPanel(t) {
+  if (viewing || !growthEnabled(d)) return "";
+  const staff = staffImpact(d, t, teamPlayers(d, t));
+  const units = {
+    OC: ["Passing", "Rushing"],
+    DC: ["Pressure", "Coverage"],
+    STC: ["Kicking", "Punting"],
+  };
+  const rows = Object.entries(staff).map(([role, c]) => {
+    if (!c.name) return "";
+    const delta = c.change > 0 ? "+" + c.change : String(c.change);
+    const record = c.years
+      ? `${c.year} · ${c.games} games · ${delta === "0" ? "unchanged" : delta + " rating"}`
+      : "Starting rating";
+    let detail = "";
+    if (role !== "HC") {
+      const fit =
+        c.fit >= 0.15
+          ? "Strong fit"
+          : c.fit <= -0.15
+            ? "Poor fit"
+            : "Neutral fit";
+      const [a, b] = units[role];
+      const diff = Math.round(Math.abs(c.difference));
+      const reason = diff
+        ? (c.difference > 0 ? a : b) + " leads by " + diff
+        : "Evenly matched";
+      const focus = specialties(role, c.name);
+      detail =
+        `<p><b>${fit}</b> · ${reason} <small>(${a} vs. ${b})</small></p>` +
+        (focus.length
+          ? `<small>Teaching strengths · ${focus.join(", ")}</small>`
+          : "");
+    }
+    return `<div class="list"><div><b>${role} · ${esc(c.name)}</b><br><small>${record}</small>${detail}</div><strong>${c.rating}</strong></div>`;
+  });
+  return (
+    panel(
+      "Coach development &amp; scheme fit",
+      rows.join("") +
+        `<details class="pad"><summary>How ratings work</summary><p>Each coach starts at 70 and can gain or lose up to 4 points per season. Head coaches earn grades from wins and losses. Coordinators earn them from their unit’s results. Ratings follow coaches between teams.</p><p>Fit compares the coordinator’s style with estimated starter skills. The gap is in skill points. Teaching strengths are simulated by position. Players in their first four seasons benefit most. Opening team form already accounts for the starting scheme. These are simulated ratings.</p></details>`,
+    ) + "<br>"
+  );
+}
 function planPanel(t) {
   if (viewing || (d.universe && !(d.universe.model >= 8))) return "";
   const labels = {
@@ -442,7 +487,7 @@ function teamPage(t) {
             `<a class="list" href="#box/${g.id}"><small>${period(g.week)}</small>${club(t === g.home ? g.away : g.home)} <b>${score(g, g.away)}–${score(g, g.home)}</b></a>`,
         )
         .join(""),
-    )}<br>${planPanel(t)}${panel(
+    )}<br>${planPanel(t)}${growthPanel(t)}${panel(
       "Staff · " + esc(d.staffDate),
       table(
         ["Coach", "Title"],
@@ -735,7 +780,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=10", { type: "module" });
+const worker = new Worker("./worker.mjs?v=11", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;

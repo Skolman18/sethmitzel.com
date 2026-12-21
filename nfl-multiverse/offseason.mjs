@@ -1,3 +1,4 @@
+import { reviewStaff, trackStaff } from "./coaching-growth.mjs";
 import { modern, playByPlay } from "./stats.mjs";
 import { activate } from "./control.mjs";
 import { T, ABBRS, standings } from "./standings.mjs";
@@ -39,6 +40,7 @@ export function initialize(d, assets) {
   indexPlayers(d);
   d.baseWeek = d.week;
   d.year = 2026;
+  for (const g of d.games) if (g.real && g.week <= 18) trackStaff(d, g);
   d.log = [];
   d.bank = structuredClone(former);
   d.tree = [];
@@ -411,6 +413,7 @@ function startYear(d) {
   d.drafts ??= {};
   d.drafts[y] = d.off.order;
   d.year = y;
+  delete d.seasonStaff;
   d.games = games;
   d.week = 0;
   d.current = 0;
@@ -435,6 +438,7 @@ export function offseason(d, opts = {}) {
   indexPlayers(d);
   if (d.current !== 22) throw Error("Complete the Super Bowl first.");
   if (!d.off) {
+    reviewStaff(d);
     const { S } = standings(d.games),
       year = d.year + 1;
     for (const t of ABBRS) {

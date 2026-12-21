@@ -1,3 +1,4 @@
+import { growthEnabled, staffImpact, trackStaff } from "./coaching-growth.mjs";
 import { gamePlan } from "./playbook.mjs";
 import { simulate, splitScore } from "./field.mjs";
 import { modern, playByPlay } from "./stats.mjs";
@@ -68,6 +69,9 @@ export function prepare(d) {
           : passRate,
     };
   }
+  if (d.league && growthEnabled(d) && playByPlay(d))
+    for (const t of ABBRS)
+      clubs[t].impact = staffImpact(d, t, clubs[t].roster, clubs[t].plan);
   return clubs;
 }
 function scoring(n) {
@@ -188,6 +192,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       choice([...catchers, ...active("DB")], (p) => 0.01 + p.use[key] ** 2);
     return {
       t,
+      impact: clubs[t].impact,
       plan: clubs[t].plan,
       coach: clubs[t].coach,
       reserve: field ? get("QB").find((p) => p !== qb && !p.missing) : null,
@@ -524,6 +529,7 @@ export function advance(d, to, progress = () => {}) {
           d.week,
           g.home === plan.win ? { as: 20, hs: 24 } : { as: 24, hs: 20 },
         );
+      if (w <= 18 && d.league) trackStaff(d, g);
       if (plan.key) {
         plan.key.done = true;
         g.forced = true;

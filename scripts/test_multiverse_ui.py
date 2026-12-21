@@ -16,6 +16,13 @@ with sync_playwright() as p:
         def view(hash):
             page.evaluate("s=>location.hash=s", hash)
             page.wait_for_timeout(180)
+            if hash == "team/MIN":
+                grades = page.locator('section:has(h2:text("Coach development"))')
+                grades.wait_for()
+                assert "fit" in grades.inner_text()
+                assert grades.locator(".list").count() >= 3
+                if "2029 season" in page.locator("main").inner_text():
+                    assert "games" in grades.inner_text().lower()
             assert page.evaluate(
                 "document.documentElement.scrollWidth<=innerWidth"
             ), hash

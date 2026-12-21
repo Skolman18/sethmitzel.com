@@ -117,3 +117,15 @@ Pass over expectation, sacks per opposing dropback and kicks versus punts from t
 During 2026 only changes from the initial staff adjust team form. From 2027 onward the coordinator's own style applies. The offensive shift is capped at three percentage points per play. Defensive pressure trades off against coverage. Discretionary kick range can shift up to two yards. Older timelines retain previous outcomes on replay and use these rules for new play-by-play commands.
 
 Run `node nfl-multiverse/playbook.test.mjs` to isolate each role with 1,200 pairs of games per coordinator comparison.
+
+## Model 11 · Coach development and scheme fit
+
+Open Teams and select a club to see each head coach and coordinator's simulated rating, most recent review, roster fit and position teaching strengths. The game starts coaches at 70 and caps ratings at 55–85. Their ratings follow them across clubs and roles. These are game assumptions, not real NFL grades.
+
+The offseason reviews regular-season games before the carousel. Wins and losses drive head coach changes. Scoring production or prevention drives offense and defense, excluding defensive and return touchdowns and safeties. Kicks, punts inside the 20 and return touchdowns drive special teams. Each review moves the rating up to four points with a pull toward 70. A short stint has less weight. Opening imported results use the snapshot staff. Later simulated games track who coached each team. Older saves with missing game assignments fall back to the staff on file.
+
+Players receive a bounded development adjustment based on appearances with each coach, prior ratings and stable simulated coordinator teaching traits by position. It is capped at 0.85 overall points before rounding and scaled to 45% from year five on. Existing player potential, workload, injury, breakout and age effects still apply.
+
+Fit compares likely starters in passing vs. rushing, pressure vs. coverage and kicking vs. punting. It affects coordinator selection among eligible candidates and has a limited effect on offensive efficiency, defensive resistance and field goals. The unchanged 2026 staff uses existing opening form. Older commands replay with their original rules. New commands enable development, with game effects for play-by-play saves.
+
+Run `node nfl-multiverse/coaching-growth.test.mjs` to check midseason staff changes, progression limits, mentoring, mixed-version replay, hiring and 1,500 matched game pairs isolating offensive fit. Run `python scripts/test_multiverse_ui.py` against a local server using MULTIVERSE_URL to test team pages and multi-season play.

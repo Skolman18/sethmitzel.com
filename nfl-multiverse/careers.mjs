@@ -1,3 +1,4 @@
+import { growthEnabled } from "./coaching-growth.mjs";
 import { hireStaff, modernHiring } from "./hiring.mjs";
 import { modern, playByPlay } from "./stats.mjs";
 import { random, totals } from "./stats.mjs";
@@ -251,7 +252,9 @@ export function progress(d) {
       recovery +
       workload * 11 -
       agePenalty +
-      (coaching[p.t] || 0) * 1.5 +
+      (growthEnabled(d) && d.reviewYear === d.year
+        ? (d.mentoring?.[p.id] ?? 0) * (youth ? 1 : 0.45)
+        : (coaching[p.t] || 0) * 1.5) +
       (r() + r() - 1) * 5 +
       jump -
       cliff;
@@ -298,6 +301,7 @@ export function progress(d) {
     for (const k of Object.keys(p.use))
       p.use[k] = round(0.42 * p.use[k] + (l[k] || 0));
   }
+  delete d.mentoring;
 }
 export function depth(d, t, list) {
   const active = list
