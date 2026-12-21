@@ -1,3 +1,4 @@
+import { gamePlan } from "./playbook.mjs";
 import { simulate, splitScore } from "./field.mjs";
 import { modern, playByPlay } from "./stats.mjs";
 import { prediction } from "./bridge.mjs";
@@ -55,6 +56,10 @@ export function prepare(d) {
       roster,
       modern: modern(d),
       field: playByPlay(d),
+      plan:
+        !d.universe || d.universe.model >= 10 || d.playbookVersion === 10
+          ? gamePlan(d, t)
+          : null,
       coach: d.staff?.[t]?.find((c) => c[2] === "HC")?.[0],
       margin: real.length ? margin : (d.priorWins[t] - 8.5) * 1.25,
       passRate:
@@ -183,6 +188,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       choice([...catchers, ...active("DB")], (p) => 0.01 + p.use[key] ** 2);
     return {
       t,
+      plan: clubs[t].plan,
       coach: clubs[t].coach,
       reserve: field ? get("QB").find((p) => p !== qb && !p.missing) : null,
       line: get("OL").slice(0, 5),

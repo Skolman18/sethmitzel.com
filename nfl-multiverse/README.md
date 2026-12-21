@@ -107,3 +107,13 @@ The scoring model uses regular-season offensive and defensive points with adjust
 The profile builder combines the site's Staff Builder histories with [nflverse opening-game coaching data](https://github.com/nflverse/nfldata/blob/master/data/games.csv). Run `python scripts/build_coach_profiles.py /path/to/games.csv` from the repository root to regenerate profiles for a future model release. Names and source coverage can be incomplete. Preserve this release's frozen profiles for replays.
 
 Run `node nfl-multiverse/coaching.test.mjs` to verify hiring sources, staff uniqueness, manual overrides, interim replacement, deterministic replay and staffing across 290 offseason scenarios. The stress test rotates a completed schedule between teams for five 50-year runs. The separate multiyear test plays full seasons. Run `python scripts/test_multiverse_hiring.py` against the local server to check the hiring report and persistence on mobile and desktop.
+
+## Model 10 · Coordinator game plans
+
+The team page lists coordinator tendencies from [nflverse 2026 play-by-play](https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_2026.csv.gz) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Rebuild with `python scripts/build_playbooks.py play_by_play_2026.csv.gz` from the repository root. The builder uses regular season weeks 1–14 and the game's opening staff. Changes to the upstream file can change these estimates.
+
+Pass over expectation, sacks per opposing dropback and kicks versus punts from the opposing 35–45 outside the final two minutes of each half are team proxies. Personnel, game circumstances and other coaches also influence them. Each sample is shrunk toward the league mean. Coaches without a sample get a stable simulated style for each role. These are gameplay assumptions, not measured individual effects.
+
+During 2026 only changes from the initial staff adjust team form. From 2027 onward the coordinator's own style applies. The offensive shift is capped at three percentage points per play. Defensive pressure trades off against coverage. Discretionary kick range can shift up to two yards. Older timelines retain previous outcomes on replay and use these rules for new play-by-play commands.
+
+Run `node nfl-multiverse/playbook.test.mjs` to isolate each role with 1,200 pairs of games per coordinator comparison.

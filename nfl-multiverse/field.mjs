@@ -64,6 +64,12 @@ export function simulate(g, a, h, rand, count, choice) {
     o.pressure = unit(front, "Pressure") - unit(o.line, "Pass blocking");
     o.block = unit(o.line, "Run blocking") - unit(front, "Tackling");
     o.cover = unit(front, "Coverage");
+    if (o.plan) o.passBias += 0.03 * o.plan.OC.shift;
+    if (d.plan) {
+      // An extra rusher comes at the expense of coverage.
+      o.pressure += 4 * d.plan.DC.shift;
+      o.cover -= 1.5 * d.plan.DC.shift;
+    }
     o.target = sampler(o.catchers, (p) => p.weight, rand);
     o.runner = sampler(
       [...o.backs, o.qb, ...o.catchers.filter((p) => p.pos === "WR")],
@@ -160,7 +166,11 @@ export function simulate(g, a, h, rand, count, choice) {
               )))
       ) {
         spend(o, 6);
-        if (kick <= count(57, 3, 51, 65) || finalKick || must) {
+        if (
+          kick <= count(57 + 2 * (o.plan?.STC.shift ?? 0), 3, 51, 65) ||
+          finalKick ||
+          must
+        ) {
           add(o.k, "fga");
           if (rand() < kickChance(kick, skill(o.k, "Accuracy"))) {
             o.box.situations.long = Math.max(o.box.situations.long, kick);

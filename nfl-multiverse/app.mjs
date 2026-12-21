@@ -1,3 +1,4 @@
+import { gamePlan } from "./playbook.mjs";
 import { bio, gameLog, wireCard, directory } from "./cards.mjs";
 import { count } from "./format.mjs";
 import { museum, shelf } from "./museum.mjs";
@@ -355,6 +356,34 @@ function box(id) {
     `<div class="grid">${pair.map((t) => `<div>${head(period(g.week), team(t))}${lines(Object.entries(g.box[t].lines).map(([i, l]) => [player(i), l]))}</div>`).join("")}</div>`
   );
 }
+function planPanel(t) {
+  if (viewing || (d.universe && !(d.universe.model >= 8))) return "";
+  const labels = {
+    OC: ["Run lean", "Pass lean", "plays"],
+    DC: ["Favor coverage", "Favor pressure", "dropbacks"],
+    STC: ["Shorter FG range", "Longer FG range", "kick or punt decisions"],
+  };
+  const rows = Object.entries(gamePlan(d, t)).map(
+    ([role, { name, source, score }]) => {
+      const [low, high, unit] = labels[role];
+      const style =
+        Math.abs(score) < 0.15 ? "Balanced" : score > 0 ? high : low;
+      const detail = source
+        ? source.team + " · " + source.plays + " " + unit
+        : name
+          ? "Simulated style"
+          : "Team default";
+      return `<div class="list"><span><b>${role} · ${esc(name || "Unassigned")}</b><br><small>${detail}</small></span><strong>${style}</strong></div>`;
+    },
+  );
+  return (
+    panel(
+      "Coordinator game plan",
+      rows.join("") +
+        '<div class="pad muted">Estimates from 2026 team play through Week 14. Sack rate suggests pressure, which trades off against coverage. Long kicks depend on field position and the clock. Opening team form already includes the original staff.</div>',
+    ) + "<br>"
+  );
+}
 function teamPage(t) {
   if (!ABBRS.includes(t))
     return (
@@ -413,7 +442,7 @@ function teamPage(t) {
             `<a class="list" href="#box/${g.id}"><small>${period(g.week)}</small>${club(t === g.home ? g.away : g.home)} <b>${score(g, g.away)}–${score(g, g.home)}</b></a>`,
         )
         .join(""),
-    )}<br>${panel(
+    )}<br>${planPanel(t)}${panel(
       "Staff · " + esc(d.staffDate),
       table(
         ["Coach", "Title"],
@@ -706,7 +735,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=9", { type: "module" });
+const worker = new Worker("./worker.mjs?v=10", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
