@@ -5,17 +5,17 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-21T20:12Z",
- "lastSuccess": "2026-12-21T20:12Z",
+ "lastAttempt": "2026-12-22T17:57Z",
+ "lastSuccess": "2026-12-22T17:57Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
-  "bills": 571,
-  "withCrs": 494,
+  "bills": 573,
+  "withCrs": 495,
   "withPlain": 556,
-  "rollCalls": 1741,
-  "houseRolls": 742,
+  "rollCalls": 1744,
+  "houseRolls": 745,
   "senateRolls": 999,
   "members": 558,
   "becameLaw": 69
@@ -98,7 +98,8 @@
    "hres1699",
    "hr11346",
    "s6019",
-   "hres1704"
+   "hres1704",
+   "s6088"
   ],
   "staleSummary": [
    "hr471",
@@ -249,7 +250,8 @@
    "hr3100",
    "s675",
    "s1353",
-   "hr8730"
+   "hr8730",
+   "s2440"
   ],
   "noOfficialRecord": [],
   "statusNotes": [
@@ -276,7 +278,8 @@
    "hr1144",
    "hr11115",
    "hr7273",
-   "hr8730"
+   "hr8730",
+   "s2440"
   ],
   "missingRolls": [],
   "senateRetrying": []
