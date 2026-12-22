@@ -1,5 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 12 coaches without a Wikipedia career to look up
-  Akron Zips: 12 bio links, 1/2 careers found
-  Rutgers Scarlet Knights: 79 bio links, 0/10 careers found
-Merged 1593 careers from team bios / Grokipedia into coaching-history.json (3036 of 5031 coaches now have a career on file)
+Merged 1593 careers from team bios / Grokipedia into coaching-history.json (3036 of 5033 coaches now have a career on file)
