@@ -1,4 +1,4 @@
-2026-12-22 17:38 UTC: 177 of 189 schools updated from official sites
+2026-12-23 17:29 UTC: 177 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
@@ -112,7 +112,7 @@ OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football
 OK    LSU Tigers: 30 coaches from https://lsusports.net/sports/football/roster
 OK    Liberty Flames: 26 coaches from https://libertyflames.com/sports/football/coaches
 OK    Louisiana Ragin' Cajuns: 26 coaches from https://ragincajuns.com/sports/football/coaches
-OK    Louisiana Tech Bulldogs: 21 coaches from https://latechsports.com/sports/football/coaches
+OK    Louisiana Tech Bulldogs: 19 coaches from https://latechsports.com/sports/football/coaches
 OK    Louisville Cardinals: 28 coaches from https://gocards.com/sports/football/coaches
 OK    Marist Red Foxes: 16 coaches from https://goredfoxes.com/sports/football/coaches
 OK    Marshall Thundering Herd: 18 coaches from https://herdzone.com/sports/football/coaches
@@ -154,7 +154,7 @@ OK    Ohio State Buckeyes: 32 coaches from https://ohiostatebuckeyes.com/sports/
 OK    Oklahoma Sooners: 30 coaches from https://soonersports.com/sports/football/coaches
 OK    Oklahoma State Cowboys: 33 coaches from https://okstate.com/sports/football/coaches
 OK    Old Dominion Monarchs: 18 coaches from https://odusports.com/sports/football/roster
-OK    Ole Miss Rebels: 35 coaches from https://olemisssports.com/sports/football/coaches
+OK    Ole Miss Rebels: 34 coaches from https://olemisssports.com/sports/football/coaches
 OK    Oregon Ducks: 37 coaches from https://goducks.com/sports/football/coaches
 OK    Oregon State Beavers: 29 coaches from https://osubeavers.com/sports/football/coaches
 OK    Penn State Nittany Lions: 36 coaches from https://gopsusports.com/sports/football/roster
@@ -199,7 +199,7 @@ OK    UC Davis Aggies: 17 coaches from https://ucdavisaggies.com/sports/football
 OK    UCF Knights: 26 coaches from https://ucfknights.com/sports/football/roster
 OK    UCLA Bruins: 29 coaches from https://uclabruins.com/sports/football/roster
 OK    UConn Huskies: 30 coaches from https://uconnhuskies.com/sports/football/coaches
-OK    UMass Minutemen: 34 coaches from https://umassathletics.com/sports/football/coaches
+OK    UMass Minutemen: 35 coaches from https://umassathletics.com/sports/football/coaches
 OK    UNLV Rebels: 23 coaches from https://unlvrebels.com/sports/football/coaches
 OK    USC Trojans: 30 coaches from https://usctrojans.com/sports/football/coaches
 OK    UTEP Miners: 18 coaches from https://utepminers.com/sports/football/coaches
@@ -214,7 +214,7 @@ OK    Wake Forest Demon Deacons: 29 coaches from https://godeacs.com/sports/foot
 OK    Washington Huskies: 30 coaches from https://gohuskies.com/sports/football/coaches
 OK    Washington State Cougars: 24 coaches from https://wsucougars.com/sports/football/roster
 OK    Weber State Wildcats: 22 coaches from https://weberstatesports.com/sports/football/coaches
-OK    West Virginia Mountaineers: 26 coaches from https://wvusports.com/sports/football/coaches
+OK    West Virginia Mountaineers: 27 coaches from https://wvusports.com/sports/football/coaches
 OK    Western Kentucky Hilltoppers: 29 coaches from https://wkusports.com/sports/football/coaches
 OK    Western Michigan Broncos: 26 coaches from https://wmubroncos.com/sports/football/coaches
 OK    Wisconsin Badgers: 34 coaches from https://uwbadgers.com/sports/football/coaches
