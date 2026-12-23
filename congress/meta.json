@@ -5,15 +5,15 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-22T17:57Z",
- "lastSuccess": "2026-12-22T17:57Z",
+ "lastAttempt": "2026-12-23T17:53Z",
+ "lastSuccess": "2026-12-23T17:53Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
   "bills": 573,
-  "withCrs": 495,
-  "withPlain": 556,
+  "withCrs": 496,
+  "withPlain": 557,
   "rollCalls": 1744,
   "houseRolls": 745,
   "senateRolls": 999,
@@ -97,7 +97,6 @@
    "hres1697",
    "hres1699",
    "hr11346",
-   "s6019",
    "hres1704",
    "s6088"
   ],
@@ -277,9 +276,9 @@
    "hres1696",
    "hr1144",
    "hr11115",
+   "s6019",
    "hr7273",
-   "hr8730",
-   "s2440"
+   "hr8730"
   ],
   "missingRolls": [],
   "senateRetrying": []
