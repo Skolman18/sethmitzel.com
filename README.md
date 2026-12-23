@@ -4,7 +4,7 @@ Seth Mitzel's central hub — everything Seth Mitzel, all in one place.
 Static site, hosted free on GitHub Pages from `main`.
 
 ## Pages
-- `index.html` — home. Top nav (Home / Sales Tax / Mortgage / Blog / YouTube) and a big-type index: Sales tax, Mortgage, a "Next tool" spot saved for the next build, Blog, and YouTube. To add a tool, copy an `<li>` block in the list.
+- `index.html` — home. Top nav, then tool cards grouped by category (Sales tax, Money, Sports, Politics, Books and family, Giving and weather, Games) with jump links above them. To add a tool, copy an `<a class="tool">` block into the group it fits. Mitzel Casino stays last on the page.
 - `mortgage.html` — just a redirect to the Mortgage Calculator app (Mortgage Mastery on Replit), so old links still work.
 - `polls/` — election polls. Voters answer five quick questions once, then vote once in each open poll. `polls/manage.html` is the sign-in-only manager page (make and edit polls, results, Excel export, social graphics). Backed by the Supabase project `sethmitzel-polls`; see `polls/README.md`.
 - `family-tree/` — Family Tree: a fan chart of Seth's ancestors with a map, timeline and proof grades. One static file, no saved data. Public, so living relatives show a name only: no dates, places or other details.

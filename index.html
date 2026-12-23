@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=59">
+<link rel="stylesheet" href="styles.css?v=60">
 </head>
 <body>
 <header class="site-header">
@@ -37,30 +37,37 @@
   </section>
 
   <div class="wrap">
-    <section class="tools" id="tools" aria-labelledby="tools-title">
-      <h2 class="section-title" id="tools-title">Tools</h2>
-      <!-- To add a tool: copy an <a class="tool"> block. -->
+    <section class="tools" id="tools" aria-label="Tools">
+      <!-- To add a tool: copy an <a class="tool"> block into the group it fits. The casino stays last on the page. -->
+      <nav class="tool-jump" aria-label="Jump to a group">
+        <a href="#sales-tax">Sales tax</a>
+        <a href="#money">Money</a>
+        <a href="#sports">Sports</a>
+        <a href="#politics">Politics</a>
+        <a href="#books-family">Books and family</a>
+        <a href="#more">Giving and weather</a>
+        <a href="#games">Games</a>
+      </nav>
+      <h2 class="section-title" id="sales-tax">Sales tax</h2>
       <div class="tool-grid">
-        <a class="tool" href="./casino/">
-          <div class="tool-shot"><img src="shot-casino.png?v=2" alt="" loading="eager"></div>
-          <h3>Mitzel Casino</h3>
-          <p>Take a seat. Play your hand. Build your fortune. Roulette and Lineup with one shared stack of virtual chips.</p>
-        </a>
-        <a class="tool" href="./receipt-scanner/">
-          <div class="tool-shot"><img src="shot-tax-check.png" alt="" loading="lazy"></div>
-          <h3>Tax Check</h3>
-          <p>Scan a receipt on your phone and see if the right North Dakota sales tax was charged, or work out what the tax should be.</p>
-        </a>
         <a class="tool" href="https://sales-tax-ledger.lovable.app" target="_blank" rel="noopener">
-          <div class="tool-shot"><img src="shot-sales-tax.png?v=3" alt="" loading="lazy"></div>
+          <div class="tool-shot"><img src="shot-sales-tax.png?v=3" alt="" loading="eager"></div>
           <h3>Sales Tax Calculator</h3>
           <p>North Dakota sales and use tax audit tool: calculators, rate lookup, and audit workpapers.</p>
         </a>
+        <a class="tool" href="./receipt-scanner/">
+          <div class="tool-shot"><img src="shot-tax-check.png" alt="" loading="eager"></div>
+          <h3>Tax Check</h3>
+          <p>Scan a receipt on your phone and see if the right North Dakota sales tax was charged, or work out what the tax should be.</p>
+        </a>
         <a class="tool" href="./tax/">
-          <div class="tool-shot"><img src="shot-tax-watch.png?v=1" alt="" loading="lazy"></div>
+          <div class="tool-shot"><img src="shot-tax-watch.png?v=2" alt="" loading="lazy"></div>
           <h3>ND Sales Tax Watch</h3>
           <p>Every North Dakota local sales tax change in plain English, plus the rate, code, and tax cap for every city and county.</p>
         </a>
+      </div>
+      <h2 class="section-title" id="money">Money</h2>
+      <div class="tool-grid">
         <a class="tool" href="./mortgage.html">
           <div class="tool-shot"><img src="shot-mortgage.png?v=3" alt="" loading="lazy"></div>
           <h3>Mortgage Calculator</h3>
@@ -71,61 +78,65 @@
           <h3>True Pay Calculator</h3>
           <p>See what your job really pays per year and per hour once insurance, retirement, and employer taxes are counted.</p>
         </a>
-        <a class="tool" href="./sports-book/">
-          <div class="tool-shot"><img src="shot-sports-book.png?v=3" alt="" loading="lazy"></div>
-          <h3>Sports Book</h3>
-          <p>2027 NFL Draft consensus big board and a College Football Top 25 builder.</p>
+      </div>
+      <h2 class="section-title" id="sports">Sports</h2>
+      <div class="tool-grid">
+        <a class="tool" href="./playoff-predictor.html">
+          <div class="tool-shot"><img src="shot-playoff-predictor.png?v=3" alt="" loading="lazy"></div>
+          <h3>NFL Playoff Predictor</h3>
+          <p>Pick every 2026 game from Week 1 through the Super Bowl and watch the standings, seeds, and draft order update.</p>
         </a>
         <a class="tool" href="./nfl-multiverse/">
           <div class="tool-shot"><img src="shot-nfl-multiverse.png" alt="" loading="lazy"></div>
           <h3>NFL Multiverse</h3>
           <p>Simulate NFL careers, rewrite box scores and chase records across decades. Start from real results or your Playoff Predictor picks.</p>
         </a>
-        <a class="tool" href="./playoff-predictor.html">
-          <div class="tool-shot"><img src="shot-playoff-predictor.png?v=3" alt="" loading="lazy"></div>
-          <h3>NFL Playoff Predictor</h3>
-          <p>Pick every 2026 game from Week 1 through the Super Bowl and watch the standings, seeds, and draft order update.</p>
-        </a>
         <a class="tool" href="./coaching-staff-builder.html">
           <div class="tool-shot"><img src="shot-coaching-staff.png?v=3" alt="" loading="lazy"></div>
           <h3>NFL Coaching Staff Builder</h3>
           <p>Pick a team and build its coaching staff from every NFL staff, every FBS staff, and the best former coaches.</p>
         </a>
-        <a class="tool" href="./polls/">
-          <div class="tool-shot"><img src="shot-polls.png?v=3" alt="" loading="lazy"></div>
-          <h3>Polls</h3>
-          <p>Election polls anyone can take: answer a few quick questions about yourself, then vote once in each open poll.</p>
-        </a>
-        <a class="tool" href="./road-to-1216.html">
-          <div class="tool-shot"><img src="shot-road-to-1216.png?v=3" alt="" loading="lazy"></div>
-          <h3>Road to 1,216</h3>
-          <p>A 2028 Republican primary game: pick your candidate, make the campaign calls, and chase the delegates to win the nomination.</p>
-        </a>
-        <a class="tool" href="./cabinet-builder.html">
-          <div class="tool-shot"><img src="shot-cabinet.png?v=3" alt="" loading="lazy"></div>
-          <h3>Cabinet Builder</h3>
-          <p>Pick a president from the 2028 Republican field and fill every Cabinet seat from the administration, Congress, governors, and beyond.</p>
-        </a>
-        <a class="tool" href="./congress.html">
-          <div class="tool-shot"><img src="shot-congress.png?v=3" alt="" loading="lazy" onerror="this.remove()"></div>
-          <h3>Congress Tracker</h3>
-          <p>Every bill the House and Senate vote on, in plain English: the official summary, the key points, and the vote by party.</p>
+        <a class="tool" href="./sports-book/">
+          <div class="tool-shot"><img src="shot-sports-book.png?v=3" alt="" loading="lazy"></div>
+          <h3>Sports Book</h3>
+          <p>2027 NFL Draft consensus big board and a College Football Top 25 builder.</p>
         </a>
         <a class="tool" href="./cfb-reform/">
           <div class="tool-shot"><img src="shot-cfb-reform.jpg" alt="" loading="lazy"></div>
           <h3>College Football Reform Plan</h3>
           <p>A plan to fix college football: a 16-team playoff, a national coaching and transfer calendar, and protected rivalries. Read it and sign the petition.</p>
         </a>
+      </div>
+      <h2 class="section-title" id="politics">Politics</h2>
+      <div class="tool-grid">
+        <a class="tool" href="./congress.html">
+          <div class="tool-shot"><img src="shot-congress.png?v=3" alt="" loading="lazy" onerror="this.remove()"></div>
+          <h3>Congress Tracker</h3>
+          <p>Every bill the House and Senate vote on, in plain English: the official summary, the key points, and the vote by party.</p>
+        </a>
+        <a class="tool" href="./cabinet-builder.html">
+          <div class="tool-shot"><img src="shot-cabinet.png?v=3" alt="" loading="lazy"></div>
+          <h3>Cabinet Builder</h3>
+          <p>Pick a president from the 2028 Republican field and fill every Cabinet seat from the administration, Congress, governors, and beyond.</p>
+        </a>
+        <a class="tool" href="./road-to-1216.html">
+          <div class="tool-shot"><img src="shot-road-to-1216.png?v=3" alt="" loading="lazy"></div>
+          <h3>Road to 1,216</h3>
+          <p>A 2028 Republican primary game: pick your candidate, make the campaign calls, and chase the delegates to win the nomination.</p>
+        </a>
+        <a class="tool" href="./polls/">
+          <div class="tool-shot"><img src="shot-polls.png?v=3" alt="" loading="lazy"></div>
+          <h3>Polls</h3>
+          <p>Election polls anyone can take: answer a few quick questions about yourself, then vote once in each open poll.</p>
+        </a>
         <a class="tool" href="./contract-for-the-future/">
           <div class="tool-shot"><img src="shot-contract-future.jpg" alt="" loading="lazy"></div>
           <h3>Contract for the Future</h3>
           <p>A campaign platform for the AI age: share the gains with every American, a 32-hour week by 2034, and one salary that's enough to raise a family.</p>
         </a>
-        <a class="tool" href="./family-tree/">
-          <div class="tool-shot"><img src="shot-family-tree.png" alt="" loading="lazy"></div>
-          <h3>Family Tree</h3>
-          <p>Eleven generations of the Mitzel family: tap through the tree, follow the move from the Rhine to the prairie, and see how sure we are of each name.</p>
-        </a>
+      </div>
+      <h2 class="section-title" id="books-family">Books and family</h2>
+      <div class="tool-grid">
         <a class="tool" href="./book-club/">
           <div class="tool-shot"><img src="shot-book-club.png" alt="" loading="lazy"></div>
           <h3>Book Club</h3>
@@ -136,11 +147,27 @@
           <h3>The Conservative Library</h3>
           <p>Explore a collection of books on conservative thought, economics, history, and the American founding in an interactive reading room.</p>
         </a>
-        <a class="tool" href="./prairie-tycoon/">
-          <div class="tool-shot"><img src="shot-prairie-tycoon.jpg" alt="" loading="lazy"></div>
-          <h3>Prairie Tycoon <span class="status">In development</span></h3>
-          <p>Build It Small. Think Big. An American business empire game: start with a small business in Bismarck, North Dakota, and build toward oil fields, casinos, real estate, and a nationwide holding company.</p>
+        <a class="tool" href="./family-tree/">
+          <div class="tool-shot"><img src="shot-family-tree.png" alt="" loading="lazy"></div>
+          <h3>Family Tree</h3>
+          <p>Eleven generations of the Mitzel family: tap through the tree, follow the move from the Rhine to the prairie, and see how sure we are of each name.</p>
         </a>
+      </div>
+      <h2 class="section-title" id="more">Giving and weather</h2>
+      <div class="tool-grid">
+        <a class="tool" href="https://easytogive.online" target="_blank" rel="noopener">
+          <div class="tool-shot"><img src="shot-easytogive.png?v=3" alt="" loading="lazy"></div>
+          <h3>EasyToGive</h3>
+          <p>Give to local nonprofits through one simple donation marketplace.</p>
+        </a>
+        <a class="tool" href="https://weather.us/model-charts/euro/usa/snow-depth-in.html" target="_blank" rel="noopener">
+          <div class="tool-shot"><img src="shot-snow-depth.png" alt="" loading="lazy"></div>
+          <h3>U.S. Snow Depth Forecast</h3>
+          <p>Explore the European model’s 15-day forecast for snow depth in inches across the U.S. on Weather.us.</p>
+        </a>
+      </div>
+      <h2 class="section-title" id="games">Games</h2>
+      <div class="tool-grid">
         <a class="tool" href="./elf-defense/">
           <div class="tool-shot"><img src="shot-elf-defense.png?v=3" alt="" loading="lazy"></div>
           <h3>Elf Defense</h3>
@@ -151,15 +178,15 @@
           <h3>Brick Breaker</h3>
           <p>A quick game: launch the ball, keep it alive with your paddle, and clear every brick.</p>
         </a>
-        <a class="tool" href="https://easytogive.online" target="_blank" rel="noopener">
-          <div class="tool-shot"><img src="shot-easytogive.png?v=3" alt="" loading="lazy"></div>
-          <h3>EasyToGive</h3>
-          <p>Give to local nonprofits through one simple donation marketplace.</p>
+        <a class="tool" href="./prairie-tycoon/">
+          <div class="tool-shot"><img src="shot-prairie-tycoon.jpg" alt="" loading="lazy"></div>
+          <h3>Prairie Tycoon <span class="status">In development</span></h3>
+          <p>Build It Small. Think Big. An American business empire game: start with a small business in Bismarck, North Dakota, and build toward oil fields, casinos, real estate, and a nationwide holding company.</p>
         </a>
-        <a class="tool" href="https://weather.us/model-charts/euro/usa/snow-depth-in.html" target="_blank" rel="noopener">
-          <div class="tool-shot"><img src="shot-snow-depth.png" alt="" loading="lazy"></div>
-          <h3>U.S. Snow Depth Forecast</h3>
-          <p>Explore the European model’s 15-day forecast for snow depth in inches across the U.S. on Weather.us.</p>
+        <a class="tool" href="./casino/">
+          <div class="tool-shot"><img src="shot-casino.png?v=2" alt="" loading="lazy"></div>
+          <h3>Mitzel Casino</h3>
+          <p>Take a seat. Play your hand. Build your fortune. Roulette and Lineup with one shared stack of virtual chips.</p>
         </a>
       </div>
     </section>
