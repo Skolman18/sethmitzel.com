@@ -5,15 +5,15 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-23T17:53Z",
- "lastSuccess": "2026-12-23T17:53Z",
+ "lastAttempt": "2026-12-24T17:42Z",
+ "lastSuccess": "2026-12-24T17:42Z",
  "ok": true,
  "errors": {},
  "warnings": {},
  "counts": {
   "bills": 573,
   "withCrs": 496,
-  "withPlain": 557,
+  "withPlain": 558,
   "rollCalls": 1744,
   "houseRolls": 745,
   "senateRolls": 999,
@@ -221,7 +221,6 @@
    "hr7128",
    "hr8897",
    "hr8595",
-   "hr9237",
    "hr4541",
    "hr8823",
    "hr1118",
@@ -249,24 +248,11 @@
    "hr3100",
    "s675",
    "s1353",
-   "hr8730",
+   "hr1144",
    "s2440"
   ],
   "noOfficialRecord": [],
-  "statusNotes": [
-   {
-    "id": "hr11424",
-    "note": "A House roll call shows passage; the official action list does not yet"
-   },
-   {
-    "id": "hr1144",
-    "note": "A House roll call shows passage; the official action list does not yet"
-   },
-   {
-    "id": "hr7273",
-    "note": "A House roll call shows passage; the official action list does not yet"
-   }
-  ],
+  "statusNotes": [],
   "needsPlain": [
    "s4668",
    "hr3978",
@@ -276,7 +262,6 @@
    "hres1696",
    "hr1144",
    "hr11115",
-   "s6019",
    "hr7273",
    "hr8730"
   ],
