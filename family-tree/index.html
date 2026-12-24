@@ -147,7 +147,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PK=['1977 family packet'],LB=['Larson Family History book'],HG=['Mitzel family chart in the Larson book'],NA=['Newspaper article by Mrs. Robert Morris'],S=['Family'],ST=['Family'],on=(f,t)=>[t||'Meyer family tree (online)',f.startsWith('http')?f:G+f];
 // numbered so that a person's father is 2n and mother is 2n+1
 const P={
-1:{face:'seth',img:['seth','Seth'],n:'Seth Mitzel',s:[S],t:'The tree starts here.'},
+1:{face:'seth2',img:['seth2','Seth'],n:'Seth Mitzel',s:[S],t:'The tree starts here.'},
 2:{n:'Tim Mitzel',s:[S],f:['Son of Jim and Betty']},
 3:{n:'Julie Nelson',s:[S],f:['Daughter of Marv and Stella']},
 6:{n:'Marvin "Marv" Nelson',d:'1940 – 2023',s:[S,on('https://www.legacy.com/us/obituaries/bismarcktribune/name/marv-nelson-obituary?id=42537537','Marv Nelson obituary')],f:['Born April 25, 1940, in Arnegard, North Dakota','Married Stella Christianson','Raised five children','Died February 1, 2023, at 82'],t:'He went to college in Williston and Minot, sold his way through school, and built a company in life insurance. He was an elder at church, and he and Stella taught Bible studies on marriage. They were married 63 years.'},
