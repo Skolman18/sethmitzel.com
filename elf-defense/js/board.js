@@ -34,28 +34,38 @@ function softShadow(c, x, y, rx, ry, a = 0.22) {
 }
 
 // ---------------------------------------------------------------- ground
-export function drawGround(c, bleed, theme = 'snow') {
+export function drawGround(c, bleed, theme = 'snow', turn = 0) {
   seed = 11;
   if (theme === 'candy') return candyGround(c, bleed);
   if (theme === 'ranch') return ranchGround(c, bleed);
   c.fillStyle = theme === 'ice' ? lin(c, 0, 0, W, H, [[0, '#eef6fd'], [0.5, '#e2eff9'], [1, '#d3e5f3']]) : lin(c, 0, 0, W, H, [[0, '#fff7ee'], [0.5, '#e0ecfb'], [1, '#bfd4ed']]);
   c.fillRect(-bleed, -bleed, W + bleed * 2, H + bleed * 2);
-  // rolling snow drifts: each a soft mound lit from the top-left
-  for (let i = 0; i < 90; i++) {
-    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), r = 40 + rnd() * 110;
-    const sh = c.createRadialGradient(x + r * 0.25, y + r * 0.3, 0, x + r * 0.25, y + r * 0.3, r);
-    sh.addColorStop(0, 'rgba(118,154,207,.27)'); sh.addColorStop(1, 'rgba(150,175,210,0)');
-    c.fillStyle = sh; c.fillRect(x - r, y - r, r * 2.6, r * 2.6);
-    const hl = c.createRadialGradient(x - r * 0.25, y - r * 0.3, 0, x - r * 0.25, y - r * 0.3, r * 0.9);
-    hl.addColorStop(0, 'rgba(255,255,255,.85)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = hl; c.fillRect(x - r * 1.2, y - r * 1.2, r * 2, r * 2);
+  // broad, quiet light and shade so the snow isn't one flat sheet
+  for (let i = 0; i < 46; i++) {
+    const x = -bleed + rnd() * (W + bleed * 2), y = -bleed + rnd() * (H + bleed * 2), r = 90 + rnd() * 150;
+    const lit = i % 2, g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, lit ? 'rgba(255,255,255,.55)' : 'rgba(118,154,207,.16)'); g.addColorStop(1, lit ? 'rgba(255,255,255,0)' : 'rgba(118,154,207,0)');
+    c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
   }
+  for (let i = 0; i < 150; i++) drift(c, -bleed + rnd() * (W + bleed * 2), -bleed + rnd() * (H + bleed * 2), 26 + rnd() * 60, turn);
   // sparkles
   for (let i = 0; i < 4800; i++) {
     const x = rnd() * W, y = rnd() * H;
     c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.85)' : `rgba(170,195,225,${0.25 + rnd() * 0.25})`;
     c.fillRect(x, y, 1.6, 1.6);
   }
+}
+
+// A wind-blown ridge: a crisp lit crest with a soft blue shadow falling below it.
+function drift(c, x, y, w, turn) {
+  const h = w * 0.2;
+  c.save(); c.translate(x, y); c.rotate(-turn - 0.12 + rnd() * 0.24);
+  const crest = () => { c.moveTo(-w, 0); c.bezierCurveTo(-w * 0.5, -h * 1.3, w * 0.25, -h * 1.1, w, 0); };
+  c.beginPath(); crest(); c.bezierCurveTo(w * 0.4, h * 0.9, -w * 0.4, h * 1.1, -w, 0);
+  c.fillStyle = lin(c, 0, -h, 0, h, [[0, 'rgba(112,146,196,.24)'], [1, 'rgba(112,146,196,0)']]); c.fill();
+  c.beginPath(); crest(); c.lineWidth = 2.2; c.lineCap = 'round';
+  c.strokeStyle = lin(c, -w, 0, w, 0, [[0, 'rgba(255,255,255,0)'], [0.45, 'rgba(255,255,255,.95)'], [1, 'rgba(255,255,255,0)']]); c.stroke();
+  c.restore();
 }
 
 // Candy land: strawberry-frosting ground covered in sprinkles.
@@ -81,7 +91,7 @@ function candyGround(c, bleed) {
   }
 }
 
-export function drawGrassTufts(c, theme = 'snow') {
+export function drawGrassTufts(c, theme = 'snow', turn = 0) {
   if (theme === 'candy') return;
   seed = 23;
   for (let i = 0; i < 160; i++) {
@@ -89,7 +99,9 @@ export function drawGrassTufts(c, theme = 'snow') {
     if (nearestOnPath(x, y).dist < PATH_WIDTH / 2 + 26) continue;
     if (Math.abs(x - WORKSHOP.x) < 110 && Math.abs(y - WORKSHOP.y) < 110) continue;
     if (DECOR.some((d) => d.ell && ((x - d.x) / (d.rx + 10)) ** 2 + ((y - d.y) / (d.ry + 10)) ** 2 < 1)) continue;
-    tuft(c, x, y, 0.7 + rnd() * 0.6);
+    c.save(); c.translate(x, y); c.rotate(-turn); // stand upright when the map is turned
+    tuft(c, 0, 0, 0.7 + rnd() * 0.6);
+    c.restore();
   }
 }
 function tuft(c, x, y, s) {
@@ -105,7 +117,23 @@ function tuft(c, x, y, s) {
 }
 
 // ---------------------------------------------------------------- path
-export function drawPath(c, theme = 'snow') {
+// Traces a line `off` pixels to the side of the path, with rounded corners.
+function sideLine(c, off, radius = 26) {
+  const w = WAYPOINTS, n = w.length, pts = [];
+  const dir = (i) => { const dx = w[i + 1][0] - w[i][0], dy = w[i + 1][1] - w[i][1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  for (let i = 0; i < n; i++) {
+    const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 2, i));
+    const k = Math.max(0.35, 1 + a[0] * b[0] + a[1] * b[1]);
+    pts.push([w[i][0] - ((a[1] + b[1]) / k) * off, w[i][1] + ((a[0] + b[0]) / k) * off]);
+  }
+  c.beginPath(); c.moveTo(...pts[0]);
+  for (let i = 1; i < n - 1; i++) {
+    const cross = dir(i - 1)[0] * dir(i)[1] - dir(i - 1)[1] * dir(i)[0];
+    c.arcTo(...pts[i], ...pts[i + 1], Math.max(4, radius - Math.sign(cross) * off));
+  }
+  c.lineTo(...pts[n - 1]);
+}
+export function drawPath(c, theme = 'snow', turn = 0) {
   if (theme === 'candy') return candyPath(c);
   if (theme === 'ranch') return ranchPath(c);
   const ice = theme === 'ice';
@@ -114,19 +142,27 @@ export function drawPath(c, theme = 'snow') {
   // soft drop shadow around the trench
   c.save(); c.shadowColor = 'rgba(50,75,110,.35)'; c.shadowBlur = 18; c.shadowOffsetX = 4; c.shadowOffsetY = 6;
   trace(); c.strokeStyle = '#92acc9'; c.lineWidth = PATH_WIDTH + 20; c.stroke(); c.restore();
-  // packed-snow trail, sunken: dark rim on the upper-left, light on the lower-right
-  trace(); c.strokeStyle = ice ? '#8fbfdd' : '#7693b3'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
-  c.save(); c.translate(3, 4); trace(); c.strokeStyle = ice ? '#c3e3f5' : '#accce5'; c.lineWidth = PATH_WIDTH - 8; c.stroke(); c.restore();
-  trace(); c.strokeStyle = ice ? '#d6eefb' : '#c3dff0'; c.lineWidth = PATH_WIDTH - 18; c.stroke();
+  // packed-snow trail, sunken: shaded under the upper-left bank, lit toward the middle
+  trace(); c.strokeStyle = ice ? '#7fb2d4' : '#6d8bb0'; c.lineWidth = PATH_WIDTH + 2; c.stroke();
+  const bed = ice ? ['#9ccbe6', '#b5dbf0', '#cbe8f8', '#dcf2fc'] : ['#93b3d2', '#abc8e1', '#c0d8eb', '#d2e4f2'];
+  bed.forEach((col, i) => { c.save(); c.translate(1 + i * 0.9, 1.5 + i * 1.1); trace(); c.strokeStyle = col; c.lineWidth = PATH_WIDTH - 5 - i * 8; c.stroke(); c.restore(); });
+  // churned-up snow: little lumps, each with a lit top and a shaded underside
+  seed = 31;
+  for (let d = 0; d < PATH_LENGTH; d += 3.2) {
+    const p = pointAt(d), o = (rnd() - 0.5) * (PATH_WIDTH - 16), r = 0.8 + rnd() * 2.2;
+    const x = p.x - Math.sin(p.a) * o, y = p.y + Math.cos(p.a) * o;
+    ell(c, x + 0.7, y + 0.9, r * 1.3, r * 0.8, 'rgba(82,116,162,.26)');
+    ell(c, x, y, r * 1.2, r * 0.7, 'rgba(255,255,255,.62)');
+  }
   if (ice) { // glints on the ice
     seed = 9;
     for (let d = 20; d < PATH_LENGTH; d += 46) { const p = pointAt(d); const o = (rnd() - 0.5) * 20; c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(p.x - Math.sin(p.a) * o - 6, p.y + Math.cos(p.a) * o - 3); c.lineTo(p.x - Math.sin(p.a) * o + 5, p.y + Math.cos(p.a) * o + 2); c.stroke(); }
   }
-  // sled runner tracks
-  for (const off of [-9, 9]) {
-    c.beginPath();
-    for (let d = 0; d <= PATH_LENGTH; d += 8) { const p = pointAt(d); const x = p.x - Math.sin(p.a) * off, y = p.y + Math.cos(p.a) * off; d ? c.lineTo(x, y) : c.moveTo(x, y); }
-    c.strokeStyle = 'rgba(140,165,195,.45)'; c.lineWidth = 2; c.stroke();
+  // sled runner grooves
+  c.lineCap = 'round';
+  for (const off of [-10, 10]) {
+    c.save(); c.translate(0.9, 1.2); sideLine(c, off); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2.6; c.stroke(); c.restore();
+    sideLine(c, off); c.strokeStyle = 'rgba(92,126,172,.5)'; c.lineWidth = 2.2; c.stroke();
   }
   // cobblestone borders, like the stone rims on the figurine bases
   seed = 5;
@@ -141,10 +177,22 @@ export function drawPath(c, theme = 'snow') {
       stones.push({ x, y, r: 6 + rnd() * 3.5, a: p.a + (rnd() - 0.5) * 0.6, t: rnd() });
     }
   }
-  stones.sort((a, b) => a.y - b.y);
+  // the outside of each corner, which the walk above skips past
+  for (let i = 1; i < WAYPOINTS.length - 1; i++) {
+    const [x, y] = WAYPOINTS[i], [ax, ay] = WAYPOINTS[i - 1], [bx, by] = WAYPOINTS[i + 1];
+    const a1 = Math.atan2(y - ay, x - ax), a2 = Math.atan2(by - y, bx - x);
+    const bend = Math.atan2(Math.sin(a2 - a1), Math.cos(a2 - a1));
+    const R = PATH_WIDTH / 2 + 5, side = bend > 0 ? -1 : 1, n = Math.round((Math.abs(bend) * R) / 13);
+    for (let k = 1; k < n; k++) {
+      const a = a1 + (bend * k) / n;
+      stones.push({ x: x - Math.sin(a) * R * side + rnd() * 2, y: y + Math.cos(a) * R * side + rnd() * 2, r: 6 + rnd() * 3, a: a + (rnd() - 0.5) * 0.4, t: rnd() });
+    }
+  }
+  const depth = turn ? (s) => s.x : (s) => s.y;
+  stones.sort((a, b) => depth(a) - depth(b));
   for (const s of stones) stone(c, s);
-  // snow caps on some stones
-  for (const s of stones) if (s.t < 0.55) snowCap(c, s.x - 1, s.y - s.r * 0.55, s.r * 0.95);
+  // snow caps on some stones, always on the side facing up the screen
+  for (const s of stones) if (s.t < 0.62) { c.save(); c.translate(s.x, s.y); c.rotate(-turn); snowCap(c, -1, -s.r * 0.55, s.r * 0.95); c.restore(); }
   // start arrows
   for (const d of [70, 170]) {
     const p = pointAt(d);
@@ -190,11 +238,17 @@ function candyPath(c) {
 }
 const GUM = ['#ff4f7b', '#ffcf33', '#38c172', '#4aa3ff', '#a66bff', '#ff8a3d'];
 
+// Mostly cool grey, with a few warmer stones so the wall doesn't look stamped out.
+const STONE = [
+  [[0, '#d5dae1'], [0.55, '#9aa3af'], [1, '#626b78']],
+  [[0, '#c6ccd6'], [0.55, '#8791a0'], [1, '#555f6e']],
+  [[0, '#dcd6d0'], [0.55, '#a79f98'], [1, '#6d655f']],
+];
 function stone(c, s) {
   c.save(); c.translate(s.x, s.y); c.rotate(s.a);
   ell(c, 1.5, 2.5, s.r * 1.25, s.r * 0.85, 'rgba(40,55,80,.28)');
   c.beginPath(); c.roundRect(-s.r * 1.2, -s.r * 0.8, s.r * 2.4, s.r * 1.6, s.r * 0.6);
-  c.fillStyle = rad(c, 0, 0, s.r * 1.4, [[0, '#c9ced5'], [0.6, '#9aa2ac'], [1, '#6f7782']]); c.fill();
+  c.fillStyle = rad(c, 0, 0, s.r * 1.4, STONE[Math.floor((s.t * 97) % STONE.length)]); c.fill();
   c.strokeStyle = 'rgba(60,68,80,.35)'; c.lineWidth = 0.8; c.stroke();
   c.restore();
 }
@@ -232,7 +286,7 @@ export function drawDecor3D(c, d) {
   }
   switch (d.t) {
     case 'pine': pine(c, (d.s || 1) * 1.45); break;
-    case 'xmasTree': pine(c, 2.5, true); break;
+    case 'xmasTree': scenery.fir ? christmasTree(c) : pine(c, 2.5, true); break;
     case 'house': c.scale(1.25, 1.25); gingerHouse(c, d.v || 0); break;
     case 'snowman': c.scale(1.3, 1.3); snowman(c); break;
     case 'pond': pond(c, d); break;
@@ -289,6 +343,31 @@ function pine(c, s, lit) {
     c.closePath(); c.fillStyle = rad(c, 0, 0, 8 * s, [[0, '#fff6c2'], [0.5, '#f2c23a'], [1, '#c98f12']]); c.fill();
     c.restore();
   }
+}
+
+// The big tree: the same fir as the forest, dressed with garlands, baubles and a star.
+function christmasTree(c) {
+  softShadow(c, 20, 50, 70, 24, 0.36);
+  c.drawImage(scenery.fir, 37, 14.5, 153, 201, -56, -72, 112, 134);
+  for (const [y, w] of [[-24, 19], [4, 31], [31, 43]]) {
+    const garland = () => { c.beginPath(); c.moveTo(-w, y - 3); c.quadraticCurveTo(0, y + 15, w, y - 3); };
+    c.lineCap = 'round';
+    garland(); c.strokeStyle = 'rgba(80,45,0,.35)'; c.lineWidth = 4.5; c.stroke();
+    garland(); c.strokeStyle = '#e9b93c'; c.lineWidth = 3; c.stroke();
+    garland(); c.strokeStyle = '#fff0b0'; c.lineWidth = 1; c.setLineDash([2, 4]); c.stroke(); c.setLineDash([]);
+  }
+  const baubles = [[-8, -36, 0], [9, -30, 1], [-17, -8, 2], [3, -8, 0], [18, -3, 1], [-29, 18, 1], [-9, 21, 0], [12, 20, 2], [30, 17, 0], [-37, 43, 2], [-17, 46, 1], [5, 47, 0], [25, 45, 1], [40, 41, 2]];
+  for (const [x, y, k] of baubles) {
+    const col = ['#d2203c', '#f0b92f', '#2f73d8'][k];
+    ell(c, x + 1.2, y + 1.8, 5.2, 4.8, 'rgba(10,40,25,.35)');
+    circ(c, x, y, 5, rad(c, x, y, 5.4, [[0, '#ffffff'], [0.3, col], [1, shade(col)]]));
+  }
+  c.save(); c.translate(0, -74);
+  c.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 7.5 : 17, a = (i / 10) * TAU - Math.PI / 2; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  c.closePath(); c.fillStyle = rad(c, 0, 0, 18, [[0, '#fffbe0'], [0.45, '#f7cb45'], [1, '#c07f0c']]); c.fill();
+  c.lineJoin = 'round'; c.strokeStyle = 'rgba(130,80,0,.45)'; c.lineWidth = 1; c.stroke();
+  c.restore();
 }
 
 function gingerHouse(c, v) {

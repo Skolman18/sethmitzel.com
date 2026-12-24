@@ -33,7 +33,7 @@ export class MemoryBackend {
 function defaults() {
   return {
     bestRound: 0, bestEndless: 0, snowboxUnlocked: false, campaign: null, bestByMap: {},
-    achievements: {}, settings: { music: 0.5, sfx: 0.7, muted: false, effects: 'high' },
+    achievements: {}, settings: { music: 0.5, sfx: 0.7, muted: false, effects: 'high', autoStart: false },
     seenIntro: false,
   };
 }
