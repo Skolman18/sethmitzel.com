@@ -780,7 +780,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=11", { type: "module" });
+const worker = new Worker("./worker.mjs?v=12", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;

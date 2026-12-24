@@ -1,12 +1,13 @@
 import { growthEnabled } from "./coaching-growth.mjs";
 import { hireStaff, modernHiring } from "./hiring.mjs";
-import { modern, playByPlay } from "./stats.mjs";
+import { modern, playByPlay, situational } from "./stats.mjs";
 import { random, totals } from "./stats.mjs";
 import { ABBRS, standings } from "./standings.mjs";
 import { winner } from "./honors.mjs";
 import { starters, pick } from "./draft.mjs";
 import { accelerate, teamPlayers, note, clamp, round } from "./finance.mjs";
 
+const room = (ovr) => clamp((94 - ovr) / 20, 0.03, 1);
 function curve(d, p) {
   return d.league.curves[p.pos]?.[clamp(p.age - 21, 0, 20)] || [0.18, 0];
 }
@@ -246,7 +247,7 @@ export function progress(d) {
     const jump =
       youth && r() < 0.06 ? 5 : !youth && p.age < 29 && r() < 0.02 ? 4 : 0;
     const cliff = p.age >= 28 && r() < exit * 0.14 ? 7 : 0;
-    const delta =
+    let delta =
       development +
       contractYear -
       recovery +
@@ -258,6 +259,12 @@ export function progress(d) {
       (r() + r() - 1) * 5 +
       jump -
       cliff;
+    // Gains get harder near the top. Otherwise elite ratings pile up over time.
+    if (situational(d) && delta > 0 && before + delta > 82)
+      delta =
+        before >= 82
+          ? delta * room(before)
+          : 82 - before + (before + delta - 82) * room(82);
     p.ovr = clamp(round(before + delta), 40, 99);
     p.potential = clamp(p.potential + jump - cliff, 40, 99);
     p.age++;

@@ -1,7 +1,7 @@
 import { growthEnabled, staffImpact, trackStaff } from "./coaching-growth.mjs";
 import { gamePlan } from "./playbook.mjs";
 import { simulate, splitScore } from "./field.mjs";
-import { modern, playByPlay } from "./stats.mjs";
+import { modern, playByPlay, situational } from "./stats.mjs";
 import { prediction } from "./bridge.mjs";
 import { correctWeek } from "./box-edit.mjs";
 import {
@@ -30,6 +30,12 @@ const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const group = (list, ...positions) =>
   list.filter((p) => positions.includes(p.pos));
+// Chemistry, scheme changes and other effects that ratings miss. Fixed for the
+// season, so a club can beat or miss its roster the way real clubs do.
+function seasonSwing(d, t) {
+  const r = random(d.seed + "/swing/" + d.year + "/" + t);
+  return 0.034 * Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(6.2831853 * r());
+}
 export function prepare(d) {
   const clubs = {};
   // Preserve player iteration order across worker resumes and trades.
@@ -57,6 +63,8 @@ export function prepare(d) {
       roster,
       modern: modern(d),
       field: playByPlay(d),
+      late: situational(d),
+      swing: situational(d) && d.year > 2026 ? seasonSwing(d, t) : 0,
       plan:
         !d.universe || d.universe.model >= 10 || d.playbookVersion === 10
           ? gamePlan(d, t)
@@ -165,7 +173,7 @@ export function play(g, clubs, seed, baseWeek, fixed) {
       for (const p of catchers)
         p.weight =
           (13 + Math.min(260, p.use.tgt)) ** (field ? 1.11 : 1.21) *
-          (p.ovr / 80) ** 1.8;
+          (p.ovr / 80) ** (future && clubs[t].late ? 3.2 : 1.8);
       const all = catchers.reduce((s, p) => s + p.weight, 0);
       for (const p of catchers)
         p.weight = Math.min(p.weight, (all - p.weight) * 0.615);
@@ -193,6 +201,8 @@ export function play(g, clubs, seed, baseWeek, fixed) {
     return {
       t,
       impact: clubs[t].impact,
+      late: clubs[t].late,
+      swing: clubs[t].swing,
       plan: clubs[t].plan,
       coach: clubs[t].coach,
       reserve: field ? get("QB").find((p) => p !== qb && !p.missing) : null,

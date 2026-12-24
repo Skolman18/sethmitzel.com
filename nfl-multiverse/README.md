@@ -129,3 +129,26 @@ Players receive a bounded development adjustment based on appearances with each 
 Fit compares likely starters in passing vs. rushing, pressure vs. coverage and kicking vs. punting. It affects coordinator selection among eligible candidates and has a limited effect on offensive efficiency, defensive resistance and field goals. The unchanged 2026 staff uses existing opening form. Older commands replay with their original rules. New commands enable development, with game effects for play-by-play saves.
 
 Run `node nfl-multiverse/coaching-growth.test.mjs` to check midseason staff changes, progression limits, mentoring, mixed-version replay, hiring and 1,500 matched game pairs isolating offensive fit. Run `python scripts/test_multiverse_ui.py` against a local server using MULTIVERSE_URL to test team pages and multi-season play.
+
+## Model 12 · Late-game tactics and the ratings ceiling
+
+New universes play the fourth quarter by score and clock. Trailing teams throw more, hurry and go for it more often. Leading teams run, gain less and drain the clock, while the defense spends timeouts. A tied or narrowly trailing team already in range runs the clock down and kicks. Some coaches go for two when down 14 or for the win in the last two minutes. The tendencies come from nflverse play-by-play for 2023–25. The size of each effect was then tuned to final margins. Onside kicks are not modeled.
+
+This model also corrects possession after a defensive touchdown. Earlier models gave the ball back to the team that had just scored. Form varies more by day, for each team and for both teams together. From 2027 on, each club also has a season-long swing for effects that ratings miss, and elite receivers draw more targets.
+
+Player gains shrink near the top of the scale. Under model 11 the number of active players rated 90 or higher grew from 43 to about 175 within eight years. It now stays between roughly 45 and 70.
+
+Older timelines replay with their original rules. New commands in them use model 12.
+
+| Regular season | 2021–25 | Model 11 | Model 12 |
+| --- | ---: | ---: | ---: |
+| Decided by 3 or fewer | 25.2% | 19.9% | 24.4% |
+| Decided by 8 or fewer | 53.5% | 46.4% | 53.4% |
+| Decided by 17 or more | 26.1% | 26.5% | 24.4% |
+| Overtime | 6.1% | 5.3% | 6.5% |
+| Ties | 0.29% | 0.66% | 0.45% |
+| Correlation of the two scores | −0.04 | −0.17 | −0.08 |
+
+Both simulation columns use 200 replays of the 2026 schedule from the Week 15 snapshot. The model was tuned to these figures, so they show realism and not forecasting skill. Its average margins spread slightly wider than betting lines, so favorites remain a little too strong.
+
+Run `node nfl-multiverse/realism.test.mjs` to replay a frozen model 11 universe through an offseason and check game shapes and the ratings ceiling.

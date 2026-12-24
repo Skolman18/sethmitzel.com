@@ -48,6 +48,35 @@ function sampler(players, weight, rand) {
     return players[i];
   };
 }
+// Fourth-quarter play calling by score and clock, from 2023-25 nflverse plays.
+// Chasing teams throw, hurry and face softer coverage. Leaders run into stacked
+// fronts and trade yards for time. Pass is a rate shift, pace is seconds per
+// play in bounds, run is yards, ease is a completion log-odds shift.
+export function tactics(diff, clock) {
+  const end = clock < 360;
+  // Three scores apart, both sides mostly play out the game.
+  if (diff <= -17) return { pass: 0.12, pace: 27, run: 0, ease: 0 };
+  if (diff >= 17) return { pass: -0.2, pace: 39, run: -0.4, ease: 0 };
+  if (diff <= -9)
+    return end
+      ? { pass: 0.24, pace: 19, run: 0.4, ease: 0.22 }
+      : { pass: 0.12, pace: 28, run: 0.2, ease: 0.1 };
+  if (diff <= -4)
+    return end
+      ? { pass: 0.08, pace: 25, run: 0, ease: 0.04 }
+      : { pass: 0, pace: 33, run: 0, ease: 0.05 };
+  if (diff < 0)
+    return { pass: end ? 0.08 : 0, pace: end ? 28 : 34, run: 0, ease: 0 };
+  if (!diff)
+    return { pass: end ? 0.05 : 0, pace: 32, run: 0, ease: end ? 0.1 : 0 };
+  if (diff <= 3)
+    return end
+      ? { pass: -0.16, pace: 39, run: -1.1, ease: -0.25 }
+      : { pass: -0.04, pace: 37, run: -0.2, ease: 0 };
+  return end
+    ? { pass: -0.26, pace: 40, run: -1.4, ease: -0.35 }
+    : { pass: -0.1, pace: 38, run: -0.7, ease: -0.2 };
+}
 export function simulate(g, a, h, rand, count, choice) {
   const sample = (arr) => arr[Math.floor(rand() * arr.length)];
   for (const [o, d] of [
@@ -81,19 +110,47 @@ export function simulate(g, a, h, rand, count, choice) {
     o.tackle = sampler(o.defenders, (p) => 10 + p.use.tkl, rand);
     o.rusher = sampler(
       o.defenders,
-      (p) => 1 + p.use.sack ** 1.17 + (p.pos === "DL" ? 2 : 0),
+      (p) =>
+        1 + p.use.sack ** (o.late ? 1.22 : 1.17) + (p.pos === "DL" ? 2 : 0),
       rand,
     );
   }
+  const late = a.late,
+    opening = g.id.startsWith("2026");
+  if (late) {
+    // Form on the day varies by club. Weather and officiating move both.
+    const swing = () =>
+      Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(6.2831853 * rand());
+    const setting = swing() * 0.06 - (opening ? 0.018 : 0.031);
+    // Later rosters are more even on paper. Widen the gap between them to match
+    // real season point differentials.
+    const gap = opening ? 1.05 : 1.3;
+    for (const [o, d] of [
+      [a, h],
+      [h, a],
+    ]) {
+      o.form += swing() * 0.05 + setting;
+      o.edge = o.edge * gap + o.swing - d.swing;
+    }
+  }
   let clock,
+    keep = false,
     ot = false,
     sudden = false;
   function touchdown(o, d, defensive = false) {
     o.score += 6;
     if (ot && (defensive || sudden || (o.reply && o.score > d.score))) return;
+    const lead = o.score - d.score;
+    // Some coaches play for the win late, or go for two when down 14.
+    const bold =
+      late &&
+      !o.firstHalf &&
+      !ot &&
+      ((lead === -1 && clock < 120 && rand() < 0.25) ||
+        (lead === -8 && clock < 900 && rand() < 0.4));
     if (
-      ((!o.firstHalf && clock < 480) || ot) &&
-      [-2, 1, 5].includes(o.score - d.score)
+      bold ||
+      (((!o.firstHalf && clock < 480) || ot) && [-2, 1, 5].includes(lead))
     ) {
       if (rand() < 0.48) {
         o.score += 2;
@@ -130,11 +187,23 @@ export function simulate(g, a, h, rand, count, choice) {
       need = Math.min(10, spot);
     while (clock > 0) {
       const diff = o.score - d.score;
+      const plan =
+        late && !o.firstHalf && !ot && clock < 900
+          ? tactics(diff, clock)
+          : null;
+      // A tied or trailing club already in range bleeds the clock, then kicks.
+      const settle =
+        late &&
+        !o.firstHalf &&
+        diff <= 0 &&
+        diff >= -2 &&
+        spot <= (ot ? 37 : 35) &&
+        (ot ? sudden || (o.reply && diff <= 0) : clock <= 110);
       if (
         !o.firstHalf &&
         !ot &&
         diff > 0 &&
-        clock <= (4 - down) * 35 &&
+        clock <= (4 - down) * (late ? 41 : 35) - (late ? 36 * d.timeouts : 0) &&
         spot < 99
       ) {
         add(qb, "rush");
@@ -151,6 +220,8 @@ export function simulate(g, a, h, rand, count, choice) {
       const finalKick =
         (clock <= 12 ||
           (!ot && !o.firstHalf && diff === -3 && clock <= 24 && kick <= 55) ||
+          (settle && !ot && clock <= 45 && !d.timeouts) ||
+          (settle && ot && (kick <= 45 || down === 3)) ||
           (ot && (sudden || o.reply) && diff >= -2 && kick <= 36)) &&
         kick <= 65 &&
         (o.firstHalf || (diff >= -3 && diff <= 0));
@@ -158,12 +229,15 @@ export function simulate(g, a, h, rand, count, choice) {
         finalKick ||
         (down === 4 &&
           !(must && (diff < -3 || kick > 60)) &&
-          ((must && diff >= -3 && kick <= 53) ||
+          (((must || settle) && diff >= -3 && kick <= 53) ||
             rand() >
               fourthChance(
                 need,
                 spot,
-                diff < -3 && clock < 300 && !o.firstHalf,
+                (!o.firstHalf &&
+                  ((diff < -3 && clock < 300) ||
+                    (plan && diff < -8 && clock < 600))) ||
+                  (late && ot && clock < 300 && spot < 65),
                 o.coach,
               )))
       ) {
@@ -227,6 +301,8 @@ export function simulate(g, a, h, rand, count, choice) {
               b4 * (must || hurry),
           ) -
             0.071 +
+            (settle ? -0.45 : plan && !hurry ? plan.pass : 0) -
+            (late && opening ? 0.012 : 0) +
             o.passBias +
             (o.passRate - 0.55) * 0.82 -
             diff * 0.005,
@@ -243,12 +319,12 @@ export function simulate(g, a, h, rand, count, choice) {
         (Number(g.id.slice(0, 4)) > 2026 ? 0.007 : 0) +
         (qb.ovr - o.qb.ovr) * 0.0037 +
         o.form +
-        (g.neutral ? 0 : o === h ? 0.008 : -0.008);
+        (g.neutral ? 0 : (o === h ? 1 : -1) * (late ? 0.0095 : 0.008));
       if (pass) {
         if (
           rand() <
           clamp(
-            0.069 +
+            (late ? 0.0665 : 0.069) +
               0.0014 * o.pressure -
               0.001 * (skill(qb, "Pocket") - 80) -
               edge * 0.11,
@@ -277,12 +353,13 @@ export function simulate(g, a, h, rand, count, choice) {
               0.009 * (skill(carrier, "Hands") - o.cover) +
               0.007 * (skill(carrier, "Separation") - o.cover) +
               0.00055 * Math.max(air, 0) * (skill(qb, "Arm") - 80) +
-              edge * 1.5,
+              edge * 1.5 +
+              (plan ? plan.ease : 0),
           );
           if (
             rand() <
             clamp(
-              0.021 +
+              (late ? 0.0195 : 0.021) +
                 0.0005 * (air - 7) +
                 0.0006 * (o.cover - skill(qb, "Decisions")) -
                 edge * 0.04,
@@ -326,6 +403,7 @@ export function simulate(g, a, h, rand, count, choice) {
                 0.02 *
                   (skill(carrier, carrier === qb ? "Mobility" : "Rushing") -
                     80) +
+                (plan && !settle ? plan.run : 0) +
                 rand() -
                 0.5,
             ),
@@ -368,11 +446,24 @@ export function simulate(g, a, h, rand, count, choice) {
         !stop &&
         spot - y <= 40 &&
         spot - y > 0;
-      const elapsed = stop
+      let elapsed = stop
         ? count(11, 3, 3, 17)
-        : hurry
+        : hurry && !settle
           ? count(17, 5, 7, 30)
-          : count(34.5, 6, 8, 45);
+          : count(plan ? plan.pace : late && ot ? 29 : 34.5, 6, 8, 45);
+      if (late && !stop && !o.firstHalf && !ot && !(hurry && !settle)) {
+        // The defense stops the clock when it needs the ball back.
+        if (
+          clock < 200 &&
+          diff >= 0 &&
+          diff <= 16 &&
+          d.timeouts > 0 &&
+          !(settle && !diff)
+        ) {
+          d.timeouts--;
+          elapsed = count(7, 2, 3, 12);
+        } else if (clock > 120 && clock - elapsed < 120) elapsed = clock - 120;
+      }
       spend(o, saveKick ? Math.min(clock - 2, elapsed) : elapsed);
       spot -= y;
       if (pick || fumble) {
@@ -380,6 +471,8 @@ export function simulate(g, a, h, rand, count, choice) {
         if (rand() < 0.082) {
           d.add(d.tackle(), "dtd");
           touchdown(d, o, true);
+          // The club that threw or lost the ball receives the next kick.
+          keep = late;
           return kickoff(o);
         }
         return clamp(100 - spot - count(6, 8, 0, 42), 1, 99);
@@ -440,6 +533,7 @@ export function simulate(g, a, h, rand, count, choice) {
         : first === a
           ? h
           : a;
+    a.timeouts = h.timeouts = 3;
     let spot = kickoff(o);
     for (let i = 0; clock > 0; i++) {
       const d = o === a ? h : a;
@@ -447,10 +541,10 @@ export function simulate(g, a, h, rand, count, choice) {
       o.reply = ot && i === 1;
       sudden = ot && i > 1;
       const before = d.score;
+      keep = false;
       spot = drive(o, d, spot);
       if (ot && (d.score > before || (i >= 1 && a.score !== h.score))) break;
-
-      o = d;
+      if (!keep) o = d;
     }
   }
   for (const o of [a, h]) {

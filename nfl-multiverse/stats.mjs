@@ -23,3 +23,6 @@ export function totals(games) {
   return all;
 }
 export const playByPlay = (d) => !d.universe || d.universe.model >= 8;
+// Late-game tactics and the ratings ceiling. Older commands keep their rules.
+export const situational = (d) =>
+  !d.universe || d.universe.model >= 12 || d.lateGameVersion === 12;
