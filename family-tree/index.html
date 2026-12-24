@@ -96,7 +96,8 @@ form{display:grid;gap:8px;margin-top:10px}label{font-weight:700;font-size:15px}
 <style>.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px}.two li{margin-bottom:9px}.two ul{padding-left:20px;margin:8px 0}.two h3{font-size:25px;margin-top:18px}</style>
 <section class="w two"><div><h2>Questions for the family</h2><ul>
 <li>Did anyone keep the 1983 reunion packet? A cousin had agreed to research the family before Anton and Bernadina.</li>
-<li>Who was Stella's mother, and where did the Christiansons come from?</li>
+<li>Were Mildred Stevens's parents named Frank and Agnes? A 1984 court case about land near Watford City suggests it.</li>
+<li>Where did the Christiansons and the Stevenses come from before North Dakota?</li>
 <li>What town in Norway did Andrew Nelson leave in 1913, and what was his name before it was Nelson?</li>
 <li>Who were Asbjorg Lyderson's parents?</li>
 <li>Where were Egidi Goetz's parents from? He was Betty's grandfather, and his side may hold the Romanian story.</li>
@@ -107,11 +108,12 @@ form{display:grid;gap:8px;margin-top:10px}label{font-weight:700;font-size:15px}
 <li>Is the "Grandmother ?" portrait in the Larson section Mary Larson?</li>
 <li>Does anyone have photos of Louie, Tony or Edna?</li></ul>
 <h3>Leads not added yet</h3><ul>
+<li>Mildred Stevens's parents may be Frank and Agnes Stevens of McKenzie County, and Frank's parents George C. and Margaret Stevens. A Mildred Christianson shared inherited mineral rights with five other people, three of them named Stevens, in <a href="https://law.justia.com/cases/north-dakota/supreme-court/1984/10492-2.html">Nelson v. Christianson</a>, a 1984 North Dakota Supreme Court case. The case doesn't say how she was related, so this is a guess until the family confirms it.</li>
 <li>Franz Mitzel's wife may have been Elisabetha Streifel. Ancestry shows the name with a question mark.</li>
 <li>Valentin Keller's parents may be Aegidius Keller and Katherine Heis or Heisey.</li>
 <li>Katharina Rombs's father may be Franz Rombs.</li></ul>
 <h3>Searched, nothing found</h3><ul>
-<li>Egidi Goetz's parents or birthplace.</li><li>The Lyderson family in Norway, or Andrew Nelson's home town.</li><li>Walter Christianson, or an obituary for Tony or Edna Mitzel.</li></ul>
+<li>Egidi Goetz's parents or birthplace.</li><li>The Lyderson family in Norway, or Andrew Nelson's home town.</li><li>Dates for Walter Christianson and Mildred Stevens, or an obituary for Tony or Edna Mitzel.</li></ul>
 <h3>Where to look next</h3><ul>
 <li><a href="https://www.digitalarkivet.no/en/search/persons">Norway's Digital Archives</a>, free, for Andrew's 1913 departure once someone knows his home town or Norwegian name.</li>
 <li><a href="https://www.francearchives.gouv.fr/">French archives</a>, free, for the Beinheim church and town records behind the 1753 to 1807 dates.</li>
@@ -145,10 +147,11 @@ const P={
 2:{n:'Tim Mitzel',s:[S],f:['Son of Jim and Betty']},
 3:{n:'Julie Nelson',s:[S],f:['Daughter of Marv and Stella']},
 6:{n:'Marvin "Marv" Nelson',d:'1940 – 2023',s:[S,on('https://www.legacy.com/us/obituaries/bismarcktribune/name/marv-nelson-obituary?id=42537537','Marv Nelson obituary')],f:['Born April 25, 1940, in Arnegard, North Dakota','Married Stella Christianson','Raised five children','Died February 1, 2023, at 82'],t:'He went to college in Williston and Minot, sold his way through school, and built a company in life insurance. He was an elder at church, and he and Stella taught Bible studies on marriage. They were married 63 years.'},
-7:{n:'Stella Christianson',s:[S],f:['Daughter of Walter Christianson']},
+7:{n:'Stella Christianson',s:[S],f:['Daughter of Walter and Mildred Christianson']},
 12:{n:'Andrew Nelson',s:[S,on('https://www.westfuneralhome.com/obituary/Lyla-Tweet','Family obituary'),['The Roundup newspaper, 2024']],f:['Left Norway for Canada in 1913','Settled in the Red Wing community near Arnegard in 1914','Homesteaded about 1924','Married Asbjorg Lyderson in 1926'],t:'He homesteaded and farmed south of Arnegard, then ran the Dew Drop Inn, a machine company and a service station in town. He sat on the school board and the city board. The family gave the land for the Andrew Nelson Memorial Park.'},
 13:{n:'Asbjorg Lyderson',s:[on('https://www.westfuneralhome.com/obituary/Lyla-Tweet','Family obituary'),['The Roundup newspaper, 2024']],f:['Married Andrew Nelson in 1926 at the Wilmington Lutheran parsonage, Arnegard','Raised seven children','Had a brother named Norman'],t:'She served on the church board, quilted with the ladies, and cooked for the Arnegard school lunch program and the old people\'s home.'},
-14:{n:'Walter Christianson',s:[S],f:['Father of Stella']},
+14:{n:'Walter Gunnar Christianson',s:[S],f:['Married Mildred Stevens','Father of Stella']},
+15:{n:'Mildred Agnes Stevens',s:[S],f:['Married Walter Christianson','Mother of Stella']},
 4:{n:'James "Jim" Mitzel',s:[S,PK],f:['Second son of Tony and Edna']},
 5:{n:'Elizabeth "Betty" Goetz',s:[S],f:['Daughter of Dominic and Dorothy Goetz']},
 10:{n:'Dominic Goetz',d:'1914 – 1986',s:[on('https://www.findagrave.com/memorial/51530280/dominic-goetz','Find a Grave'),on('https://www.eastgatefuneral.com/obituaries/elaine-dauenhauer','Family obituary')],f:['Born September 24, 1914, in Strasburg, North Dakota','Married Dorothy Feist, February 14, 1933','Died March 15, 1986, in Bismarck'],t:'He and Dorothy married on Valentine\'s Day in Strasburg. His twin brother, Egidi, was named for their dad. He and Dorothy had children in Pontiac, Michigan, in the late 1930s and early 1940s, then came home to farm at Sterling.'},
@@ -218,7 +221,7 @@ const P={
 1024:{n:'Johann Georg Mitzel, the elder',d:'Born about 1700',s:[on('p0000489.htm#I44391')],f:['Listed as born in Baden, Germany'],t:'The oldest Mitzel found so far. His birth year is an estimate.'},
 1025:{n:'Agatha Schneibel',d:'Born about 1702',s:[HG,on('p00005cl.htm#I44392')],f:['Mother of the younger Johann Georg']}};
 for(const[a,b]of[[168,268],[169,269]])P[a]={...P[b],dup:1};
-const GR={};[1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19,32,33,36,37].forEach(n=>GR[n]=3);[14,38,39,72,73,74,75,144,145,146,147,20,21,22,23,42,43,44,45,46,47,84,85,168,169,170,171,35,34].forEach(n=>GR[n]=2);
+const GR={};[1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19,32,33,36,37].forEach(n=>GR[n]=3);[14,15,38,39,72,73,74,75,144,145,146,147,20,21,22,23,42,43,44,45,46,47,84,85,168,169,170,171,35,34].forEach(n=>GR[n]=2);
 const grade=n=>{let g=3;for(let k=n;k;k>>=1)g=Math.min(g,GR[k]||(P[k]?1:2));return g},GN=['','Lead: online family trees only, so not proven yet','Likely: one good source, or separate sources that agree','Solid: family records or obituaries back this up'];
 let added={},notes=[],db=null,sel=16,draft={},msg='',arm='';
 const get=n=>P[n]||added[n],dep=n=>Math.floor(Math.log2(n)+1e-9);
@@ -244,7 +247,7 @@ function drawFan(){
  go(1,Math.PI,0);
  o+=`<circle r="${r0-2}" data-n="1" tabindex="0" role="button" aria-label="Seth Mitzel" style="fill:var(--ink);cursor:pointer"/><text style="fill:var(--bg)">Seth</text>`;
  svg.innerHTML=o+l;
- $('count').textContent=`${keys().filter(n=>!get(n).dup).length} people so far. Red is Mitzel, blue is Giesinger and Keller, gold is Masseth and Fettig, green is Goetz, Feist and Betty's side, teal is Larson and Satterlund, purple is Nelson and Christianson. Bold color is solid, lighter is likely, palest is only a lead. Dashed pieces still need a name.`}
+ $('count').textContent=`${keys().filter(n=>!get(n).dup).length} people so far. Red is Mitzel, blue is Giesinger and Keller, gold is Masseth and Fettig, green is Goetz, Feist and Betty's side, teal is Larson and Satterlund, purple is Nelson, Christianson and Stevens. Bold color is solid, lighter is likely, palest is only a lead.`}
 function card(){
  const n=sel,p=get(n),c=$('card'),par=[2*n,2*n+1];c.style.borderColor=col(n);
  const nav=(k,t)=>get(k)?`<button data-n="${k}">${t}: ${esc(get(k).n.split(' ')[0])}</button>`:'';
