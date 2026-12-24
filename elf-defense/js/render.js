@@ -3,10 +3,11 @@
 // phone screen; sprites are counter-rotated so they always stand upright.
 import { WORLD, TOWERS } from './config.js';
 import { WAYPOINTS, PATH_WIDTH, DECOR, WORKSHOP, MAP, pointAt, PATH_LENGTH, nearestOnPath } from './map.js';
-import { scenery, drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js?v=2';
-import { ART, drawTower, drawEnemyFrame, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=21';
+import { scenery, drawGround, drawGrassTufts, drawPath, drawDecor3D, drawWorkshop3D } from './board.js?v=3';
+import { ART, drawTower, drawEnemyFrame, drawWrapped, enemySprite, drawProjectile, drawPresentProjectile, drawGingerMan, drawCookie, hexA } from './sprites.js?v=22';
 
 const TAU = Math.PI * 2;
+const PT = {};      // scratch point
 const TS = 1.4;   // how big tower figurines are drawn on the board (display only)
 const BLEED = 260; // forest drawn around the map to fill any spare screen space
 const { W, H } = WORLD;
@@ -45,11 +46,35 @@ function buildLights() {
       }
     }
     if (d.t === 'xmasTree') {
-      for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
+      if (scenery.fir) for (const [y, w, n] of [[-24, 19, 4], [4, 31, 6], [31, 43, 8]]) addString(d.x - w, d.y + y - 3, d.x + w, d.y + y - 3, n, 9, d.x, d.y); // along the garlands
+      else for (let row = 0; row < 4; row++) addString(d.x - 42 + row * 9, d.y + 24 - row * 19, d.x + 42 - row * 9, d.y + 18 - row * 19, 7 - row, 5, d.x, d.y);
     }
   }
 }
 const LIGHT_COLORS = ['#ff4d4d', '#ffd84a', '#4dd2ff', '#6cff8a', '#ff8cf0'];
+
+// Little effect pictures drawn once and reused, so big fights stay smooth.
+const stamps = {};
+function stamp(name) {
+  if (stamps[name]) return stamps[name];
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.width = 64; cv.height = name === 'streaks' ? 40 : 64;
+  if (name === 'puff') {
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(0.6, 'rgba(228,240,252,.5)'); g.addColorStop(1, 'rgba(228,240,252,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+  } else if (name === 'chunk') {
+    c.fillStyle = 'rgba(105,140,190,.75)'; c.beginPath(); c.arc(38, 41, 22, 0, TAU); c.fill();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.arc(32, 32, 22, 0, TAU); c.fill();
+  } else {
+    c.lineWidth = 5; c.lineCap = 'round';
+    for (const [x, y] of [[20, 7], [4, 20], [20, 33]]) {
+      const g = c.createLinearGradient(x, 0, 60, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.95)');
+      c.strokeStyle = g; c.beginPath(); c.moveTo(x, y); c.lineTo(60, y); c.stroke();
+    }
+  }
+  return (stamps[name] = cv);
+}
 
 export class Renderer {
   constructor(canvas) {
@@ -110,7 +135,7 @@ export class Renderer {
     const c = cv.getContext('2d');
     c.scale(q, q); c.translate(BLEED, BLEED);
     const upright = (d, fn) => { c.save(); c.translate(d.x, d.y); c.rotate(-R); c.translate(-d.x, -d.y); fn(); c.restore(); };
-    drawGround(c, BLEED, MAP.theme);
+    drawGround(c, BLEED, MAP.theme, R);
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     // forest outside the playfield (only seen when the screen has spare room)
     const edge = [];
@@ -123,8 +148,8 @@ export class Renderer {
     }
     const key = this.rot ? (d) => d.x : (d) => d.y;
     edge.sort((a, b) => key(a) - key(b)).forEach((d) => upright(d, () => drawDecor3D(c, d)));
-    drawGrassTufts(c, MAP.theme);
-    drawPath(c, MAP.theme);
+    drawGrassTufts(c, MAP.theme, R);
+    drawPath(c, MAP.theme, R);
     // decorations (static)
     // flat things (ponds, paddock fences) lie on the ground in map space, so they
     // keep their true shape when the map is turned for a tall screen
@@ -273,6 +298,12 @@ export class Renderer {
       // Distance drives the stride, so slow and stun effects carry over.
       const stride = Math.max(0, e.d) / (3 * e.r) + e.id;
       const bob = e.boss ? Math.sin(t * 3 + e.id) * 1.5 : 0;
+      if (hi && e.type === 'fast') { // speed streaks trail behind whichever way it's rolling
+        pointAt(e.d, PT);
+        c.save(); c.rotate(PT.a + R);
+        c.drawImage(stamp('streaks'), -e.r * 3.1, -e.r * 0.8, e.r * 2.6, e.r * 1.6);
+        c.restore();
+      }
       if (e.camo) c.globalAlpha = 0.72;
       if (!drawEnemyFrame(c, e.type, e.r, hi ? stride : 0)) {
         const sp = enemySprite(e.type, e.def, ps);
@@ -349,18 +380,27 @@ export class Renderer {
   }
 
   drawFx(game, c, up, t, hi) {
+    if (game.fx.length > 60) hi = false; // too busy to see the detail, so keep the frame rate up
     for (const f of game.fx) {
       const k = Math.min(1, f.t / f.life);
       if (k >= 1) continue;
       switch (f.kind) {
         case 'pop': {
-          const n = hi ? (f.boss ? 26 : 8) : 4;
-          const spread = (f.r + 6) * (0.6 + k * 1.4) * (f.boss ? 2.2 : 1);
-          c.fillStyle = `rgba(255,255,255,${1 - k})`;
-          for (let i = 0; i < n; i++) {
-            const a = (i / n) * TAU + (f.x % 7);
-            const rr = (f.boss ? 4 : 2.4) * (1 - k * 0.6);
-            c.beginPath(); c.arc(f.x + Math.cos(a) * spread, f.y + Math.sin(a) * spread + k * k * 10, rr, 0, TAU); c.fill();
+          const n = hi ? (f.boss ? 26 : 9) : 4;
+          const ease = 1 - (1 - k) * (1 - k); // burst out fast, then settle
+          const spread = (f.r + 8) * (0.35 + ease * 1.5) * (f.boss ? 2.2 : 1);
+          if (hi) { // puff of powder
+            const pr = f.r * (0.8 + ease * 1.1) * (f.boss ? 1.6 : 1);
+            c.globalAlpha = 1 - k;
+            c.drawImage(stamp('puff'), f.x - pr, f.y - pr, pr * 2, pr * 2);
+            c.globalAlpha = 1;
+          }
+          for (let i = 0; i < n; i++) { // chunks of snow, shaded underneath
+            const a = (i / n) * TAU + (f.x % 7), far = spread * (0.7 + ((i * 37) % 10) / 20);
+            const rr = (f.boss ? 5 : 2.9) * (1 - k * 0.7) * (0.7 + ((i * 53) % 10) / 14);
+            const x = f.x + Math.cos(a) * far, y = f.y + Math.sin(a) * far;
+            if (hi) { c.globalAlpha = 1 - k * k; c.drawImage(stamp('chunk'), x - rr * 1.4, y - rr * 1.4, rr * 2.8, rr * 2.8); c.globalAlpha = 1; continue; }
+            c.fillStyle = `rgba(255,255,255,${1 - k * k})`; c.beginPath(); c.arc(x, y, rr, 0, TAU); c.fill();
           }
           if (f.color && f.color !== '#ffffff') { c.fillStyle = hexA(f.color.length === 7 ? f.color : '#ffffff', 0.5 * (1 - k)); c.beginPath(); c.arc(f.x, f.y, f.r * (0.5 + k), 0, TAU); c.fill(); }
           break;
@@ -373,8 +413,17 @@ export class Renderer {
           g.addColorStop(0.5, heat ? `rgba(255,140,40,${0.7 * (1 - k)})` : `rgba(255,190,70,${0.7 * (1 - k)})`);
           g.addColorStop(1, 'rgba(230,57,70,0)');
           c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, r, 0, TAU); c.fill();
-          if (hi && !heat) { // ribbon confetti
-            for (let i = 0; i < 6; i++) { const a = i * 1.05 + f.x; c.fillStyle = ['#e63946', '#f2b632', '#2a9d8f'][i % 3]; c.fillRect(f.x + Math.cos(a) * r * 0.9, f.y + Math.sin(a) * r * 0.9, 4, 2); }
+          if (hi) { // shockwave ring, then confetti (presents) or embers (heat)
+            c.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; c.lineWidth = 3 * (1 - k) + 0.5;
+            c.beginPath(); c.arc(f.x, f.y, r * 1.05, 0, TAU); c.stroke();
+            const cols = heat ? ['#ffd24a', '#ff8a2a', '#ff5a1f'] : ['#e63946', '#f2b632', '#2a9d8f'];
+            c.globalAlpha = 1 - k * k;
+            for (let i = 0; i < 10; i++) {
+              const a = i * 0.63 + f.x, far = r * (0.6 + ((i * 7) % 5) / 8);
+              c.save(); c.translate(f.x + Math.cos(a) * far, f.y + Math.sin(a) * far); c.rotate(a + k * 6);
+              c.fillStyle = cols[i % 3]; c.fillRect(-2.5, -1.2, heat ? 3 : 5, 2.4); c.restore();
+            }
+            c.globalAlpha = 1;
           }
           break;
         }
