@@ -3,14 +3,14 @@ import { Game, STEP } from './engine.js?v=8';
 import { TOWERS, TOWER_ORDER, ENEMIES, TARGETING, RULES } from './config.js';
 import { ROUND_NOTES, getRound } from './rounds.js';
 import { upgradeState, sellValue, baseStats } from './towers.js';
-import { loadScenery } from './board.js?v=2';
-import { Renderer, towerPortrait } from './render.js?v=22';
-import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=21';
+import { loadScenery } from './board.js?v=3';
+import { Renderer, towerPortrait } from './render.js?v=23';
+import { enemySprite, PATH_COLORS, loadArt } from './sprites.js?v=22';
 import { TOWER_INFO, TRAITS, quickMatchup } from './towerinfo.js?v=2';
 import { topScores, startRun, sendRound, postRun, scoreFor, cleanName } from './leaderboard.js?v=2';
 import { Audio } from './audio.js';
 import { Store, ACHIEVEMENTS, MAP_ACH } from './storage.js';
-import { MAPS, MAP_ORDER } from './map.js';
+import { MAPS, MAP_ORDER, PATH_LENGTH, pointAt } from './map.js';
 
 const $ = (id) => document.getElementById(id);
 const ICON = {
@@ -145,11 +145,12 @@ function startGame(mode, save, mapId = 'village') {
   if (save) g.load(save);
   if (mode === 'campaign') openRun(g, save);
   S.game = g; S.selected = null; S.placing = null; document.body.classList.remove('placing'); S.ghost = null; S.speed = 1; S.paused = false;
-  S.acc = 0; S.insSig = ''; S.shopSig = ''; S.hud = {};
+  S.acc = 0; S.auto = 0; S.insSig = ''; S.shopSig = ''; S.hud = {};
   hookGame(g);
   $('menu').hidden = true; $('game').hidden = false;
   $('modeTag').hidden = mode !== 'snowbox';
   $('btnSnowPanel').hidden = mode !== 'snowbox';
+  updateAutoButtons();
   $('snowPanel').hidden = true;
   $('bossbar').hidden = true;
   $('btnSpeed').textContent = '1×';
@@ -206,6 +207,7 @@ function hookGame(g) {
     if (res.snowbox) snowboxUnlockedModal();
     if (res.newMap) setTimeout(() => newMapModal(res.newMap), res.snowbox ? 400 : 0);
     if (!res.snowbox && !res.newMap) nextRoundBanner(round + 1);
+    armAuto(round + 1);
     if (round === RULES.campaignRounds) { /* victory handled by its own event */ }
   });
   g.on('victory', () => {
@@ -487,6 +489,7 @@ function startRound() {
   audio.unlock();
   if (g.phase === 'wave' && S.mode !== 'snowbox') return;
   if (S.paused) togglePause();
+  S.auto = 0;
   if (S.mode === 'campaign') store.saveCampaign(campaignSave(g)); // snapshot before the wave
   const next = g.round + 1;
   if (g.verified && g.verified.seed == null) { // the leaderboard never answered
@@ -513,6 +516,45 @@ function nextRoundBanner(next) {
   else if (bosses.length) banner(title, `Boss incoming: ${ENEMIES[bosses[0].type].name}. Set some towers to Strongest.`, 0);
   else if (next > RULES.campaignRounds && next % 10 === 1) banner(`Endless · Round ${next}`, 'Snowballs keep getting tougher and faster. How far can you go?', 0);
 }
+// Auto-start: counts down between rounds, then starts the next one. It never starts
+// round 1 or a freshly loaded campaign, and it waits while you're building.
+const AUTO_WAIT = 4, AUTO_WAIT_NOTE = 8; // seconds; longer when there's a warning to read
+function autoOn() { return S.mode === 'campaign' && store.data.settings.autoStart; }
+function armAuto(next) {
+  if (!autoOn()) { S.auto = 0; return; }
+  const boss = getRound(next).groups.some((x) => ENEMIES[x.type].boss);
+  S.autoFull = ROUND_NOTES[next] || boss ? AUTO_WAIT_NOTE : AUTO_WAIT;
+  S.auto = S.autoFull;
+}
+function tickAuto(dt) {
+  if (!S.auto || S.game.phase !== 'build') return;
+  if (S.placing) { S.auto = S.autoFull; return; }
+  S.auto = Math.max(0, S.auto - dt);
+  if (!S.auto) startRound();
+}
+// Any tap or key press means you're still busy, so the countdown starts over.
+for (const ev of ['pointerdown', 'keydown']) $('game').addEventListener(ev, () => { if (S.auto) S.auto = S.autoFull; }, true);
+function setAuto(on) {
+  store.setSetting('autoStart', on);
+  updateAutoButtons();
+  const g = S.game;
+  if (g && g.phase === 'build' && g.round > 0) armAuto(g.round + 1); else S.auto = 0;
+}
+function updateAutoButtons() {
+  const on = store.data.settings.autoStart;
+  for (const b of [$('btnAuto'), $('fabAuto')]) {
+    b.hidden = S.mode !== 'campaign';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+  }
+}
+function toggleAuto() {
+  audio.unlock(); audio.play('click');
+  setAuto(!store.data.settings.autoStart);
+  toast(store.data.settings.autoStart ? 'Auto-start is on. Rounds start by themselves after a short countdown.' : 'Auto-start is off.');
+}
+$('btnAuto').onclick = toggleAuto;
+$('fabAuto').onclick = toggleAuto;
 $('btnStart').onclick = startRound;
 $('fabStart').onclick = startRound;
 function togglePause() {
@@ -547,7 +589,7 @@ function updateHud() {
   const rtxt = S.mode === 'snowbox' ? (g.round || '—') : (g.round > RULES.campaignRounds ? `${g.round}` : `${g.round}/${RULES.campaignRounds}`);
   if (h.round !== rtxt) { $('roundVal').textContent = rtxt; h.round = rtxt; }
   const wave = g.phase === 'wave';
-  const label = S.mode === 'snowbox' ? `Send Round ${g.round + 1} ▶` : wave ? 'Defending…' : `Start Round ${g.round + 1} ▶`;
+  const label = S.mode === 'snowbox' ? `Send Round ${g.round + 1} ▶` : wave ? 'Defending…' : S.auto ? `Round ${g.round + 1} in ${Math.ceil(S.auto)}` : `Start Round ${g.round + 1} ▶`;
   if (h.start !== label) {
     h.start = label;
     for (const b of [$('btnStart'), $('fabStart')]) {
@@ -555,7 +597,7 @@ function updateHud() {
       b.classList.toggle('pulse', !wave);
     }
     $('btnStart').textContent = label;
-    $('fabStart').textContent = wave && S.mode !== 'snowbox' ? '…' : '▶';
+    $('fabStart').textContent = wave && S.mode !== 'snowbox' ? '…' : S.auto ? Math.ceil(S.auto) : '▶';
     $('fabStart').setAttribute('aria-label', label);
   }
   // Boss bar.
@@ -576,8 +618,28 @@ function banner(title, text, ms = 3000) {
   const el = $('banner');
   el.innerHTML = `<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ''}`;
   el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  placeBanner(el);
   clearTimeout(bannerTimer);
   if (ms) bannerTimer = setTimeout(hideBanner, ms);
+}
+// On phones the banner goes wherever it covers the least of the path.
+function placeBanner(el) {
+  el.style.top = el.style.left = '';
+  if (S.layout !== 'lay-port' && S.layout !== 'lay-land') return;
+  const st = $('stage').getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+  if (!w || st.width < w || st.height < h) return;
+  const pts = [];
+  for (let d = 0; d <= PATH_LENGTH; d += 20) { const p = pointAt(d); pts.push(renderer.worldToScreen(p.x, p.y)); }
+  const pad = 34 * renderer.s; // half the path's width
+  const fab = S.layout === 'lay-port' ? { x: st.width - 152, y: st.height - 84 } : null;
+  let best = null;
+  for (let y = 8; y <= st.height - h - 8; y += 12) for (let x = 8; x <= st.width - w - 8; x += 12) {
+    if (fab && x + w > fab.x && y + h > fab.y) continue;
+    let n = 0;
+    for (const p of pts) if (p.x > x - pad && p.x < x + w + pad && p.y > y - pad && p.y < y + h + pad) n++;
+    if (!best || n < best.n) best = { n, x, y };
+  }
+  if (best) { el.style.top = best.y + 'px'; el.style.left = best.x + w / 2 + 'px'; }
 }
 function hideBanner() { $('banner').hidden = true; }
 function toast(html, ms = 2600) {
@@ -731,7 +793,7 @@ function howToModal() {
   modal(`<div class="howto"><h2>How to play</h2>
     <p>Jack Frost's snowballs roll along the snowy path toward Santa's workshop. Don't let them in!</p>
     <h3>1 · Build</h3><p>Pick a tower from the shop, then ${S.layout === 'lay-port' || S.layout === 'lay-land' ? 'tap the map to position it and tap <b>Place</b>' : 'click the map next to the path'}. You start with <b>$650</b>, enough for a few Dart Elves.</p>
-    <h3>2 · Start the round</h3><p>Press <b>Start Round</b> when you're ready. Rounds never start on their own.</p>
+    <h3>2 · Start the round</h3><p>Press <b>Start Round</b> when you're ready. Rounds wait for you, unless you turn on <b>Auto</b>, which starts the next one after a short countdown.</p>
     <h3>3 · Earn & upgrade</h3><p>Every snowball you break pays cash, plus a bonus each round. Tap a tower to upgrade it. Each tower has <b>3 paths with 5 tiers</b>. You can buy into all three, but only <b>one path can go past tier 2</b>.</p>
     <h3>4 · Know the snowballs</h3><ul>
       <li><b>Packed / Giant:</b> break open into more snowballs.</li>
@@ -754,7 +816,8 @@ function settingsModal() {
     <div class="set-row"><span>Sound effects</span><input type="range" id="sSfx" min="0" max="1" step="0.05" value="${st.sfx}"><output id="oSfx">${Math.round(st.sfx * 100)}</output></div>
     <div class="set-row"><span>Sound</span><div class="seg"><button id="sOn" class="${st.muted ? '' : 'on'}">On</button><button id="sOff" class="${st.muted ? 'on' : ''}">Muted</button></div><span></span></div>
     <div class="set-row"><span>Effects</span><div class="seg"><button id="eHi" class="${st.effects === 'high' ? 'on' : ''}">High</button><button id="eLo" class="${st.effects === 'low' ? 'on' : ''}">Low</button></div><span></span></div>
-    <p class="small">Low effects turns off falling snow and glow for older phones. Progress saves in this browser, no account needed.</p>
+    <div class="set-row"><span>Auto-start</span><div class="seg"><button id="aOn" class="${st.autoStart ? 'on' : ''}">On</button><button id="aOff" class="${st.autoStart ? '' : 'on'}">Off</button></div><span></span></div>
+    <p class="small">Auto-start begins the next campaign round after a short countdown. It waits while you're building. Low effects turns off falling snow and glow for older phones. Progress saves in this browser, no account needed.</p>
     <div class="actions two"><button class="btn btn-primary" data-close>Done</button><button class="btn" id="sReset">Reset progress</button></div>`);
   const bind = (id, out, key) => { $(id).oninput = (e) => { store.setSetting(key, +e.target.value); $(out).textContent = Math.round(e.target.value * 100); audio.apply(); }; };
   bind('sMusic', 'oMusic', 'music'); bind('sSfx', 'oSfx', 'sfx');
@@ -762,6 +825,8 @@ function settingsModal() {
   $('sOff').onclick = () => { store.setSetting('muted', true); audio.apply(); updateMuteIcon(); settingsModal(); };
   $('eHi').onclick = () => { store.setSetting('effects', 'high'); renderer.quality = 'high'; sizeCanvas(); settingsModal(); };
   $('eLo').onclick = () => { store.setSetting('effects', 'low'); renderer.quality = 'low'; sizeCanvas(); settingsModal(); };
+  $('aOn').onclick = () => { setAuto(true); settingsModal(); };
+  $('aOff').onclick = () => { setAuto(false); settingsModal(); };
   $('sReset').onclick = () => confirmModal('Reset all progress?', 'This erases your saved campaign, best rounds, Snowbox unlock and achievements on this device.', 'Erase everything', () => {
     const settings = store.data.settings;
     store.data = { ...new Store({ getItem: () => null, setItem() {} }).data, settings }; store.save(); if (!S.game) showMenu();
@@ -1069,6 +1134,7 @@ function frame(ts) {
     while (S.acc >= STEP && n < 12) { g.step(STEP); S.acc -= STEP; n++; }
     if (n >= 12) S.acc = 0;
   }
+  if (!S.paused && !S.modalOpen) tickAuto(dt);
   if (S.selected && !g.towers.includes(S.selected)) deselect();
   if (g.towersDirty) g.recalcTowers();
   renderer.draw(g, { selected: S.selected, ghost: S.ghost }, S.paused || S.modalOpen ? 0 : dt);
