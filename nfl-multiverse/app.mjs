@@ -3,6 +3,7 @@ import { gamePlan } from "./playbook.mjs";
 import { bio, gameLog, wireCard, directory } from "./cards.mjs";
 import { count } from "./format.mjs";
 import { museum, shelf } from "./museum.mjs";
+import { seasonLine } from "./profile.mjs";
 import { connections, wireConnections, sendSeason } from "./connections.mjs";
 import { masterBox } from "./master.mjs";
 import { gameEditor, wireGame } from "./game-editor.mjs";
@@ -499,6 +500,8 @@ function teamPage(t) {
     )}</div></div>`
   );
 }
+const profileTab = (tab) =>
+  ["stats", "log", "ratings", "deal"].includes(tab) ? tab : "overview";
 function playerPage(id, scope, year) {
   if (!Object.hasOwn(d.players, id))
     return (
@@ -509,7 +512,7 @@ function playerPage(id, scope, year) {
       )
     );
   const p = d.players[id],
-    tab = ["log", "ratings", "deal"].includes(scope) ? scope : "career";
+    tab = profileTab(scope);
   const content =
     tab === "log"
       ? gameLog(d, p, year)
@@ -529,7 +532,25 @@ function playerPage(id, scope, year) {
         : tab === "deal"
           ? playerDeal(p) ||
             panel("Contract", '<p class="pad">No current contract on file.</p>')
-          : shelf + honorsList(id);
+          : tab === "stats"
+            ? shelf
+            : seasonLine(
+                p,
+                d.year,
+                stats,
+                d.games.filter(
+                  (g) =>
+                    g.week <= 18 &&
+                    Object.values(g.box || {}).some((b) => b.lines[id]),
+                ).length,
+              ) +
+              panel(
+                "<span>Recent games</span>",
+                '<div id="performances" class="gameLogs"><p class="pad">Loading games…</p></div>',
+                link("player/" + id + "/log", "Game log"),
+              ) +
+              shelf +
+              honorsList(id);
   return (
     bio(p, tab, d.year, { esc, team, logo }) +
     (viewing
@@ -552,7 +573,11 @@ function playerPage(id, scope, year) {
           )
           .join("") +
         "</div></details>") +
-    content
+    content +
+    // The honors in the header come from the same career history.
+    (["log", "ratings", "deal"].includes(tab)
+      ? shelf.replace("<div", "<div hidden")
+      : "")
   );
 }
 function render() {
@@ -625,9 +650,9 @@ function render() {
       : "") + (Object.hasOwn(pages, page) ? pages[page] : home)();
   if ($(".cardActions"))
     $(".cardActions").open = matchMedia("(min-width: 641px)").matches;
-  if ($("#findPlayer")) directory(d, { player, logo, esc });
+  if ($("#findPlayer")) directory(d, { logo, esc });
   if ($(".portrait"))
-    wireCard(d, d.players[arg], { esc, logo, mark, lines, period });
+    wireCard(d, d.players[arg], { esc, logo, mark, period, table });
   $("#masterLink").onclick = (event) => {
     event.preventDefault();
     if (busy) return;
@@ -649,7 +674,19 @@ function render() {
         : page,
       arg,
       scope,
-      { panel, head, table, tiles, sub, club, link, player, esc, lines },
+      {
+        panel,
+        head,
+        table,
+        tiles,
+        sub,
+        club,
+        link,
+        player,
+        esc,
+        tab: page === "player" ? profileTab(scope) : "",
+        mode: year,
+      },
     );
   if (page === "connect" && !viewing)
     wireConnections(arg, {
@@ -780,7 +817,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=12", { type: "module" });
+const worker = new Worker("./worker.mjs?v=13", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
@@ -1890,7 +1927,7 @@ function hiringReport() {
     items
       .map(
         (x) =>
-          `<div class="list"><div><small>${esc(x.t)} · ${esc(x.k)}</small><br><b>${esc(x.n)}</b>${d.coaching.generated?.includes(x.n) ? " · Fictional" : ""}<br><small>From ${esc(x.source)}</small><br>${esc(x.why)}</div>${team(x.t)}</div>`,
+          `<div class="list"><div><small>${esc(x.t)} · ${esc(x.k)}</small><br><b>${esc(x.n)}</b>${d.coaching.generated?.includes(x.n) ? " · Fictional" : ""}<br><small>From ${esc(x.source)}${x.prior ? " · " + esc(x.prior) : ""}</small><br>${esc(x.why)}</div>${team(x.t)}</div>`,
       )
       .join("");
   const heads = rows.filter((x) => x.k === "HC"),

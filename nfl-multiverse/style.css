@@ -1400,51 +1400,94 @@ details.panel summary {
 #playerList a:hover {
   text-decoration: underline;
 }
-.gameLogs summary {
-  display: grid;
-  align-items: center;
-  gap: 14px;
-  grid-template-columns: 130px 155px 170px 1fr;
-  border-top: 1px solid var(--line);
-  list-style: none;
-  padding: 14px 40px 14px 18px;
-  position: relative;
-  font-weight: 600;
-}
-.gameLogs summary::-webkit-details-marker {
-  display: none;
-}
-.gameLogs summary:after {
-  content: "+";
-  position: absolute;
-  right: 14px;
-  color: var(--muted);
-  font-size: 20px;
-}
-.gameLogs [open] summary:after {
-  content: "−";
-}
-.gameLogs [open] summary,
-.gameLogs summary:hover {
-  background: #f3f6fa;
-}
 .gameLogs .won {
   color: #087747;
 }
 .gameLogs .lost {
   color: #b91228;
 }
-.gameLogs small {
-  display: block;
+.gameLogs small,
+.season small:last-child {
   color: var(--muted);
-  margin-top: 3px;
 }
 .gameLogs .tag {
   margin-left: 5px;
 }
-.gameLogs .link {
-  display: inline-block;
-  margin-bottom: 10px;
+.gameLogs button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  color: #0b5394;
+  font: inherit;
+}
+.tables h3,
+.gameLogs h3 {
+  padding: 14px 18px 10px;
+  font-size: 15px;
+}
+.tables td,
+.gameLogs td {
+  white-space: nowrap;
+}
+.tables td:first-child,
+.tables th:first-child,
+.gameLogs td:first-child,
+.gameLogs th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+}
+.tables th:first-child,
+.gameLogs th:first-child {
+  background: #f8f9fa;
+}
+.season .tile {
+  background: white;
+}
+.season .stat {
+  box-shadow: 1px 1px var(--line);
+}
+.tile + .tables {
+  margin-top: 16px;
+}
+.tables tr > :first-child,
+.gameLogs tr > :first-child {
+  box-shadow: 1px 0 #edf0f3;
+}
+.tables tbody tr:last-child td {
+  background: #f3f6fa;
+  font-weight: bold;
+}
+.gameLogs .over th {
+  text-align: center;
+  border-left: 1px solid var(--line);
+}
+abbr {
+  text-decoration: none;
+}
+.honors {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.honors:empty {
+  display: none;
+}
+.honors li {
+  background: #f3f6fa;
+  border-left: 3px solid var(--club);
+  padding: 6px 11px;
+  font-size: 13px;
+}
+#playerList a.list:hover {
+  background: #f3f6fa;
 }
 @media (max-width: 1000px) {
   .bio {
@@ -1459,12 +1502,6 @@ details.panel summary {
   }
   .bioTitle h1 {
     font-size: 40px;
-  }
-  .gameLogs summary {
-    grid-template-columns: 1fr 1.2fr 1.2fr;
-  }
-  .gameLogs summary > span:last-child {
-    grid-column: 1/-1;
   }
 }
 @media (max-width: 640px) {
@@ -1512,27 +1549,6 @@ details.panel summary {
   }
   .cardActions .commandbar a {
     padding: 7px 0;
-  }
-  .gameLogs summary {
-    font-size: 13px;
-    padding: 12px 25px 12px 12px;
-    gap: 8px;
-    grid-template-columns: 1fr 1.3fr 1fr;
-  }
-  .gameLogs .tag {
-    display: table;
-    margin: 3px 0 0;
-    font-size: 9px;
-  }
-  .gameLogs small {
-    font-size: 9px;
-  }
-  .gameLogs summary:after {
-    right: 8px;
-  }
-  .gameLogs .team {
-    gap: 3px;
-    flex-wrap: wrap;
   }
   .gameLogs .logo {
     width: 19px;

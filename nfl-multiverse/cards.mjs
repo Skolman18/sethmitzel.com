@@ -1,7 +1,7 @@
 import { inflate } from "./history.mjs";
 import { T } from "./standings.mjs";
 import { count } from "./format.mjs";
-import { groups } from "./box-edit.mjs";
+import { gameTable } from "./profile.mjs";
 
 // Only fetch the index and the pack containing the requested PNG. The object
 // URL belongs to this image alone, so changing players never pins a season's photos.
@@ -80,26 +80,22 @@ export function bio(p, tab, year, { esc, team, logo }) {
  <dl>${Object.entries(facts)
    .map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v || "—")}</dd></div>`)
    .join("")}</dl>
+ <ul class="honors" aria-label="Career honors"></ul>
  <div class="credit"></div>
  <nav aria-label="Player sections">${Object.entries({
-   career: "Career stats",
+   overview: "Overview",
+   stats: "Stats",
    log: "Game log",
    ratings: "Ratings",
    deal: "Contract",
  })
    .map(
      ([key, text]) =>
-       `<a href="${base}${key === "career" ? "" : "/" + key}" ${key === tab ? 'aria-current="page"' : ""}>${text}</a>`,
+       `<a href="${base}${key === "overview" ? "" : "/" + key}" ${key === tab ? 'aria-current="page"' : ""}>${text}</a>`,
    )
    .join("")}</nav>
  </section>`;
 }
-const postseason = {
-  WC: "Wild Card",
-  DIV: "Divisional",
-  CON: "Conference",
-  SB: "Super Bowl",
-};
 export async function gameRows(d, id, year) {
   if (year < 2026) {
     const { games, players } = await inflate(
@@ -142,97 +138,54 @@ export function gameLog(d, p, requested) {
   const year = options.includes(+requested) ? +requested : d.year;
   return `<section class="panel"><h2>Game log<select id="logYear" aria-label="Game log season">${options.map((y) => `<option ${y === year ? "selected" : ""}>${y}</option>`).join("")}</select></h2><div id="performances" aria-live="polite" class="gameLogs"><p class="pad">Loading ${year} games…</p></div></section>`;
 }
-function highlights(l) {
-  const numbers = [];
-  if (l.att)
-    numbers.push(
-      l.cmp || 0,
-      "/",
-      l.att,
-      " · ",
-      count(l.pass || 0),
-      " pass yds · ",
-      l.ptd || 0,
-      " TD · ",
-      l.int || 0,
-      " INT",
-    );
-  if (l.rush)
-    numbers.push(
-      numbers.length ? " · " : "",
-      l.rush,
-      " car · ",
-      count(l.ry || 0),
-      " rush yds · ",
-      l.rtd || 0,
-      " TD",
-    );
-  if (l.tgt || l.rec)
-    numbers.push(
-      numbers.length ? " · " : "",
-      l.rec || 0,
-      " rec · ",
-      count(l.yards || 0),
-      " rec yds · ",
-      l.td || 0,
-      " TD",
-    );
-  if (numbers.length) return numbers.join("");
-  return (
-    Object.values(groups)
-      .flatMap((cols) =>
-        Object.entries(cols)
-          .filter(([k]) => l[k])
-          .map(([k, title]) => count(l[k]) + " " + title),
-      )
-      .join(" · ") || "No recorded stats"
-  );
-}
-export async function wireCard(d, p, { esc, logo, mark, lines, period }) {
+export async function wireCard(d, p, { esc, logo, mark, period, table }) {
   const host = document.querySelector(".portrait");
   if (!host) return;
   portrait(host, p, esc);
-  const menu = document.querySelector("#logYear");
-  if (!menu) return;
-  const year = +menu.value;
-  menu.onchange = () =>
-    (location.hash = "player/" + p.id + "/log/" + menu.value);
-  const games = document.querySelector("#performances");
+  const menu = document.querySelector("#logYear"),
+    games = document.querySelector("#performances"),
+    recent = !menu;
+  if (!games) return;
+  let year = menu ? +menu.value : d.year;
+  if (menu)
+    menu.onchange = () =>
+      (location.hash = "player/" + p.id + "/log/" + menu.value);
   try {
-    const rows = await gameRows(d, p.id, year);
+    let rows = await gameRows(d, p.id, year);
+    // Before Week 1, show how last season ended.
+    if (recent && !rows.length && (year === 2026 || d.archive?.length))
+      rows = await gameRows(d, p.id, --year);
+    if (!games.isConnected) return;
+    const open = (g, text) =>
+      year === d.year
+        ? `<a class="link" href="#box/${g.id}">${text}</a>`
+        : `<button data-view="${year}" data-game="${g.id}">${text}</button>`;
+    if (recent && rows.length)
+      games.previousElementSibling.querySelector("span").textContent =
+        "Recent games · " + year;
+    games.innerHTML = rows.length
+      ? gameTable(p, rows, {
+          table,
+          logo,
+          mark,
+          period,
+          esc,
+          open,
+          recent,
+        })
+      : `<p class="pad">No games on file for ${year}.</p>`;
+  } catch {
     if (!games.isConnected) return;
     games.innerHTML =
-      rows
-        .sort((a, b) => a.g.week - b.g.week)
-        .map(({ g, t, line }) => {
-          const home = g.home === t,
-            other = home ? g.away : g.home,
-            a = home ? g.hs : g.as,
-            b = home ? g.as : g.hs;
-          const time =
-            postseason[g.stage] ||
-            (g.stage === "REG" ? "Week " + g.week : period(g.week));
-          return `<details><summary><span>${time}<small>${esc(g.date || year)}</small></span>
- <span class="team">${esc(t)} ${home ? "vs" : "@"} ${logo(other)} ${esc(other)}</span>
- <span><b class="${a > b ? "won" : a < b ? "lost" : ""}">${a > b ? "W" : a < b ? "L" : "T"} ${a}–${b}</b> ${mark(g)}</span>
- <span>${highlights(line)}</span></summary>
- <div class="pad">${g.id ? (year === d.year ? `<a class="link" href="#box/${g.id}">Open box score →</a>` : `<button data-view="${year}" data-game="${g.id}">Open archived box score →</button>`) : ""}
- ${lines([[esc(t), line]], "Team", true) || "No individual stats recorded."}</div></details>`;
-        })
-        .join("") ||
-      `<p class="pad">No individual game lines on file for ${year}.</p>`;
-  } catch {
-    if (games.isConnected)
-      games.innerHTML =
-        '<p class="pad">Game log unavailable. <button>Try again</button></p>';
+      '<p class="pad">Games unavailable. <button>Try again</button></p>';
     games
       .querySelector("button")
-      ?.addEventListener("click", () =>
-        wireCard(d, p, { esc, logo, mark, lines, period }),
+      .addEventListener("click", () =>
+        wireCard(d, p, { esc, logo, mark, period, table }),
       );
   }
 }
-export function directory(d, { player, logo, esc }) {
+export function directory(d, { logo, esc }) {
   const search = document.querySelector("#findPlayer");
   const normalize = (s) =>
     s
@@ -255,7 +208,7 @@ export function directory(d, { player, logo, esc }) {
         .slice(0, limit)
         .map(
           ([p]) =>
-            `<div class="list"><span class="team">${T[p.t] ? logo(p.t) : ""}${player(p.id)}</span><small>${esc(p.t || p.status)} · ${esc(p.pos || p.role)} · ${p.ovr} OVR</small></div>`,
+            `<a class="list" href="#player/${p.id}"><span class="team">${T[p.t] ? logo(p.t) : ""}<b>${esc(p.name)}</b></span><small>${esc(p.t || p.status)} · ${esc(p.pos || p.role)} · ${p.ovr} OVR</small></a>`,
         )
         .join("") +
       (hits.length > limit

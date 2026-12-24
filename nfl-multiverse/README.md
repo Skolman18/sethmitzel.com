@@ -55,7 +55,9 @@ From the repository root, install DuckDB with `python3 -m pip install duckdb==2.
 
 ## Phase 7 · Players and league behavior
 
-Open Players to search by name, team or position. The card shows career splits and links to individual seasons. Game log covers the current season, earlier seasons archived in this universe and available pre-2026 nflverse entries. Expand any game for full recorded lines. A blank log means no entries were recorded for that player and year. Historical weekly stats are sparse for some positions and do not establish participation or DNP status. Historical game logs link to full box scores only for seasons in the universe. The player card falls back to a team mark or position when no licensed cutout is available. See the [portrait build](../scripts/multiverse-photos/README.md).
+Open Players to search by name, team or position, or select a player's name anywhere in the game. The profile header shows a photo when a licensed cutout exists, biographical details and career honors. Overview has the season line with league ranks, the five latest games and career tables for the player's position. Stats lists every category as totals or per game, with playoffs separate. Game log is a table for any season with totals and per-game averages. It covers the current season, seasons archived in this universe and pre-2026 nflverse entries. Game results link to full box scores only for seasons in the universe. Without a cutout, the card shows the team mark or position. See the [portrait build](../scripts/multiverse-photos/README.md).
+
+Games played come from `appearances.gz`. It counts games with a snap since 2013. Earlier seasons count games with a recorded statistic, so they can run low, and linemen have no count. A plus sign marks a career total with a missing season. Rebuild it with `python3 scripts/multiverse_appearances.py`.
 
 The historical builder writes one compressed file per available season under logs. Run `node nfl-multiverse/phase7.test.mjs` to reconcile regular season and playoff entries to the career archive, check PNGs and test linked scenarios. Run `python3 scripts/test_multiverse_cards.py` with the local server running for mobile and desktop flows.
 
@@ -152,3 +154,11 @@ Older timelines replay with their original rules. New commands in them use model
 Both simulation columns use 200 replays of the 2026 schedule from the Week 15 snapshot. The model was tuned to these figures, so they show realism and not forecasting skill. Its average margins spread slightly wider than betting lines, so favorites remain a little too strong.
 
 Run `node nfl-multiverse/realism.test.mjs` to replay a frozen model 11 universe through an offseason and check game shapes and the ratings ceiling.
+
+## Model 13 · Coordinator career paths
+
+Offensive coordinators now come mainly from quarterbacks coaches, pass game coordinators, receivers and tight ends coaches, and former coordinators. Defensive coordinators come mainly from pass game coordinators, defensive backs and linebackers coaches, and former coordinators. Defensive assistants with a shared title such as Pass Game Coordinator no longer become offensive coordinators. Coaches with eight or more seasons as a head coach do not return as coordinators.
+
+Earlier models filled about four in five open assistant jobs from college staffs. Most now go to NFL coaches who are out of work, and about one in six goes to a college coach. Direct college head coaching hires were already rare, at about 1 to 2 percent of openings, and that rule is unchanged. The hiring weights are assumptions, not fitted to a dataset of real hires.
+
+This model also refreshes ratings every week. Before, a serious injury could make a long jump differ slightly from playing the same weeks one at a time. Older timelines replay with their original rules, and new commands in them use model 13.

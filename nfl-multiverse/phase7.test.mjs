@@ -5,7 +5,8 @@ import { initialize } from "./offseason.mjs";
 import { createUniverse, fork } from "./timeline.mjs";
 import { modern } from "./stats.mjs";
 import { recordInjury } from "./careers.mjs";
-import { inflate, sum } from "./history.mjs";
+import { inflate, sum, withGames } from "./history.mjs";
+import { careerTables, rating } from "./profile.mjs";
 import { gameRows } from "./cards.mjs";
 import season from "./season.json" with { type: "json" };
 import league from "./league.json" with { type: "json" };
@@ -76,6 +77,45 @@ for (const [
   assert(png.includes("tRNS") || png[25] === 6);
 }
 const history = await inflate(await file("history.gz"));
+// Profiles: games played, passer rating and season tables.
+const played = await inflate(await file("appearances.gz"));
+const seasons = history.stats["00-0036322"].map(([y, t, post, line]) => ({
+  y,
+  t,
+  post,
+  line,
+  source: "Real",
+}));
+const joined = withGames(seasons, played["00-0036322"]);
+assert.equal(joined.length, seasons.length);
+assert.equal(joined.find((r) => r.y === 2022 && !r.post).gp, 17);
+assert.equal(joined.find((r) => r.y === 2023).gp, 10);
+assert.equal(rating({ att: 20, cmp: 14, pass: 218, ptd: 2, int: 1 }), "118.3");
+assert.equal(rating({ att: 10 }), "39.6");
+const ui = {
+  table: (cols, rows) => rows.map((r) => r.join("|")).join("\n"),
+  label: (r) => r.y,
+  only: true,
+};
+const receiving = (mode) =>
+  careerTables(d.players["00-0036322"], joined, false, { ...ui, mode });
+assert.match(receiving("total"), /2022\|17\|128\|184\|1,809\|14.1\|8/);
+assert.match(receiving("game"), /2022\|17\|7.5\|10.8\|106.4\|14.1\|0.5/);
+for (const q of Object.values(d.players)) {
+  const real = (history.stats[q.id] || []).map(([y, t, post, line]) => ({
+    y,
+    t,
+    post,
+    line,
+  }));
+  for (const mode of ["total", "game"])
+    assert(
+      !/NaN|undefined|Infinity/.test(
+        careerTables(q, withGames(real, played[q.id]), false, { ...ui, mode }),
+      ),
+      q.name,
+    );
+}
 const totals = new Map();
 let games = 0;
 for (let y = 2005; y < 2026; y++) {

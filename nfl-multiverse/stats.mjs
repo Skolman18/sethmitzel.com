@@ -26,3 +26,6 @@ export const playByPlay = (d) => !d.universe || d.universe.model >= 8;
 // Late-game tactics and the ratings ceiling. Older commands keep their rules.
 export const situational = (d) =>
   !d.universe || d.universe.model >= 12 || d.lateGameVersion === 12;
+// Model 13: coordinator career paths and weekly staff refreshes.
+export const staffPaths = (d) =>
+  !d.universe || d.universe.model >= 13 || d.staffPathVersion === 13;

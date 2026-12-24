@@ -1,7 +1,7 @@
 import { categories, numbers, hallRules } from "./history-rules.mjs";
 import { ABBRS, T, recStr } from "./standings.mjs";
-import { sum } from "./history.mjs";
 import { money } from "./finance.mjs";
+import { careerTables, honors as chips } from "./profile.mjs";
 
 let worker,
   last,
@@ -25,7 +25,7 @@ export function museum(d, page, arg, scope, ui) {
   if (!node) return;
   if (!["news", "home"].includes(page))
     node.innerHTML = '<p class="muted">Loading history…</p>';
-  const { panel, head, table, tiles, sub, club, link, player, esc, lines } = ui;
+  const { panel, head, table, tiles, sub, club, link, player, esc } = ui;
   const id = ++serial;
   if (page === "records") {
     if (!Object.hasOwn(modes, arg)) arg = "season";
@@ -232,8 +232,39 @@ export function museum(d, page, arg, scope, ui) {
     );
   }
   function career(c) {
-    const p = d.players[arg],
-      retired = ["Former", "Retired"].includes(p.status);
+    const p = d.players[arg];
+    const badges = document.querySelector(".bio .honors");
+    if (badges) badges.innerHTML = chips(c, esc);
+    if (!["overview", "stats"].includes(ui.tab)) return "";
+    const books = (post, mode, only) =>
+      careerTables(p, c.rows, post, {
+        table,
+        mode,
+        only,
+        label: (r) =>
+          `<a class="link" href="#player/${arg}/log/${r.y}">${r.y} · ${esc(r.t)}</a> ` +
+          (r.source === "Real" ? "" : tag(r.source)),
+      });
+    const note =
+      '<p class="pad muted">GP counts games with a snap since 2013. Earlier seasons count games with a recorded statistic, so those can run low, and a + marks seasons with no count.</p>';
+    if (ui.tab === "stats") {
+      const mode = ui.mode === "game" ? "game" : "total",
+        root = "player/" + arg + "/stats";
+      const regular = books(false, mode),
+        playoffs = books(true, mode);
+      return (
+        sub(
+          { [root]: "Totals", [root + "/game"]: "Per game" },
+          root + (mode === "game" ? "/game" : ""),
+        ) +
+        `<section class="panel tables"><h2>Regular season</h2>${regular || '<p class="pad">No recorded statistics.</p>'}</section>` +
+        (playoffs
+          ? `<section class="panel tables"><h2>Playoffs</h2>${playoffs}</section>`
+          : "") +
+        note
+      );
+    }
+    const retired = ["Former", "Retired"].includes(p.status);
     const honors = Object.entries(c.awards)
       .reverse()
       .map(([y, v]) => [y, v.map(esc).join(" · ")]);
@@ -250,45 +281,20 @@ export function museum(d, page, arg, scope, ui) {
       )
       .join("<br>");
     const rows = c.rows.slice().sort((a, b) => b.y - a.y);
-    const books = [false, true]
-      .map((post) => {
-        const selected = rows.filter((r) => r.post === post);
-        const total = selected.reduce((a, r) => sum(a, r.line), {});
-        return (
-          "<details " +
-          (!post ? "open" : "") +
-          "><summary>" +
-          (post ? "Playoff statistics" : "Regular season statistics") +
-          "</summary>" +
-          (lines(
-            [
-              ["Career", total],
-              ...selected.map((r) => [
-                `<a class="link" href="#player/${arg}/log/${r.y}">${r.y} · ${esc(r.t)}</a> ` +
-                  tag(r.source),
-                r.line,
-              ]),
-            ],
-            "Season",
-            true,
-          ) || '<p class="pad">No recorded statistics.</p>') +
-          "</details>"
-        );
-      })
-      .join("");
+    const summary = books(false, "total", true);
     return (
       head("Player history", "Career", link("hall", "Hall of Fame")) +
       tiles({
         Seasons: c.years,
         "Pro Bowls": c.pb,
-        "First team": c.ap,
+        "First-team All-Pro": c.ap,
         MVP: c.mvp,
         Rings: c.rings.join(", ") || 0,
         "Cash on file": pay.length
           ? money(pay.reduce((n, [, v]) => n + v, 0))
           : "—",
       }) +
-      books +
+      `<section class="panel tables"><h2>Career statistics${link("player/" + arg + "/stats", "All stats")}</h2>${summary || '<p class="pad">No recorded statistics.</p>'}</section>` +
       panel(
         "Hall of Fame",
         '<p class="pad">' +
@@ -306,7 +312,7 @@ export function museum(d, page, arg, scope, ui) {
           "</p>",
       ) +
       (held ? panel("Records held", '<p class="pad">' + held + "</p>") : "") +
-      "<details><summary>Teams, honors & earnings</summary>" +
+      "<details open><summary>Season by season</summary>" +
       table(
         ["Season", "Teams", "Cash on file", "Honors"],
         [

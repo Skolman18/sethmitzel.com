@@ -181,6 +181,7 @@ export function append(ctx, d) {
         const source =
           g.edited || g.forced ? "Edited" : g.real ? "Real" : "Simulated";
         const row = (a.rows[t + post] ??= { y, t, post, source, line: {} });
+        row.gp = (row.gp || 0) + 1;
         if (row.source !== source) row.source = "Mixed";
         sum(row.line, line);
         if (post) continue;
@@ -214,6 +215,7 @@ export function append(ctx, d) {
         t: p.t,
         post: false,
         line: {},
+        gp: 0,
         source: y === 2026 && d.current === d.week ? "Real" : "Simulated",
       });
     if (awards[id]) c.awards[y] = awards[id];
@@ -280,6 +282,21 @@ export function append(ctx, d) {
       ),
     );
   return ctx;
+}
+// Add games played through 2025, including seasons without a statistic.
+export function withGames(rows, list = []) {
+  const found = new Map(
+    list.map(([y, t, post, gp]) => [[y, t, post].join(), { y, t, post, gp }]),
+  );
+  const out = rows.map((r) => {
+    if (r.y >= 2026) return r;
+    const key = [r.y, r.t, r.post].join(),
+      hit = found.get(key);
+    found.delete(key);
+    return hit ? { ...r, gp: hit.gp } : r;
+  });
+  for (const r of found.values()) out.push({ ...r, line: {}, source: "Real" });
+  return out;
 }
 export function query(ctx, page, arg, scope) {
   if (page === "player") {

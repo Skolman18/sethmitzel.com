@@ -1,7 +1,7 @@
 import { growthEnabled, staffImpact, trackStaff } from "./coaching-growth.mjs";
 import { gamePlan } from "./playbook.mjs";
 import { simulate, splitScore } from "./field.mjs";
-import { modern, playByPlay, situational } from "./stats.mjs";
+import { modern, playByPlay, situational, staffPaths } from "./stats.mjs";
 import { prediction } from "./bridge.mjs";
 import { correctWeek } from "./box-edit.mjs";
 import {
@@ -461,6 +461,8 @@ export function advance(d, to, progress = () => {}) {
   while (d.current < Math.min(to, rules.end)) {
     const w = ++d.current;
     progress(w);
+    // Injuries can lower ratings, so a long jump must see what weekly play sees.
+    if (staffPaths(d)) clubs = prepare(d);
     if (d.locks?.length) {
       activate(d, d.year, w);
       fillDepth(d);

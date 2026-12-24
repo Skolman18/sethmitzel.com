@@ -27,13 +27,17 @@ const make = (seed) => ({
 const positions = ["HC", "OC", "DC", "STC"];
 const counts = {},
   hcs = [],
-  all = [];
+  all = [],
+  coords = [],
+  joins = { all: 0, college: 0 };
+const schools = league.collegeStaff.map(([school]) => school);
 function test(d) {
   const before = new Map(
     Object.entries(d.staff).flatMap(([t, list]) =>
       list.map(([n, , k]) => [n, t + " " + k]),
     ),
   );
+  const logged = d.log.length;
   hireStaff(d);
   const jobs = Object.values(d.staff).flat();
   assert.equal(
@@ -66,6 +70,13 @@ function test(d) {
     assert(!d.bank.some((row) => row[0] === m.n));
     counts[m.k + " " + m.origin] = (counts[m.k + " " + m.origin] || 0) + 1;
   }
+  coords.push(...moves.filter((x) => x.k !== "HC"));
+  for (const x of d.log.slice(logged))
+    if (/ joined as /.test(x.text)) {
+      joins.all++;
+      if (schools.some((s) => x.text.endsWith(" from " + s + ".")))
+        joins.college++;
+    }
   hcs.push(heads.length);
   all.push(...heads);
 }
@@ -128,6 +139,23 @@ console.log("Total", counts, all.length / hcs.length);
 assert(all.length / hcs.length >= 5 && all.length / hcs.length <= 10);
 assert((counts["HC OC"] + counts["HC DC"]) / all.length > 0.6);
 assert((counts["HC collegeHC"] || 0) / all.length < 0.06);
+assert(
+  !coords.some((m) => m.k === "OC" && /secondary|linebackers/i.test(m.prior)),
+  "defensive coach hired to run an offense",
+);
+// Coordinators come from the staff rooms that produce them, not from campuses.
+const promoted = (k, roles) => {
+  const rows = coords.filter((m) => m.k === k && m.origin === "assistant");
+  return (
+    rows.filter((m) => roles.includes(m.source.split(" ").at(-1))).length /
+    rows.length
+  );
+};
+assert(coords.every((m) => m.origin !== "assistant" || m.prior));
+assert(promoted("OC", ["QB", "PGC", "WR", "TE"]) > 0.6);
+assert(promoted("DC", ["DPGC", "PGC", "DB", "LB", "ILB", "S", "CB"]) > 0.6);
+console.log("Assistant jobs", joins);
+assert(joins.college / joins.all < 0.3);
 
 // Continue a pre-upgrade timeline, then reconstruct it from the stored commands.
 const { initialize } = await import("./offseason.mjs");

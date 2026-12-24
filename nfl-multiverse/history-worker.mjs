@@ -1,7 +1,8 @@
-import { startIndex, append, inflate, query } from "./history.mjs";
+import { startIndex, append, inflate, query, withGames } from "./history.mjs";
 // Cache completed seasons off the UI thread. A rewind, branch or correction
 // that changes even one archived box invalidates the dependent history.
 let data,
+  played,
   index,
   completed,
   seed,
@@ -48,7 +49,16 @@ self.onmessage = ({ data: { d, id, page, arg, scope } }) => {
         index = await build(d);
       }
       if (!index) throw Error("Reload to retrieve history.");
-      self.postMessage({ id, result: query(index, page, arg, scope) });
+      const result = query(index, page, arg, scope);
+      if (page === "player") {
+        // A profile still opens without games played if this file is unavailable.
+        played ??= await fetch("appearances.gz")
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+          .then(inflate)
+          .catch(() => null);
+        if (played) result.rows = withGames(result.rows, played[arg]);
+      }
+      self.postMessage({ id, result });
     })
     .catch((e) => {
       completed = index = null;

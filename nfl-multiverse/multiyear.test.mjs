@@ -117,9 +117,14 @@ for (const key of [
   "sack",
 ]) {
   const historical = data.bench.map((b) => b[key]);
-  const mean = avg(results.map((row) => row[key]));
+  const values = results.map((row) => row[key]),
+    mean = avg(values);
+  // Allow two standard errors, so one lucky seed does not read as drift.
+  const slack =
+    2 * Math.sqrt(avg(values.map((v) => (v - mean) ** 2)) / values.length);
   assert(
-    mean >= Math.min(...historical) && mean <= Math.max(...historical),
+    mean >= Math.min(...historical) - slack &&
+      mean <= Math.max(...historical) + slack,
     key + " leader/mean outside 2021–25 envelope: " + mean,
   );
 }

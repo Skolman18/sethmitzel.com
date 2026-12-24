@@ -5,11 +5,18 @@ import {
 } from "./coaching-growth.mjs";
 import profiles from "./coach-profiles.mjs";
 import { ABBRS, standings } from "./standings.mjs";
-import { random } from "./stats.mjs";
+import { random, staffPaths } from "./stats.mjs";
 import { note, yearOf } from "./finance.mjs";
 
 export const modernHiring = (d) =>
   !d.universe || d.universe.model >= 9 || d.hiringVersion === 9;
+// Coordinator searches weighted toward the jobs that usually lead there.
+const path = {
+  OC: { QB: 5, PGC: 5, WR: 1, TE: 1, AHC: 0, RGC: -2, SOA: -2, AOC: -2 },
+  DC: { DPGC: 5, DB: 4, LB: 4, AHC: 0, PGC: 5, S: 1, CB: 1, ILB: 0, DRGC: 0 },
+  STC: { AST: 3 },
+};
+const pathBonus = (role, k) => path[role][k] ?? (role === "STC" ? 0 : -6);
 const title = {
   HC: "Head Coach",
   OC: "Offensive Coordinator",
@@ -44,6 +51,13 @@ const eligible = (row, role) => {
     return role === "DC";
   return lanes[role]?.includes(k);
 };
+// Shared titles such as "Pass Game Coordinator/Secondary" name their own side.
+const defender =
+  /defens|secondary|linebacker|defender|cornerback|safet|nickel|edge/i;
+const suited = (row, role) =>
+  ["RGC", "PGC", "SOA"].includes(row[2]) && defender.test(row[1])
+    ? role === "DC"
+    : eligible(row, role);
 const years = (profile, k) => profile?.[roleIndex[k]] || 0;
 // The profile fields are first season, NFL seasons, last season, HC/OC/DC/STC
 // seasons, college HC seasons, specialty, recent team history and current HC tenure.
@@ -191,6 +205,7 @@ export function hireStaff(d) {
   );
   const inCollege = new Set(college.map((c) => byName(c.n)));
   const hired = new Set();
+  const paths = staffPaths(d);
   const fixed = (t, k) =>
     d.locks?.some(
       (e) =>
@@ -202,11 +217,20 @@ export function hireStaff(d) {
         e.coach === job(d, t, k)?.[0],
     );
   const log = (t, text) => note(d, "Coaching", t, text);
-  const move = (t, k, n, source, why, origin) => {
+  const move = (t, k, n, source, why, origin, prior) => {
     hired.add(byName(n));
     taken.add(byName(n));
     d.staff[t].unshift([n, title[k], k]);
-    moves.push({ year: next, t, k, n, source, why, origin });
+    moves.push({
+      year: next,
+      t,
+      k,
+      n,
+      source,
+      why,
+      origin,
+      ...(paths && prior && { prior }),
+    });
     log(t, n + " hired as " + k + " from " + source + ". " + why);
   };
   function remove(t, row, reason, retired = false) {
@@ -489,8 +513,8 @@ export function hireStaff(d) {
           p = person(n);
         if (
           !p ||
-          p.nfl < 2 ||
-          !eligible(row, k) ||
+          p.nfl < (paths ? 5 : 2) ||
+          !(paths ? suited(row, k) : eligible(row, k)) ||
           hired.has(byName(n)) ||
           tenure(n) > 44
         )
@@ -503,7 +527,9 @@ export function hireStaff(d) {
           Math.min(p[k], 4) +
           (a === t ? 8 : 0) +
           (overlap ? 10 : 0) -
-          Math.max(0, lanes[k].indexOf(role)) * 0.65;
+          (paths
+            ? -pathBonus(k, role)
+            : Math.max(0, lanes[k].indexOf(role)) * 0.65);
         pool.push({
           n,
           a,
@@ -542,11 +568,13 @@ export function hireStaff(d) {
         p?.team === t
       )
         continue;
+      // Long-time head coaches rarely step back into a coordinator job.
+      if (paths && (p?.HC ?? b[3] ?? 0) >= 8) continue;
       pool.push({
         n,
         source,
         role,
-        value: 22 + Math.min(exp, 5),
+        value: (paths ? 23 : 22) + Math.min(exp, 5),
         why: "Prior NFL " + (exp ? k : "head coaching") + " experience.",
       });
     }
@@ -574,17 +602,44 @@ export function hireStaff(d) {
       a ? a + " " + role : source,
       why,
       row ? "assistant" : "veteran",
+      row?.[1],
     );
   }
+  // Most staffs refill with NFL coaches who are out of work. Some hire from college.
+  const veteran = (k, side) => {
+    const near = (role) =>
+      role === side ? 3 : role === k ? 4 : lanes[side].includes(role) ? 1 : 0;
+    const pool = d.bank
+      .map(([n, source, role]) => ({ n, source, value: near(role) }))
+      .filter(
+        (c) =>
+          c.value &&
+          available(c.n) &&
+          !inCollege.has(byName(c.n)) &&
+          (history(c.n)[1] || person(c.n)?.nfl) &&
+          (person(c.n)?.HC || 0) < 3 &&
+          tenure(c.n) < 39,
+      );
+    return pool.length && choose(pool);
+  };
   // College coordinators enter through position and assistant jobs, never the HC pool.
   const used = new Set(Object.keys(people));
   for (const [t, [, label, k]] of assistants) {
     const side =
       lanes.DC.includes(k) || /defens|lineback/i.test(label) ? "DC" : "OC";
     const special = lanes.STC.includes(k);
+    const route = paths ? rand() : 1;
+    const back = paths && route >= 0.2 && veteran(k, special ? "STC" : side);
+    if (back) {
+      taken.add(byName(back.n));
+      d.staff[t].push([back.n, label, k]);
+      log(t, back.n + " joined as " + label + ". " + back.source + ".");
+      continue;
+    }
     const pool = college.filter(
       (c) =>
         !special &&
+        (!paths || route < 0.2) &&
         c.k === side &&
         available(c.n) &&
         !used.has(byName(c.n)) &&
