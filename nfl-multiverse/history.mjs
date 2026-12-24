@@ -283,6 +283,31 @@ export function append(ctx, d) {
     );
   return ctx;
 }
+// Real honors through 2025 by season: first team, second team, Pro Bowls.
+// Hall of Fame scoring keeps the draft-file counts, so elections do not move.
+export function withHonors(
+  c,
+  name,
+  [first = [], second = [], bowls = []] = [],
+) {
+  const awards = structuredClone(c.awards);
+  const add = (y, title) => (awards[y] ??= []).push(title);
+  mvps.forEach((x, i) => {
+    if (x === name && c.rows.some((r) => r.y === 1999 + i))
+      add(1999 + i, "MVP");
+  });
+  for (const y of first) add(y, "First Team All-Pro");
+  for (const y of second) add(y, "Second Team All-Pro");
+  for (const y of bowls) add(y, "Pro Bowl");
+  // Keep the larger official count where a year could not be matched.
+  const [ap, pb] = c.prior;
+  return {
+    ...c,
+    awards,
+    ap: c.ap - ap + Math.max(ap, first.length),
+    pb: c.pb - pb + Math.max(pb, bowls.length),
+  };
+}
 // Add games played through 2025, including seasons without a statistic.
 export function withGames(rows, list = []) {
   const found = new Map(
@@ -293,7 +318,9 @@ export function withGames(rows, list = []) {
     const key = [r.y, r.t, r.post].join(),
       hit = found.get(key);
     found.delete(key);
-    return hit ? { ...r, gp: hit.gp } : r;
+    if (hit) return { ...r, gp: hit.gp };
+    // Snap counts are complete since 2013, so no entry means no games.
+    return r.y >= 2013 ? { ...r, gp: 0 } : r;
   });
   for (const r of found.values()) out.push({ ...r, line: {}, source: "Real" });
   return out;

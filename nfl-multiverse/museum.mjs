@@ -337,11 +337,7 @@ export function museum(d, page, arg, scope, ui) {
               .join(" · "),
           ]),
       ) +
-      '<p class="pad muted">Through 2025, draft records report ' +
-      c.prior[0] +
-      " first-team All-Pro and " +
-      c.prior[1] +
-      " Pro Bowl selections. Coverage varies for undrafted players. Cash uses available contract rows and simulated annual amounts. Rings use team rosters. Mixed seasons contain real and simulated or edited results.</p></details>" +
+      '<p class="pad muted">Pro Bowl and AP All-Pro years since 2005 come from Wikipedia, checked against draft records. Cash uses available contract rows and simulated annual amounts. Rings use team rosters. Mixed seasons contain real and simulated or edited results.</p></details>' +
       "<details><summary>Injuries & transactions</summary>" +
       table(
         ["Season", "Reported injuries since 2018"],

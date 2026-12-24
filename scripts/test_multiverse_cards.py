@@ -25,6 +25,7 @@ with sync_playwright() as pw:
         p.wait_for_selector("#museum details")
         assert "4× Pro Bowl" in p.inner_text(".honors")
         assert "2× First-team All-Pro" in p.inner_text(".honors")
+        assert p.locator("#museum td:has-text('First Team All-Pro')").count() == 2
         p.wait_for_selector(".season .stat")
         p.wait_for_selector("#performances tbody tr")
         assert p.locator("#performances tbody tr").count() == 5
@@ -50,7 +51,7 @@ with sync_playwright() as pw:
         p.wait_for_selector('main a[href="#player/00-0036322"]')
         p.locator('main a[href="#player/00-0036322"]').first.click()
         p.click(".bio a:has-text('Stats')")
-        p.wait_for_selector("text=Regular season")
+        p.wait_for_selector("#museum .tables h2:has-text('Regular season')")
         assert "1,809" in p.inner_text("#museum")
         p.click("#museum a:has-text('Per game')")
         p.wait_for_selector("#museum .on:has-text('Per game')")

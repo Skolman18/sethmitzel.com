@@ -59,6 +59,8 @@ Open Players to search by name, team or position, or select a player's name anyw
 
 Games played come from `appearances.gz`. It counts games with a snap since 2013. Earlier seasons count games with a recorded statistic, so they can run low, and linemen have no count. A plus sign marks a career total with a missing season. Rebuild it with `python3 scripts/multiverse_appearances.py`.
 
+Pro Bowl and AP All-Pro years since 2005 come from `honors.json`, built from Wikipedia's yearly pages ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). They include undrafted players. Totals match the draft-file counts for the drafted players the two sources share. Hall of Fame scoring still uses the draft-file counts, so elections in existing timelines do not change. Rebuild with `python3 scripts/multiverse_honors.py /path/to/cache`.
+
 The historical builder writes one compressed file per available season under logs. Run `node nfl-multiverse/phase7.test.mjs` to reconcile regular season and playoff entries to the career archive, check PNGs and test linked scenarios. Run `python3 scripts/test_multiverse_cards.py` with the local server running for mobile and desktop flows.
 
 Model 7 is retained for existing universes. Older universes and branches keep their existing model for reproducible replays. Model 7 weighs starting opportunities, injuries, aging starters, draft investments and playoff windows in roster decisions. These weights are modeling assumptions. The annual league simulations check league-wide distributions. Individual decisions can still be unrealistic. Week recaps use only results through that week for streaks and season highs. The offseason report groups moves from the transaction log.

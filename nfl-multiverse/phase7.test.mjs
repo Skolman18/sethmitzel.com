@@ -5,7 +5,7 @@ import { initialize } from "./offseason.mjs";
 import { createUniverse, fork } from "./timeline.mjs";
 import { modern } from "./stats.mjs";
 import { recordInjury } from "./careers.mjs";
-import { inflate, sum, withGames } from "./history.mjs";
+import { inflate, sum, withGames, withHonors } from "./history.mjs";
 import { careerTables, rating } from "./profile.mjs";
 import { gameRows } from "./cards.mjs";
 import season from "./season.json" with { type: "json" };
@@ -92,6 +92,25 @@ assert.equal(joined.find((r) => r.y === 2022 && !r.post).gp, 17);
 assert.equal(joined.find((r) => r.y === 2023).gp, 10);
 assert.equal(rating({ att: 20, cmp: 14, pass: 218, ptd: 2, int: 1 }), "118.3");
 assert.equal(rating({ att: 10 }), "39.6");
+const honors = JSON.parse(await file("honors.json"));
+const tucker = Object.keys(honors).find(
+  (id) => d.players[id]?.name === "Justin Tucker",
+);
+if (tucker) assert.equal(honors[tucker][2].length, 7);
+const merged = withHonors(
+  {
+    awards: { 2026: ["Pro Bowl"] },
+    prior: [2, 4],
+    ap: 2,
+    pb: 5,
+    rows: joined,
+  },
+  "Justin Jefferson",
+  honors["00-0036322"],
+);
+assert.equal(merged.pb, 5);
+assert.equal(merged.ap, 2);
+assert(merged.awards[2022].includes("First Team All-Pro"));
 const ui = {
   table: (cols, rows) => rows.map((r) => r.join("|")).join("\n"),
   label: (r) => r.y,
