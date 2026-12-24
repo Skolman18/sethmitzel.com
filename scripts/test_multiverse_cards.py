@@ -31,9 +31,9 @@ with sync_playwright() as pw:
         assert p.locator("#performances tbody tr").count() == 5
         assert "Vikings" in p.inner_text(".bio")
         assert (
-            p.locator(".credit a")
-            .first.get_attribute("href")
-            .startswith("https://commons.wikimedia.org/")
+            p.locator("img.cutout")
+            .get_attribute("src")
+            .startswith("https://static.www.nfl.com/")
         )
         fits()
         p.screenshot(path=f"/tmp/card7-{w}.png")

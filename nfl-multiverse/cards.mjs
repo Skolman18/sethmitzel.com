@@ -3,45 +3,38 @@ import { T } from "./standings.mjs";
 import { count } from "./format.mjs";
 import { gameTable } from "./profile.mjs";
 
-// Only fetch the index and the pack containing the requested PNG. The object
-// URL belongs to this image alone, so changing players never pins a season's photos.
 async function read(path) {
   const response = await fetch(path);
   if (!response.ok) throw Error(path);
   return response.arrayBuffer();
 }
-let portraits;
-async function portrait(host, p, esc) {
+// Official NFL headshots, loaded from the NFL's image server at card size.
+export const headshot = (path, width = 480) =>
+  "https://static.www.nfl.com/image/" +
+  path.replace("/", "/f_auto,q_auto,w_" + width + "/");
+let headshots;
+async function portrait(host, p) {
   try {
-    const index = await (portraits ??= read("portraits/index.json")
-      .then(inflate)
+    const index = await (headshots ??= fetch("headshots.json")
+      .then((r) => {
+        if (!r.ok) throw Error(r.status);
+        return r.json();
+      })
       .catch((e) => {
-        portraits = null;
+        headshots = null;
         throw e;
       }));
     if (!Object.hasOwn(index, p.id) || !host.isConnected) return;
-    const [part, start, size, credit, file, license, url] = index[p.id];
-    const bytes = await read("portraits/" + part + ".bin");
-    if (!host.isConnected) return;
     const img = new Image();
     img.alt = p.name;
     img.className = "cutout";
-    img.src = URL.createObjectURL(
-      new Blob([bytes.slice(start, start + size)], { type: "image/png" }),
-    );
-    try {
-      await img.decode();
-      if (!host.isConnected) return;
-      host.replaceChildren(img);
-      const source =
-        "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(file);
-      host.closest(".bio").querySelector(".credit").innerHTML =
-        `<a href="${source}" target="_blank" rel="noopener">Photo by ${esc(credit)}</a> · <a href="${esc(url)}" target="_blank" rel="noopener">${esc(license)}</a> · Cropped and background removed`;
-    } finally {
-      URL.revokeObjectURL(img.src);
-    }
+    img.src = headshot(index[p.id]);
+    await img.decode();
+    if (!host.isConnected) return;
+    host.replaceChildren(img);
+    host.closest(".bio").querySelector(".credit").textContent = "Photo: NFL";
   } catch {
-    /* The team logo remains visible offline or when a source is unavailable. */
+    /* The team logo remains visible offline or when a photo is unavailable. */
   }
 }
 export function bio(p, tab, year, { esc, team, logo }) {
@@ -141,7 +134,7 @@ export function gameLog(d, p, requested) {
 export async function wireCard(d, p, { esc, logo, mark, period, table }) {
   const host = document.querySelector(".portrait");
   if (!host) return;
-  portrait(host, p, esc);
+  portrait(host, p);
   const menu = document.querySelector("#logYear"),
     games = document.querySelector("#performances"),
     recent = !menu;

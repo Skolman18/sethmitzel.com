@@ -7,7 +7,7 @@ import { modern } from "./stats.mjs";
 import { recordInjury } from "./careers.mjs";
 import { inflate, sum, withGames, withHonors } from "./history.mjs";
 import { careerTables, rating } from "./profile.mjs";
-import { gameRows } from "./cards.mjs";
+import { gameRows, headshot } from "./cards.mjs";
 import season from "./season.json" with { type: "json" };
 import league from "./league.json" with { type: "json" };
 import prospects from "./prospects.json" with { type: "json" };
@@ -76,6 +76,19 @@ for (const [
   assert.equal(png.toString("ascii", size - 8, size - 4), "IEND");
   assert(png.includes("tRNS") || png[25] === 6);
 }
+// Headshots cover nearly everyone and only ever point at the NFL's server.
+const shots = JSON.parse(await file("headshots.json"));
+assert(
+  Object.values(shots).every((x) =>
+    /^(?:upload|private)\/(?:v\d+\/)?league\/[\w-]+$/.test(x),
+  ),
+);
+const pool = Object.keys(season.players);
+assert(pool.filter((id) => shots[id]).length > pool.length * 0.95);
+assert.equal(
+  headshot("upload/league/abc"),
+  "https://static.www.nfl.com/image/upload/f_auto,q_auto,w_480/league/abc",
+);
 const history = await inflate(await file("history.gz"));
 // Profiles: games played, passer rating and season tables.
 const played = await inflate(await file("appearances.gz"));
