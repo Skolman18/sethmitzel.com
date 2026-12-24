@@ -1,6 +1,15 @@
 import { growthEnabled, staffImpact, specialties } from "./coaching-growth.mjs";
 import { gamePlan } from "./playbook.mjs";
 import { bio, gameLog, wireCard, directory } from "./cards.mjs";
+import {
+  startMock,
+  pickMock,
+  finishMock,
+  mockPage,
+  prospectTable,
+  bindBoard,
+  clearFind,
+} from "./mock.mjs";
 import { count } from "./format.mjs";
 import { museum, shelf } from "./museum.mjs";
 import { seasonLine } from "./profile.mjs";
@@ -10,7 +19,7 @@ import { gameEditor, wireGame } from "./game-editor.mjs";
 import { groups } from "./box-edit.mjs";
 import { initialize, stages } from "./offseason.mjs";
 import { retirementOdds } from "./careers.mjs";
-import { buildBoard, importBoard, draftOrder } from "./draft.mjs";
+import { buildBoard, importBoard, draftOrder, scouted } from "./draft.mjs";
 import { finances, money, hit, yearOf, teamPlayers } from "./finance.mjs";
 import { checkpoint, digest, push, legacyBase, token } from "./local.mjs";
 import { createUniverse } from "./timeline.mjs";
@@ -56,6 +65,8 @@ let renderedState,
   busy = false;
 const logo = (t) =>
   `<img class="logo" alt="" src="marks/${{ LA: "lar", WAS: "wsh" }[t] || t.toLowerCase()}.png">`;
+let mock, mockError;
+const prospectStatus = (p) => (p.status ? esc(p.status) : "—");
 const club = (t, short = false) =>
   `<span class="team">${logo(t)}${short ? t : T[t].name}</span>`;
 const team = (t) =>
@@ -651,6 +662,7 @@ function render() {
   if ($(".cardActions"))
     $(".cardActions").open = matchMedia("(min-width: 641px)").matches;
   if ($("#findPlayer")) directory(d, { logo, esc });
+  bindBoard();
   if ($(".portrait"))
     wireCard(d, d.players[arg], { esc, logo, mark, period, table });
   $("#masterLink").onclick = (event) => {
@@ -817,7 +829,7 @@ async function sync() {
 window.addEventListener("storage", (e) => {
   if (e.key === "pp-token") location.reload();
 });
-const worker = new Worker("./worker.mjs?v=14", { type: "module" });
+const worker = new Worker("./worker.mjs?v=15", { type: "module" });
 function message(text) {
   $("#progress").hidden = false;
   $("#progress").textContent = text;
@@ -914,38 +926,43 @@ main.onclick = async (e) => {
     return;
   }
   if (b.dataset.step) {
-    run({ action: b.dataset.step, player: b.dataset.pick });
+    if (b.dataset.pick) clearFind();
+    run({
+      action: b.dataset.step,
+      player: b.dataset.pick,
+      ...(b.dataset.count ? { count: +b.dataset.count } : {}),
+    });
     return;
   }
-  if (b.hasAttribute("data-search")) {
-    const name = $("#prospectName").value.trim().toLowerCase();
-    const selected = new Set(d.off.order?.map((s) => s.id));
-    const next = d.off.order?.find((p) => !p.id);
-    const matches = d.off.board
-      .filter((p) => !selected.has(p.id) && p.name.toLowerCase().includes(name))
-      .slice(0, 60);
-    $("#found").innerHTML = matches.length
-      ? table(
-          ["Player", "Role", "School", "Rank", ""],
-          matches.map((p) => [
-            esc(p.name),
-            p.role,
-            esc(p.college),
-            p.rank,
-            next && d.off.phase === "Draft"
-              ? `<button data-step="pick" data-pick="${p.id}">Draft</button>`
-              : "",
-          ]),
-        )
-      : "No matches";
+  if (b.dataset.mock) {
+    mockClick(b);
+    return;
+  }
+  if (b.hasAttribute("data-realboard")) {
+    busy = true;
+    try {
+      const response = await fetch("prospects.json");
+      if (!response.ok) throw Error();
+      const known = new Set(d.league.prospects.map((p) => p[0]));
+      const board = (await response.json())
+        .filter((p) => p[8] && known.has(p[0]) && !d.players["cfb-" + p[0]])
+        .sort((a, b) => a[8] - b[8])
+        .map((p) => "cfb-" + p[0]);
+      run({ board, ranked: true });
+    } catch {
+      busy = false;
+      message("Could not load the rankings. Your timeline is unchanged.");
+    }
     return;
   }
   if (b.hasAttribute("data-import")) {
     const eligible = d.league.prospects
-      .filter(
-        ([i, , , , level]) =>
-          !d.players["cfb-" + i] && level + d.off.year - 2027 >= 3,
-      )
+      .filter((p) => {
+        const [i, , , , level] = p;
+        return (
+          !d.players["cfb-" + i] && (p[8] || level + d.off.year - 2027 >= 3)
+        );
+      })
       .map(([i, name, college]) => ({ id: "cfb-" + i, name, college }));
     const result = importBoard($("#boardText").value, eligible);
     if (result.order.length) {
@@ -989,6 +1006,8 @@ main.onclick = async (e) => {
   }
 };
 main.onchange = async (e) => {
+  if (e.target.id === "draftTeam" && e.target.value && !busy)
+    run({ action: "pick", count: +e.target.value });
   if (e.target.id === "boardFile" && e.target.files[0])
     $("#boardText").value = await e.target.files[0].text();
   if (e.target.id === "activityTeam")
@@ -1855,6 +1874,28 @@ function watch() {
     ),
   );
 }
+function mockClick(b) {
+  mockError = "";
+  try {
+    if (b.dataset.mock === "start") {
+      clearFind();
+      mock = startMock(d, {
+        team: $("#mockTeam").value,
+        rounds: +$("#mockRounds").value,
+        seed: crypto.getRandomValues(new Uint32Array(1))[0],
+      });
+    } else if (b.dataset.mock === "new") mock = null;
+    else if (b.dataset.mock === "finish") finishMock(mock);
+    else {
+      clearFind();
+      pickMock(mock, b.dataset.id);
+    }
+  } catch (e) {
+    mockError = e.message;
+  }
+  render();
+  scrollTo(0, 0);
+}
 function boardView() {
   const year = d.year + 1;
   const o = d.off,
@@ -1865,42 +1906,47 @@ function boardView() {
   const current = order.find((x) => !x.id);
   const selected = order.filter((x) => x.id);
   const remaining = board.filter((x) => !drafted.has(x.id));
-  const display = remaining.slice(0, 325);
+  const real = scouted(d.league),
+    first = year === 2027;
+  // Timelines saved before the real rankings can still switch to them.
+  const upgrade =
+    first && !real && !d.boards?.[2027] && !selected.length
+      ? `<section class="panel pad"><h2>Use the real 2027 class</h2><p>This universe was saved before real scouting rankings were added. Switch its draft board to them. New universes have them already.</p><button class="primary" data-realboard>Use real rankings</button></section>`
+      : "";
   const importPanel =
     o && !selected.length && year <= 2030
       ? `<details class="panel"><summary>Import a ranked board</summary><div class="pad"><p>Paste one name per line or upload a CSV with name and college. Matching eligible underclassmen enter this class. Unmatched names are skipped. Add a college to distinguish duplicate names.</p><input type="file" accept=".csv,.txt" id="boardFile" aria-label="Board CSV"><textarea id="boardText" rows="4" placeholder="Name,College"></textarea><button data-import>Match prospects</button><p id="notice" aria-live="polite"></p></div></details>`
       : "";
-  const search = o
-    ? `<div class="pad"><input type="search" id="prospectName" placeholder="Find any available player" aria-label="Prospect name"><button data-search>Search full class</button><div id="found"></div></div>`
-    : "";
   const list = panel(
     "Prospect board",
-    search +
-      table(
-        [
-          "Rank",
-          "Prospect",
-          "Pos",
-          "College",
-          "Grade",
-          ...(active ? ["Selection"] : []),
-        ],
-        display.map((p) => [
-          p.rank,
-          esc(p.name),
-          p.role,
-          esc(p.college),
-          p.grade,
-          ...(active
-            ? [
-                `<button data-step="pick" data-pick="${p.id}">Draft #${current.pick}</button>`,
-              ]
-            : []),
-        ]),
-      ),
+    prospectTable(remaining, {
+      esc,
+      table,
+      status: prospectStatus,
+      action: active
+        ? (p) =>
+            `<button data-step="pick" data-pick="${p.id}">Draft #${current.pick}</button>`
+        : null,
+    }),
   );
-  return `<p class="panel pad">${year <= 2030 ? "Real college players from the 2026 FBS roster. Draft eligibility and rankings are projections." : "Fictional class generated from the college sample."} Known pick transfers through ${esc(d.league.tradeDate)}. Conditional trades and later deals may be missing.</p>${importPanel}
- ${active ? `<div class="panel pad"><div class="label">On the clock · Round ${current.round}</div><h2>#${current.pick} ${club(current.t)} ${current.via !== current.t ? "via " + current.via : ""}</h2><div class="actions"><button class="primary" data-step="pick">Sim next pick →</button><button data-step="step">Finish draft</button></div></div>` : ""}
+  // Every club still to pick, with how many picks come before its turn.
+  const open = order.filter((x) => !x.id);
+  const turns = active
+    ? ABBRS.map((t) => [t, open.findIndex((x) => x.t === t)]).filter(
+        ([, n]) => n > 0,
+      )
+    : [];
+  const jump = turns.length
+    ? `<label class="jumpTeam">Sim until this team picks<select id="draftTeam"><option value="">Choose a team</option>${turns.map(([t, n]) => `<option value="${n}">${esc(T[t].name)} · #${open[n].pick}</option>`).join("")}</select></label>`
+    : "";
+  const about =
+    first && (real || d.boards?.[2027])
+      ? 'Real 2027 prospects, ranked from <a class="link" href="https://www.drafttek.com/2027-NFL-Draft-Big-Board/Top-NFL-Draft-Prospects-2027-Page-1.asp" target="_blank" rel="noopener">Drafttek’s big board</a>. “Undecided” players haven’t announced yet.'
+      : year <= 2030
+        ? "Real college players from the 2026 FBS roster. Nobody has published rankings this far out, so the order is a projection."
+        : "Fictional class generated from the college sample.";
+  return `<p class="panel pad">${about} Traded picks are current through ${esc(d.league.tradeDate)}. Compensatory picks aren’t included.</p>${upgrade}${importPanel}
+ ${active ? `<div class="panel pad"><div class="label">On the clock · Round ${current.round}</div><h2>#${current.pick} ${club(current.t)} ${current.via !== current.t ? "via " + current.via : ""}</h2><div class="actions"><button class="primary" data-step="pick">Sim next pick →</button><button data-step="step">Finish draft</button></div>${jump}</div>` : ""}
  <div class="grid wide"><div>${list}</div>${panel(
    "Draft order",
    table(
@@ -1947,6 +1993,7 @@ function offseasonPage(section = "overview", filter = "all") {
     {
       "offseason/overview": "Overview",
       "offseason/draft": "Draft room",
+      "offseason/mock": "Mock draft",
       "offseason/watch": "Retirement watch",
       "offseason/staff": "Coaches",
       "offseason/cap": "Cap tracker",
@@ -1961,13 +2008,22 @@ function offseasonPage(section = "overview", filter = "all") {
   else if (d.current === 22)
     control =
       '<div class="panel pad"><button class="primary" data-hub>Enter offseason →</button></div>';
-  else
+  else if (section !== "mock")
     control =
       '<div class="panel pad">Season in progress. ' +
       link("home", "Return to season controls") +
       "</div>";
   let content = "";
   if (section === "draft") content = boardView();
+  else if (section === "mock")
+    content = mockPage(d, mock, {
+      esc,
+      panel,
+      table,
+      club,
+      status: prospectStatus,
+      error: mockError,
+    });
   else if (section === "watch")
     content =
       o && stages.indexOf(o.phase) >= 2

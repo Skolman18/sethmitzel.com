@@ -74,8 +74,11 @@ export async function execute(d, c, report = () => {}) {
     return;
   }
   if (c.board) {
-    d.boards[d.off.year] = c.board;
-    d.off.board = buildBoard(d, d.league, d.off.year);
+    const year = d.off?.year ?? d.year + 1;
+    d.boards[year] = c.board;
+    if (c.ranked) d.rankedBoard = year;
+    else if (d.rankedBoard === year) delete d.rankedBoard;
+    if (d.off) d.off.board = buildBoard(d, d.league, year);
     return;
   }
   if (c.action) {
@@ -84,7 +87,7 @@ export async function execute(d, c, report = () => {}) {
     do {
       report(d.year + 1, 0, 0, d.off?.phase || "Coaching carousel");
       offseason(d, {
-        limit: c.action === "pick" ? 1 : Infinity,
+        limit: c.action === "pick" ? c.count || 1 : Infinity,
         player: c.skip ? undefined : c.player,
       });
     } while (c.action === "finish" && d.off);

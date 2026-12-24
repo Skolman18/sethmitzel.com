@@ -1626,3 +1626,47 @@ abbr {
     padding: 12px 14px;
   }
 }
+.mockForm,
+.boardTools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.boardTools {
+  margin: 0;
+}
+.mockForm label,
+.jumpTeam {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+}
+.jumpTeam {
+  margin-top: 14px;
+  max-width: 360px;
+}
+.mockForm select,
+.boardTools > *,
+.jumpTeam select {
+  width: 100%;
+  min-height: 44px;
+}
+.mockSetup .notice:empty {
+  display: none;
+}
+.mockSetup > h2 {
+  padding: 0;
+  margin: 6px 0 10px;
+  border: 0;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.boardTools > * {
+  box-sizing: border-box;
+  height: 48px;
+  margin: 0;
+}
+.draftTable :is(th, td).words {
+  text-align: left;
+}

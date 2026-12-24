@@ -94,8 +94,7 @@ with sync_playwright() as p:
                     arg=phase,
                 )
             page.wait_for_selector("[data-pick]")
-            page.fill("#prospectName", "Manning")
-            page.click("[data-search]")
+            page.fill("#boardFind", "Mestemaker")
             page.locator("[data-pick]").last.click()
             page.wait_for_selector('[data-pick]:has-text("Draft #2")')
             page.click('[data-step="finish"]')

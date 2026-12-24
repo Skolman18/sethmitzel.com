@@ -1,6 +1,6 @@
 """Free league data. Rebuild separately from the faster completed-week feed."""
 
-import csv, json, os, statistics, tempfile, urllib.request, math
+import csv, datetime, json, os, re, statistics, sys, tempfile, urllib.request, math
 from pathlib import Path
 from collections import Counter, defaultdict
 import duckdb
@@ -190,6 +190,55 @@ moves = [
     for r in trades
     if r["pick_season"] >= "2027" and r["pick_round"]
 ]
+tradeDate = trades[-1]["trade_date"]
+# nflverse's trade file can trail the season. Wikipedia lists every traded
+# pick by its original owner and final holder (CC BY-SA 4.0).
+clubs = {
+    "Arizona": "ARI", "Atlanta": "ATL", "Baltimore": "BAL", "Buffalo": "BUF",
+    "Carolina": "CAR", "Chicago": "CHI", "Cincinnati": "CIN", "Cleveland": "CLE",
+    "Dallas": "DAL", "Denver": "DEN", "Detroit": "DET", "Green Bay": "GB",
+    "Houston": "HOU", "Indianapolis": "IND", "Jacksonville": "JAX",
+    "Kansas City": "KC", "LA Chargers": "LAC", "LA Rams": "LA", "Las Vegas": "LV",
+    "Miami": "MIA", "Minnesota": "MIN", "New England": "NE", "New Orleans": "NO",
+    "NY Giants": "NYG", "NY Jets": "NYJ", "Philadelphia": "PHI",
+    "Pittsburgh": "PIT", "San Francisco": "SF", "Seattle": "SEA",
+    "Tampa Bay": "TB", "Tennessee": "TEN", "Washington": "WAS",
+}
+ordinals = "first second third fourth fifth sixth seventh".split()
+
+
+def traded(year):
+    url = "https://en.wikipedia.org/w/index.php?action=raw&title=%d_NFL_draft" % year
+    request = urllib.request.Request(url, headers={"User-Agent": "nfl-multiverse/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as f:
+        text = f.read().decode()
+    found, n = [], 0
+    for line in text.splitlines():
+        if head := re.match(r"===\s*Round (\d)\s*===", line):
+            n = int(head[1])
+        elif line.startswith("=="):
+            n = 0
+        chain = re.match(r"\*\s*(?:\{\{[^}]*\}\})?\'\'\'([^\']+→[^\']+)\'\'\'", line)
+        if not n or not chain:
+            continue
+        path = [
+            clubs[re.sub(r"\(P?D\)|\.", "", x).strip()] for x in chain[1].split("→")
+        ]
+        maybe = "conditional " + ordinals[n - 1] + "-round" in line
+        found.append([year, n, path[0], path[-1], maybe])
+    return found
+
+
+for year, least in ((2027, 40), (2028, 10)):
+    try:
+        found = traded(year)
+        assert len(found) >= least, len(found)
+        moves = [m for m in moves if m[0] != year] + found
+        tradeDate = str(datetime.date.today())
+    except Exception as e:
+        print("Keeping nflverse trades for", year, repr(e), file=sys.stderr)
+# Quinnen Williams trade: the Jets get the earlier of these two picks.
+earlier = [[2027, 1, "DAL", "GB", "NYJ", "DAL"]]
 staff = json.loads((root / "coaching-staffs.json").read_text())
 coaches = [
     (s["t"], [p[:3] for p in s["s"] if p[2] in ("HC", "DC", "OC")])
@@ -215,7 +264,8 @@ dump(
         health=health,
         reference=games,
         moves=moves,
-        tradeDate=trades[-1]["trade_date"],
+        earlier=earlier,
+        tradeDate=tradeDate,
         former=staff["former"],
         collegeStaff=coaches,
     ),

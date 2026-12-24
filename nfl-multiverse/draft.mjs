@@ -67,7 +67,8 @@ const map = {
   CB: "DB",
 };
 export const pick = (arr, r) => arr[Math.floor(r() * arr.length)];
-const descending = (a, b) => b.grade - a.grade;
+const descending = (a, b) =>
+  b.grade - a.grade || (a.consensus || 0) - (b.consensus || 0);
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 export function importBoard(text, board) {
   const entries = text.trim().split(/\r?\n/),
@@ -93,7 +94,20 @@ export function importBoard(text, board) {
   }
   return { order, unmatched };
 }
+// Prospect rows from late 2026 on can carry a scouting rank, a status and a
+// precise position. Older universes replay from files without them.
+export const scouted = (data) => data.prospects.some((p) => p[8]);
+// How strong each program is, from how many ranked players it has.
+function programs(data) {
+  const n = {};
+  for (const p of data.prospects)
+    if (p[8] && p[8] <= 300) n[p[2]] = (n[p[2]] || 0) + 1;
+  return n;
+}
 export function buildBoard(d, data, year) {
+  // An older universe can adopt the real rankings for its 2027 class.
+  const adopted = d.rankedBoard === year;
+  const real = scouted(data) || adopted;
   const r = random(d.seed + "/scouting/" + year);
   const ps = [];
   if (year <= 2030) {
@@ -106,12 +120,21 @@ export function buildBoard(d, data, year) {
       height,
       weight,
       score,
+      board = 0,
+      status = "",
+      precise = "",
     ] of data.prospects) {
       // Project early declarations from production. No prospect appears twice.
       const early =
         random(d.seed + "/declare/" + i)() <
         Math.min(0.64, 0.2 + score * 0.012);
-      const eligible = level === 4 ? 2027 : 2031 - level - (early ? 1 : 0);
+      let eligible = level === 4 ? 2027 : 2031 - level - (early ? 1 : 0);
+      // Real rankings decide who is in the 2027 class.
+      if (real) {
+        if (board) eligible = 2027;
+        else if (status === "Returning") eligible = 2028;
+        else if (level < 4) eligible = Math.max(2028, eligible);
+      }
       const assigned = Object.entries(d.boards || {}).find(([, ids]) =>
         ids.includes("cfb-" + i),
       );
@@ -123,7 +146,10 @@ export function buildBoard(d, data, year) {
       const pos = map[role] || role;
       if (!Object.hasOwn(slots, pos)) continue;
       const fit =
-        roles[pos].includes(role) && role !== pos ? role : pick(roles[pos], r);
+        precise ||
+        (roles[pos].includes(role) && role !== pos
+          ? role
+          : pick(roles[pos], r));
       ps.push({
         id: "cfb-" + i,
         name,
@@ -135,6 +161,8 @@ export function buildBoard(d, data, year) {
         age: 18 + level + year - 2027,
         level,
         score,
+        ...(board ? { consensus: board } : {}),
+        ...(status ? { status } : {}),
       });
     }
   } else {
@@ -172,9 +200,19 @@ export function buildBoard(d, data, year) {
       }
   }
   const manual = d.boards?.[year] || [];
+  const strength = real && year <= 2030 ? programs(data) : {};
+  if (adopted)
+    for (const p of ps) {
+      const i = manual.indexOf(p.id);
+      if (i >= 0) p.consensus = i + 1;
+    }
   for (const p of ps) {
     const film = r() + r() + r();
-    p.scout = film + Math.min(p.score, 27) * 0.073;
+    p.scout =
+      film +
+      Math.min(p.score, 27) * 0.073 +
+      Math.min(6, strength[p.college] || 0) * 0.25 +
+      (p.status === "Returning" ? 1.5 : 0);
   }
   // Normalize across positions. Counting stats are sparse for linemen.
   for (const pos in slots) {
@@ -184,7 +222,7 @@ export function buildBoard(d, data, year) {
     group.forEach((p, i) => {
       const index = manual.indexOf(p.id);
       p.grade =
-        index >= 0
+        index >= 0 && !adopted
           ? 5000 - index
           : round(
               100 -
@@ -193,9 +231,21 @@ export function buildBoard(d, data, year) {
                 (slots[pos] === 1 ? 46 : 0) -
                 (p.role === "FB" ? 26 : 0),
             );
+      if ((index < 0 || adopted) && p.consensus)
+        p.grade = round(99 - 8 * Math.log((6 + p.consensus) / 7));
+      else if (index < 0 && real && year === 2027)
+        p.grade = round(Math.min(56, p.grade * 0.55));
     });
   }
   return ps.sort(descending).map((p, i) => ({ ...p, rank: i + 1 }));
+}
+// Scouts' opinion of a ranked prospect counts as much as where he was picked,
+// so reaching for a long shot in round one does not turn him into a star.
+const tiers = [32, 64, 100, 135, 175, 215, 257];
+function talentRound(x, roundNo, number) {
+  if (!x.consensus) return roundNo;
+  const spot = (x.consensus + (number || 300)) / 2;
+  return tiers.findIndex((n) => spot <= n) + 1;
 }
 export function draftOrder(d, y = d.year + 1) {
   const { S, rank } = standings(d.games);
@@ -234,12 +284,22 @@ export function draftOrder(d, y = d.year + 1) {
     for (const c of (d.comp?.[y] || []).filter((c) => c.round === round))
       order.push({ ...c, pick: order.length + 1, via: c.t, comp: true });
   }
+  for (const [year, round, a, b, first, second] of d.league.earlier || []) {
+    const pair = order.filter(
+      (s) =>
+        year === y && s.round === round && !s.comp && [a, b].includes(s.via),
+    );
+    const owners = pair.map((s) => s.t).sort();
+    if (String(owners) === String([first, second].sort()))
+      [pair[0].t, pair[1].t] = [first, second];
+  }
   return order;
 }
 function rookie(d, x, t, roundNo = 0, number = 0) {
   const y = d.off.year,
-    r = random(d.seed + "/rookie/" + x.id);
-  const [hit, star, retention] = d.league.rates[roundNo - 1] || [
+    r = random(d.seed + "/rookie/" + x.id),
+    tier = talentRound(x, roundNo, number);
+  const [hit, star, retention] = d.league.rates[tier - 1] || [
     0.025, 0.005, 0.16,
   ];
   // Elite picks see the field earlier. Use the historical star prior
@@ -257,7 +317,7 @@ function rookie(d, x, t, roundNo = 0, number = 0) {
           : 53 + r() * 14;
   const ovr = round(
     clamp(
-      59 + (roundNo ? 8 - roundNo * 1.5 : -5) + r() * 9 + (ceiling - 75) * 0.27,
+      59 + (tier ? 8 - tier * 1.5 : -5) + r() * 9 + (ceiling - 75) * 0.27,
       49,
       84,
     ),
@@ -273,7 +333,7 @@ function rookie(d, x, t, roundNo = 0, number = 0) {
     age: x.age,
     experience: 0,
     potential: round(ceiling),
-    growth: (playByPlay(d) && roundNo === 1 ? 0.78 : 0.6) + r() * 0.8,
+    growth: (playByPlay(d) && tier === 1 ? 0.78 : 0.6) + r() * 0.8,
     rank: 9,
     status: "ACT",
     snaps: 0,
@@ -294,6 +354,23 @@ function rookie(d, x, t, roundNo = 0, number = 0) {
   d.players[p.id] = p;
   indexRookie(d, p);
   return p;
+}
+// Real classes: clubs weigh the grade first, then need and position.
+const premium = { QB: 5, OL: 1, DL: 1, WR: 1, DB: 1, RB: -2, TE: -2 };
+function boardValue(x, need, slot) {
+  const early = slot.round <= 2 ? 1 : 0.4;
+  // A mid-round passer is not a first-round answer, however thin the depth.
+  const passer = x.pos === "QB" && slot.round === 1,
+    desperate = passer && need > 10 && x.consensus <= 45;
+  if (passer && !desperate) need = Math.min(need, 0);
+  return (
+    x.grade * 2 +
+    clamp(need, -26, 22) * 0.55 +
+    (premium[x.pos] ?? -1) * early +
+    // A club without a quarterback reaches for one at the top of the draft.
+    (desperate ? 8 : 0) -
+    (["G", "C", "FS", "SS"].includes(x.role) ? 1.5 * early : 0)
+  );
 }
 export function draft(d, limit = Infinity, manual) {
   const f = d.off;
@@ -318,7 +395,14 @@ export function draft(d, limit = Infinity, manual) {
     let t = slot.t;
     // Trade up for a sliding prospect in exchange for a later pick and future capital.
     const plan = reserved(slot);
-    if (!plan && !manual && slot.round <= 5 && !slot.comp && r() < 0.065) {
+    if (
+      !plan &&
+      !manual &&
+      slot.t !== f.you &&
+      slot.round <= 5 &&
+      !slot.comp &&
+      r() < 0.065
+    ) {
       const next = f.order.find(
         (k) =>
           !reserved(k) &&
@@ -326,7 +410,8 @@ export function draft(d, limit = Infinity, manual) {
           k.pick < slot.pick + 13 &&
           k.round === slot.round &&
           !k.comp &&
-          k.t !== t,
+          k.t !== t &&
+          k.t !== f.you,
       );
       if (next) {
         const cost = slot.round === 1 ? 3 : Math.min(7, slot.round + 2);
@@ -403,6 +488,17 @@ export function draft(d, limit = Infinity, manual) {
       }
       if (slots[pos] === 1 && depth.length) needs[pos] -= 30;
     }
+    // Losing clubs keep looking until they have a young franchise passer.
+    if (board[0]?.consensus && slot.round === 1) {
+      const passers = rosters[t].filter((p) => p.pos === "QB"),
+        settled = passers.some(
+          (p) =>
+            (p.ovr >= 80 && p.age < 34) ||
+            (p.potential >= 82 && p.age < 28) ||
+            (+p.round === 1 && p.experience <= 1),
+        );
+      if (!settled) needs.QB = Math.max(needs.QB, 14);
+    }
     if (plan && manual && board.find((x) => x.id === manual)?.pos !== plan.pos)
       throw Error("Select a " + plan.pos + " or remove this draft lock.");
     let x =
@@ -412,7 +508,12 @@ export function draft(d, limit = Infinity, manual) {
           ? board.find((x) => x.id === manual)
           : board
               .slice(0, 70)
-              .map((x, i) => ({ x, value: needs[x.pos] - i * 0.53 + r() * 4 }))
+              .map((x, i) => ({
+                x,
+                value: x.consensus
+                  ? boardValue(x, needs[x.pos], slot) + r() * 5
+                  : needs[x.pos] - i * 0.53 + r() * 4,
+              }))
               .sort((a, b) => b.value - a.value)[0]?.x;
     if (!x) throw Error("No eligible prospect for pick " + slot.pick);
     const p = rookie(d, x, t, slot.round, slot.pick);
