@@ -43,14 +43,14 @@ https://hokiesports.com/sports/football/roster/staff: HTTP 404
   Heidi Erb | Director of Internal Operations & Head Coach Logistics
   Matt Vergara | Associate Director, Football Analytics
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1675519 bytes, 3 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124808 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://umterps.com/sports/football/roster: 3946104 bytes, 8 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 1964957 bytes, 3 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056154 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056163 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1675515 bytes, 3 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124339 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://umterps.com/sports/football/roster: 3946099 bytes, 8 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://umterps.com/sports/football/staff: 1964487 bytes, 3 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056153 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056164 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124801 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124332 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Lance Taylor | Head Coach
   Alana Tauber | Director of Head Coach Operations
   Luke Butera | Defensive Analyst
@@ -80,13 +80,13 @@ https://nusports.com/sports/football/roster/staff: HTTP 404
   Alec Kass | Strength & Conditioning Assistant
 ## Eastern Michigan Eagles
 /sports/football/coaches -> https://emueagles.com/sports/football/coaches: 990027 bytes, 0 rows, 0 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606134 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://emueagles.com/sports/football/roster: 2876401 bytes, 2 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://emueagles.com/sports/football/staff: 897128 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606386 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://emueagles.com/sports/football/roster: 2876402 bytes, 2 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://emueagles.com/sports/football/staff: 897377 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
 /sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531587 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
-/sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531597 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531596 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://emueagles.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606127 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606377 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Maxx Crosby | Assistant General Manager /Football
   Deonte Mack | Director of Sports Performance /Football
 ## Arkansas Razorbacks
@@ -101,7 +101,7 @@ https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 ## Auburn Tigers
 https://auburntigers.com/sports/football/coaches: HTTP 404
 https://auburntigers.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2475274 bytes, 0 rows, 0 known, markers=__NUXT,wmt
+/sports/football/roster -> https://auburntigers.com/sports/football/roster: 2476284 bytes, 0 rows, 0 known, markers=__NUXT,wmt
 https://auburntigers.com/sports/football/staff: HTTP 404
 https://auburntigers.com/sports/fball/coaches: HTTP 404
 https://auburntigers.com/sports/m-footbl/coaches: HTTP 404
@@ -111,7 +111,7 @@ https://auburntigers.com/sports/football/roster/staff: HTTP 404
 ## Vanderbilt Commodores
 https://vucommodores.com/sports/football/coaches: HTTP 404
 https://vucommodores.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://vucommodores.com/sports/football/roster: 2213719 bytes, 41 rows, 41 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://vucommodores.com/sports/football/roster: 2214880 bytes, 41 rows, 41 known, markers=__NUXT,wmt,<table
   Jerry Kill | Chief Consultant to the Head Coach • Senior Offensive Advisor
   Tim Beck | Offensive Coordinator
   Steve Gregory | Defensive Coordinator
@@ -181,3 +181,13 @@ https://gosycamores.com/sports/football/roster/season/2026/staff: HTTP 404
   Windy Thees | Head Coach
   Josh Christensen | Head Coach
   Ted Kopacz | Head Coach
+## Harvard Crimson
+/sports/football/coaches -> https://gocrimson.com/sports/football/coaches: 212 bytes, 0 rows, 0 known, markers=
+/sports/football/roster/coaches -> https://gocrimson.com/sports/football/roster/coaches: 212 bytes, 0 rows, 0 known, markers=
+/sports/football/roster -> https://gocrimson.com/sports/football/roster: 212 bytes, 0 rows, 0 known, markers=
+/sports/football/staff -> https://gocrimson.com/sports/football/staff: 212 bytes, 0 rows, 0 known, markers=
+/sports/fball/coaches -> https://gocrimson.com/sports/fball/coaches: 212 bytes, 0 rows, 0 known, markers=
+/sports/m-footbl/coaches -> https://gocrimson.com/sports/m-footbl/coaches: 212 bytes, 0 rows, 0 known, markers=
+/sports/football/roster/season/2026/staff -> https://gocrimson.com/sports/football/roster/season/2026/staff: 212 bytes, 0 rows, 0 known, markers=
+/sports/football/roster/staff -> https://gocrimson.com/sports/football/roster/staff: 212 bytes, 0 rows, 0 known, markers=
+

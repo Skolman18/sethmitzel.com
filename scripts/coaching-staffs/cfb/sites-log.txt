@@ -1,8 +1,9 @@
-2026-12-23 17:29 UTC: 177 of 189 schools updated from official sites
+2026-12-24 17:23 UTC: 176 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
+KEPT  Harvard Crimson: only 0 coaches read, no head coach at https://gocrimson.com/sports/football/coaches
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
 KEPT  Louisiana–Monroe Warhawks: page at https://ulmwarhawks.com/sports/football/staff lists none of the coaches we know are there (0 of 19); not trusted
 KEPT  Maryland Terrapins: page at https://umterps.com/sports/football/roster lists none of the coaches we know are there (1 of 12); not trusted
@@ -89,7 +90,6 @@ OK    Fresno State Bulldogs: 18 coaches from https://gobulldogs.com/sports/footb
 OK    Georgia Bulldogs: 50 coaches from https://georgiadogs.com/sports/football/coaches
 OK    Georgia Southern Eagles: 29 coaches from https://gseagles.com/sports/football/coaches
 OK    Georgia State Panthers: 27 coaches from https://georgiastatesports.com/sports/football/coaches
-OK    Harvard Crimson: 13 coaches from https://gocrimson.com/sports/football/coaches
 OK    Hawaii Rainbow Warriors: 19 coaches from https://hawaiiathletics.com/sports/football/coaches
 OK    Holy Cross Crusaders: 16 coaches from https://goholycross.com/sports/football/coaches
 OK    Houston Cougars: 24 coaches from https://uhcougars.com/sports/football/coaches
@@ -135,7 +135,7 @@ OK    Mount Union Purple Raiders: 14 coaches from https://athletics.mountunion.e
 OK    Murray State Racers: 17 coaches from https://goracers.com/sports/football/coaches
 OK    NC State Wolfpack: 25 coaches from https://gopack.com/sports/football/coaches
 OK    Navy Midshipmen: 22 coaches from https://navysports.com/sports/football/coaches
-OK    Nebraska Cornhuskers: 24 coaches from https://huskers.com/sports/football/roster
+OK    Nebraska Cornhuskers: 25 coaches from https://huskers.com/sports/football/roster
 OK    Nevada Wolf Pack: 26 coaches from https://nevadawolfpack.com/sports/football/coaches
 OK    New Mexico Lobos: 17 coaches from https://golobos.com/sports/football/roster
 OK    New Mexico State Aggies: 14 coaches from https://nmstatesports.com/sports/football/coaches
@@ -185,7 +185,7 @@ OK    Stetson Hatters: 14 coaches from https://gohatters.com/sports/football/coa
 OK    Syracuse Orange: 34 coaches from https://cuse.com/sports/football/coaches
 OK    TCU Horned Frogs: 36 coaches from https://gofrogs.com/sports/football/staff
 OK    Temple Owls: 24 coaches from https://owlsports.com/sports/football/coaches
-OK    Tennessee Volunteers: 42 coaches from https://utsports.com/sports/football/coaches
+OK    Tennessee Volunteers: 41 coaches from https://utsports.com/sports/football/coaches
 OK    Texas A&M Aggies: 41 coaches from https://12thman.com/sports/football/roster
 OK    Texas Longhorns: 39 coaches from https://texaslonghorns.com/sports/football/coaches
 OK    Texas State Bobcats: 27 coaches from https://txst.com/sports/football/coaches
