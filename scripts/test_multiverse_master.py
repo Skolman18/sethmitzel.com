@@ -29,6 +29,11 @@ with sync_playwright() as p:
             page.fill("#sentence", s)
             page.click("#quick button")
 
+        def set_up(s):
+            """Type without applying, then wait for the plan."""
+            page.fill("#sentence", s)
+            page.wait_for_selector(".scenario")
+
         def view(s):
             page.evaluate("s=>location.hash=s", s)
             page.wait_for_timeout(350)
@@ -39,23 +44,27 @@ with sync_playwright() as p:
         page.wait_for_selector('#matches button:has-text("Joe Burrow")')
         page.click('#matches button:has-text("Joe Burrow")')
         assert "Joe Burrow" in page.input_value("#sentence")
-        review("JJ wins MVP in 2029")
+        page.fill("#sentence", "JJ wins MVP in 2029")
         page.select_option("#resolve", "00-0039923")
         assert "McCarthy" in page.inner_text("#review")
         review("Burrow wins MVP in 2028 and McCarthy wins MVP in 2028")
         page.wait_for_selector(".warn")
-        assert not page.locator("[data-master=all]").count()
-        review("Joe Burow wins MVP in 2028 and McCarthy wins MVP in 2029")
-        page.wait_for_selector("[data-master=all]")
+        assert not page.locator(".masterDone").count()
+        set_up("Joe Burow wins MVP in 2028 and McCarthy wins MVP in 2029")
+        page.wait_for_function("document.querySelectorAll('.scenario').length===2")
+        assert not page.locator(".warn").count()
         fit()
         page.screenshot(path=f"/tmp/master{width}.png")
         page.locator("[data-master=edit]").first.click()
         page.fill("[name=year]", "2030")
         page.click("#director .full")
         page.click("[data-desk=confirm]")
-        page.wait_for_selector("[data-master=all]")
+        page.wait_for_selector(".scenario")
         assert "2030" in page.inner_text("#review")
-        page.click("[data-master=all]")
+        page.click("#quick button")
+        page.wait_for_selector(".masterDone")
+        assert page.url.endswith("#master")
+        view("events")
         page.wait_for_selector("[data-desk=undo]")
         assert page.locator("[data-desk=change]").count() == 2
         page.click("#masterLink")
@@ -67,15 +76,34 @@ with sync_playwright() as p:
         page.fill("[name=weeks]", "6")
         page.click("#director .full")
         page.click("[data-desk=confirm]")
-        page.wait_for_selector("[data-master=commit]")
+        page.wait_for_selector(".scenario")
         assert "6 weeks" in page.inner_text("#review")
-        page.click("[data-master=remove]")
-        review(
-            "In year 5 Slovis tears his ACL, Arizona drafts a QB in round 3 who plays great the rest of the year, then they trade him for a 2nd."
+        page.fill(
+            "#sentence",
+            "In year 5 Slovis tears his ACL, Arizona drafts a QB in round 3 who plays great the rest of the year, then they trade him for a 2nd.",
         )
         page.select_option("#resolve", "sim")
-        page.wait_for_selector("[data-master=all]")
+        page.wait_for_selector(".scenario")
         assert page.locator(".scenario").count() == 5
+        fit()
+        # One press from the dashboard, one press to undo.
+        view("home")
+        set_up("Joe Burrow throws for 5,000 yards and 45 touchdowns in 2027")
+        assert "45 passing TDs" in page.inner_text("#review")
+        page.press("#sentence", "Enter")
+        page.wait_for_selector(".masterDone")
+        assert page.url.endswith("#home")
+        assert "5,000 passing yards" in page.inner_text(".masterDone")
+        assert "2027 season" in page.inner_text("[data-master=play]")
+        fit()
+        page.click("[data-master=undo]")
+        page.wait_for_selector(".masterDone", state="detached")
+        assert "45 touchdowns" in page.input_value("#sentence")
+        view("events")
+        assert page.locator("[data-desk=change]").count() == 2
+        view("home")
+        review("Zzyzx Qwerty throws for 4,000 yards")
+        page.wait_for_selector(".masterError")
         fit()
         view("scores/13")
         page.locator('a[href="#box/2026_13_PHI_ARI"]').last.click()

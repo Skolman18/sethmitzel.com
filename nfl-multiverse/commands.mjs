@@ -2,8 +2,19 @@ import { ABBRS, T } from "./standings.mjs";
 import { yearOf, market } from "./finance.mjs";
 import { random } from "./stats.mjs";
 import { templates, titles, injuries } from "./templates.mjs";
-import { matches, normalize } from "./names.mjs";
+import { matches, names, normalize } from "./names.mjs";
 import { records } from "./control.mjs";
+import {
+  chatter,
+  excuse,
+  filler,
+  findStats,
+  findWins,
+  onlyFiller,
+  statWords,
+  tidy,
+} from "./phrases.mjs";
+import { goalIssue, statKeys, teamOutlook, winsIssue } from "./stat-goals.mjs";
 
 const fail = (message) => {
   throw Error(message);
@@ -93,7 +104,7 @@ export function when(d, s, prev) {
 function clauses(sentence) {
   if (!sentence.trim() || sentence.length > 700)
     fail("Enter a scenario of up to 700 characters.");
-  const parts = sentence
+  const parts = tidy(sentence)
     .replace(/\b([a-z])\.([a-z])\./gi, "$1$2")
     .replace(/(\d),(?=\d{3}\b)/g, "$1")
     .replace(
@@ -105,12 +116,12 @@ function clauses(sentence) {
       /\s*(?:[;\n]+|\.(?=\s+[A-Z][a-z])|,?\s*\bthen\b|\s+and\s+(?![a-z0-9]+ (?:first|second|third|fourth|fifth|sixth|seventh|[1-7](?:st|nd|rd|th)))|,\s*(?!(?:in|for|after|week|wk)\b))\s*/i,
     )
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter((s) => s && !chatter(s));
   const result = [];
   for (const s of parts) {
     if (
       result.length &&
-      /^(?:in )?(?:year \d+|20\d\d|this offseason|next year|week \d+)$/i.test(
+      /^(?:in )?(?:year \d+|20\d\d|(?:this|next) (?:offseason|season|year)|week \d+)$/i.test(
         result.at(-1),
       )
     )
@@ -133,6 +144,26 @@ function resolve(d, raw, i, answers, previous) {
   };
   const pick = (type, a, msg) =>
     a.length === 1 ? a[0] : a.length ? ask(type, a, msg) : fail(msg);
+  // A shared name such as Allen or Justin Jefferson means the best-known one.
+  // The other matches stay available on the card.
+  let choice = null;
+  const pickPlayer = (list) => {
+    const rank = (x) => d.players[x.value].ovr - (x.team ? 0 : 15);
+    const a = list.slice().sort((x, y) => rank(y) - rank(x));
+    const last = (x) =>
+      normalize(x.name)
+        .replace(/ (jr|sr|ii|iii|iv|v)$/, "")
+        .split(" ")
+        .at(-1);
+    const key = i + "-player",
+      chosen = a.find((x) => x.value === answers[key]);
+    const same = a.every((x) => last(x) === last(a[0]));
+    if (chosen || (a.length > 1 && same && rank(a[0]) - rank(a[1]) >= 8)) {
+      choice = { key, options: a.slice(0, 12) };
+      return chosen || a[0];
+    }
+    return pick("player", a.slice(0, 12), "Which player did you mean?");
+  };
   const findTeam = (text, optional = false) => {
     const a = matches(d, "team", text);
     if (!a.length && optional) return null;
@@ -144,20 +175,127 @@ function resolve(d, raw, i, answers, previous) {
     )
   )
     fail("Please describe one definite outcome per event.");
+  const dated = dateOf(s);
+  const wins = findWins(raw, s);
+  if (wins) {
+    const t =
+      /^(?:they|the team)\b/.test(s) || onlyFiller(wins.rest)
+        ? prev?.to || prev?.t
+        : findTeam(wins.rest);
+    if (!t) fail("Which team? Try “The Vikings go 14-3”.");
+    const e = { kind: "wins", t, n: wins.n, dated: dateOf(wins.rest) };
+    Object.assign(e, seasonFor(d, wins.rest, prev));
+    return [e];
+  }
+  const stats = findStats(s);
+  if (stats) {
+    const rest = stats.rest;
+    const allowed = (x) =>
+      stats.goals.every((g) => !g.k || statKeys[g.k][1].includes(x.position)) &&
+      Object.keys(statKeys).some((k) => statKeys[k][1].includes(x.position));
+    const words = rest.replace(statWords, " ").replace(filler, " ");
+    const full = matches(d, "player", rest).filter((x) =>
+      (" " + rest + " ").includes(" " + normalize(x.name) + " "),
+    );
+    let found = full.length ? full : matches(d, "player", words);
+    if (!found.length) found = byFirstName(d, words);
+    const last = previous.findLast((x) => x.id);
+    let p;
+    if (!found.length && (last || /\b(?:he|him)\b/.test(words))) {
+      const extra = leftover(d, words);
+      if (extra || !last) fail(unknown(extra || raw));
+      p = d.players[last.id];
+      if (!p) fail("Set stat totals once this rookie is on the roster.");
+    } else {
+      if (!found.length) fail(unknown(leftover(d, words) || raw));
+      const club = findTeam(rest, true);
+      if (club && found.some((x) => x.team === club))
+        found = found.filter((x) => x.team === club);
+      const fits = found.filter(allowed);
+      if (!fits.length)
+        fail(
+          found[0].name +
+            " is a " +
+            found[0].position +
+            ", so that stat doesn’t fit. Check the player and the stat.",
+        );
+      p = d.players[pickPlayer(fits).value];
+    }
+    const before = previous.findLast(
+      (x) => x.id === p.id && x.kind === "stats",
+    );
+    const goals = stats.goals.map((g) => ({
+      k: g.k || defaultStat(p.pos, g, before),
+      n: g.n,
+      ...(g.min ? { min: true } : {}),
+    }));
+    for (const g of goals)
+      if (!g.k || !statKeys[g.k][1].includes(p.pos))
+        fail(p.name + " is a " + p.pos + ", so that stat doesn’t fit.");
+    const t =
+      [...(d.locks || []), ...previous].findLast(
+        (x) => ["trade", "sign"].includes(x.kind) && x.id === p.id,
+      )?.to || p.t;
+    if (!t)
+      fail(
+        p.name +
+          " isn’t on a team. Try “" +
+          p.name +
+          " signs with the Vikings and …”.",
+      );
+    const years = s.match(
+      /\bfor (\w+) (?:straight |consecutive )?(?:seasons?|years?)\b/,
+    );
+    const e = {
+      kind: "stats",
+      id: p.id,
+      t,
+      goals,
+      ...seasonFor(d, rest, prev),
+      ...(years && num(years[1]) > 1 ? { duration: num(years[1]) } : {}),
+    };
+    const out = [{ ...e, dated: dateOf(rest), choice }];
+    // “wins MVP with 45 touchdowns” holds two outcomes for the same player.
+    const other = rest.replace(statWords, " ");
+    if (
+      titles.some(([, re]) => re.test(other)) ||
+      /\b(?:all pro|pro bowl)\b/.test(other)
+    )
+      out.push(
+        ...resolve(
+          d,
+          "he wins " + other.replace(/\b(?:20\d\d)\b/g, ""),
+          i,
+          answers,
+          [...previous, e],
+        ),
+      );
+    return out;
+  }
   const score = raw.match(
     /^(.+?)\s+(?:beat[s]?|defeat[s]?|over|top[s]?)\s+(.+?)\s+(\d{1,3})\s*[-–]\s*(\d{1,3})(?:\s+(?:in )?(?:week|wk) (\d+))?[.!]?$/i,
   );
   if (score) {
     const winner = findTeam(score[1]),
       loser = findTeam(score[2]);
-    const games = d.games.filter(
+    let games = d.games.filter(
       (g) =>
         [g.home, g.away].includes(winner) &&
         [g.home, g.away].includes(loser) &&
         (!score[5] || g.week === +score[5]),
     );
-    if (games.length !== 1 || winner === loser)
-      fail("Give both opponents and the week on this season’s schedule.");
+    const ahead = games.filter((g) => g.hs == null);
+    if (games.length > 1 && ahead.length === 1) games = ahead;
+    if (!games.length || winner === loser)
+      fail(
+        "Those teams don’t meet then this season. Check Scores for the week.",
+      );
+    if (games.length > 1)
+      fail(
+        "They meet more than once. Add the week: " +
+          games.map((g) => "week " + g.week).join(" or ") +
+          ".",
+      );
     const g = games[0];
     if (+score[3] <= +score[4])
       fail("The winning team needs the higher score.");
@@ -177,17 +315,23 @@ function resolve(d, raw, i, answers, previous) {
   }
   const prize = titles.find(([, re]) => re.test(s))?.[0],
     injury = injuries.find(([, n, re]) => re.test(s));
+  const hurt =
+    !injury &&
+    /\b(?:injured|injury|gets? hurt|misses \w+ (?:weeks|games)|(?:is )?out for (?:the )?\w+)\b/.test(
+      s,
+    );
   const draft = s.match(
     /\bdrafts? (?:a |an )?(qb|quarterback|wr|rb|te|dl|ol|lb|db|k|p) (?:in )?(?:round|rd) ([1-7]|first|second|third|fourth|fifth|sixth|seventh)\b/,
   );
   const kind = draft
     ? "draft"
-    : injury
+    : injury || (hurt && !prize)
       ? "injury"
       : prize
         ? "award"
         : templates.find(([, re]) => re.test(s))?.[0];
-  if (!kind) fail("I couldn’t identify the event in “" + raw + "”.");
+  if (!kind)
+    fail(excuse(s) || "I didn’t catch what should happen in “" + raw + "”.");
   if (
     /\b(?:trade[ds]?|signs?|retire[sd]?)\b/.test(s) &&
     ["award", "pro", "ap", "champ"].includes(kind)
@@ -204,7 +348,9 @@ function resolve(d, raw, i, answers, previous) {
     )
       fail("Specify which team wins the Super Bowl.");
     const implied = /^(they|the team)\b/.test(s) && (prev?.to || prev?.t);
-    return [{ ...e, t: implied || findTeam(s) }];
+    const same =
+      kind === "champ" && !findTeam(s, true) && onlyFiller(s) && prev?.t;
+    return [{ ...e, t: implied || same || findTeam(s), dated }];
   }
   if (kind === "draft") {
     const pos = draft[1] === "quarterback" ? "QB" : draft[1].toUpperCase(),
@@ -280,6 +426,7 @@ function resolve(d, raw, i, answers, previous) {
     " ",
   );
   let options = matches(d, "player", subject);
+  if (!options.length) options = byFirstName(d, subject);
   if (e.stat)
     options = options.filter((x) =>
       records[e.stat].slice(2).includes(x.position),
@@ -288,11 +435,13 @@ function resolve(d, raw, i, answers, previous) {
   let p;
   if (
     (/\b(him|he|that rookie)\b/.test(subject) && previousPlayer) ||
+    (previousPlayer && onlyFiller(subject)) ||
     (!options.length &&
       previousPlayer &&
-      /^(?:wins|makes|becomes|retires|starts|signs|gets|plays|breaks)\b/.test(
-        s,
-      ))
+      (onlyFiller(subject) ||
+        /^(?:wins|makes|becomes|retires|starts|signs|gets|plays|breaks)\b/.test(
+          s,
+        )))
   ) {
     p = d.players[previousPlayer.id] || {
       id: previousPlayer.id,
@@ -303,7 +452,8 @@ function resolve(d, raw, i, answers, previous) {
     const team = findTeam(subject, true);
     if (team && options.some((x) => x.team === team))
       options = options.filter((x) => x.team === team);
-    const selected = pick("player", options, "Which player did you mean?");
+    if (!options.length) fail(unknown(leftover(d, subject) || raw));
+    const selected = pickPlayer(options);
     p = d.players[selected.value];
   }
   e.id = p.id;
@@ -330,7 +480,9 @@ function resolve(d, raw, i, answers, previous) {
     const weeks =
       s.match(/\b(?:for |out )?(\w+) (?:weeks|games)\b/) ||
       s.match(/\bfor (\w+) (?:week|game)\b/);
-    e.weeks = weeks ? num(weeks[1]) : injury?.[1] || 1;
+    e.weeks = weeks ? num(weeks[1]) : injury?.[1] || (hurt ? 4 : 1);
+    if (hurt && /\b(?:season|year)\b/.test(s)) e.weeks = 22;
+    if (hurt) e.injury = "Undisclosed";
     if (injury) e.injury = injury[0];
   }
   if (kind === "rating") {
@@ -421,7 +573,139 @@ function resolve(d, raw, i, answers, previous) {
         fail("The guarantee exceeds the contract value.");
     }
   }
+  if (["award", "pro", "ap", "record"].includes(kind)) e.dated = dated;
+  if (choice) e.choice = choice;
   return [e];
+}
+const dateOf = (s) =>
+  /\b(?:20\d\d|(?:this|next) (?:year|season|week)|year \d+|week \d+|offseason)\b/.test(
+    s,
+  );
+const unknown = (name) =>
+  "I couldn’t find anyone called “" + name.trim() + "”. Check the spelling.";
+const leftover = (d, s) =>
+  s
+    .replace(filler, " ")
+    .replace(/\b\d+\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+function byFirstName(d, text) {
+  const words = leftover(d, text).split(" ");
+  return names(d).player.filter((p) =>
+    words.some((w) => w.length > 3 && w === normalize(p.name).split(" ")[0]),
+  );
+}
+function defaultStat(pos, g, before) {
+  const type = before?.goals.at(-1)?.k;
+  if (g.what === "td") {
+    const paired = { pass: "ptd", ry: "rtd", yards: "td", rec: "td" }[type];
+    if (pos === "QB" && paired && !g.total) return paired;
+    if (pos === "RB" && type !== "ry" && paired && !g.total) return paired;
+    return { QB: "ptd", RB: "rtd", WR: "td", TE: "td" }[pos];
+  }
+  if (g.what === "yd")
+    return { QB: "pass", RB: "ry", WR: "yards", TE: "yards" }[pos];
+  if (g.what === "int") return pos === "QB" ? "int" : "pick";
+}
+// Season outcomes start in Week 1, or right away in the season being played.
+function seasonFor(d, s, prev) {
+  const at = when(d, s, prev?.dated ? prev : null);
+  if (at.year === d.year && !d.off)
+    return { year: at.year, week: d.current, now: true };
+  return { year: at.year, week: 1, now: false };
+}
+// Give each player one set of totals and choose the season when none was named.
+function settle(d, list, ordered) {
+  const out = [];
+  const results = ["stats", "wins", "award", "pro", "ap", "champ"];
+  // A date at the end covers the whole sentence unless the events are ordered.
+  const last = list.at(-1),
+    years = new Set(list.filter((e) => e.dated).map((e) => e.year));
+  if (last?.dated && years.size === 1 && !ordered)
+    for (const e of list)
+      if (
+        !e.dated &&
+        results.includes(e.kind) &&
+        results.includes(last.kind) &&
+        (e.kind !== last.kind || (e.prize ?? e.id) !== (last.prize ?? last.id))
+      )
+        Object.assign(e, {
+          year: last.year,
+          week: last.week,
+          now: last.now,
+          dated: true,
+        });
+  for (const e of list) {
+    const hurt = out.at(-1);
+    if (e.kind === "injury" && hurt?.kind === "injury" && hurt.id === e.id) {
+      if (e.injury === "Undisclosed") e.injury = hurt.injury;
+      out[out.length - 1] = e;
+      continue;
+    }
+    const old =
+      e.kind === "stats" &&
+      out.find(
+        (x) =>
+          x.kind === "stats" &&
+          x.id === e.id &&
+          (x.year === e.year || !x.dated || !e.dated),
+      );
+    if (!old) {
+      out.push(e);
+      continue;
+    }
+    for (const g of e.goals) {
+      old.goals = old.goals.filter((x) => x.k !== g.k);
+      old.goals.push(g);
+    }
+    if (e.dated && !old.dated)
+      Object.assign(old, {
+        year: e.year,
+        week: e.week,
+        now: e.now,
+        dated: true,
+      });
+    old.sentence += " and " + e.sentence;
+    if (e.duration) old.duration = e.duration;
+  }
+  for (const e of out) {
+    if (!["stats", "wins"].includes(e.kind)) continue;
+    const group = out.filter(
+      (x) =>
+        results.includes(x.kind) &&
+        (e.id ? x.id === e.id : !x.id && x.t === e.t),
+    );
+    const named = group.find((x) => x.dated);
+    if (!e.dated && named)
+      Object.assign(e, { year: named.year, week: named.week, now: named.now });
+    else if (!e.dated && e.now) {
+      // Three games can’t hold 4,000 yards, so use the next full season.
+      const short = e.kind === "stats" ? goalIssue(d, e, 0.6) : winsIssue(d, e);
+      if (short || d.current >= 18) {
+        Object.assign(e, { year: d.year + 1, week: 1, now: false });
+        e.moved = true;
+      }
+    }
+    for (const x of group)
+      if (!x.dated && x !== e)
+        Object.assign(x, { year: e.year, week: e.week, now: e.now });
+  }
+  // One sentence means one season unless it says otherwise.
+  const later = out.find((e) => e.moved);
+  if (later && !ordered)
+    for (const e of out)
+      if (!e.dated && e.now && results.includes(e.kind))
+        Object.assign(e, { year: later.year, week: 1, now: false });
+  // Keep a signing long enough to cover the totals that follow it.
+  for (const e of out)
+    if (e.kind === "sign" && !/\b(?:years?|seasons?)\b/i.test(e.sentence))
+      e.length = Math.max(
+        e.length,
+        ...out
+          .filter((x) => x.kind === "stats" && x.id === e.id)
+          .map((x) => x.year - e.year + (x.duration || 1)),
+      );
+  return out;
 }
 export function parseCommands(d, text, answers = {}) {
   const list = [];
@@ -429,7 +713,13 @@ export function parseCommands(d, text, answers = {}) {
     const resolved = resolve(d, part, i, answers, list);
     for (const e of resolved) list.push({ ...e, sentence: part });
   }
-  return list;
+  // Notes for the screen stay out of the saved command.
+  return settle(d, list, /\bthen\b/i.test(text)).map(
+    ({ dated, choice, moved, ...e }) => {
+      Object.defineProperty(e, "hint", { value: { choice, moved } });
+      return e;
+    },
+  );
 }
 export function readCommand(d, text) {
   const a = parseCommands(d, text);

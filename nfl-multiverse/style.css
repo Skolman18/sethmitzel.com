@@ -1074,6 +1074,36 @@ textarea {
   }
 }
 
+#review:not(:empty) + .masterTools {
+  margin-top: 14px;
+}
+.masterDone strong {
+  font: italic 900 19px var(--display);
+  text-transform: uppercase;
+  color: #0d6b3a;
+}
+.masterDone ul {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+.masterDone small {
+  color: var(--muted);
+  text-transform: none;
+}
+.masterDone .actions {
+  margin: 0;
+}
+.masterError {
+  margin: 0;
+  font-weight: bold;
+}
+.scenario select {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
 /* Historical pages use the same square panels and horizontal stat tables. */
 .museum:not(:empty) {
   margin: 16px 0;

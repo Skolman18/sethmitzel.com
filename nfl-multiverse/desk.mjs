@@ -1,3 +1,4 @@
+import { statKeys } from "./stat-goals.mjs";
 import { masterBox, bindMaster, takeEdit, saveDraftEdit } from "./master.mjs";
 import { T, ABBRS } from "./standings.mjs";
 import {
@@ -384,6 +385,27 @@ function editor(d, id, existing, card = false) {
           .join("") +
         "</div>";
     }
+    if (k === "stats" && p) {
+      html =
+        '<p class="muted">Fill in only the totals you care about.</p><div class="fields">' +
+        Object.entries(statKeys)
+          .filter(([, x]) => x[1].includes(p.pos))
+          .map(
+            ([key, x]) =>
+              "<label>" +
+              x[0][0].toUpperCase() +
+              x[0].slice(1) +
+              '<input type="number" min="0" name="goal-' +
+              key +
+              '" value="' +
+              (initial.goals?.find((g) => g.k === key)?.n ?? "") +
+              '"></label>',
+          )
+          .join("") +
+        "</div>" +
+        numeric("Seasons", "duration", initial.duration || 1, 1, 50);
+    }
+    if (k === "wins") html = numeric("Wins", "n", initial.n ?? 12, 0, 17);
     if (k === "trade" || k === "pick") html = dest + '<div id="offer"></div>';
     if (k === "injury")
       html = select(
@@ -398,6 +420,7 @@ function editor(d, id, existing, card = false) {
           "Shoulder",
           "Knee",
           "Back",
+          "Undisclosed",
         ]),
         initial.injury,
       );
@@ -559,9 +582,16 @@ function editor(d, id, existing, card = false) {
       el("to").onchange = offer;
       offer();
     }
-    const future = ["draft", "pro", "ap", "award", "champ", "record"].includes(
-      k,
-    );
+    const future = [
+      "draft",
+      "pro",
+      "ap",
+      "award",
+      "champ",
+      "record",
+      "stats",
+      "wins",
+    ].includes(k);
     const targetYear = year + (future && !d.off && d.current >= 16 ? 1 : 0);
     $("#when").innerHTML =
       k === "score"
@@ -672,6 +702,15 @@ function editor(d, id, existing, card = false) {
         for (const [key, v] of data)
           if (key.startsWith("attr-")) e.fields[key.slice(5)] = +v;
       }
+      if (k === "wins") e.n = +data.get("n");
+      if (k === "stats")
+        e.goals = [...data]
+          .filter(([key, v]) => key.startsWith("goal-") && v !== "")
+          .map(([key, v]) => {
+            const g = { k: key.slice(5), n: +v };
+            const old = initial.goals?.find((x) => x.k === g.k);
+            return old?.min && old.n === g.n ? { ...g, min: true } : g;
+          });
       if (k === "contract")
         e.row = Array.from({ length: 5 }, (_, i) => +data.get("row" + i));
       if (data.has("force")) e.force = true;

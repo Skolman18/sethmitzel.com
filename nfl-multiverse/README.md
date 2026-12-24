@@ -37,7 +37,8 @@ From the repository root, install DuckDB with `python3 -m pip install duckdb==2.
 
 ## Master AI Box and box scores
 
-- **Master AI Box** is available in the header or directly on the dashboard. Try “Joe Burrow wins MVP in 2028 and JJ McCarthy wins MVP in 2029”. Use the suggestions or follow **Build it step by step**. Review each card, edit or remove individual events, and confirm separately or together. Confirmed commands and their source text appear in **Events**. Later roster changes can affect which offers are feasible.
+- **Master AI Box** is on the dashboard and in the header. Type an outcome in plain words, such as “Jordan Addison has 1,300 receiving yards, 15 touchdowns and wins Offensive Player of the Year”. The plan appears as you type. **Make it happen** applies it on the same page, with **Undo** and a button that plays through that season. Everything runs in the browser by matching wording (`phrases.mjs`, `templates.mjs`, `commands.mjs`). No AI model is called.
+- Season totals cover passing, rushing, receiving, catches, sacks, interceptions and tackles. Team records work the same way (“The Vikings go 14-3”). `stat-goals.mjs` steers each game so the season finishes on the exact number, or at or above it for “at least”. Teammates, opponents and scores move with it so box scores still balance. Goals that can’t fit in the games left move to the next season unless the sentence names a season. A later manual box score edit can still change a total.
 - Relative year 1 is the current league season. An offseason belongs to the upcoming draft year. A draft lock uses the club’s first available pick of the specified round and a matching prospect on the board. Follow-up commands can refer to that rookie. The preview identifies proposed dates, injury lengths and picks. Commands without an unambiguous interpretation may require the guided editor.
 - **Scores → matchup → Edit score & box score** opens a completed game, including a real result in the original snapshot. Change either score, time of possession, overtime or individual stat lines. Use the team and category selectors to change several groups before reviewing. The editor balances connected statistics and proposes scoring adjustments where necessary. The data source can contain points outside individual stat lines, such as two-point conversions. The model retains those scoring differences when the final is inferred from stats.
 - Saving replays subsequent weeks and seasons, including standings, awards and playoffs. The source dataset is unchanged. If a correction would eliminate a locked champion or invalidate an edited playoff matchup, resolve the other edit first. Undo and redo are in **Events**. For a future matchup use **Set score**, then edit the generated stat lines once the game is played.
@@ -89,16 +90,16 @@ For the independent fourth-down comparison, install rdata and save the [nfl4th p
 
 The 2026 Week 14 snapshot was replayed over 1,000 regular schedules, in four batches of 250 starting at seeds 0, 250, 500 and 750. The historical reference covers 1,359 regular-season games in 2021–25. The full simulation was tuned against historical ranges. This measures statistical realism. It does not establish the accuracy of future game predictions.
 
-| Per team per game unless specified | Historical | Simulation |
-| --- | ---: | ---: |
-| Points | 22.51 | 22.61 |
-| Gross passing yards | 234.66 | 230.07 |
-| Rushing yards | 117.23 | 114.09 |
-| Sacks taken | 2.41 | 2.39 |
-| Interceptions thrown | 0.76 | 0.77 |
-| Completion rate | 64.62% | 64.54% |
-| Field goals made per attempt | 85.13% | 84.14% |
-| Home win share with half credit for ties | 54.08% | 55.04% |
+| Per team per game unless specified       | Historical | Simulation |
+| ---------------------------------------- | ---------: | ---------: |
+| Points                                   |      22.51 |      22.61 |
+| Gross passing yards                      |     234.66 |     230.07 |
+| Rushing yards                            |     117.23 |     114.09 |
+| Sacks taken                              |       2.41 |       2.39 |
+| Interceptions thrown                     |       0.76 |       0.77 |
+| Completion rate                          |     64.62% |     64.54% |
+| Field goals made per attempt             |     85.13% |     84.14% |
+| Home win share with half credit for ties |     54.08% |     55.04% |
 
 ## Model 9 · Coaching hires
 
@@ -144,14 +145,14 @@ Player gains shrink near the top of the scale. Under model 11 the number of acti
 
 Older timelines replay with their original rules. New commands in them use model 12.
 
-| Regular season | 2021–25 | Model 11 | Model 12 |
-| --- | ---: | ---: | ---: |
-| Decided by 3 or fewer | 25.2% | 19.9% | 24.4% |
-| Decided by 8 or fewer | 53.5% | 46.4% | 53.4% |
-| Decided by 17 or more | 26.1% | 26.5% | 24.4% |
-| Overtime | 6.1% | 5.3% | 6.5% |
-| Ties | 0.29% | 0.66% | 0.45% |
-| Correlation of the two scores | −0.04 | −0.17 | −0.08 |
+| Regular season                | 2021–25 | Model 11 | Model 12 |
+| ----------------------------- | ------: | -------: | -------: |
+| Decided by 3 or fewer         |   25.2% |    19.9% |    24.4% |
+| Decided by 8 or fewer         |   53.5% |    46.4% |    53.4% |
+| Decided by 17 or more         |   26.1% |    26.5% |    24.4% |
+| Overtime                      |    6.1% |     5.3% |     6.5% |
+| Ties                          |   0.29% |    0.66% |    0.45% |
+| Correlation of the two scores |   −0.04 |    −0.17 |    −0.08 |
 
 Both simulation columns use 200 replays of the 2026 schedule from the Week 15 snapshot. The model was tuned to these figures, so they show realism and not forecasting skill. Its average margins spread slightly wider than betting lines, so favorites remain a little too strong.
 

@@ -17,8 +17,17 @@ import {
 } from "./finance.mjs";
 import { slots } from "./draft.mjs";
 import { totals } from "./stats.mjs";
+import {
+  goalIssue,
+  goalText,
+  statKeys,
+  winPlan,
+  winsIssue,
+} from "./stat-goals.mjs";
 
 export const kinds = {
+  stats: "Season stat totals",
+  wins: "Season record",
   starter: "Make starter",
   draft: "Draft by position",
   trade: "Trade builder",
@@ -63,11 +72,15 @@ export const records = {
   sack: [23, "Sacks", "DL", "LB", "DB"],
 };
 export const teamOnly = (e) =>
-  ["champ", "coach", "fire", "pick", "score", "draft"].includes(e.kind) ||
+  ["champ", "coach", "fire", "pick", "score", "draft", "wins"].includes(
+    e.kind,
+  ) ||
   (e.kind === "award" && e.prize?.includes("Coach"));
 const star = (e) =>
   ["pro", "ap", "award", "record"].includes(e.kind) && !teamOnly(e);
-const plays = (e) => star(e) || e.kind === "starter";
+const plays = (e) => star(e) || ["starter", "stats"].includes(e.kind);
+// Stat goals follow the player. Other lineup locks name a club.
+const bound = (e) => plays(e) && e.kind !== "stats";
 const out = (e) => ["injury", "suspend"].includes(e.kind);
 const check = (ok, msg) => {
   if (!ok) throw Error(msg);
@@ -89,6 +102,8 @@ export function describe(d, e) {
     name,
     kinds[e.kind],
     e.prize,
+    e.goals && goalText(e),
+    e.kind === "wins" && e.n + "–" + (17 - e.n),
     e.kind === "draft" && "Round " + e.round + " · " + e.pos,
     e.kind === "sign" &&
       e.length +
@@ -173,6 +188,8 @@ export function validate(d, e) {
       pro: 16,
       ap: 18,
       record: 18,
+      stats: 18,
+      wins: 18,
       champ: 19,
       award: e.prize === "Super Bowl MVP" ? 19 : 21,
     }[e.kind];
@@ -182,7 +199,7 @@ export function validate(d, e) {
         "The deadline for this outcome has passed. Branch to an earlier week or select a future season.",
       );
   }
-  if ((star(e) || e.kind === "champ") && !e.now)
+  if ((star(e) || ["champ", "stats", "wins"].includes(e.kind)) && !e.now)
     check(e.week <= 1, "Season outcomes need to start by Week 1.");
   if (e.duration != null) num(e.duration, 1, 50);
   e.end = e.year + (e.duration || 1) - 1;
@@ -198,6 +215,43 @@ export function validate(d, e) {
         records[e.stat].slice(2).includes(p.pos),
       "Choose a record matching this position.",
     );
+  if (e.kind === "stats") {
+    check(e.goals?.length, "Enter at least one stat total.");
+    for (const x of e.goals) {
+      check(Object.hasOwn(statKeys, x.k), "Choose a stat.");
+      num(x.n, 0, 9999);
+      check(
+        statKeys[x.k][1].includes(p.pos),
+        "A " + p.pos + " can’t be set to " + statKeys[x.k][0] + ".",
+      );
+    }
+    const issue = goalIssue(d, e);
+    check(!issue, issue);
+    // Leave some passing yards and scores for everyone else on the team.
+    const rows = [...(d.locks || []), e].filter(
+      (x) =>
+        x.kind === "stats" && x.t === e.t && x.year <= e.end && e.year <= x.end,
+    );
+    for (const [qb, wr] of [
+      ["pass", "yards"],
+      ["ptd", "td"],
+    ]) {
+      const all = (k) =>
+        rows.flatMap((x) => x.goals.filter((y) => y.k === k).map((y) => y.n));
+      const most = all(qb)[0];
+      check(
+        most == null || all(wr).reduce((a, b) => a + b, 0) <= most * 0.9,
+        "The receivers would need more " +
+          statKeys[wr][0] +
+          " than the quarterback’s total allows.",
+      );
+    }
+  }
+  if (e.kind === "wins") {
+    num(e.n, 0, 17);
+    const issue = winsIssue(d, e);
+    check(!issue, issue);
+  }
   if (e.kind === "score") {
     const g = d.games.find((g) => g.id === e.game && g.hs == null);
     check(
@@ -280,6 +334,10 @@ export function validate(d, e) {
       (overlap &&
         ((e.kind === b.kind &&
           (["champ"].includes(e.kind) ||
+            (e.kind === "stats" &&
+              same &&
+              e.goals.some((x) => b.goals.some((y) => y.k === x.k))) ||
+            (e.kind === "wins" && e.t === b.t) ||
             (e.kind === "award" && b.prize === e.prize) ||
             (e.kind === "record" && e.stat === b.stat) ||
             (e.kind === "score" && e.game === b.game))) ||
@@ -290,12 +348,12 @@ export function validate(d, e) {
             d.players[b.id]?.pos === "QB" &&
             e.t === b.t) ||
           (same &&
-            ((plays(e) && plays(b) && e.t !== b.t) ||
+            ((bound(e) && bound(b) && e.t !== b.t) ||
               (["trade", "sign"].includes(e.kind) &&
-                plays(b) &&
+                bound(b) &&
                 b.t !== e.to) ||
               (["trade", "sign"].includes(b.kind) &&
-                plays(e) &&
+                bound(e) &&
                 e.t !== b.to) ||
               (["elite", "decline"].includes(e.kind) &&
                 ["elite", "decline"].includes(b.kind)))))) ||
@@ -304,6 +362,21 @@ export function validate(d, e) {
           unavailable(b, e) ||
           retirement(e, b) ||
           retirement(b, e))) ||
+      (overlap &&
+        [
+          [e, b],
+          [b, e],
+        ].some(
+          ([a, z]) =>
+            (a.kind === "record" &&
+              z.kind === "stats" &&
+              same &&
+              z.goals.some((x) => x.k === a.stat)) ||
+            (a.kind === "champ" &&
+              z.kind === "wins" &&
+              a.t === z.t &&
+              z.n < 11),
+        )) ||
       e.picks?.some((k) => b.picks?.includes(k)) ||
       (overlap &&
         [e, b].some(
@@ -538,6 +611,7 @@ function apply(d, e) {
 }
 function promote(d, e) {
   const p = d.players[e.id];
+  if (e.kind === "stats" && p.t) e.t = p.t;
   if (!p.t || p.t !== e.t) move(d, p, e.t);
   p.status = "ACT";
   p.rank = 1;
@@ -640,9 +714,12 @@ export function goals(d, g) {
           ((x.home === final && x.hs > x.as) ||
             (x.away === final && x.as > x.hs)),
       ).length < 12);
-  const win = chase
-    ? final
-    : playerGoals.find((e) => e.prize === "MVP" && g.week % 4 !== 0)?.t;
+  const record = g.week <= 18 && winPlan(d, g, a);
+  const win = record
+    ? record
+    : chase
+      ? final
+      : playerGoals.find((e) => e.prize === "MVP" && g.week % 4 !== 0)?.t;
   return { win, key, playerGoals };
 }
 export function production(d, g, goals) {
@@ -663,6 +740,15 @@ export function production(d, g, goals) {
       e.stat ||
       { QB: "pass", RB: "ry", WR: "yards", TE: "yards", DL: "sack" }[p.pos];
     if (!stat) continue;
+    if (
+      locks(d).some(
+        (x) =>
+          x.kind === "stats" &&
+          x.id === e.id &&
+          x.goals.some((y) => y.k === stat),
+      )
+    )
+      continue;
     const target = e.stat
       ? Math.max(
           records[stat][0],

@@ -43,7 +43,7 @@ export const templates = [
   ["record", /\b(?:record|all time leader)\b/],
   ["ap", /\ball pro\b/],
   ["pro", /\bpro bowl(?:er)?\b/],
-  ["champ", /\b(?:super bowl|lombardi|sb)\b/],
+  ["champ", /\b(?:super bowl|lombardi|sb|championship)\b/],
   ["starter", /\b(?:starter|starts?|starting|qb1|rb1|wr1)\b/],
   ["decline", /\b(?:falls? off|busts?|declines?|regresses?)\b/],
   ["elite", /\b(?:elite|breaks? out|breakout|superstar|plays? great)\b/],
@@ -79,9 +79,10 @@ export const aliases = {
   "dak prescott": ["dak"],
 };
 export const examples = [
+  "Jordan Addison has 1,300 receiving yards, 15 touchdowns and wins Offensive Player of the Year",
+  "Saquon Barkley rushes for 2,000 yards next season",
+  "The Vikings go 14-3 and win the Super Bowl",
   "Joe Burrow wins MVP in 2028 and JJ McCarthy wins MVP in 2029",
   "Burrow gets traded to the Vikings for 3 firsts this offseason",
-  "Kedon Slovis starts for Arizona for 10 seasons",
   "Justin Jefferson breaks the receiving yards record in 2028",
-  "The Vikes win the Super Bowl in 2029",
 ];

@@ -4,6 +4,9 @@ import { examples } from "./templates.mjs";
 import { candidates, requestHelper, endpoint } from "./helper.mjs";
 import { yearOf } from "./finance.mjs";
 import { describe, kinds, validate } from "./control.mjs";
+import { goalText } from "./stat-goals.mjs";
+import { modify } from "./timeline.mjs";
+import { T } from "./standings.mjs";
 const esc = (x) =>
   String(x ?? "")
     .replaceAll("&", "&amp;")
@@ -35,14 +38,83 @@ function draft(d) {
     drafts.set(key, { text: "", answers: {}, list: [], edit: null });
   return drafts.get(key);
 }
-export function masterBox(d) {
+// The saved event in plain words.
+export function sentenceFor(d, e) {
+  const p = d.players[e.id],
+    name = p?.name || (e.ref ? "The rookie" : ""),
+    team = (t) => (T[t] ? "The " + T[t].name : t);
+  if (e.kind === "stats") return name + ": " + goalText(e);
+  if (e.kind === "wins") return team(e.t) + " finish " + e.n + "–" + (17 - e.n);
+  if (e.kind === "champ") return team(e.t) + " win the Super Bowl";
+  if (e.kind === "award" && name) return name + " wins " + e.prize;
+  if (e.kind === "pro") return name + " makes the Pro Bowl";
+  if (e.kind === "ap") return name + " makes first-team All-Pro";
+  if (e.kind === "retire") return name + " retires";
+  if (e.kind === "injury")
+    return (
+      name +
+      " is out " +
+      e.weeks +
+      " weeks" +
+      (e.injury === "Undisclosed" ? "" : " · " + e.injury)
+    );
+  return describe(d, e);
+}
+const moment = (e) =>
+  ["stats", "wins", "award", "pro", "ap", "champ", "record"].includes(e.kind)
+    ? e.year +
+      (e.duration > 1 ? "–" + (e.year + e.duration - 1) : "") +
+      " season"
+    : e.now
+      ? "Right now"
+      : e.year + (e.week ? " · Week " + e.week : " · Offseason");
+const who = (d, e) => {
+  const p = d.players[e.id];
+  return p ? p.role + " · " + (T[p.t] ? T[p.t].name : p.status) : "";
+};
+function doneNote(d, done) {
+  if (!done) return "";
+  const later = done.list.filter((e) => e.year > d.year);
+  const ahead = done.list.some((e) => e.year === d.year) && d.current < 22;
+  const year = later.length ? Math.max(...later.map((e) => e.year)) : d.year;
+  const over = !later.length && !ahead;
   return (
-    '<section class="master"><div class="masterTitle"><label for="sentence">Master AI Box</label><a href="#events">Events & locks →</a></div><form id="quick"><textarea rows="2" id="sentence" maxlength="700" required autocomplete="off" aria-label="Describe an NFL scenario" aria-controls="matches" placeholder="Joe Burrow wins MVP in 2028 and JJ McCarthy wins MVP in 2029">' +
-    esc(draft(d).text) +
-    '</textarea><button class="primary">Review →</button></form><div id="matches" aria-label="Suggestions"></div><div class="masterTools">' +
-    button("guide", "Build it step by step") +
-    button("templates", "Examples") +
-    '<small>Local parser</small></div><div id="assist" aria-live="polite"></div><div id="review" aria-live="polite"></div></section>'
+    '<div class="masterDone"><strong>' +
+    (over ? "That’s in the books" : "Done. It’s set") +
+    "</strong><ul>" +
+    done.list
+      .map(
+        (e) =>
+          "<li>" +
+          (d.players[e.id]
+            ? '<a href="#player/' + esc(e.id) + '">'
+            : "<span>") +
+          esc(sentenceFor(d, e)) +
+          (d.players[e.id] ? "</a>" : "</span>") +
+          " <small>" +
+          esc(moment(e)) +
+          "</small></li>",
+      )
+      .join("") +
+    '</ul><div class="actions">' +
+    (over || year - d.year > 10
+      ? ""
+      : button("play", "Play through the " + year + " season", year, true)) +
+    button("undo", "Undo") +
+    "</div></div>"
+  );
+}
+export function masterBox(d) {
+  const v = draft(d);
+  return (
+    '<section class="master"><div class="masterTitle"><label for="sentence">Master AI Box</label><a href="#events">Everything you’ve set →</a></div><form id="quick"><textarea rows="2" id="sentence" maxlength="700" required autocomplete="off" aria-label="Describe what you want to happen" aria-controls="matches" placeholder="Type what you want to happen, like “Saquon Barkley rushes for 2,000 yards next season”">' +
+    esc(v.text) +
+    '</textarea><button class="primary">Make it happen</button></form><div id="matches" aria-label="Suggestions"></div><div id="assist" aria-live="polite"></div><div id="review" aria-live="polite">' +
+    doneNote(d, v.done) +
+    '</div><div class="masterTools">' +
+    button("templates", "Show examples") +
+    button("guide", "Pick from a list instead") +
+    "</div></section>"
   );
 }
 export function takeEdit(d) {
@@ -71,6 +143,7 @@ export function saveDraftEdit(d, index, e) {
     e.ref = ref;
   }
   v.list[index] = e;
+  v.edited = true;
   location.hash = "master";
 }
 export function reviewIssues(d, list) {
@@ -105,42 +178,62 @@ export function bindMaster(d, api) {
       "events/" + e.kind + "/" + (e.ref ? "rookie" : e.id || e.t || "");
   }
   function cards() {
+    if (!v.list.length) {
+      if (!v.done) review.innerHTML = "";
+      return;
+    }
     const issues = reviewIssues(d, v.list);
-    review.innerHTML = !v.list.length
-      ? ""
-      : '<div class="previewTitle"><strong>Review ' +
-        v.list.length +
-        (v.list.length === 1 ? " event" : " events") +
-        "</strong><small>Pending confirmation</small></div>" +
-        v.list
-          .map(
-            (e, i) =>
-              '<article class="scenario"><div class="scenarioCopy"><small>' +
-              (i + 1) +
-              " / " +
-              (e.now
-                ? "Now"
-                : esc(e.year) +
-                  (e.week ? " · Week " + esc(e.week) : " · Offseason")) +
-              "</small><h3>" +
-              esc(describe(d, e)) +
-              "</h3>" +
-              (e.t && e.id ? "<p>Team · " + esc(e.t) + "</p>" : "") +
-              (issues[i] ? '<p class="warn">' + esc(issues[i]) + "</p>" : "") +
-              '</div><div class="actions">' +
-              button("edit", "Edit", i) +
-              button("remove", "Remove", i) +
-              (issues[i]
-                ? ""
-                : '<button type="button" class="primary" data-desk="confirm" data-master="commit" value="' +
-                  i +
-                  '">Confirm</button>') +
-              "</div></article>",
-          )
-          .join("") +
-        (v.list.length > 1 && !issues.some(Boolean)
-          ? button("all", "Confirm all " + v.list.length + " events", "", true)
-          : "");
+    review.innerHTML =
+      '<div class="previewTitle"><strong>' +
+      (issues.some(Boolean) ? "One thing to fix" : "Here’s what I’ll do") +
+      "</strong></div>" +
+      v.list
+        .map((e, i) => {
+          const c = e.hint?.choice;
+          return (
+            '<article class="scenario"><div class="scenarioCopy"><h3>' +
+            esc(sentenceFor(d, e)) +
+            "</h3><p><b>" +
+            esc(moment(e)) +
+            "</b>" +
+            (who(d, e) ? " · " + esc(who(d, e)) : "") +
+            "</p>" +
+            (e.hint?.moved
+              ? '<p class="muted">There isn’t enough of ' +
+                esc(d.year) +
+                " left, so this is set for next season.</p>"
+              : "") +
+            (c
+              ? '<label class="muted">Not the right player? <select data-who="' +
+                esc(c.key) +
+                '">' +
+                c.options
+                  .map(
+                    (o) =>
+                      '<option value="' +
+                      esc(o.value) +
+                      '"' +
+                      (o.value === e.id ? " selected" : "") +
+                      ">" +
+                      esc(o.label) +
+                      "</option>",
+                  )
+                  .join("") +
+                "</select></label>"
+              : "") +
+            (issues[i] ? '<p class="warn">' + esc(issues[i]) + "</p>" : "") +
+            '</div><div class="actions">' +
+            button("edit", "Change details", i) +
+            (v.list.length > 1 ? button("remove", "Remove", i) : "") +
+            "</div></article>"
+          );
+        })
+        .join("");
+    for (const el of review.querySelectorAll("[data-who]"))
+      el.onchange = () => {
+        v.answers[el.dataset.who] = el.value;
+        read();
+      };
   }
   function clear() {
     matches.innerHTML = "";
@@ -164,10 +257,13 @@ export function bindMaster(d, api) {
     update();
     clear();
   }
+  let timer;
   function update() {
     v.answers = {};
     v.text = input.value;
     v.list = [];
+    v.done = null;
+    v.edited = false;
     help.textContent = "";
     review.textContent = "";
     selected = -1;
@@ -175,6 +271,11 @@ export function bindMaster(d, api) {
     matches.innerHTML = choices
       .map((x, i) => button("complete", x.label, i))
       .join("");
+    // Show the plan while typing. Problems wait until the button is pressed.
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (input.isConnected && input.value.trim()) read(true);
+    }, 350);
   }
   input.oninput = update;
   input.onkeydown = (ev) => {
@@ -191,16 +292,18 @@ export function bindMaster(d, api) {
     } else if (ev.key === "Enter" && selected >= 0) {
       ev.preventDefault();
       complete(selected);
-    } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+    } else if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing) {
       ev.preventDefault();
       quick.requestSubmit();
     }
   };
-  function parse() {
-    clear();
+  // Returns true when the text was understood in full.
+  function read(quiet = false) {
+    clearTimeout(timer);
     help.textContent = "";
     review.textContent = "";
     v.list = [];
+    v.edited = false;
     try {
       v.list = parseCommands(d, input.value, v.answers);
       const complete = v.list.find(
@@ -208,14 +311,17 @@ export function bindMaster(d, api) {
           e.kind === "score" && d.games.some((g) => g.id === e.game && g.box),
       );
       if (complete) {
-        if (v.list.length > 1)
-          throw Error("Review a completed game separately from other locks.");
+        const alone = v.list.length === 1;
         v.list = [];
+        if (quiet) return false;
+        if (!alone)
+          throw Error("Change a finished game by itself, then add the rest.");
         location.hash =
           "editbox/" + complete.game + "/" + complete.as + "-" + complete.hs;
-        return;
+        return false;
       }
       cards();
+      return true;
     } catch (e) {
       if (e instanceof Clarify) {
         help.innerHTML =
@@ -227,30 +333,43 @@ export function bindMaster(d, api) {
         $("#resolve").onchange = (ev) => {
           if (ev.target.value) {
             v.answers[e.key] = ev.target.value;
-            parse();
+            read();
           }
         };
-      } else {
+      } else if (!quiet) {
         helper = candidates(d, input.value);
-        help.textContent = e.message + " ";
+        help.innerHTML = '<p class="masterError">' + esc(e.message) + "</p>";
         if (endpoint && helper.safe)
           help.insertAdjacentHTML(
             "beforeend",
             "<p>The free AI helper will receive this sentence, the simulation date and matching football names. The provider may use requests to improve its products.</p>" +
               button("ask", "Try free AI helper"),
           );
-        else
-          help.insertAdjacentHTML(
-            "beforeend",
-            button("guide", "Build it step by step"),
-          );
       }
+      return false;
     }
-    (v.list.length ? review : help).scrollIntoView({ block: "nearest" });
+  }
+  function apply() {
+    const edits = v.list.slice();
+    if (!edits.length || reviewIssues(d, edits).some(Boolean)) {
+      review.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const text = input.value;
+    api.batch(edits, location.hash.slice(1) || "home", () => {
+      v.done = { list: edits, text };
+      v.list = [];
+      v.answers = {};
+      v.text = "";
+      v.edited = false;
+    });
   }
   quick.onsubmit = (ev) => {
     ev.preventDefault();
-    if (!api.busy()) parse();
+    if (api.busy()) return;
+    clear();
+    if (v.edited || read()) apply();
+    else help.scrollIntoView({ block: "nearest" });
   };
   function guide() {
     clear();
@@ -277,8 +396,9 @@ export function bindMaster(d, api) {
         category.value === "coach"
           ? ["coach", "fire"]
           : category.value === "team"
-            ? ["champ", "draft", "pick"]
+            ? ["wins", "champ", "draft", "pick"]
             : [
+                "stats",
                 "award",
                 "starter",
                 "trade",
@@ -332,7 +452,8 @@ export function bindMaster(d, api) {
     if (act === "example") {
       input.value = examples[i];
       update();
-      parse();
+      clear();
+      read();
     }
     if (act === "ask") {
       const text = input.value;
@@ -341,8 +462,9 @@ export function bindMaster(d, api) {
         const events = await requestHelper(d, helper);
         if (input.isConnected && input.value === text) {
           v.list = events;
+          v.edited = true;
           help.textContent =
-            "AI suggestion · Verify the names and dates before confirming.";
+            "AI suggestion · Check the names and dates, then press Make it happen.";
           cards();
         }
       } catch (err) {
@@ -389,23 +511,26 @@ export function bindMaster(d, api) {
     if (act === "edit") edit(i);
     if (act === "remove") {
       v.list.splice(i, 1);
+      v.edited = true;
+      review.textContent = "";
       cards();
     }
-    if (act === "commit" || act === "all") {
-      const edits = act === "commit" ? [v.list[i]] : v.list.slice();
-      const issue = reviewIssues(d, edits).find(Boolean);
-      if (issue) {
-        help.textContent = issue;
-        return;
-      }
-      const remaining =
-        act === "commit" ? v.list.filter((x, n) => n !== i) : [];
-      api.batch(edits, remaining.length ? "master" : "events", () => {
-        v.list = remaining;
-        v.answers = {};
-        if (!remaining.length) v.text = "";
-      });
+    if (act === "undo") {
+      let u = d.universe;
+      for (const e of v.done.list) u = modify(u, "undo");
+      v.text = v.done.text;
+      v.done = null;
+      api.rebuild(u, null, location.hash.slice(1) || "home");
     }
+    if (act === "play")
+      api.run(
+        i === d.year
+          ? { to: 22, destination: location.hash.slice(1) || "home" }
+          : {
+              years: i - d.year,
+              destination: location.hash.slice(1) || "home",
+            },
+      );
   };
   cards();
 }

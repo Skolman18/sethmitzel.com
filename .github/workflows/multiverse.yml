@@ -25,6 +25,7 @@ jobs:
       - run: node nfl-multiverse/multiyear.test.mjs
       - run: node nfl-multiverse/control.test.mjs
       - run: node nfl-multiverse/phase5.test.mjs
+      - run: node nfl-multiverse/goals.test.mjs
       - run: node nfl-multiverse/phase6.test.mjs
       - run: node nfl-multiverse/phase7.test.mjs
       - run: node nfl-multiverse/realism.test.mjs

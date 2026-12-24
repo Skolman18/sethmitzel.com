@@ -11,8 +11,10 @@ import {
   goals,
   fillDepth,
   seasonGoal,
+  locks,
 } from "./control.mjs";
 import { winner } from "./honors.mjs";
+import { closeness, gameGoals, reachGoals } from "./stat-goals.mjs";
 import { standings } from "./standings.mjs";
 import { tradeWindow } from "./transactions.mjs";
 import { healthWeek } from "./careers.mjs";
@@ -486,6 +488,7 @@ export function advance(d, to, progress = () => {}) {
     }
     for (const g of d.games.filter((g) => g.week === w && g.hs == null)) {
       const plan = d.locks?.length ? goals(d, g) : {};
+      const stats = d.locks?.length ? gameGoals(d, g, locks(d)) : [];
       const pick = prediction(d, g);
       if (pick && !plan.key) {
         if (pick.as != null || pick.win === "Tie")
@@ -505,9 +508,14 @@ export function advance(d, to, progress = () => {}) {
           d.week,
           plan.key,
         );
-        if ((!plan.win && !plan.playerGoals?.length) || plan.key) break;
+        if (
+          (!plan.win && !plan.playerGoals?.length && !stats.length) ||
+          plan.key
+        )
+          break;
         const score =
           (plan.win && winner(g) !== plan.win ? -1e6 : 0) +
+          (stats.length ? closeness(g, stats) : 0) +
           (plan.playerGoals || []).reduce((v, e) => {
             const l = g.box[e.t].lines[e.id] || {};
             return (
@@ -527,6 +535,7 @@ export function advance(d, to, progress = () => {}) {
       } while (
         attempt < 80 &&
         ((plan.win && best < 0) ||
+          (stats.length && attempt < 12) ||
           (plan.playerGoals?.length && attempt < 2 && g.week % 2 === 0))
       );
       if (selected) {
@@ -547,6 +556,7 @@ export function advance(d, to, progress = () => {}) {
         g.forced = true;
       }
       if (plan.playerGoals?.length) production(d, g, plan.playerGoals);
+      if (stats.length) reachGoals(d, g, stats, !!plan.key, plan.win);
     }
     correctWeek(d, w);
     const champion = seasonGoal(d);
