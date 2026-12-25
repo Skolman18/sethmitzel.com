@@ -142,7 +142,7 @@
 .pp-col .pp-col-body { flex: 1; }
 .pp-sb h3 { color: var(--navy); }
 .pp-sb .pp-col-body { justify-content: center; }
-.pp-match { background: var(--white); border: 1px solid #e1e4ea; border-radius: 12px; overflow: hidden; position: relative; }
+.pp-match { background: var(--white); border: 1px solid #e1e4ea; border-radius: 12px; overflow: hidden; position: relative; container-type: inline-size; }
 .pp-mlabel { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); padding: 5px 10px 0; }
 .pp-bye { background: transparent; border-style: dashed; }
 .pp-bt {
@@ -157,8 +157,11 @@ button.pp-bt:hover:not(:disabled) { background: var(--mist); }
 .pp-bt.win::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--tc); }
 .pp-bt.lose { opacity: .4; }
 .pp-bseed { width: 12px; font: 600 .8rem/1 var(--display); color: var(--quiet); text-align: right; flex: 0 0 auto; }
-.pp-bname { font-size: .88rem; font-weight: 650; line-height: 1.15; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.pp-bname.long { font-size: .8rem; }
+/* names stay on one line: the text shrinks to the room left in the box (--ems = widest name at that length) */
+.pp-bname { --max: .88rem; --ems: 5.4; --used: 76px; font-size: min(var(--max), calc((100cqi - var(--used)) / var(--ems))); font-weight: 650; line-height: 1.15; flex: 1; min-width: 0; white-space: nowrap; }
+.pp-bname.long { --max: .8rem; --ems: 6.6; }
+.pp-bt:has(.pp-score) { gap: 5px; padding-left: 6px; padding-right: 6px; }
+.pp-bt:has(.pp-score) .pp-bname { --used: 90px; }
 .pp-bt .pp-score { font-size: 1rem; min-width: 1.4em; }
 .pp-champ {
   display: flex; align-items: center; gap: 10px; justify-content: center; text-align: left;
@@ -169,6 +172,9 @@ button.pp-bt:hover:not(:disabled) { background: var(--mist); }
 .pp-champ b { font-family: var(--display); font-weight: 500; font-size: 1.05rem; color: var(--slate); }
 .pp-champ.on { background: var(--navy); border: 0; color: #c9d2ea; }
 .pp-champ.on b { color: var(--white); font-size: 1.15rem; }
+/* narrow box in the seven-column layout: shrink so "Philadelphia" and "Commanders" fit */
+.pp-sb .pp-col-body { container-type: inline-size; }
+@media (min-width: 1360px) { .pp-champ.on b { font-size: min(1.15rem, calc((100cqi - 84px) / 5.9)); } }
 
 /* Bottom tabs */
 .pp-bottom { margin-top: clamp(36px, 5vw, 56px); border-top: 1px solid var(--navy); padding-top: 18px; }
@@ -213,7 +219,7 @@ button.pp-bt:hover:not(:disabled) { background: var(--mist); }
 .pp-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* Responsive */
-@media (max-width: 1180px) {
+@media (max-width: 1359px) {
   .pp-bracket { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pp-afc-wc { order: 1; } .pp-afc-dv { order: 2; } .pp-afc-cg { order: 3; }
   .pp-nfc-wc { order: 4; } .pp-nfc-dv { order: 5; } .pp-nfc-cg { order: 6; }
@@ -522,8 +528,8 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
   .pp-bracket > .pp-sb { flex-basis: 170px; max-width: none; grid-column: auto; }
   .pp-col h3 { font-size: .6rem; }
   .pp-bt { padding: 5px 6px; gap: 5px; }
-  .pp-bname { font-size: .76rem; }
-  .pp-bname.long { font-size: .66rem; }
+  .pp-bname { --max: .76rem; }
+  .pp-bname.long { --max: .66rem; }
   .pp-champ { padding: 8px; }
   .pp-champ b { font-size: .9rem; }
 
@@ -689,8 +695,8 @@ input.pp-sc:focus { outline: 2px solid var(--blue); outline-offset: 0; backgroun
   .pp-sb .pp-col-body { grid-template-columns: 1fr; }
   .pp-match { border-color: #d6dbe4; }
   .pp-bt { padding: 8px 8px; gap: 6px; }
-  .pp-bname { font-size: .82rem; }
-  .pp-bname.long { font-size: .72rem; }
+  .pp-bname { --max: .82rem; }
+  .pp-bname.long { --max: .72rem; }
   .pp-bye { grid-column: auto; }
   .pp-champ { padding: 12px; }
   .pp-champ b { font-size: 1rem; }

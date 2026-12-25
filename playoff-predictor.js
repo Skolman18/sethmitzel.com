@@ -752,7 +752,7 @@
     const col = (cls, title, inner) => `<div class="pp-col ${cls}"><h3>${title}</h3><div class="pp-col-body">${inner}</div></div>`;
     const confCols = c => {
       const x = b[c];
-      const bye = x.byes.map((a, i) => `<div class="pp-match pp-bye"><span class="pp-mlabel">Bye</span><div class="pp-bt"><span class="pp-bseed">${i + 1}</span>${badge(a, 'sm')}<span class="pp-bname">${esc(T[a].name)}</span></div></div>`).join('');
+      const bye = x.byes.map((a, i) => `<div class="pp-match pp-bye"><span class="pp-mlabel">Bye</span><div class="pp-bt"><span class="pp-bseed">${i + 1}</span>${badge(a, 'sm')}<span class="pp-bname${T[a].name.length > 8 ? ' long' : ''}">${esc(T[a].name)}</span></div></div>`).join('');
       return {
         wc: col(`pp-${c.toLowerCase()}-wc`, `${c} Wild Card`, bye + x.wc.map(g => matchCard(g, b)).join('')),
         dv: col(`pp-${c.toLowerCase()}-dv`, `${c} Divisional`, x.dv.map(g => matchCard(g, b)).join('')),
@@ -898,6 +898,7 @@
     for (const t in TAVG) {
       const n = TAVG[t].g.size || 1;
       TAVG[t] = Object.fromEntries(SK.map((k, i) => [k, TAVG[t].sum[i] / n]));
+      TAVG[t].games = n;
       TAVG[t].ypc = TAVG[t].cmp ? TAVG[t].py / TAVG[t].cmp : 10.8;
       TAVG[t].ypr = TAVG[t].car ? TAVG[t].ry / TAVG[t].car : 4.3;
     }
@@ -999,6 +1000,14 @@
     const grp = p => PS.players[p][2], pos = p => PS.players[p][1];
     const dr = p => (RSP[p] ? RSP[p].drank : 9);
     const dpos = p => (RSP[p] ? RSP[p].dpos : '');
+    // Fullbacks block. Ratings built from a few games lean on the norm for regular running backs, which would hand
+    // them 10 carries a game, so use what they've really done per team game this season instead.
+    const tg = (TAVG[t] || {}).games || 0;
+    const real = (p, k) => (PROF[p] && tg ? PROF[p].sum[SI[k]] / tg : 0);
+    const isFB = p => (dpos(p) === 'FB' || (!dpos(p) && pos(p) === 'FB')) && real(p, 'car') < 3;
+    const fbs = pool.filter(isFB);
+    fbs.forEach(p => { for (const k of ['car', 'ry', 'rtd', 'tgt', 'rec', 'wy', 'wtd']) A[p][k] = real(p, k); });
+    const fbCar = Object.fromEntries(fbs.map(p => [p, (real(p, 'car') * tg + 1) / (tg + 4)]));   // about one carry a season if he has none
     // starting QB: highest on the depth chart who can play
     const qbs = pool.filter(p => pos(p) === 'QB' || grp(p) === 'QB').sort((a, b) => dr(a) - dr(b) || A[b].att - A[a].att);
     const qb = qbs[0];
@@ -1007,9 +1016,9 @@
     // current roles from the depth chart (two-deep on defense); players without a depth spot need recent snaps
     const recent = recentFor(t);
     const inRole = (p, lim) => (RSP[p] && RSP[p].dpos ? dr(p) <= lim : recent.has(p));
-    const rbs = pool.filter(p => ['RB', 'FB'].includes(pos(p)) && inRole(p, 3));
+    const rbs = pool.filter(p => ['RB', 'FB'].includes(pos(p)) && !isFB(p) && inRole(p, 3));
     rbs.forEach(p => { if (!A[p].car && dr(p) <= 2) Object.assign(A[p], { car: lg.RB.car / dr(p), ry: lg.RB.ry / dr(p), tgt: 1.5, rec: 1.1, wy: 8 }); });
-    const rushers = [...rbs.filter(p => A[p].car >= 1 || dr(p) <= 2), ...pool.filter(p => !['RB', 'FB', 'QB'].includes(pos(p)) && A[p].car >= 1.5)]
+    const rushers = [...rbs.filter(p => A[p].car >= 1 || dr(p) <= 2), ...pool.filter(p => !['RB', 'FB', 'QB'].includes(pos(p)) && !isFB(p) && A[p].car >= 1.5)]
       .sort((a, b) => A[b].car - A[a].car).slice(0, 4);
     const pass = pool.filter(p => (pos(p) === 'WR' && inRole(p, 5)) || (pos(p) === 'TE' && inRole(p, 2)) || (['RB', 'FB'].includes(pos(p)) && inRole(p, 2)));
     pass.forEach(p => { if (!A[p].tgt && ((pos(p) === 'WR' && dr(p) <= 3) || (pos(p) === 'TE' && dr(p) <= 1))) Object.assign(A[p], pos(p) === 'WR' ? { tgt: lg.WR.tgt * (4 - dr(p)) / 2, rec: lg.WR.rec, wy: lg.WR.wy } : lg.TE); });
@@ -1034,7 +1043,7 @@
       });
     }
     const E = {};
-    for (const p of new Set([...recv, ...rushers])) {
+    for (const p of new Set([...recv, ...rushers, ...fbs])) {
       if (RT[p]) {
         const e = RT[p].e;
         E[p] = { ypr: e[9] > 0.05 ? e[11] / e[9] : 9, ypc: e[6] > 0.05 ? e[7] / e[6] : 4.3, cr: e[10] > 0.05 ? e[9] / e[10] : 0.65 };
@@ -1046,7 +1055,7 @@
       const cr0 = pos(p) === 'RB' ? 0.78 : pos(p) === 'TE' ? 0.7 : 0.63;
       E[p] = { ypr: (sm[SI.wy] + 25 * ypr0) / (sm[SI.rec] + 25), ypc: (sm[SI.ry] + 60 * ypc0) / (sm[SI.car] + 60), cr: (sm[SI.rec] + 30 * cr0) / (sm[SI.tgt] + 30) };
     }
-    const role = { qb, backupQB: qb != null && starterQB != null && qb !== starterQB, rushers, recv, def, A, W, E };
+    const role = { qb, backupQB: qb != null && starterQB != null && qb !== starterQB, rushers, fbs, fbCar, recv, def, A, W, E };
     roleCache.set(key, role);
     return role;
   }
@@ -1154,7 +1163,11 @@
     // rushing: the QB's scrambles count too
     const rushers = [...new Set([...(R.qb != null && A[R.qb].car > 0.5 ? [R.qb] : []), ...R.rushers])];
     if (rushers.length) {
-      const cars = split(car, rushers.map(p => Math.pow(R.W.car[p] != null ? R.W.car[p] : Math.max(0.02, A[p].car / 30), TUNE.carPow) * (p === R.qb ? 1.25 : 1) * gamma(rng, 4)));
+      // a fullback gets the odd carry; everyone else splits the rest
+      let left = car;
+      const fbCars = R.fbs.map(p => { const n = Math.min(left, 4, poisson(rng, R.fbCar[p])); left -= n; return n; });
+      const cars = split(left, rushers.map(p => Math.pow(R.W.car[p] != null ? R.W.car[p] : Math.max(0.02, A[p].car / 30), TUNE.carPow) * (p === R.qb ? 1.25 : 1) * gamma(rng, 4)));
+      rushers.push(...R.fbs); cars.push(...fbCars);
       const yw = rushers.map((p, i) => cars[i] * (R.E[p] ? R.E[p].ypc : 4.3) * gamma(rng, 2));
       const yds = ry >= 0 ? split(ry, yw) : split(-ry, yw).map(x => -x);
       rushers.forEach((p, i) => { if (cars[i] > 0) { const r = row(p); r[SI.car] = cars[i]; r[SI.ry] = yds[i]; } });
