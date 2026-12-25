@@ -29,7 +29,7 @@ export const kinds = {
   stats: "Season stat totals",
   wins: "Season record",
   starter: "Make starter",
-  draft: "Draft by position",
+  draft: "Draft a player",
   trade: "Trade builder",
   rating: "Edit player & ratings",
   injury: "Injure",
@@ -97,14 +97,24 @@ export function describe(d, e) {
   const p = d.players[e.id],
     name = teamOnly(e)
       ? e.t
-      : p?.name || (e.ref ? e.ref.split("/").join(" · ") + " rookie" : e.id);
+      : p?.name ||
+        e.name ||
+        (e.ref ? e.ref.split("/").join(" · ") + " rookie" : e.id);
   return [
     name,
     kinds[e.kind],
     e.prize,
     e.goals && goalText(e),
     e.kind === "wins" && e.n + "–" + (17 - e.n),
-    e.kind === "draft" && "Round " + e.round + " · " + e.pos,
+    e.kind === "draft" &&
+      (e.prospect
+        ? [
+            e.name + " · " + e.pos,
+            e.overall ? "Pick " + e.overall : e.round && "Round " + e.round,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+        : "Round " + e.round + " · " + e.pos),
     e.kind === "sign" &&
       e.length +
         " years · $" +
@@ -139,12 +149,47 @@ export function validate(d, e) {
     e.kind !== "draft" &&
     d.locks?.find((l) => l.kind === "draft" && l.ref === e.ref);
   const p =
-      d.players[e.id] || (plan && { id: plan.ref, t: plan.t, pos: plan.pos }),
+      d.players[e.id] ||
+      (plan && {
+        id: plan.ref,
+        t: plan.t,
+        pos: plan.pos,
+        name: plan.name,
+        year: plan.year,
+      }),
     y = yearOf(d);
   if (e.kind === "draft") {
     check(e.year > d.year && e.week === 0 && !e.now, "Choose a future draft.");
-    num(e.round, 1, 7);
+    if (!e.prospect || e.round != null) num(e.round, 1, 7);
     check(Object.hasOwn(slots, e.pos), "Choose a position.");
+  }
+  if (e.kind === "draft" && e.prospect) {
+    // A named player. The club trades up when it has no suitable pick.
+    check(
+      typeof e.prospect === "string" && typeof e.name === "string" && e.name,
+      "Choose a prospect.",
+    );
+    if (e.overall != null) num(e.overall, 1, 260);
+    e.ref = e.prospect;
+    check(!d.players[e.prospect], e.name + " is already in the NFL.");
+    check(
+      d.off?.year !== e.year ||
+        !d.off.board ||
+        d.off.board.some((x) => x.id === e.prospect),
+      e.name + " isn’t in the " + e.year + " draft class.",
+    );
+    for (const l of d.locks || [])
+      if (l.kind === "draft" && l.prospect && !l.done) {
+        check(
+          l.prospect !== e.prospect,
+          e.name + " is already set to be drafted by " + l.t + ".",
+        );
+        check(
+          !e.overall || l.year !== e.year || l.overall !== e.overall,
+          "Pick " + e.overall + " is already set for " + l.name + ".",
+        );
+      }
+  } else if (e.kind === "draft") {
     const ref = [e.year, e.t, e.round, e.pos].join("/");
     check(
       !e.ref || e.ref === ref,
@@ -155,6 +200,7 @@ export function validate(d, e) {
       !(d.locks || []).some(
         (l) =>
           l.kind === "draft" &&
+          !l.prospect &&
           l.t === e.t &&
           l.year === e.year &&
           l.round === e.round,
@@ -302,6 +348,7 @@ export function validate(d, e) {
   for (const b of d.locks || []) {
     const transfersDraftPick = (a, b) =>
       a.kind === "draft" &&
+      !a.prospect &&
       b.picks?.some(
         (key) =>
           key.startsWith(a.year + "-" + a.round + "-") &&

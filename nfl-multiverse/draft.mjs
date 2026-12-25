@@ -372,6 +372,93 @@ function boardValue(x, need, slot) {
     (["G", "C", "FS", "SS"].includes(x.role) ? 1.5 * early : 0)
   );
 }
+// Give each requested player a pick: the club's own pick closest to where he
+// is ranked, or a trade up when it has none that makes sense.
+function seat(d, f, board, requests) {
+  const wanted = requests
+    .filter((e) => e.prospect)
+    .map((e) => ({ e, x: board.find((x) => x.id === e.prospect) }));
+  if (!wanted.length) return;
+  for (const { e, x } of wanted)
+    if (!x)
+      throw Error(
+        e.name +
+          " isn’t in the " +
+          f.year +
+          " draft class. Remove that draft event under Everything you’ve set.",
+      );
+  const used = new Set();
+  for (const e of requests)
+    if (!e.prospect)
+      used.add(
+        f.order.find((s) => !s.id && s.t === e.t && s.round === e.round)?.pick,
+      );
+  const open = (e, s) =>
+    !s.id &&
+    !used.has(s.pick) &&
+    (e.overall ? s.pick === e.overall : !e.round || s.round === e.round);
+  const rank = (x) => x.consensus || x.rank;
+  // Exact picks and rounds first, then the best players.
+  const strict = (e) => (e.overall ? 0 : e.round ? 1 : 2);
+  wanted.sort((a, b) => strict(a.e) - strict(b.e) || rank(a.x) - rank(b.x));
+  for (const { e } of wanted) {
+    const s = f.order.find((s) => s.pick === e.slot);
+    if (s && !s.id && s.t === e.t) used.add(s.pick);
+    else delete e.slot;
+  }
+  for (const { e, x } of wanted) {
+    if (e.slot) continue;
+    const gap = (s) => Math.abs(Math.log((s.pick + 6) / (rank(x) + 6)));
+    const best = (list) => list.sort((a, b) => gap(a) - gap(b))[0];
+    let s = best(f.order.filter((s) => s.t === e.t && open(e, s)));
+    if (!s || (!e.overall && !e.round && s.pick > rank(x) + 40)) {
+      const all = f.order.filter((s) => open(e, s));
+      const up =
+        best(all) || best(f.order.filter((s) => !s.id && !used.has(s.pick)));
+      if (!up) throw Error("No pick is left for " + e.name + ".");
+      if (up.t !== e.t) {
+        const from = up.t;
+        const key = [1, 2, 3, 4, 5, 6, 7]
+          .filter((r) => r >= up.round)
+          .map((r) => [f.year + 1, r, e.t].join("-"))
+          .find(
+            (k) => !d.picks[k] && !d.locks.some((l) => l.picks?.includes(k)),
+          );
+        // Swap this year's next pick when the club has one to give.
+        const back = f.order.find(
+          (k) => !k.id && k.t === e.t && k.pick > up.pick && !used.has(k.pick),
+        );
+        if (back) back.t = from;
+        if (key) d.picks[key] = from;
+        up.t = e.t;
+        note(
+          d,
+          "Draft trade",
+          e.t,
+          "Moved up to #" +
+            up.pick +
+            " with " +
+            from +
+            " to draft " +
+            e.name +
+            (back ? ", sending #" + back.pick : "") +
+            (key
+              ? (back ? " and" : ", sending") +
+                " a " +
+                (f.year + 1) +
+                " round " +
+                key.split("-")[1] +
+                " pick"
+              : "") +
+            ".",
+        );
+      }
+      s = up;
+    }
+    e.slot = s.pick;
+    used.add(s.pick);
+  }
+}
 export function draft(d, limit = Infinity, manual) {
   const f = d.off;
   f.order ??= draftOrder(d);
@@ -381,10 +468,22 @@ export function draft(d, limit = Infinity, manual) {
   const requests = (d.locks || []).filter(
     (e) => e.kind === "draft" && e.year === f.year && !e.done,
   );
+  seat(d, f, board, requests);
   const reserved = (slot) =>
-    requests.find((e) => !e.done && e.t === slot.t && e.round === slot.round);
+    requests.find((e) => !e.done && e.prospect && e.slot === slot.pick) ||
+    requests.find(
+      (e) => !e.done && !e.prospect && e.t === slot.t && e.round === slot.round,
+    );
+  // Nobody else may take a player who is already spoken for.
+  const spoken = (x) =>
+    requests.find((e) => !e.done && e.prospect === x?.id && x);
+  const free = (list) =>
+    requests.some((e) => e.prospect) ? list.filter((x) => !spoken(x)) : list;
   for (const e of requests)
-    if (!f.order.some((s) => !s.id && s.t === e.t && s.round === e.round))
+    if (
+      !e.prospect &&
+      !f.order.some((s) => !s.id && s.t === e.t && s.round === e.round)
+    )
       throw Error(
         "The locked draft pick is unavailable. Review the pick transfers.",
       );
@@ -499,14 +598,30 @@ export function draft(d, limit = Infinity, manual) {
         );
       if (!settled) needs.QB = Math.max(needs.QB, 14);
     }
+    const held = manual && spoken(board.find((x) => x.id === manual));
+    if (held && held !== plan)
+      throw Error(
+        held.name +
+          " is set to go to " +
+          held.t +
+          ". Pick someone else or remove that draft event.",
+      );
+    if (plan?.prospect && manual && manual !== plan.prospect)
+      throw Error(
+        "This pick is set for " +
+          plan.name +
+          ". Take him or remove that draft event.",
+      );
     if (plan && manual && board.find((x) => x.id === manual)?.pos !== plan.pos)
       throw Error("Select a " + plan.pos + " or remove this draft lock.");
     let x =
       plan && !manual
-        ? board.find((x) => x.pos === plan.pos)
+        ? plan.prospect
+          ? board.find((x) => x.id === plan.prospect)
+          : free(board).find((x) => x.pos === plan.pos)
         : manual
           ? board.find((x) => x.id === manual)
-          : board
+          : free(board)
               .slice(0, 70)
               .map((x, i) => ({
                 x,

@@ -49,11 +49,51 @@ export const tidy = (s) =>
       "$1 $2-$3",
     )
     .replace(/&/g, " and ")
+    .replace(
+      /\b(years?)(?:,| and|, and)\s+(?=\$?\s*\d+(?:\.\d+)?\s*(?:m\b|mil|dollars))/gi,
+      "$1 ",
+    )
+    // "trade up to number 1 and take X" is a draft pick at that spot.
+    .replace(
+      /\btrad(?:e|es|ing) up(?: (?:to|for))?(?: (?:the )?(?:number |no\.? |#)?(\d{1,3}|first|second|third)(?:st|nd|rd|th)?(?: overall)?(?: pick)?)?,? (?:and|to) (?:take|draft|select|get|grab)s? ([^,;]+?)(?=$|[,;]| and )/gi,
+      (_, n, who) => "draft " + who + (n ? " number " + n + " overall" : ""),
+    )
+    .replace(
+      /\b(wins?(?: the)? super bowl(?: (?:this|next) (?:year|season)| in 20\d\d)?),? with ([\p{L}.’' -]+?) (?:as|winning|being|named)(?: the)?(?: super bowl)? mvp\b/giu,
+      "$1; $2 wins Super Bowl MVP",
+    )
+    .replace(
+      /^(.*?)([^,;]+?) los(?:e|es|ing)(?: in)? the super bowl to ([^,;]+)/i,
+      "$1$3 win the Super Bowl over $2",
+    )
+    .replace(/(^|\s)\d{1,2}[.)]\s+(?=\p{Lu})/gu, "$1; ")
+    .replace(
+      /\b(ha(?:s|ve|ving)) (?:a|the best) (?:career|monster|huge|big|great) (?:year|season)\s*(?:,|with|and)\s*/gi,
+      "$1 ",
+    )
+    .replace(
+      /\b(?:wants? out|is unhappy|is frustrated)(?: (?:of|in|with) (?:the )?\S+)?\s*(?:,|and|so)+\s*/gi,
+      "",
+    )
+    .replace(/\blos(?:es?|ing) (?:every|all)(?: \w+)? games?\b/gi, "go winless")
+    .replace(
+      /\bwin(?:s|ning)? (?:every(?: single)?|all)(?: \w+)? games?\b/gi,
+      "go undefeated",
+    )
+    // "demands a trade and goes to" is one move, and so is a price after a comma.
+    .replace(
+      /\b(?:demands?|requests?|asks? for|wants) (?:a |to be )?trade[d]?(?: and|,)? (?:then )?(?:goes|gets sent|is sent|heads|ends up|lands)(?: (?:to|with|in|on))?\b/gi,
+      "gets traded to",
+    )
+    .replace(
+      /,\s*(?=(?:\$\s*[\d.]+|[\d.]+\s*m(?:il(?:lion)?)?\b)(?!.*guaranteed.*guaranteed))/gi,
+      " ",
+    )
     .replace(/\bas well as\b/gi, "and");
 
 // Words that carry no name. Whatever is left over should be a player or team.
 export const filler =
-  /\b(?:a|an|the|only|oh|ok|okay|hey|um|uh|so|like|say|just|please|well|now|then|also|plus|and|with|to|in|on|of|for|at|by|his|her|their|its|he|she|him|they|them|this|that|next|last|season|seasons|year|years|yearly|week|every|each|straight|consecutive|total|totals|i|id|we|you|want|wants|wanna|would|will|should|can|could|let|lets|make|makes|making|have|has|having|had|get|gets|getting|got|be|is|are|being|becomes?|go|goes|going|up|out|win|wins|winning|won|earn|earns|take|takes|home|named|receives?|award|awards|trophy|mvp|opoy|dpoy|oroy|droy|cpoy|most|valuable|player|offensive|defensive|rookie|comeback|pro|bowl|bowler|bowls|all|first|second|team|super|sb|ring|title|championship|lombardi|career|nfl|league|leads?|leading|when|while|where|he|end|ends|finish|finishes|finishing|record|records|recording|put|puts|post|posts|hit|hits|reach|reaches|over|around|about|exactly|least|more|than|big|huge|great|too|happen|happens|qb|rb|wr|te|quarterback|receiver|running|back|really|actually|basically|maybe|probably|again|offseason|misses|miss|games?|weeks|injured|injury|hurt)\b/g;
+  /\b(?:a|an|as|the|only|oh|ok|okay|hey|um|uh|so|like|say|just|please|well|now|then|also|plus|and|with|to|in|on|of|for|at|by|his|her|their|its|he|she|him|they|them|this|that|next|last|season|seasons|year|years|yearly|week|every|each|straight|consecutive|total|totals|i|id|we|you|want|wants|wanna|would|will|should|can|could|let|lets|make|makes|making|have|has|having|had|get|gets|getting|got|be|is|are|being|becomes?|go|goes|going|up|out|win|wins|winning|won|earn|earns|take|takes|home|named|receives?|award|awards|trophy|mvp|opoy|dpoy|oroy|droy|cpoy|most|valuable|player|offensive|defensive|rookie|comeback|pro|bowl|bowler|bowls|all|first|second|team|super|sb|ring|title|championship|lombardi|career|nfl|league|leads?|leading|when|while|where|he|end|ends|finish|finishes|finishing|record|records|recording|put|puts|post|posts|hit|hits|reach|reaches|over|around|about|exactly|least|more|than|big|huge|great|too|happen|happens|qb|rb|wr|te|quarterback|receiver|running|back|really|actually|basically|maybe|probably|again|offseason|misses|miss|games?|weeks|injured|injury|hurt)\b/g;
 // Clauses such as “oh,” or “let’s say,” add nothing on their own.
 export const chatter = (s) =>
   /^(?:oh|ok|okay|hey|um|uh|so|like|say|just|please|well|now|also|plus|yeah|lets|i|want|you know|can you|make it|to|have|and|\s)*$/.test(

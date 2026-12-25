@@ -13,6 +13,7 @@ import {
 import { yearOf, finances, money } from "./finance.mjs";
 import { isEdit, modify, fork } from "./timeline.mjs";
 import { slots } from "./draft.mjs";
+import { prospects } from "./names.mjs";
 import {
   account,
   user,
@@ -222,7 +223,7 @@ function editor(d, id, existing, card = false) {
     existing?.ref && existing.id === existing.ref
       ? {
           id: existing.id,
-          name: existing.ref + " rookie",
+          name: existing.name || existing.ref + " rookie",
           t: existing.t,
           role: existing.ref.split("/").at(-1),
           ovr: 75,
@@ -290,12 +291,38 @@ function editor(d, id, existing, card = false) {
     let html = "";
     if (k === "draft")
       html =
+        '<label>Player<input name="prospect" list="prospectNames" autocomplete="off" placeholder="Any player at the position below" value="' +
+        esc(initial.prospect ? initial.name : "") +
+        '"></label><datalist id="prospectNames">' +
+        prospects(d)
+          .slice(0, 400)
+          .map(
+            (x) =>
+              '<option value="' +
+              esc(x.name) +
+              '">' +
+              esc(x.label) +
+              "</option>",
+          )
+          .join("") +
+        "</datalist>" +
         select(
-          "Position",
+          "Position, if no player is named",
           "pos",
           entries(Object.keys(slots)),
           initial.pos || "QB",
-        ) + numeric("Round", "round", initial.round || 1, 1, 7);
+        ) +
+        select(
+          "Round",
+          "round",
+          {
+            "": "Best fit for the player",
+            ...Object.fromEntries(
+              [1, 2, 3, 4, 5, 6, 7].map((r) => [r, "Round " + r]),
+            ),
+          },
+          initial.round || (initial.prospect ? "" : 1),
+        );
     if (k === "score") {
       const games = d.games.filter((g) => g.hs == null);
       html = games.length
@@ -721,11 +748,33 @@ function editor(d, id, existing, card = false) {
         e.week = d.off ? 0 : d.current;
       }
       if (k === "draft") {
-        e.round = +data.get("round");
-        e.pos = data.get("pos");
-        e.ref = [e.year, e.t, e.round, e.pos].join("/");
+        const typed = data.get("prospect").trim().toLowerCase();
+        const x =
+          typed && prospects(d).find((x) => x.name.toLowerCase() === typed);
+        if (typed && !x)
+          throw Error("Choose a player from the list, or clear the name.");
+        const round = +data.get("round");
+        if (x) {
+          Object.assign(e, {
+            year: x.year,
+            prospect: x.value,
+            name: x.name,
+            pos: x.position,
+            ref: x.value,
+          });
+          if (round) e.round = round;
+          else if (initial.prospect === x.value && initial.overall)
+            e.overall = initial.overall;
+        } else {
+          e.round = round || 1;
+          e.pos = data.get("pos");
+          e.ref = [e.year, e.t, e.round, e.pos].join("/");
+        }
       }
-      if (e.id === virtual?.id && virtual) e.ref = virtual.id;
+      if (e.id === virtual?.id && virtual) {
+        e.ref = virtual.id;
+        if (existing.name) e.name = existing.name;
+      }
       if (initial.sentence) e.sentence = initial.sentence;
       if (k === "fire" && initial.coach) e.coach = initial.coach;
       if (changing == null && !card) validate(d, e);

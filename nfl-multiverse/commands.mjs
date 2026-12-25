@@ -1,8 +1,28 @@
 import { ABBRS, T } from "./standings.mjs";
-import { yearOf, market } from "./finance.mjs";
+import { yearOf } from "./finance.mjs";
 import { random } from "./stats.mjs";
 import { templates, titles, injuries } from "./templates.mjs";
-import { matches, names, normalize } from "./names.mjs";
+import {
+  clubsIn,
+  findProspect,
+  matches,
+  nameOnly,
+  names,
+  normalize,
+} from "./names.mjs";
+import {
+  benched,
+  clubName,
+  draftNeed,
+  draftPick,
+  fairPicks,
+  lastPerson,
+  offer,
+  rookieIn,
+  setup,
+  stranger,
+  transfer,
+} from "./moves.mjs";
 import { records } from "./control.mjs";
 import {
   chatter,
@@ -77,18 +97,21 @@ function assets(text) {
 export function when(d, s, prev) {
   const yr = yearOf(d),
     explicit = s.match(/\b(20\d\d)\b/),
-    relative = s.match(/\byear (\d{1,2})\b/);
+    relative = s.match(
+      /(?<!\w )\byear (\d{1,2})\b(?! ?m)|\b(?:in|by|of) year (\d{1,2})\b/,
+    );
   const off = /\boff ?season\b/.test(s),
     wk = s.match(/\b(?:week|wk) (\d+)\b/);
   let year = explicit
     ? +explicit[1]
     : relative
-      ? yr + Number(relative[1]) - 1
+      ? yr + Number(relative[1] || relative[2]) - 1
       : /\bnext (?:year|season)\b/.test(s)
         ? yr + 1
         : off
           ? yr + Number(!d.off)
-          : (prev?.year ?? yr);
+          : // An assumed offseason date does not spread to the next event.
+            ((prev?.auto ? null : prev?.year) ?? yr);
   if (/\b(?:this season|this year|now)\b/.test(s)) year = yr;
   if (/\b(?:next offseason|following offseason)\b/.test(s) && prev)
     year = prev.year + 1;
@@ -101,6 +124,70 @@ export function when(d, s, prev) {
     now,
   };
 }
+// Openers such as "can you make it so that" and "I want" carry no meaning.
+const lead =
+  /^(?:(?:hey|hi|ok|okay|so|and|also|please|now|basically|maybe|just|what if|how about|imagine(?: if)?|suppose|pretend|i think|i(?:['’]d)? prefer|both)\b[, ]*|(?:can|could|would|will) you\b[, ]*|(?:i(?:['’]d| would| want| wanna)?|we|let['’]?s)\b ?(?:want|wanna|would|like|love|need|to|see|say|have|make)*\b ?(?=(?:the |a )?\S)|(?:make|makes) (?:it (?:so|happen)(?: that)?|sure(?: that)?)\b ?|(?:have|let|let['’]?s have|make) (?=(?:the|\p{Lu})\b ?\S+ ))+/iu;
+// The first person named in a clause.
+function personIn(d, text) {
+  const words = [...text.matchAll(/[\p{L}\d.’'-]+/gu)];
+  for (const n of [3, 2, 1])
+    for (let i = 0; i + n <= words.length; i++) {
+      const last = words[i + n - 1],
+        bit = text.slice(words[i].index, last.index + last[0].length);
+      if (n === 1 && (onlyFiller(bit) || !/^\p{Lu}/u.test(bit))) continue;
+      if (n === 1 && clubsIn(d, bit).list.length) continue;
+      const hit = nameOnly(d, bit);
+      if (hit) return hit;
+    }
+  return null;
+}
+// "Nacua and Adams sign with the Raiders" holds two events. So does "the
+// Raiders sign Nacua and Adams". Give each name its own copy of the sentence.
+function spread(d, parts) {
+  const out = [];
+  let waiting = [];
+  const swap = (text, from, to) => {
+    const words = [...text.matchAll(/[\p{L}\d.’'-]+/gu)];
+    const keys = from.keys.map((k) => k.split(" ").length);
+    for (let n = Math.max(...keys, 2); n >= 1; n--)
+      for (let i = 0; i + n <= words.length; i++) {
+        const last = words[i + n - 1],
+          at = words[i].index,
+          end = last.index + last[0].length;
+        if (nameOnly(d, text.slice(at, end))?.value === from.value)
+          return { text: text.slice(0, at) + to + text.slice(end), at };
+      }
+    return null;
+  };
+  parts.forEach((part) => {
+    const alone = onlyFiller(part) ? null : nameOnly(d, part);
+    if (alone && !clubsIn(d, part).list.length) {
+      const prev = out.at(-1),
+        who = prev && personIn(d, prev);
+      const copy = who && swap(prev, who, part);
+      // The name follows the verb, so the earlier sentence covers this one.
+      if (copy && copy.at > 0) out.push(copy.text);
+      else waiting.push(part);
+      return;
+    }
+    const who = waiting.length ? personIn(d, part) : null;
+    const { list } = clubsIn(d, part);
+    for (const name of waiting) {
+      // "Jackson and the Ravens win it all" is about the team he plays for.
+      const mate = d.players[nameOnly(d, name)?.value];
+      if (!who && mate && list.includes(mate.t)) continue;
+      const copy = who && swap(part, who, name);
+      out.push(copy ? copy.text : name);
+    }
+    waiting = [];
+    out.push(part);
+  });
+  return [...out, ...waiting];
+}
+const ordinal =
+  /\b(?:first|second|third|fourth|fifth|1st|2nd|3rd|[4-7]th)(?: round)?(?:er| picks?)?$/i;
+const asset =
+  /^(?:(?:a|an|one|two|three|[1-4]|their|the) )?(?:20\d\d )?(?:first|second|third|fourth|fifth|sixth|seventh|[1-7](?:st|nd|rd|th))s?(?: round)?(?:ers?| picks?)?\b/i;
 function clauses(sentence) {
   if (!sentence.trim() || sentence.length > 700)
     fail("Enter a scenario of up to 700 characters.");
@@ -115,10 +202,28 @@ function clauses(sentence) {
     .split(
       /\s*(?:[;\n]+|\.(?=\s+[A-Z][a-z])|,?\s*\bthen\b|\s+and\s+(?![a-z0-9]+ (?:first|second|third|fourth|fifth|sixth|seventh|[1-7](?:st|nd|rd|th)))|,\s*(?!(?:in|for|after|week|wk)\b))\s*/i,
     )
-    .map((s) => s.trim())
-    .filter((s) => s && !chatter(s));
+    .map((s) => s.trim().replace(lead, ""))
+    .filter((s) => s && (!chatter(s) || /^20\d\d$/.test(s)));
   const result = [];
   for (const s of parts) {
+    const before = result.at(-1) || "";
+    // "their first and second round picks", "for a first, a second and Nabers"
+    if (
+      /\b(?:trad|send|sent|for)\w*\b/i.test(before) &&
+      ((asset.test(s) && ordinal.test(before)) ||
+        (/ for .*\b(?:first|second|third|fourth|1st|2nd|3rd|[4-7]th|picks?|rounders?)\b/i.test(
+          before,
+        ) &&
+          /^(?:\p{Lu}[\p{L}.’'-]+ ?){2,3}$/u.test(s)))
+    ) {
+      result[result.length - 1] += " and " + s;
+      continue;
+    }
+    // "in 2027 and 2028" asks for the same thing twice.
+    if (/^(?:in )?20\d\d$/.test(s) && /\b20\d\d\b/.test(before)) {
+      result.push(before.replace(/\b20\d\d\b/, s.match(/20\d\d/)[0]));
+      continue;
+    }
     if (
       result.length &&
       /^(?:in )?(?:year \d+|20\d\d|(?:this|next) (?:offseason|season|year)|week \d+)$/i.test(
@@ -148,6 +253,12 @@ function resolve(d, raw, i, answers, previous) {
   // The other matches stay available on the card.
   let choice = null;
   const pickPlayer = (list) => {
+    const other = stranger(d, raw, list);
+    const spoken = " " + normalize(raw) + " ";
+    const full = (x) => normalize(x.name).replace(/ (jr|sr|ii|iii|iv|v)$/, "");
+    if (!list.some((x) => spoken.includes(" " + full(x) + " ")))
+      college(d, raw);
+    if (other) fail(unknown(other));
     const rank = (x) => d.players[x.value].ovr - (x.team ? 0 : 15);
     const a = list.slice().sort((x, y) => rank(y) - rank(x));
     const last = (x) =>
@@ -193,21 +304,28 @@ function resolve(d, raw, i, answers, previous) {
     const allowed = (x) =>
       stats.goals.every((g) => !g.k || statKeys[g.k][1].includes(x.position)) &&
       Object.keys(statKeys).some((k) => statKeys[k][1].includes(x.position));
-    const words = rest.replace(statWords, " ").replace(filler, " ");
+    const words = clubsIn(d, raw, rest)
+      .rest.replace(statWords, " ")
+      .replace(filler, " ");
     const full = matches(d, "player", rest).filter((x) =>
       (" " + rest + " ").includes(" " + normalize(x.name) + " "),
     );
     let found = full.length ? full : matches(d, "player", words);
     if (!found.length) found = byFirstName(d, words);
-    const last = previous.findLast((x) => x.id);
+    const last = lastPerson(previous);
+    const rookie = full.length ? null : rookieIn(d, words, previous);
     let p;
-    if (!found.length && (last || /\b(?:he|him)\b/.test(words))) {
+    if (rookie) p = rookie;
+    else if (!found.length && (last || /\b(?:he|him)\b/.test(words))) {
       const extra = leftover(d, words);
       if (extra || !last) fail(unknown(extra || raw));
-      p = d.players[last.id];
+      p = d.players[last.id] || (last.name && last);
       if (!p) fail("Set stat totals once this rookie is on the roster.");
     } else {
-      if (!found.length) fail(unknown(leftover(d, words) || raw));
+      if (!found.length) {
+        college(d, words);
+        fail(unknown(leftover(d, words) || raw));
+      }
       const club = findTeam(rest, true);
       if (club && found.some((x) => x.team === club))
         found = found.filter((x) => x.team === club);
@@ -249,6 +367,7 @@ function resolve(d, raw, i, answers, previous) {
     const e = {
       kind: "stats",
       id: p.id,
+      ...(p.ref ? { ref: p.ref, name: p.name } : {}),
       t,
       goals,
       ...seasonFor(d, rest, prev),
@@ -313,25 +432,85 @@ function resolve(d, raw, i, answers, previous) {
       },
     ];
   }
-  const prize = titles.find(([, re]) => re.test(s))?.[0],
+  const newcomer = /\b(?:rookie of the year|roty)\b/.test(s);
+  const prize =
+      titles.find(([, re]) => re.test(s))?.[0] ||
+      (newcomer ? "Offensive Rookie of the Year" : undefined),
     injury = injuries.find(([, n, re]) => re.test(s));
   const hurt =
     !injury &&
-    /\b(?:injured|injury|gets? hurt|misses \w+ (?:weeks|games)|(?:is )?out for (?:the )?\w+)\b/.test(
+    /\b(?:injured|injury|gets? hurt|misses (?:\w+ (?:weeks|games)|(?:the )?(?:rest|remainder|entire|whole|next|season|year))|(?:is )?out for (?:the )?\w+)\b/.test(
       s,
     );
-  const draft = s.match(
-    /\bdrafts? (?:a |an )?(qb|quarterback|wr|rb|te|dl|ol|lb|db|k|p) (?:in )?(?:round|rd) ([1-7]|first|second|third|fourth|fifth|sixth|seventh)\b/,
-  );
-  const kind = draft
+  // "tears his ACL and misses next season" is one injury.
+  if (
+    hurt &&
+    prev?.kind === "injury" &&
+    /\b(?:season|year)\b/.test(s) &&
+    onlyFiller(s.replace(/\bmisses|rest|remainder|entire|whole\b/g, " "))
+  ) {
+    prev.weeks = Math.max(prev.weeks, /\bnext\b/.test(s) ? 42 : 22);
+    return [];
+  }
+  const award = prize || /\b(?:all pro|pro bowl)\b/.test(s);
+  if (!award && !injury) {
+    const chosen = draftPick(d, raw, s, previous);
+    if (chosen) return [chosen];
+  }
+  const draft =
+    !award && !injury
+      ? draftNeed(d, s, () => clubsIn(d, raw).list[0] || prev?.to || prev?.t)
+      : null;
+  let kind = draft
     ? "draft"
     : injury || (hurt && !prize)
       ? "injury"
       : prize
         ? "award"
         : templates.find(([, re]) => re.test(s))?.[0];
+  const bench = !kind && benched(d, raw, s, pickPlayer);
+  if (bench)
+    return [
+      {
+        kind: "starter",
+        ...when(d, s, prev),
+        id: bench.p.id,
+        t: bench.p.t,
+        duration: 1,
+        note: bench.note,
+      },
+    ];
+  const extended = /\bextend(?:s|ed)?\b/.test(s);
+  const move =
+    !kind || extended || ["sign", "trade"].includes(kind)
+      ? transfer(d, raw, s, previous, pickPlayer)
+      : null;
+  if (move) kind = move.kind;
+  const finish = !kind && placeInStandings(s);
+  if (finish) {
+    const t = clubsIn(d, raw).list[0] || prev?.to || prev?.t;
+    if (t && previous.some((x) => x.kind === "wins" && x.t === t && x.n >= 9))
+      return [];
+    if (t)
+      return [
+        {
+          kind: "wins",
+          t,
+          n: finish.n,
+          dated,
+          ...seasonFor(d, s, prev),
+          note: finish.note,
+        },
+      ];
+  }
   if (!kind)
     fail(excuse(s) || "I didn’t catch what should happen in “" + raw + "”.");
+  if (move) {
+    const spent = [...(d.locks || []), ...previous].flatMap(
+      (x) => x.picks || [],
+    );
+    return [moved(d, raw, s, prev, move, choice, spent)];
+  }
   if (
     /\b(?:trade[ds]?|signs?|retire[sd]?)\b/.test(s) &&
     ["award", "pro", "ap", "champ"].includes(kind)
@@ -342,20 +521,23 @@ function resolve(d, raw, i, answers, previous) {
   if (kind === "champ" || prize?.includes("Coach")) {
     if (
       kind === "champ" &&
-      !/\b(?:wins?|winning|champions?|takes?|lifts?|gets?|give|hoists?)\b/.test(
+      !/\b(?:wins?|winning|won|champions?|takes?|lifts?|gets?|give|hoists?|leads?|brings?|beats?|defeats?)\b/.test(
         s,
       )
     )
       fail("Specify which team wins the Super Bowl.");
+    // "beat the Packers in the Super Bowl" names the winner first.
+    const [first, second] = clubsIn(d, raw).list;
+    if (second && /\b(?:beats?|defeats?|over)\b/.test(s))
+      return [{ ...e, t: first, dated }];
     const implied = /^(they|the team)\b/.test(s) && (prev?.to || prev?.t);
     const same =
       kind === "champ" && !findTeam(s, true) && onlyFiller(s) && prev?.t;
     return [{ ...e, t: implied || same || findTeam(s), dated }];
   }
   if (kind === "draft") {
-    const pos = draft[1] === "quarterback" ? "QB" : draft[1].toUpperCase(),
-      round = num(draft[2]),
-      t = findTeam(s);
+    const { pos, round } = draft,
+      t = findTeam(s, true) || prev?.to || prev?.t || findTeam(s);
     const year = Math.max(e.year, d.year + 1),
       ref = [year, t, round, pos].join("/");
     const selection = { kind, year, week: 0, now: false, t, pos, round, ref };
@@ -391,7 +573,7 @@ function resolve(d, raw, i, answers, previous) {
       kind === "fire" &&
       t &&
       !pool.length &&
-      /head coach|coordinator|\bhc\b/.test(s)
+      /coach|coordinator|\bhc\b/.test(s)
     )
       return [{ ...e, t, role: title || "HC" }];
     const c = pick("coach", pool, "Which coach did you mean?");
@@ -425,20 +607,31 @@ function resolve(d, raw, i, answers, previous) {
     /\b(trade[sd]?|send|sign[sd]?|retire[sd]?|starting|starts?|wins?|award|season|year|player|week|record|injury|first|second|champion|breaks?|becomes?)\b/g,
     " ",
   );
-  let options = matches(d, "player", subject);
-  if (!options.length) options = byFirstName(d, subject);
+  // Take out the verb first, or "falls off" can look like a misspelled name.
+  const verb = templates.find(([k]) => k === kind)?.[1];
+  const person = verb ? subject.replace(verb, " ") : subject;
+  let options = matches(d, "player", person);
+  if (!options.length) options = byFirstName(d, person);
   if (e.stat)
     options = options.filter((x) =>
       records[e.stat].slice(2).includes(x.position),
     );
-  const previousPlayer = previous.findLast((x) => x.id);
+  const previousPlayer = lastPerson(previous);
+  const named = options.some((x) =>
+    (" " + s + " ").includes(" " + normalize(x.name) + " "),
+  );
+  const rookie = named ? null : rookieIn(d, subject, previous);
   let p;
-  if (
+  if (rookie) {
+    p = rookie;
+    e.ref = rookie.ref;
+    e.name = rookie.name;
+  } else if (
     (/\b(him|he|that rookie)\b/.test(subject) && previousPlayer) ||
-    (previousPlayer && onlyFiller(subject)) ||
+    (previousPlayer && onlyFiller(person)) ||
     (!options.length &&
       previousPlayer &&
-      (onlyFiller(subject) ||
+      (onlyFiller(person) ||
         /^(?:wins|makes|becomes|retires|starts|signs|gets|plays|breaks)\b/.test(
           s,
         )))
@@ -448,14 +641,34 @@ function resolve(d, raw, i, answers, previous) {
       t: previousPlayer.t,
     };
     if (previousPlayer.ref) e.ref = previousPlayer.ref;
+    if (previousPlayer.name) e.name = previousPlayer.name;
   } else {
     const team = findTeam(subject, true);
     if (team && options.some((x) => x.team === team))
       options = options.filter((x) => x.team === team);
-    if (!options.length) fail(unknown(leftover(d, subject) || raw));
+    if (!options.length) {
+      college(d, subject);
+      fail(unknown(leftover(d, subject) || raw));
+    }
     const selected = pickPlayer(options);
     p = d.players[selected.value];
   }
+  if (
+    newcomer &&
+    !/\boffensive\b/.test(s) &&
+    ["DL", "LB", "DB"].includes(p.pos)
+  )
+    e.prize = "Defensive Rookie of the Year";
+  const claimed = clubsIn(d, raw).list;
+  if (kind === "cut" && claimed.length && !claimed.includes(p.t))
+    fail(
+      p.name +
+        (p.t
+          ? " is on the " +
+            clubName(p.t) +
+            ", so they’d be the ones to cut him."
+          : " isn’t on a team right now."),
+    );
   e.id = p.id;
   e.t =
     [...(d.locks || []), ...previous].findLast(
@@ -465,13 +678,25 @@ function resolve(d, raw, i, answers, previous) {
   const duration = s.match(/\bfor (\w+) (?:seasons?|years?)\b/);
   if (["starter", "stay", "elite"].includes(kind))
     e.duration = duration ? num(duration[1]) : 1;
-  if (kind === "starter") e.t = findTeam(s, true) || e.t;
+  if (kind === "starter") {
+    const club = clubsIn(d, raw).list[0];
+    // Starting for another club means getting there first.
+    if (club && club !== e.t && d.players[p.id]) {
+      const how = p.t && p.deal?.end > yearOf(d) ? "trade" : "sign";
+      const go = moved(d, "", "", null, { kind: how, p, to: club, picks: [] });
+      const at =
+        go.now || go.week ? go : { year: go.year, week: 1, now: false };
+      const { year, week, now } = dated ? e : at;
+      return [go, { ...e, t: club, year, week, now }];
+    }
+    e.t = club || e.t;
+  }
   if (kind === "stay") {
     const age = s.match(/until (?:hes |age |he is )?(\d+)/);
     if (age) e.duration = +age[1] - p.age + 1;
     if (!duration && !age) fail("Specify an age or number of seasons.");
   }
-  if (kind === "retire" && /\bafter\b/.test(s)) {
+  if (kind === "retire" && /\b(?:after|following|end of)\b/.test(s)) {
     e.year++;
     e.week = 0;
     e.now = false;
@@ -543,46 +768,158 @@ function resolve(d, raw, i, answers, previous) {
         }
       }
     } else if (kind === "sign") {
-      e.length = duration
-        ? num(duration[1])
-        : num(s.match(/(\w+) year deal/)?.[1] || 1);
-      const amounts = [
-        ...raw.matchAll(
-          /(?:\$\s*(\d+(?:\.\d+)?)\s*(m(?:illion)?\b)?|\b(\d+(?:\.\d+)?)\s*(m(?:illion)?\b))/gi,
-        ),
-      ].map((m) => Math.round(+(m[1] || m[3]) * (m[2] || m[4] ? 1e6 : 1)));
-      const guaranteed = /\bguaranteed\b/.test(s);
-      const full = /\bfully guaranteed\b/.test(s);
-      if (
-        (/\$/.test(raw) && !amounts.length) ||
-        amounts.length > 2 ||
-        (amounts.length === 2 && (!guaranteed || full)) ||
-        (guaranteed && (!amounts.length || (!full && amounts.length !== 2)))
-      )
-        fail(
-          "Give the total contract value followed by the guaranteed amount.",
-        );
-      const total = amounts[0];
-      e.pay = total
-        ? Math.round(
-            total / (/per year|annually|a year/.test(s) ? 1 : e.length),
-          )
-        : market(p, d.cap, e.year);
-      e.guarantee = full ? e.pay * e.length : amounts[1] || 0;
-      if (e.guarantee > e.pay * e.length)
-        fail("The guarantee exceeds the contract value.");
+      Object.assign(e, terms(d, raw, s, p, e.year));
     }
   }
   if (["award", "pro", "ap", "record"].includes(kind)) e.dated = dated;
   if (choice) e.choice = choice;
   return [e];
 }
+// A date from the sentence, or the moment a move like this really happens.
+function moveDate(d, s, prev, move) {
+  const at = when(d, s, prev);
+  if (
+    /\b(?:free agency|(?:after|following) (?:this|the) season|when his (?:contract|deal))\b/.test(
+      s,
+    ) &&
+    at.now &&
+    !d.off
+  )
+    return { year: d.year + 1, week: 0, now: false };
+  if (!at.now || d.off || dateOf(s) || /\b(?:now|today|immediately)\b/.test(s))
+    return at;
+  const { kind, p, to } = move;
+  const owned = p.t && p.t !== to;
+  if (!owned || (kind === "trade" && d.current < 10)) return at;
+  return {
+    year: d.year + 1,
+    week: 0,
+    now: false,
+    auto: true,
+    note:
+      kind === "trade"
+        ? "The trade deadline has passed, so this happens in the offseason. Add “right now” to do it today."
+        : "He’s with the " +
+          clubName(p.t) +
+          " through the season, so this happens in free agency. Add “right now” to do it today.",
+  };
+}
+function moved(d, raw, s, prev, move, choice, spent) {
+  const { kind, p, to } = move;
+  const e = { kind, ...moveDate(d, s, prev, move), id: p.id, t: p.t, to };
+  if (choice) e.choice = choice;
+  if (kind === "sign") return Object.assign(e, terms(d, raw, s, p, e.year));
+  const first = Math.max(e.year + Number(e.week > 0), d.year + 1);
+  e.force = true;
+  e.picks = [];
+  if (move.other) e.other = move.other;
+  for (const asset of move.picks) {
+    let year = asset.year || first;
+    const gone = () =>
+      !asset.year &&
+      year < first + 3 &&
+      (d.picks[[year, asset.round, to].join("-")] || to) !== to;
+    for (let i = 0; i < asset.count; i++) {
+      while (gone()) year++;
+      while (e.picks.includes([year, asset.round, to].join("-"))) year++;
+      e.picks.push([year++, asset.round, to].join("-"));
+    }
+  }
+  if (move.note) e.note = [e.note, move.note].filter(Boolean).join(" ");
+  if (!e.picks.length && !e.other) {
+    e.picks = fairPicks(d, p, to, first, spent);
+    e.note = [e.note, "You didn’t name a price, so I used a fair one."]
+      .filter(Boolean)
+      .join(" ");
+  }
+  return e;
+}
+// Contract terms from the sentence. Anything left out gets a realistic value.
+function terms(d, raw, s, p, year) {
+  const usual = offer(d, p, year);
+  const span =
+    s.match(/\bfor (\w+) (?:more )?(?:seasons?|years?)\b/) ||
+    s.match(/\b(\w+) years? (?:\S+ ){0,5}?(?:deal|contract|extension)\b/) ||
+    s.match(/\b(\d+) years?\b/);
+  const named = span && num(span[1]) >= 1 && num(span[1]) <= 10;
+  const amounts = [
+    ...raw.matchAll(
+      /(?:\$\s*(\d+(?:\.\d+)?)\s*(m(?:il(?:lion)?)?\b)?|\b(\d+(?:\.\d+)?)\s*(m(?:il(?:lion)?)?\b))/gi,
+    ),
+  ].map((m) => {
+    const n = +(m[1] || m[3]);
+    // "$140" in a sentence about an NFL contract means millions.
+    return Math.round(n * (m[2] || m[4] || n < 1000 ? 1e6 : 1));
+  });
+  const guaranteed = /\bguaranteed\b/.test(s),
+    full = /\bfully guaranteed\b/.test(s);
+  if (
+    (/\$/.test(raw) && !amounts.length) ||
+    amounts.length > 2 ||
+    (amounts.length === 2 && (!guaranteed || full)) ||
+    (guaranteed && (!amounts.length || (!full && amounts.length !== 2)))
+  )
+    fail("Give the total contract value followed by the guaranteed amount.");
+  const length = named ? num(span[1]) : amounts.length ? 1 : usual.length;
+  const pay = amounts.length
+    ? Math.round(
+        amounts[0] /
+          (/per (?:year|season)|annually|a (?:year|season)$/.test(s)
+            ? 1
+            : length),
+      )
+    : usual.pay;
+  const guarantee = full
+    ? pay * length
+    : amounts[1] ||
+      (amounts.length ? 0 : Math.round(pay * length * usual.guarantee));
+  if (guarantee > pay * length)
+    fail("The guarantee exceeds the contract value.");
+  return { length, pay, guarantee };
+}
+// The sim can lock a record but not a bracket spot, so use one that fits.
+function placeInStandings(s) {
+  if (/\b(?:good|great|better|dominant|contenders?|amazing)$/.test(s))
+    return { n: 12, note: "I read that as a 12–5 season." };
+  if (/\b(?:bad|terrible|awful|worse|sucks?|tanks?|horrible)$/.test(s))
+    return { n: 4, note: "I read that as a 4–13 season." };
+  if (/\bmiss(?:es)?\b.*\b(?:playoffs?|postseason)\b/.test(s))
+    return {
+      n: 5,
+      note: "I can lock a record but not a playoff spot. 5–12 keeps them out.",
+    };
+  if (/\b(?:playoffs?|postseason)\b/.test(s))
+    return {
+      n: 12,
+      note: "I can lock a record but not a playoff spot. 12–5 nearly always gets in.",
+    };
+  if (/\b(?:division|afc|nfc) (?:\w+ )?(?:title|crown)?|\bdivision\b/.test(s))
+    return /\bwins?|winning|takes?\b/.test(s) && !/\bconference\b/.test(s)
+      ? {
+          n: 13,
+          note: "I can lock a record but not a division title. 13–4 nearly always wins one.",
+        }
+      : null;
+  return null;
+}
+const college = (d, text) => {
+  const x = findProspect(d, text, false);
+  if (x)
+    fail(
+      x.name +
+        " is still in college. Say who drafts him first, like “The Raiders draft " +
+        x.name +
+        "”.",
+    );
+};
 const dateOf = (s) =>
-  /\b(?:20\d\d|(?:this|next) (?:year|season|week)|year \d+|week \d+|offseason)\b/.test(
+  /\b(?:20\d\d|(?:this|next) (?:year|season|week)|(?:in|by|of) year \d{1,2}|week \d+|offseason)\b|^year \d{1,2}\b/.test(
     s,
   );
 const unknown = (name) =>
-  "I couldn’t find anyone called “" + name.trim() + "”. Check the spelling.";
+  "I couldn’t find anyone called “" +
+  name.trim() +
+  "”. Check the spelling. They may not be on a roster right now.";
 const leftover = (d, s) =>
   s
     .replace(filler, " ")
@@ -642,6 +979,12 @@ function settle(d, list, ordered) {
       out[out.length - 1] = e;
       continue;
     }
+    // "gets old and falls off" is one thing said twice.
+    if (
+      ["decline", "elite", "retire", "cut"].includes(e.kind) &&
+      out.some((x) => x.kind === e.kind && x.id === e.id && x.year === e.year)
+    )
+      continue;
     const old =
       e.kind === "stats" &&
       out.find(
@@ -707,19 +1050,114 @@ function settle(d, list, ordered) {
       );
   return out;
 }
-export function parseCommands(d, text, answers = {}) {
+const outcomes = ["stats", "wins", "award", "pro", "ap", "champ", "record"];
+// An undated outcome for someone who changes clubs belongs to the new club.
+function follow(list, e) {
+  const rookie = list.some((x) => x.prospect && x.prospect === e.id);
+  if ((!outcomes.includes(e.kind) && !rookie) || e.dated) return e;
+  if (["sign", "trade", "retire"].includes(e.kind)) return e;
+  const move = list.findLast(
+    (x) =>
+      ["sign", "trade", "draft"].includes(x.kind) &&
+      (e.id ? (x.id || x.prospect) === e.id : x.auto && (x.to || x.t) === e.t),
+  );
+  if (!move || move.now || (move.year < e.year && !e.now)) return e;
+  return {
+    ...e,
+    year: move.year + Number(move.week > 1),
+    week: 1,
+    now: false,
+    ...(e.id ? { t: move.to || move.t } : {}),
+  };
+}
+// "The Raiders draft Becker, sign Nacua and hire Flores" names the club once.
+// Repeat it for each later action that has no subject of its own.
+function carry(d, parts) {
+  const act =
+    /^(?:finally |also |even )?(?:sign|signs|draft|drafts|trade|trades|hire|hires|fire|fires|cut|cuts|release|releases|add|adds|acquire|acquires|land|lands|get|gets|bring|brings|take|takes|pick|picks|select|selects|extend|extends|win|wins|beat|beats|make|makes|go|goes|finish|finishes|bench|benches)\b/i;
+  let club = "";
+  return parts.map((part) => {
+    const first =
+      part.match(/^(?:the )?((?:[\p{L}\d.’'-]+ ?){1,3})/iu)?.[1] || "";
+    if (act.test(part)) {
+      // A place name later in the clause is not the subject.
+      return club &&
+        !/^(?:win|wins|make|makes|go|goes|finish|finishes|gets?)\b/i.test(part)
+        ? "The " + club + " " + part
+        : part;
+    }
+    const words = first.trim().split(/\s+/);
+    club = "";
+    for (let n = 1; n <= words.length; n++) {
+      const bit = words.slice(0, n).join(" ").replace(/:$/, "");
+      const { list, rest } = clubsIn(d, bit);
+      if (list.length === 1 && !rest) club = T[list[0]].name;
+    }
+    return part;
+  });
+}
+function build(d, text, answers, problem) {
   const list = [];
-  for (const [i, part] of clauses(text).entries()) {
-    const resolved = resolve(d, part, i, answers, list);
-    for (const e of resolved) list.push({ ...e, sentence: part });
+  let parts;
+  try {
+    parts = spread(d, clauses(text));
+  } catch (err) {
+    problem(err, text);
+    return [];
+  }
+  parts = carry(d, parts);
+  let lost = null;
+  for (let [i, part] of parts.entries()) {
+    // "he signs with…" still means the person from a part that failed.
+    if (setup(part) && i < parts.length - 1) {
+      lost = personIn(d, part) || lost;
+      continue;
+    }
+    if (
+      lost &&
+      !personIn(d, part) &&
+      (/\b(?:he|she|him)\b/i.test(part) || !/^(?:the|they)\b/i.test(part))
+    )
+      part = /\b(?:he|she|him|her)\b/i.test(part)
+        ? part.replace(/\b(?:he|she|him|her)\b/i, lost.name)
+        : lost.name + " " + part;
+    try {
+      const resolved = resolve(d, part, i, answers, list);
+      for (const e of resolved)
+        list.push({ ...follow(list, e), sentence: part });
+      lost = null;
+    } catch (err) {
+      lost = personIn(d, part);
+      problem(err, part);
+    }
   }
   // Notes for the screen stay out of the saved command.
   return settle(d, list, /\bthen\b/i.test(text)).map(
-    ({ dated, choice, moved, ...e }) => {
-      Object.defineProperty(e, "hint", { value: { choice, moved } });
+    ({ dated, choice, moved, note, auto, ...e }) => {
+      Object.defineProperty(e, "hint", { value: { choice, moved, note } });
       return e;
     },
   );
+}
+export function parseCommands(d, text, answers = {}) {
+  return build(d, text, answers, (err) => {
+    throw err;
+  });
+}
+// Keeps every part that makes sense and says which parts did not.
+export function understand(d, text, answers = {}) {
+  const misses = [];
+  let ask = null,
+    list = [];
+  try {
+    list = build(d, text, answers, (err, part) => {
+      if (err instanceof Clarify) ask ??= err;
+      else misses.push({ text: part, message: err.message });
+    });
+  } catch (err) {
+    misses.push({ text, message: err.message });
+  }
+  return { list, misses, ask };
 }
 export function readCommand(d, text) {
   const a = parseCommands(d, text);

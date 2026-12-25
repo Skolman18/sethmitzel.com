@@ -105,6 +105,35 @@ with sync_playwright() as p:
         review("Zzyzx Qwerty throws for 4,000 yards")
         page.wait_for_selector(".masterError")
         fit()
+        # A move and a named draft pick in one plain sentence.
+        set_up(
+            "Have Puka Nakua sign with the Raiders and the Raiders draft Charlie Becker"
+        )
+        plan = page.inner_text("#review")
+        assert "Puka Nacua signs with the Raiders" in plan
+        assert "The Raiders draft Charlie Becker" in plan
+        assert not page.locator(".warn").count()
+        fit()
+        page.screenshot(path=f"/tmp/plain{width}.png")
+        page.locator("[data-master=edit]").nth(1).click()
+        assert page.input_value("[name=prospect]") == "Charlie Becker"
+        page.select_option("[name=round]", "2")
+        fit()
+        page.click("#director .full")
+        page.click("[data-desk=confirm]")
+        page.wait_for_selector(".scenario")
+        assert "in round 2" in page.inner_text("#review")
+        # Half understood: say which half, then do the rest on request.
+        view("home")
+        review("Puka Nacua signs with the Raiders and the moon turns purple")
+        page.wait_for_selector("[data-master=rest]")
+        assert "moon turns purple" in page.inner_text("#assist")
+        assert not page.locator(".masterDone").count()
+        fit()
+        page.click("[data-master=rest]")
+        page.wait_for_selector(".masterDone")
+        page.click("[data-master=undo]")
+        page.wait_for_selector(".masterDone", state="detached")
         view("scores/13")
         page.locator('a[href="#box/2026_13_PHI_ARI"]').last.click()
         page.click('a[href="#editbox/2026_13_PHI_ARI"]')

@@ -1,9 +1,13 @@
-import { parseCommands, Clarify } from "./commands.mjs";
+import { understand } from "./commands.mjs";
+
 import { suggest, names, normalize } from "./names.mjs";
 import { examples } from "./templates.mjs";
-import { candidates, requestHelper, endpoint } from "./helper.mjs";
+import { connected, rephrase } from "./translate.mjs";
+import { count } from "./format.mjs";
+import { jobNames } from "./moves.mjs";
 import { yearOf } from "./finance.mjs";
 import { describe, kinds, validate } from "./control.mjs";
+
 import { goalText } from "./stat-goals.mjs";
 import { modify } from "./timeline.mjs";
 import { T } from "./standings.mjs";
@@ -38,11 +42,24 @@ function draft(d) {
     drafts.set(key, { text: "", answers: {}, list: [], edit: null });
   return drafts.get(key);
 }
+const money = (n) =>
+  "$" + (n >= 1e6 ? +(n / 1e6).toFixed(1) + "M" : count(Math.round(n)));
+const nth = ["", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th"];
+const series = (a) =>
+  a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1);
+const jobs = {
+  HC: "head coach",
+  OC: "offensive coordinator",
+  DC: "defensive coordinator",
+  STC: "special teams coordinator",
+};
 // The saved event in plain words.
 export function sentenceFor(d, e) {
   const p = d.players[e.id],
-    name = p?.name || (e.ref ? "The rookie" : ""),
-    team = (t) => (T[t] ? "The " + T[t].name : t);
+    name = p?.name || e.name || (e.ref ? "The rookie" : ""),
+    club = (t) => (T[t] ? "the " + T[t].name : t),
+    team = (t) => (T[t] ? "The " + T[t].name : t),
+    round = e.round ? " in round " + e.round : "";
   if (e.kind === "stats") return name + ": " + goalText(e);
   if (e.kind === "wins") return team(e.t) + " finish " + e.n + "–" + (17 - e.n);
   if (e.kind === "champ") return team(e.t) + " win the Super Bowl";
@@ -50,6 +67,48 @@ export function sentenceFor(d, e) {
   if (e.kind === "pro") return name + " makes the Pro Bowl";
   if (e.kind === "ap") return name + " makes first-team All-Pro";
   if (e.kind === "retire") return name + " retires";
+  if (e.kind === "draft")
+    return (
+      team(e.t) +
+      " draft " +
+      (e.prospect
+        ? e.name + ", " + e.pos
+        : (e.pos === "OL" ? "an " : "a ") + jobNames[e.pos]) +
+      (e.overall ? " at pick " + e.overall : round)
+    );
+  if (e.kind === "sign")
+    return (
+      name +
+      (p?.t === e.to ? " re-signs with " : " signs with ") +
+      club(e.to) +
+      " · " +
+      e.length +
+      (e.length > 1 ? " years, " : " year, ") +
+      money(e.pay * e.length) +
+      (e.guarantee ? " (" + money(e.guarantee) + " guaranteed)" : "")
+    );
+  if (e.kind === "trade") {
+    const back = (e.picks || []).map((k) => {
+      const [year, r] = k.split("-");
+      return "a " + year + " " + nth[r];
+    });
+    if (e.other) back.unshift(d.players[e.other]?.name || "a player");
+    return (
+      name +
+      " is traded to " +
+      club(e.to) +
+      (back.length ? " for " + series(back) : "")
+    );
+  }
+  if (e.kind === "starter") return name + " starts for " + club(e.t);
+  if (e.kind === "elite") return name + " becomes elite";
+  if (e.kind === "decline") return name + " declines";
+  if (e.kind === "cut")
+    return (p?.t ? team(p.t) + " release " : "Release ") + name;
+  if (e.kind === "coach" && jobs[e.role])
+    return team(e.t) + " hire " + e.coach + " as " + jobs[e.role];
+  if (e.kind === "fire" && jobs[e.role])
+    return team(e.t) + " fire " + (e.coach || "their " + jobs[e.role]);
   if (e.kind === "injury")
     return (
       name +
@@ -107,7 +166,7 @@ function doneNote(d, done) {
 export function masterBox(d) {
   const v = draft(d);
   return (
-    '<section class="master"><div class="masterTitle"><label for="sentence">Master AI Box</label><a href="#events">Everything you’ve set →</a></div><form id="quick"><textarea rows="2" id="sentence" maxlength="700" required autocomplete="off" aria-label="Describe what you want to happen" aria-controls="matches" placeholder="Type what you want to happen, like “Saquon Barkley rushes for 2,000 yards next season”">' +
+    '<section class="master"><div class="masterTitle"><label for="sentence">Master AI Box</label><a href="#events">Everything you’ve set →</a></div><form id="quick"><textarea rows="2" id="sentence" maxlength="700" required autocomplete="off" aria-label="Describe what you want to happen" aria-controls="matches" placeholder="Just say it, like “Puka Nacua signs with the Raiders and the Raiders draft Charlie Becker”">' +
     esc(v.text) +
     '</textarea><button class="primary">Make it happen</button></form><div id="matches" aria-label="Suggestions"></div><div id="assist" aria-live="polite"></div><div id="review" aria-live="polite">' +
     doneNote(d, v.done) +
@@ -129,12 +188,14 @@ export function saveDraftEdit(d, index, e) {
     old = v.list[index];
   if (old?.sentence) e.sentence = old.sentence;
   if (e.kind === "draft") {
-    const ref = [e.year, e.t, e.round, e.pos].join("/");
+    const ref = e.prospect || [e.year, e.t, e.round, e.pos].join("/");
     for (const next of v.list)
       if (next.ref && next.ref === old.ref && next !== old) {
         next.year += e.year - old.year;
         next.t = e.t;
         next.id = next.ref = ref;
+        if (e.prospect) next.name = e.name;
+        else delete next.name;
         if (next.picks)
           next.picks = next.picks.map((k) =>
             k.replace(/^\d+/, (n) => +n + e.year - old.year),
@@ -169,7 +230,6 @@ export function bindMaster(d, api) {
     matches = $("#matches");
   let choices = [],
     selected = -1,
-    helper,
     person;
   function edit(index) {
     const e = v.list[index];
@@ -202,6 +262,9 @@ export function bindMaster(d, api) {
               ? '<p class="muted">There isn’t enough of ' +
                 esc(d.year) +
                 " left, so this is set for next season.</p>"
+              : "") +
+            (e.hint?.note
+              ? '<p class="muted">' + esc(e.hint.note) + "</p>"
               : "") +
             (c
               ? '<label class="muted">Not the right player? <select data-who="' +
@@ -261,6 +324,7 @@ export function bindMaster(d, api) {
   function update() {
     v.answers = {};
     v.text = input.value;
+    v.steps = "";
     v.list = [];
     v.done = null;
     v.edited = false;
@@ -298,55 +362,86 @@ export function bindMaster(d, api) {
     }
   };
   // Returns true when the text was understood in full.
-  function read(quiet = false) {
+  function read(quiet = false, text = v.steps || input.value) {
     clearTimeout(timer);
     help.textContent = "";
     review.textContent = "";
-    v.list = [];
     v.edited = false;
-    try {
-      v.list = parseCommands(d, input.value, v.answers);
-      const complete = v.list.find(
-        (e) =>
-          e.kind === "score" && d.games.some((g) => g.id === e.game && g.box),
-      );
-      if (complete) {
-        const alone = v.list.length === 1;
-        v.list = [];
-        if (quiet) return false;
-        if (!alone)
-          throw Error("Change a finished game by itself, then add the rest.");
+    const { list, misses, ask } = understand(d, text, v.answers);
+    v.list = list;
+    const complete = list.find(
+      (e) =>
+        e.kind === "score" && d.games.some((g) => g.id === e.game && g.box),
+    );
+    if (complete) {
+      const alone = list.length === 1 && !misses.length && !ask;
+      v.list = [];
+      if (quiet) return false;
+      if (!alone)
+        help.innerHTML =
+          '<p class="masterError">Change a finished game by itself, then add the rest.</p>';
+      else
         location.hash =
           "editbox/" + complete.game + "/" + complete.as + "-" + complete.hs;
-        return false;
-      }
-      cards();
-      return true;
-    } catch (e) {
-      if (e instanceof Clarify) {
-        help.innerHTML =
-          "<label>" +
-          esc(e.message) +
-          '<select id="resolve"><option value="">Choose…</option>' +
-          options(e.options) +
-          "</select></label>";
-        $("#resolve").onchange = (ev) => {
-          if (ev.target.value) {
-            v.answers[e.key] = ev.target.value;
-            read();
-          }
-        };
-      } else if (!quiet) {
-        helper = candidates(d, input.value);
-        help.innerHTML = '<p class="masterError">' + esc(e.message) + "</p>";
-        if (endpoint && helper.safe)
-          help.insertAdjacentHTML(
-            "beforeend",
-            "<p>The free AI helper will receive this sentence, the simulation date and matching football names. The provider may use requests to improve its products.</p>" +
-              button("ask", "Try free AI helper"),
-          );
-      }
       return false;
+    }
+    cards();
+    if (ask) {
+      help.innerHTML =
+        "<label>" +
+        esc(ask.message) +
+        '<select id="resolve"><option value="">Choose…</option>' +
+        options(ask.options) +
+        "</select></label>";
+      $("#resolve").onchange = (ev) => {
+        if (ev.target.value) {
+          v.answers[ask.key] = ev.target.value;
+          read();
+        }
+      };
+    } else if (misses.length && !quiet) {
+      help.innerHTML =
+        (list.length
+          ? "<p><strong>I got part of that.</strong> This is what I’m missing:</p>"
+          : "") +
+        misses
+          .map(
+            (m) =>
+              '<p class="masterError">' +
+              (list.length ? "“" + esc(m.text) + "” · " : "") +
+              esc(m.message) +
+              "</p>",
+          )
+          .join("") +
+        (list.length ? button("rest", "Do the rest without it") : "");
+    }
+    return !ask && !misses.length && list.length > 0;
+  }
+  // The AI turns loose wording into plain steps. The same rules then read the
+  // steps, so nothing it says can do more than the box already allows.
+  async function interpret() {
+    const text = input.value,
+      go = quick.querySelector("button");
+    const before = help.innerHTML;
+    go.disabled = true;
+    help.innerHTML = "<p>Reading that more closely…</p>";
+    try {
+      const steps = await rephrase(d, text);
+      if (!input.isConnected || input.value !== text) return;
+      v.answers = {};
+      v.steps = steps.join("; ");
+      const full = read();
+      if (v.list.length) {
+        v.edited = full;
+        help.insertAdjacentHTML(
+          "afterbegin",
+          "<p>Here’s how I read that. If it’s right, press Make it happen.</p>",
+        );
+      }
+    } catch {
+      if (input.isConnected && input.value === text) help.innerHTML = before;
+    } finally {
+      go.disabled = false;
     }
   }
   function apply() {
@@ -361,6 +456,7 @@ export function bindMaster(d, api) {
       v.list = [];
       v.answers = {};
       v.text = "";
+      v.steps = "";
       v.edited = false;
     });
   }
@@ -369,7 +465,10 @@ export function bindMaster(d, api) {
     if (api.busy()) return;
     clear();
     if (v.edited || read()) apply();
-    else help.scrollIntoView({ block: "nearest" });
+    else {
+      help.scrollIntoView({ block: "nearest" });
+      if (connected && help.querySelector(".masterError")) interpret();
+    }
   };
   function guide() {
     clear();
@@ -455,22 +554,7 @@ export function bindMaster(d, api) {
       clear();
       read();
     }
-    if (act === "ask") {
-      const text = input.value;
-      b.disabled = true;
-      try {
-        const events = await requestHelper(d, helper);
-        if (input.isConnected && input.value === text) {
-          v.list = events;
-          v.edited = true;
-          help.textContent =
-            "AI suggestion · Check the names and dates, then press Make it happen.";
-          cards();
-        }
-      } catch (err) {
-        if (input.value === text) help.textContent = err.message;
-      }
-    }
+    if (act === "rest") apply();
     if (act === "details") {
       const p = person();
       if (!p) {

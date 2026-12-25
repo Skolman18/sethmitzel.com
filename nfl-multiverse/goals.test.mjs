@@ -91,12 +91,14 @@ assert.deepEqual(
 );
 assert.equal(read("The Vikings go 14-3 in " + y)[0].n, 14);
 assert.equal(read("The Packers go 2 and 15 next season")[0].n, 2);
+// A playoff spot can't be locked, so it becomes a record that gets there.
+assert.equal(read("The Vikings make the playoffs")[0].n, 12);
 for (const [text, reason] of [
   ["Zzyzx Qwerty throws for 4,000 yards", /anyone called “zzyzx qwerty”/],
   [rb.name + " throws for 4,000 yards", /doesn’t fit/],
   [qb.name + " throws for 400 yards against Dallas", /season totals/],
   ["The Vikings go 14-14", /17 games/],
-  ["The Vikings make the playoffs", /13-4/],
+  ["The Vikings get the top seed", /13-4/],
 ])
   assert.throws(() => read(text), reason, text);
 assert.match(
