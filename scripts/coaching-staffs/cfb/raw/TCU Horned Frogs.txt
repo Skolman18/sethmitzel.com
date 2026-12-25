@@ -1,6 +1,6 @@
 HC: Jason Eck
-OC: Gordon Sammis
-DC: Andy Avalos
+OC: Ryan Grubb
+DC: Spence Nowinsky
 ST: -
 Kevin McCadam | Director of Football Speed and Performance
 Shaq Lee | Assistant Director - Football Strength and Performance
@@ -8,7 +8,6 @@ John Porchivina | Assistant Director - Football Strength and Performance
 Hasaan Hypolite | Football Strength and Performance Analyst
 Noah Guzman | Football Strength and Performance Analyst
 Eric Koenemann | Data Analyst
-Malcolm Kelly | Assistant Head Coach / Wide Receivers
 Kam Benjamin | Assistant Wide Receivers Coach
 Julius Brown | Assistant Cornerbacks Coach
 Cal Criner | Assistant Linebackers Coach

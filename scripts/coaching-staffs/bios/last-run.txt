@@ -1,3 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 0 coaches without a Wikipedia career to look up
-Merged 1594 careers from team bios / Grokipedia into coaching-history.json (3036 of 5033 coaches now have a career on file)
+Merged 1596 careers from team bios / Grokipedia into coaching-history.json (3035 of 5039 coaches now have a career on file)
