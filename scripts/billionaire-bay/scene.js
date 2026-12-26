@@ -81,7 +81,7 @@ export function build(renderer){
  const wm=new T.MeshStandardMaterial({color:'#35504c',roughness:.2,metalness:.05,normalMap:nm,normalScale:new T.Vector2(.17,.17),transparent:true,envMapIntensity:.62});
  const x0=P(338,0).x.toFixed(1),x1=P(364,0).x.toFixed(1);
  wm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vWx;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWx=position.x;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWx;').replace('#include <color_fragment>',`#include <color_fragment>\ndiffuseColor.a*=smoothstep(${x0},${x1},vWx);`)};
- const wg=flat(WATER,.12),wp=wg.attributes.position,wu=wg.attributes.uv;for(let i=0;i<wp.count;i++)wu.setXY(i,wp.getX(i)/26,wp.getZ(i)/26);
+ const wg=flat(WATER,.38),wp=wg.attributes.position,wu=wg.attributes.uv;for(let i=0;i<wp.count;i++)wu.setXY(i,wp.getX(i)/26,wp.getZ(i)/26);
  const water=new T.Mesh(wg,wm);water.renderOrder=2;root.add(water);
 
  /* docks: 5 piers, 20 slips a side, 200 in all */
