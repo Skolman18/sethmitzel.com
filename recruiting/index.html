@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
+<title>Recruiting Database — Seth Mitzel</title>
+<meta name="description" content="College football recruiting board: 350 players, commit picker, and live team class rankings.">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=1"></head>
+<body>
+<header><a href="../">← SethMitzel.com</a><h1>College Football Recruiting Database</h1>
+<p id="meta">Loading board…</p>
+<p class="note">Pick where a player commits and the class rankings update instantly. Edits save in <b>this browser only</b> — the Google Sheet stays the source of truth until you export and re-sync.</p></header>
+<main>
+<section class="controls" aria-label="Board controls">
+<input id="search" type="search" placeholder="Search name or hometown…" aria-label="Search name or hometown">
+<select id="posFilter" aria-label="Filter by position"><option value="">All positions</option></select>
+<select id="schoolFilter" aria-label="Filter by school"><option value="">All schools</option><option value="__none">Uncommitted</option></select>
+<button id="exportJson">Export JSON</button><button id="exportCsv">Export CSV</button><button id="reset">Reset to sheet data</button>
+<span id="count"></span>
+</section>
+<div class="layout">
+<section><h2>Overall Board</h2><div class="tablewrap"><table id="board"><thead><tr><th>RK</th><th>Name</th><th>POS</th><th>POS RK</th><th>Committed</th><th>From</th><th>Considering</th></tr></thead><tbody></tbody></table></div></section>
+<aside><h2>Team Rankings</h2><p class="note">Each commit = 401 − overall rank. Click a team to see its class.</p>
+<div class="tablewrap"><table id="teams"><thead><tr><th>RK</th><th>Team</th><th>Commits</th><th>Points</th><th>Avg RK</th></tr></thead><tbody></tbody></table></div></aside>
+</div></main>
+<script src="recruiting.js?v=1"></script></body></html>

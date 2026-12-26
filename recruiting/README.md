@@ -1,0 +1,35 @@
+# Recruiting Database
+
+College football recruiting board at https://sethmitzel.com/recruiting/ — Seth's
+Google Sheet ("College Football Recruiting Database") as a website.
+
+## Data flow
+Google Sheet (source of truth) → export Overall tab → `data.json` → page renders
+it. The page never writes to the Sheet. Commit-picker edits save in the
+browser's localStorage only (`recruiting-commits-v1`, map of rank → school);
+Reset clears them; Export JSON/CSV downloads the board with edits applied.
+
+## Files
+- `index.html` — page shell. `recruiting.css` — styles. `recruiting.js` — all logic.
+- `data.json` — `{generatedAt, source, scoring, schools[86], players[]}`.
+  Player: `{rk, name, pos, posRk, committed, from, considering}`.
+- `refresh-data.py` — rebuilds `data.json` from a Sheet export (see below).
+- `AGENTS.md` — instructions for Codex (source of truth). `CLAUDE.md` — Claude Code pointer.
+
+## Scoring
+Each commit = 401 − overall rank (#1 = 400 pts). Team score = sum of its
+commits' points. Rankings, commits, and avg rank are computed live in JS —
+never hard-code them.
+
+## Refresh data from the Sheet
+1. Export the Overall tab (A1:G400) and Team Rankings helper school list to JSON
+   (e.g. via the Google Sheets API / Muse's sheets connector) as
+   `overall.json` (`{"values":[[...],...]}`) and `team.json` in this folder,
+   or adapt paths in the script.
+2. `python3 refresh-data.py overall.json team.json`
+3. Verify player count and top team printout, delete the temp exports, commit.
+
+## Verify
+Serve the repo root (`python3 -m http.server`) and open `/recruiting/`:
+board loads, search/filter narrow rows, changing a commitment re-sorts Team
+Rankings, Reset restores sheet data, exports download. Check mobile width.
