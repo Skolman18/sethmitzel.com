@@ -48,7 +48,7 @@ h1{font-size:clamp(2.5rem,6.4vw,4.4rem);max-width:13ch}
 /* tabs + tools */
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-block:26px 6px;scrollbar-width:none}
 .tabs button{flex:none;border:1px solid var(--rule);background:#fff;min-height:46px;padding:0 17px;border-radius:23px;cursor:pointer;font-weight:600}
-.tabs button:hover{background:var(--mist)}
+.tabs button:not([aria-pressed=true]):hover{background:var(--mist)}
 .tabs [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .tools{display:flex;gap:10px;flex-wrap:wrap;padding-block:12px 4px}
 .tools input{flex:1 1 220px;min-height:46px;border:1px solid #aab5cf;border-radius:10px;padding:0 14px;background:#fff;font-size:16px}
@@ -82,7 +82,7 @@ h1{font-size:clamp(2.5rem,6.4vw,4.4rem);max-width:13ch}
 /* main views */
 .views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--mist);border-radius:16px;padding:6px;margin-top:26px}
 .views button{border:0;background:none;min-height:54px;border-radius:11px;cursor:pointer;font-weight:650;padding:6px;line-height:1.2}
-.views button:hover{background:#dfe8f8}
+.views button:not([aria-selected=true]):hover{background:#dfe8f8}
 .views [aria-selected=true]{background:#fff;box-shadow:0 1px 4px #121e5333}
 .lead{max-width:64ch;color:var(--slate);margin:8px 0 0}
 .hd{font-size:clamp(1.8rem,4vw,2.5rem);margin-top:32px}
@@ -212,13 +212,16 @@ const T=[
   ['Sertoma Park riverfront','40 acres for Bismarck Bay, offering four times assessed value.',0,'counted with Bismarck Bay'],
   ['Silver Ranch','Buy out the houses there and develop it.',0],
   ['Gateway Mall site','A new football stadium for Century High.',0],
-  ['Scheels Fields','New sports facilities for Shiloh.',0]]]]],
+  ['Scheels Fields','New sports facilities for Shiloh.',0],
+  ['Whispering Bay','Two lots.',0]]]]],
 ['Bismarck','Homes, the river, downtown, roads and places to go.',[
  ['Homes',[
   ['520 homes by Sunrise','400 houses and 120 duplex units, with lots given free to local builders. These come first.',300,'est. $250M to $300M'],
   ['Homes for graduates','Free for U Mary and BSC grads who stay seven years, and half off for other grads who qualify.',0],
   ['100 homes below market','Built out of pocket and sold cheaper to bring prices down.',0],
   ['390 more homes','Townhomes, houses and apartments.',0],
+  ['Neighborhood with a big lake','Buy land in Bismarck and build a community around a lake.',0],
+  ['Fix up houses nearby','Buy older houses in my area and renovate them.',0],
   ['Parks and trees','Green space, walking paths, courts and lots of mature trees.',0],
   ['Grow Lincoln and Mandan','New housing, offices, a clinic and restaurants.',0]]],
  ['The river',[
@@ -240,6 +243,9 @@ const T=[
   ['The North Pole','A Christmas resort like Disney World, with a Polar Express ride, nightly shows and its own airline.',0],
   ['Sports bar and pickleball bar','At 43rd and Centennial.',0],
   ['Restaurants and stores',"Topgolf over the river, Dave & Buster's, Chick-fil-A, Trader Joe's, Portillo's, Surly Brewing and local farm-to-table spots.",0],
+  ["More restaurants","Shake Shack, Cheesecake Factory, Panda Express, Tijuana Flats, Teriyaki Madness, Marco's Pizza, Sonic, Rita's Italian Ice, The Jerk Shack and Tacos 1986.",0],
+  ['A 24/7 breakfast place','A good one that never closes.',0],
+  ["Grow North Dakota's towns",'About 250,000 more people in Bismarck, 75,000 in Mandan and 50,500 in Fargo, plus growth in dozens of smaller towns.',0],
   ['250,000 new jobs','Bring in employers such as Amazon, Tesla, Apple, Intel, Walmart and Nike.',0]]]]],
 ['Schools and health','New schools, a research campus, a trauma center and museums.',[
  ['Schools',[
@@ -261,12 +267,13 @@ const T=[
  ['Faith and community',[
   ['International missions','',1000],['AO1','',50],
   ['Sports schools in Haiti and the Dominican Republic','Basketball, baseball, football and soccer, $10M each.',40],
-  ['Local Bismarck churches','',30],['Evangel','',20],['Homeless shelter in Bismarck','',20],
+  ['Schools and sports centers in developing countries','A place for kids to play, learn and get a shot at college.',10000],
+  ['Local Bismarck churches','',30],['Evangel','',500,'$20M to $500M'],['Homeless shelter in Bismarck','',20],
   ['Bigger campus in Garrison','',10],["Heaven's Helpers food café",'',10],['Starting new churches in the area','',10]]],
  ['Colleges and schools',[
   ['NDSU','A 50,000-seat stadium ($800M) and a training facility ($600M), then yearly money for football and basketball.',1400,'',400],
   ['UCF','Stadium, campus and teams, then yearly money for football and basketball.',1200,'',400],
-  ['UND','',700],['Bismarck State','Including a new football team.',700],
+  ['UND','',700],['Bismarck State','Including a new football team.',1000,'$700M to $1B'],
   ['Coastal Carolina','Stadium expansion and a football facility.',700],
   ['Northern Iowa','A new stadium.',550],['Arizona State','',500],['St. Thomas','',500],
   ['Grand Canyon','Start a football team.',500],['Montana State','Indoor practice facility.',400],
@@ -275,30 +282,53 @@ const T=[
   ['Ten more colleges','Including App State, Montana, South Dakota and Youngstown State. Counted once, as a shared gift.',150],
   ['DSU, Minot State and Trinity Bible College','',0],
   ['North Dakota high school sports','New facilities for about 30 schools.',0]]]]],
-['Sports and media','The Vikings, a sports network and a movie studio.',[
+['Sports and media','Teams, stadiums, ESPN, YouTube and a movie studio.',[
  ['Sports',[
   ['Minnesota Vikings','Buy the team.',12000],
+  ['Orlando Magic','Buy the team.',10000],
+  ['Minnesota Twins','Buy the team.',2000],
+  ['College hockey','',22000],
+  ['New NFL stadiums','$4B for the Chargers and $3B for the Commanders.',7000],
+  ['Help bring in new NFL owners','Michael Rubin for the Bears, Gary Vaynerchuk for the Jets, Mark Cuban for the Cardinals, Peyton Manning for the Saints or Titans, and Jeff Bezos for the Seahawks.',0],
   ['YouTube boxing league','',0]]],
  ['Media',[
   ['Mitzel Sports Network','A big Bismarck studio with an NFL morning show, draft coverage, NDSU and high school games.',0],
-  ['Media companies','YouTube, ESPN, The Volume, Skor North and Draft Network.',0],
+  ['YouTube','Buy the company.',500000],
+  ['ESPN','Buy the network.',50000],
+  ['Colin Cowherd at ESPN','$30M a year for five years. Jon Gruden and Mike Mayock would join too.',150],
+  ['NFL Films','',1000],
+  ['The Volume','',110],
+  ['Skor North and Draft Network','',0],
   ['Sports documentaries','Why quarterbacks fail, the NDSU championships, the 2007 to 2009 Gators and more.',0],
   ['Mitzel Productions','A Bismarck movie studio for Christmas, sports and kids\' movies.',0],
   ['Video games','A better Madden, an NFL street game and college football done right.',0],
   ['Bring YouTubers to Bismarck','Pay them to move here.',0]]],
  ['Politics',[['Super PAC','For North Dakota and national races.',0]]]]],
-['For me','A plane, some boats and a few places to stay.',[
+['For me','A plane, cars, boats, houses and trips.',[
  ['Getting around',[
-  ['Boeing 747-8','With a custom interior.',0],
+  ['Boeing 747-8','With a custom interior.',367],
   ['Hangar for it','',94,'est.'],
-  ['Five vehicles','The first list had a Tesla, a Ford Bronco and a Ram 1500.',0],
+  ['Ten cars','An earlier list had five, with a Tesla, a Ford Bronco and a Ram 1500.',0],
   ['Boats and jet skis','Two boats, one of them a pontoon, and three jet skis.',0]]],
  ['Places',[
-  ['13 homes in Bismarck','From the 2022 list.',7.5273,'2022 prices'],
-  ['6 homes in Arizona','Sedona, Prescott, Scottsdale and Phoenix.',13.335,'2022 prices'],
-  ['3 homes in Florida','Two in Orlando and one in Sugarloaf Key.',13.9799,'2022 prices'],
+  ['House fund','Set aside for all the houses below.',150],
+  ['Main houses','$10M each in Bismarck and Orlando, and $5M each in Arizona, Minnesota and on a Florida beach.',0,'counted with the house fund'],
+  ['13 homes in Bismarck','From the 2022 list, $7.5M then.',0,'counted with the house fund'],
+  ['6 homes in Arizona','Sedona, Prescott, Scottsdale and Phoenix. $13.3M in 2022.',0,'counted with the house fund'],
+  ['3 homes in Florida','Two in Orlando and one in Sugarloaf Key. $14M in 2022.',0,'counted with the house fund'],
+  ['16 homes and lots from 2020','Mostly around Bismarck, with one in Park City, Utah, and one in Gold Canyon, Arizona. $10.1M then.',0,'counted with the house fund'],
   ['Homes in Montana and Utah','One in each.',0],
-  ['Storage facility','As an investment.',0]]]]]];
+  ['Storage facility','As an investment.',0]]],
+ ['Trips',[
+  ['Bora Bora and Hawaii','',0],
+  ['Israel','',0],
+  ['Two cruises','The Bahamas, and Alaska with a stop in Seattle.',0],
+  ['Around the U.S.','Yellowstone, Lake Tahoe, Los Angeles, New York and Washington, D.C.',0],
+  ['Theme parks','Disney World, SeaWorld and Busch Gardens.',0],
+  ['Houseboat on Lake Powell','',0],
+  ['Christmas in a big log cabin','',0]]],
+ ['Everyday life',[
+  ['Dream life budget','A $3.5M house, $100,000 a month invested and $20,000 a month given away.',0,'',1.77]]]]]];
 // [picture/model id, name, one line, list items it covers, group]
 const P=[
 ['bay','Bismarck Bay','A 40-acre bay by Sertoma Park with 200 slips, a public ramp, a beach and places to eat.',['Bismarck Bay','Sertoma Park riverfront'],'On the river'],
@@ -337,7 +367,7 @@ const f=(n,d)=>n.toFixed(d).replace(/\.?0+$/,'');
 const $m=m=>m>=1e6?'$'+f(m/1e6,2)+'T':m>=1e3?'$'+(m>=1e5?f(m/1e3,1):f(m/1e3,2))+'B':'$'+(m>=100?Math.round(m):f(m,1))+'M';
 const isOn=o=>!off.has(o.id),sum=l=>l.reduce((a,o)=>a+o.p,0);
 const pic=(id,c='')=>`<img src="pics/${id}.webp" width="960" height="640" alt="" loading="lazy"${c}>`;
-const price=o=>`<div class="p"><span>${o.p?$m(o.p):'No price yet'}</span>${o.note?`<small>${o.note}</small>`:''}${o.y?`<small>plus ${$m(o.y)} a year</small>`:''}</div>`;
+const price=o=>`<div class="p"><span>${o.p?$m(o.p):o.y?$m(o.y)+' a year':'No price yet'}</span>${o.note?`<small>${o.note}</small>`:''}${o.y&&o.p?`<small>plus ${$m(o.y)} a year</small>`:''}</div>`;
 const row=o=>`<label class="row${isOn(o)?'':' off'}"><input type="checkbox" data-id="${esc(o.id)}"${isOn(o)?' checked':''}><div><b>${esc(o.n)}</b>${o.d?`<small>${esc(o.d)}</small>`:''}</div>${o.p||!o.note?price(o):`<div class="p"><small>${o.note.replace('counted with ','counted with<br>')}</small></div>`}</label>`;
 const rowp=o=>`<div class="rw">${row(o)}${o.pj?`<button data-open="${o.pj.id}" aria-label="See ${esc(o.pj.n)} in 3D">${pic(o.pj.id)}</button>`:''}</div>`;
 const groups=l=>{const m=new Map;l.forEach(o=>{const k=o.t+o.g;m.has(k)||m.set(k,[]);m.get(k).push(o)});return[...m.values()].map(v=>`<div class="g"><h3>${esc(v[0].g)}</h3>${v.map(rowp).join('')}</div>`).join('')};
@@ -362,19 +392,20 @@ let tiles={};
 const drawMoney=()=>{const on=all.filter(o=>isOn(o)&&o.p),s=sum(on),box=$('v-money');tiles={};
  if(!s){box.innerHTML='<h2 class="hd">Where the money goes</h2><p class="none">Nothing with a price is turned on. Turn some items back on in the full list.</p>';return}
  const top=on.reduce((a,o)=>o.p>a.p?o:a),big=top.p/s>.5&&on.length>1,rest=big?on.filter(o=>o!==top):on,rs=sum(rest),pct=n=>{const v=n/s*100;return v<.1?'less than 0.1%':f(v,v<10?1:0)+'%'};
- const cats=T.map((t,i)=>{const l=on.filter(o=>o.t===i);return{i,n:t[0],s:sum(l),c:l.length,y:l.reduce((a,o)=>a+o.y,0)}}).sort((a,b)=>b.s-a.s),mx=Math.max(...cats.map(c=>c.s-(big&&c.i===top.t?top.p:0)));
+ const cats=T.map((t,i)=>{const l=on.filter(o=>o.t===i);return{i,n:t[0],s:sum(l),c:l.length,y:sum(all.filter(o=>o.t===i&&isOn(o)).map(o=>({p:o.y})))}}).sort((a,b)=>b.s-a.s),mx=Math.max(...cats.map(c=>c.s-(big&&c.i===top.t?top.p:0)));
  const cheap=[...all].filter(o=>o.p).sort((a,b)=>a.p-b.p);let left=st.b,n=0;for(const o of cheap){if(o.p>left)break;left-=o.p;n++}
- const np=all.filter(o=>!o.p&&!o.note).length,tb=sum(on.filter(o=>o.t===1||o.t===0));
- box.innerHTML=`<h2 class="hd">${big?`${Math.round(top.p/s*100)} cents of every dollar goes to ${top.n==='Medical research campus'?'the research campus':top.n==='Minnesota Vikings'?'buying the Vikings':esc(top.n)}`:'Where the money goes'}</h2>
+ const np=all.filter(o=>!o.p&&!o.note&&!o.y).length,tb=sum(on.filter(o=>o.t===1||o.t===0));
+ box.innerHTML=`<h2 class="hd">${big?`${Math.round(top.p/s*100)} cents of every dollar goes to ${top.n==='Medical research campus'?'the research campus':({'Minnesota Vikings':'buying the Vikings','YouTube':'buying YouTube','ESPN':'buying ESPN'})[top.n]||esc(top.n)}`:'Where the money goes'}</h2>
  <p class="lead">${big?`It takes ${$m(top.p)} of the ${$m(s)}. The other ${$m(rs)} pays for everything else, shown large below.`:`${$m(s)} across ${on.length} items with a price. Bigger box, bigger cost.`} The chart changes as you turn things on or off.</p>
  ${big?`<div class="split"><button data-tile="${esc(top.id)}" style="width:${top.p/s*100}%;background:${HUE[top.t]};color:${INK[top.t]}">${esc(top.n)}<br>${$m(top.p)}</button><div class="rs" title="Everything else, ${$m(rs)}">${$('v-money').clientWidth*rs/s>118?`Everything else<br>${$m(rs)}`:''}</div></div>
  <svg class="zoom" viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><path d="M${top.p/s*100} 0H100V34H0Z" fill="#e6ebf6"/></svg>`:'<div style="height:22px"></div>'}
  <div class="tree" id="tree" role="group" aria-label="Boxes sized by cost"></div><div class="pick" id="pick" aria-live="polite"></div>
- <h3 class="gh">By part of the list</h3><table class="cat"><thead><tr><th>Part</th><th class="b" style="text-align:left">${big?'Not counting the '+(top.n==='Medical research campus'?'campus':top.n==='Minnesota Vikings'?'Vikings':esc(top.n)):'Cost'}</th><th>Total</th><th class="y">Each year</th><th class="n">Priced items</th></tr></thead><tbody>${cats.map(c=>{const v=c.s-(big&&c.i===top.t?top.p:0);return`<tr><td><i style="background:${HUE[c.i]}"></i>${c.n}</td><td class="b"><s style="width:${mx?v/mx*100:0}%;background:${HUE[c.i]}"></s></td><td>${c.s?$m(c.s):'$0'}</td><td class="y">${c.y?$m(c.y):'–'}</td><td class="n">${c.c}</td></tr>`}).join('')}</tbody></table>
+ <h3 class="gh">By part of the list</h3><table class="cat"><thead><tr><th>Part</th><th class="b" style="text-align:left">${big?'Not counting '+(top.n==='Medical research campus'?'the campus':top.n==='Minnesota Vikings'?'the Vikings':esc(top.n)):'Cost'}</th><th>Total</th><th class="y">Each year</th><th class="n">Priced items</th></tr></thead><tbody>${cats.map(c=>{const v=c.s-(big&&c.i===top.t?top.p:0);return`<tr><td><i style="background:${HUE[c.i]}"></i>${c.n}</td><td class="b"><s style="width:${mx?v/mx*100:0}%;background:${HUE[c.i]}"></s></td><td>${c.s?$m(c.s):'$0'}</td><td class="y">${c.y?$m(c.y):'–'}</td><td class="n">${c.c}</td></tr>`}).join('')}</tbody></table>
  <div class="facts"><div><b>${n} of ${cheap.length}</b><span>priced items fit in ${B.find(x=>x[0]===st.b)[1]}, if you start with the cheapest</span></div><div><b>${$m(tb)}</b><span>goes into land and building up Bismarck, ${pct(tb)} of the total</span></div><div><b>${np}</b><span>items have no price yet, so the real total would be higher</span></div></div>`;
  const el=$('tree'),W=el.clientWidth,H=el.clientHeight,gr=T.map((t,i)=>{const l=rest.filter(o=>o.t===i);return{i,v:sum(l),l}}).filter(g=>g.v),min=rs*.007;let h='';
- const thin=gr.filter(g=>g.v<min*1.4);const gs=gr.filter(g=>!thin.includes(g));
- if(thin.length&&gs.length){gs.push({i:-1,v:Math.max(min*1.6,thin.reduce((a,g)=>a+g.v,0)),l:thin.flatMap(g=>g.l),mix:1})}else if(thin.length)gs.push(...thin);
+ const spare=[];gr.forEach(g=>{const a=g.l.filter(o=>o.p<min);if(a.length&&a.length<g.l.length&&sum(a)<min){spare.push({v:sum(a),l:a});g.l=g.l.filter(o=>!a.includes(o));g.v=sum(g.l)}});
+ const thin=gr.filter(g=>g.v<min*1.4);const gs=gr.filter(g=>!thin.includes(g));thin.push(...spare);
+ if(thin.length&&gs.length){gs.push({i:-1,v:Math.max(min*1.6,thin.reduce((a,g)=>a+g.v,0)),l:thin.flatMap(g=>g.l),mix:1})}else if(thin.length)gs.push(...thin.filter(g=>g.i>=0));
  squar(gs,0,0,W,H).forEach(b=>{const g=b.i;let l=g.l.map(o=>({v:o.p,n:o.n,id:o.id,o:[o]}));const sm=g.mix?l:l.filter(x=>x.v<min);if(g.mix||sm.length>1){l=l.filter(x=>!sm.includes(x));const rv=sm.reduce((a,x)=>a+x.v,0);l.push({v:g.mix?g.v:Math.max(rv,min*.8),r:rv,n:`${sm.length} smaller items`,id:'s'+g.i,o:sm.map(x=>x.o[0])})}
   squar(l,b.x,b.y,b.w,b.h).forEach(q=>{const i=q.i,c=g.mix?'#5b6584':HUE[g.i],k=g.mix?'#fff':INK[g.i];i.v=i.r||i.v;tiles[i.id]=i;const w=q.w-2,z=q.h-2,t=w>74&&z>40;h+=`<button data-tile="${esc(i.id)}" title="${esc(i.n)}, ${$m(i.v)}" aria-label="${esc(i.n)}, ${$m(i.v)}" class="${w>230&&z>150?'big':''}" style="left:${q.x}px;top:${q.y}px;width:${Math.max(2,w)}px;height:${Math.max(2,z)}px;background:${c};color:${k};padding:0">${t?`<span>${esc(i.n)}<b>${$m(i.v)}</b></span>`:''}</button>`})});
  el.innerHTML=h;tiles[top.id]={n:top.n,v:top.p,id:top.id,o:[top]};
