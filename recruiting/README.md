@@ -46,3 +46,14 @@ Check that each school loads its correct image in the picker and rankings.
 Open a school from Team Rankings or use `?school=florida` (same slug as
 the logo filename). Add the nickname and two hex colors to `schools.js`
 when adding a team. Roster counts and points reflect browser picks.
+
+## Local player edits
+Use the Edit pencil on either roster. Overall and position ranks are linked.
+Moving a player inserts them into the new slot and shifts intervening players.
+Position rank uses the national order, including when editing a school roster.
+
+Commitments keep the original sheet rank as their key. The separate
+`recruiting-players-v1` browser record holds the order and changed fields
+for the current sheet export date. A new export date ignores old profile
+edits. Export CSV or JSON before replacing the sheet data. Both exports
+include the entire updated board. Reset clears all local picks and profiles.
