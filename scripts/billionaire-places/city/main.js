@@ -30,7 +30,7 @@ const S={
 // place each site exactly on the globe, then bring it into the map frame
 const enu=(lat,lon,h)=>{const r=Math.PI/180,a=6378137,e=.00669437999014,sa=Math.sin(lat*r),ca=Math.cos(lat*r),so=Math.sin(lon*r),co=Math.cos(lon*r),N=a/Math.sqrt(1-e*sa*sa);return new T.Matrix4().makeBasis(new V3(-so,co,0),new V3(ca*co,ca*so,sa),new V3(sa*co,sa*so,-ca)).setPosition((N+h)*ca*co,(N+h)*ca*so,(N*(1-e)+h)*sa)};
 const inv0=enu(LAT,LON,HEIGHT).invert();for(const k in S){const s=S[k];s.k=k;s.M=inv0.clone().multiply(enu(s.LAT,s.LON,s.HEIGHT));s.c=new V3(s.sunAt[0],0,s.sunAt[2]).applyMatrix4(s.M);s.g=new T.Group();s.g.matrixAutoUpdate=false;s.g.matrix.copy(s.M)}
-const CITY=innerWidth<innerHeight?[-1500,15500,19000,300,0,2100]:[200,8300,14300,150,0,1500];
+const CITY=innerWidth<innerHeight?[-1500,16500,21000,300,0,2900]:[200,9300,16400,150,0,2500];
 
 const r=new T.WebGLRenderer({canvas:$('c'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.78;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,70000);sc.fog=new T.Fog('#c3d3e0',9000,42000);

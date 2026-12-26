@@ -8,7 +8,9 @@ const spl=(p,n)=>new T.CatmullRomCurve3(p.map(a=>new T.Vector3(Q(...a)[0],0,Q(..
 export const WATER=spl([[708,603],[737,581],[756,564],[800,553],[870,549],[945,553],[1008,570],[1035,612],[1018,654],[970,674],[951,682],[950,724],[934,724],[934,682],[884,672],[848,652],[822,624],[790,605],[757,594],[722,615]],700);
 export const SITE=[[716,590],[722,562],[736,545],[736,452],[868,452],[868,398],[884,398],[884,452],[1040,452],[1050,560],[1056,640],[1034,690],[985,704],[900,698],[842,681],[806,646],[772,619],[738,608],[716,600]].map(p=>new T.Vector2(...Q(...p)));
 const inP=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
-export const ground=(x,z)=>inP(x,z,WATER)?-2.4:inP(x,z,SITE)?Y-.5:null;
+// the cut where the boat ramp runs down into the water
+const RAMP=[-118,39.2,-150,-96],ramp=(x,z,m=0)=>Math.abs(x-RAMP[0])<RAMP[1]/2+m&&z>RAMP[2]-m&&z<RAMP[3]+m;
+export const ground=(x,z)=>inP(x,z,WATER)||ramp(x,z)?-2.4:inP(x,z,SITE)?Y-.5:null;
 // open water inside the banks, not counting the two channels
 const CORE=WATER.filter(p=>p.x>Q(745,0)[0]&&p.y<Q(0,678)[1]);
 export const acres=Math.abs(T.ShapeUtils.area(CORE))/4046.86;
@@ -40,12 +42,12 @@ export function build(renderer){reseed(57);
  // paved fronts, lawns and paths
  R(180,-236,130,70,'#cfc7b5');R(-10,-214,86,46,'#cfc7b5');R(362,-214,56,46,'#cfc7b5');DR([[180,-292],[180,-276]],9);for(const x of[-10,180,362])st([[x,-200],[x,-160]],6,'#cbc3b1');st([[560,-330],[600,-120]],3.4,'#cbc3b1');for(let i=0;i<4;i++)R(500+i*24,-190,9,18,'#d8c79c');
  const rawB=k.getImageData(0,0,cv.width,cv.height).data,green=(x,z)=>{const i=(((z-Z0)*S|0)*cv.width+((x-X0)*S|0))*4;return rawB[i+1]>rawB[i]&&rawB[i+1]>rawB[i+2]+18};
- k.globalCompositeOperation='destination-in';poly(SITE,'#000');k.globalCompositeOperation='destination-out';poly(WATER,'#000');k.globalCompositeOperation='source-over';
+ k.globalCompositeOperation='destination-in';poly(SITE,'#000');k.globalCompositeOperation='destination-out';poly(WATER,'#000');k.fillRect(RAMP[0]-RAMP[1]/2,RAMP[2],RAMP[1],RAMP[3]-RAMP[2]);k.globalCompositeOperation='source-over';
  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=renderer.capabilities.getMaxAnisotropy();{const g=new T.PlaneGeometry(X1-X0,Z1-Z0);g.rotateX(-Math.PI/2);const m=new T.Mesh(g,std('#fff',{map:tx,roughness:.96,alphaTest:.5}));m.position.set((X0+X1)/2,Y,(Z0+Z1)/2);m.receiveShadow=true;K.root.add(m)}
  // banks: rock around the basin, sand at the beach, grass on the outside
  const bank=(P,inside,w,y0,mat,closed)=>{const v=[],ix=[],n=P.length;for(let i=0;i<=(closed?n:n-1);i++){const p=P[i%n],a=P[(i+n-1)%n],b=P[(i+1)%n],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(inP(p.x+d.x*2,p.y+d.y*2,P)!==inside)d.negate();const W=typeof w==='function'?w(p):w;v.push(p.x,Y+.02,p.y,p.x+d.x*W,y0,p.y+d.y*W);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.receiveShadow=true;K.root.add(m)};
  const SM=[];for(let i=0;i<SITE.length;i++){const a=SITE[i],b=SITE[(i+1)%SITE.length],n=Math.ceil(a.distanceTo(b)/10);for(let j=0;j<n;j++)SM.push(a.clone().lerp(b,j/n))}
- const shown=WATER.filter(p=>inP(p.x,p.y,SITE));const rock=std('#8f897d',{roughness:1,side:2}),sand=std('#d0be92',{roughness:1,side:2});{let run=[],kind=null;const out=[];[...WATER,WATER[0]].forEach(p=>{const t=!inP(p.x,p.y,SITE)?null:beach(p)?'s':'r';if(t!==kind){if(run.length>2){run.push(p);out.push([kind,run])}run=[];kind=t}if(t)run.push(p)});if(run.length>2)out.push([kind,run]);
+ const shown=WATER.filter(p=>inP(p.x,p.y,SITE));const rock=std('#8f897d',{roughness:1,side:2}),sand=std('#d0be92',{roughness:1,side:2});{let run=[],kind=null;const out=[];[...WATER,WATER[0]].forEach(p=>{const t=!inP(p.x,p.y,SITE)||ramp(p.x,p.y)?null:beach(p)?'s':'r';if(t!==kind){if(run.length>2){run.push(p);out.push([kind,run])}run=[];kind=t}if(t)run.push(p)});if(run.length>2)out.push([kind,run]);
   for(const [t,r]of out){const v=[],ix=[];r.forEach((p,i)=>{const a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(!inP(p.x+d.x*2,p.y+d.y*2,WATER))d.negate();const w=t==='s'?22:8;v.push(p.x,Y+.02,p.y,p.x+d.x*w,-1,p.y+d.y*w);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,t==='s'?sand:rock);m.receiveShadow=true;K.root.add(m)}}
  bank(SM,false,9,-.5,std('#666b45',{roughness:1,side:2}),true);
 
@@ -53,7 +55,7 @@ export function build(renderer){reseed(57);
   K.water(10,10,0,0,-Y+.08,[0,0,0,0]);{const m=K.G.children.at(-1),g=flat(WATER,0),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/26,p.getZ(i)/26);m.geometry=g;m.material.normalMap.repeat.set(1,1);m.material.alphaMap=null;m.material.color.set('#2d464c')}
   cars.forEach(c=>car(...c));rigs.forEach(([x,z])=>{car(x,z-5,0);box('dark',x,.45,z+2.4,2,.14,7);box(['white','navy','rust'][rnd()*3|0],x,.7,z+2.2,2.1,.9,6);box('white',x,1.6,z+1.4,1.6,.5,2.4)});
   // ramp into the water
-  {const g=new T.BoxGeometry(rw,.4,42);g.rotateX(Math.atan2(5.2,41));g.translate(rx,-2.5,-128);add('conc',g);for(let i=0;i<=8;i++){const l=new T.BoxGeometry(.18,.05,36);l.rotateX(Math.atan2(5.2,41));l.translate(rx-rw/2+i*4.9,-2.1,-131);add('gold',l)}}
+  {for(const q of[-1,1])box('conc',rx+q*(rw/2+.3),-5,-123,.7,5.15,54);const g=new T.BoxGeometry(rw,.4,42);g.rotateX(Math.atan2(5.2,41));g.translate(rx,-2.5,-128);add('conc',g);for(let i=0;i<=8;i++){const l=new T.BoxGeometry(.18,.05,36);l.rotateX(Math.atan2(5.2,41));l.translate(rx-rw/2+i*4.9,-2.1,-131);add('gold',l)}}
   // lodge: three floors, 84 m by 19 m, looking over the water
   const lodge=(x,z)=>{const L=84,W=19;box('stone',x,0,z,L,3.9,W,0,3);box('wood',x,3.9,z,L-.6,6.6,W-.6,0,3);gable([x,z],Math.PI/2,10.5,W,L,5.4,'dark',1.5,'wood');for(const f of[0,1,2])for(let i=0;i<20;i++){const a=x-L/2+4+i*4,y=f?3.9+(f-1)*3.3+.6:.7;if(Math.abs(a-x)<11)continue;for(const o of[-1,1]){box(rnd()<.15?'lit':'glass',a,y,z+o*(W/2-(f?.28:-.02)),2.2,f?2.1:2.4,.14);box('dark',a,y-.1,z+o*(W/2-(f?.25:-.05)),2.4,.1,.24);if(f&&o>0){box('wood',a,y-.55,z+W/2+.7,3,.14,1.7,0,2);box('dark',a,y+.45,z+W/2+1.5,3,.06,.06)}}}
    box('stone',x,0,z,20,11.5,W+7,0,3);wall(x,.6,z+W/2+3.6,16,9.8,'z',2.7,'glassL');wall(x,.6,z-W/2-3.6,10,4.4,'z',2.5);gable([x,z],0,11.5,20,W+7,6,'dark',1.4,'wood');for(const q of[-6,6])box('stone',x+q*5,8,z,2.4,10.5,2.4,0,2);board('BAY 2 LODGE',9,1.1,x,5.8,z-W/2-3.8,Math.PI,'#f6d98e');box('wood',x,.06,z+22,64,.2,17,0,2.4);for(let i=0;i<14;i++)umb(x-27+i*4.2,z+20+(i%2)*6,['navy','white','rust'][i%3],.2);crowd(50,x-30,x+30,z+15,z+29,.2)};lodge(180,-232);
@@ -63,10 +65,10 @@ export function build(renderer){reseed(57);
   rv.forEach(([x,z,o])=>{if(rnd()<.8){const L=rr(7,11);box('white',x,.7,z+o*1.5,2.5,2.6,L);box(['navy','rust','green','bronze'][rnd()*4|0],x,1.5,z+o*1.5,2.54,.45,L-.4);box('dark',x,.1,z+o*1.5,2,.6,1.8);if(rnd()<.6)box(['navy','rust','green'][rnd()*3|0],x+2.4,2.9,z+o*1.5,2.4,.08,4);if(rnd()<.6)car(x,z-o*6.2,0)}box('wood',x+4.4,.7,z-o*1,1.8,.08,.8,0,2);if(rnd()<.6)man(x+4,z+rr(-2,2))});
   cab.forEach(([x,z,o])=>{box('wood',x,.4,z,7.4,2.9,9,0,2);gable([x,z],0,3.3,7.4,9,2.6,'green',.8,'wood');box('wood',x,.2,z-o*6,7.4,.2,3,0,2);wall(x,.7,z-o*4.56,3,2.2,'z',1.5);car(x+6,z-o*13,0)});
   // small light trees; many, since the river bottom is wooded
-  const TL=[],add2=(x,z,s)=>TL.push([x,-.1,z,rnd()*6,s,rr(.9,1.2)]);const ok=(x,z)=>inP(x,z,SITE)&&!inP(x,z,WATER)&&green(x,z)&&green(x+3,z)&&green(x-3,z);
+  const TL=[],add2=(x,z,s)=>TL.push([x,-.1,z,rnd()*6,s,rr(.9,1.2)]);const ok=(x,z)=>inP(x,z,SITE)&&!inP(x,z,WATER)&&!ramp(x,z,26)&&green(x,z)&&green(x+3,z)&&green(x-3,z);
   for(let i=0,n=0;i<9000&&n<(small?420:1000);i++){const x=rr(X0,X1),z=rr(-600,560);if(!ok(x,z))continue;const d=near(x,z);if(d<17||(z<-120&&z>-300&&x>-60&&x<420)||(z<-300&&rnd()<.55))continue;add2(x,z,z>-110?rr(1.3,2.3):rr(1,1.6));n++}
   for(const [x,z]of rv)if(rnd()<.8&&ok(x-6,z))add2(x-6,z,rr(.9,1.4));for(let z=-840;z<-310;z+=22)for(const x of[170,190])if(ok(x,z))add2(x,z,1.1);inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TL,{roughness:1});
-  walk.forEach(([x,z],i)=>{if(!inP(x,z,SITE)||inP(x,z,WATER))return;if(i%7===0)lamp(x,z);if(i%5===2)man(x+rr(-2,2),z+rr(-2,2));if(i%3===1)man(x+rr(-2,2),z+rr(-2,2))});
+  walk.forEach(([x,z],i)=>{if(!inP(x,z,SITE)||inP(x,z,WATER)||ramp(x,z,4))return;if(i%7===0)lamp(x,z);if(i%5===2)man(x+rr(-2,2),z+rr(-2,2));if(i%3===1)man(x+rr(-2,2),z+rr(-2,2))});
   const sandy=BE.filter((_,i)=>i%2===0);for(let i=0;i<70;i++){const p=sandy[rnd()*sandy.length|0],x=p.x+rr(8,38),z=p.y+rr(-14,14);if(inP(x,z,WATER)||!inP(x,z,SITE)||green(x,z)||near(x,z)<5)continue;const u=new T.ConeGeometry(1.5,.6,8);u.translate(x,2.4,z);add(['rust','navy','gold','white'][i%4],u);box('white',x,0,z,.06,2.3,.06);man(x+1.5,z)}
   box('stone',196,0,-600,.9,1.2,12,1.57,3);box('navy',196,1.2,-600,.6,1.9,11,1.57);board('BAY 2',8,1.2,196,2.15,-600.4,Math.PI)});
  /* docks: 10 piers of 40 slips on the north shore. In this frame x runs out into the water */
