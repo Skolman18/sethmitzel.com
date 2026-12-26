@@ -52,7 +52,7 @@ const TOUR=['southport','bay','downtown','sunrise'].flatMap(k=>S[k].tour.map(v=>
 const next=()=>{if(!tour)return;const i=tour.i++;if(i>=TOUR.length){stop();go('');return}const[k,v]=TOUR[i];cap([S[k].n,S[k].d]);go(k,v);const t=()=>{if(!tour)return;if(fly){tour.h=setTimeout(t,200);return}tour.h=setTimeout(next,i%2?4200:4600)};tour.h=setTimeout(t,400)};
 $('tour').onclick=()=>{if(tour){stop();return}tour={i:0};$('tour').textContent='Stop the tour';$('tour').setAttribute('aria-pressed',true);document.body.classList.add('on');next()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{stop();go(b.dataset.p==='city'?'':b.dataset.p)});
-const grab=()=>{stop();if(fly){fly=null;ctl.enabled=true}$('tip').hidden=true};r.domElement.addEventListener('pointerdown',grab,true);r.domElement.addEventListener('wheel',grab,{passive:true,capture:true});
+const grab=()=>{stop();if(spot&&!fly){spot='';mark()}if(fly){fly=null;ctl.enabled=true}$('tip').hidden=true};r.domElement.addEventListener('pointerdown',grab,true);r.domElement.addEventListener('wheel',grab,{passive:true,capture:true});
 // keys and the small button pad do the same things
 const keys={},K={ArrowUp:'f',w:'f',ArrowDown:'b',s:'b',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',q:'tl',e:'tr','+':'in','=':'in','-':'out'};
 addEventListener('keydown',e=>{const k=K[e.key]||K[e.key.toLowerCase()];if(!k||e.metaKey||e.ctrlKey||e.altKey||(e.target.closest&&e.target.closest('button,a')&&/Arrow/.test(e.key)))return;keys[k]=1;grab();if(/Arrow/.test(e.key))e.preventDefault()});addEventListener('keyup',e=>{const k=K[e.key]||K[e.key.toLowerCase()];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -84,9 +84,9 @@ const size=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect
 {const[k,v]=location.hash.slice(1).split('/');S[k]?go(k,S[k].views[v]?v:'all',1):go('','',1)}
 const key=document.body.dataset.k;/sethmitzel\.com$/.test(location.hostname)&&!/photo/.test(location.search)?google(key):aerial('local');
 const ck=new T.Clock();let el=0,cr=0,act=null,first=true;
-const tick=()=>{const dt=Math.min(.05,ck.getDelta());el+=dt;
+const tick=()=>{const raw=Math.min(.15,ck.getDelta()),dt=Math.min(.05,raw);el+=dt;
  if(fly){const k=Math.min(1,(performance.now()-fly.s)/fly.T),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,p=fly.p0.clone().lerp(fly.p,e),t=fly.t0.clone().lerp(fly.t,Math.min(1,e*1.15));p.y+=Math.sin(e*Math.PI)*fly.hop;cam.position.copy(p);cam.up.set(0,1,0);cam.lookAt(t);if(k>=1){fly=null;ctl.enabled=true;ctl.resetState()}}
- else{if(tour&&!calm){const e=look(place,spot),R=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),dt*.045);cam.position.sub(e.t).applyQuaternion(R).add(e.t);cam.lookAt(e.t)}else{drive(dt);ctl.update(dt)}}
+ else{if(tour&&!calm){const e=look(place,spot),R=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),dt*.045);cam.position.sub(e.t).applyQuaternion(R).add(e.t);cam.lookAt(e.t)}else{drive(raw);ctl.update(dt)}}
  cam.updateMatrixWorld();if((gt+=dt)>.35){gt=0;const h=under(cam.position);if(h!=null)gy=h;if(phone&&!fly)for(const k in S)if(!S[k].w&&S[k].dist<2200&&!busy)ensure(k)}
  const hh=Math.max(4,cam.position.y-gy);cam.near=Math.min(30,Math.max(.6,hh*.03));cam.updateProjectionMatrix();
  let best=null;for(const k in S){const s=S[k];s.dist=cam.position.distanceTo(s.c);s.g.visible=s.dist<(phone?4200:16000);if(tiles){const up=Math.min(70,Math.max(0,s.dist-1400)*.0075);if(Math.abs(up-(s.up||0))>.05||(!up&&s.up)){s.up=up;s.g.matrix.copy(s.M);s.g.matrix.elements[13]+=up;s.g.matrixWorldNeedsUpdate=true}}if(s.w&&s.dist<1700&&(!best||s.dist<best.dist))best=s;if(s.w&&!calm&&s.dist<3200)s.w.step(el,dt)}
