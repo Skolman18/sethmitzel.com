@@ -4,8 +4,8 @@
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd9;color:#121e53;font:550 16px/1.4 "Instrument Sans",system-ui,sans-serif}[hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
 button,a{font:inherit;color:inherit}:focus-visible{outline:3px solid #2c5cc5;outline-offset:2px}
-.top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));background:#fff;border-radius:14px;padding:12px 18px 14px;max-width:min(330px,calc(100vw - 32px))}
-.top a{font-size:.92rem;color:#2c5cc5;text-decoration:none;display:inline-block;padding:4px 0}.top h1{font:500 1.75rem/1.05 "Source Serif 4",Georgia,serif;margin:2px 0 6px}.top p{margin:0;font-size:.93rem;color:#343d5c;font-weight:500}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));background:#fff;border-radius:14px;padding:12px 18px 14px;max-width:min(350px,calc(100vw - 32px))}
+.top a{font-size:.92rem;color:#2c5cc5;text-decoration:none;display:inline-block;padding:4px 0}.top h1{font:500 1.6rem/1.1 "Source Serif 4",Georgia,serif;margin:2px 0 6px}.top p{margin:0;font-size:.93rem;color:#343d5c;font-weight:500}
 .nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:16px;padding:5px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
 .nav button{border:0;background:none;min-height:44px;padding:0 13px;border-radius:11px;cursor:pointer;white-space:nowrap;font-weight:600}.nav button:hover{background:#eef3fb}.nav [aria-pressed=true]{background:#121e53;color:#fff}.nav [aria-pressed=true]:hover{background:#121e53}
 #ba{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));border:0;background:#f2b632;min-height:48px;padding:0 20px;border-radius:14px;font-weight:650;cursor:pointer}#ba:hover{background:#ffc94d}
@@ -21,4 +21,4 @@ button,a{font:inherit;color:inherit}:focus-visible{outline:3px solid #2c5cc5;out
 <div class="nav" role="group" aria-label="Views"><button data-v="all">Everything</button><button data-v="hotel">Hotel</button><button data-v="skywalk">Skywalk</button><button data-v="roof">Rooftop bar</button><button data-v="square">Depot Square</button><button data-v="street">Fourth Street</button><button data-v="eats">Restaurants</button><button data-v="homes">Apartments</button><button data-v="top">From above</button></div>
 <div id="load" role="status">Loading the real city</div>
 <div class="at"><b id="gm">Google Maps</b><span id="cr"></span></div>
-<script src="town.js?v=2"></script></body></html>
+<script src="town.js?v=3"></script></body></html>
