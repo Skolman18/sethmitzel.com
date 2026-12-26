@@ -39,11 +39,11 @@ export function build(renderer){reseed(41);
  const LD=32.8,RW=8.6,lots=[],boxes=[];const segs=[...ROWS.map(q=>[q[1],q[0]-RW,q[2],q[0]+RW]),...COLS.map(q=>[q[0]-RW,q[1],q[0]+RW,q[2]])];const pk=[PARK[0]-2,PARK[2]-2,PARK[1]+2,PARK[3]+2];
  const hit=(a,b)=>a[0]<b[2]-.05&&a[2]>b[0]+.05&&a[1]<b[3]-.05&&a[3]>b[1]+.05;
  const fits=b=>{if(segs.some(q=>hit(b,q))||hit(b,pk)||boxes.some(q=>hit(b,q)))return null;const q=[W(b[0],b[1]),W(b[2],b[1]),W(b[2],b[3]),W(b[0],b[3])],m=[...q,W((b[0]+b[2])/2,b[1]),W((b[0]+b[2])/2,b[3])];if(!m.every(p=>inP(...p)))return null;const P=q.map(p=>new T.Vector2(...p)),cx=(q[0][0]+q[2][0])/2,cz=(q[0][1]+q[2][1])/2;for(const p of joins.flat()){if(Math.abs(p[0]-cx)>40||Math.abs(p[1]-cz)>40)continue;if(inP(p[0],p[1],P))return null;for(let i=0;i<4;i++){const a=P[i],c=P[(i+1)%4],d=c.clone().sub(a),t=Math.max(0,Math.min(1,((p[0]-a.x)*d.x+(p[1]-a.y)*d.y)/d.lengthSq()));if(Math.hypot(a.x+d.x*t-p[0],a.y+d.y*t-p[1])<8.4)return null}}return q};
- let dn=0;const DUP=[[-178,-1],[-10,1],[-344,-1],[-261,1]];
+ let dn=0;const DUP=[[-178,-1]];
  const put=(b,ax,o,c,d)=>{const q=fits(b);if(!q)return false;boxes.push(b);const mu=(b[0]+b[2])/2,mv=(b[1]+b[3])/2,HC=RW+15.6,p=ax?W(c+o*HC,mv):W(mu,c+o*HC),f=ax?W(c,mv):W(mu,c);lots.push({x:p[0],z:p[1],ry:Math.atan2(f[0]-p[0],f[1]-p[1]),q,w:ax?b[3]-b[1]:b[2]-b[0],dup:d,u:mu,v:mv});return true};
  const HWD=20.6,DWD=21.8;
  const rows=[...DUP.map(([v,o])=>[ROWS.find(q=>q[0]===v),o,1]),...ROWS.flatMap(q=>[-1,1].filter(o=>!DUP.some(d=>d[0]===q[0]&&d[1]===o)).map(o=>[q,o,0]))];
- for(const [q,o,d]of rows)for(let u=q[1]-10;u<q[2]+10;){const dd=d&&dn<60,w=dd?DWD:HWD,b=[u,o<0?q[0]-RW-LD:q[0]+RW,u+w,o<0?q[0]-RW:q[0]+RW+LD];if(put(b,0,o,q[0],dd)){u+=w;if(dd)dn++}else u+=.5}
+ for(const [q,o,d]of rows)for(let u=q[1]-10;u<q[2]+10;){const dd=d&&dn<6&&u>-60&&u<90,w=dd?DWD:HWD,b=[u,o<0?q[0]-RW-LD:q[0]+RW,u+w,o<0?q[0]-RW:q[0]+RW+LD];if(put(b,0,o,q[0],dd)){u+=w;if(dd)dn++}else u+=.5}
  for(const q of COLS)for(const o of[-1,1])for(let v=q[1]-40;v<q[2]+40;){const b=[o<0?q[0]-RW-LD:q[0]+RW,v,o<0?q[0]-RW:q[0]+RW+LD,v+HWD];if(v>=q[1]-34&&v+HWD<=q[2]+34&&v+HWD/2>q[1]&&v+HWD/2<q[2]&&put(b,1,o,q[0],false))v+=HWD;else v+=.5}
  const total=lots.length,extra=[];K.lots=lots;
  const SC=1.24;lots.forEach(l=>{l.t=l.dup?4:[0,0,2,2,2,1,3,0][rnd()*8|0];l.flip=rnd()<.5;const c=l.q.map(p=>H(...p));l.y=Math.max(H(l.x,l.z),(c[0]+c[1]+c[2]+c[3])/4)+.15;l.sy=l.t===1||l.t===3?.92:l.dup?.95:1.04});
