@@ -15,7 +15,9 @@ export const SITE=[[868,452],[868,398],[884,398],[884,452],[1040,452],[1050,560]
 const inP=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
 // the cut where the boat ramp runs down into the water
 const RAMP=[-118,39.2,-150,-96],ramp=(x,z,m=0)=>Math.abs(x-RAMP[0])<RAMP[1]/2+m&&z>RAMP[2]-m&&z<RAMP[3]+m;
-export const ground=(x,z)=>inP(x,z,WATER)||ramp(x,z)?-2.4:inP(x,z,SITE)?Y-.5:null;
+// well inside the site the real ground is dropped out of the way, so rough far-off tiles can't poke up through the water
+const deep=(x,z)=>[[14,0],[-14,0],[0,14],[0,-14]].every(([a,b])=>inP(x+a,z+b,SITE));
+export const ground=(x,z)=>inP(x,z,SITE)?(deep(x,z)||inP(x,z,WATER)?-9:Y-.5):inP(x,z,WATER)?-4:null;
 // open water inside the banks, not counting the two channels
 const CORE=WATER.filter(p=>p.x>Q(745,0)[0]&&p.y<Q(0,678)[1]);
 export const acres=Math.abs(T.ShapeUtils.area(CORE))/4046.86;
