@@ -3,22 +3,60 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>Recruiting Database — Seth Mitzel</title>
 <meta name="description" content="College football recruiting board: 350 players, commit picker, and live team class rankings.">
-<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=1"></head>
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=2"></head>
 <body>
-<header><a href="../">← SethMitzel.com</a><h1>College Football Recruiting Database</h1>
-<p id="meta">Loading board…</p>
-<p class="note">Pick where a player commits and the class rankings update instantly. Edits save in <b>this browser only</b> — the Google Sheet stays the source of truth until you export and re-sync.</p></header>
-<main>
-<section class="controls" aria-label="Board controls">
-<input id="search" type="search" placeholder="Search name or hometown…" aria-label="Search name or hometown">
-<select id="posFilter" aria-label="Filter by position"><option value="">All positions</option></select>
-<select id="schoolFilter" aria-label="Filter by school"><option value="">All schools</option><option value="__none">Uncommitted</option></select>
-<button id="exportJson">Export JSON</button><button id="exportCsv">Export CSV</button><button id="reset">Reset to sheet data</button>
-<span id="count"></span>
-</section>
-<div class="layout">
-<section><h2>Overall Board</h2><div class="tablewrap"><table id="board"><thead><tr><th>RK</th><th>Name</th><th>POS</th><th>POS RK</th><th>Committed</th><th>From</th><th>Considering</th></tr></thead><tbody></tbody></table></div></section>
-<aside><h2>Team Rankings</h2><p class="note">Each commit = 401 − overall rank. Click a team to see its class.</p>
-<div class="tablewrap"><table id="teams"><thead><tr><th>RK</th><th>Team</th><th>Commits</th><th>Points</th><th>Avg RK</th></tr></thead><tbody></tbody></table></div></aside>
-</div></main>
-<script src="recruiting.js?v=1"></script></body></html>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<header>
+  <nav><div class="wrap">
+    <a href="../"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>SethMitzel.com</a>
+    <span id="status"><svg viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.6 9 4.5 4.5 0 0 1 19 18M8 15l3 3 5-6"/></svg><span id="saveText">Saved in this browser only</span></span>
+    <button id="reset" title="Reset commitments to sheet data" disabled><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
+    <details id="export"><summary><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export<svg><use href="#down"/></svg></summary>
+      <div><button id="exportCsv" disabled>Export CSV</button><button id="exportJson" disabled>Export JSON</button></div>
+    </details>
+  </div></nav>
+  <div class="hero"><div class="wrap">
+    <div class="sport">College Football</div>
+    <h1>Recruiting Database</h1>
+    <div id="meta">Loading board…</div>
+  </div></div>
+</header>
+<main class="wrap">
+  <div class="tabs"><button id="showBoard" aria-pressed="true">Recruit board</button><button id="showTeams" aria-pressed="false">Team rankings</button></div>
+  <section id="recruits">
+    <div class="heading">
+      <h2><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Recruit Board</h2>
+      <span id="count" aria-live="polite"></span>
+    </div>
+    <div class="controls">
+      <label><svg><use href="#find"/></svg><input id="search" type="search" placeholder="Search name or hometown" aria-label="Search name or hometown"></label>
+      <label><select id="posFilter" aria-label="Filter by position"><option value="">All positions</option></select><svg><use href="#down"/></svg></label>
+      <button id="schoolFilter" aria-haspopup="dialog" disabled>All schools</button>
+    </div>
+    <table id="board">
+      <thead><tr><th>RK</th><th>Recruit</th><th>Pos</th><th class="posRank">Pos RK</th><th>Commitment</th></tr></thead><tbody></tbody>
+    </table>
+    <div id="empty" hidden>No matching recruits. <button id="clear">Clear filters</button></div>
+  </section>
+  <aside>
+    <div class="heading">
+      <h2><svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 1 1-12 0ZM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5m-5 3v5m-5 1h10"/></svg>Team Rankings</h2>
+      <span class="live">Live</span>
+    </div>
+    <p>Each commit earns 401 − overall rank in points.</p>
+    <div class="scroll">
+      <table id="teams"><thead><tr><th>RK</th><th>Team</th><th>Commits</th><th>Avg RK</th><th>Points</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p class="hint">Select a team to view its recruits.</p>
+  </aside>
+</main>
+<dialog id="picker" aria-labelledby="title">
+  <div class="heading"><h2 id="title">Choose school</h2><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+  <label><svg><use href="#find"/></svg><input type="search" id="lookup" placeholder="Search schools" aria-label="Search schools" autofocus></label>
+  <div id="choices"></div>
+</dialog>
+<script src="recruiting.js?v=2"></script></body></html>
