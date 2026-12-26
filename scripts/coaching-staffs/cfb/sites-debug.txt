@@ -1,7 +1,7 @@
 ## UTSA Roadrunners
 https://goutsa.com/sports/football/coaches: HTTP 404
 https://goutsa.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://goutsa.com/sports/football/roster: 1776108 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://goutsa.com/sports/football/roster: 1776168 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://goutsa.com/sports/football/staff: HTTP 404
 https://goutsa.com/sports/fball/coaches: HTTP 404
 https://goutsa.com/sports/m-footbl/coaches: HTTP 404
@@ -18,9 +18,9 @@ https://ramblinwreck.com/sports/m-footbl/coaches: HTTP 404
 https://ramblinwreck.com/sports/football/roster/season/2026/staff: HTTP 404
 https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 ## Miami Hurricanes
-/sports/football/coaches -> https://miamihurricanes.com/sports/football/roster#staff: 1579361 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
+/sports/football/coaches -> https://miamihurricanes.com/sports/football/roster#staff: 1579447 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://miamihurricanes.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://miamihurricanes.com/sports/football/roster: 1579361 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
+/sports/football/roster -> https://miamihurricanes.com/sports/football/roster: 1579259 bytes, 0 rows, 0 known, markers=__NUXT,wmt,<table
 https://miamihurricanes.com/sports/football/staff: HTTP 404
 https://miamihurricanes.com/sports/fball/coaches: HTTP 404
 https://miamihurricanes.com/sports/m-footbl/coaches: HTTP 404
@@ -30,7 +30,7 @@ https://miamihurricanes.com/sports/football/roster/staff: HTTP 404
 ## Virginia Tech Hokies
 https://hokiesports.com/sports/football/coaches: HTTP 404
 https://hokiesports.com/sports/football/roster/coaches: HTTP 404
-/sports/football/roster -> https://hokiesports.com/sports/football/roster: 2634072 bytes, 6 rows, 2 known, markers=__NUXT,wmt
+/sports/football/roster -> https://hokiesports.com/sports/football/roster: 2633716 bytes, 6 rows, 2 known, markers=__NUXT,wmt
 https://hokiesports.com/sports/football/staff: HTTP 404
 https://hokiesports.com/sports/fball/coaches: HTTP 404
 https://hokiesports.com/sports/m-footbl/coaches: HTTP 404
@@ -43,14 +43,14 @@ https://hokiesports.com/sports/football/roster/staff: HTTP 404
   Heidi Erb | Director of Internal Operations & Head Coach Logistics
   Matt Vergara | Associate Director, Football Analytics
 ## Maryland Terrapins
-/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1675520 bytes, 3 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124339 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
-/sports/football/roster -> https://umterps.com/sports/football/roster: 3946103 bytes, 8 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/staff -> https://umterps.com/sports/football/staff: 1964488 bytes, 3 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056154 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/football/coaches -> https://umterps.com/sports/football/coaches: 1675519 bytes, 3 rows, 1 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://umterps.com/sports/football/roster/coaches: 1124118 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://umterps.com/sports/football/roster: 3946105 bytes, 8 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/staff -> https://umterps.com/sports/football/staff: 1964265 bytes, 3 rows, 1 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://umterps.com/sports/fball/coaches: 1056153 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://umterps.com/sports/m-footbl/coaches: 1056163 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://umterps.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124332 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://umterps.com/sports/football/roster/staff: 1124110 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Lance Taylor | Head Coach
   Alana Tauber | Director of Head Coach Operations
   Luke Butera | Defensive Analyst
@@ -79,16 +79,30 @@ https://nusports.com/sports/football/roster/staff: HTTP 404
   Brenden Seki | Assistant Director of Football Sports Performance
   Alec Kass | Strength & Conditioning Assistant
 ## Eastern Michigan Eagles
-/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 990026 bytes, 0 rows, 0 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
-/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606386 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/coaches -> https://emueagles.com/sports/football/coaches: 990027 bytes, 0 rows, 0 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://emueagles.com/sports/football/roster/coaches: 606385 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
 /sports/football/roster -> https://emueagles.com/sports/football/roster: 2876401 bytes, 2 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,roster/coaches,<table
 /sports/football/staff -> https://emueagles.com/sports/football/staff: 897377 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
-/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531587 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/fball/coaches -> https://emueagles.com/sports/fball/coaches: 531588 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 /sports/m-footbl/coaches -> https://emueagles.com/sports/m-footbl/coaches: 531598 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
 https://emueagles.com/sports/football/roster/season/2026/staff: HTTP 404
-/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606377 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+/sports/football/roster/staff -> https://emueagles.com/sports/football/roster/staff: 606378 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
   Maxx Crosby | Assistant General Manager /Football
   Deonte Mack | Director of Sports Performance /Football
+## Colorado State Rams
+/sports/football/coaches -> https://csurams.com/sports/football/coaches: 746340 bytes, 1 rows, 0 known, markers=sidearm,__NUXT,firstName,roster/coaches,<table
+/sports/football/roster/coaches -> https://csurams.com/sports/football/roster/coaches: 487969 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,roster/coaches
+/sports/football/roster -> https://csurams.com/sports/football/roster: 2179832 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/football/staff -> https://csurams.com/sports/football/staff: 841527 bytes, 5 rows, 4 known, markers=s-person-card,sidearm,__NUXT,firstName,<table
+/sports/fball/coaches -> https://csurams.com/sports/fball/coaches: 424663 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+/sports/m-footbl/coaches -> https://csurams.com/sports/m-footbl/coaches: 424672 bytes, 0 rows, 0 known, markers=sidearm,__NUXT
+https://csurams.com/sports/football/roster/season/2026/staff: HTTP 404
+/sports/football/roster/staff -> https://csurams.com/sports/football/roster/staff: 487961 bytes, 0 rows, 0 known, markers=s-person-card,sidearm,__NUXT
+  Brent Vigen | Head Coach
+  Kenny McClendon | Assistant Head Coach / Co-Defensive Coordinator / Defensive Line
+  Trent Matthews | Cornerbacks
+  Beau Sidwell | Assistant Tight Ends
+  Colton Bosnos | Associate A.D. / Football Chief of Staff
 ## Arkansas Razorbacks
 https://arkansasrazorbacks.com/sports/football/coaches: HTTP 404
 https://arkansasrazorbacks.com/sports/football/roster/coaches: HTTP 404

@@ -1,6 +1,7 @@
-2026-12-25 17:17 UTC: 177 of 189 schools updated from official sites
+2026-12-26 16:31 UTC: 176 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
+KEPT  Colorado State Rams: only 5 coaches read at https://csurams.com/sports/football/staff
 KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
@@ -73,7 +74,6 @@ OK    Cincinnati Bearcats: 26 coaches from https://gobearcats.com/sports/footbal
 OK    Clemson Tigers: 16 coaches from https://clemsontigers.com/sports/football/roster
 OK    Coastal Carolina Chanticleers: 27 coaches from https://goccusports.com/sports/football/coaches
 OK    Colorado Buffaloes: 37 coaches from https://cubuffs.com/sports/football/coaches
-OK    Colorado State Rams: 15 coaches from https://csurams.com/sports/football/staff
 OK    Davidson Wildcats: 13 coaches from https://davidsonwildcats.com/sports/football/roster
 OK    Dayton Flyers: 12 coaches from https://daytonflyers.com/sports/football/coaches
 OK    Delaware Fightin' Blue Hens: 18 coaches from https://bluehens.com/sports/football/coaches
@@ -105,7 +105,7 @@ OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football
 OK    John Carroll Blue Streaks: 22 coaches from https://jcusports.com/sports/football/coaches
 OK    Johns Hopkins Blue Jays: 12 coaches from https://hopkinssports.com/sports/football/staff
 OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
-OK    Kansas State Wildcats: 42 coaches from https://kstatesports.com/sports/football/roster
+OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
 OK    Kennesaw State Owls: 19 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
 OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
