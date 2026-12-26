@@ -7,6 +7,7 @@ import * as B from '../../billionaire-bay/scene.js';
 import * as D from '../../billionaire-downtown/scene.js';
 import southport from '../southport/cfg.js';
 import sunrise from '../sunrise/cfg.js';
+import bay2 from '../bay2/cfg.js';
 const $=i=>document.getElementById(i),phone=matchMedia('(max-width:760px)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,V3=T.Vector3;
 /* one map frame for the whole city: x east, z south, y up, in metres */
 const LAT=46.815,LON=-100.775,HEIGHT=478;
@@ -24,11 +25,12 @@ const S={
   tags:[['hotel','Hotel',45,53,191],['square','Depot Square',-104,19,-218],['eats','Restaurant row',116,23,-143],['homes','Apartments',-396,36,-152]],
   shapes:()=>['hotel','square','eats','homes'].map(k=>{const q=D.SITES[k];return rect(q.x0,q.x1,q.z0,q.z1,q.y-.35)})},
  southport:{...southport,n:'Southport Marina',d:'New docks with 150 slips, a boardwalk and a new marina building.',pin:45,ph:['../southport/near.jpg',...southport.photo[1].slice(1)],spots:[['all','Whole marina'],['building','Marina building'],['board','Boardwalk'],['docks','New docks'],['lower','Lower docks'],['dredge','Dredge']],tour:['all','building']},
- sunrise:{...sunrise,n:'Homes by Sunrise',d:'383 houses and 6 duplexes around a park with courts and a pond.',pin:50,ph:['../sunrise/near.jpg',...sunrise.photo[1].slice(1)],spots:[['all','Whole neighborhood'],['match','Next to Sunrise'],['park','Park'],['courts','Courts'],['street','On the street'],['duplex','Duplexes']],tour:['all','park']}};
+ sunrise:{...sunrise,n:'Homes by Sunrise',d:'383 houses and 6 duplexes around a park with courts and a pond.',pin:50,ph:['../sunrise/near.jpg',...sunrise.photo[1].slice(1)],spots:[['all','Whole neighborhood'],['match','Next to Sunrise'],['park','Park'],['courts','Courts'],['street','On the street'],['duplex','Duplexes']],tour:['all','park']},
+ bay2:{...bay2,n:'Bay 2',d:'A 100-acre bay with 400 boat slips, a lodge, a beach and a campground.',pin:60,ph:['../bay2/near.jpg',...bay2.photo[0].slice(1)],spots:[['all','Whole bay'],['lodge','Lodge'],['docks','Docks'],['ramp','Boat ramp'],['beach','Beach'],['camp','Campground']],tour:['all','lodge']}};
 // place each site exactly on the globe, then bring it into the map frame
 const enu=(lat,lon,h)=>{const r=Math.PI/180,a=6378137,e=.00669437999014,sa=Math.sin(lat*r),ca=Math.cos(lat*r),so=Math.sin(lon*r),co=Math.cos(lon*r),N=a/Math.sqrt(1-e*sa*sa);return new T.Matrix4().makeBasis(new V3(-so,co,0),new V3(ca*co,ca*so,sa),new V3(sa*co,sa*so,-ca)).setPosition((N+h)*ca*co,(N+h)*ca*so,(N*(1-e)+h)*sa)};
 const inv0=enu(LAT,LON,HEIGHT).invert();for(const k in S){const s=S[k];s.k=k;s.M=inv0.clone().multiply(enu(s.LAT,s.LON,s.HEIGHT));s.c=new V3(s.sunAt[0],0,s.sunAt[2]).applyMatrix4(s.M);s.g=new T.Group();s.g.matrixAutoUpdate=false;s.g.matrix.copy(s.M)}
-const CITY=innerWidth<innerHeight?[-7900,8300,6550,-900,0,400]:[300,5500,8300,250,0,-250];
+const CITY=innerWidth<innerHeight?[-1500,15500,19000,300,0,2100]:[200,8300,14300,150,0,1500];
 
 const r=new T.WebGLRenderer({canvas:$('c'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.78;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,70000);sc.fog=new T.Fog('#c3d3e0',9000,42000);
@@ -39,7 +41,7 @@ const dl=new T.DirectionalLight('#fff3df',3.1);dl.shadow.mapSize.setScalar(phone
 const world=new T.Group(),land=new T.Group();sc.add(world,land);for(const k in S)world.add(S[k].g);
 
 /* moving around */
-const ctl=new EnvironmentControls(land,cam,r.domElement);Object.assign(ctl,{enableDamping:true,cameraRadius:3,minDistance:8,maxDistance:16000,maxAltitude:Math.PI*.495,adjustHeight:true});ctl.fallbackPlane.constant=0;
+const ctl=new EnvironmentControls(land,cam,r.domElement);Object.assign(ctl,{enableDamping:true,cameraRadius:3,minDistance:8,maxDistance:26000,maxAltitude:Math.PI*.495,adjustHeight:true});ctl.fallbackPlane.constant=0;
 let fly=null,place='',spot='',tour=null,on=true,tiles=null,fl=null,seen=0,photo=null;
 const ray=new T.Raycaster();ray.firstHitOnly=true;const down=new V3(0,-1,0);
 const under=p=>{ray.set(new V3(p.x,p.y+3000,p.z),down);const h=ray.intersectObject(land,true)[0];return h?h.point.y:null};
@@ -48,7 +50,7 @@ const look=(k,v)=>{if(!k)return{p:new V3(...CITY.slice(0,3)),t:new V3(...CITY.sl
 const go=(k,v='all',now)=>{if(!now)$('tip').hidden=true;place=k;spot=k?v:'';mark();const f=()=>{const e=look(k,v),dir=cam.getWorldDirection(new V3()),D0=Math.max(60,Math.min(3000,cam.position.y>e.t.y?(cam.position.y-e.t.y)/Math.max(.12,-dir.y):400)),t0=cam.position.clone().addScaledVector(dir,D0);if(now||calm){cam.position.copy(e.p);cam.up.set(0,1,0);cam.lookAt(e.t);cam.updateMatrixWorld();ctl.resetState();fly=null;return}const d=cam.position.distanceTo(e.p);ctl.enabled=false;fly={p0:cam.position.clone(),t0,p:e.p,t:e.t,d,T:Math.min(6500,1500+d*.62),s:performance.now(),hop:Math.min(1100,d*.16)}};k&&!S[k].w?ensure(k,f):f()};
 const cap=t=>{$('cap').hidden=!t;$('cap').innerHTML='';if(t){const b=document.createElement('b');b.textContent=t[0];$('cap').append(b,t[1])}};
 const stop=()=>{if(!tour)return;clearTimeout(tour.h);tour=null;cap();$('tour').textContent='Take the tour';$('tour').setAttribute('aria-pressed',false);document.body.classList.remove('on')};
-const TOUR=['southport','bay','downtown','sunrise'].flatMap(k=>S[k].tour.map(v=>[k,v]));
+const TOUR=['bay2','southport','bay','downtown','sunrise'].flatMap(k=>S[k].tour.map(v=>[k,v]));
 const next=()=>{if(!tour)return;const i=tour.i++;if(i>=TOUR.length){stop();go('');return}const[k,v]=TOUR[i];cap([S[k].n,S[k].d]);go(k,v);const t=()=>{if(!tour)return;if(fly){tour.h=setTimeout(t,200);tour.w=0;return}if(tiles&&tiles.loadProgress<.93&&(tour.w=(tour.w||0)+1)<34){tour.h=setTimeout(t,250);return}tour.h=setTimeout(next,4800)};tour.h=setTimeout(t,400)};
 $('tour').onclick=()=>{if(tour){stop();return}tour={i:0};$('tour').textContent='Stop the tour';$('tour').setAttribute('aria-pressed',true);document.body.classList.add('on');next()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{stop();go(b.dataset.p==='city'?'':b.dataset.p)});
@@ -90,7 +92,7 @@ const tick=()=>{const raw=Math.min(.15,ck.getDelta()),dt=Math.min(.05,raw);el+=d
  cam.updateMatrixWorld();if((gt+=dt)>.35){gt=0;const h=under(cam.position);if(h!=null)gy=h;if(phone&&!fly)for(const k in S)if(!S[k].w&&S[k].dist<2200&&!busy)ensure(k)}
  const hh=Math.max(4,cam.position.y-gy);cam.near=Math.min(30,Math.max(.6,hh*.03));cam.updateProjectionMatrix();
  if(tiles&&(rt+=raw)>.25){rt=0;let m=1e9;for(const t of tiles.visibleTiles){if(t.geometricError<m)m=t.geometricError}rough=m>1e8?14:Math.min(14,Math.max(0,m-10)*.35)}
- let best=null;for(const k in S){const s=S[k];s.dist=cam.position.distanceTo(s.c);s.g.visible=s.dist<(phone?4200:16000);if(tiles){const goal=Math.max(Math.min(70,Math.max(0,s.dist-1400)*.0075),s.dist<3200?rough:0),was=s.up||0,up=Math.abs(goal-was)<.03?goal:goal>was?goal:was+(goal-was)*Math.min(1,raw*2.5);if(up!==was){s.up=up;s.g.matrix.copy(s.M);s.g.matrix.elements[13]+=up;s.g.matrixWorldNeedsUpdate=true}}if(s.w&&s.dist<1700&&(!best||s.dist<best.dist))best=s;if(s.w&&!calm&&s.dist<3200)s.w.step(el,dt)}
+ let best=null;for(const k in S){const s=S[k];s.dist=cam.position.distanceTo(s.c);s.g.visible=s.dist<(phone?4200:26000);if(tiles){const goal=Math.max(Math.min(70,Math.max(0,s.dist-1400)*.0075),s.dist<3200?rough:0),was=s.up||0,up=Math.abs(goal-was)<.03?goal:goal>was?goal:was+(goal-was)*Math.min(1,raw*2.5);if(up!==was){s.up=up;s.g.matrix.copy(s.M);s.g.matrix.elements[13]+=up;s.g.matrixWorldNeedsUpdate=true}}if(s.w&&s.dist<1700&&(!best||s.dist<best.dist))best=s;if(s.w&&!calm&&s.dist<3200)s.w.step(el,dt)}
  if(best!==act){act=best;dl.castShadow=!!act&&on;if(act){dl.target.position.copy(act.c);dl.position.copy(sun).multiplyScalar(900).add(act.c);const c=dl.shadow.camera,p=act.span;Object.assign(c,{left:-p,right:p,top:p,bottom:-p,near:50,far:1800});c.updateProjectionMatrix()}}
  if(!fly&&!tour){const n=Object.values(S).sort((a,b)=>a.dist-b.dist)[0],k=n.dist<1700?n.k:'';if(k!==place){place=k;spot='';mark()}}
  if(tiles){tiles.errorTarget=phone?(hh>2500?18:28):hh>1500?9:16;tiles.setResolutionFromRenderer(cam,r);tiles.update();const L=$('load');if(!L.hidden&&seen>1){const m=Math.min(...[...tiles.visibleTiles].map(t=>t.geometricError));if(el>40||tiles.loadProgress>.8&&m<Math.max(30,hh*.05)){L.hidden=true}}if(first&&L.hidden){first=false;setTimeout(()=>$('tip').hidden=true,phone?6000:12000);if(!phone)for(const k in S)ensure(k)}if((cr+=dt)>1){cr=0;const a=tiles.getAttributions().map(x=>typeof x.value==='string'?x.value:'').filter(Boolean).join('; ');if(a)$('cr').textContent=a}}

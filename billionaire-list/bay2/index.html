@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Bay 2 in 3D</title>
+<meta name="description" content="Bay 2, a 100-acre bay south of Bismarck with a marina, lodge and campground, shown on the real riverbank.">
+<link rel="icon" href="../../favicon.ico"><link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400..700&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9cbd9;color:#121e53;font:550 16px/1.4 "Instrument Sans",system-ui,sans-serif}[hidden]{display:none!important}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+button,a{font:inherit;color:inherit}:focus-visible{outline:3px solid #2c5cc5;outline-offset:2px}
+.top{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));background:#fff;border-radius:14px;padding:12px 18px 14px;max-width:min(350px,calc(100vw - 32px))}
+.top a{font-size:.92rem;color:#2c5cc5;text-decoration:none;display:inline-block;padding:4px 0}.top h1{font:500 1.6rem/1.1 "Source Serif 4",Georgia,serif;margin:2px 0 6px}.top p{margin:0;font-size:.93rem;color:#343d5c;font-weight:500}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));display:flex;gap:4px;background:#fff;border-radius:16px;padding:5px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}
+.nav button{border:0;background:none;min-height:44px;padding:0 13px;border-radius:11px;cursor:pointer;white-space:nowrap;font-weight:600}.nav button:hover{background:#eef3fb}.nav [aria-pressed=true]{background:#121e53;color:#fff}.nav [aria-pressed=true]:hover{background:#121e53}
+#ba{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));border:0;background:#f2b632;min-height:48px;padding:0 20px;border-radius:14px;font-weight:650;cursor:pointer}#ba:hover{background:#ffc94d}
+.at{position:fixed;left:0;right:0;bottom:0;background:#ffffffe0;padding:6px 14px calc(6px + env(safe-area-inset-bottom));font-size:12px;line-height:1.35;color:#343d5c;display:flex;gap:4px 14px;align-items:baseline}.at b{font:500 14px Roboto,Arial,sans-serif;color:#5e5e5e;white-space:nowrap}
+#cr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#tags button{position:fixed;left:0;top:0;border:0;background:#121e53;color:#fff;padding:7px 13px;border-radius:9px;font-size:.92rem;font-weight:600;white-space:nowrap;cursor:pointer}#tags button::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#121e53;border-bottom:0}#tags button:hover{background:#2c5cc5}
+#load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;padding:12px 20px}
+@media(max-width:760px){.top{padding:8px 14px 10px;max-width:56vw}.top h1{font-size:1.2rem;margin:0}.top p{display:none}.nav{left:10px;right:10px;transform:none;bottom:calc(52px + env(safe-area-inset-bottom))}.nav button{padding:0 13px}#ba{min-height:44px;padding:0 14px}.at{flex-wrap:wrap}#cr{white-space:normal;flex:1 1 60%}}</style></head>
+<body data-k="AIzaSyDztKTE_V94gUH9Q5jNOcfVVh0vtEkPiiQ"><canvas id="c" tabindex="0" aria-label="3D view of Bay 2 with docks, lodge, beach and campground. Drag to turn, scroll or pinch to zoom, arrow keys to move."></canvas>
+<div class="top"><a href="../">Back to the list</a><h1>Bay 2</h1><p>The river and land around it are real. The 100-acre bay, docks, lodge and campground are imagined, at true size.</p></div>
+<button id="ba" aria-pressed="false">Show it today</button>
+<div id="tags"></div>
+<div class="nav" role="group" aria-label="Views"><button data-v="all">Whole bay</button><button data-v="lodge">Lodge</button><button data-v="docks">Docks</button><button data-v="ramp">Boat ramp</button><button data-v="beach">Beach</button><button data-v="camp">Campground</button><button data-v="river">From the river</button><button data-v="top">From above</button></div>
+<div id="load" role="status">Loading the real riverbank</div>
+<div class="at"><b id="gm">Google Maps</b><span id="cr"></span></div>
+<script src="bay2.js?v=1"></script></body></html>
