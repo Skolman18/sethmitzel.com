@@ -8,7 +8,7 @@ export const UP={px:-16.2,pz:14.7,rot:-.333,y:0},LO={px:-111.3,pz:73.7,rot:-.4,y
 export const at=(s,x,z)=>{const c=Math.cos(s.rot),n=Math.sin(s.rot);return[s.px+x*c+z*n,s.pz-x*n+z*c]};
 export const LAND={x0:1.5,x1:30.5,z0:-324,z1:-5},Y=3.1;
 export function build(renderer){reseed(23);
- const K=makeKit(renderer,{shore:{...UP,...LAND,y:Y},upper:UP,lower:LO,river:{}}),{box,cyl,wall,add,gable,board,site,pad,R,paver,car,man,crowd,tree,lamp,bench,umb,strand,planter,flag,inst,kinds,water,mover,small}=K;
+ const K=makeKit(renderer,{shore:{...UP,...LAND,y:Y},upper:UP,lower:LO,river:{y:.7}}),{box,cyl,wall,add,gable,board,site,pad,R,paver,car,man,crowd,tree,lamp,bench,umb,strand,planter,flag,inst,kinds,water,mover,small}=K;
  const slips=[];
  const pier=(z,dir,n,p,W=2.4)=>{const L=n*p+1.4,x0=dir*2.7;const cx=x0+dir*L/2;box('wood',cx,.5,z,L,.16,W,0,2.4);box('conc',cx,.08,z,L,.42,W-.2);for(let i=0;i<=n;i++){const x=x0+dir*(1+i*p);for(const o of[-1,1]){box('wood',x,.48,z+o*(W/2+4.4),1.1,.13,8.8,0,2.4);box('conc',x,.1,z+o*(W/2+4.4),.9,.38,8.6);box('dark',x,-1.5,z+o*(W/2+9),.28,4.3,.28);box('white',x,2.8,z+o*(W/2+9),.36,.22,.36);if(i<n){box('white',x+dir*.9,.66,z+o*(W/2-.25),.28,1.05,.28);box('bulb',x+dir*.9,1.71,z+o*(W/2-.25),.3,.12,.3);slips.push([x+dir*p/2,z+o*(W/2+4.9),o])}}}const tx=x0+dir*(L+1.4);box('wood',tx,.5,z,3,.16,12,0,2.4);box('conc',tx,.08,z,2.8,.42,11.6);for(const o of[-5.6,5.6])box('dark',tx+dir*1.3,-1.5,z+o,.28,4.3,.28)};
  const fill=(k=.8)=>{const L=kinds.map(()=>[]);slips.splice(0).forEach(([x,z,o])=>{K.count=(K.count||0)+1;if(rnd()<k){const i=[0,1,2,3,3,4,4,5,6,6,7,7][rnd()*12|0];L[i].push([x,.03,z,(o>0?0:Math.PI)+(rnd()<.25?Math.PI:0),rr(1,1.12)])}});kinds.forEach((q,i)=>inst(q,L[i],{roughness:.35}))};
@@ -47,7 +47,7 @@ export function build(renderer){reseed(23);
   // fuel dock
   box('wood',-9,.5,-4.6,13,.16,7,0,2.4);box('conc',-9,.08,-4.6,12.8,.42,6.8);for(const x of[-14,-5])for(const z of[-7,-2.4])box('white',x,.6,z,.22,3.2,.22);box('white',-9.5,3.8,-4.7,11,.35,6.4);box('rust',-9.5,4.1,-4.7,11.1,.3,6.5);for(const x of[-11.4,-7.6]){box('rust',x,.66,-4.7,.8,1.6,.6);box('dark',x,1.4,-4.7,.82,.5,.62)}board('FUEL',3.4,.7,-9.5,4.3,-1.4,0,'#fff');fill(.82)});
  /* lower basin: 5 piers of 8 slips */
- site('lower',()=>{water(49,166,22.6,72,.05,[3,4,5,5]);box('wood',1.2,.5,72,2.6,.16,146,0,2.4);box('conc',1.2,.08,72,2.4,.42,145.6);for(let i=0;i<5;i++)pier(14+i*29,1,4,8.2);for(const z of[28,86])gang(-3.4,z,8,4.2,.65,'x');fill(.8)});
+ site('lower',()=>{water(58,190,26.5,85,.05,[2,5,4,5]);box('wood',1.2,.5,79,2.6,.16,160,0,2.4);box('conc',1.2,.08,79,2.4,.42,159.6);for(let i=0;i<5;i++)pier(14+i*33,1,4,8.2);for(const z of[30,96])gang(-7,z,14.5,4.3,.65,'x');fill(.8)});
  /* the river: a dredge at the mouth and boats under way */
  site('river',()=>{const [x,z]=A(-60,1160);box('navy',x,-.5,z,30,1.9,10);box('conc',x,1.4,z,29.4,.12,9.4);for(const q of[-1,1])for(const p of[-12.5,12.5]){box('steel',x+p,-4,z+q*4.2,.7,15,.7);box('gold',x+p,1.4,z+q*4.2,1.5,2.4,1.5)}box('white',x-7.5,1.5,z,7,2.7,5.6);box('white',x-8.5,4.2,z,4,2.6,4.4);box('glass',x-8.5,5,z,4.06,1.2,4.46);box('dark',x-7.5,4.2,z+1,1,3.4,1);
   // digger
@@ -57,4 +57,4 @@ export function build(renderer){reseed(23);
   const p=new T.CatmullRomCurve3([[x-15,z],[x-34,z+6],[x-56,z-4],[x-84,z+4],[x-116,z-8]].map(q=>new T.Vector3(q[0],.45,q[1])));add('dark',new T.TubeGeometry(p,60,.34,10));for(let i=0;i<=16;i++){const q=p.getPoint(i/16),g=new T.SphereGeometry(.8,10,6);g.translate(q.x,.2,q.z);add('gold',g)}
   for(const [a,b]of[[24,-9],[24,18],[-22,-10],[-22,16]]){const g=new T.ConeGeometry(.7,1.7,10);g.translate(x+a,.8,z+b);add('rust',g)}man(x+1,z+2.5,1.5);man(x-2,z-3,1.5);
   const M=(l)=>l.map(q=>A(...q));mover(6,M([[-700,700],[-420,1000],[-330,1300],[-560,1700],[-900,1900],[-1020,1500],[-860,1000]]),13);mover(0,M([[-300,300],[-420,700],[-380,1100],[-620,1300],[-760,900],[-620,400],[-420,120]]),18);mover(4,M([[330,800],[400,860],[330,1000],[200,1110],[60,1170],[-90,1118],[-260,1090],[-420,1180],[-300,1130],[-60,1128],[90,1190],[260,1110],[350,960],[300,850]].filter((_,i)=>i!==20)),5);mover(3,M([[300,1180],[330,1500],[420,1900],[360,2050],[300,1700],[262,1300]]),4)});
- return{...K,root:K.root,groups:K.groups,step:K.step,slips:()=>K.count,level:()=>{K.groups.shore.position.y=1.2}}}
+ return{...K,root:K.root,groups:K.groups,step:K.step,slips:()=>K.count,level:()=>{K.groups.shore.position.y=1.2;K.groups.river.position.y=0}}}
