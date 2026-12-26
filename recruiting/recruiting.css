@@ -65,7 +65,7 @@ th:first-child,td:first-child{text-align:center;width:9%}
 td:first-child{font-weight:650;color:#465670}
 #board th{position:sticky;top:0;z-index:1}
 #board th:nth-child(2){width:32%}
-#board th:last-child,#board td:last-child{width:33%;padding-right:22px}
+#board th:nth-child(5),#board td:nth-child(5){width:33%;padding-right:22px}
 strong{font-size:15px;letter-spacing:-.2px;font-weight:670}
 small{display:block;font-size:12px;margin-top:3px}
 .pos{display:inline-block;font-size:11.5px;padding:3px 7px;background:#edf1f6;color:#394a62;font-weight:700;border-radius:5px}
@@ -96,7 +96,7 @@ aside .heading{padding-bottom:8px}
 dialog{width:min(420px,95vw);padding:0;color:inherit;overflow:hidden}
 dialog::backdrop{background:#07132699}
 body:has(dialog[open]){overflow:hidden}
-dialog label{margin:0 20px 12px}
+#picker label{margin:0 20px 12px}
 #close{padding:6px}
 #choices{height:min(420px,55dvh);overflow:auto;overscroll-behavior:contain}
 #choices button{width:100%;padding:8px 22px;min-height:48px;border-top:1px solid var(--line);gap:14px}
@@ -109,7 +109,7 @@ dialog label{margin:0 20px 12px}
  main{gap:14px;grid-template-columns:1fr 370px}
  .wrap{width:96%}
  .controls{padding-inline:14px;grid-template-columns:1.6fr 1fr 1.15fr}
- #board td:last-child{padding-right:12px}
+ #board td:nth-child(5){padding-right:12px}
  .commit{font-size:13px;padding-inline:6px;gap:6px;height:auto;min-height:40px}
  .hero{background-size:auto,auto 133%}
 }
@@ -148,7 +148,7 @@ dialog label{margin:0 20px 12px}
  .pos+small{display:block;font-size:10px}
  .pos{font-size:10px;padding:3px 4px}
  #board td,#board th{padding-inline:4px}
- #board td:last-child,#board th:last-child{width:38%;padding-right:8px}
+ #board td:nth-child(5),#board th:nth-child(5){width:38%;padding-right:8px}
  strong,#board td:first-child{font-size:13px}
  small{font-size:11px}
  .commit{font-size:12px}
@@ -179,7 +179,7 @@ dialog label{margin:0 20px 12px}
  .hero .wrap{height:215px}
  #meta span+span{margin-left:4px;padding-left:4px}
  .commit svg{display:none}
- #board td:last-child{padding-right:3px}
+ #board td:nth-child(5){padding-right:3px}
 }
 
 /* School pages */
@@ -212,8 +212,8 @@ dialog label{margin:0 20px 12px}
 .school h1{font-size:clamp(45px,4.7vw,74px);max-width:64%;text-wrap:balance}
 .school .sport:before{background:repeating-linear-gradient(90deg,var(--secondary) 0 5px,transparent 5px 8px)}
 .school #meta{color:white}
-.school #board th:last-child,.school #board td:last-child{width:18%;text-align:right}
-.school #board td:last-child{font-weight:650;color:var(--accent)}
+.school #board th:nth-child(5),.school #board td:nth-child(5){width:18%;text-align:right}
+.school #board td:nth-child(5){font-weight:650;color:var(--accent)}
 .school .pos{background:color-mix(in srgb,var(--primary) 9%,white);color:var(--accent)}
 .school #board th:nth-child(2){width:44%}
 .school #status{z-index:1}
@@ -228,7 +228,45 @@ dialog label{margin:0 20px 12px}
  .school .hero{box-shadow:inset 0 -70px 48px -25px #070e2066}
  .school #meta span{flex:1}
  .school #meta b{display:block;font-size:16px}
- .school #board td:last-child,.school #board th:last-child{padding-right:12px}
+ .school #board td:nth-child(5),.school #board th:nth-child(5){padding-right:12px}
  #schoolLink{font-size:12px}
  #schoolLink:not([hidden])+#count{display:none}
 }
+
+/* Player editing */
+#board :is(th,td).editCol{width:56px;text-align:center;padding:0 12px 0 0}
+#board :is(th,td):nth-child(5){padding-right:10px}
+.editCol button{width:36px;height:38px;justify-content:center;color:var(--muted);border-radius:7px;margin:auto}
+.editCol button:hover{background:#edf1f6;color:var(--ink)}
+.editCol svg{width:16px}
+#board td:nth-child(2){overflow-wrap:anywhere}
+#editor{width:min(500px,96vw);max-height:92dvh;overflow:auto}
+#editor .heading{border-bottom:1px solid var(--line)}
+#dismiss{padding:6px}
+.fields{display:grid;grid-template-columns:1fr 1.4fr;gap:15px;padding:20px 22px}
+.fields label{display:block;margin:0;height:auto;border:none;font-weight:600}
+.fields input,.fields select{height:41px;margin-top:6px;padding-inline:11px;border:1px solid #cad2dd;font-size:15px;font-weight:450}
+.fields select{padding-right:32px}
+.schoolField svg{bottom:12px}
+.wide{grid-column:1/-1}
+.fields small{margin:-7px 0 0}
+.actions{padding:16px 22px;display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);background:#f8f9fc}
+.actions small{margin-right:auto}
+.actions button{flex-shrink:0;height:40px}
+.actions button[type=submit]{background:var(--night);color:white;border-radius:8px;padding:0 15px}
+@media(max-width:760px){
+ #board :is(th,td).editCol{width:36px;padding:0 3px 0 0}
+ #board :is(th,td):nth-child(5){padding-right:2px}
+ #board .editCol button{width:32px;height:44px}
+ .fields{padding:16px 14px;gap:12px}
+ .fields input,.fields select{font-size:16px}
+ .actions{padding:12px 14px;gap:8px 16px;flex-wrap:wrap;justify-content:end}
+ .actions small{width:100%;text-align:center}
+}
+@media(max-width:385px){
+ #posFilter{padding-left:8px;padding-right:22px;font-size:14px}
+ .controls label svg:last-child{right:6px}
+}
+#board td:nth-child(3){overflow-wrap:anywhere}
+.pos{max-width:9ch}
+[data-edit]{scroll-margin-block:48px}

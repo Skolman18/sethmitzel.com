@@ -3,9 +3,10 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>Recruiting Database — Seth Mitzel</title>
 <meta name="description" content="College football recruiting board: 350 players, commit picker, and live team class rankings.">
-<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=3"></head>
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=4"></head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="m15 5 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4Z"/></symbol>
   <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
   <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
@@ -14,7 +15,7 @@
   <nav><div class="wrap">
     <a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>SethMitzel.com</span></a>
     <span id="status"><svg viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.6 9 4.5 4.5 0 0 1 19 18M8 15l3 3 5-6"/></svg><span id="saveText">Saved in this browser only</span></span>
-    <button id="reset" title="Reset commitments to sheet data" disabled><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
+    <button id="reset" title="Reset all edits to sheet data" disabled><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
     <details id="export"><summary><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export<svg><use href="#down"/></svg></summary>
       <div><button id="exportCsv" disabled>Export CSV</button><button id="exportJson" disabled>Export JSON</button></div>
     </details>
@@ -39,7 +40,7 @@
       <button id="schoolFilter" aria-haspopup="dialog" disabled>All schools</button>
     </div>
     <table id="board">
-      <thead><tr><th>RK</th><th>Recruit</th><th>Pos</th><th class="posRank">Pos RK</th><th>Commitment</th></tr></thead><tbody></tbody>
+      <thead><tr><th>RK</th><th>Recruit</th><th>Pos</th><th class="posRank">Pos RK</th><th id="valueTitle">Commitment</th><th class="editCol">Edit</th></tr></thead><tbody></tbody>
     </table>
     <div id="empty" hidden><span>No matching recruits.</span> <button id="clear">Clear filters</button></div>
   </section>
@@ -60,5 +61,30 @@
   <label><svg><use href="#find"/></svg><input type="search" id="lookup" placeholder="Search schools" aria-label="Search schools" autofocus></label>
   <div id="choices"></div>
 </dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="profile">
+    <div class="heading">
+      <h2 id="editorTitle"><svg><use href="#pencil"/></svg>Edit recruit</h2>
+      <button type="button" id="dismiss" aria-label="Close editor"><svg><use href="#cross"/></svg></button>
+    </div>
+    <div class="fields">
+      <small class="wide" id="editWarning" role="alert" hidden>The board changed in another tab. Cancel and reopen to see the latest values.</small>
+      <label class="wide">Player name<input id="playerName" required maxlength="100" autofocus></label>
+      <label class="wide">Hometown<input id="hometown" placeholder="City, state" maxlength="100"></label>
+      <label>Position<input id="position" list="positions" maxlength="8" pattern="[a-zA-Z0-9\/]+" title="Use letters, numbers or a slash" required></label>
+      <datalist id="positions"></datalist>
+      <label class="schoolField">Commitment<select id="commitment"></select><svg><use href="#down"/></svg></label>
+      <label>Overall rank<input id="overall" type="number" inputmode="numeric" min="1" required></label>
+      <label>Position rank<input id="within" type="number" inputmode="numeric" min="1" required></label>
+      <small class="wide">Changing either rank moves the player on the board and updates the other rank.</small>
+      <label class="wide">Considering<input id="considering" placeholder="Other schools (optional)" maxlength="250"></label>
+    </div>
+    <div class="actions">
+      <small>Edits save in this browser only.</small>
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit">Save changes</button>
+    </div>
+  </form>
+</dialog>
 <script src="schools.js?v=1"></script>
-<script src="recruiting.js?v=3"></script></body></html>
+<script src="recruiting.js?v=4"></script></body></html>
