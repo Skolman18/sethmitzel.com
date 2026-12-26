@@ -34,3 +34,13 @@ Change the list, nav, or text by editing the HTML files directly and pushing to 
 
 ## Custom domain (not bought yet)
 Cheapest: Spaceship, $9.48 first year, then $10.68/year. Point it at GitHub Pages and turn on Enforce HTTPS.
+
+## License
+The source code in this repository is open source under the [MIT License](LICENSE).
+
+The MIT License covers the code only. It does not cover:
+- photos, videos, logos (including the SCM monogram and the Mitzel Casino logo), game artwork, screenshots and other images
+- written content, such as blog posts, the College Football Reform Plan and Contract for the Future
+- third-party code, fonts, data, photos and logos, which stay under their owners' own terms
+
+All rights to Seth Mitzel's non-code material are reserved.
