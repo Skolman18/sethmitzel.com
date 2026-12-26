@@ -28,7 +28,7 @@ const S={
 // place each site exactly on the globe, then bring it into the map frame
 const enu=(lat,lon,h)=>{const r=Math.PI/180,a=6378137,e=.00669437999014,sa=Math.sin(lat*r),ca=Math.cos(lat*r),so=Math.sin(lon*r),co=Math.cos(lon*r),N=a/Math.sqrt(1-e*sa*sa);return new T.Matrix4().makeBasis(new V3(-so,co,0),new V3(ca*co,ca*so,sa),new V3(sa*co,sa*so,-ca)).setPosition((N+h)*ca*co,(N+h)*ca*so,(N*(1-e)+h)*sa)};
 const inv0=enu(LAT,LON,HEIGHT).invert();for(const k in S){const s=S[k];s.k=k;s.M=inv0.clone().multiply(enu(s.LAT,s.LON,s.HEIGHT));s.c=new V3(s.sunAt[0],0,s.sunAt[2]).applyMatrix4(s.M);s.g=new T.Group();s.g.matrixAutoUpdate=false;s.g.matrix.copy(s.M)}
-const CITY=innerWidth<innerHeight?[-7300,6900,6350,-230,0,120]:[300,5500,8300,250,0,-250];
+const CITY=innerWidth<innerHeight?[-7500,7700,6200,-1150,0,560]:[300,5500,8300,250,0,-250];
 
 const r=new T.WebGLRenderer({canvas:$('c'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.5:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.78;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,70000);sc.fog=new T.Fog('#c3d3e0',9000,42000);
@@ -83,13 +83,14 @@ const tagit=()=>{const used=[],W=innerWidth,Hh=innerHeight;for(const t of tags){
 const size=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(tiles)tiles.setResolutionFromRenderer(cam,r)};addEventListener('resize',size);size();
 {const[k,v]=location.hash.slice(1).split('/');S[k]?go(k,S[k].views[v]?v:'all',1):go('','',1)}
 const key=document.body.dataset.k;/sethmitzel\.com$/.test(location.hostname)&&!/photo/.test(location.search)?google(key):aerial('local');
-const ck=new T.Clock();let el=0,cr=0,act=null,first=true;
+const ck=new T.Clock();let el=0,cr=0,act=null,first=true,rough=14,rt=0;
 const tick=()=>{const raw=Math.min(.15,ck.getDelta()),dt=Math.min(.05,raw);el+=dt;
  if(fly){const k=Math.min(1,(performance.now()-fly.s)/fly.T),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2,p=fly.p0.clone().lerp(fly.p,e),t=fly.t0.clone().lerp(fly.t,Math.min(1,e*1.15));p.y+=Math.sin(e*Math.PI)*fly.hop;cam.position.copy(p);cam.up.set(0,1,0);cam.lookAt(t);if(k>=1){fly=null;ctl.enabled=true;ctl.resetState()}}
  else{if(tour&&!calm){const e=look(place,spot),R=new T.Quaternion().setFromAxisAngle(new V3(0,1,0),dt*.045);cam.position.sub(e.t).applyQuaternion(R).add(e.t);cam.lookAt(e.t)}else{drive(raw);ctl.update(dt)}}
  cam.updateMatrixWorld();if((gt+=dt)>.35){gt=0;const h=under(cam.position);if(h!=null)gy=h;if(phone&&!fly)for(const k in S)if(!S[k].w&&S[k].dist<2200&&!busy)ensure(k)}
  const hh=Math.max(4,cam.position.y-gy);cam.near=Math.min(30,Math.max(.6,hh*.03));cam.updateProjectionMatrix();
- let best=null;for(const k in S){const s=S[k];s.dist=cam.position.distanceTo(s.c);s.g.visible=s.dist<(phone?4200:16000);if(tiles){const up=Math.min(70,Math.max(0,s.dist-1400)*.0075);if(Math.abs(up-(s.up||0))>.05||(!up&&s.up)){s.up=up;s.g.matrix.copy(s.M);s.g.matrix.elements[13]+=up;s.g.matrixWorldNeedsUpdate=true}}if(s.w&&s.dist<1700&&(!best||s.dist<best.dist))best=s;if(s.w&&!calm&&s.dist<3200)s.w.step(el,dt)}
+ if(tiles&&(rt+=raw)>.25){rt=0;let m=1e9;for(const t of tiles.visibleTiles){if(t.geometricError<m)m=t.geometricError}rough=m>1e8?14:Math.min(14,Math.max(0,m-10)*.35)}
+ let best=null;for(const k in S){const s=S[k];s.dist=cam.position.distanceTo(s.c);s.g.visible=s.dist<(phone?4200:16000);if(tiles){const goal=Math.max(Math.min(70,Math.max(0,s.dist-1400)*.0075),s.dist<3200?rough:0),was=s.up||0,up=Math.abs(goal-was)<.03?goal:goal>was?goal:was+(goal-was)*Math.min(1,raw*2.5);if(up!==was){s.up=up;s.g.matrix.copy(s.M);s.g.matrix.elements[13]+=up;s.g.matrixWorldNeedsUpdate=true}}if(s.w&&s.dist<1700&&(!best||s.dist<best.dist))best=s;if(s.w&&!calm&&s.dist<3200)s.w.step(el,dt)}
  if(best!==act){act=best;dl.castShadow=!!act&&on;if(act){dl.target.position.copy(act.c);dl.position.copy(sun).multiplyScalar(900).add(act.c);const c=dl.shadow.camera,p=act.span;Object.assign(c,{left:-p,right:p,top:p,bottom:-p,near:50,far:1800});c.updateProjectionMatrix()}}
  if(!fly&&!tour){const n=Object.values(S).sort((a,b)=>a.dist-b.dist)[0],k=n.dist<1700?n.k:'';if(k!==place){place=k;spot='';mark()}}
  if(tiles){tiles.errorTarget=phone?(hh>2500?18:28):hh>1500?9:16;tiles.setResolutionFromRenderer(cam,r);tiles.update();const L=$('load');if(!L.hidden&&seen>1){const m=Math.min(...[...tiles.visibleTiles].map(t=>t.geometricError));if(el>40||tiles.loadProgress>.8&&m<Math.max(30,hh*.05)){L.hidden=true}}if(first&&L.hidden){first=false;if(!phone)for(const k in S)ensure(k)}if((cr+=dt)>1){cr=0;const a=tiles.getAttributions().map(x=>typeof x.value==='string'?x.value:'').filter(Boolean).join('; ');if(a)$('cr').textContent=a}}
