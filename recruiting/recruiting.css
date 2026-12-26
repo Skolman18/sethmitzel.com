@@ -91,8 +91,8 @@ aside .heading{padding-bottom:8px}
 #teams :is(td,th):last-child{padding-right:20px;text-align:right}
 #teams td:last-child{font-weight:730;font-size:14px}
 #teams td:nth-child(4){color:var(--muted)}
-#teams button{width:100%;min-height:54px;font-weight:630;text-align:left;font-size:14px;gap:11px}
-#teams button:hover{color:#bc3908}
+#teams a{width:100%;min-height:54px;font-weight:630;text-align:left;font-size:14px;gap:11px}
+#teams a:hover{color:#bc3908}
 dialog{width:min(420px,95vw);padding:0;color:inherit;overflow:hidden}
 dialog::backdrop{background:#07132699}
 body:has(dialog[open]){overflow:hidden}
@@ -156,7 +156,7 @@ dialog label{margin:0 20px 12px}
  .commit svg{width:12px}
  th{font-size:10px;letter-spacing:.25px}
  input,select{font-size:16px}
- #teams button{font-size:13px;gap:6px}
+ #teams a{font-size:13px;gap:6px}
  #teams :is(td,th):last-child{padding-right:10px}
  p{padding-inline:14px;font-size:12px}
 }
@@ -180,4 +180,55 @@ dialog label{margin:0 20px 12px}
  #meta span+span{margin-left:4px;padding-left:4px}
  .commit svg{display:none}
  #board td:last-child{padding-right:3px}
+}
+
+/* School pages */
+[hidden]{display:none!important}
+#schoolLink{font-size:13px;color:#194ca1;margin-left:auto}
+#teams tr:has([aria-current]){background:color-mix(in srgb,var(--primary) 9%,white)}
+.school{
+ --accent:color-mix(in srgb,var(--primary) 63%,black);
+ --night:color-mix(in srgb,var(--primary) 30%,#060e1b);
+ background:color-mix(in srgb,var(--primary) 4%,#f8f9fb)
+}
+.school .hero{
+ background:linear-gradient(105deg,color-mix(in srgb,var(--primary) 60%,#060c1a),color-mix(in srgb,var(--primary) 75%,#060c1a) 50%,var(--primary));
+ border-bottom:5px solid var(--secondary);
+ overflow:hidden;position:relative;isolation:isolate
+}
+.school .hero:before,.school .hero:after{
+ content:"";position:absolute;inset:0;z-index:-1
+}
+.school .hero:before{background:url(stadium.webp) left 49% / 180% auto;mix-blend-mode:luminosity;opacity:.24}
+.school .hero:after{
+ background:linear-gradient(112deg,#040c2099,transparent 60%,transparent 66%,var(--secondary) 66% 67%,transparent 67% 68%,var(--secondary) 68% 73%,transparent 73%);
+ opacity:.85
+}
+.school .hero .wrap{position:relative}
+.school .hero img{
+ position:absolute;right:5%;top:50%;transform:translateY(-50%);width:21%;height:86%;
+ filter:drop-shadow(0 2px 2px #ffffffa1) drop-shadow(0 5px 8px #0004)
+}
+.school h1{font-size:clamp(45px,4.7vw,74px);max-width:64%;text-wrap:balance}
+.school .sport:before{background:repeating-linear-gradient(90deg,var(--secondary) 0 5px,transparent 5px 8px)}
+.school #meta{color:white}
+.school #board th:last-child,.school #board td:last-child{width:18%;text-align:right}
+.school #board td:last-child{font-weight:650;color:var(--accent)}
+.school .pos{background:color-mix(in srgb,var(--primary) 9%,white);color:var(--accent)}
+.school #board th:nth-child(2){width:44%}
+.school #status{z-index:1}
+@media(max-width:760px){
+ .school .hero .wrap{height:auto;padding-bottom:20px}
+ .school h1{font-size:clamp(31px,8vw,44px);min-height:2.12em;display:flex;align-items:center}
+ .school .hero img{width:26%;height:60%;right:2%;top:40%}
+ .school .hero:after{background:linear-gradient(110deg,#03091590,transparent 61%,var(--secondary) 61% 63%,transparent 63% 64%,var(--secondary) 64% 72%,transparent 72%);mask-image:linear-gradient(black 46%,transparent 67%)}
+ .school #status{position:static;order:4;width:100%;color:#dce4ed}
+ .school nav .wrap{flex-wrap:wrap;height:auto;padding:10px 0;row-gap:7px}
+ .school #meta{justify-content:space-between}
+ .school .hero{box-shadow:inset 0 -70px 48px -25px #070e2066}
+ .school #meta span{flex:1}
+ .school #meta b{display:block;font-size:16px}
+ .school #board td:last-child,.school #board th:last-child{padding-right:12px}
+ #schoolLink{font-size:12px}
+ #schoolLink:not([hidden])+#count{display:none}
 }

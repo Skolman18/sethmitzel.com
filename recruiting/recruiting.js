@@ -12,39 +12,77 @@ function teamRows(){
   return [...m.values()].sort((a,b)=>b.points-a.points||a.team.localeCompare(b.team));
 }
 
-let schools, picking, schoolFilter = "";
+let schools, picking, school, schoolFilter = "";
 const arrow = '<svg aria-hidden="true"><use href="#down"/></svg>';
+const slug = team => team.toLowerCase().replaceAll(" ", "-").replaceAll("&", "");
+const schoolUrl = team => "?school=" + slug(team);
 function logo(team) {
   if (!team || team === "__none") return "";
-  const file = team.toLowerCase().replaceAll(" ", "-").replaceAll("&", "");
+  const file = slug(team);
   return `<img src="logos/${esc(file)}.png" width="30" height="30" alt="">`;
 }
 
+function setupSchool() {
+  const query = new URLSearchParams(location.search).get("school");
+  school = schools.find(team => slug(team) === query);
+  if (!school) return;
+  const [nickname, primary, secondary] = schoolThemes[school] || ["", "#14294a", "#ec541d"];
+  document.body.classList.add("school");
+  document.body.style.setProperty("--primary", primary);
+  document.body.style.setProperty("--secondary", secondary);
+  document.title = school + " Recruiting — Seth Mitzel";
+  $("back").href = "./";
+  $("back").querySelector("span").textContent = "Recruit board";
+  document.querySelector(".sport").textContent = "Recruiting class";
+  document.querySelector("h1").textContent = school + " " + nickname;
+  document.querySelector(".hero .wrap").insertAdjacentHTML("beforeend", logo(school));
+  $("boardTitle").textContent = "Class Roster";
+  $("showBoard").textContent = "Class roster";
+  $("board").querySelector("th:last-child").textContent = "Points";
+  $("schoolFilter").innerHTML = "Switch school" + arrow;
+  $("schoolFilter").disabled = false;
+}
+
 function render() {
+  const rankings = teamRows();
+  const index = rankings.findIndex(t => t.team === school);
+  const team = rankings[index];
   const q = $("search").value.trim().toLowerCase(), pos = $("posFilter").value;
-  const rows = DATA.players.filter(p =>
+  const roster = school ? DATA.players.filter(p => committed(p) === school) : DATA.players;
+  const rows = roster.filter(p =>
     (!q || p.name.toLowerCase().includes(q) || p.from.toLowerCase().includes(q)) &&
     (!pos || p.pos === pos) &&
     (!schoolFilter || committed(p) === (schoolFilter === "__none" ? "" : schoolFilter)));
-  const total = DATA.players.length;
+  const total = roster.length;
   const signed = DATA.players.filter(committed).length;
-  $("meta").innerHTML = `<span><b>${total}</b> Recruits</span><span><b>${schools.length}</b> Schools</span>
+  $("meta").innerHTML = team ?
+    `<span><b>${team.commits ? "#" + (index+1) : "—"}</b> Class rank</span>
+     <span><b>${total}</b> Commits</span><span><b>${team.points.toLocaleString("en-US")}</b> Points</span>
+     <span><b>${total ? Math.round(team.rankSum/total) : "—"}</b> Avg rank</span>` :
+    `<span><b>${total}</b> Recruits</span><span><b>${schools.length}</b> Schools</span>
     <span><b>${signed}</b> Committed</span><span><b>${total-signed}</b> Uncommitted</span>`;
-  $("count").textContent = (rows.length === total ? total : rows.length + " of " + total) + " recruits";
-  $("schoolFilter").innerHTML = logo(schoolFilter) + `<span>${schoolFilter === "__none" ? "Uncommitted" : esc(schoolFilter || "All schools")}</span>` + arrow;
+  $("count").textContent = (rows.length === total ? total : rows.length + " of " + total) + (total === 1 ? " recruit" : " recruits");
+  $("schoolLink").hidden = !schools.includes(schoolFilter);
+  if (!$("schoolLink").hidden) {
+    $("schoolLink").href = schoolUrl(schoolFilter);
+    $("schoolLink").textContent = "View school →";
+  }
+  if (!school) $("schoolFilter").innerHTML = logo(schoolFilter) + `<span>${schoolFilter === "__none" ? "Uncommitted" : esc(schoolFilter || "All schools")}</span>` + arrow;
   $("empty").hidden = !!rows.length;
+  $("empty").querySelector("span").textContent = total ? "No matching recruits." : "No commitments yet.";
+  $("clear").hidden = !total;
   $("board").tBodies[0].innerHTML = rows.map(p => {
     const cur = committed(p);
     return `<tr><td>${p.rk}</td><td><strong>${esc(p.name)}</strong><small>${esc(p.from)}</small>
       ${p.considering ? `<small>Considering ${esc(p.considering)}</small>` : ""}</td>
       <td><span class="pos">${esc(p.pos)}</span><small>${esc(p.posRk)}</small></td>
       <td class="posRank">${esc(p.posRk)}</td>
-      <td><button class="commit" data-rk="${p.rk}" aria-haspopup="dialog"
+      <td>${school ? `<b>+${401 - p.rk}</b>` : `<button class="commit" data-rk="${p.rk}" aria-haspopup="dialog"
         aria-label="Commitment for ${esc(p.name)}, ${esc(cur || "Uncommitted")}">
-        ${logo(cur)}<span>${esc(cur || "Uncommitted")}</span>${arrow}</button></td></tr>`;
+        ${logo(cur)}<span>${esc(cur || "Uncommitted")}</span>${arrow}</button>`}</td></tr>`;
   }).join("");
-  $("teams").tBodies[0].innerHTML = teamRows().map((t,i) =>
-    `<tr><td>${i+1}</td><td><button data-team="${esc(t.team)}">${logo(t.team)}${esc(t.team)}</button></td>
+  $("teams").tBodies[0].innerHTML = rankings.map((t,i) =>
+    `<tr><td>${i+1}</td><td><a href="${schoolUrl(t.team)}" ${school === t.team ? 'aria-current="page"' : ""} data-team="${esc(t.team)}">${logo(t.team)}${esc(t.team)}</a></td>
       <td>${t.commits}</td><td>${t.commits ? Math.round(t.rankSum/t.commits) : "—"}</td>
       <td>${t.points.toLocaleString("en-US")}</td></tr>`).join("");
 }
@@ -61,8 +99,8 @@ function save() {
 
 function showChoices() {
   const q = $("lookup").value.trim().toLowerCase();
-  const current = picking ? committed(picking) : schoolFilter;
-  const items = picking ? ["", ...schools] : ["", "__none", ...schools];
+  const current = picking ? committed(picking) : school || schoolFilter;
+  const items = school || picking ? ["", ...schools] : ["", "__none", ...schools];
   $("choices").innerHTML = items.map(s => {
     const name = picking ? s || "Uncommitted" : s === "__none" ? "Uncommitted" : s || "All schools";
     if (!name.toLowerCase().includes(q)) return "";
@@ -73,7 +111,7 @@ function showChoices() {
 
 function openPicker(player) {
   picking = player;
-  $("title").textContent = player ? "Commitment for " + player.name : "Filter by school";
+  $("title").textContent = player ? "Commitment for " + player.name : school ? "Switch school" : "Filter by school";
   $("lookup").value = "";
   showChoices();
   $("picker").showModal();
@@ -107,6 +145,10 @@ $("choices").onclick = e => {
   if (!button) return;
   const value = button.dataset.value;
   $("picker").close();
+  if (school && !picking) {
+    location.href = value ? schoolUrl(value) : "./";
+    return;
+  }
   if (picking) {
     if (value === picking.committed) delete edits[picking.rk];
     else edits[picking.rk] = value;
@@ -117,13 +159,6 @@ $("choices").onclick = e => {
     schoolFilter = value;
     render();
   }
-};
-$("teams").onclick = e => {
-  const button = e.target.closest("[data-team]");
-  if (!button) return;
-  filterTeam(button.dataset.team);
-  $("schoolFilter").focus({preventScroll:true});
-  document.querySelector("main").scrollIntoView();
 };
 document.addEventListener("click", e => {
   if (!e.target.closest("summary")) $("export").open = false;
@@ -137,6 +172,7 @@ function currentPlayers(){return DATA.players.map(p=>({...p,committed:committed(
 fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   DATA=d;
   schools = d.schools.slice().sort();
+  setupSchool();
   for (const id of ["exportCsv","exportJson","reset","schoolFilter"]) $(id).disabled = false;
   [...new Set(d.players.map(p=>p.pos))].sort().forEach(p=>$("posFilter").insertAdjacentHTML("beforeend",`<option>${esc(p)}</option>`));
   ["search","posFilter"].forEach(id=>$(id).addEventListener("input",render));

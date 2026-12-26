@@ -41,3 +41,8 @@ When adding schools, match the full team name in `../coaching-cfb-logos.json`.
 Save each logo using the school name in lowercase with spaces replaced by
 hyphens and ampersands removed, e.g. Texas A&M becomes `texas-am.png`.
 Check that each school loads its correct image in the picker and rankings.
+
+## School pages
+Open a school from Team Rankings or use `?school=florida` (same slug as
+the logo filename). Add the nickname and two hex colors to `schools.js`
+when adding a team. Roster counts and points reflect browser picks.

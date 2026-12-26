@@ -3,7 +3,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <title>Recruiting Database — Seth Mitzel</title>
 <meta name="description" content="College football recruiting board: 350 players, commit picker, and live team class rankings.">
-<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=2"></head>
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="stylesheet" href="recruiting.css?v=3"></head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -12,7 +12,7 @@
 </svg>
 <header>
   <nav><div class="wrap">
-    <a href="../"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>SethMitzel.com</a>
+    <a id="back" href="../"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span>SethMitzel.com</span></a>
     <span id="status"><svg viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-1-9.9A7 7 0 0 1 18.6 9 4.5 4.5 0 0 1 19 18M8 15l3 3 5-6"/></svg><span id="saveText">Saved in this browser only</span></span>
     <button id="reset" title="Reset commitments to sheet data" disabled><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>Reset</button>
     <details id="export"><summary><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>Export<svg><use href="#down"/></svg></summary>
@@ -29,7 +29,8 @@
   <div class="tabs"><button id="showBoard" aria-pressed="true">Recruit board</button><button id="showTeams" aria-pressed="false">Team rankings</button></div>
   <section id="recruits">
     <div class="heading">
-      <h2><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg>Recruit Board</h2>
+      <h2><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></svg><span id="boardTitle">Recruit Board</span></h2>
+      <a id="schoolLink" hidden></a>
       <span id="count" aria-live="polite"></span>
     </div>
     <div class="controls">
@@ -40,7 +41,7 @@
     <table id="board">
       <thead><tr><th>RK</th><th>Recruit</th><th>Pos</th><th class="posRank">Pos RK</th><th>Commitment</th></tr></thead><tbody></tbody>
     </table>
-    <div id="empty" hidden>No matching recruits. <button id="clear">Clear filters</button></div>
+    <div id="empty" hidden><span>No matching recruits.</span> <button id="clear">Clear filters</button></div>
   </section>
   <aside>
     <div class="heading">
@@ -51,7 +52,7 @@
     <div class="scroll">
       <table id="teams"><thead><tr><th>RK</th><th>Team</th><th>Commits</th><th>Avg RK</th><th>Points</th></tr></thead><tbody></tbody></table>
     </div>
-    <p class="hint">Select a team to view its recruits.</p>
+    <p class="hint">Select a team to open its school page.</p>
   </aside>
 </main>
 <dialog id="picker" aria-labelledby="title">
@@ -59,4 +60,5 @@
   <label><svg><use href="#find"/></svg><input type="search" id="lookup" placeholder="Search schools" aria-label="Search schools" autofocus></label>
   <div id="choices"></div>
 </dialog>
-<script src="recruiting.js?v=2"></script></body></html>
+<script src="schools.js?v=1"></script>
+<script src="recruiting.js?v=3"></script></body></html>
