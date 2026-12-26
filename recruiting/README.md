@@ -33,3 +33,11 @@ never hard-code them.
 Serve the repo root (`python3 -m http.server`) and open `/recruiting/`:
 board loads, search/filter narrow rows, changing a commitment re-sorts Team
 Rankings, Reset restores sheet data, exports download. Check mobile width.
+
+## Team logos
+The transparent PNG files in `logos/` are local copies of ESPN's college
+team images (`https://a.espncdn.com/i/teamlogos/ncaa/500/{id}.png`).
+When adding schools, match the full team name in `../coaching-cfb-logos.json`.
+Save each logo using the school name in lowercase with spaces replaced by
+hyphens and ampersands removed, e.g. Texas A&M becomes `texas-am.png`.
+Check that each school loads its correct image in the picker and rankings.
