@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {onModels,carM,under} from './bay2/look/models.js';
 // The car for walk mode. It stays on the pavement, and the camera rides above and behind it (the camera lives in walk.js).
 //   W.roads = {lines:[[points,half width]], discs:[[x,z,r]], rects:[[ox,oz,cos,sin,u0,u1,v0,v1]], cars:[[x,z,turn]]}
 const EDGE=.3,TOP=29,BACK=7,BASE=3.24;
@@ -17,6 +18,8 @@ function carMesh(){
  for(const x of[-.78,.78]){box(head,x,.9,-2.62,.32,.2,.1);box(paint,x*1.32,1.3,-.62,.2,.14,.1)}const T2=[-.84,.84].map(x=>box(tail,x,.98,2.64,.16,.34,.07));
  const wg=new T.CylinderGeometry(.41,.41,.27,24).rotateZ(Math.PI/2),hg=new T.CylinderGeometry(.24,.24,.285,10).rotateZ(Math.PI/2),sp=new T.BoxGeometry(.29,.05,.42),W=[];
  for(const z of[-AX,AX])for(const x of[-.86,.86]){const s=new T.Group(),r=new T.Group();s.position.set(x,.41,z);s.add(r);g.add(s);put(wg,tire,0,0,0,r);put(hg,chrome,0,0,0,r);for(let i=0;i<3;i++)put(sp,dark,0,0,0,r).rotation.x=i*Math.PI/3;W.push({s,r,front:z<0})}
+ // the detailed body and wheels, once they have loaded
+ onModels(m=>{const old=[...g.children].filter(o=>!W.some(w=>w.s===o));old.forEach(o=>o.visible=false);const b=new T.Mesh(m.rig.clone(),carM);{const c=b.geometry.attributes.color,i=b.geometry.attributes.id,k=new T.Color('#7d1218'),n=new Float32Array(c.array);for(let j=0;j<i.count;j++)if(i.getX(j)<.5)n.set([k.r,k.g,k.b],j*3);b.geometry.setAttribute('color',new T.BufferAttribute(n,3))}b.castShadow=b.receiveShadow=true;g.add(b,under(6.1));T2.forEach((o,i)=>{o.visible=true;o.position.set(i?.955:-.955,1.0,2.86);o.scale.set(.75,.95,.6)});W.forEach((w,i)=>{w.r.clear();const q=new T.Mesh(m.wheel.clone().translate(0,-.405,0),carM);q.castShadow=true;w.r.add(q);w.s.position.set(Math.sign(w.s.position.x)*.87,.405,w.front?-1.86:1.80)})});
  return{g,W,brake:v=>T2.forEach(o=>o.material.emissiveIntensity=v?2.2:.25)}}
 export function makeDrive(W,root){
  const N=W.roads,p=new T.Vector3(),M=carMesh(),car=new T.Group();car.add(M.g);car.visible=false;root.add(car);let yaw=0,v=0,st=0,gy=0,tilt=0,lean=0,roll=0,has=false;

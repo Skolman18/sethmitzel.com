@@ -12,7 +12,7 @@ export function splitter(root){
    if(bins.size<2)continue;let big=0;
    const G=new T.Group();G.position.copy(o.position);G.quaternion.copy(o.quaternion);G.scale.copy(o.scale);G.visible=o.visible;
    for(const[k,L]of bins){const m=new T.InstancedMesh(g,o.material,L.length);L.forEach((i,j)=>{o.getMatrixAt(i,M);m.setMatrixAt(j,M);if(!j)big=Math.max(big,M.getMaxScaleOnAxis());if(o.instanceColor){o.getColorAt(i,c);m.setColorAt(j,c)}});m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.computeBoundingSphere();done.add(m);G.add(m);const[a,b]=k.split(',').map(Number);cells.push({m,x:(a+.5)*S,z:(b+.5)*S,r:0})}
-   const r=Math.min(900,Math.max(140,g.boundingSphere.radius*big*150));for(const m of G.children)cells.find(q=>q.m===m).r=r;
+   const r=o.userData.far||Math.min(900,Math.max(140,g.boundingSphere.radius*big*150));for(const m of G.children)cells.find(q=>q.m===m).r=r;
    o.parent.add(G);o.parent.remove(o)}};
  // p: where the walker is, or null from the air
  const near=p=>{for(const q of cells)q.m.visible=!p||Math.hypot(Math.max(0,Math.abs(q.x-p.x)-S/2),Math.max(0,Math.abs(q.z-p.z)-S/2))<q.r};

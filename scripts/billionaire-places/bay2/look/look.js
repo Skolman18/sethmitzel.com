@@ -1,0 +1,129 @@
+import * as T from 'three';
+import MEAN from './means.json';
+// The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
+// Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
+const S={grass:['grass',3,{col:'#6f7d43',n:.55,r:1,mac:1}],dry:['grass',3,{col:'#75703f',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#737a42',n:.6,r:1,mac:1}],
+ asph:['asph',1.7,{col:'#a39a87',n:.3,r:.95,mac:.4,ck:.3,soft:.4}],road:['asph',1.9,{col:'#78746a',soft:.6,n:.4,r:.95,mac:.55,ck:.62}],path:['asph',1.7,{col:'#807b72',soft:.5,n:.35,r:.95,mac:.5,ck:.35}],lot:['asph',1.7,{col:'#757069',soft:.45,n:.35,r:.95,mac:.5,ck:.3}],
+ paint:['asph',1.7,{soft:.55,n:.3,r:.8,mac:.5,ck:.4}],walk:['walk',3,{col:'#b3ad9c',n:.7,r:.92,mac:.35,uv:1}],curb:['conc',3,{col:'#bab4a6',n:.6,r:.92,mac:.5}],drive:['walk',3,{col:'#b2ac9c',n:.6,r:.9,mac:.35,uv:1}],slab:['conc',3,{col:'#c4beb1',n:.6,r:.92,mac:.5}],
+ siding:['siding',2,{n:.9,r:.62}],shingle:['shingle',2.4,{n:.9,r:.95}],bark:['bark',1.1,{col:'own',n:1.1,r:1,uv:1}],barn:['siding',2.6,{n:.8,r:.7}],log:['cedar',2.6,{n:1.2,r:.85}],rail:['cedar',1.8,{n:.8,r:.95}],rock:['conc',2.2,{n:1.3,r:.95,mac:.8}],ledge:['stone',1.6,{col:'own',n:1.2,r:.95}],
+ // the shared kit's own materials
+ red:['brick',2,{col:'own',n:1,r:.9}],dkbrick:['brick',2,{col:'#5b3d36',n:1,r:.9}],tan:['brick',2,{col:'#a58b70',n:1,r:.9}],cream:['brick',2,{col:'#cbbda4',n:1,r:.9}],stone:['stone',1.8,{col:'#aba08d',n:1.1,r:.95}],swall:['stone',2,{col:'#94866f',n:1.1,r:.95}],
+ wood:['cedar',1.8,{col:'#7b5a43',n:.8,r:.7}],conc:['conc',3,{n:.6,r:.92,mac:.3}],conc2:['conc',3,{n:.6,r:.92,mac:.4}],roof:['conc',4,{n:.4,r:.95,mac:.4}],lawn:['grass',3,{col:'own',n:.6,r:1,mac:1}],hedge:['grass',1.1,{col:'#4d6330',n:1.6,r:1,mac:.6}],white:['siding',3,{n:.35,r:.6}],dockc:['conc',3,{n:.6,r:.9,mac:.3}]};
+const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0');
+export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
+ const L={},base='real/tex/',ld=new T.TextureLoader(),A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
+ const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=ld.loadAsync(base+n+'.webp').then(t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
+ const time={value:0};
+ // map a texture at true size on any flat-sided shape, however it is turned or stretched
+ const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>
+ {${uv?'vM=uv;':`vec3 q=vec3(1.);
+ #ifdef USE_INSTANCING
+  q=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+ #endif
+  vec3 sp=position*q,sn=normalize(normal/q),t=abs(sn.y)>.985?vec3(1.,0.,0.):normalize(vec3(sn.z,0.,-sn.x)),b=cross(sn,t);vM=vec2(dot(sp,t),dot(sp,b));
+ #ifdef USE_INSTANCING
+  vM+=fract(instanceMatrix[3].xz*.137)*vec2(7.,0.);
+ #endif`}
+ #ifdef USE_MAP
+  vMapUv=vM/tile;
+ #endif
+ #ifdef USE_NORMALMAP
+  vNormalMapUv=vM/tile;
+ #endif
+ }`);
+ const skin=async m=>{const d=S[m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|paint)$/.test(m.name),k=new T.Vector3(...MEAN[n].map(v=>own?1:1/v));
+  m.map=c;m.normalMap=nm;m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+NZ+'uniform vec3 tK,mc;').replace('#include <map_fragment>',`#include <map_fragment>
+ {vec3 k=sampledDiffuseColor.rgb*tK;diffuseColor.rgb*=mix(vec3(1.),k,mc.z)/max(sampledDiffuseColor.rgb,vec3(.0001));}if(mc.x>0.){float a=texture2D(nz,vM/47.).r,b=texture2D(nz,vM/9.+.31).g;diffuseColor.rgb*=mix(1.,(.62+.76*a)*(.78+.44*b),mc.x);if(mc.y>0.){float k=texture2D(nz,vM/12.).b;diffuseColor.rgb*=1.-mc.y*k;}}`);if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
+  m.customProgramCacheKey=()=>'sk'+(o.uv?1:0)+(up?1:0);m.needsUpdate=true};
+ // painted ground: the paint says what is there, the texture says what it looks like up close
+ const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,a,c,nz]=await Promise.all([get('grass_c',1),get('asph_c',1),get('conc_c',1),get('noise')]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{gT:{value:g},aT:{value:a},cT:{value:c},nz:{value:nz},gM:v('grass'),aM:v('asph'),cM:v('conc')});
+   s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
+   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz;uniform vec3 gM,aM,cM;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
+ float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
+ q=mix(q,mix(c*G/gM,G,.55)*(.62+.76*a)*(.78+.44*b),gr);q=mix(q,c*vec3(1.42,1.34,1.2)*mix(vec3(1.),texture2D(aT,w/1.7).rgb/aM,.5)*(.8+.4*a)*(1.-.35*texture2D(nz,w/12.).b),as);q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));diffuseColor.rgb=q;}`)};m.customProgramCacheKey=()=>'gnd';m.needsUpdate=true};
+ // leaves: lit as one soft crown, not a pile of cards
+ const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
+   s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ #ifdef USE_INSTANCING
+  {float h=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.xz+=vec2(sin(time*1.3+h+position.y),cos(time*1.1+h+position.x*2.))*.012*max(0.,position.y);}
+ #endif`);
+   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};m.customProgramCacheKey=()=>'leaf';m.needsUpdate=true};
+ // house trim, glass, stone and doors in one mesh: attribute mt says which is which (0 paint, 1 glass, 2 stone, 3 metal, 4 concrete)
+ const detail=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[st,sn,cn]=await Promise.all([get('stone_c',1),get('stone_n'),get('conc_c',1)]);m.map=st;m.normalMap=sn;m.roughness=.55;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tile:{value:1.6},cT:{value:cn}});metres(s);s.vertexShader='attribute float mt;varying float vT;varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ vT=mt;vO=position;
+ #ifdef USE_INSTANCING
+  vO+=instanceMatrix[3].xyz*.31;
+ #endif`);
+   s.fragmentShader='varying float vT;varying vec3 vO;varying vec2 vM;uniform sampler2D cT;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec4 sC=texture2D(map,vMapUv);bool isG=abs(vT-1.)<.3,isS=abs(vT-2.)<.3,isM=abs(vT-3.)<.3;if(isS)diffuseColor.rgb=sC.rgb;`).replace('#include <color_fragment>',`#ifdef USE_COLOR
+ if(!isS)diffuseColor.rgb*=vColor;
+ #endif
+ if(abs(vT-4.)<.3)diffuseColor.rgb*=texture2D(cT,vM/3.).rgb*2.3;
+ if(isG){vec2 q=floor(vO.xz*.45+vO.yy*.33);float h=fract(sin(dot(q,vec2(12.98,78.2)))*43758.5);float c=smoothstep(.42,.5,abs(fract(vM.x*.42+h)-.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.4,.36),c*step(.45,h)*.8);}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=isG?.04:isM?.35:isS?.95:abs(vT-4.)<.3?.92:roughness;').replace('#include <metalnessmap_fragment>','float metalnessFactor=isG?.55:isM?.7:0.;').replace('#include <normal_fragment_maps>',`if(isS){
+ #include <normal_fragment_maps>
+ }else if(isG)normal=normalize(normal+.012*vec3(sin(vM.x*3.+vO.y),sin(vM.y*2.6+vO.x),0.));`)};m.customProgramCacheKey=()=>'det';m.needsUpdate=true};
+ L.dress=()=>{const J=[],seen=new Set();for(const mats of world.mats||[])for(const k in mats)if(!mats[k].name)mats[k].name=k;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(seen.has(m))continue;seen.add(m);const n=m.name;if(n==='ground')J.push(ground(m));else if(n==='leaf')J.push(leaf(m));else if(n==='detail')J.push(detail(m));else if(S[n])J.push(skin(m));if(/^glass/.test(n)){m.envMapIntensity=1.25;m.roughness=.05}}});return Promise.all(J)};
+
+ /* sky */
+ const SK={uniforms:{sd:{value:sun},time,hz:{value:lin('#c2d3e2').multiplyScalar(1.25)}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:`varying vec3 d;uniform vec3 sd,hz;uniform float time;
+ float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+ float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+ float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+ vec3 sky(vec3 v){float y=max(v.y,0.),m=max(dot(v,sd),0.);vec3 c=mix(hz,vec3(.105,.27,.70),1.-exp(-y*3.4));c=mix(c,vec3(.05,.15,.5),smoothstep(.35,1.,y));c+=vec3(1.,.86,.62)*(pow(m,900.)*30.+pow(m,48.)*.38+pow(m,7.)*.13);return c;}
+ vec4 cl(vec3 v){if(v.y<.012)return vec4(0.);vec2 p=v.xz/(v.y+.16)*.92+time*.0016;float n=fb(p*1.25+fb(p*.7)*.6),cv=smoothstep(.5,.72,n)*smoothstep(.012,.13,v.y);float l=fb((p+sd.xz*.16)*1.25+fb((p+sd.xz*.16)*.7)*.6),sh=clamp((n-l)*3.2+.62,0.,1.);vec3 k=mix(vec3(.60,.67,.78),vec3(1.62,1.55,1.45),sh);k*=1.-.32*smoothstep(.62,.86,n);float w=smoothstep(.42,.9,fb(vec2(p.x*.55+3.,p.y*2.6)))*.3*smoothstep(.05,.25,v.y)*(1.-smoothstep(.3,.62,v.y));return vec4(mix(vec3(1.35),k,cv/max(cv+w*(1.-cv),1e-3)),cv+w*(1.-cv));}
+ void main(){vec3 v=normalize(d),c=sky(v);vec4 k=cl(v);float m=max(dot(v,sd),0.);c=mix(c,k.rgb+vec3(1.,.9,.7)*pow(m,12.)*.3,k.a*.94);
+ #ifdef ENV
+  vec3 gd=mix(vec3(.2,.21,.12),vec3(.3,.29,.26),smoothstep(-.3,-1.,v.y))*1.5;c=mix(gd,c,smoothstep(-.02,.0,v.y));float t=.035+.03*ns(vec2(atan(v.z,v.x)*22.,1.))+.02*ns(vec2(atan(v.z,v.x)*70.,4.));if(v.y>-.02&&v.y<t)c=vec3(.10,.125,.07);c=min(c,vec3(26.));c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.62);
+ #endif
+ gl_FragColor=vec4(c,1.);
+ #ifndef ENV
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ #endif
+ }`,side:T.BackSide,depthWrite:false,fog:false};
+ const dome=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial(SK));dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
+ {const es=new T.Scene(),m=new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}}));es.add(m);const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(es,0,.1,200).texture;pm.dispose()}
+ sc.environmentIntensity=.62;dl.intensity=3.5;dl.color.set('#fff0d8');hemi.intensity=.12;sc.fog.color.copy(SK.uniforms.hz.value);sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.82;
+
+ /* contact shadows and final picture */
+ const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,W=0,H=0;L.q=1;
+ const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
+ const sm=(f,o)=>new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...o});
+ const mAO=sm(Z+`void main(){float z0=vz(v);if(z0>260.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v),a=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(px.x,0.)),c=vp(v+vec2(0.,px.y))-p,e=p-vp(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
+ float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,s2=0.;float R=min(.22,.9/(z0*pj.y)),R2=min(.35,3.4/(z0*pj.y));
+ for(int i=0;i<12;i++){float t=(float(i)+g)/12.,an=(float(i)+g)*2.399963;vec2 o=vec2(cos(an),sin(an))*vec2(pj.y/pj.x,1.);vec3 q=vp(v+o*R*t*.5+o*px*1.5)-p;float l=dot(q,q);s+=max(0.,dot(q,n)-.012*z0*.12-.01)/(l+.02)*step(l,1.6);q=vp(v+o*R2*t*.5+o*px*2.)-p;l=dot(q,q);s2+=max(0.,dot(q,n)-.03-.002*z0)/(l+.12)*step(l,18.);}
+ float ao=pow(max(0.,1.-s*.105),1.25)*pow(max(0.,1.-s2*.16),1.1);gl_FragColor=vec4(mix(ao,1.,smoothstep(140.,260.,z0)),0.,0.,1.);}`),
+ mBL=sm(Z+`uniform sampler2D aT;uniform vec2 dir;void main(){float z=vz(v),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 u=v+dir*float(i);float k=exp(-float(i*i)*.14)*max(0.,1.-abs(vz(u)-z)/(z*.02+.03));s+=texture2D(aT,u).r*k;w+=k;}gl_FragColor=vec4(w>0.?s/w:1.,0.,0.,1.);}`),
+ mOut=sm(`uniform sampler2D cT,aT;void main(){vec4 c=texture2D(cT,v);float a=texture2D(aT,v).r;gl_FragColor=vec4(c.rgb*mix(vec3(a),vec3(1.),vec3(.06,.05,.04)),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ vec3 k=gl_FragColor.rgb;float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,1.04);gl_FragColor.rgb=k+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.;}`);
+ const size=()=>{const v=r.getDrawingBufferSize(new T.Vector2());if(v.x===W&&v.y===H&&RT)return;W=v.x;H=v.y;for(const t of[RT,A1,A2])if(t){t.depthTexture&&t.depthTexture.dispose();t.dispose()}RT=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:L.q>.5?4:2,depthTexture:new T.DepthTexture(W,H,T.FloatType)});const o={type:T.UnsignedByteType,depthBuffer:false};A1=new T.WebGLRenderTarget(W>>1,H>>1,o);A2=new T.WebGLRenderTarget(W>>1,H>>1,o)};
+ const pass=(m,t)=>{Q.material=m;r.setRenderTarget(t);r.render(qs,qc)};
+ // Google's ground already looks like a photo, so undo the tone curve it is about to get
+ const INV=`{vec3 y=clamp(gl_FragColor.rgb,0.,.985);y=mat3(0.64303825,0.05926869,0.00596190,0.31118675,0.93143649,0.06392902,0.04577546,0.00929492,0.93011838)*y;y=clamp(y,0.,.99);vec3 A=1.-.983729*y,B=.0245786-.432951*y,C=-(.000090537+.238081*y);vec3 x=(-B+sqrt(max(B*B-4.*A*C,0.)))/(2.*A);gl_FragColor.rgb=max(mat3(1.76474097,-0.14702785,-0.03633683,-0.67577768,1.16025151,-0.16243644,-0.08896329,-0.01322366,1.19877327)*x,0.)*.6/${r.toneMappingExposure.toFixed(4)};}`;
+ L.tile=m=>{m.toneMapped=false;if(!post)return;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <tonemapping_fragment>',INV)};m.customProgramCacheKey=()=>'tile'};
+
+ /* grass blades: a picture of the ground from straight above says where it is green, how high it is and how it is lit */
+ L.go=new T.Vector3();L.gt=new T.Vector2();let GM=null,gp=null,blades=null,gc=null;const GS=52,GN=512;
+ if(post){gc=new T.OrthographicCamera(-GS/2,GS/2,GS/2,-GS/2,.05,9);gc.up.set(0,0,-1);GM=new T.WebGLRenderTarget(GN,GN,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(GN,GN,T.FloatType)});
+  const N=190,D=.17,B=5,g=new T.InstancedBufferGeometry(),v=[],k=[];let s=9;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<B;i++){const a=R()*6.28,x=(R()-.5)*D*1.5,z=(R()-.5)*D*1.5,w=.0055+R()*.004,h=.6+R()*.6,lx=(R()-.5)*.9,lz=(R()-.5)*.9,c=Math.cos(a)*w,e=Math.sin(a)*w;v.push(x-c,0,z-e,x+c,0,z+e,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x-c,0,z-e,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x+lx*.35-c*.7,h*.6,z+lz*.35-e*.7,x+lx*.35-c*.7,h*.6,z+lz*.35-e*.7,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x+lx,h,z+lz);for(let j=0;j<9;j++)k.push(R)}
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));const id=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-N/2+.5,z=j-N/2+.5;if(x*x+z*z<N*N/4)id.push(x,z)}g.setAttribute('gid',new T.InstancedBufferAttribute(new Float32Array(id),2));g.instanceCount=id.length/2;
+  const m=new T.MeshBasicMaterial({side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{gm:{value:GM.texture},gd:{value:GM.depthTexture},o:{value:L.go},ct:{value:L.gt},time});s.vertexShader='attribute vec2 gid;uniform sampler2D gm,gd;uniform vec3 o;uniform vec2 ct;uniform float time;varying vec3 vB;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 cell=floor(ct/${D})+gid;vec2 hs=fract(sin(vec2(dot(cell,vec2(127.1,311.7)),dot(cell,vec2(269.5,183.3))))*43758.5453);float an=hs.x*6.283,ca=cos(an),sa=sin(an);vec2 c0=(cell+hs*.9)*${D};vec3 P=position;float dc=length(c0-ct),hh=mix(.055,.095,hs.y)*(1.-smoothstep(${(N*D/2-4).toFixed(1)},${(N*D/2).toFixed(1)},dc));
+ vec2 fl=vec2(P.x,P.z);float tp=P.y;vec2 q=c0+vec2(ca*fl.x-sa*fl.y,sa*fl.x+ca*fl.y)*mix(1.,hh*8.,step(.01,tp)*0.+0.)+vec2(0.);vec2 lean=vec2(ca*fl.x-sa*fl.y,sa*fl.x+ca*fl.y);q=c0+lean*mix(1.,.55,tp);
+ vec2 uvg=vec2((q.x-o.x)/${GS}.+.5,.5-(q.y-o.z)/${GS}.),uc=vec2((c0.x-o.x)/${GS}.+.5,.5-(c0.y-o.z)/${GS}.);vec3 k=textureLod(gm,uc,1.5).rgb,k0=textureLod(gm,uc,0.).rgb;float dd=textureLod(gd,uc,0.).x;float ok=step(k.r*.87,k.g)*step(k.b*1.45,k.g)*step(k0.b*1.25,k0.g)*step(k0.r*.82,k0.g)*step(dd,.999)*step(.0001,k.g);
+ float yg=o.y-.05-dd*8.95;hh*=ok*(1.+dc*.012);q+=vec2(sin(time*1.7+c0.x*.8),cos(time*1.4+c0.y*.8))*.006*tp*tp;vec3 transformed=vec3(q.x,yg+tp*hh-.004,q.y);if(ok<.5)transformed=vec3(0.,-99.,0.);vB=k*mix(.62,1.5,tp)*(.82+.36*hs.y)*mix(vec3(1.),vec3(1.12,1.05,.8),hs.x*tp);`);s.fragmentShader='varying vec3 vB;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vB;')};blades=new T.Mesh(g,m);blades.frustumCulled=false;blades.visible=false;sc.add(blades)}
+ const map=p=>{gp=p.clone();const y=p.y+1.05;gc.position.set(p.x,y,p.z);gc.lookAt(p.x,y-1,p.z);gc.updateMatrixWorld();const f=sc.fog,b=land.visible,a=r.shadowMap.autoUpdate;sc.fog=null;land.visible=dome.visible=blades.visible=false;r.shadowMap.autoUpdate=false;const c0=r.getClearColor(new T.Color()),a0=r.getClearAlpha();r.setClearColor(0,0);r.setRenderTarget(GM);r.clear();r.render(sc,gc);r.setRenderTarget(null);r.setClearColor(c0,a0);sc.fog=f;land.visible=b;dome.visible=blades.visible=true;r.shadowMap.autoUpdate=a;if(L.go)L.go.set(p.x,y,p.z)};
+ // walker's position, or null when flying. fast is true in a moving truck
+ let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
+
+ let nt=0,sl=0,last=0;r.info.autoReset=false;
+ L.render=t=>{r.info.reset();time.value=t;const now=performance.now(),dt=now-last;last=now;
+  // if this computer can't keep up, ease off: first sharpness, then the blades and contact shadows
+  if(dt<400&&document.visibilityState==='visible'){sl+=((dt>30?1:0)-sl)*.02;if(++nt>150&&sl>.75&&L.q>0&&!L.lock){L.q-=.5;nt=0;sl=0;r.setPixelRatio(L.q>.4?Math.min(1.25,r.getPixelRatio()):1);W=0;if(L.resize)L.resize()}}
+  if(blades){blades.visible=!!foot&&!L.fast&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>5||(L.mt=(L.mt||0)+1)%240===0)map(foot);if(L.gt)L.gt.set(foot.x,foot.z)}else gp=null}
+  if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
+  if(L.q>0){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor('#fff',1);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}
+  pass(mOut,null)};
+ L.ready=L.dress().then(()=>{L.done=true});window.LOOK=L;return L}

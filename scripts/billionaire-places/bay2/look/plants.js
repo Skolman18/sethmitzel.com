@@ -1,0 +1,32 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {swap} from '../../kit.js';
+// Trees, spruces and shrubs: real branches, with sprays of leaves on cards. The leaf sheet has four squares: ash, cottonwood, spruce bough, shrub
+let s=4242;const R=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
+export const leafM=new T.MeshStandardMaterial({name:'leaf',vertexColors:true,visible:false,side:2}),barkM=new T.MeshStandardMaterial({name:'bark',color:'#8b7c6b',roughness:1});
+const CELL={ash:[0,.5],cot:[.5,.5],spr:[0,0],shr:[.5,0]};
+const limb=(a,b,r0,r1,n)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r1,r0,d.length(),n,1,true);{const U=g.attributes.uv,q=Math.max(.55,Math.round(5.7*r0)*1.1);for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*q,U.getY(i)*d.length());}g.applyMatrix4(new T.Matrix4().compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(UP,d.normalize()),V(1,1,1)));return g};
+const sheet=()=>{const p=[],u=[],n=[],c=[],i=[];return{
+ // a card centred on o facing f, w by h, turned by a. nrm is how it takes the light
+ card(cell,o,f,w,h,a,nrm,sh,grow){const x=V(0,1,0).cross(f);if(x.lengthSq()<1e-4)x.set(1,0,0);x.normalize();const y=f.clone().cross(x).normalize(),X=x.clone().multiplyScalar(Math.cos(a)).addScaledVector(y,Math.sin(a)),Y=y.clone().multiplyScalar(Math.cos(a)).addScaledVector(x,-Math.sin(a)),[cu,cv]=CELL[cell],k=p.length/3;
+  for(const[q,r]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const P=o.clone().addScaledVector(X,q*w/2).addScaledVector(Y,r*h/2);p.push(P.x,P.y,P.z);u.push(cu+.004+(q+1)/2*.492,cv+.004+(r+1)/2*.492);const N=nrm(P);n.push(N.x,N.y,N.z);const v=typeof sh==='function'?sh(P):sh;c.push(...(Array.isArray(v)?v:[v,v,v]))}i.push(k,k+1,k+2,k,k+2,k+3)},
+ // a bough growing from the trunk, drooping toward the tip
+ bough(o,d,len,wid,droop,N,s0,s1){const side=V(-d.z,0,d.x).normalize(),k=p.length/3,[cu,cv]=CELL.spr;for(let j=0;j<=3;j++){const t=j/3,P=o.clone().addScaledVector(d,len*t);P.y+=-droop*len*t*t;for(const q of[-1,1]){const E=P.clone().addScaledVector(side,q*wid/2);E.y-=Math.abs(wid)*.1;p.push(E.x,E.y,E.z);u.push(cu+.006+t*.488,cv+.006+(q+1)/2*.488);n.push(N.x,N.y,N.z);const v=s0+(s1-s0)*t;c.push(v,v,v)}if(j)i.push(k+j*2-2,k+j*2-1,k+j*2,k+j*2,k+j*2-1,k+j*2+1)}},
+ geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(i);return g}}};
+// a broad tree: trunk to y0, limbs, then clumps of leaves inside an egg shape
+const broad=(o)=>{const{h=6.3,rx=2,y0=1.7,cy=4.05,ry=2.15,n=230,cl=16,sz=[.95,1.45],cell='ash',tr=.13,lean=.05}=o,W=[],L=sheet(),C=V(0,cy,0),top=V(rr(-lean,lean)*h,y0+.4,rr(-lean,lean)*h),K=[];
+ W.push(limb(V(0,-.35,0),V(top.x*.4,y0*.55,top.z*.4),tr*1.25,tr*.95,9),limb(V(top.x*.4,y0*.55,top.z*.4),top,tr*.95,tr*.8,9));
+ for(let i=0;i<cl;i++){const t=(i+.5)/cl,ph=Math.acos(1-1.72*t),th=i*2.39996+rr(-.3,.3),q=rr(.55,.84),d=V(Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th));K.push(V(d.x*rx*q,cy+d.y*ry*q,d.z*rx*q))}
+ for(const k of K){const m=top.clone().lerp(k,.5).add(V(rr(-.12,.12),rr(.05,.3),rr(-.12,.12)));W.push(limb(top.clone().add(V(0,rr(-.3,.1),0)),m,tr*.42,tr*.26,5),limb(m,k,tr*.26,tr*.08,4))}
+ for(let i=0;i<n;i++){const k=K[i%cl],g=()=>(R()+R()+R()-1.5)*1.35,P=k.clone().add(V(g()*rx*.36,g()*ry*.3,g()*rx*.36)),out=P.clone().sub(C),e=Math.sqrt((out.x/rx)**2+(out.y/ry)**2+(out.z/rx)**2);if(e>1.12)P.copy(C).add(out.multiplyScalar(1.05/e));
+  const f=P.clone().sub(C).normalize().add(V(rr(-.7,.7),rr(-.3,.9),rr(-.7,.7))).normalize(),q=rr(...sz);
+  L.card(cell,P,f,q,q,R()*6.3,p=>{const a=p.clone().sub(C);a.y+=.35;a.x/=rx;a.z/=rx;a.y/=ry;const b=p.clone().sub(k).multiplyScalar(.75);return a.add(b).add(V(0,.25,0)).normalize()},p=>{const a=p.clone().sub(C),e=Math.min(1.1,Math.sqrt((a.x/rx)**2+(a.y/ry)**2+(a.z/rx)**2));return(.42+.58*e*e)*(.82+.2*a.y/ry)*1.25},1)}
+ return[mergeGeometries(W.map(g=>g)),L.geo()]};
+const spruceG=()=>{const L=sheet(),W=[limb(V(0,-.2,0),V(0,5,0),.13,.02,7)],n=22;for(let i=0;i<n;i++){const t=i/n,y=.3+t*4.75,r=1.75*Math.pow(1-t,.86)+.14,m=Math.round(13-6*t);for(let j=0;j<m;j++){const a=j/m*6.283+i*1.7+rr(-.2,.2),d=V(Math.cos(a),.12+.5*t,Math.sin(a)).normalize(),q=r*rr(.86,1.12);L.bough(V(0,y+rr(-.08,.08),0),d,q,q*1.25+.3,.34*(1-t)+.05,V(Math.cos(a)*.8,.62,Math.sin(a)*.8).normalize(),.9,2.5)}}L.bough(V(0,4.85,0),V(.05,1,0).normalize(),.62,.3,0,V(0,1,0),.9,1.2);
+ const g=new T.ConeGeometry(.85,4.6,8,1,true).translate(0,2.7,0);const c=new Float32Array(g.attributes.position.count*3).fill(.12);W.push(...[]);return[mergeGeometries(W),L.geo()]};
+const shrubG=()=>{const L=sheet();for(let i=0;i<34;i++){const a=R()*6.28,q=Math.sqrt(R())*.95,y=rr(.25,1.35)*(1-q*.35),P=V(Math.cos(a)*q,y,Math.sin(a)*q),k=rr(.75,1.1);L.card('shr',P,V(Math.cos(a)+rr(-.4,.4),rr(-.1,.8),Math.sin(a)+rr(-.4,.4)).normalize(),k,k,R()*6.3,p=>V(p.x,p.y*.7+.2,p.z).normalize(),p=>.45+.65*Math.min(1,p.y/1.3))}return[null,L.geo()]};
+let P=null;export const plants=()=>P||(P={ash:[broad({}),broad({rx:1.75,ry:2.4,cy:4.2,n:220}),broad({rx:2.2,ry:1.9,cy:3.7,y0:1.4,n:240})],cotton:[0,1,2].map(i=>broad({n:560,cl:30,sz:[.6,.95],cell:'cot',rx:[1.8,2.1,1.6][i],ry:[2.7,2.4,2.9][i],cy:[4,3.8,4.2][i],y0:[1.3,1.1,1.5][i],tr:.17,lean:.09})),spruce:spruceG(),shrub:shrubG()});
+const TINT=['#ffffff','#eef6df','#f6f3d8','#dfeccd','#fff4d6'];
+// list rows are x, y, z, turn, size, height stretch (0 for none), tilt or color, color
+export const plant=(kind,L,par,cast=1)=>{if(!L.length)return;const M=plants()[kind],V3=Array.isArray(M[0])?M:[M],d=new T.Object3D(),c=new T.Color();V3.forEach((g,k)=>{const l=L.filter((_,i)=>i%V3.length===k);if(!l.length)return;g.forEach((q,w)=>{if(!q)return;const o=new T.InstancedMesh(q,w?leafM:barkM,l.length);l.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(0,a[3]||0,0);d.scale.setScalar(a[4]||1);if(a[5])d.scale.y*=a[5];d.updateMatrix();o.setMatrixAt(i,d.matrix);if(w)o.setColorAt(i,c.set(a[7]||TINT[(Math.abs(a[0]*7+a[2]*3)|0)%5]))});o.castShadow=!!cast;o.receiveShadow=true;o.computeBoundingSphere();par.add(o)})})};
+swap.tree=(l,G)=>plant('ash',l.map(a=>[a[0],a[1],a[2],a[3],a[4],a[5]]),G);swap.cotton=(l,G)=>plant('cotton',l.map(a=>[a[0],a[1],a[2],a[3],a[4],a[5]]),G);
