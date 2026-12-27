@@ -8,6 +8,7 @@ import * as D from '../../billionaire-downtown/scene.js';
 import southport from '../southport/cfg.js';
 import sunrise from '../sunrise/cfg.js';
 import bay2 from '../bay2/cfg.js';
+import {topray} from '../topray.js';
 const $=i=>document.getElementById(i),phone=matchMedia('(max-width:760px)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,V3=T.Vector3;
 /* one map frame for the whole city: x east, z south, y up, in metres */
 const LAT=46.815,LON=-100.775,HEIGHT=478;
@@ -26,7 +27,7 @@ const S={
   shapes:()=>['hotel','square','eats','homes'].map(k=>{const q=D.SITES[k];return rect(q.x0,q.x1,q.z0,q.z1,q.y-.35)})},
  southport:{...southport,n:'Southport Marina',d:'New docks with 150 slips, a boardwalk and a new marina building.',pin:45,ph:['../southport/near.jpg',...southport.photo[1].slice(1)],spots:[['all','Whole marina'],['building','Marina building'],['board','Boardwalk'],['docks','New docks'],['lower','Lower docks'],['dredge','Dredge']],tour:['all','building']},
  sunrise:{...sunrise,n:'Homes by Sunrise',d:'383 houses and 6 duplexes around a park with courts and a pond.',pin:50,ph:['../sunrise/near.jpg',...sunrise.photo[1].slice(1)],spots:[['all','Whole neighborhood'],['match','Next to Sunrise'],['park','Park'],['courts','Courts'],['street','On the street'],['duplex','Duplexes']],tour:['all','park']},
- bay2:{...bay2,big:2,n:'Sibley Bay',d:'644 homes with sandy shores, a harbor with seven restaurants, and river homes with long back yards.',pin:60,ph:['../bay2/near.jpg',...bay2.photo[0].slice(1)],spots:[['all','Whole bay'],['channels','North channels'],['cove','On the water'],['shore','Sand shores'],['harbor','Harbor'],['grill','Restaurants'],['docks','Boat slips'],['riverside','River side'],['yards','Back yards'],['beach','Boat beach'],['club','Clubhouse'],['street','Drive in']],tour:['all','harbor','riverside']}};
+ bay2:{...bay2,big:2,n:'Sibley Bay',d:'643 homes with sandy shores, a harbor with seven restaurants, and river homes with long back yards.',pin:60,ph:['../bay2/near.jpg',...bay2.photo[0].slice(1)],spots:[['all','Whole bay'],['channels','North channels'],['cove','On the water'],['shore','Sand shores'],['harbor','Harbor'],['grill','Restaurants'],['docks','Boat slips'],['riverside','River side'],['yards','Back yards'],['bridge','Footbridge'],['beach','Boat beach'],['club','Clubhouse'],['street','Drive in']],tour:['all','harbor','riverside']}};
 // place each site exactly on the globe, then bring it into the map frame
 const enu=(lat,lon,h)=>{const r=Math.PI/180,a=6378137,e=.00669437999014,sa=Math.sin(lat*r),ca=Math.cos(lat*r),so=Math.sin(lon*r),co=Math.cos(lon*r),N=a/Math.sqrt(1-e*sa*sa);return new T.Matrix4().makeBasis(new V3(-so,co,0),new V3(ca*co,ca*so,sa),new V3(sa*co,sa*so,-ca)).setPosition((N+h)*ca*co,(N+h)*ca*so,(N*(1-e)+h)*sa)};
 const inv0=enu(LAT,LON,HEIGHT).invert();for(const k in S){const s=S[k];s.k=k;s.M=inv0.clone().multiply(enu(s.LAT,s.LON,s.HEIGHT));s.c=new V3(s.sunAt[0],0,s.sunAt[2]).applyMatrix4(s.M);s.g=new T.Group();s.g.matrixAutoUpdate=false;s.g.matrix.copy(s.M)}
@@ -40,6 +41,7 @@ const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(sky);sc.environment=pm.
 const dl=new T.DirectionalLight('#fff3df',3.1);dl.shadow.mapSize.setScalar(phone?2048:4096);dl.shadow.bias=-.0004;dl.shadow.normalBias=.35;dl.position.copy(sun).multiplyScalar(800);sc.add(dl,dl.target,new T.HemisphereLight('#cfe2f5','#77705a',.7));
 const world=new T.Group(),land=new T.Group();sc.add(world,land);for(const k in S)world.add(S[k].g);
 
+for(const k in S)if(S[k].top)land.add(topray(S[k].top,S[k].M,()=>on));
 /* moving around */
 const ctl=new EnvironmentControls(land,cam,r.domElement);Object.assign(ctl,{enableDamping:true,cameraRadius:3,minDistance:8,maxDistance:26000,maxAltitude:Math.PI*.495,adjustHeight:true});ctl.fallbackPlane.constant=0;
 let fly=null,place='',spot='',tour=null,on=true,tiles=null,fl=null,seen=0,photo=null;

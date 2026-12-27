@@ -1,0 +1,3 @@
+import * as T from 'three';
+// lets the camera feel the planned ground: top(x,z) gives its height, or null where the real ground shows
+export const topray=(top,M,live=()=>true)=>{const o=new T.Object3D(),I=M?M.clone().invert():null,L=new T.Ray(),p=new T.Vector3();o.raycast=(rc,out)=>{if(!live())return;L.copy(rc.ray);if(I)L.applyMatrix4(I);if(Math.abs(L.direction.y)<1e-5)return;for(const y of[5.1,4,.1]){const t=(y-L.origin.y)/L.direction.y;if(t<=0)continue;p.copy(L.origin).addScaledVector(L.direction,t);const h=top(p.x,p.z);if(h==null||Math.abs(h-y)>1.4)continue;const w=p.clone();if(I)w.applyMatrix4(M);const d=w.distanceTo(rc.ray.origin);if(d<rc.near||d>rc.far)continue;out.push({distance:d,point:w,object:o,face:{normal:new T.Vector3(0,1,0)}});break}};return o};

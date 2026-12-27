@@ -38,6 +38,7 @@ harbor=Polygon([(813+dx(z),z) for z in range(-672,-300,12)]+[(813,-300),(1080,-3
 can=[lake,harbor,box(228,-395,500,LN+5)]
 for x in north:can.append(vert(x,zc(NTOP,x)+51+HW,LN+20).buffer(HW))
 for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30))-51-HW).buffer(HW))
+can=[c.intersection(box(-1150,-900,2000,900)) for c in can] # the west end is closed with a bank
 w=unary_union(can).buffer(16).buffer(-16);w=w.buffer(-12).buffer(12);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area)
 w=Polygon(smooth(w.exterior,5,4)).buffer(0);w00=lake.area
 REG=Polygon([(-1210,-170),(-1210,-560),(-1118,-780),(-1040,-845),(-800,-862),(-790,-858),(-600,-808),(-430,-836),(-400,-842),(1190,-842),(1190,620),(1100,560),(991,545),(843,524),(673,567),(376,567),(143,503),(15,429),(-69,302),(-204,186),(-184,60),(-176,-60),(-168,-152),(-300,-190)])
@@ -103,8 +104,13 @@ for l,h in zip(lots,homes):
     side=[LineString([(l[0]+t[0]*q+n[0]*4,l[1]+t[1]*q+n[1]*4),(l[0]+t[0]*q-n[0]*30,l[1]+t[1]*q-n[1]*30)]).intersects(w) for q in(-12,12)]
     l[3]=1 if k<24 and all(side) else 0;l.append(round(k,1) if l[3] else 0)
 nf=sum(l[3] for l in lots);print('south',sum(1 for l in lots if l[1]>-150 and l[0]>-400),'sfront',sum(l[3] for l in lots if l[1]>-150 and l[0]>-400))
-site=unary_union([w.buffer(15),SB.buffer(2),CLUB]+[h.buffer(5) for h in homes]+[d.buffer(3) for d in drives]).buffer(30).buffer(-30)
-site=site.difference(box(-330,184,-198,280)).difference(P([(376,570),(376,660),(330,660),(330,570)]))
+WEST=Polygon([(-1184,-268),(-1140,-300),(-1120,-150),(-1184,-150)])
+PATH=[(-1096,-396),(-1108,-372),(-1128,-332),(-1152,-296),(-1167,-262),(-1167,-226),(-1167,-186)]
+_r=w.buffer(8).exterior;_p=[_r.interpolate(i*6) for i in range(int(_r.length/6))];_s=[(p.x,p.y) for p in _p if p.y>-186 and -1160<p.x<-330 and p.y<40 and p.y>-0.0-190];_s=sorted(_s);PATH+= [q for q in _s if not (q[0]>-1150 and q[1]<-178 and False)]
+PL=LineString(PATH).simplify(.5)
+print('path hits lots',sum(1 for h in homes if h.intersects(PL.buffer(2))))
+site=unary_union([WEST,PL.buffer(7),w.buffer(15),SB.buffer(2),CLUB]+[h.buffer(5) for h in homes]+[d.buffer(3) for d in drives]).buffer(30).buffer(-30)
+site=site.difference(box(-330,184,-198,280))
 site=site if site.geom_type=='Polygon' else max(site.geoms,key=lambda g:g.area);site=Polygon(site.exterior).buffer(-7).buffer(7);site=max(getattr(site,'geoms',[site]),key=lambda g:g.area);site=Polygon(site.exterior).simplify(.4);inn=site.buffer(-14);inn=[g for g in getattr(inn,'geoms',[inn])]
 bank=np.array([BANK.interpolate(i*4).coords[0] for i in range(int(BANK.length/4)+1)])
 cl=box(-172,40,1188,700);zp=Polygon(list(BANK.coords)+[(1188,300),(900,150),(0,100),(-150,60)]).buffer(0).union(BANK.buffer(14)).difference(site.buffer(-5)).intersection(cl);zp=max(getattr(zp,'geoms',[zp]),key=lambda g:g.area)

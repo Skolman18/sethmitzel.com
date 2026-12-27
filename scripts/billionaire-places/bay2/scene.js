@@ -14,6 +14,9 @@ const path=(k,P)=>{k.beginPath();P.forEach((p,i)=>i?k.lineTo(p.x,p.y):k.moveTo(p
 const grid=draw=>{const c=document.createElement('canvas'),w=c.width=(X1-X0)/2,h=c.height=(Z1-Z0)/2,k=c.getContext('2d',{willReadFrequently:true});k.setTransform(.5,0,0,.5,-X0/2,-Z0/2);k.lineCap='round';draw(k);const d=k.getImageData(0,0,w,h).data;return(x,z,i)=>{const a=(x-X0)>>1,b=(z-Z0)>>1;return a<0||b<0||a>=w||b>=h?0:d[(b*w+a)*4+i]}};
 let G0;const at0=()=>G0||(G0=grid(k=>{k.globalCompositeOperation='lighter';k.fillStyle='#f00';path(k,SITE);k.fill();k.fillStyle='#0f0';L.inn.forEach(p=>{path(k,V(p));k.fill()});k.fillStyle='#00f';path(k,WATER);k.fill()}));
 let Z0N;const zone=(x,z)=>(Z0N||(Z0N=grid(k=>{k.fillStyle='#f00';path(k,V(L.zone));k.fill()})))(x,z,0)>127;
+export const top=(x,z)=>{const g=at0();return g(x,z,2)>127?.1:g(x,z,0)>127?H(z):zone(x,z)?4:null};
+// rooftops, so the camera rides over buildings instead of through them
+let GR;export const roof=(x,z)=>(GR||(GR=grid(k=>{k.fillStyle='#f00';for(const l of L.lots){const s=Math.sin(l[2]),q=Math.cos(l[2]);k.save();k.transform(q,-s,s,q,l[0],l[1]);k.fillRect(-l[4]*2-12.5,15,25,18);k.fillRect(l[4]*9.5-6.5,28,13,9);k.restore()}for(const x of[-78,0,78])k.fillRect(945+x-24,-706,48,21);for(const z of[-134,-52,26,104])k.fillRect(1093,-480+z-24,21,48);k.fillRect(317,-434,36,20)})))(x,z,0)>127?Y+11.5:0;
 export const ground=(x,z)=>{const g=at0(),s=g(x,z,0)>127,w=g(x,z,2)>127;return s?(w||g(x,z,1)>127?-9:H(z)-.5):w?-4:zone(x,z)?-5:null};
 const inP=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
 export const acres=L.acres,LOTS=L.lots;
@@ -38,6 +41,7 @@ export function build(renderer){reseed(57);
  for(const[s,t,a,out]of[['n',[1,0,0,1,945,-672],105.3,-108],['e',[0,1,-1,0,1080,-480],145.8,-88]]){k.save();k.transform(...t);k.fillStyle=asphalt;k.fillRect(-a-4,-76,2*a+8,38);for(const x of[-a+6,a-6])k.fillRect(x-4,out,8,-76-out+2);k.strokeStyle='#ecebe3';k.lineWidth=.15;for(const[z,o]of[[-75.6,1],[-57.2,-1],[-56.8,1],[-38.4,-1]])for(let i=0;i<=2*a/2.7;i++){const x=-a+i*2.7;if(z===-75.6&&Math.abs(Math.abs(x+1.35)-a+6)<6)continue;k.beginPath();k.moveTo(x,z);k.lineTo(x,z+o*5.4);k.stroke();if(i<2*a/2.7-1&&rnd()<.55&&!(z===-75.6&&Math.abs(Math.abs(x+4)-a+6)<7))PK[s].push([x+1.35,z+o*2.7,o>0?0:Math.PI])}k.restore()}
  L.streets.forEach(p=>{st(p,8.7,'#bdb8aa');for(const e of[p[0],p.at(-1)])if(e[1]>-855&&here(...e)&&L.streets.filter(q=>q!==p&&q.some(a=>Math.hypot(a[0]-e[0],a[1]-e[1])<14)).length===0)st([e,e],22,'#bdb8aa')});
  L.streets.forEach(p=>{st(p,8,asphalt);for(const e of[p[0],p.at(-1)])if(e[1]>-855&&L.streets.filter(q=>q!==p&&q.some(a=>Math.hypot(a[0]-e[0],a[1]-e[1])<14)).length===0)st([e,e],21.3,asphalt)});
+ st(L.path,3.6,'#b7b1a2');st(L.path,3,'#d3cbb8');
  // neighborhood dock, ramp, beach and a small lot
  const cars=[];R(CLUB.x,CLUB.z+4,52,34,'#cfc7b5');R(375,-478,66,18.4,asphalt);R(375,-463,7,22,asphalt);k.strokeStyle='#ecebe3';k.lineWidth=.15;for(let i=0;i<=24;i++){const x=342.6+i*2.7;k.beginPath();k.moveTo(x,-487);k.lineTo(x,-481.6);k.stroke();if(i<24&&rnd()<.5)cars.push([x+1.35,-484.3,0])}
  st([[RAMP[0],-448],[RAMP[0],-420]],11,'#a5a39b');st([[362,-424],[400,-420],[455,-424]],2.6,'#cbc3b1');
@@ -47,14 +51,17 @@ export function build(renderer){reseed(57);
  // shore: stone wall behind homes, sand at the beach, rock everywhere else; grass slope on the outside edge
  const strip=(r,out,w,y0,mat)=>{const v=[],ix=[];r.forEach((p,i)=>{const a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(out(p.x+d.x*3,p.y+d.y*3))d.negate();v.push(p.x,H(p.y)+.02,p.y,p.x+d.x*w,y0,p.y+d.y*w);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.receiveShadow=true;K.root.add(m)};
  const runs=(P,kind,fn)=>{let run=[],t0=null;[...P,P[0]].forEach(p=>{const t=kind(p);if(t!==t0){if(run.length&&t0){run.push(p);if(run.length>2)fn(t0,run)}run=[];t0=t}if(t)run.push(p)});if(run.length>2)fn(t0,run)};
- const FR=LOTS.filter(l=>l[3]).map(l=>pos(l,0,0)),M={s:[20,std('#d0be92',{roughness:1,side:2})],w:[2.2,std('#b3aa98',{roughness:1,side:2})],r:[9,std('#8f897d',{roughness:1,side:2})]};
+ const FR=LOTS.filter(l=>l[3]).map(l=>pos(l,0,0)),M={s:[20,std('#d0be92',{roughness:1,side:2})],w:[2.2,std('#b3aa98',{roughness:1,side:2})],c:[.35,std('#b9b2a3',{roughness:1,side:2})],r:[9,std('#8f897d',{roughness:1,side:2})]};
  // homes get a sandy hill that runs down into the water; the harbor and the club dock keep a wall; the island keeps rock
- const wallAt=p=>(p.x>1066&&p.y<-322)||(p.x>842&&p.y<-650)||(p.x>272&&p.x<386&&p.y<-384&&p.y>-412);
+ const flowAt=p=>p.x<-1149&&Math.abs(p.y+226)<9,wallAt=p=>(p.x<-1128&&p.y<-150&&p.y>-300)||(p.x>1066&&p.y<-322)||(p.x>842&&p.y<-650)||(p.x>272&&p.x<386&&p.y<-384&&p.y>-412);
  const sandM=std('#ffffff',{roughness:1,side:2,vertexColors:true}),slope=r=>{const v=[],c=[],ix=[],n=r.length,ring=[[0,0,'#e4dcc6'],[.9,-.05,'#d9c49a'],[7,.55,'#d3bb8e'],[12.2,.9,'#c4a878'],[13.4,.985,'#8f7a58'],[18,1.2,'#6d604a']],C=ring.map(q=>new T.Color(q[2]));r.forEach((p,i)=>{const a=r[Math.max(0,i-2)],b=r[Math.min(n-1,i+2)],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(!inP(p.x+d.x*3,p.y+d.y*3,WATER))d.negate();const k=Math.min(1,.16+Math.min(i,n-1-i)/5)*(beach(p)?1.25:1);ring.forEach((q,m)=>{v.push(p.x+d.x*q[0]*k,Y+.02-Math.max(0,q[1])*Y,p.y+d.y*q[0]*k);c.push(C[m].r,C[m].g,C[m].b)});if(i)for(let m=0;m<5;m++){const e=i*6+m;ix.push(e-6,e-5,e,e,e-5,e+1)}});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,sandM);m.receiveShadow=true;K.root.add(m)};
+ // loose rock on the river face of the west bank, and down to the water
+ const westRock=()=>SM.forEach((p,i)=>{if(p.x>-1172||p.y<-300||p.y>-140)return;const a=SM[(i+SM.length-1)%SM.length],b=SM[(i+1)%SM.length],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(inP(p.x+d.x*3,p.y+d.y*3,SITE))d.negate();for(let k=0;k<(small?40:130);k++){const u=rr(-.5,13),v=rr(-6,6),x=p.x+d.x*u-d.y*v,z=p.y+d.y*u+d.x*v;if(Math.abs(z+226-(x<-1192?(x+1192)*-.3:0))<4.4)continue;RK.push([x,Y-Math.max(0,u)*.4+.1,z])}});
  // loose rock down to the water, one stone at a time
  const RK=[],riprap=r=>{strip(r,(x,z)=>!inP(x,z,WATER),11,-1.4,M.r[1]);r.forEach((p,i)=>{const a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize(),L=b.distanceTo(a)/2;if(!inP(p.x+d.x*3,p.y+d.y*3,WATER))d.negate();for(let k=0;k<L*(small?4:9);k++){const u=rr(-.6,10.2),v=rr(-.55,.55)*L;RK.push([p.x+d.x*u-d.y*v,Y-Math.max(0,u)*(Y+1.4)/11+.1,p.y+d.y*u+d.x*v])}})};
- runs(WATER,p=>!here(p.x,p.y)||inR(p.x,p.y)?null:wallAt(p)?'h':p.x<-215&&p.y>-255&&!beach(p)?'r':'s',(t,r)=>{if(t==='s')return slope(r);if(t==='h')return riprap(r);strip(r,(x,z)=>!inP(x,z,WATER),M[t][0],-1,M[t][1])});
+ runs(WATER,p=>!here(p.x,p.y)||inR(p.x,p.y)?null:flowAt(p)?'c':wallAt(p)?'h':p.x<-215&&p.y>-255&&!beach(p)?'r':'s',(t,r)=>{if(t==='s')return slope(r);if(t==='h')return riprap(r);strip(r,(x,z)=>!inP(x,z,WATER),M[t][0],-1,M[t][1])});
  const SM=[];SITE.forEach((a,i)=>{const b=SITE[(i+1)%SITE.length],n=Math.ceil(a.distanceTo(b)/10);for(let j=0;j<n;j++)SM.push(a.clone().lerp(b,j/n))});
+ westRock();
  const gs=std('#666b45',{roughness:1,side:2});runs(SM,p=>wet(p.x,p.y)?null:'g',(t,r)=>strip(r,(x,z)=>inP(x,z,SITE),14,-.5,gs));
 
  // twelve house designs, all real size: 4,500 to 5,500 sq ft on two floors with a three-car garage. Each lot gets one.
@@ -102,6 +109,10 @@ export function build(renderer){reseed(57);
   inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TL,{roughness:1});
   inst(K.cotton.crown,K.cotton.CT.map(q=>[q[0],q[1]-Y,...q.slice(2)]),{roughness:1});K.rv.forEach(([x,y,z,u],i)=>{man(x,z,y-Y-(u<0&&u>-50?.3:0));if(u>5&&i%3===0){umb(x+1.8,z,['rust','navy','gold','white'][i%4],y-Y)}});
   L.streets.forEach(p=>{let d=30;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],q=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d<q){const t=d/q,x=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/q*5.4,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/q*5.4;lamp(x,z);d+=75}d-=q}});
+  // west end: the bay is closed here. A low tunnel under a stone footbridge lets river water in, too small for boats
+  {const bx=-1167,bz=-226;box('conc',bx,-.55,bz,6.4,.6,10);for(const o of[-1,1]){box('stone',bx+o*3,-.6,bz,.7,1.75,12.4,0,2);box('conc2',bx+o*3,1.15,bz,1,.18,12.8);for(const q of[-6.2,6.2]){box('stone',bx+o*3,-1,bz+q,1.2,2.5,1.2,0,2);box('conc2',bx+o*3,1.5,bz+q,1.5,.2,1.5);box('dark',bx+o*3,1.7,bz+q,.14,1.5,.14);box('bulb',bx+o*3,3.1,bz+q,.5,.5,.5)}
+   box('stone',bx+o*2.6,1.15-Y,bz,.7,Y-1.6,6.4,0,2);for(let k=-2;k<=2;k++)box('stone',bx+o*2.75,1.0-Y,bz+k*1.1,.75,.45,.9,0,1);for(let k=-6;k<=6;k++)box('dark',bx+o*2.95,-.8-Y,bz+k*.44,.07,2.1,.07)}
+   for(const q of[-3.1,3.1])for(const x of[-1152,-1182])box('stone',x,-6,bz+q,1,6.4,.6);man(bx+.8,bz-1);man(bx-1,bz+3);man(bx,-262);for(let i=8;i<L.path.length;i+=5)if(i%2)man(...L.path[i]);for(const z of[-292,-254,-198])lamp(bx+4,z)}
   // clubhouse, 30 m by 15 m
   const{x,z}=CLUB;box('stone',x,0,z,30,1.1,15,0,3);box('white',x,1.1,z,29.7,3.6,14.7);wall(x,.7,z+7.5,24,3.6,'z',2.4);wall(x,.7,z-7.5,9,2.8,'z',2.2);gable([x,z],Math.PI/2,4.7,15,30,4.2,'dark',1.4,'white');board('SIBLEY BAY CLUBHOUSE',14,.9,x,3.7,z-7.75,Math.PI,'#1c2f63');for(let i=0;i<6;i++)umb(x-12+i*4.8,z+13,i%2?'navy':'white');crowd(18,x-14,x+14,z+10,z+17);flag(x+20,z+10,10);cars.forEach(c=>car(...c));
   {const zs=shoreZ(RAMP[0]),q=RAMP[0];RAMP.zs=zs;for(const o of[-1,1])box('conc',q+o*5.8,-7,-396,.7,7.12,48);const g=new T.BoxGeometry(11,.4,62.5);g.rotateX(Math.atan2(7.8,62));g.translate(q,-4.05,-389.5);add('conc',g)}
