@@ -2,7 +2,13 @@
 import json,math,heapq,numpy as np,sys
 from shapely.geometry import *
 from shapely.ops import unary_union,substring
-L=json.load(open(sys.argv[1]));w=Polygon(L['water']).buffer(0);S=Polygon(L['site']).buffer(0);SHL=LineString(L['line'])
+L=json.load(open(sys.argv[1]));w=Polygon(L['water']).buffer(0)
+# full road, path and shoulder all the way across the west end: the lake starts 10 m from the road's middle, and only the tunnel goes under
+_r=LineString(L['streets'][26]);_w=_r.intersection(box(-1200,-352,-862,0)).buffer(10,cap_style=2);_f=L['fb'];_c,_s=math.cos(_f[2]),math.sin(_f[2]);_lw=lambda X,Z:(_f[0]+_c*X+_s*Z,_f[1]-_s*X+_c*Z)
+w=w.difference(_w);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area).buffer(-3).buffer(3)
+w=w.union(Polygon([_lw(30,-3),_lw(30,3),_lw(-20,3),_lw(-26,4.2),_lw(-26,-4.2),_lw(-20,-3)]));w=Polygon(max(getattr(w,'geoms',[w]),key=lambda g:g.area).exterior)
+_n=int(w.length/3);L['water']=[[round(q.x,1),round(q.y,1)] for q in [w.exterior.interpolate(i*w.length/_n) for i in range(_n)]]
+S=Polygon(L['site']).buffer(0);SHL=LineString(L['line'])
 L['lots']=[l for l in L['lots'] if not(abs(l[0]+188.7)<.2 and abs(l[1]-95.2)<.2)] # one lot becomes the east landing of the footbridge
 R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
 def off(c,d): # same side everywhere: opposite the street lamps
@@ -67,7 +73,7 @@ if not best:
     for x in range(860,960,3):
         c=SB.interpolate(SB.project(Point(x,500)));r=box(c.x-8,c.y+9,c.x+8,c.y+21)
         if r.distance(U)>6 and r.distance(SHL)>25:best=min(best or (9e9,),(-r.distance(U),c.x,c.y+15))
-print('pump',best,S.contains(Point(best[1:])),'to line',SHL.distance(Point(best[1:])));L['pump']=[best[1],best[2]]
+print('pump',best,S.contains(Point(best[1:])),'to line',SHL.distance(Point(best[1:])));print('road clear of water m',round(LineString(L['streets'][26]).difference(Point(L['fb'][:2]).buffer(6)).distance(w),1));L['pump']=[best[1],best[2]]
 wx=[x for x in range(-1090,-780,2) if w.contains(Point(x,-345))];L['rope']=[wx[0]+3,wx[-1]-3,-345]
 L['cw']=[c for c in L['cw'] if math.dist(c,L['pump'])>34]
 LP=unary_union([LineString(p).buffer(1.5) for p in L['loop']]);print('loop miles',tot/1609.34,'outside site m2',round(LP.difference(S).area),'in water',round(LP.intersection(w).area),'on lots',round(LP.intersection(U).area),'past line',round(LP.difference(Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0)).area),'bridge to line',round(LineString([WL,EL]).distance(SHL),1))
