@@ -1,4 +1,4 @@
-2026-12-26 16:31 UTC: 176 of 189 schools updated from official sites
+2026-12-27 17:02 UTC: 176 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
 KEPT  Colorado State Rams: only 5 coaches read at https://csurams.com/sports/football/staff
@@ -28,7 +28,6 @@ NOTE  Mississippi State Bulldogs: site lists Elise Johnson as head coach; kept J
 NOTE  Missouri Tigers: site lists Eli Drinkwitz as head coach; kept Eliah Drinkwitz
 NOTE  Morehead State Eagles: site lists Alan Joseph, Chris Rose, Clay Dixon, Jackie Alexander, Jonathan Mattox, Jordan Gembarski, Kyrsten Becker-McBride, Mallory Borden, Mark Coleman, Matthew Martin, Paul Cox, Shanna Coleman, Stephanie Barker as head coach; kept Jason Woodman
 NOTE  Navy Midshipmen: site lists Laura Webb as head coach; kept Brian Newberry
-NOTE  New Mexico State Aggies: site lists Shevaun Judon as head coach; kept Philip Vigil
 NOTE  Rutgers Scarlet Knights: site lists Dillon Tolman as head coach; kept Greg Schiano
 NOTE  SMU Mustangs: site lists Megan Ferraguti as head coach; kept Rhett Lashlee
 NOTE  San Jose State Spartans: site lists Nu'u Tafisi as head coach; kept Ken Niumatalolo
@@ -97,7 +96,7 @@ OK    Idaho State Bengals: 17 coaches from https://isubengals.com/sports/footbal
 OK    Idaho Vandals: 17 coaches from https://govandals.com/sports/football/coaches
 OK    Illinois Fighting Illini: 34 coaches from https://fightingillini.com/sports/football/staff
 OK    Illinois State Redbirds: 14 coaches from https://goredbirds.com/sports/football/coaches
-OK    Indiana Hoosiers: 21 coaches from https://iuhoosiers.com/sports/football/coaches
+OK    Indiana Hoosiers: 29 coaches from https://iuhoosiers.com/sports/football/roster
 OK    Iowa Hawkeyes: 26 coaches from https://hawkeyesports.com/sports/football/roster
 OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/coaches
 OK    Jacksonville State Gamecocks: 32 coaches from https://jsugamecocksports.com/sports/football/coaches
@@ -138,7 +137,7 @@ OK    Navy Midshipmen: 22 coaches from https://navysports.com/sports/football/co
 OK    Nebraska Cornhuskers: 25 coaches from https://huskers.com/sports/football/roster
 OK    Nevada Wolf Pack: 26 coaches from https://nevadawolfpack.com/sports/football/coaches
 OK    New Mexico Lobos: 17 coaches from https://golobos.com/sports/football/roster
-OK    New Mexico State Aggies: 14 coaches from https://nmstatesports.com/sports/football/coaches
+OK    New Mexico State Aggies: 12 coaches from https://nmstatesports.com/sports/football/coaches
 OK    North Carolina Tar Heels: 14 coaches from https://goheels.com/sports/football/coaches
 OK    North Central Cardinals: 17 coaches from https://northcentralcardinals.com/sports/football/coaches
 OK    North Dakota Fighting Hawks: 12 coaches from https://fightinghawks.com/sports/football/coaches

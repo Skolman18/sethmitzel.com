@@ -1,9 +1,9 @@
 HC: Jedd Fisch
-OC: -
+OC: Kevin Cummings
 DC: Ryan Walters
 ST: Chris Petrilli
 Scottie Graham | Assistant Head Coach/Running Backs Coach
-Kevin Cummings | Pass Game Coordinator/Wide Receivers Coach
+Kevin Cummings | Wide Receivers Coach
 Michael Switzer | Offensive Line Coach
 Jordan Paopao | Tight Ends Coach
 J. P. Losman | Quarterbacks Coach
@@ -23,7 +23,7 @@ Ben Ford | Quality Control - Defense
 Austin Karr | Quality Control - Defense
 Korey Rush | Quality Control - Defensive Line
 Brett Arkelian | Special Teams Analyst
-Lance Ancar | Assistant Strength & Conditioning Coach
+Lance Ancar | Director of Strength & Conditioning
 Cadillac Mitchell | Assistant Strength & Conditioning Coach
 Matthew Hayes | Senior Director of Football Administration
 Cameron Elisara | Director of Football Player Development
