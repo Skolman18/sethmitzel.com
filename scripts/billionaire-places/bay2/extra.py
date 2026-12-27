@@ -19,13 +19,34 @@ _a=[l for l in L['lots'] if l[3] and abs(l[0]-18)<14 and abs(l[1]-125)<16];_b=[l
 if _a and _b:_b[0][6],_b[0][7]=_a[0][6],_a[0][7]
 s=L['streets'];nt=off(s[0],6);we=off(s[20],6);r1=off(s[26],5.7);sb=off(s[1],6);ea=off([(1211,-784),(1211,s[2][-1][1])],-6.2)
 WL,EL=(-303,101),(-181,99)
-# the trail crosses the road at the left-hand bend, then stays inside the road loop around to the far end by the homes
-ri=off(s[26],-6.6);r1=[p for p in r1 if p[0]<-697];ri=[p for p in ri if p[0]>-691 and not(p[1]>44)]
-L['cross']=[[-694,-120.5,round(math.pi/2,3)],[-355,68,round(math.atan2(18,14),3)]]
-paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],[ri[-1],(-354,53),(-361,60),(-349,77),(-334,96),(-318,101),WL],r1+ri,we,nt]
+# the trail crosses the road at the left-hand bend, then follows the inside of the river-side road around to the footbridge
+def smooth(c,n=70):
+    c=np.array(c,float);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]
+    t=np.linspace(0,d[-1],n);q=np.stack([np.interp(t,d,c[:,k]) for k in(0,1)],1)
+    for _ in range(14):q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4
+    return [tuple(p) for p in q]
+r1=[p for p in r1 if p[0]<-699];ri=[p for p in off(s[27],-9.2)[::-1] if -692<p[0]<-376]
+ri=smooth([(-694,-129),(-694,-112),(-693,-104)]+ri+[(-366,51),(-361,60)],240)
+L['cross']=[[-694,-123.4,round(math.pi/2,3)],[-355,68,round(math.atan2(18,14),3)]]
+fin=smooth([(-361,60),(-349,77),(-337,91),(-322,99),(-312,101),WL],40)
+paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],fin,r1+ri,we,nt]
+L['walk']=[R(fin)]
+# more twin homes on the river side of the park road: two by the bridge end, and three evenly spaced where there was one
+R2=LineString(s[27]);INT=Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0);pr=lambda p:R2.project(Point(p));tw=L['twin']
+XT=[]
+def twin(q,DD=31.5,k=1):
+    a=R2.interpolate(q-12);b=R2.interpolate(q+12);m=R2.interpolate(q);d=(b.x-a.x,b.y-a.y);n=math.hypot(*d);o=(d[1]/n,-d[0]/n);o=o if o[1]>0 else(-o[0],-o[1])
+    p=(m.x+o[0]*(DD+4),m.y+o[1]*(DD+4));u=(-o[1],o[0]);V0=3*k+25.25*(1-k);B=Polygon([(p[0]+u[0]*k-o[0]*v,p[1]+u[1]*k-o[1]*v) for k,v in[(-13,V0),(13,V0),(13,25),(-13,25)]])
+    if k<1:XT.append(Polygon([(p[0]+u[0]*e-o[0]*v,p[1]+u[1]*e-o[1]*v) for e,v in[(-16.5,V0-3),(16.5,V0-3),(16.5,25),(-16.5,25)]]))
+    print('twin at',[round(c) for c in p],'inside line m',round(SHL.distance(B),1) if INT.contains(B) else 'OUT','to site edge',round(S.exterior.distance(B),1),S.contains(B))
+    return [round(p[0],1),round(p[1],1),round(math.atan2(-o[0],-o[1]),4),0,1,DD,round(m.x,1),round(m.y,1),k]
+q0,q3,qT=pr(tw[0][6:8]),pr(tw[3][6:8]),pr((-676.7,-77.6));lo,hi=q3+15.4,qT-20.6;g=(hi-lo-3*30)/4;print('twin gaps',round(g,1),'q',q0,q3,qT)
+L['twin']=[twin(q0-62.5,k=.72),twin(q0-31.5,k=.85)]+tw[:4]+[twin(lo+g*(k+1)+30*k+15,k=[.75,.75,1][k]) for k in range(3)]
+S=S.union(unary_union(XT)).buffer(9).buffer(-9);S=Polygon(S.exterior)
+for x in XT:print('yard to line m',round(SHL.distance(x),1),'inside',S.contains(x))
 L['loop']=[R(LineString(p).simplify(.25).coords) for p in paths];L['foot']=[list(WL),list(EL)]
 tot=sum(LineString(p).length for p in paths)+math.dist(WL,EL)
-L['spur']=[R(p) for p in [[(862,-778),(862,-664)]]]
+L['spur']=[R(p) for p in [[(862,-778),(862,-664)],smooth([(-368,-20),(-358,-2),(-354.5,18),(-356,40),(-362,56)],30)]]
 L['miles']=round(tot/1609.34,1)
 # the corner by the boat entrance: build it out to a rock bank so raw ground does not poke up there
 INS=Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0);Z=Polygon(L['zone']).buffer(0);O=Polygon(L['out']).buffer(0)
@@ -81,7 +102,7 @@ if not best:
 print('pump',best,S.contains(Point(best[1:])),'to line',SHL.distance(Point(best[1:])));print('road clear of water m',round(LineString(L['streets'][26]).difference(Point(L['fb'][:2]).buffer(6)).distance(w),1));L['pump']=[best[1],best[2]]
 wx=[x for x in range(-1090,-780,2) if w.contains(Point(x,-345))];L['rope']=[wx[0]+3,wx[-1]-3,-345]
 L['cw']=[c for c in L['cw'] if math.dist(c,L['pump'])>34]
-LP=unary_union([LineString(p).buffer(1.5) for p in L['loop']]);print('loop miles',tot/1609.34,'outside site m2',round(LP.difference(S).area),'in water',round(LP.intersection(w).area),'on lots',round(LP.intersection(U).area),'past line',round(LP.difference(Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0)).area),'bridge to line',round(LineString([WL,EL]).distance(SHL),1))
+LP=unary_union([LineString(p).buffer(1.5) for p in L['loop']]);print('trail on road m2',round(unary_union([LineString(ri[14:-4]).buffer(1.7)]).intersection(unary_union([LineString(s[26]),LineString(s[27])]).buffer(4.2)).area));print('loop miles',tot/1609.34,'outside site m2',round(LP.difference(S).area),'in water',round(LP.intersection(w).area),'on lots',round(LP.intersection(U).area),'past line',round(LP.difference(Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0)).area),'bridge to line',round(LineString([WL,EL]).distance(SHL),1))
 bad=LP.difference(S);print('out at',[ [round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bad,'geoms',[bad]) if q.area>1]);ww=LP.intersection(w);print('water at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(ww,'geoms',[ww]) if q.area>1]);bl=LP.intersection(U);print('lots at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bl,'geoms',[bl]) if q.area>2][:20])
 print('homes',len(L['lots']),'front',sum(l[3] for l in L['lots']),'cove',sum(1 for l in L['lots'] if l[3] and l[0]<-770 and l[1]<-345),'dead ends',len(bub),bub,'rope',L['rope'])
 # cottonwoods kept around the bay end and the footbridge corner, wherever the aerial photo shows woods and nothing is built
