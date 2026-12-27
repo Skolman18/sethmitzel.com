@@ -23,3 +23,7 @@ Add `?photo` to its address to see the backup photo version, and `#downtown/hote
     npx gltf-transform optimize raw.glb pilot.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify false --flatten false --join false --instance false --palette false
 
 Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default and nothing extra downloads until it is pressed. To roll back, remove the `#rb` button from `bay2/index.html`.
+
+## Paradise Valley
+
+`paradise/` is a real neighborhood under construction north of Sibley Bay. `trace.py` and `data.py` read the streets, building spots, lake and park off a screenshot of the developer's public plan (the picture itself is not kept here) and write `plan.json`. `bay2/main.js` puts it on the same map as Sibley Bay, and the city page adds it too.
