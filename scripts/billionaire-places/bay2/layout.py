@@ -12,12 +12,12 @@ def smooth(ls,step,k):
 MOD=176;HW=37;dx=lambda z:18*math.sin(z/105)
 vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
 NTOP=LineString([(1172,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
-# the south streets stop short of the cottonwood forest, which runs along the river from about x=-70 to x=885
+# homes run out to the river, set back about 50 m from the bank for long yards, beaches and rock
 def chaik(c,n=3):
     c=np.array(c,float)
     for _ in range(n):c=np.vstack([c[:1]]+[np.array([.75*a+.25*b,.25*a+.75*b]) for a,b in zip(c[:-1],c[1:])]+[c[-1:]])
     return c
-SBOT=LineString(chaik([(1114,462),(985,462),(925,425),(890,320),(840,238),(740,216),(180,216),(60,204),(-40,170),(-104,120),(-122,40)]))
+SBOT=LineString(chaik([(1114,452),(980,444),(840,432),(600,442),(300,442),(190,424),(90,374),(10,304),(-52,222),(-108,140),(-122,40)]))
 BANK=LineString(chaik([F(*p) for p in[(858,768),(885,800),(904,858),(937,906),(985,939),(1028,965),(1094,984),(1161,996),(1209,990),(1275,974),(1332,963),(1390,970),(1447,990),(1494,1012)]]))
 zat=lambda L,x:LineString([(x,-900),(x,600)]).intersection(L)
 def zc(L,x):
