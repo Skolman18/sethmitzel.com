@@ -2,6 +2,7 @@ import * as T from 'three';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
 import {height,solid as southSolid,roofAt} from './meadows.js';
+import {height as outHeight,solid as outSolid,roofAt as outRoof} from './around.js';
 import L from './layout.json';
 import {realistic,PILOT,DOCKS} from './real.js';
 // x east, z south, in metres; y=0 is the river. A main lake with boat channels off both sides, laid out by layout.py.
@@ -18,9 +19,9 @@ const grid=draw=>{const c=document.createElement('canvas'),w=c.width=(X1-X0)/2,h
 let G0;const at0=()=>G0||(G0=grid(k=>{k.globalCompositeOperation='lighter';k.fillStyle='#f00';path(k,SITE);k.fill();k.fillStyle='#0f0';L.inn.forEach(p=>{path(k,V(p));k.fill()});k.fillStyle='#00f';path(k,WATER);k.fill()}));
 let O0N;const outer=(x,z)=>(O0N||(O0N=grid(k=>{k.fillStyle='#f00';path(k,V(L.out));k.fill()})))(x,z,0)>127;
 let Z0N;const zone=(x,z)=>(Z0N||(Z0N=grid(k=>{k.fillStyle='#f00';path(k,V(L.zone));k.fill()})))(x,z,0)>127;
-export const top=(x,z)=>{const g=at0();return g(x,z,2)>127?.1:g(x,z,0)>127?H(z):zone(x,z)?4:outer(x,z)?.1:height(x,z)??null};
+export const top=(x,z)=>{const g=at0();return g(x,z,2)>127?.1:g(x,z,0)>127?H(z):zone(x,z)?4:outer(x,z)?.1:height(x,z)??outHeight(x,z)??null};
 // rooftops, so the camera rides over buildings instead of through them
-let GR;export const roof=(x,z)=>roofAt(x,z)||bayRoof(x,z);const bayRoof=(x,z)=>(GR||(GR=grid(k=>{k.fillStyle='#f00';for(const l of L.lots){const s=Math.sin(l[2]),q=Math.cos(l[2]);k.save();k.transform(q,-s,s,q,l[0],l[1]);k.fillRect(-l[4]*2-12.5,15,25,18);k.fillRect(l[4]*9.5-6.5,28,13,9);k.restore()}for(const x of[-78,0,78])k.fillRect(979+x-24,-706,48,21);for(const z of[-134,-52,26,104])k.fillRect(1132,-480+z-24,21,48);k.fillRect(317,-434,36,20);for(const[l,a,b,c,d,f]of[...L.town.map(l=>[l,-20,16,40,14,'#f00']),...L.twin.map(l=>[l,-14,3,28,22,'#f00'])]){const s=Math.sin(l[2]),q=Math.cos(l[2]);k.save();k.transform(q,-s,s,q,l[0],l[1]);k.fillStyle=f;k.fillRect(a,b,c,d);k.restore()}})))(x,z,0)>127?Y+(GR(x,z,1)>127?18:13.5):GR(x,z,1)>127?Y+18:0;
+let GR;export const roof=(x,z)=>roofAt(x,z)||bayRoof(x,z)||outRoof(x,z);const bayRoof=(x,z)=>(GR||(GR=grid(k=>{k.fillStyle='#f00';for(const l of L.lots){const s=Math.sin(l[2]),q=Math.cos(l[2]);k.save();k.transform(q,-s,s,q,l[0],l[1]);k.fillRect(-l[4]*2-12.5,15,25,18);k.fillRect(l[4]*9.5-6.5,28,13,9);k.restore()}for(const x of[-78,0,78])k.fillRect(979+x-24,-706,48,21);for(const z of[-134,-52,26,104])k.fillRect(1132,-480+z-24,21,48);k.fillRect(317,-434,36,20);for(const[l,a,b,c,d,f]of[...L.town.map(l=>[l,-20,16,40,14,'#f00']),...L.twin.map(l=>[l,-14,3,28,22,'#f00'])]){const s=Math.sin(l[2]),q=Math.cos(l[2]);k.save();k.transform(q,-s,s,q,l[0],l[1]);k.fillStyle=f;k.fillRect(a,b,c,d);k.restore()}})))(x,z,0)>127?Y+(GR(x,z,1)>127?18:13.5):GR(x,z,1)>127?Y+18:0;
 export const ground=(x,z)=>{const g=at0(),s=g(x,z,0)>127,w=g(x,z,2)>127;return s?(w||g(x,z,1)>127?-9:H(z)-.5):w?-4:zone(x,z)?-5:outer(x,z)?-.7:null};
 const LN=V(L.line),toLine=(x,z)=>{let m=1e9;for(let i=1;i<LN.length;i++){const a=LN[i-1],b=LN[i],dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return m};
 const FB=L.fb,fbc=Math.cos(FB[2]),fbs=Math.sin(FB[2]),inFlow=(x,z,w=9)=>{const X=x-FB[0],Z=z-FB[1];return Math.abs(fbs*X+fbc*Z)<w&&Math.abs(fbc*X-fbs*Z)<34};
@@ -275,7 +276,7 @@ export function build(renderer){reseed(57);
  const lane=(P,w,x,z)=>{let b=null,m=w;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<m){m=d;b=a[2]+(c[2]-a[2])*t}}return b};
  const NBR=[];const near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const d=(WATER[i].x-x)**2+(WATER[i].y-z)**2;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
  const block2=[[L.pump[0]-6,L.pump[0]+6,L.pump[1]-4.5,L.pump[1]+4.5],[1103,1123,-765,-735],[438.8,445.4,-491,-477]],bhS=[FB?L.bpark[0]-78.5*Math.cos(L.bpark[2])+18.5*Math.sin(L.bpark[2]):0,L.bpark[1]-78.5*Math.sin(L.bpark[2])-18.5*Math.cos(L.bpark[2]),-L.bpark[2]];
- const solid=(x,z)=>{if(bayRoof(x,z)>0||blocked(x,z)||southSolid(x,z))return true;for(const b of block2)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;const X=x-bhS[0],Zz=z-bhS[1],c=Math.cos(bhS[2]),s=Math.sin(bhS[2]);return Math.abs(X*c-Zz*s)<12.2&&Math.abs(X*s+Zz*c)<4.9};
+ const solid=(x,z)=>{if(bayRoof(x,z)>0||blocked(x,z)||southSolid(x,z)||outSolid(x,z))return true;for(const b of block2)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;const X=x-bhS[0],Zz=z-bhS[1],c=Math.cos(bhS[2]),s=Math.sin(bhS[2]);return Math.abs(X*c-Zz*s)<12.2&&Math.abs(X*s+Zz*c)<4.9};
  const at=(x,z,y)=>{let own=false,best=null;const c=h=>{own=true;if(h<y+.85&&h>y-1.7&&(best==null||h>best))best=h};
   for(const d of DK){const X=x-d[0],Zz=z-d[1],a=X*d[2]-Zz*d[3],b=X*d[3]+Zz*d[2];if(a<d[4]||a>d[5]||b<d[6]||b>d[7])continue;const t=d[10]?(a-d[4])/(d[5]-d[4]):(b-d[6])/(d[7]-d[6]);c(d[8]+(d[9]-d[8])*(d[8]===d[9]?0:Math.max(0,Math.min(1,t))))}
   {const X=x-fA[0],Zz=z-fA[1],t=X*fu[0]+Zz*fu[1],o=Math.abs(-X*fu[1]+Zz*fu[0]);if(t>-1&&t<fl+1&&o<1.65)c(Y+.08+1.5*(1-(2*Math.max(0,Math.min(fl,t))/fl-1)**2)+.03)}

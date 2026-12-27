@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildBlocks,onBlock,blockSolid} from './blocks.js';
 import {buildMeadows} from './meadows.js';
+import {buildAround} from './around.js';
 // The real walk along Washington Street: a narrow worn asphalt path set back from the road, old cottonwoods, dry leaves, a rail fence, spruces and power lines
 // traced from the aerial, south to north: [x, z]
 const W=[[1204.8,-784],[1203.4,-845],[1198,-888],[1197.8,-917],[1199.2,-953],[1198.8,-1030],[1198.6,-1111],[1198.6,-1205],[1198.2,-1330],[1198.6,-1371],[1200.4,-1459],[1199,-1530],[1199.3,-1563],[1198.8,-1607],[1195.8,-1632],[1194.2,-1660],[1194.3,-1766],[1198.8,-1781],[1199.3,-1797],[1195.2,-1815],[1194,-1835],[1194.1,-2121],[1200.6,-2138],[1200.4,-2155],[1195,-2168],[1194.1,-2182],[1194.1,-2436]];
@@ -86,7 +87,7 @@ export function buildTrail(K,root){
  buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,wood,lm,big,spruce,brush:brushG,G});
  // signs
  {const post=[],sg=(x,z,ry,y,w,h,draw,W=256,HH=128)=>{const t=cv(W,HH,draw),o=mesh(new T.PlaneGeometry(w,h),std('#fff',{map:t,alphaTest:.5,roughness:.7}),G,1);o.position.set(x,Y+y,z);o.rotation.y=ry;const bk=h<.4?mesh(new T.PlaneGeometry(w,h).rotateY(Math.PI),o.material,o):mesh(w===h?new T.CircleGeometry(w*.49,8,.3927).rotateY(Math.PI):new T.PlaneGeometry(w,h).rotateY(Math.PI),std('#9ba0a3',{roughness:.6,metalness:.3}),o);bk.position.z=-.012;if(!post.some(p=>p[0]===x&&p[1]===z))post.push([x,z,y+h/2])},txt=(bg,fg,L,f=54)=>(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${f}px Arial`;L.forEach((s,i)=>x.fillText(s,w/2,h*(i+.5)/L.length+3))},stop=(x,w)=>{x.clearRect(0,0,w,w);for(const[r,c]of[[.5,'#f4f3ee'],[.46,'#b3262d']]){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++)x.lineTo(w/2+Math.cos(i*.7854+.3927)*w*r,w/2+Math.sin(i*.7854+.3927)*w*r);x.fill()}x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)};
-  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush:brushG,small,sg,txt,stop,G});later.forEach(f=>f());
+  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush:brushG,small,sg,txt,stop,G});buildAround({K:K.K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G});later.forEach(f=>f());
   for(const[x,z,n]of[[1203.8,-2137.4,'NINA LN'],[1205.6,-1071,'SHEEHAN RD']]){sg(x,z,-Math.PI/2,2.35,.8,.8,stop,256,256);sg(x,z+.02,0,3.05,1.15,.3,txt('#1d6b45','#fff',[n],n.length>8?38:50),256,66)}
   sg(1204,-1781.4,-Math.PI/2,2.35,.8,.8,stop,256,256);sg(1202.6,-1796.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,1.7,.62,.6,txt('#f4f3ee','#222',['NO MOTOR','VEHICLES'],46),256,240);
   sg(1217.6,-985,0,2.1,.62,.78,txt('#f4f3ee','#222',['SPEED','LIMIT','40'],54),200,250);
