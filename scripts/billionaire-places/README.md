@@ -12,3 +12,14 @@ Bump the `?v=` number in the page's `index.html` after each build. `sunrise/grid
     npx esbuild city/main.js --bundle --minify --format=iife --loader:.json=json --outfile=../../billionaire-list/city/city.js
 
 Add `?photo` to its address to see the backup photo version, and `#downtown/hotel` style links to open at a spot.
+
+## Sibley Bay realistic homes (pilot)
+
+`bay2/realistic/` makes the six detailed homes behind the "See realistic homes" button. Everything is original or CC0; see `LICENSES.md` there. In a folder with Blender's Python module (`pip install bpy`):
+
+    python textures.py
+    python lots.py ../layout.json lots.json      # copy to ../pilot.json
+    python build.py lots.json raw.glb
+    npx gltf-transform optimize raw.glb pilot.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify false --flatten false --join false --instance false --palette false
+
+Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default and nothing extra downloads until it is pressed. To roll back, remove the `#rb` button from `bay2/index.html`.
