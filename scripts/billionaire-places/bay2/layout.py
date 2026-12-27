@@ -144,5 +144,6 @@ site=site.difference(box(-330,184,-198,280))
 site=site if site.geom_type=='Polygon' else max(site.geoms,key=lambda g:g.area);site=Polygon(site.exterior).buffer(-7).buffer(7);site=max(getattr(site,'geoms',[site]),key=lambda g:g.area);site=Polygon(site.exterior).simplify(.4);inn=site.buffer(-14);inn=[g for g in getattr(inn,'geoms',[inn])]
 bank=np.array([BANK.interpolate(i*4).coords[0] for i in range(int(BANK.length/4)+1)])
 cl=box(-172,40,1192,760);zp=Polygon(list(BANK.coords)+[(1192,300),(900,150),(0,100),(-150,60)]).buffer(0).union(BANK.buffer(8)).difference(site.buffer(-5)).intersection(cl);zp=max(getattr(zp,'geoms',[zp]),key=lambda g:g.area)
+ob=LineString(list(BANK.coords)+[(1250,712)]);out=ob.buffer(46,cap_style=2).difference(zp).difference(Polygon(list(ob.coords)+[(1250,300),(-100,60)]).buffer(0)).difference(site);out=max(getattr(out,'geoms',[out]),key=lambda g:g.area)
 rw=BANK.buffer(20,cap_style=2).intersection(zp.buffer(5));rw=max(getattr(rw,'geoms',[rw]),key=lambda g:g.area)
 # cottonwoods that stay: wooded ground on the aerial photo, one tree about every 9 m
