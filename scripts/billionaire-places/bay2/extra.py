@@ -1,0 +1,76 @@
+# second step after layout.py: walking loop, footbridge, fresh water, sand trap, swim cove, high road out
+import json,math,heapq,numpy as np,sys
+from shapely.geometry import *
+from shapely.ops import unary_union,substring
+L=json.load(open(sys.argv[1]));w=Polygon(L['water']).buffer(0);S=Polygon(L['site']).buffer(0);SHL=LineString(L['line'])
+L['lots']=[l for l in L['lots'] if not(abs(l[0]+188.7)<.2 and abs(l[1]-95.2)<.2)] # one lot becomes the east landing of the footbridge
+R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
+def off(c,d): # same side everywhere: opposite the street lamps
+    c=np.array(c,float);l=LineString(c);n=int(l.length/8)+1;p=np.array([l.interpolate(i*l.length/n).coords[0] for i in range(n+1)]);t=np.gradient(p,axis=0);t/=np.linalg.norm(t,axis=1)[:,None]
+    return [tuple(q) for q in p+np.stack([t[:,1],-t[:,0]],1)*d]
+s=L['streets'];nt=off(s[0],6);we=off(s[20],6);r1=off(s[26],5.7);sb=off(s[1],6);ea=off([p for p in s[2] if p[1]>-790],6)
+WL,EL=(-303,101),(-181,99)
+r1=[p for p in r1 if not(p[0]>-352 and p[1]>62)]
+paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],[r1[-1],(-346,72),(-333,97),(-318,101),WL],r1,we,nt]
+L['loop']=[R(LineString(p).simplify(.25).coords) for p in paths];L['foot']=[list(WL),list(EL)]
+tot=sum(LineString(p).length for p in paths)+math.dist(WL,EL)
+L['spur']=[R(p) for p in [[(822,-778),(822,-664)],[(-505,-105),(-505,-92)]]]
+L['miles']=round(tot/1609.34,1)
+# the corner by the boat entrance: build it out to a rock bank so raw ground does not poke up there
+INS=Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0);Z=Polygon(L['zone']).buffer(0);O=Polygon(L['out']).buffer(0)
+wd=Polygon([(-197,118),(-150,115),(-120,120),(-92,160),(-84,205),(-120,215),(-160,200),(-197,178)])
+add=wd.intersection(INS.buffer(-12)).difference(w.buffer(1)).difference(Z.buffer(-6));add=add.buffer(-2).buffer(2)
+S2=S.union(add).buffer(2).buffer(-2);S2=Polygon(max(getattr(S2,'geoms',[S2]),key=lambda g:g.area).exterior)
+S2=S2.difference(w.intersection(box(-215,128,-180,200)).buffer(.5));S2=max(getattr(S2,'geoms',[S2]),key=lambda g:g.area);S=Polygon(S2.exterior).simplify(.4)
+O=O.union(wd.difference(S).difference(Z).buffer(.8)).buffer(1).buffer(-1);O=max(getattr(O,'geoms',[O]),key=lambda g:g.area)
+L['site']=R(S.exterior.coords[:-1]);L['out']=R(O.exterior.coords[:-1]);_i=S.buffer(-14);L['inn']=[R(g.exterior.coords) for g in getattr(_i,'geoms',[_i])];print('corner added m2',round(add.area),'site past line',round(S.difference(INS).area))
+# fresh water
+dx=lambda z:18*math.sin(z/105);bub=[]
+for x in [674,498]+[218-176*k for k in range(6)]:
+    z=[z for z in range(-800,-330,2) if w.contains(Point(x+dx(z),z))]
+    if z:bub.append([round(x+dx(z[0]+34)),z[0]+34])
+for x in [1026-176*k for k in range(7)]:
+    z=[z for z in range(-140,520,2) if w.contains(Point(x+dx(z),z))]
+    if z:bub.append([round(x+dx(z[-1]-34)),z[-1]-34])
+L['bub']=bub;OUT=[bub[8],[858,-560],bub[0]];L['outlet']=OUT
+g5=5;x0,z0,x1,z1=w.bounds;import cv2
+W=int((x1-x0)/g5)+4;H=int((z1-z0)/g5)+4;g=np.zeros((H,W),np.uint8);cv2.fillPoly(g,[np.int32([[(x-x0)/g5+1,(z-z0)/g5+1] for x,z in w.exterior.coords])],1);g[0]=g[-1]=0;g[:,0]=g[:,-1]=0
+def D(P):
+    d=np.full((H,W),1e9);q=[];ys,xs=np.nonzero(g)
+    for x,z in P:
+        i=np.argmin((ys-(z-z0)/g5-1)**2+(xs-(x-x0)/g5-1)**2);d[ys[i],xs[i]]=0;q.append((0,ys[i],xs[i]))
+    while q:
+        c,y,x=heapq.heappop(q)
+        if c>d[y,x]:continue
+        for a in(-1,0,1):
+            for b in(-1,0,1):
+                if (a or b) and g[y+a,x+b]:
+                    n=c+g5*math.hypot(a,b)
+                    if n<d[y+a,x+b]-1e-6:d[y+a,x+b]=n;heapq.heappush(q,(n,y+a,x+b))
+    v=d[(g>0)&(d<1e8)];return v.max(),(v>1000).mean()
+M=[(-240,150),L['fb'][:2]];print('before',D(M),'after',D(M+OUT))
+from itertools import combinations
+c=[(D(M+[[858,-560],bub[8]]+list(q))[0],q) for q in combinations(bub[9:]+bub[:4],2)];c.sort(key=lambda a:a[0]);OUT=[[858,-560],bub[8]]+[list(b) for b in c[0][1]]
+L['outlet']=OUT;AF=D(M+OUT);print('final',AF,OUT)
+# pump house on the river side of the street, in the gap between lots
+hm=[]
+for l in L['lots']:
+    n=(math.sin(l[2]),math.cos(l[2]));t=(n[1],-n[0]);q=lambda u,v:(l[0]+t[0]*u+n[0]*v,l[1]+t[1]*u+n[1]*v);hm.append(Polygon([q(-16,0),q(16,0),q(16,l[5]),q(-16,l[5])]))
+U=unary_union(hm);SB=LineString(s[1]);best=None
+for x in range(700,1100,3):
+    for z in range(420,640,3):
+        c=Point(x,z);r=box(x-9,z-7,x+9,z+7)
+        if S.buffer(-3).contains(r) and r.distance(U)>3 and SB.distance(r)>5 and SB.distance(r)<16 and z>SB.interpolate(SB.project(c)).y:
+            k=c.distance(LineString(L['bank']));best=min(best or (9e9,),(k,x,z))
+
+if not best:
+    for x in range(860,960,3):
+        c=SB.interpolate(SB.project(Point(x,500)));r=box(c.x-8,c.y+9,c.x+8,c.y+21)
+        if r.distance(U)>6 and r.distance(SHL)>25:best=min(best or (9e9,),(-r.distance(U),c.x,c.y+15))
+print('pump',best,S.contains(Point(best[1:])),'to line',SHL.distance(Point(best[1:])));L['pump']=[best[1],best[2]]
+wx=[x for x in range(-1090,-780,2) if w.contains(Point(x,-345))];L['rope']=[wx[0]+3,wx[-1]-3,-345]
+L['cw']=[c for c in L['cw'] if math.dist(c,L['pump'])>34]
+LP=unary_union([LineString(p).buffer(1.5) for p in L['loop']]);print('loop miles',tot/1609.34,'outside site m2',round(LP.difference(S).area),'in water',round(LP.intersection(w).area),'on lots',round(LP.intersection(U).area),'past line',round(LP.difference(Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0)).area),'bridge to line',round(LineString([WL,EL]).distance(SHL),1))
+bad=LP.difference(S);print('out at',[ [round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bad,'geoms',[bad]) if q.area>1]);ww=LP.intersection(w);print('water at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(ww,'geoms',[ww]) if q.area>1]);bl=LP.intersection(U);print('lots at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bl,'geoms',[bl]) if q.area>2][:20])
+print('homes',len(L['lots']),'front',sum(l[3] for l in L['lots']),'cove',sum(1 for l in L['lots'] if l[3] and l[0]<-770 and l[1]<-345),'dead ends',len(bub),bub,'rope',L['rope'])
+json.dump(L,open(sys.argv[2],'w'),separators=(',',':'))
