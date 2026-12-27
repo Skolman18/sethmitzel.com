@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
-import {TRAIL,buildTrail,onVerge,blocked} from './trail.js';
+import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
 import L from './layout.json';
 import {realistic,PILOT,DOCKS} from './real.js';
 // x east, z south, in metres; y=0 is the river. A main lake with boat channels off both sides, laid out by layout.py.
@@ -29,6 +29,8 @@ export const acres=L.acres,LOTS=L.lots;const isCove=l=>l[3]&&l[0]<-770&&l[1]<-34
 const HIGH=[[[1211,-833,5.1],[1211,-868,5.1],[1211,-900,5.1],[1213,-1100,5.1],[1213,-1530,5.1],[1213,-1700,5.1],[1213,-1812,5.05],[1213,-1850,5.05],[1213,-2060,5.05],[1213,-2345,5.1]]];
 // gravel ramp off the end of Washington Street, down onto the dirt road that already runs to the river
 const RAMPD=[[1213.5,574,5.1],[1220,573.4,5.08],[1227,575.4,4.8],[1236,581.5,4],[1247,591,3.1],[1256,599.6,2.45],[1264,604.8,2.05],[1273,611.5,1.8]];
+// cars out on Washington Street, in their own lanes so there is room to drive by
+const PARKED=[[1,-930],[-1,-1040],[1,-1180],[-1,-1330]].map(([s,z])=>[roadX(z)+1.95*s,z,s>0?0:Math.PI]);
 export const LINK=TRAIL.filter(p=>p[1]>-2297).map(p=>[p[0],p[1]]).reverse();
 const flat=(P,y)=>{const g=new T.ShapeGeometry(new T.Shape(P.map(p=>new T.Vector2(p.x,-p.y))));g.rotateX(-Math.PI/2);g.translate(0,y,0);return g};
 export function build(renderer){reseed(57);
@@ -239,7 +241,7 @@ export function build(renderer){reseed(57);
    mats.hroad=std('#66686a',{roughness:.95,side:2});mats.hgrass=std('#6f8048',{roughness:1,side:2});mats.hline=std('#e6c14b',{roughness:.9,side:2});mats.gravel=std('#c9b48c',{roughness:1,side:2});mats.cb2=std('#a9a397',{roughness:1,side:2});if(D){rib(-3.1,0,3.1,0,'gravel',.07);rib(-4.2,-.12,-3.1,0,'gravel',.06);rib(3.1,0,4.2,-.12,'gravel',.06);rib(-7.5,null,-4.2,-.12,'hgrass',.06);rib(4.2,-.12,7.5,null,'hgrass',.06);return}mats.walk=mats.walk||std('#cfcabd',{roughness:.95,side:2});rib(-4.6,0,4.6,0,'hroad',.06);rib(-7,-.1,-4.6,0,'hgrass',.05);rib(4.6,0,7,-.1,'hgrass',.05);rib(-14,null,-7,-.1,'hgrass',.05);rib(7,-.1,14,null,'hgrass',.05)});
   // the crossing road climbs to meet it on both sides
   for(let i=0;i<7;i++)box('white',1209.6+i*1.14,.06,-2297.2,.6,.05,3);box('walk',1202.2,-.3,-2297.2,13.8,.36,2.8);box('walk',1223.4,-.3,-2297.2,13,.36,2.8);for(const z of[-960,-1290,-1480,-1660,-2000,-2200,-2380])man(TRAIL.find(p=>p[1]<=z)[0]+.5,z,.06);
-  for(const[x,z,a]of[[1204,-842,Math.PI],[1206,-905,Math.PI]]){box('steel',x,-.2,z,.14,3,.14);board('HIGH WATER ROUTE',3.6,.8,x,2.6,z-.1,a,'#1c2f63')}for(const z of[-930,-1040,-1180,-1330])car(1211,z,0)});
+  for(const[x,z,a]of[[1204,-842,Math.PI],[1206,-905,Math.PI]]){box('steel',x,-.2,z,.14,3,.14);board('HIGH WATER ROUTE',3.6,.8,x,2.6,z-.1,a,'#1c2f63')}for(const[x,z,a]of PARKED)car(x,z,a)});
  site('high2',()=>{for(const z of[-776,-300,120,470]){const x=1202.5;box('steel',x,-.1,z,.12,3.2,.12);board('WASHINGTON ST',3.2,.62,x,2.8,z-.09,Math.PI,'#1d5b3c');board('WASHINGTON ST',3.2,.62,x,2.8,z+.09,0,'#1d5b3c')}});
  // corner plaza: fountain and a small stage
  site('plaza',()=>{K.fountain(-10,56,5);crowd(40,-26,6,44,70);const t=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+.4;t.push([-10+Math.cos(a)*15,-.1,56+Math.sin(a)*13,a,1,1])}for(const[x,z]of[[-54,3],[-40,28],[-22,4],[-6,28],[8,3],[-58,20]])t.push([x,-.1,z,x,1.5,1.1]);
@@ -288,4 +290,4 @@ export function build(renderer){reseed(57);
  let DT=null;const detail=v=>{trailNear(v);if(!DT){DT=new T.Group();const mk=c=>std(c,{roughness:.95,side:2}),ribbon=(P,w,y,m,close)=>{const v=[],ix=[];P.forEach((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2;v.push(q[0]-nx,H(q[1])+y,q[1]-nz,q[0]+nx,H(q[1])+y,q[1]+nz);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);const o=new T.Mesh(g,m);o.receiveShadow=true;DT.add(o)};
    const walkM=mk('#d8cda9'),edge=mk('#a99f88'),road=mk('#5d5f61'),curb=mk('#bdb8aa'),yel=mk('#cdaa45');for(const m of[walkM,edge,road,curb])K.grain(m);L.loop.forEach(p=>{ribbon(p,3.7,.012,edge);ribbon(p,3.2,.02,walkM)});L.streets.forEach(p=>{if(p[0][1]<-855||p.at(-1)[1]<-855)return;ribbon(p,8.7,.024,curb);ribbon(p,8,.03,road)});for(const i of[0,1,2,20,26,27])if(L.streets[i])ribbon(L.streets[i],.14,.036,yel);const wm=mk('#d2cdc1');K.grain(wm);L.walk.forEach(p=>{ribbon(p,4.5,.02,edge);ribbon(p,3.9,.026,wm)});
    const wh=mk('#f1efe6');L.cross.forEach(([x,z,a])=>{for(let i=-3;i<=3;i++){const g=new T.PlaneGeometry(.6,3.6);g.rotateX(-Math.PI/2);g.rotateY(-a);const o=i*1.15,m=new T.Mesh(g,wh);m.position.set(x+Math.cos(a)*o,Y+.045,z+Math.sin(a)*o);DT.add(m)}});K.root.add(DT)}DT.visible=v};
- return{root:K.root,groups:K.groups,info:K.info,step:K.step,real:realistic({K,L,Y,renderer,rec}),walk:{at,solid,detail,L,LINK}}}
+ return{root:K.root,groups:K.groups,info:K.info,step:K.step,real:realistic({K,L,Y,renderer,rec}),walk:{at,solid,detail,L,LINK,RAMPD,PARKED}}}

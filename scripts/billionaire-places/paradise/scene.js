@@ -115,4 +115,4 @@ export function build(renderer){reseed(91);
    const side=mk('#cdc8bc'),curb=mk('#c4bfb2'),road=mk('#656667'),yel=mk('#c9ad4a');for(const[,p]of roads){for(const o of[-8.45,8.45])ribbon(p,1.5,.014,side,o)}for(const[,p]of roads)ribbon(p,12,.022,curb);for(const[,p]of roads)ribbon(p,11,.03,road);for(const n of['Rutland Drive','Boston Drive','Mariner Avenue','Fisher Lane'])ribbon(P.roads[n],.14,.036,yel);
    P.trail.forEach(p=>{const c=new T.CatmullRomCurve3(p.map(q=>new T.Vector3(q[0],0,q[1])),false,'centripetal').getPoints(120).map(v=>[v.x,v.z]);ribbon(c,2.9,.016,mk('#cac3b2'))});K.root.add(DT)}DT.visible=v};
  const at=(x,z,y)=>{if(!inside(x,z))return undefined;const h=H(x,z);return h<WL+.15?null:Math.abs(h-y)<2.6?h:null};
- return{root:K.root,groups:K.groups,info:K.info,step:K.step,walk:{at,detail,solid:(x,z)=>roof(x,z)>0,P,LAKE}}}
+ return{root:K.root,groups:K.groups,info:K.info,step:K.step,walk:{at,detail,solid:(x,z)=>roof(x,z)>0,P,LAKE,CARS:cars.map(c=>[c[0],c[2],c[3]])}}}

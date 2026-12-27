@@ -6,7 +6,12 @@ const line=(k,p,w,c)=>{k.strokeStyle=c;k.lineWidth=w;k.lineCap=k.lineJoin='round
 const walking=(a,b)=>{const A=a.walk,B=b.walk,L=A.L,rev=p=>[...p].reverse(),loop=[...L.loop[0],...L.loop[1],L.foot[1],L.foot[0],...rev(L.loop[2]),...rev(L.loop[3]),...rev(L.loop[4]),...rev(L.loop[5])];
  // Old 10, through the lot to Rutland, along Fisher Lane, down Washington, then around the whole bay
  const lead=[[1412,-2404],[1416,-2396],[1432,-2380],[1446,-2378],[1446.4,-2340],[1446.4,-2300],[1440,-2297.2],[1320,-2297.2],[1236,-2297.2],[1195.5,-2297.2],...A.LINK.slice(1)],points=[...lead,...loop].filter((p,i,q)=>!i||Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1])>.4);
- return{flat:5.15,bounds:[-1300,2440,-2520,800],
+ // where the car can go: every street, the turnarounds, the parking lot lanes and the gravel ramp to the river
+ const PR=B.P.roads,cut=p=>p.filter(q=>B.at(q[0],q[1],5)!=null),[bx,bz,ba]=L.bpark,bc=Math.cos(ba),bs=Math.sin(ba),[fx,fz,fa]=L.fb,FC=Math.cos(fa),FS=Math.sin(fa),lot=(o,a)=>[[...o,-a-2.6,a+2.6,-70.2,-62.6],[...o,-a-2.6,a+2.6,-51.4,-43.8],[...o,-a-2.6,-a-1.4,-70,-44],[...o,a+1.4,a+2.6,-70,-44]];
+ const roads={lines:[...L.streets.map(p=>[p,4]),[[[1211,-833],[1211,-900],[1213,-1100],[1213,-2435]],3.9],...Object.keys(PR).map(n=>[n==='Fisher Lane'||n==='Mariner Avenue'?[PR[n][0],...cut(PR[n])]:cut(PR[n]),5.2]),[A.RAMPD.slice(0,-1),2.6]],discs:[...L.cul.map(c=>[...c,9.8]),...B.P.cul.map(c=>[...c,9.8])],
+  rects:[...lot([979,-672,1,0],105.3),...[-99.3,99.3].map(u=>[979,-672,1,0,u-2.6,u+2.6,-109,-64]),...lot([1119,-480,0,1],145.8),...[-139.8,139.8].map(u=>[1119,-480,0,1,u-2.6,u+2.6,-89,-64]),[bx,bz,bc,bs,-60,68,-20,-13.6],[bx,bz,bc,bs,-2.6,2.6,-16,2]],
+  cars:[...A.PARKED,...B.CARS,...[[2,-26,0],[-2,19,Math.PI]].map(([x,z,t])=>[fx+x*FC+z*FS,fz-x*FS+z*FC,t+fa])]};
+ return{roads,flat:5.15,bounds:[-1300,2440,-2520,800],
   at:(x,z,y)=>{const h=A.at(x,z,y);if(h!=null)return h;const g=B.at(x,z,y);return g!==undefined?g:h},solid:(x,z)=>A.solid(x,z)||B.solid(x,z),detail:v=>{A.detail(v);B.detail(v)},
   route:{points,loop:lead.length},
   spots:[['Old 10',1362,-2394,1400,-2424],['Paradise Valley park',1868,-1826,1903,-1822],['Washington trail',1200.2,-1470,1198.6,-1400],['Nina Lane',1194.3,-2212,1194.1,-2260],['Park and court',1194.2,-2064,1172,-2030],['Harbor',905,-675,1010,-664],['Docks',1103,-588,1085,-480,.66],['Parking lot',1164,-392,1128,-430],['Footbridge',-242,100.2,-330,240,6.6],['Boat beach',-425,-124,-470,-190],['Swimming cove',-1086,-520,-930,-500],['Clubhouse',352,-401,338,-360],['Home street',-31.6,-462,-34,-590]],

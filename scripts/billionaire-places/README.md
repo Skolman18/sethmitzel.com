@@ -27,3 +27,7 @@ Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default a
 ## Paradise Valley
 
 `paradise/` is a real neighborhood under construction north of Sibley Bay. `trace.py` and `data.py` read the streets, building spots, lake and park off a screenshot of the developer's public plan (the picture itself is not kept here) and write `plan.json`. `bay2/main.js` puts it on the same map as Sibley Bay, and the city page adds it too.
+
+## Walk mode and the car
+
+`walk.js` runs the eye-level view behind the "Walk around" button (1x to 6x speeds). `drive.js` is the truck: it stays on the streets listed in `roads` in `bay2/main.js`, and the chase camera is in `walk.js`. New streets in `layout.json` or `plan.json` are picked up on their own; new parking lots need a rectangle in `roads.rects`.
