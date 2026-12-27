@@ -13,7 +13,7 @@ one=np.ones((N,N,3))
 # lap siding, 2 m tile, 12 boards, faint wood grain and butt joints
 y=np.mgrid[0:N,0:N][0]/N*12;f=y%1;r=y.astype(int);sh=np.clip(1-f*9,0,1);gr=noise(b=.9,lo=4,ax=5)
 jx=(np.array([137,612,890,388,45,702,233,955,501,310,799,160])[r]-np.mgrid[0:N,0:N][1])%N;jt=(jx<2.2).astype(float)*.35
-out('siding',one*.86+(gr*.012+fine*.008)[...,None]-(sh**2*.42)[...,None]-jt[...,None]*.5,f*-3.4+gr*.09,1.15)
+out('siding',one*.86+(gr*.012+fine*.008)[...,None]-(sh**2*.62)[...,None]-jt[...,None]*.5,f*-3.4+gr*.09,1.15)
 # architectural shingles, light so any roof color can tint them, 2.4 m tile
 i,d=blocks(17,11,2,.43,rough_edges=.6);yy=np.mgrid[0:N,0:N][0]/N*17%1;v=rng.normal(0,.05,17*11);sd=np.clip(1-yy*6,0,1);sp=noise(b=.12,lo=90)
 out('shingle',(one*.62+v[i][...,None]+(sp*.062+mid*.02)[...,None]+(rng.normal(0,.006,(187,3))[i]))*(1-.62*sd[...,None]),yy*2.8+rng.uniform(0,1.6,187)[i]+sp*.32,1.1)
@@ -59,8 +59,8 @@ def spray(ox,oy,cols,nt,ln,L,W,sp):
         cv2.polylines(A,[np.int32(np.array(P)*8)],False,[.24,.19,.14,1.],5,cv2.LINE_AA,3)
         for q in range(ln):
             t=rng.uniform(.1,1);i=min(8,int(t*9));px=P[i][0]+(P[i+1][0]-P[i][0])*(t*9-i);py=P[i][1]+(P[i+1][1]-P[i][1])*(t*9-i);b=a0+rng.choice([-1,1])*rng.uniform(.3,1.25);dep=q/ln;c=col(cols[rng.integers(len(cols))])*(.5+.62*dep)*rng.uniform(.85,1.12);leaf(px,py,b,rng.uniform(*L),rng.uniform(*W),c,0)
-spray(0,0,['#5f7f33','#6b8d3a','#527030','#7a9a45','#47642a'],21,40,(58,92),(22,34),1)
-spray(H,0,['#6f8a3c','#7d933f','#8d9c46','#5d7a34','#9c9c48'],19,30,(48,70),(42,60),1)
+spray(0,0,['#667a42','#70854a','#5a6d3c','#7b8f53','#4d6036'],21,40,(58,92),(22,34),1)
+spray(H,0,['#728347','#7e8c4c','#8a9354','#63763f','#969658'],19,30,(48,70),(42,60),1)
 # spruce bough: a stem with side twigs, all in needles
 def twig(x,y,a,L,s):
     n=int(L/5)
@@ -74,7 +74,7 @@ for k in range(17):
     for sg in(-1,1):twigs.append((ox+H*(.04+t*.9),oy+H*.5,sg*rng.uniform(.75,1.05),H*.46*(1.04-t)*rng.uniform(.85,1.1)))
 for x,y,a,L in twigs:twig(x,y,a,max(36,L),0)
 twig(ox+H*.03,oy+H*.5,0,H*.94,0)
-spray(H,H,['#4f6b2e','#5d7a36','#6f8c42','#3f5826','#86954a'],24,44,(34,58),(18,28),1)
+spray(H,H,['#54683a','#617644','#70834d','#465a31','#83895a'],24,44,(34,58),(18,28),1)
 A=np.clip(A,0,1);al=A[...,3];rgb=A[...,:3].copy();m=(al>.5).astype(np.float32)
 rgb*=m[...,None]
 for s in(3,9,27,81,161):
