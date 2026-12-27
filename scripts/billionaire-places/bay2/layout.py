@@ -12,13 +12,18 @@ def smooth(ls,step,k):
 MOD=176;HW=37;dx=lambda z:18*math.sin(z/105)
 vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
 NTOP=LineString([(1172,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
-# homes run out to the river, set back about 50 m from the bank for long yards, beaches and rock
 def chaik(c,n=3):
     c=np.array(c,float)
     for _ in range(n):c=np.vstack([c[:1]]+[np.array([.75*a+.25*b,.25*a+.75*b]) for a,b in zip(c[:-1],c[1:])]+[c[-1:]])
     return c
-SBOT=LineString(chaik([(1114,452),(980,444),(840,432),(600,442),(300,442),(190,424),(90,374),(10,304),(-52,222),(-108,140),(-122,40)]))
 BANK=LineString(chaik([F(*p) for p in[(858,768),(885,800),(904,858),(937,906),(985,939),(1028,965),(1094,984),(1161,996),(1209,990),(1275,974),(1332,963),(1390,970),(1447,990),(1494,1012)]]))
+# the river street follows the bank 71 m back: 8 m of street, a 44 m lot, then about 19 m more yard down to the rock
+_o=np.array([[p.x,p.y] for p in [BANK.interpolate(i*25) for i in range(int(BANK.length/25)+1)]])
+_t=np.gradient(_o,axis=0);_n=np.stack([_t[:,1],-_t[:,0]],1);_n/=np.linalg.norm(_n,axis=1)[:,None];_n[_n[:,1]>0]*=-1
+_q=_o+_n*71
+for _ in range(6):_q[1:-1]=(_q[:-2]+2*_q[1:-1]+_q[2:])/4
+_q=[tuple(p) for p in _q if -45<p[0]<1100][::-1]
+SBOT=LineString(chaik([(1114,_q[0][1])]+_q+[(-108,130),(-122,40)],2))
 zat=lambda L,x:LineString([(x,-900),(x,600)]).intersection(L)
 def zc(L,x):
     g=zat(L,x);return g.y if g.geom_type=='Point' else max(p.y for p in g.geoms)
@@ -36,6 +41,7 @@ for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30
 w=unary_union(can).buffer(16).buffer(-16);w=w.buffer(-12).buffer(12);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area)
 w=Polygon(smooth(w.exterior,5,4)).buffer(0);w00=lake.area
 REG=Polygon([(-1210,-170),(-1210,-560),(-1118,-780),(-1040,-845),(-800,-862),(-790,-858),(-600,-808),(-430,-836),(-400,-842),(1190,-842),(1190,620),(1100,560),(991,545),(843,524),(673,567),(376,567),(143,503),(15,429),(-69,302),(-204,186),(-184,60),(-176,-60),(-168,-152),(-300,-190)])
+REG=REG.union(Polygon([(1190,300),(1190,700),(-204,700),(-204,186),(-184,60),(0,60)])).difference(Polygon([(-400,131)]+list(BANK.coords)+[(1300,649),(1300,900),(-400,900)]).buffer(0).union(BANK.buffer(15)))
 st=[NTOP,SBOT]
 for x in nst:
     if x==1114:
