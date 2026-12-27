@@ -19,6 +19,13 @@ class Part:
     def out(s,name):
         P=np.array(s.P,np.float32).reshape(-1,3,3)[:,::-1].reshape(-1,3);N=np.array(s.N,np.float32).reshape(-1,3,3)[:,::-1].reshape(-1,3);K=np.array(s.C,np.float32).reshape(-1,3,3)[:,::-1].reshape(-1,3);I=np.array(s.I,np.float32)
         r=np.concatenate([np.round(P*2000),np.round(N*120),np.round(K*255),I[:,None]],1).astype(np.int32);u,ix=np.unique(r,axis=0,return_inverse=True);OUT.append((name,u,ix.reshape(-1)));print(name,'tris',len(ix)//3,'verts',len(u),'box',P.min(0).round(2),P.max(0).round(2))
+def far(p,name,ratio):
+    """a light copy for a distance"""
+    P=np.array(p.P)[:,[0,2,1]];n=len(P)//3;K=np.array(p.C).reshape(-1,3,3)[:,0].round(3);I=np.array(p.I).reshape(-1,3)[:,0];key=np.concatenate([I[:,None],K],1);u,ix=np.unique(key,axis=0,return_inverse=True);ix=ix.reshape(-1)
+    me=bpy.data.meshes.new('far');me.from_pydata([tuple(map(float,q)) for q in P],[],[(i*3,i*3+1,i*3+2) for i in range(n)])
+    for q in u:me.materials.append(bpy.data.materials.new('k'))
+    for f,k in zip(me.polygons,ix):f.material_index=int(k)
+    b=bmesh.new();b.from_mesh(me);bmesh.ops.remove_doubles(b,verts=b.verts,dist=.004);b.to_mesh(me);b.free();o=link(me);d=o.modifiers.new('d','DECIMATE');d.ratio=ratio;q=Part();q.add(bake(o,50),lambda f:int(u[f.material_index][0]),lambda f:tuple(u[f.material_index][1:]));q.out(name)
 def box(x,y,z,w,l,h,bev=.01,rx=0,ry=0,rz=0,seg=1):
     b=bmesh.new();bmesh.ops.create_cube(b,size=1);bmesh.ops.scale(b,vec=(w,l,h),verts=b.verts)
     if bev:bmesh.ops.bevel(b,geom=b.edges[:],offset=min(bev,w*.45,l*.45,h*.45),segments=seg,profile=.6,affect='EDGES')
@@ -88,6 +95,7 @@ def car(name,top,belt,plan,zb,glass,pil,wind,rear,ax,R,wr,clad,bed=None,details=
             if name!='rig':wheel(p,s*(W(y)-.125),y,R,.235,s)
     K=(.03,.031,.034);CH=(.72,.73,.75);side=lambda y,z,l,h,d=.012,i=2,c=K,bv=.003:[p.add(box(s*(W(y)*1.0-.004),y,z,d*2,l,h,bv,seg=1),i,c) for s in(-1,1)]
     details(p,side,W,T,B,K,CH);p.out(name)
+    if name!='rig':far(p,name+'_f',.16)
 def lights(p,W,yf,yr,zf,zr,w,h,K,tall=0):
     for s in(-1,1):
         p.add(box(s*(w),yf+.07,zf,.40,.16,h,.03,rz=s*.42),6,(.93,.95,.98));p.add(box(s*(w+.02),yf+.085,zf,.44,.15,h+.03,.03,rz=s*.42),2,K)
@@ -161,7 +169,7 @@ def person(name,pose,seed,hair,skin,pants,shoe,sleeve=.55,shorts=0,longh=0,h=1.7
     me.transform(X);o=link(me);m=o.modifiers.new('s','SOLIDIFY');m.thickness=.02;p.add(bake(o,80),7,hair)
     for s in(-1,1):b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=8,v_segments=6,radius=.011);me=bpy.data.meshes.new('e');b.to_mesh(me);b.free();me.transform(X@Matrix.Translation((s*.029,-.088,.012))@Matrix.Diagonal((1.2,.5,.6,1)));p.add(bake(link(me),80),7,(.03,.025,.022))
     if q.get('cup'):x,y,z=[a*k for a in J['rf']];p.add(cyl(x+.01,y-.05,z+.03,.036,.13,12,.004,'Z'),7,(.62,.10,.09))
-    p.out(name)
+    p.out(name);far(p,name+'_f',.2)
 st=dict(lleg=(.02,.03,-.02),rleg=(-.04,.05,.05),larm=(.06,.13,.28,.04),rarm=(-.05,.12,.22,.05))
 talk=dict(lleg=(.0,.02,-.05),rleg=(.10,.16,.06),larm=(.05,.16,.35,.0),rarm=(.35,.16,1.75,-.25),sway=.025,look=.3,cup=1)
 walk=dict(lleg=(.42,.10,.0),rleg=(-.30,.62,.0),larm=(-.42,.12,.02,.03),rarm=(.40,.10,.85,-.05))
