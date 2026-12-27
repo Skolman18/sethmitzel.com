@@ -45,7 +45,7 @@ const google=key=>{tiles=new TilesRenderer();tiles.registerPlugin(new GoogleClou
  tiles.errorTarget=phone?28:16;tiles.setCamera(cam);land.add(tiles.group);window.TILES=tiles;
  tiles.addEventListener('load-tile-set',()=>{if(!seen){seen=1;setTimeout(()=>{tiles.group.updateMatrixWorld(true);shapes()},0)}});
  tiles.addEventListener('load-model',({scene})=>{seen=2;scene.traverse(o=>{if(o.material){o.material.toneMapped=false}})});
- tiles.addEventListener('load-error',e=>{if(seen<2)aerial('error '+(e.error&&e.error.message))});setTimeout(()=>{if(seen<2)aerial('timeout')},20000)};
+ tiles.addEventListener('load-error',e=>{if(seen<2)aerial('error '+(e.error&&e.error.message))});{const t0=performance.now(),w=setInterval(()=>{if(seen>1||photo)clearInterval(w);else if(performance.now()-t0>20000&&r.info.render.frame>240){clearInterval(w);aerial('timeout')}},1000)}};
 const key=document.body.dataset.k;/sethmitzel\.com$/.test(location.hostname)&&!/photo/.test(location.hash)?google(key):aerial('local');
 $('ba').onclick=e=>{on=!on;world.root.visible=on;shapes();if(photo)photo.position.y=0;e.currentTarget.textContent=on?'Show it today':'Show the plan';e.currentTarget.setAttribute('aria-pressed',!on)};
 const size=()=>{const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(tiles)tiles.setResolutionFromRenderer(cam,r)};addEventListener('resize',size);size();go(V[location.hash.slice(1)]?location.hash.slice(1):'all',1);

@@ -79,7 +79,7 @@ const google=key=>{tiles=new TilesRenderer();tiles.registerPlugin(new GoogleClou
  tiles.errorTarget=phone?28:16;tiles.setCamera(cam);land.add(tiles.group);window.TILES=tiles;
  tiles.addEventListener('load-tile-set',()=>{if(!seen){seen=1;setTimeout(()=>{tiles.group.updateMatrixWorld(true);shapes()},0)}});
  tiles.addEventListener('load-model',({scene})=>{seen=2;scene.traverse(o=>{if(o.material)o.material.toneMapped=false})});
- tiles.addEventListener('load-error',e=>{if(seen<2)aerial('error '+(e.error&&e.error.message))});setTimeout(()=>{if(seen<2)aerial('timeout')},20000)};
+ tiles.addEventListener('load-error',e=>{if(seen<2)aerial('error '+(e.error&&e.error.message))});{const t0=performance.now(),w=setInterval(()=>{if(seen>1||photo)clearInterval(w);else if(performance.now()-t0>20000&&r.info.render.frame>240){clearInterval(w);aerial('timeout')}},1000)}};
 $('ba').onclick=e=>{on=!on;world.visible=on;shapes();e.currentTarget.textContent=on?'Show it today':'Show the plans';e.currentTarget.setAttribute('aria-pressed',!on)};
 
 /* name tags: one pin per place from far away, then the spots up close */
