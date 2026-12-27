@@ -2,6 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildBlocks,onBlock,blockSolid} from './blocks.js';
 import {buildMeadows} from './meadows.js';
+import {buildAround} from './around.js';
 // The real walk along Washington Street: a narrow worn asphalt path set back from the road, old cottonwoods, dry leaves, a rail fence, spruces and power lines
 // traced from the aerial, south to north: [x, z]
 const W=[[1204.8,-784],[1203.4,-845],[1198,-888],[1197.8,-917],[1199.2,-953],[1198.8,-1030],[1198.6,-1111],[1198.6,-1205],[1198.2,-1330],[1198.6,-1371],[1200.4,-1459],[1199,-1530],[1199.3,-1563],[1198.8,-1607],[1195.8,-1632],[1194.2,-1660],[1194.3,-1766],[1198.8,-1781],[1199.3,-1797],[1195.2,-1815],[1194,-1835],[1194.1,-2121],[1200.6,-2138],[1200.4,-2155],[1195,-2168],[1194.1,-2182],[1194.1,-2436]];
@@ -54,7 +55,7 @@ export function buildTrail(K,root){
  row(-888,-1530,c(1225.5),c(1235.5),4,8,.65,1.2,1230);row(-1550,-1655,c(1225),c(1235),14,30,.6,1,1230);
  row(-1560,-1640,c(1184.5),c(1188),22,40,.6,.9,1190);
  spots.forEach((L,k)=>{L.forEach(a=>a[7]=['#ffffff','#d8f0c0','#c8e6b0','#fff0c0','#e8ffd8','#ffe2a0'][R()*6|0]);inst(big[k][0],wood,L.map(a=>a.slice(0,7)));inst(big[k][1],lm,L)});
- let brushG;
+ let brushG,SHOW;
  // brush under the trees
  {const q=[];for(let i=0;i<16;i++){const p=new T.PlaneGeometry(rr(1.1,1.8),rr(1.1,1.8)),a=R()*6.3,h=R();p.rotateX(rr(-.6,.6));p.rotateY(R()*6);p.translate(Math.cos(a)*(1.3-h*.7),.5+h*1.7,Math.sin(a)*(1.3-h*.7));q.push(p)}const g=brushG=mergeGeometries(q),L=[],cl=['#a8d088','#c8e0a0','#90b878','#e8dc98','#b0c890'];const add=(x0,x1,z0,z1,n)=>{for(let i=0;i<n/f;i++){const z=rr(z0,z1),x=rr(x0,x1);if(!gap(z,x<1211?1190:1230,2.5))L.push([x,Y-.1,z,R()*6,rr(.6,1.3),0,0,cl[R()*5|0]])}};add(1185.4,1193.8,-1286,-886,340);add(1227,1236,-1528,-886,300);add(1227,1235,-1655,-1550,10);inst(g,lm,L)}
  let spruce;const later=[];
@@ -86,7 +87,7 @@ export function buildTrail(K,root){
  buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,wood,lm,big,spruce,brush:brushG,G});
  // signs
  {const post=[],sg=(x,z,ry,y,w,h,draw,W=256,HH=128)=>{const t=cv(W,HH,draw),o=mesh(new T.PlaneGeometry(w,h),std('#fff',{map:t,alphaTest:.5,roughness:.7}),G,1);o.position.set(x,Y+y,z);o.rotation.y=ry;const bk=h<.4?mesh(new T.PlaneGeometry(w,h).rotateY(Math.PI),o.material,o):mesh(w===h?new T.CircleGeometry(w*.49,8,.3927).rotateY(Math.PI):new T.PlaneGeometry(w,h).rotateY(Math.PI),std('#9ba0a3',{roughness:.6,metalness:.3}),o);bk.position.z=-.012;if(!post.some(p=>p[0]===x&&p[1]===z))post.push([x,z,y+h/2])},txt=(bg,fg,L,f=54)=>(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${f}px Arial`;L.forEach((s,i)=>x.fillText(s,w/2,h*(i+.5)/L.length+3))},stop=(x,w)=>{x.clearRect(0,0,w,w);for(const[r,c]of[[.5,'#f4f3ee'],[.46,'#b3262d']]){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++)x.lineTo(w/2+Math.cos(i*.7854+.3927)*w*r,w/2+Math.sin(i*.7854+.3927)*w*r);x.fill()}x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)};
-  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush:brushG,small,sg,txt,stop,G});later.forEach(f=>f());
+  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush:brushG,small,sg,txt,stop,G});SHOW=buildAround({K:K.K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G});later.forEach(f=>f());
   for(const[x,z,n]of[[1203.8,-2137.4,'NINA LN'],[1205.6,-1071,'SHEEHAN RD']]){sg(x,z,-Math.PI/2,2.35,.8,.8,stop,256,256);sg(x,z+.02,0,3.05,1.15,.3,txt('#1d6b45','#fff',[n],n.length>8?38:50),256,66)}
   sg(1204,-1781.4,-Math.PI/2,2.35,.8,.8,stop,256,256);sg(1202.6,-1796.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,1.7,.62,.6,txt('#f4f3ee','#222',['NO MOTOR','VEHICLES'],46),256,240);
   sg(1217.6,-985,0,2.1,.62,.78,txt('#f4f3ee','#222',['SPEED','LIMIT','40'],54),200,250);
@@ -100,4 +101,4 @@ export function buildTrail(K,root){
   for(const[L,g]of[[D,tuft(18,.62,.4,.16)],[S,tuft(12,.17,.22,.07)]]){const B={};L.forEach(a=>(B[a[2]/90|0]=B[a[2]/90|0]||[]).push(a));for(const k in B)inst(g,m,B[k],near,0)}
   // loose leaves on the path
   const lf=new T.PlaneGeometry(.09,.06).rotateX(-Math.PI/2),C={};for(let i=0;i<(small?1500:5000);i++){const z=rr(-884,-1560),a=[tx(z)+(R()<.7?Math.sign(R()-.5)*rr(.5,1.7):rr(-1,1)),Y+.075,z,R()*6,rr(.7,1.5),rr(-.2,.2),0,['#a7813c','#7b6440','#b99a4c','#8c6a38'][R()*4|0]];(C[z/90|0]=C[z/90|0]||[]).push(a)}for(const k in C)inst(lf,m,C[k],near,0)}
- return v=>near.visible=v}
+ const setNear=v=>near.visible=v;setNear.show=SHOW;return setNear}

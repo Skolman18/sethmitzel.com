@@ -31,3 +31,9 @@ Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default a
 ## Walk mode and the car
 
 `walk.js` runs the eye-level view behind the "Walk around" button (1x to 6x speeds). `drive.js` is the truck: it stays on the streets listed in `roads` in `bay2/main.js`, and the chase camera is in `walk.js`. New streets in `layout.json` or `plan.json` are picked up on their own; new parking lots need a rectangle in `roads.rects`.
+
+## Streets around the bay
+
+`bay2/meadows.js` is South Meadows, Glenwood, Ashlee and 48th Avenue. `bay2/around.js` is every other street, from `bay2/around.json`: `r` holds streets (U.S. Census TIGERweb local roads, public domain) as x, z and height x10; `b` holds buildings (Microsoft US Building Footprints, ODbL, credit kept on the page) as x, z, width, depth, angle, area, height x10. Heights are USGS 3DEP elevation minus 494.5 m. Building styles and colors are guesses. No house numbers.
+
+`bay2/split.js` cuts the big batches (trees, rocks, cars) into 200 m squares so only what is near a walker is drawn.
