@@ -1,3 +1,4 @@
+import {plant} from './look/plants.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // What stands beside the Washington Street path today: a park, homes, townhomes, a utility yard and a house across the road. Placed from the aerial, simple shapes.
@@ -39,7 +40,7 @@ export function buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,wood,lm,big,spruce,
  // evergreens and yard trees
  for(const[a,b,s]of[[672,418,1],[680,465,1],[695,175,.8],[478,845,.8],[440,825,.7],[490,890,.8],[525,915,.7],[632,1045,1],[680,1040,1.1],[675,1085,.9],[105,835,.7],[155,820,.7],[205,808,.7]]){const q=p3([[a,b]])[0];spruce(q[0],q[1],s*.85,s*1.05)}
  for(let t=0;t<1;t+=.075)(R()<.5?spruce(1120+62*t+1,-1853-52*t-1.6,.6,1):0);
- {const L=[];for(const[x,z,s]of[[1182,-2128,.5],[1150,-2125,.45],[1186.6,-1838,.42],[1186.4,-1815,.42],[1172,-1803,.4],[1158,-1802,.4],[1178,-1905,.5],[1170,-1898,.45],[1237,-2096,.9],[1243,-2093,.8],[1241,-2145,.95],[1255,-2146,.9],[1268,-2144,.85],[1222.8,-2099,.7]])L.push([x,Y-.05,z,R()*6,s,0,0,['#d8f0c0','#ffe2a0','#c8e6b0'][R()*3|0]]);inst(big[1][0],wood,L.map(a=>a.slice(0,7)));inst(big[1][1],lm,L)}
+ {const L=[];for(const[x,z,s]of[[1182,-2128,.5],[1150,-2125,.45],[1186.6,-1838,.42],[1186.4,-1815,.42],[1172,-1803,.4],[1158,-1802,.4],[1178,-1905,.5],[1170,-1898,.45],[1237,-2096,.9],[1243,-2093,.8],[1241,-2145,.95],[1255,-2146,.9],[1268,-2144,.85],[1222.8,-2099,.7]])L.push([x,Y-.05,z,R()*6,s,0,0,['#d8f0c0','#ffe2a0','#c8e6b0'][R()*3|0]]);plant('ash',L.map(a=>[a[0],a[1],a[2],a[3],a[4]*1.9]),G)}
  {const L=[];for(let i=0;i<9;i++){const t=i/9;L.push([1176+t*10,Y-.1,-1868+t*13+rr(-.5,.5),R()*6,rr(.35,.55),0,0,['#c8a080','#b0c890','#a8d088'][R()*3|0]])}for(let x=1150;x<1186;x+=5.5)L.push([x,Y-.1,-1801.6,R()*6,rr(.4,.6),0,0,'#a8d088']);inst(brush,lm,L)}
  // fenced utility yard
  {const[a,b,c,d]=[1143.8,1180.7,-1636.7,-1599.8],P=[],t=cv(64,64,(x,w)=>{x.clearRect(0,0,w,w);x.strokeStyle='#a9adb0';x.lineWidth=3.4;for(const o of[-64,0,64]){x.beginPath();x.moveTo(o,0);x.lineTo(o+64,64);x.moveTo(o+64,0);x.lineTo(o,64);x.stroke()}},1),cl=std('#fff',{map:t,alphaTest:.3,side:2,roughness:.6});for(const[p,q]of[[[a,c],[b,c]],[[b,c],[b,d]],[[b,d],[a,d]],[[a,d],[a,c]]]){const l=Math.hypot(q[0]-p[0],q[1]-p[1]),r=-Math.atan2(q[1]-p[1],q[0]-p[0]),g=new T.PlaneGeometry(l,2.3),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*l/.32,u.getY(i)*7.2);g.rotateY(r);g.translate((p[0]+q[0])/2,Y+1.15,(p[1]+q[1])/2);mesh(g,cl);P.push(new T.BoxGeometry(l,.06,.06).rotateY(r).translate((p[0]+q[0])/2,Y+2.3,(p[1]+q[1])/2));for(let i=0;i<=l;i+=3)P.push(B(p[0]+(q[0]-p[0])*i/l,Y+1.2,p[1]+(q[1]-p[1])*i/l,.07,2.4,.07))}

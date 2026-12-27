@@ -37,3 +37,14 @@ Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default a
 `bay2/meadows.js` is South Meadows, Glenwood, Ashlee and 48th Avenue. `bay2/around.js` is every other street, from `bay2/around.json`: `r` holds streets (U.S. Census TIGERweb local roads, public domain) as x, z and height x10; `b` holds buildings (Microsoft US Building Footprints, ODbL, credit kept on the page) as x, z, width, depth, angle, area, height x10. Heights are USGS 3DEP elevation minus 494.5 m. Building styles and colors are guesses. No house numbers.
 
 `bay2/split.js` cuts the big batches (trees, rocks, cars) into 200 m squares so only what is near a walker is drawn.
+
+## The realistic look
+
+`bay2/look/` makes everything you walk or drive past look real. Nothing in it comes from an outside picture or model.
+
+- `tex.py` draws the surfaces (siding, shingles, asphalt, concrete, grass, stone, bark, leaves) into `billionaire-list/bay2/real/tex/` and writes `means.json`. It needs `bay2/realistic/textures.py` run first; see the top of the file.
+- `models.py` builds the cars, the truck and the people in Blender (`pip install bpy`) into `real/models.bin`. `models.js` loads and places them.
+- `plants.js` grows the trees, spruces and shrubs in the browser.
+- `look.js` puts surfaces on by material name (the table at the top), and does the sky, light, contact shadows and grass blades. Give a new material a name from that table and it is covered.
+
+`paradise/homes.js` holds the house models, sized from the homes on Meridian Drive and Nina Lane. Phones skip the contact shadows and grass blades. A slow computer drops sharpness first, then those.
