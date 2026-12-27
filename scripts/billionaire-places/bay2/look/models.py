@@ -127,6 +127,48 @@ car('sedan',[(-2.42,.58),(-2.34,.74),(-1.9,.86),(-1.05,.96),(-.92,.98),(-.02,1.4
 car('truck',[(-2.90,.84),(-2.84,1.10),(-2.5,1.20),(-1.35,1.26),(-1.22,1.29),(-.55,1.82),(-.2,1.88),(.55,1.88),(.84,1.83),(.93,1.32),(1.02,1.285),(2.8,1.285),(2.90,1.25),(2.92,1.0)],[(-2.90,.82),(-2.8,1.06),(-1.3,1.16),(.8,1.20),(.95,1.265),(2.8,1.265),(2.92,.98)],[(-2.90,.78),(-2.82,.90),(-2.5,.97),(-1.8,.995),(0,1.0),(2.6,.99),(2.85,.965),(2.92,.92)],S([(-2.90,.50),(-2.6,.38),(2.6,.38),(2.92,.52)]),(-1.02,.74),[(-.10,.02)],(-1.20,-.58),(.852,.922),(-1.86,1.80),.405,.775,.52,bed=(1.02,2.80,.82,1.66),details=d_trk)
 car('rig',[(-2.90,.84),(-2.84,1.10),(-2.5,1.20),(-1.35,1.26),(-1.22,1.29),(-.55,1.82),(-.2,1.88),(.55,1.88),(.84,1.83),(.93,1.32),(1.02,1.285),(2.8,1.285),(2.90,1.25),(2.92,1.0)],[(-2.90,.82),(-2.8,1.06),(-1.3,1.16),(.8,1.20),(.95,1.265),(2.8,1.265),(2.92,.98)],[(-2.90,.78),(-2.82,.90),(-2.5,.97),(-1.8,.995),(0,1.0),(2.6,.99),(2.85,.965),(2.92,.92)],S([(-2.90,.50),(-2.6,.38),(2.6,.38),(2.92,.52)]),(-1.02,.74),[(-.10,.02)],(-1.20,-.58),(.852,.922),(-1.86,1.80),.405,.775,.52,bed=(1.02,2.80,.82,1.66),details=d_trk) # the one you drive: same body, wheels on their own so they turn
 reset();q=Part();wheel(q,0,0,.405,.26,1);wheel(q,0,0,.405,.24,-1);q.out('wheel')
+# a 21 foot runabout: closed bow deck, open cockpit, windshield, seats and an outboard. z=0 is the waterline
+def boat():
+    reset();p=Part();W=pchip([-3.35,-3.2,-2.7,-2.0,-1.1,0,1.4,2.75],[.03,.24,.62,.93,1.12,1.19,1.18,1.12]);G=pchip([-3.35,-2,-.6,2.75],[1.12,1.0,.88,.80]);K=pchip([-3.35,-3.1,-2.6,-1.8,-.8,2.75],[.95,.52,.10,-.14,-.24,-.26]);BK=-.78
+    ys=[*np.linspace(-3.35,BK,15),BK+.001,*np.linspace(-.5,2.4,9),2.401,2.75];S=[]
+    for y in ys:
+        w,g,k=W(y),G(y),K(y);ch=k+.10+.24*min(1,w/.9);cz=min(ch,g-.05);r=[(0,k),(w*.45,k+(cz-k)*.62),(w*.86,cz),(w*.90,cz+.03),(w*.965,(cz+g)/2),(w,g-.03),(w*.99,g+.02)]
+        r+=[(max(0,w-.15),g+.035),(max(0,w-.17),.30),(0,.27)] if BK<y<2.4005 else [(w*.80,g+.05),(w*.4,g+.085),(0,g+.095)];S.append([(x,y,z) for x,z in r])
+    vs=[];ix={};f=[];mt=[];n=10
+    def vi(i,j,m):
+        k=(i,j,m if S[i][j][0]>1e-6 else 1)
+        if k not in ix:x,y,z=S[i][j];ix[k]=len(vs);vs.append((x*k[2],y,z))
+        return ix[k]
+    for i in range(len(ys)-1):
+        cock=BK<(ys[i]+ys[i+1])/2<2.4
+        for j in range(n-1):
+            for s in(1,-1):
+                q=[vi(i,j,s),vi(i+1,j,s),vi(i+1,j+1,s),vi(i,j+1,s)];q=q if s<0 else q[::-1];q=[a for a,b in zip(q,q[1:]+q[:1]) if a!=b]
+                if len(q)>2:f.append(q);mt.append(1 if j<3 else 0 if j<5 else 2 if j<7 or not cock else 3 if j==7 else 4)
+    r=[vi(len(ys)-1,j,1) for j in range(n)]+[vi(len(ys)-1,j,-1) for j in range(n-2,0,-1)];f.append(r[::-1]);mt.append(0)
+    me=bpy.data.meshes.new('hull');me.from_pydata(vs,[],f)
+    for q in range(5):me.materials.append(bpy.data.materials.new(str(q)))
+    for a,b in zip(me.polygons,mt):a.material_index=b
+    me.update();b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=b.faces);b.to_mesh(me);b.free();WH=(.80,.80,.77);CR=(.66,.61,.52);C5={0:(1,1,1),1:(.62,.63,.62),2:WH,3:(.70,.67,.60),4:(.30,.21,.13)};KK=(.03,.031,.034);CH=(.72,.73,.75)
+    p.add(bake(link(me),34),lambda f:0 if f.material_index==0 else 6 if f.material_index==2 else 7,lambda f:C5[f.material_index])
+    for y in np.linspace(-.6,2.3,5):p.add(box(0,y,.283,1.86,.012,.012,0),7,(.12,.08,.05))
+    for s in(-1,1):
+        p.add(box(s*1.0,-1.0,.98,.02,.9,.012,.004,rz=s*.32),3,CH);p.add(box(s*.52,-.62,.62,.72,.36,.62,.06),7,CR);p.add(box(s*.52,-.44,.93,.66,.12,.12,.03),2,KK)
+        # windshield: two raked panes each side
+        p.add(box(s*.44,-.80,1.16,.82,.018,.44,.004,rx=-.62,rz=-s*.10),1,(.03,.045,.05));p.add(box(s*.98,-.52,1.13,.025,.58,.36,.004,ry=-s*.30,rz=-s*.05),1,(.03,.045,.05));p.add(box(s*.44,-.67,1.342,.84,.03,.03,.008,rz=-s*.10),3,CH);p.add(box(s*.93,-.45,1.30,.03,.62,.03,.008),3,CH)
+        p.add(box(s*.52,.62,.55,.50,.50,.14,.05,seg=2),7,CR);p.add(box(s*.52,.88,.84,.50,.13,.56,.05,rx=-.16,seg=2),7,CR);p.add(cyl(s*.52,.62,.40,.05,.26,10,0,'Z'),3,CH)
+        for y in(-2.2,.9,2.5):p.add(box(s*(W(y)-.07),y,G(y)+.065,.03,.17,.03,.01),3,CH)
+        for y in np.linspace(-3.0,-1.5,4):p.add(cyl(s*(W(y)-.10),y,G(y)+.17,.011,.26,6,0,'Z'),3,CH)
+        a=[(s*(W(y)-.10),y,G(y)+.30) for y in np.linspace(-3.0,-1.5,7)]
+        for u,v in zip(a,a[1:]):d=V(v)-V(u);c=(V(u)+V(v))/2;p.add(box(c.x,c.y,c.z,.02,d.length+.01,.02,0,rx=math.asin(d.z/d.length),rz=-math.atan2(d.x,d.y)),3,CH)
+        p.add(box(s*(W(1.0)+.004),1.0,.58,.02,3.0,.05,.004),7,WH)
+    p.add(box(0,2.05,.50,1.9,.52,.34,.06,seg=2),7,CR);p.add(box(0,2.34,.80,1.9,.13,.42,.05,seg=2),7,CR)
+    for k in range(12):a=k/12*6.283;p.add(box(.52+math.cos(a)*.17,-.30,1.0+math.sin(a)*.17,.03,.03,.095,.008,ry=-a),2,KK)
+    p.add(box(.52,-.33,1.0,.30,.02,.03,.006),3,CH);p.add(box(.52,-.40,1.0,.05,.14,.05,.01),2,KK)
+    # outboard
+    p.add(box(0,3.02,1.06,.44,.62,.56,.12,seg=3),2,(.045,.047,.05));p.add(box(0,3.02,.86,.46,.64,.05,.02),3,CH);p.add(box(0,3.0,.42,.20,.34,.80,.05),2,(.05,.052,.055));p.add(box(0,3.04,-.28,.10,.40,.60,.03),2,KK);p.add(box(0,2.82,.72,.34,.18,.30,.03),2,KK)
+    p.out('boat');far(p,'boat_f',.2)
+boat()
 # people: a skeleton with thickness, smoothed, then dressed by height
 def person(name,pose,seed,hair,skin,pants,shoe,sleeve=.55,shorts=0,longh=0,h=1.74,fem=0):
     reset();R=random.Random(seed);p=Part();k=h/1.74;q=pose;J={};hip=.93;sw=.17 if fem else .195;hw=.10 if fem else .09
