@@ -50,3 +50,5 @@ Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default a
 `paradise/homes.js` holds the house models, sized from the homes on Meridian Drive and Nina Lane. Phones skip the contact shadows and grass blades. A slow computer drops sharpness first, then those.
 
 `boat.js` is the boat: B or the "Hop in a boat" button puts it on the closest open water, and "Back to shore" steps off onto the closest dock, beach or path. The first time it is used it reads what is really drawn on the water (docks, posts, moored boats, ropes, rocks) into a 1 m grid, so new docks are picked up on their own. The boat stays in the bay: the river side is closed by the tunnel. The hull comes from `bay2/look/models.py`.
+
+Yards: `HIT` in `bay2/scene.js` holds the true outline of every bay home, garage, hedge and pool (keep it in step with the house shapes above it), and `hit` in `paradise/scene.js` does the same for Paradise Valley. Beaches and the river bank can be walked right to the water.
