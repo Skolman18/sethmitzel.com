@@ -1,0 +1,94 @@
+import json,math,random,numpy as np
+from shapely.geometry import *
+from shapely.ops import unary_union,linemerge,nearest_points,substring
+random.seed(4)
+F=lambda x,y:(2.12122*x-1978.4,2.12122*y-1497.6)
+P=lambda L:Polygon([F(*p) for p in L])
+def smooth(ls,step,k):
+    n=int(ls.length/step);a=np.array([ls.interpolate(i*ls.length/n).coords[0] for i in range(n)])
+    for _ in range(k):a=(np.roll(a,1,0)+2*a+np.roll(a,-1,0))/4
+    return a
+# One long lake with boat channels off both sides. Channel 68 m, lot 46 m, street strip 16 m, lot 46 m: 176 m repeats.
+MOD=176;HW=34;dx=lambda z:18*math.sin(z/105)
+vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
+NTOP=LineString([(1114,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
+SBOT=LineString([(1114,462),(240,466),(120,436),(20,372),(-60,280),(-108,170),(-122,60)])
+zat=lambda L,x:LineString([(x,-900),(x,600)]).intersection(L)
+def zc(L,x):
+    g=zat(L,x);return g.y if g.geom_type=='Point' else max(p.y for p in g.geoms)
+LN,LS=-325,-150
+north=[1026-MOD*k for k in range(4)]+[218-MOD*k for k in range(8)]
+south=[1026-MOD*k for k in range(7)]
+nst=[1114,938,762,586,410,306]+[130-MOD*k for k in range(7)]
+sst=[938-MOD*k for k in range(6)]+[-118]
+lake=Polygon([(1060+dx(LN),LN),(1060+dx(LS),LS),(-172,LS),(-178,-60),(-184,60),(-200,180),(-292,180),(-282,60),(-268,-60),(-290,-110)]+[F(740,633),F(660,625),F(520,615),F(378,632),F(362,597),(-1120,-262),(-1050,-300),(-1000,LN)])
+can=[lake,box(228,-395,500,LN+5)]
+for x in north:can.append(vert(x,zc(NTOP,x)+54+HW,LN+20).buffer(HW))
+for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30))-54-HW).buffer(HW))
+w=unary_union(can).buffer(16).buffer(-16);w=w.buffer(-12).buffer(12);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area)
+w=Polygon(smooth(w.exterior,5,4)).buffer(0);w00=lake.area
+REG=Polygon([(-1210,-170),(-1210,-560),(-1118,-780),(-1040,-845),(-800,-862),(-790,-858),(-600,-808),(-430,-836),(-400,-842),(1190,-842),(1190,620),(1100,560),(991,545),(843,524),(673,567),(376,567),(143,503),(15,429),(-69,302),(-204,186),(-184,60),(-176,-60),(-168,-152),(-300,-190)])
+st=[NTOP,SBOT]
+for x in nst:
+    if x==1114:st.append(vert(x,-784,462));continue
+    end=-450 if x in(410,306) else LN-62
+    st.append(vert(x,zc(NTOP,x),end))
+for x in sst:
+    st.append(vert(x,LS+62,zc(SBOT,x)) if x!=-118 else LineString([(-118+dx(LS+62),LS+62),(-122,60)]))
+st.append(LineString([(-1085,-660),(-1096,-560),(-1096,-392)]))
+st.append(LineString([(282,-450),(306+dx(-450),-450),(410+dx(-450),-450)]))
+for x in(-419,64,270,743):st.append(LineString([(x,-862),(x,zc(NTOP,x))]))
+S=unary_union(st);allr=S;SB=S.buffer(8)
+CLUB=box(255,-494,480,-380)
+lots=[];homes=[]
+def rect(p,n,W,D):
+    t=(n[1],-n[0]);q=lambda u,v:(p[0]+t[0]*u+n[0]*v,p[1]+t[1]*u+n[1]*v);return Polygon([q(-W/2,0),q(W/2,0),q(W/2,D),q(-W/2,D)]),q
+def free(r):return all(not r.intersects(o) or r.intersection(o).area<4 for o in homes)
+drives=[]
+def tryadd(p,n,W,D,front):
+    if front:return any(try1(p,n,W,d,True) for d in(46,42))
+    return any(try1((p[0]+n[0]*(D-d),p[1]+n[1]*(D-d)),n,W,d,False) for d in(44,42.6))
+def try1(p,n,W,D,front):
+    r,q=rect(p,n,W,D)
+    if not REG.contains(r) or r.intersects(CLUB) or r.intersection(SB).area>6 or r.intersection(w).area>(70 if front else 0) or not free(r):return False
+    s=random.choice([-1,1])
+    for s in(s,-s):
+        g=Point(q(s*9.5,D-9 if not front else 35));t=nearest_points(g,S)[1]
+        if g.distance(t)>82:continue
+        d=LineString([g,t]);dn=(t.x-g.x,t.y-g.y);L=math.hypot(*dn)
+        if L<1 or (dn[0]*n[0]+dn[1]*n[1])/L<.55:continue
+        db=d.buffer(2.6,cap_style=2)
+        if any(db.intersects(o) and db.intersection(o).area>3 for o in homes+[]) or db.intersects(w):continue
+        if any(db.intersects(o) and db.intersection(o).area>25 for o in drives):continue
+        if any(r.intersects(o) and r.intersection(o).area>3 for o in drives):continue
+        homes.append(r.buffer(-.05));drives.append(db);lots.append([round(p[0],1),round(p[1],1),round(math.atan2(n[0],n[1]),4),1 if front else 0,s,round(D,1),round(t.x,1),round(t.y,1)]);return True
+    return False
+# waterfront lots, 36 m wide
+E=w.exterior;s=0;W=32
+while s<E.length:
+    a=E.interpolate((s-15)%E.length);b=E.interpolate((s+15)%E.length);m=E.interpolate(s%E.length);d=(b.x-a.x,b.y-a.y);L=math.hypot(*d);n=(d[1]/L,-d[0]/L)
+    if w.contains(Point(m.x+n[0]*8,m.y+n[1]*8)):n=(-n[0],-n[1])
+    off=max(0,max((( E.interpolate((s+k)%E.length).x-m.x)*n[0]+(E.interpolate((s+k)%E.length).y-m.y)*n[1]) for k in range(-17,18,2)))
+    s+=W if tryadd((m.x+n[0]*min(off,3),m.y+n[1]*min(off,3)),n,W,46,True) else 1
+nf=len(lots)
+# second row, across the street, 36 by 44
+for l in st:
+  for side in(1,-1):
+    s=26 if l.coords[0][1]<-855 else 8
+    while s<l.length-8:
+        a=l.interpolate(max(0,s-12));b=l.interpolate(min(l.length,s+12));m=l.interpolate(s);d=(b.x-a.x,b.y-a.y);L=math.hypot(*d);o=(d[1]/L*side,-d[0]/L*side)
+        s+=W if tryadd((m.x+o[0]*(8.6+44),m.y+o[1]*(8.6+44)),(-o[0],-o[1]),W,44,False) else 3
+# every lot that backs onto the water gets a dock; k is how far its back line sits from the shore
+for l,h in zip(lots,homes):
+    n=(math.sin(l[2]),math.cos(l[2]));t=(n[1],-n[0]);u=-l[4]*2;o=(l[0]+t[0]*u+n[0]*4,l[1]+t[1]*u+n[1]*4);r=LineString([o,(o[0]-n[0]*34,o[1]-n[1]*34)]).intersection(w)
+    k=99 if r.is_empty else Point(o).distance(r)-4
+    side=[LineString([(l[0]+t[0]*q+n[0]*4,l[1]+t[1]*q+n[1]*4),(l[0]+t[0]*q-n[0]*30,l[1]+t[1]*q-n[1]*30)]).intersects(w) for q in(-12,12)]
+    l[3]=1 if k<24 and all(side) else 0;l.append(round(k,1) if l[3] else 0)
+nf=sum(l[3] for l in lots);print('south',sum(1 for l in lots if l[1]>-150 and l[0]>-400),'south front',sum(l[3] for l in lots if l[1]>-150 and l[0]>-400))
+site=unary_union([w.buffer(15),SB.buffer(2),CLUB]+[h.buffer(5) for h in homes]+[d.buffer(3) for d in drives]).buffer(30).buffer(-30)
+site=site.difference(box(-330,184,-198,280)).difference(P([(376,570),(376,660),(330,660),(330,570)]))
+site=site if site.geom_type=='Polygon' else max(site.geoms,key=lambda g:g.area);site=Polygon(site.exterior).buffer(-7).buffer(7);site=max(getattr(site,'geoms',[site]),key=lambda g:g.area);site=Polygon(site.exterior).simplify(.4);inn=site.buffer(-14);inn=[g for g in getattr(inn,'geoms',[inn])]
+R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
+W2=w.union(P([(385,588),(385,640),(340,632),(340,586)])).union(box(-296,165,-198,236));W2=Polygon(W2.exterior)
+json.dump(dict(acres=round(w.area/4046.86),water=R(smooth(W2.exterior,4.5,0)),site=R(site.exterior.coords[:-1]),inn=[R(g.exterior.coords) for g in inn],streets=[R(l.simplify(.4).coords) for l in st],lots=lots),open('layout.json','w'),separators=(',',':'))
+print('open',w00/4046.86,'acres',w.area/4046.86,'homes',len(lots),'front',nf,'street km',S.length/1000,'site',site.bounds,site.area/4046.86,'shore',E.length)
