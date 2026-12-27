@@ -11,18 +11,20 @@ def smooth(ls,step,k):
 # One long lake with boat channels off both sides. Channel 68 m, lot 46 m, street strip 16 m, lot 46 m: 176 m repeats.
 MOD=176;HW=34;dx=lambda z:18*math.sin(z/105)
 vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
-NTOP=LineString([(1114,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
+NTOP=LineString([(1172,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
 SBOT=LineString([(1114,462),(240,466),(120,436),(20,372),(-60,280),(-108,170),(-122,60)])
 zat=lambda L,x:LineString([(x,-900),(x,600)]).intersection(L)
 def zc(L,x):
     g=zat(L,x);return g.y if g.geom_type=='Point' else max(p.y for p in g.geoms)
 LN,LS=-325,-150
-north=[1026-MOD*k for k in range(4)]+[218-MOD*k for k in range(8)]
+north=[674,498]+[218-MOD*k for k in range(8)]
 south=[1026-MOD*k for k in range(7)]
-nst=[1114,938,762,586,410,306]+[130-MOD*k for k in range(7)]
+nst=[1114,762,586,410,306]+[130-MOD*k for k in range(7)]
 sst=[938-MOD*k for k in range(6)]+[-118]
-lake=Polygon([(1060+dx(LN),LN),(1060+dx(LS),LS),(-172,LS),(-178,-60),(-184,60),(-200,180),(-292,180),(-282,60),(-268,-60),(-290,-110)]+[F(740,633),F(660,625),F(520,615),F(378,632),F(362,597),(-1120,-262),(-1050,-300),(-1000,LN)])
-can=[lake,box(228,-395,500,LN+5)]
+lake=Polygon([(1080,LN),(1068,-270),(1050,-205),(1060+dx(LS),LS),(-172,LS),(-178,-60),(-184,60),(-200,180),(-292,180),(-282,60),(-268,-60),(-290,-110)]+[F(740,633),F(660,625),F(520,615),F(378,632),F(362,597),(-1120,-262),(-1050,-300),(-1000,LN)])
+# the harbor in the northeast corner, with restaurants on its north and east sides
+harbor=Polygon([(816+dx(z),z) for z in range(-672,-300,12)]+[(816,-300),(1080,-300),(1080,-672)])
+can=[lake,harbor,box(228,-395,500,LN+5)]
 for x in north:can.append(vert(x,zc(NTOP,x)+54+HW,LN+20).buffer(HW))
 for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30))-54-HW).buffer(HW))
 w=unary_union(can).buffer(16).buffer(-16);w=w.buffer(-12).buffer(12);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area)
@@ -30,7 +32,10 @@ w=Polygon(smooth(w.exterior,5,4)).buffer(0);w00=lake.area
 REG=Polygon([(-1210,-170),(-1210,-560),(-1118,-780),(-1040,-845),(-800,-862),(-790,-858),(-600,-808),(-430,-836),(-400,-842),(1190,-842),(1190,620),(1100,560),(991,545),(843,524),(673,567),(376,567),(143,503),(15,429),(-69,302),(-204,186),(-184,60),(-176,-60),(-168,-152),(-300,-190)])
 st=[NTOP,SBOT]
 for x in nst:
-    if x==1114:st.append(vert(x,-784,462));continue
+    if x==1114:
+        c=np.array([(1172,-862),(1172,-600),(1172,-370),(1166,-318),(1142,-262),(1114,-212)]+list(vert(1114,-170,462).coords))
+        for _ in range(3):c=np.vstack([c[:1]]+[np.array([.75*a+.25*b,.25*a+.75*b]) for a,b in zip(c[:-1],c[1:])]+[c[-1:]])
+        st.append(LineString(c));continue
     end=-450 if x in(410,306) else LN-62
     st.append(vert(x,zc(NTOP,x),end))
 for x in sst:
@@ -39,7 +44,7 @@ st.append(LineString([(-1085,-660),(-1096,-560),(-1096,-392)]))
 st.append(LineString([(282,-450),(306+dx(-450),-450),(410+dx(-450),-450)]))
 for x in(-419,64,270,743):st.append(LineString([(x,-862),(x,zc(NTOP,x))]))
 S=unary_union(st);allr=S;SB=S.buffer(8)
-CLUB=box(255,-494,480,-380)
+CLUB=unary_union([box(255,-494,480,-380),box(828,-775,1167,-672),box(1080,-775,1167,-318)])
 lots=[];homes=[]
 def rect(p,n,W,D):
     t=(n[1],-n[0]);q=lambda u,v:(p[0]+t[0]*u+n[0]*v,p[1]+t[1]*u+n[1]*v);return Polygon([q(-W/2,0),q(W/2,0),q(W/2,D),q(-W/2,D)]),q
