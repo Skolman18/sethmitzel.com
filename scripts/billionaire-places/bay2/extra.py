@@ -9,12 +9,12 @@ w=w.difference(_w);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area).buffer(-3).
 w=w.union(Polygon([_lw(30,-3),_lw(30,3),_lw(-20,3),_lw(-26,4.2),_lw(-26,-4.2),_lw(-20,-3)]));w=Polygon(max(getattr(w,'geoms',[w]),key=lambda g:g.area).exterior)
 _n=int(w.length/3);L['water']=[[round(q.x,1),round(q.y,1)] for q in [w.exterior.interpolate(i*w.length/_n) for i in range(_n)]]
 S=Polygon(L['site']).buffer(0);SHL=LineString(L['line'])
-L['lots']=[l for l in L['lots'] if not(abs(l[0]+188.7)<.2 and abs(l[1]-95.2)<.2)] # one lot becomes the east landing of the footbridge
+L['lots']=[l for l in L['lots'] if not(l[0]<-170 and 78<l[1]<130)] # one lot becomes the east landing of the footbridge
 R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
 def off(c,d): # same side everywhere: opposite the street lamps
     c=np.array(c,float);l=LineString(c);n=int(l.length/8)+1;p=np.array([l.interpolate(i*l.length/n).coords[0] for i in range(n+1)]);t=np.gradient(p,axis=0);t/=np.linalg.norm(t,axis=1)[:,None]
     return [tuple(q) for q in p+np.stack([t[:,1],-t[:,0]],1)*d]
-s=L['streets'];nt=off(s[0],6);we=off(s[20],6);r1=off(s[26],5.7);sb=off(s[1],6);ea=off([p for p in s[2] if p[1]>-790],6)
+s=L['streets'];nt=off(s[0],6);we=off(s[20],6);r1=off(s[26],5.7);sb=off(s[1],6);ea=off([(1211,-784),(1211,s[2][-1][1])],-6.2)
 WL,EL=(-303,101),(-181,99)
 r1=[p for p in r1 if not(p[0]>-352 and p[1]>62)]
 paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],[r1[-1],(-346,72),(-333,97),(-318,101),WL],r1,we,nt]
@@ -35,9 +35,9 @@ dx=lambda z:18*math.sin(z/105);bub=[]
 for x in [674,498]+[218-176*k for k in range(6)]:
     z=[z for z in range(-800,-330,2) if w.contains(Point(x+dx(z),z))]
     if z:bub.append([round(x+dx(z[0]+34)),z[0]+34])
-for x in [1026-176*k for k in range(7)]:
-    z=[z for z in range(-140,520,2) if w.contains(Point(x+dx(z),z))]
-    if z:bub.append([round(x+dx(z[-1]-34)),z[-1]-34])
+for x in [1119-191.5*k for k in range(7)]:
+    z=[z for z in range(-140,520,2) if w.contains(Point(x+(0 if x>1100 else dx(z)),z))]
+    if z:bub.append([round(x+(0 if x>1100 else dx(z[-1]-36))),z[-1]-36])
 L['bub']=bub;OUT=[bub[8],[858,-560],bub[0]];L['outlet']=OUT
 g5=5;x0,z0,x1,z1=w.bounds;import cv2
 W=int((x1-x0)/g5)+4;H=int((z1-z0)/g5)+4;g=np.zeros((H,W),np.uint8);cv2.fillPoly(g,[np.int32([[(x-x0)/g5+1,(z-z0)/g5+1] for x,z in w.exterior.coords])],1);g[0]=g[-1]=0;g[:,0]=g[:,-1]=0
