@@ -12,7 +12,13 @@ def smooth(ls,step,k):
 MOD=176;HW=37;dx=lambda z:18*math.sin(z/105)
 vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
 NTOP=LineString([(1172,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
-SBOT=LineString([(1114,462),(240,466),(120,436),(20,372),(-60,280),(-108,170),(-122,60)])
+# the south streets stop short of the cottonwood forest, which runs along the river from about x=-70 to x=885
+def chaik(c,n=3):
+    c=np.array(c,float)
+    for _ in range(n):c=np.vstack([c[:1]]+[np.array([.75*a+.25*b,.25*a+.75*b]) for a,b in zip(c[:-1],c[1:])]+[c[-1:]])
+    return c
+SBOT=LineString(chaik([(1114,462),(985,462),(925,425),(890,320),(840,238),(740,216),(180,216),(60,204),(-40,170),(-104,120),(-122,40)]))
+BANK=LineString(chaik([F(*p) for p in[(858,768),(885,800),(904,858),(937,906),(985,939),(1028,965),(1094,984),(1161,996),(1209,990),(1275,974),(1332,963),(1390,970),(1447,990),(1494,1012)]]))
 zat=lambda L,x:LineString([(x,-900),(x,600)]).intersection(L)
 def zc(L,x):
     g=zat(L,x);return g.y if g.geom_type=='Point' else max(p.y for p in g.geoms)
@@ -39,7 +45,7 @@ for x in nst:
     end=-450 if x in(410,306) else LN-62
     st.append(vert(x,zc(NTOP,x),end))
 for x in sst:
-    st.append(vert(x,LS+62,zc(SBOT,x)) if x!=-118 else LineString([(-118+dx(LS+62),LS+62),(-122,60)]))
+    st.append(vert(x,LS+62,zc(SBOT,x)) if x!=-118 else LineString([(-118+dx(LS+62),LS+62),(-122,40)]))
 st.append(LineString([(-1085,-660),(-1096,-560),(-1096,-392)]))
 st.append(LineString([(282,-450),(306+dx(-450),-450),(410+dx(-450),-450)]))
 for x in(-419,64,270,743):st.append(LineString([(x,-862),(x,zc(NTOP,x))]))
@@ -80,6 +86,7 @@ nf=len(lots)
 for l in st:
   for side in(1,-1):
     s=26 if l.coords[0][1]<-855 else 8
+    W=38 if l is SBOT else 32
     while s<l.length-8:
         a=l.interpolate(max(0,s-12));b=l.interpolate(min(l.length,s+12));m=l.interpolate(s);d=(b.x-a.x,b.y-a.y);L=math.hypot(*d);o=(d[1]/L*side,-d[0]/L*side)
         s+=W if tryadd((m.x+o[0]*(8.6+44),m.y+o[1]*(8.6+44)),(-o[0],-o[1]),W,44,False) else 3
@@ -89,11 +96,11 @@ for l,h in zip(lots,homes):
     k=99 if r.is_empty else Point(o).distance(r)-4
     side=[LineString([(l[0]+t[0]*q+n[0]*4,l[1]+t[1]*q+n[1]*4),(l[0]+t[0]*q-n[0]*30,l[1]+t[1]*q-n[1]*30)]).intersects(w) for q in(-12,12)]
     l[3]=1 if k<24 and all(side) else 0;l.append(round(k,1) if l[3] else 0)
-nf=sum(l[3] for l in lots);print('south',sum(1 for l in lots if l[1]>-150 and l[0]>-400),'south front',sum(l[3] for l in lots if l[1]>-150 and l[0]>-400))
+nf=sum(l[3] for l in lots);print('south',sum(1 for l in lots if l[1]>-150 and l[0]>-400),'sfront',sum(l[3] for l in lots if l[1]>-150 and l[0]>-400))
 site=unary_union([w.buffer(15),SB.buffer(2),CLUB]+[h.buffer(5) for h in homes]+[d.buffer(3) for d in drives]).buffer(30).buffer(-30)
 site=site.difference(box(-330,184,-198,280)).difference(P([(376,570),(376,660),(330,660),(330,570)]))
 site=site if site.geom_type=='Polygon' else max(site.geoms,key=lambda g:g.area);site=Polygon(site.exterior).buffer(-7).buffer(7);site=max(getattr(site,'geoms',[site]),key=lambda g:g.area);site=Polygon(site.exterior).simplify(.4);inn=site.buffer(-14);inn=[g for g in getattr(inn,'geoms',[inn])]
-R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
-W2=w.union(P([(385,588),(385,640),(340,632),(340,586)])).union(box(-296,165,-198,236));W2=Polygon(W2.exterior)
-json.dump(dict(acres=round(w.area/4046.86),water=R(smooth(W2.exterior,4.5,0)),site=R(site.exterior.coords[:-1]),inn=[R(g.exterior.coords) for g in inn],streets=[R(l.simplify(.4).coords) for l in st],lots=lots),open('layout.json','w'),separators=(',',':'))
-print('open',w00/4046.86,'acres',w.area/4046.86,'homes',len(lots),'front',nf,'street km',S.length/1000,'site',site.bounds,site.area/4046.86,'shore',E.length)
+bank=np.array([BANK.interpolate(i*4).coords[0] for i in range(int(BANK.length/4)+1)])
+cl=box(-172,40,1188,700);zp=Polygon(list(BANK.coords)+[(1188,300),(900,150),(0,100),(-150,60)]).buffer(0).union(BANK.buffer(14)).difference(site.buffer(-5)).intersection(cl);zp=max(getattr(zp,'geoms',[zp]),key=lambda g:g.area)
+rw=BANK.buffer(34,cap_style=2).intersection(zp.buffer(1));rw=max(getattr(rw,'geoms',[rw]),key=lambda g:g.area)
+# cottonwoods that stay: wooded ground on the aerial photo, one tree about every 9 m
