@@ -82,7 +82,7 @@ export function build(renderer){reseed(57);
   inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TL,{roughness:1});
   L.streets.forEach(p=>{let d=30;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],q=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d<q){const t=d/q,x=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/q*5.4,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/q*5.4;lamp(x,z);d+=75}d-=q}});
   // clubhouse, 30 m by 15 m
-  const{x,z}=CLUB;box('stone',x,0,z,30,1.1,15,0,3);box('white',x,1.1,z,29.7,3.6,14.7);wall(x,.7,z+7.5,24,3.6,'z',2.4);wall(x,.7,z-7.5,9,2.8,'z',2.2);gable([x,z],Math.PI/2,4.7,15,30,4.2,'dark',1.4,'white');board('BAY 2 CLUBHOUSE',11,.9,x,3.7,z-7.75,Math.PI,'#1c2f63');for(let i=0;i<6;i++)umb(x-12+i*4.8,z+13,i%2?'navy':'white');crowd(18,x-14,x+14,z+10,z+17);flag(x+20,z+10,10);cars.forEach(c=>car(...c));
+  const{x,z}=CLUB;box('stone',x,0,z,30,1.1,15,0,3);box('white',x,1.1,z,29.7,3.6,14.7);wall(x,.7,z+7.5,24,3.6,'z',2.4);wall(x,.7,z-7.5,9,2.8,'z',2.2);gable([x,z],Math.PI/2,4.7,15,30,4.2,'dark',1.4,'white');board('SIBLEY BAY CLUBHOUSE',14,.9,x,3.7,z-7.75,Math.PI,'#1c2f63');for(let i=0;i<6;i++)umb(x-12+i*4.8,z+13,i%2?'navy':'white');crowd(18,x-14,x+14,z+10,z+17);flag(x+20,z+10,10);cars.forEach(c=>car(...c));
   {const zs=shoreZ(RAMP[0]),q=RAMP[0];RAMP.zs=zs;for(const o of[-1,1])box('conc',q+o*5.8,-7,-396,.7,7.12,48);const g=new T.BoxGeometry(11,.4,62.5);g.rotateX(Math.atan2(7.8,62));g.translate(q,-4.05,-389.5);add('conc',g)}
   for(let i=0;i<34;i++){const x=rr(390,454),z=shoreZ(x)-rr(3,17);if(wet(x,z))continue;if(i%2){const u=new T.ConeGeometry(1.5,.6,8);u.translate(x,2.4,z);add(['rust','navy','gold','white'][i%4],u);box('white',x,0,z,.06,2.3,.06)}man(x+1.5,z)}
   // swim area: roped off with buoys in front of the club beach; boat beach across the bay; boats tied up together in the middle
@@ -90,7 +90,7 @@ export function build(renderer){reseed(57);
   for(let i=0;i<40;i++)man(rr(393,453),shoreZ(420)+rr(8,42),-Y-1.1);{const q=[424,shoreZ(420)+38];box('wood',q[0],-Y+.15,q[1],7,.35,5,0,2.4)}
   const BB=BE.filter(p=>p.x<0),HB2=kinds.map(()=>[]);for(let i=6;i<BB.length-6;i+=4){const p=BB[i],a=BB[i-1],b=BB[i+1],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(!wet(p.x+d.x*12,p.y+d.y*12))d.negate();if(rnd()<.75)HB2[[3,4,5,0,1,6][rnd()*6|0]].push([p.x+d.x*25,-Y+.05,p.y+d.y*25,Math.atan2(d.x,d.y),rr(1,1.08)]);if(rnd()<.7){const x=p.x-d.x*rr(2,9),z=p.y-d.y*rr(2,9);if(!wet(x,z)){man(x,z);if(i%3===0){const u=new T.ConeGeometry(1.5,.6,8);u.translate(x+1.6,2.4,z);add(['rust','navy','gold','white'][i%4],u);box('white',x+1.6,0,z,.06,2.3,.06)}}}man(p.x+d.x*rr(19,24),p.y+d.y*rr(19,24),-Y-1.0)}
   const RF2=[700,-235];for(let i=0;i<7;i++)HB2[[3,6,4,7,5,3,6][i]].push([RF2[0]+i*3.4,-Y+.05,RF2[1],0,1.05]);kinds.forEach((t,i)=>inst(t,HB2[i],{roughness:.35}));
-  for(const[sx]of[[64],[270],[743],[-419],[1172]]){for(const o of[-9,9])box('stone',sx+o,-.8,-846,1.6,2.8,1.6,0,2);board('BAY 2',2.6,.7,sx-9,1.4,-846.9,Math.PI)}});
+  for(const[sx]of[[64],[270],[743],[-419],[1172]]){for(const o of[-9,9])box('stone',sx+o,-.8,-846,1.6,2.8,1.6,0,2);board('SIBLEY BAY',3.4,.7,sx-9,1.4,-846.9,Math.PI)}});
  /* neighborhood dock: 2 piers, 56 slips. In this frame x runs out into the water */
  site('docks',()=>{const Q=kinds.map(()=>[]);let n=0;for(const wx of[318,356]){const c=-wx,x0=shoreZ(wx)+14,N=14,P=7,len=N*P+2;box('wood',x0+len/2,.5,c,len,.16,2.4,0,2.4);box('conc',x0+len/2,.08,c,len,.42,2.2);{const g=new T.BoxGeometry(17,.14,1.8);g.rotateZ(-Math.atan2(Y-.6,16.4));g.translate(x0-7.5,(Y+.65)/2,c);add('steel',g)}
    for(let i=0;i<=N;i++){const x=x0+1+i*P;for(const o of[-1,1]){box('wood',x,.48,c+o*5.6,1,.13,8.8,0,2.4);box('conc',x,.1,c+o*5.6,.8,.38,8.6);if(i<N){n++;if(rnd()<.75)Q[rnd()*8|0].push([x+P/2,.03,c+o*6,(o>0?0:Math.PI),rr(1,1.08)])}}}}kinds.forEach((t,i)=>inst(t,Q[i],{roughness:.35}));K.info={slips:n,acres,homes:LOTS.length,onWater:FL.length}});
@@ -115,7 +115,7 @@ export function build(renderer){reseed(57);
   for(let x=L0+8;x<L1;x+=17)lamp(x,-9.6);for(let x=L0+6;x<L1-4;x+=11){TR.push([x,-.1,-35.4,rnd()*6,rr(.8,1.1),1]);if(!P.some(a=>Math.abs(a[2]-x)<26)&&!piers.some(a=>Math.abs(a[0]-x)<11))TR.push([x,-.1,-22,rnd()*6,rr(.8,1.2),1])}inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TR,{roughness:1});
   crowd(small?30:80,L0+4,L1-4,-8.4,-1,.12);kinds.forEach((t,i)=>inst(t,BL[i],{roughness:.35}));PK[side].forEach(a=>car(...a))});
  strip7('grill','n',-118,122,[[0,'NORTH HARBOR GRILL',-78],[3,'WALLEYE HOUSE',0],[2,'HARBOR PIZZA',78]],[[-39,136],[39,136]]);
- strip7('bar','e',-176,158,[[2,'THE BOATHOUSE',-134],[0,'SMOKE AND ANCHOR',-52],[1,'SUNSET DOCK BAR',26],[3,'BAY 2 TAPROOM',104]],[[-13,128],[65,128],[140,128]]);
+ strip7('bar','e',-176,158,[[2,'THE BOATHOUSE',-134],[0,'SMOKE AND ANCHOR',-52],[1,'SUNSET DOCK BAR',26],[3,'SIBLEY TAPROOM',104]],[[-13,128],[65,128],[140,128]]);
  // corner plaza: fountain and a small stage
  site('plaza',()=>{K.fountain(0,0,5);box('wood',22,0,-22,13,1,9,-Math.PI/4,2.4);for(const[a,b]of[[17,-29],[29,-17],[13,-24],[25,-12]])box('dark',a+1,0,b-1,.3,5.4,.3);box('navy',22,5.4,-22,15,.3,11,-Math.PI/4);crowd(40,-14,14,-14,14);const t=[];for(let i=0;i<8;i++){const a=i*Math.PI/4+.4;t.push([Math.cos(a)*17,-.1,Math.sin(a)*17,a,1,1])}inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),t,{roughness:1})});
  K.info.paid=paid;K.info.guest=guest;
