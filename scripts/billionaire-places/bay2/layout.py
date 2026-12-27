@@ -8,8 +8,8 @@ def smooth(ls,step,k):
     n=int(ls.length/step);a=np.array([ls.interpolate(i*ls.length/n).coords[0] for i in range(n)])
     for _ in range(k):a=(np.roll(a,1,0)+2*a+np.roll(a,-1,0))/4
     return a
-# One long lake with boat channels off both sides. Channel 68 m, lot 46 m, street strip 16 m, lot 46 m: 176 m repeats.
-MOD=176;HW=34;dx=lambda z:18*math.sin(z/105)
+# One long lake with boat channels off both sides. Channel 74 m (13 m of that is sand on each side), lot 43 m, street strip 16 m, lot 43 m: 176 m repeats.
+MOD=176;HW=37;dx=lambda z:18*math.sin(z/105)
 vert=lambda x,a,b:LineString([(x+dx(z),z) for z in np.linspace(a,b,max(2,int(abs(b-a)/8)))])
 NTOP=LineString([(1172,-784),(-430,-784),(-520,-772),(-600,-752),(-700,-770),(-800,-790),(-930,-790),(-1030,-745),(-1085,-660)])
 SBOT=LineString([(1114,462),(240,466),(120,436),(20,372),(-60,280),(-108,170),(-122,60)])
@@ -23,10 +23,10 @@ nst=[1114,762,586,410,306]+[130-MOD*k for k in range(7)]
 sst=[938-MOD*k for k in range(6)]+[-118]
 lake=Polygon([(1080,LN),(1068,-270),(1050,-205),(1060+dx(LS),LS),(-172,LS),(-178,-60),(-184,60),(-200,180),(-292,180),(-282,60),(-268,-60),(-290,-110)]+[F(740,633),F(660,625),F(520,615),F(378,632),F(362,597),(-1120,-262),(-1050,-300),(-1000,LN)])
 # the harbor in the northeast corner, with restaurants on its north and east sides
-harbor=Polygon([(816+dx(z),z) for z in range(-672,-300,12)]+[(816,-300),(1080,-300),(1080,-672)])
+harbor=Polygon([(813+dx(z),z) for z in range(-672,-300,12)]+[(813,-300),(1080,-300),(1080,-672)])
 can=[lake,harbor,box(228,-395,500,LN+5)]
-for x in north:can.append(vert(x,zc(NTOP,x)+54+HW,LN+20).buffer(HW))
-for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30))-54-HW).buffer(HW))
+for x in north:can.append(vert(x,zc(NTOP,x)+51+HW,LN+20).buffer(HW))
+for x in south:can.append(vert(x,LS-20,min(zc(SBOT,x),zc(SBOT,x+30),zc(SBOT,x-30))-51-HW).buffer(HW))
 w=unary_union(can).buffer(16).buffer(-16);w=w.buffer(-12).buffer(12);w=max(getattr(w,'geoms',[w]),key=lambda g:g.area)
 w=Polygon(smooth(w.exterior,5,4)).buffer(0);w00=lake.area
 REG=Polygon([(-1210,-170),(-1210,-560),(-1118,-780),(-1040,-845),(-800,-862),(-790,-858),(-600,-808),(-430,-836),(-400,-842),(1190,-842),(1190,620),(1100,560),(991,545),(843,524),(673,567),(376,567),(143,503),(15,429),(-69,302),(-204,186),(-184,60),(-176,-60),(-168,-152),(-300,-190)])
@@ -51,7 +51,7 @@ def rect(p,n,W,D):
 def free(r):return all(not r.intersects(o) or r.intersection(o).area<4 for o in homes)
 drives=[]
 def tryadd(p,n,W,D,front):
-    if front:return any(try1(p,n,W,d,True) for d in(46,42))
+    if front:return any(try1(p,n,W,d,True) for d in(43,40))
     return any(try1((p[0]+n[0]*(D-d),p[1]+n[1]*(D-d)),n,W,d,False) for d in(44,42.6))
 def try1(p,n,W,D,front):
     r,q=rect(p,n,W,D)
@@ -74,7 +74,7 @@ while s<E.length:
     a=E.interpolate((s-15)%E.length);b=E.interpolate((s+15)%E.length);m=E.interpolate(s%E.length);d=(b.x-a.x,b.y-a.y);L=math.hypot(*d);n=(d[1]/L,-d[0]/L)
     if w.contains(Point(m.x+n[0]*8,m.y+n[1]*8)):n=(-n[0],-n[1])
     off=max(0,max((( E.interpolate((s+k)%E.length).x-m.x)*n[0]+(E.interpolate((s+k)%E.length).y-m.y)*n[1]) for k in range(-17,18,2)))
-    s+=W if tryadd((m.x+n[0]*min(off,3),m.y+n[1]*min(off,3)),n,W,46,True) else 1
+    s+=W if tryadd((m.x+n[0]*min(off,3),m.y+n[1]*min(off,3)),n,W,43,True) else 1
 nf=len(lots)
 # second row, across the street, 36 by 44
 for l in st:
