@@ -5,15 +5,10 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-26T16:50Z",
- "lastSuccess": "2026-12-25T17:41Z",
- "ok": false,
- "errors": {
-  "senate": [
-   "session 1: fetch failed: https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_1.xml (HTTP Error 403: Forbidden)",
-   "session 2: fetch failed: https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.xml (HTTP Error 403: Forbidden)"
-  ]
- },
+ "lastAttempt": "2026-12-27T17:22Z",
+ "lastSuccess": "2026-12-27T17:22Z",
+ "ok": true,
+ "errors": {},
  "warnings": {},
  "counts": {
   "bills": 573,
@@ -235,7 +230,6 @@
    "hr8884",
    "hr4219",
    "hr3276",
-   "s4668",
    "hr2978",
    "hr8278",
    "hr4646",
