@@ -14,13 +14,18 @@ R=lambda c:[[round(x,1),round(y,1)] for x,y in c]
 def off(c,d): # same side everywhere: opposite the street lamps
     c=np.array(c,float);l=LineString(c);n=int(l.length/8)+1;p=np.array([l.interpolate(i*l.length/n).coords[0] for i in range(n+1)]);t=np.gradient(p,axis=0);t/=np.linalg.norm(t,axis=1)[:,None]
     return [tuple(q) for q in p+np.stack([t[:,1],-t[:,0]],1)*d]
+# the two homes on the bay end share the last stretch of their private lane
+_a=[l for l in L['lots'] if l[3] and abs(l[0]-18)<14 and abs(l[1]-125)<16];_b=[l for l in L['lots'] if not l[3] and 0<l[0]<60 and 130<l[1]<190]
+if _a and _b:_b[0][6],_b[0][7]=_a[0][6],_a[0][7]
 s=L['streets'];nt=off(s[0],6);we=off(s[20],6);r1=off(s[26],5.7);sb=off(s[1],6);ea=off([(1211,-784),(1211,s[2][-1][1])],-6.2)
 WL,EL=(-303,101),(-181,99)
-r1=[p for p in r1 if not(p[0]>-352 and p[1]>62)]
-paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],[r1[-1],(-346,72),(-333,97),(-318,101),WL],r1,we,nt]
+# the trail crosses the road at the left-hand bend, then stays inside the road loop around to the far end by the homes
+ri=off(s[26],-6.6);r1=[p for p in r1 if p[0]<-697];ri=[p for p in ri if p[0]>-691 and not(p[1]>44)]
+L['cross']=[[-694,-120.5,round(math.pi/2,3)],[-355,68,round(math.atan2(18,14),3)]]
+paths=[ea,[p for p in sb if not(p[0]<-60 and p[1]<104)]+[(-140,96),EL],[ri[-1],(-354,53),(-361,60),(-349,77),(-334,96),(-318,101),WL],r1+ri,we,nt]
 L['loop']=[R(LineString(p).simplify(.25).coords) for p in paths];L['foot']=[list(WL),list(EL)]
 tot=sum(LineString(p).length for p in paths)+math.dist(WL,EL)
-L['spur']=[R(p) for p in [[(822,-778),(822,-664)],[(-505,-105),(-505,-92)]]]
+L['spur']=[R(p) for p in [[(862,-778),(862,-664)]]]
 L['miles']=round(tot/1609.34,1)
 # the corner by the boat entrance: build it out to a rock bank so raw ground does not poke up there
 INS=Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0);Z=Polygon(L['zone']).buffer(0);O=Polygon(L['out']).buffer(0)
@@ -79,4 +84,12 @@ L['cw']=[c for c in L['cw'] if math.dist(c,L['pump'])>34]
 LP=unary_union([LineString(p).buffer(1.5) for p in L['loop']]);print('loop miles',tot/1609.34,'outside site m2',round(LP.difference(S).area),'in water',round(LP.intersection(w).area),'on lots',round(LP.intersection(U).area),'past line',round(LP.difference(Polygon(list(SHL.coords)+[(1400,760),(1400,-1400),(-1000,-1400)]).buffer(0)).area),'bridge to line',round(LineString([WL,EL]).distance(SHL),1))
 bad=LP.difference(S);print('out at',[ [round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bad,'geoms',[bad]) if q.area>1]);ww=LP.intersection(w);print('water at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(ww,'geoms',[ww]) if q.area>1]);bl=LP.intersection(U);print('lots at',[[round(c) for c in q.centroid.coords[0]]+[round(q.area)] for q in getattr(bl,'geoms',[bl]) if q.area>2][:20])
 print('homes',len(L['lots']),'front',sum(l[3] for l in L['lots']),'cove',sum(1 for l in L['lots'] if l[3] and l[0]<-770 and l[1]<-345),'dead ends',len(bub),bub,'rope',L['rope'])
+# cottonwoods kept around the bay end and the footbridge corner, wherever the aerial photo shows woods and nothing is built
+import random;random.seed(9);wd=np.load(sys.argv[3] if len(sys.argv)>3 else 'plan/wood.npy');NO=unary_union([U.buffer(2),w.buffer(18),LP.buffer(5)]+[LineString(r).buffer(10) for r in s]+[LineString([(l[0]+(math.cos(l[2])*l[4]*9.5+math.sin(l[2])*(l[5]-1)),l[1]+(-math.sin(l[2])*l[4]*9.5+math.cos(l[2])*(l[5]-1))),(l[6],l[7])]).buffer(5) for l in L['lots']])
+big=[]
+for _ in range(9000):
+    x,z=random.uniform(-190,110),random.uniform(60,360);i,j=int((z+1497.6)/2.12122),int((x+1978.4)/2.12122);p=Point(x,z)
+    if len(big)>=26 or not S.buffer(-3).contains(p) or NO.contains(p) or any(math.dist(b,(x,z))<11 for b in big):continue
+    if wd[i,j]>0 or random.random()<.03:big.append([round(x),round(z)])
+L['big']=big;print('cottonwoods kept',len(big))
 json.dump(L,open(sys.argv[2],'w'),separators=(',',':'))
