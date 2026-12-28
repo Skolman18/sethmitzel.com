@@ -65,4 +65,5 @@ Read this first when picking the work up again.
 
 - Layout: compare collision every 5 m over the whole map and every 20 cm in the rooms, ground heights, rooms, people, parked cars and buttons against the backup branch.
 - Boats: board 150 of the 886 and see that each gets away.
+- Reduce Motion: test with it on too. Seth’s Mac has it on, and nothing in the game may depend on it.
 - Play: buy something, fish, drive, crash, get in and out, on a wide screen and a phone.
