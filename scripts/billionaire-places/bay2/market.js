@@ -450,13 +450,24 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
   });
   let ready = false;
   const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms,zone);
-  function install() {
-    const trimBatches = new Map(),
+  async function install() {
+    let t = performance.now();
+    // a few products at a time, so the picture never waits for the shelves
+    const rest = async () => {
+      if (performance.now() - t < 4) return;
+      await new Promise((f) => setTimeout(f, 10));
+      t = performance.now();
+    };
+    const made = [],
+      trimBatches = new Map(),
       o = new T.Object3D();
     for (const [i, list] of stock) {
+      await rest();
       const m = new T.InstancedMesh(...fewer(packageModel(i)), list.length);
       m.userData.keep = 1;
       m.name = name(i);
+      m.visible = false;
+      made.push(m);
       G.add(m);
       list.forEach((unit, j) => {
         const { x, y, z, ry } = unit;
@@ -482,12 +493,15 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
       });
     }
     for (const [kind, entries] of trimBatches) {
+      await rest();
       const m = new T.InstancedMesh(
         trimShape(kind),
         new T.MeshStandardMaterial({ emissive: 0x121212, roughness: 0.34 }),
         entries.length,
       );
       m.userData.keep = 1;
+      m.visible = false;
+      made.push(m);
       G.add(m);
       entries.forEach(([matrix, color, unit], j) => {
         m.setMatrixAt(j, matrix);
@@ -501,21 +515,24 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
         if (m.emissiveIntensity === 0.36) m.emissiveIntensity = 0.07;
     });
     lightAll(G);
+    for (const m of made) {
+      m.visible = true;
+      window.WORLD?.pool?.single?.(m);
+    }
     ready = true;
   }
-  let started = false;
+  let started = null;
+  const begin = () =>
+    (started ??= loadPackages()
+      .then(install)
+      .catch((error) => {
+        console.error(error);
+        ready = "failed";
+      }));
   return {
-    bag:api.bag,tap: api.tap,
+    begin,bag:api.bag,tap: api.tap,
     update(u, v, dt) {
-      if (!started && Math.abs(u) < 36 && Math.abs(v) < 36) {
-        started = true;
-        loadPackages()
-          .then(install)
-          .catch((error) => {
-            console.error(error);
-            ready = "failed";
-          });
-      }
+      if (Math.abs(u) < 36 && Math.abs(v) < 36) begin();
       api.update(u, v, dt);
     },
   };
