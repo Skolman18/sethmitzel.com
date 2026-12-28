@@ -61,3 +61,5 @@ Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body a
 `billionaire-list/bay2/storefronts.js`, `interiors.js` and the pictures beside them are plain files loaded before `bay2.js`. The source calls them through `window.harborStores`, `subShop`, `fishFacade`, `fishRoom`, `cornerWindow`, `storeArt` and `stockRooms`. Always change the source and rebuild; an edit made only in the built `bay2.js` is lost on the next build.
 
 `tackle.js` is the fishing rod and line: the blank bends toward the pull of the line, and the line is a chain of points with weight, slack, drag and a light breeze.
+
+Keeping it fast: shadows are drawn once and kept (`SHADE()` in `viewer.js` asks for a fresh set; call it after changing anything that casts one). `pack()` in `bay2/split.js` joins small still pieces, `freeze()` stops still branches from being recalculated (anything that moves needs `userData.move=1`), and from high up `fuse()` draws all pieces of a kind together. `bay2/look/look.js` caps the picture at about 3.2 million pixels and trades sharpness for speed only when a computer falls behind.
