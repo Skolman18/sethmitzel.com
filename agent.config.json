@@ -1,0 +1,52 @@
+{
+  "name": "sethmitzel.com",
+  "tasks": ".tasks",
+  "sync": "overlap",
+  "pages": true,
+  "records": false,
+  "publish": "This site goes live the moment something is merged to `main`.",
+  "private": "passwords, keys, landowners' names, parcel numbers, street addresses, or details about living relatives",
+  "checks": [
+    {"name": "Sibley Bay build", "run": "node scripts/billionaire-places/check-build.mjs", "when": ["scripts/billionaire-places/**", "billionaire-list/bay2/**"]},
+    {"name": "Casino", "run": "node casino/tests/run-tests.mjs", "when": ["casino/**"]},
+    {"name": "Elf Defense", "run": "node elf-defense/tests/run-tests.mjs", "when": ["elf-defense/**"]},
+    {"name": "Book Club", "run": "node book-club/tests/run-tests.mjs", "when": ["book-club/**", "supabase/functions/book-club-ai/**"]},
+    {"name": "NFL Multiverse", "run": "for t in nfl-multiverse/*.test.mjs; do node \"$t\" || exit 1; done", "when": ["nfl-multiverse/*.*js"]},
+    {"name": "Congress", "run": "python3 scripts/tests/test_congress.py", "when": ["scripts/congress*.py", "scripts/update_congress.py", "scripts/build_congress_pages.py", "scripts/tests/**"]},
+    {"name": "Mortgage", "run": "cd mortgage && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm test", "when": ["mortgage/**"]}
+  ],
+  "sensitive": [
+    ["accounts and the database", ["sql/**", "supabase/**", "mortgage/supabase/**", "mortgage/src/components/auth/**"]],
+    ["polls and the petition", ["polls/**", "cfb-reform/js/petition.js", "cfb-reform/admin.html"]],
+    ["sales tax answers", ["receipt-scanner/**", "tax/**"]],
+    ["the family tree and privacy pages", ["family-tree/**", "privacy.html", "cfb-reform/privacy.html"]]
+  ],
+  "generated": [
+    {"files": ["billionaire-list/bay2/bay2.js", "billionaire-list/bay2/work.js"], "build": "node scripts/billionaire-places/check-build.mjs --write"}
+  ],
+  "automated": [
+    "nfl-2026.json",
+    "nfl-2026-stats.json",
+    "nfl-2026-roster.json",
+    "nfl-box-templates.json",
+    "nfl-player-ratings.json",
+    "coaching-staffs.json",
+    "coaching-history.json",
+    "coaching-cfb-logos.json",
+    "scripts/coaching-staffs/cfb/**",
+    "scripts/coaching-staffs/bios/**",
+    "scripts/coaching-staffs/*-cache.json",
+    "scripts/coaching-staffs/last-run.txt",
+    "congress/**",
+    "assets/congress-photos/**",
+    "videos.json",
+    "shot-*.png",
+    "nfl-multiverse/*.json",
+    
+    
+    "nfl-multiverse/snapshots/**"
+  ],
+  "allow": [
+    {"kind": "Google API key", "files": ["billionaire-list/**", "scripts/billionaire-*/**"]}
+  ]
+}

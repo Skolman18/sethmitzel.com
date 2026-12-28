@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a commit that holds a secret or what looks like a taxpayer record.
+exec node "$(git rev-parse --show-toplevel)/scripts/agent/agent.mjs" hook-pre-commit

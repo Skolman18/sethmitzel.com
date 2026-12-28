@@ -1,0 +1,27 @@
+# Progress
+
+<!-- Generated from the task files by `node scripts/agent/agent.mjs`. Don't edit by hand. -->
+
+## Completed
+
+None.
+
+## In progress
+
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-001](.tasks/T-001.md) | Shared workflow for several AI tools | advanced |  |
+
+## Ready
+
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-002](.tasks/T-002.md) | Decide what to do with the four open pull requests | intermediate |  |
+| [T-003](.tasks/T-003.md) | Sibley Bay: vehicles (step 7 of the remaster) | advanced |  |
+| [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
+| [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
+| [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
+
+## Blocked
+
+None.
