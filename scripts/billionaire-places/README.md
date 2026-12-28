@@ -55,3 +55,5 @@ Yards: `HIT` in `bay2/scene.js` holds the true outline of every bay home, garage
 
 South Washington: `bay2/road.js` sets its center, width and height (four lanes from the Burleigh roundabout to the harbor). Rooms: `bay2/inside.js` builds the inside of the market and the seven restaurants, and `room`/`shell` in `bay2/scene.js` cut their walls. Fishing: `fish.js`.
 Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body and bends it along a backbone every frame.
+
+`billionaire-list/bay2/storefronts.js`, `interiors.js` and the pictures beside them are plain files loaded before `bay2.js`. The source calls them through `window.harborStores`, `subShop`, `fishFacade`, `fishRoom`, `cornerWindow`, `storeArt` and `stockRooms`. Always change the source and rebuild; an edit made only in the built `bay2.js` is lost on the next build.

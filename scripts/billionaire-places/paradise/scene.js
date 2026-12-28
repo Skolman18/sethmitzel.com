@@ -98,17 +98,17 @@ export function build(renderer){reseed(91);
  site('o10',()=>{
   // Old 10 Bar and Grill, on the 70,000 sq ft lot at Burleigh Avenue and Rutland Drive shown in the sales brochure. The building is a guess
   {const h=base(1406,-2414),x0=1284,x1=1329.2,z0=-2435.3,z1=-2411.1,cx=(x0+x1)/2,cz=(z0+z1)/2,w=x1-x0,d=z1-z0,Bx=(m,x,y,z,a,e,c,t=0)=>box(m,x,h+y,z,a,e,c,0,t);
-   Bx('stone',cx,-.9,cz,w+.3,1.8,d+.3,3);Bx('dkbrick',cx,.9,cz,w,4.3,d,3);Bx('dark',cx,5.2,cz,w+.7,.5,d+.7);Bx('roof',cx,5.7,cz,w-.8,.1,d-.8);
-   Bx('wood',x0+7,0,cz+2,14.6,7.3,d-3.4,3);Bx('dark',x0+7,7.3,cz+2,15.6,.4,d-2.4);Bx('wood',1312,0,z1+.5,8,6.6,1.6,3);Bx('dark',1312,6.6,z1+.4,9,.35,2.6);
-   K.wall(x0-.36,h+.5,cz+1,14.5,3.3,'x',2.4);for(const[x,n]of[[1290.5,9],[1301.5,9],[1322.5,9]])K.wall(x,h+.7,z1+.12,n,2.9,'z',2.2);for(const x of[1292,1304,1316])K.wall(x,h+1.2,z0-.12,6,2.2,'z',2);K.wall(1312,h+.1,z1+1.35,3.8,2.9,'z',1.3);for(const x of[1290.5,1301.5,1322.5])Bx('rust',x,3.75,z1+.9,9.6,.12,1.7);Bx('rust',x0-1,4,cz+1,1.7,.12,15);
+   Bx('dkbrick',cx,0,z0+3,w,5.2,6,3);Bx('dkbrick',1289.5,0,cz,11,5.2,d,3);Bx('dark',cx,5.2,cz,w+.7,.5,d+.7);Bx('roof',cx,5.7,cz,w-.8,.1,d-.8);
+   Bx('wood',x0+5.3,0,cz+2,11.2,7.3,d-3.4,3);Bx('dark',x0+7,7.3,cz+2,15.6,.4,d-2.4);Bx('wood',1312,3.54,z1+.5,8,3.06,1.6,3);Bx('wood',1308.32,0,z1+.5,.64,3.55,1.6,3);Bx('wood',1315.68,0,z1+.5,.64,3.55,1.6,3);Bx('dark',1312,6.6,z1+.4,9,.35,2.6);
+   K.wall(x0-.36,h+.5,cz+1,14.5,3.3,'x',2.4);K.wall(1289.5,h+.7,z1+.12,8.8,2.9,'z',2.2);for(const x of[1292,1304,1316])K.wall(x,h+1.2,z0-.12,6,2.2,'z',2);for(const x of[1290.5,1301.5,1322.5])Bx('rust',x,3.75,z1+.9,9.6,.12,1.7);Bx('rust',x0-1,4,cz+1,1.7,.12,15);
    for(const x of[1299,1309,1319])Bx('steel',x,5.8,cz-3,2.8,1.5,2.2);
-   board('OLD 10',7.4,1.75,x0-.42,h+5.75,cz+2,-Math.PI/2,'#f6e3b0','#7c1f1f');board('BAR & GRILL',7.4,.85,x0-.42,h+4.45,cz+2,-Math.PI/2,'#f6e3b0','#26292d');board('OLD 10 BAR & GRILL',7.6,1.1,1312,h+5.1,z1+1.34,0,'#f6e3b0','#7c1f1f');
+   board({file:'old'},3.05,3.28,x0-.42,h+5.69,cz+2,-Math.PI/2);board({file:'old'},3.02,3.25,1312,h+4.86,z1+1.36,0);
    // patio on the Washington Street side
    const px0=1271,px1=1283.4,pz0=-2434.4,pz1=-2411.6;for(const[x,z,a,c]of[[px0,(pz0+pz1)/2,.1,pz1-pz0],[(px0+px1)/2,pz0,px1-px0,.1],[1274.4,pz1,6.8,.1]]){Bx('dark',x,1,z,a+.06,.09,c+.06);const n=Math.round(Math.max(a,c)/1.5);for(let i=0;i<=n;i++)Bx('dark',x+(a>c?-a/2+i*a/n:0),0,z+(c>a?-c/2+i*c/n:0),.07,1.05,.07)}
    for(let i=0;i<2;i++)for(let j=0;j<4;j++)K.umb(1274.4+i*5.4,-2431+j*5.6,j%2?'rust':'navy',h);
    for(const z of[pz0+.4,-2423,pz1-.4]){Bx('wood',px0+.3,0,z,.2,4.2,.2);K.strand(new T.Vector3(px0+.3,h+4.2,z),new T.Vector3(x0-.3,h+4.7,z),.5)}
    K.crowd(small?14:30,px0+.8,px1-.6,pz0+.8,pz1-.8,h);K.crowd(7,1306,1318,z1+2.6,z1+4,h);
-   {const x=1337,z=-2446.5,g=base(x+100,z+3);box('stone',x,g-.5,z,5.6,1.5,.9,-.785,3);box('dark',x,g+1,z,5.2,1.9,.5,-.785);for(const r of[-.785,-.785+Math.PI])board('OLD 10 BAR & GRILL',4.8,1.1,x+Math.sin(r)*.28,g+1.95,z+Math.cos(r)*.28,r,'#f6e3b0','#7c1f1f')}}
+   {const x=1337,z=-2446.5,g=base(x+100,z+3);box('stone',x,g-.5,z,5.6,1.5,.9,-.785,3);box('dark',x,g+1,z,5.2,1.9,.5,-.785);for(const r of[-.785,-.785+Math.PI])board({file:'old'},1.73,1.86,x+Math.sin(r)*.28,g+1.95,z+Math.cos(r)*.28,r)}}
  });
  K.info={homes:P.homes.length,twins:P.twins.length*2,buildings:P.big.length,trees:TR.flat().length};
  let DT=null;const detail=v=>{if(!DT){DT=new T.Group();const mk=c=>K.grain(K.std(c,{roughness:.95,side:2})),cut=P=>{const o=[];let r=[];for(const q of P){if(inside(...q))r.push(q);else{if(r.length>1)o.push(r);r=[]}}if(r.length>1)o.push(r);return o},ribbon=(P,w,y,m,off=0)=>cut(P).forEach(P=>{const v=[],ix=[];P.forEach((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,nz=(b[0]-a[0])/l;for(const o of[off-w/2,off+w/2]){const x=q[0]+nx*o,z=q[1]+nz*o;v.push(x,base(x,z)+y,z)}if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);const o=new T.Mesh(g,m);o.receiveShadow=true;DT.add(o)});
@@ -116,6 +116,7 @@ export function build(renderer){reseed(91);
    P.trail.forEach(p=>{const c=new T.CatmullRomCurve3(p.map(q=>new T.Vector3(q[0],0,q[1])),false,'centripetal').getPoints(120).map(v=>[v.x,v.z]);ribbon(c,2.9,.016,mk('#cac3b2'))});K.root.add(DT)}DT.visible=v};
  // the true outline of each home, so you can walk between them. Bigger buildings use the plan's footprints
  const OUT4=[[-7.4,6.8,-6.4,5.55],[-6.3,6.6,-6.1,5.45],[-6.5,7,-6.3,5.55],[-6.8,6.3,-6.4,5.4],[-7.3,7.3,-6.7,3.75]],HG=new Map();homes.forEach(l=>{const o=OUT4[l.t],e=[l.x,l.z,Math.cos(l.ry),Math.sin(l.ry),(l.flip?-o[1]:o[0])*SC,(l.flip?-o[0]:o[1])*SC,o[2]*SC,o[3]*SC];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=(Math.floor(l.x/24)+a)*4096+Math.floor(l.z/24)+b;HG.has(k)?HG.get(k).push(e):HG.set(k,[e])}});
- const hit=(x,z)=>{let by=false;for(const r of HG.get(Math.floor(x/24)*4096+Math.floor(z/24))||[]){const X=x-r[0],Q=z-r[1],u=X*r[2]-Q*r[3],v=X*r[3]+Q*r[2];if(u>r[4]&&u<r[5]&&v>r[6]&&v<r[7])return true;if(u>r[4]-3&&u<r[5]+3&&v>r[6]-3&&v<r[7]+7)by=true}return !by&&roof(x,z)>0};
+ const hit=(x,z)=>{if(x>=1395&&x<=1429&&z>=-2426.1&&z<=-2407.85)return false; // the open dining room in Old 10
+ let by=false;for(const r of HG.get(Math.floor(x/24)*4096+Math.floor(z/24))||[]){const X=x-r[0],Q=z-r[1],u=X*r[2]-Q*r[3],v=X*r[3]+Q*r[2];if(u>r[4]&&u<r[5]&&v>r[6]&&v<r[7])return true;if(u>r[4]-3&&u<r[5]+3&&v>r[6]-3&&v<r[7]+7)by=true}return !by&&roof(x,z)>0};
  const at=(x,z,y)=>{if(!inside(x,z))return undefined;const h=H(x,z);return h<WL+.15?null:Math.abs(h-y)<2.6?h:null};
  return{mats:K.mats,root:K.root,groups:K.groups,info:K.info,step:K.step,walk:{at,detail,solid:hit,P,LAKE,CARS:cars.map(c=>[c[0],c[2],c[3]])}}}
