@@ -1,29 +1,27 @@
 import * as T from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
-// Wheelbase, front overhang, windscreen rake adjustment, rear pillar adjustment,
-// upper cabin width factor and hood crown offset, in metres except the width factor.
-// Profiles approximate the selected trims. Keep the panel animation pivots in the same space.
+// Axle spacing and front overhang in metres, for wheel centres and damage anchors.
 const profiles = {
-  cyber: [3.635, 0.935, 0, 0, 1, 0],
-  charger: [3.052, 0.96, 0.05, -0.09, 0.99, 0.026],
-  f150: [3.694, 0.96, -0.045, 0.06, 1, 0.035],
-  f250: [4.064, 0.98, -0.1, -0.015, 1.025, 0.066],
-  silver: [3.744, 0.97, -0.075, 0.075, 1.013, 0.048],
-  colorado: [3.337, 0.88, 0.065, -0.055, 0.974, -0.033],
-  malibu: [2.83, 0.99, 0.1, -0.13, 0.959, -0.032],
-  honda: [2.891, 0.98, -0.12, 0.17, 1.027, 0.05],
-  tesla: [2.96, 0.96, 0.04, -0.16, 0.966, -0.057],
-  lambo: [2.62, 1.01, -0.105, -0.09, 0.94, -0.063],
-  kia: [2.815, 0.93, -0.045, 0.08, 1.012, 0.018],
-  tundra: [3.701, 1.01, 0.06, 0.015, 0.977, 0.057],
-  runner: [2.85, 0.95, -0.088, 0.08, 1.015, 0.041],
-  deville: [2.934, 1.046, -0.1, 0.07, 1.01, 0.022],
-  escalade: [3.071, 0.975, -0.14, 0.135, 1.029, 0.078],
-  explorer: [3.025, 0.88, 0.09, -0.165, 0.981, -0.038],
-  grandam: [2.72, 0.99, 0.08, -0.025, 0.986, -0.048],
-  ram: [3.672, 0.98, 0.11, 0.02, 0.97, 0.067],
-  subaru: [2.745, 0.98, 0.12, -0.11, 0.975, -0.052],
+  cyber: [3.635, 0.935],
+  charger: [3.052, 0.96],
+  f150: [3.694, 0.96],
+  f250: [4.064, 0.98],
+  silver: [3.744, 0.97],
+  colorado: [3.337, 0.88],
+  malibu: [2.83, 0.99],
+  honda: [2.891, 0.98],
+  tesla: [2.96, 0.96],
+  lambo: [2.62, 1.01],
+  kia: [2.815, 0.93],
+  tundra: [3.701, 1.01],
+  runner: [2.85, 0.95],
+  deville: [2.934, 1.046],
+  escalade: [3.071, 0.975],
+  explorer: [3.025, 0.88],
+  grandam: [2.72, 0.99],
+  ram: [3.672, 0.98],
+  subaru: [2.745, 0.98],
 };
 export function anchor(n, k) {
   const [span, over] = profiles[n],
@@ -39,35 +37,6 @@ export function anchor(n, k) {
   k.dr = k.dr.map(shift);
   k.mir[2] = shift(k.mir[2]);
   k.hood = k.hood.map((v, i) => (i === 2 ? v : shift(v)));
-  return shift;
-}
-export function sculpt(body, k, n, shift) {
-  const [, , front, rear, taper, crown] = profiles[n],
-    { position: p, id } = body.attributes;
-  const smooth = T.MathUtils.smoothstep;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i),
-      y = p.getY(i),
-      v = y / k.roof;
-    let vScaled = y,
-      z = shift(p.getZ(i));
-    // Recess the donor's grille and lamp inserts inside the new nose.
-    if (id.getX(i) === 5) {
-      if (k.tail === "gate") vScaled = y * 0.916;
-      z -= 0.075 * Math.pow(Math.abs(x) / k.w, 2);
-    }
-    if (z < -k.l + 0.08 && [2, 6].includes(id.getX(i)))
-      z = Math.max(z, -k.l + 0.065);
-    const roof = smooth(v, 0.66, 0.99),
-      hood = smooth(v, 0.29, 0.64) * (1 - smooth(z, -k.l + 0.43, -0.66));
-    p.setXYZ(
-      i,
-      x * (1 + (taper - 1) * roof),
-      vScaled + crown * hood * (1 - 0.65 * (x / k.w) ** 2),
-      z + roof * T.MathUtils.lerp(front, rear, smooth(z, -0.47, 0.84)),
-    );
-  }
-  body.computeVertexNormals();
 }
 // Grille aperture width, centre height, height, lower/upper width ratio, corner cut,
 // horizontal slat count (negative for vertical ribs), headlamp rise, light depth.
@@ -84,7 +53,7 @@ const faces = {
   explorer: [1.16, 0.469, 0.185, 0.82, 0.046, 4, 0.036, 0.31],
   escalade: [1.34, 0.47, 0.32, 0.86, 0.068, 7, 0.005, 0.16],
   subaru: [1.03, 0.443, 0.19, 0.74, 0.05, 3, 0.034, 0.34],
-  charger: [1.52, 0.494, 0.119, 1.03, 0.04, 1, 0.026, 0.56],
+  charger: [1.17, 0.494, 0.119, 1.03, 0.04, 1, 0.026, 0.56],
   deville: [0.912, 0.494, 0.207, 0.87, 0.04, -16, 0, 0.57],
   malibu: [1.084, 0.395, 0.206, 0.76, 0.052, 4, 0.06, 0.27],
   grandam: [0.81, 0.441, 0.105, 0.82, 0.035, 2, 0.05, 0.57],
@@ -141,6 +110,15 @@ export function fascia(n, k, bar, finish) {
       3,
     );
   }
+  if (k.tail === "gate") {
+    // Below the lights, extend the bumper across both fenders.
+    const c = ["f250", "silver", "ram"].includes(n) ? silver : "#252830";
+    bar(c, c === silver ? 3 : 2, 0, 0.451, -L - 0.031, 1.63, 0.132, 0.112);
+    for (const s of [-1, 1]) {
+      bar(dark, 2, s * 0.706, 0.457, -L - 0.065, 0.195, 0.089, 0.102);
+      bar(ice, 6, s * 0.706, 0.457, -L - 0.121, 0.141, 0.033, 0.015);
+    }
+  }
   if (A) {
     const frame = (v) => {
       let a = A + v,
@@ -166,6 +144,19 @@ export function fascia(n, k, bar, finish) {
       0.118,
     );
     panel(dark, 2, frame(0));
+    if (k.tail !== "deck")
+      for (let j = -9; j <= 9; j++) {
+        bar(
+          "#292d31",
+          2,
+          j * 0.093 * Math.min(A, B),
+          M,
+          F - 0.004,
+          0.008,
+          h - 0.055,
+          0.01,
+        );
+      }
     for (let i = 1; i <= Math.abs(ribs); i++) {
       const f = i / (1 + Math.abs(ribs)),
         vert = ribs < 0;
@@ -272,8 +263,7 @@ export function fascia(n, k, bar, finish) {
     }
     if (n === "charger" || n === "tesla")
       lamp(u + 0.022, y + t * 0.3, u + 0.11, y - 0.035);
-    if (n === "charger")
-      stripe(red, 5, s * 0.83, 0.823, s * 0.83, 0.944, 0.032, L + 0.018, 12);
+
     if (n !== "tesla" && n !== "lambo") {
       bar("#434448", 2, s * 0.67, H * 0.184, L - 0.231, 0.092, 0.089, 0.348, 4);
       const p = s * 0.67;

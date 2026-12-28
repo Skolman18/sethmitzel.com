@@ -1,4 +1,5 @@
-import { anchor, sculpt, fascia } from "./coachwork.js";
+import { bodywork } from "./bodywork.js";
+import { anchor, fascia } from "./coachwork.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 // Key, garage label, shared chassis, relative frequency, length, width, height.
@@ -53,7 +54,7 @@ export function configure(kinds) {
       m: Math.round(b.m * x * y * z),
       stretch: [x, y, z],
     };
-    kinds[n].mapZ = anchor(n, kinds[n]);
+    anchor(n, kinds[n]);
   }
 }
 // Keep the crash system's original panel IDs on each new trim piece.
@@ -184,8 +185,15 @@ export function customize(g, kinds) {
         q.computeVertexNormals();
         finish(q, col, id, part);
       }
-      bar(black, 2, 0, 0.49, 0, 1.84, 0.27, 5.45, 0);
-      bar("#ffffff", 0, 0, 0.835, 0, 1.93, 0.5, 5.62, 0);
+      bar(black, 2, 0, 0.49, 0, 1.38, 0.27, 5.45, 0);
+      bar("#ffffff", 0, 0, 0.835, 0, 1.39, 0.5, 5.62, 0);
+      bar("#ffffff", 0, 0, 0.844, -2.795, 1.93, 0.38, 0.05, 3);
+      bar(black, 2, 0, 0.432, -2.75, 1.8, 0.153, 0.13, 3);
+      bar(black, 2, 0, 0.502, 0, 1.34, 0.246, 5.46, 0);
+      for (const j of [-1, 1]) {
+        bar(led, 6, j * 0.723, 0.564, -2.86, 0.246, 0.038, 0.021, 3);
+        bar(black, 2, j * 0.963, 0.46, 0, 0.112, 0.243, 2.61, 0);
+      }
       for (const s of [-1, 1]) {
         const side = (a, b, c, d, id, part, col) =>
           quad(
@@ -194,15 +202,22 @@ export function customize(g, kinds) {
             part,
             col,
           );
-        side(
-          [-2.82, 0.58, 0.96],
-          [-2.82, 1.04, 0.96],
-          [2.82, 1.28, 0.96],
-          [2.82, 0.56, 0.96],
-          0,
-          0,
-          "#ffffff",
-        );
+        // Leave actual wheel openings behind the angular arch trim.
+        const contour = [[-2.82, 0.56]];
+        for (const z of [k.f, k.b])
+          contour.push(
+            [z - 0.55, 0.56],
+            [z - 0.302, 0.902],
+            [z + 0.302, 0.902],
+            [z + 0.55, 0.56],
+          );
+        contour.push([2.82, 0.56]);
+        for (let j = 1; j < contour.length; j++) {
+          const [a, h] = contour[j - 1],
+            [b, t] = contour[j];
+          const top = (z) => [z, 1.04 + (0.24 * (z + 2.82)) / 5.64, 0.96];
+          side([a, h, 0.96], top(a), top(b), [b, t, 0.96], 0, 0, "#ffffff");
+        }
         side(
           [-2.75, 1.04, 0.96],
           [-0.28, H, 0.8],
@@ -239,6 +254,15 @@ export function customize(g, kinds) {
           }
           bar(black, 2, s * 0.989, 0.878, axle, 0.117, 0.1, 0.63, 0);
         }
+        for (const z of [k.f, k.b])
+          finish(
+            new T.CylinderGeometry(0.46, 0.46, 0.042, 14)
+              .rotateZ(Math.PI / 2)
+              .translate(s * 0.735, k.r, z),
+            black,
+            2,
+            0,
+          );
         bar(black, 2, s * 1.024, 1.21, -0.94, 0.21, 0.1, 0.19, s < 0 ? 1 : 2);
         for (const d of [0.04, 1.08, -1.42])
           bar("#303439", 2, s * 0.971, 0.9, d, 0.016, 0.62, 0.013, 0);
@@ -270,19 +294,13 @@ export function customize(g, kinds) {
       bar(led, 6, 0, 1.023, -2.83, 1.91, 0.048, 0.04);
       bar(red, 5, 0, 1.22, 2.83, 1.86, 0.048, 0.04, 12);
     } else {
-      const body = g["rig_" + base].clone().scale(x, y, z);
-      sculpt(body, k, n, k.mapZ);
-      body.setIndex(
-        Array.from(body.index.array).filter(
-          (i) => body.attributes.id.getX(i) % 16 !== 6,
-        ),
-      );
-      pieces.push(body);
+      bodywork(n, k, finish, bar);
+      const fasciaStart = pieces.length;
       const truck = base === "hd",
         suv = base === "big" || base === "cross";
       fascia(n, k, bar, finish);
       // Curve the lamp clusters round the corners of the bumper.
-      for (const q of pieces.slice(1)) {
+      for (const q of pieces.slice(fasciaStart)) {
         const p = q.attributes.position;
         for (let j = 0; j < p.count; j++) {
           const z = p.getZ(j),
@@ -297,7 +315,9 @@ export function customize(g, kinds) {
                     ? 0.44
                     : n === "tesla"
                       ? 0.55
-                      : 0.32) * Math.pow(u, 3.8);
+                      : 0.32) *
+              Math.pow(Math.max(0, u - 0.635) / 0.365, 2) *
+              0.82;
             if (n === "tesla" && p.getY(j) > 0.5) p.setY(j, p.getY(j) - 0.062);
             p.setZ(
               j,
@@ -310,20 +330,6 @@ export function customize(g, kinds) {
         q.computeVertexNormals();
       }
       for (const s of [-1, 1]) {
-        if (n === "lambo")
-          bar(black, 2, s * 0.85, 0.35, 0.69, 0.22, 0.22, 0.4, 0);
-        if (["escalade", "deville", "kia", "runner"].includes(n))
-          bar(
-            red,
-            5,
-            s * 0.798 * W,
-            H * 0.57,
-            L - 0.196,
-            0.07,
-            H * (n === "deville" ? 0.23 : 0.44),
-            0.3,
-            4,
-          );
         if (suv)
           for (const z of [-0.34, 1.18])
             bar(black, 2, s * W * 0.61, H - 0.115, z, 0.062, 0.22, 0.142, 0);
@@ -332,7 +338,7 @@ export function customize(g, kinds) {
             n === "subaru" ? black : chrome,
             n === "subaru" ? 2 : 3,
             s * W * 0.61,
-            H - 0.034,
+            H - 0.042,
             0.42,
             0.055,
             0.054,
@@ -352,53 +358,12 @@ export function customize(g, kinds) {
               1.85,
               0,
             );
-        if (truck) {
-          // Boxed tail lamps with a clear reverse lens, bed caps and tie rails.
-          bar(
-            "#791421",
-            5,
-            s * W * 0.79,
-            H * 0.55,
-            L - 0.112,
-            0.142,
-            H * 0.246,
-            0.227,
-            4,
-          );
-          bar(
-            "#fff5d8",
-            7,
-            s * W * 0.79,
-            H * 0.531,
-            L + 0.014,
-            0.109,
-            0.048,
-            0.018,
-            4,
-          );
-          bar(
-            black,
-            2,
-            s * W * 0.89,
-            H * 0.667,
-            L - 0.986,
-            0.098,
-            0.045,
-            1.46,
-            0,
-          );
-        }
         if (truck) bar("#26292c", 2, s * W, 0.31, 0, 0.14, 0.08, 2.39, 0);
       }
       if (truck) {
         bar(black, 2, 0, H * 0.592, L + 0.018, 0.29, 0.082, 0.044, 12);
         bar(chrome, 3, 0, H * 0.603, L + 0.046, 0.176, 0.017, 0.016, 12);
       }
-      if (n === "charger")
-        for (const t of [-1, 1])
-          bar(red, 5, 0, 0.882 + t * 0.062, L + 0.007, 1.69, 0.034, 0.034, 12);
-      if (n === "tesla")
-        bar(chrome, 3, 0, 0.88, L - 0.006, 1.46, 0.032, 0.043, 12);
       if (n === "runner" || n === "subaru")
         for (const d of [-0.2, 0.88])
           bar(black, 2, 0, H + 0.006, d, 1.47, 0.05, 0.086, 0);
