@@ -34,7 +34,7 @@ export function createBag() {
       use.textContent = current.open
         ? (foodInfo(current.id).drink ? "Drink" : "Eat") + " · " + current.left
         : current.id < 0
-          ? "Unwrap sub"
+          ? (foodInfo(current.id).meal?"Unwrap meal":"Unwrap sub")
           : "Open " + (foodInfo(current.id).drink ? "drink" : "snack");
   }
   function stow() {

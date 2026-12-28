@@ -236,6 +236,60 @@ function dispose(group) {
   });
   group.clear();
 }
+function hotMeal(g, unit) {
+  const {id, left, open}=unit;
+  const food = new T.Group();
+  g.add(food);
+  // A paper sleeve stays around the bottom as the exposed end is eaten.
+  const paper = open?.032:.108;
+  mesh(g,new RoundedBoxGeometry(.128,paper,.118,4,.012),0xfff3d8,0,paper/2,0);
+  for(let i=-4;i<=4;i++)
+    mesh(g,new T.BoxGeometry(.006,paper,.001),0xb63324,i*.013,paper/2,.059).rotation.z=.15;
+  if(!open)return;
+  if(id===-11||id===-12){
+    for(let i=0;i<left*5;i++){
+      const fish=id===-11&&i%5===0;
+      const h=.076+.025*Math.cos(i*7)+(fish?.025:0);
+      const m=mesh(food,new RoundedBoxGeometry(fish?.03:.01,h,fish?.024:.01,4,.004),fish?0xb86723:0xfbc458,(i%5-2)*.02,h/2+.019,(i%3-1)*.03);
+      m.rotation.z=(2-i%5)*.15;
+      m.rotation.x=Math.sin(i)*.28;
+    }
+    return;
+  }
+  if(id===-13){
+    for(let i=0;i<left;i++){
+      const slice=new T.Group();food.add(slice);slice.rotation.z=(i-1)*.48;
+      const shape=new T.Shape();shape.moveTo(0,0);shape.lineTo(-.032,.1);shape.lineTo(.032,.1);shape.closePath();
+      mesh(slice,new T.ExtrudeGeometry(shape,{depth:.005,bevelEnabled:false}),0xf8ad38,0,.012,i*.021);
+      oval(slice,0xbb6720,0,.11,i*.021,.035,.008,.009);
+      for(const [x,y] of [[0,.055],[-.012,.087],[.011,.083]])oval(slice,0xbd3621,x,y,i*.021+.006,.009,.009,.002);
+    }
+    return;
+  }
+  oval(food,0xd18335,0,.029,0,.058,.014,.055);
+  oval(food,0x69301d,0,.047,0,.057,.011,.054);
+  mesh(food,new RoundedBoxGeometry(.099,.004,.097,2,.002),0xffae14,0,.055,0).rotation.y=.31;
+  for(let i=0;i<17;i++){
+    const a=i*2*Math.PI/17;
+    oval(food,0x659126,.044*Math.cos(a),.062+.003*Math.sin(i*4),.044*Math.sin(a),.018,.005,.017);
+  }
+  oval(food,0xc63621,.004,.07,0,.05,.005,.05);
+  oval(food,0xdf9038,0,.087,0,.058,.022,.055);
+  for(let i=1;i<=42;i++){
+    const r=Math.sqrt(i/43)*.048;
+    oval(food,0xffdf9b,r*Math.cos(i*2.4),.087+.022*Math.sqrt(1-(r/.056)**2),r*Math.sin(i*2.4),.002,.00085,.001);
+  }
+  if(left<3) for(const m of food.children){
+    m.geometry.scale(...m.scale.toArray());m.scale.setScalar(1);
+    const v=m.geometry.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const edge=(left===2?-.017:.019)+.005*Math.cos(240*(v.getZ(i)+m.position.z));
+      v.setX(i,Math.max(edge-m.position.x,v.getX(i)));
+    }
+    m.geometry.computeVertexNormals();
+  }
+}
+
 export function handView() {
   const r = new T.WebGLRenderer({ alpha: true, antialias: true }),
     scene = new T.Scene(),
@@ -260,6 +314,7 @@ export function handView() {
       r.domElement.hidden = false;
       info = foodInfo(unit.id);pouch=null;
       const { h, w, d } = info;
+      if(info.meal){hotMeal(g,unit);grip(g,w,d,h);scale=1.24;return}
       if (info.sub) {
         const roll = new T.Group();
         if (unit.open) {
