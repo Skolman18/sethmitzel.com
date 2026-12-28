@@ -1,3 +1,4 @@
+import { beerAt, beerIcon, beerModel, packSize, drinkSize } from "./beer.js";
 import { baitBox, baitThumbnail, showBait } from "./bait.js";
 import * as T from "three";
 // Unmodified retail product shots and source URLs in one length-prefixed archive.
@@ -6,7 +7,25 @@ const maps = new Map(),
   sources = new Map();
 let loading;
 export function loadPackages() {
-  return (loading ??= fetch("real/products.bin?v=2")
+  return (loading ??= Promise.all([
+    readArchive("real/products.bin?v=2"),
+    readArchive("real/cooler.bin"),
+    ...[0, 1, 2].map(async (i) => {
+      const image = new Image(),
+        key = "shelf" + i,
+        url = "real/" + key + ".jpg";
+      image.src = url;
+      await image.decode();
+      sources.set(key, image.src);
+      const texture = new T.Texture(image);
+      texture.colorSpace = T.SRGBColorSpace;
+      texture.needsUpdate = true;
+      maps.set(key, texture);
+    }),
+  ]));
+}
+function readArchive(url) {
+  return fetch(url)
     .then((r) => {
       if (!r.ok) throw Error("Product photos " + r.status);
       return r.arrayBuffer();
@@ -40,7 +59,7 @@ export function loadPackages() {
           maps.set(key, map);
         }),
       );
-    }));
+    });
 }
 // width, height and depth in metres; image edges. Back panels are separate photos where available.
 const snacks = [
@@ -93,14 +112,17 @@ const isSnack = (i) => !!snacks[i],
   isTin = (i) => i >= 32 && i < 62,
   isCan = (i) => i < 20 || i >= 62;
 export const height = (i) =>
-  i === 74
-    ? 0.08
-    : isSnack(i)
-      ? snacks[i][1]
-      : isDrink(i)
-        ? frames[i - 16][5]
-        : 0.07;
+  beerAt(i)
+    ? packSize(i).h
+    : i === 74
+      ? 0.08
+      : isSnack(i)
+        ? snacks[i][1]
+        : isDrink(i)
+          ? frames[i - 16][5]
+          : 0.07;
 export function thumbnail(i) {
+  if (beerAt(i)) return beerIcon(i, sources);
   if (i === 74) return baitThumbnail();
   const span = document.createElement("span"),
     m = maps.get(String(i));
@@ -130,7 +152,7 @@ export function thumbnail(i) {
   return span;
 }
 // Two continuous half shells. Project the photographed facing across the curved surface.
-function shell(i, cols, rows, point) {
+function shell(i, cols, rows, point, open = false) {
   const pos = [],
     uv = [],
     idx = [],
@@ -167,7 +189,7 @@ function shell(i, cols, rows, point) {
     const start = idx.length,
       stride = cols + 1,
       count = stride * (rows + 1);
-    for (const row of [0, rows]) {
+    for (const row of open ? [0] : [0, rows]) {
       for (let k = 0; k < cols; k++) {
         const a = row * stride + k,
           b = count + row * stride + cols - k;
@@ -183,63 +205,71 @@ function shell(i, cols, rows, point) {
   g.computeVertexNormals();
   return [g, mats];
 }
-function wrapper(i, fine) {
+function wrapper(i, fine, open = false) {
   const [w, h, d, x0, y0, x1, y1] = snacks[i],
     bar = [4, 5, 6, 7, 14, 70, 71].includes(i),
     stand = [0, 12, 13, 15].includes(i);
   const rows = fine ? 54 : 12,
     cols = fine ? 58 : 10;
-  return shell(i, cols, rows, (s, t, back) => {
-    const u = s * 2 - 1,
-      a = Math.abs(u),
-      mid = Math.sin(t * Math.PI),
-      edge = Math.min(1, (1 - a) * 9);
-    const seal = bar
-      ? Math.min(1, (1 - a) * 7)
-      : Math.min(
-          1,
-          Math.max(
-            0,
-            (Math.min(stand ? 0.118 + t * 0.25 : t, 1 - t) - 0.044) * 12,
-          ),
-        );
-    const pinch = 1 - mid * (bar ? 0.005 : stand ? 0.024 : 0.104);
-    const notch =
-      stand && fine ? 0.035 * Math.exp(-(((t - 0.926) * 99) ** 2)) : 0;
-    const x = w * 0.5 * u * (pinch - notch * a ** 10);
-    const y = h * t + 0.0016 * Math.sin(a * 8 + i) * Math.sin(t * Math.PI);
-    const fold =
-      (0.0011 * Math.sin(u * 24 + t * 9) +
-        0.00065 * Math.sin(u * 53 - t * 13)) *
-      (1 - mid * 0.68);
-    const ribs = 0.00055 * Math.sin((bar ? t : s) * Math.PI * 62) * (1 - seal);
-    const zip = i === 0 ? 0.0018 * Math.exp(-(((t - 0.893) * 130) ** 2)) : 0;
-    const depth =
-      d *
-      0.5 *
-      (bar ? Math.pow(1 - a ** 8, 0.35) : Math.sqrt(1 - a ** 2)) *
-      (0.014 + 0.986 * seal) *
-      (stand ? 1.17 - 0.63 * t : 0.9 + 0.1 * mid);
-    const z = Math.max(0, depth + edge * (fold + ribs + zip));
-    let l = x0,
-      r = x1;
-    if (back && i === 8) {
-      l = 2;
-      r = 350;
-    }
-    if (back && i === 11) {
-      l = 72;
-      r = 428;
-    }
-    const image = maps.get(back ? "b" + i : String(i)).image;
-    return [
-      x,
-      y,
-      z,
-      ((l + r) / 2 + (r - l) * 0.48 * u * pinch) / image.width,
-      back && i === 70 ? 1 - t : (y1 - t * (y1 - y0)) / image.height,
-    ];
-  });
+  return shell(
+    i,
+    cols,
+    rows,
+    (s, t, back) => {
+      if (open) t *= 0.875 + 0.009 * Math.sin(s * 91);
+      const u = s * 2 - 1,
+        a = Math.abs(u),
+        mid = Math.sin(t * Math.PI),
+        edge = Math.min(1, (1 - a) * 9);
+      const seal = bar
+        ? Math.min(1, (1 - a) * 7)
+        : Math.min(
+            1,
+            Math.max(
+              0,
+              (Math.min(stand ? 0.118 + t * 0.25 : t, 1 - t) - 0.044) * 12,
+            ),
+          );
+      const pinch = 1 - mid * (bar ? 0.005 : stand ? 0.024 : 0.104);
+      const notch =
+        stand && fine ? 0.035 * Math.exp(-(((t - 0.926) * 99) ** 2)) : 0;
+      const x = w * 0.5 * u * (pinch - notch * a ** 10);
+      const y = h * t + 0.0016 * Math.sin(a * 8 + i) * Math.sin(t * Math.PI);
+      const fold =
+        (0.0011 * Math.sin(u * 24 + t * 9) +
+          0.00065 * Math.sin(u * 53 - t * 13)) *
+        (1 - mid * 0.68);
+      const ribs =
+        0.00055 * Math.sin((bar ? t : s) * Math.PI * 62) * (1 - seal);
+      const zip = i === 0 ? 0.0018 * Math.exp(-(((t - 0.893) * 130) ** 2)) : 0;
+      const depth =
+        d *
+        0.5 *
+        (bar ? Math.pow(1 - a ** 8, 0.35) : Math.sqrt(1 - a ** 2)) *
+        (0.014 + 0.986 * seal) *
+        (stand ? 1.17 - 0.63 * t : 0.9 + 0.1 * mid);
+      const z = Math.max(0, depth + edge * (fold + ribs + zip));
+      let l = x0,
+        r = x1;
+      if (back && i === 8) {
+        l = 2;
+        r = 350;
+      }
+      if (back && i === 11) {
+        l = 72;
+        r = 428;
+      }
+      const image = maps.get(back ? "b" + i : String(i)).image;
+      return [
+        x,
+        y,
+        z,
+        ((l + r) / 2 + (r - l) * 0.48 * u * pinch) / image.width,
+        back && i === 70 ? 1 - t : (y1 - t * (y1 - y0)) / image.height,
+      ];
+    },
+    open,
+  );
 }
 // Height fractions measured from the foot. Inset base, embossed grip rings, shoulder,
 // neck, tamper band and knurled cap each have their own cross section.
@@ -293,7 +323,7 @@ const cans = [
   [0.996, 0.862],
   [1, 0.835],
 ];
-function beverage(i, fine) {
+function beverage(i, fine, open = false) {
   const [cx, top, bottom, r, w, h] = frames[i - 16],
     can = isCan(i),
     sport = i >= 20 && i <= 23;
@@ -339,6 +369,7 @@ function beverage(i, fine) {
           ]
         : [[t, r]],
     );
+  if (open && !can) profile = profile.filter(([t]) => t <= 0.919);
   return shell(i, fine ? 144 : 9, profile.length - 1, (s, unused, back, j) => {
     const [t, rho] = profile[j],
       a = (s - 0.5) * Math.PI;
@@ -393,16 +424,18 @@ function tin(i) {
   const rim = new T.MeshStandardMaterial({ color: 0xe3e3e3, roughness: 0.42 });
   return [g, [rim, new T.MeshBasicMaterial({ map, toneMapped: false }), rim]];
 }
-export const packageModel = (i, fine = false) =>
-  i === 74
-    ? baitBox()
-    : isTin(i)
-      ? tin(i)
-      : isSnack(i)
-        ? wrapper(i, fine)
-        : beverage(i, fine);
-export function trim(i, put) {
-  if (isSnack(i) || i === 74) return;
+export const packageModel = (i, fine = false, open = false) =>
+  beerAt(i)
+    ? beerModel(i, maps)
+    : i === 74
+      ? baitBox()
+      : isTin(i)
+        ? tin(i)
+        : isSnack(i)
+          ? wrapper(i, fine, open)
+          : beverage(i, fine, open);
+export function trim(i, put, open = false) {
+  if (beerAt(i) || isSnack(i) || i === 74) return;
   if (isTin(i)) {
     for (const z of [0.008, 0.002, -0.008])
       put("ring", 0, 0.035, z, 0.0349, 0.00052, 0xe9e9e8, true);
@@ -428,6 +461,7 @@ export function trim(i, put) {
     );
     put("disc", 0, h + 0.0006, 0, 0.002, 0.001, 0x797c80);
   } else {
+    if (open) return;
     const rad = r * (i < 24 ? 0.545 : 0.421),
       c =
         i < 24
@@ -446,6 +480,51 @@ export function trimShape(kind, fine = false) {
   return new T.TorusGeometry(1, kind === "tab" ? 0.27 : 0.025, fine ? 8 : 4, n)
     .rotateX(Math.PI / 2)
     .scale(1, 1, kind === "tab" ? 1.6 : 1);
+}
+export function foodInfo(id) {
+  if (beerAt(id)) return drinkSize(id);
+  if (isSnack(id))
+    return { w: snacks[id][0], d: snacks[id][2], h: height(id), drink: false };
+  if (isDrink(id))
+    return {
+      w: frames[id - 16][4],
+      d: frames[id - 16][4],
+      h: height(id),
+      drink: true,
+      can: isCan(id),
+    };
+}
+export function makePackage(i, open = false, inHand = false) {
+  const model = new T.Group();
+
+  model.add(
+    new T.Mesh(
+      ...(inHand && beerAt(i)
+        ? beerModel(i, maps, true, open)
+        : packageModel(i, true, open)),
+    ),
+  );
+  trim(
+    i,
+    (kind, x, y, z, r, h, c, vertical) => {
+      const q = new T.Mesh(
+        trimShape(kind, true),
+        new T.MeshStandardMaterial({
+          color: c,
+          roughness: 0.3,
+          metalness: 0.16,
+        }),
+      );
+      q.scale.set(r, kind === "disc" ? h : kind === "tab" ? r : h / 0.025, r);
+      q.position.set(x, y, z);
+      if (vertical) q.rotation.x = Math.PI / 2;
+      if (open && kind === "tab") q.rotation.x = -0.45;
+      model.add(q);
+    },
+    open,
+  );
+
+  return model;
 }
 // The inspection camera uses a higher sampling rate for the same surface profiles.
 let renderer;
@@ -471,28 +550,18 @@ export function inspect(i, title, price, take) {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(30, 750 / 840, 0.001, 4);
   const pivot = new T.Group(),
-    model = new T.Group();
+    model = makePackage(i);
   scene.add(pivot);
   pivot.add(model);
-  const size =
-    i === 74
+  const size = beerAt(i)
+    ? Math.max(packSize(i).h, packSize(i).w * 1.22)
+    : i === 74
       ? 0.213
       : isSnack(i)
         ? Math.max(snacks[i][0] * 1.12, height(i))
         : height(i);
   camera.position.set(0, 0, size * 2.48);
   model.position.y = -height(i) / 2;
-  model.add(new T.Mesh(...packageModel(i, true)));
-  trim(i, (kind, x, y, z, r, h, c, vertical) => {
-    const q = new T.Mesh(
-      trimShape(kind, true),
-      new T.MeshStandardMaterial({ color: c, roughness: 0.3, metalness: 0.16 }),
-    );
-    q.scale.set(r, kind === "disc" ? h : kind === "tab" ? r : h / 0.025, r);
-    q.position.set(x, y, z);
-    if (vertical) q.rotation.x = Math.PI / 2;
-    model.add(q);
-  });
   scene.add(new T.HemisphereLight(0xffffff, 0xb0c2d2, 1.43));
   const light = new T.DirectionalLight(0xfff9ed, 1.74);
   light.position.set(4, 5, 4);
