@@ -53,11 +53,13 @@ export function material(w,o={}){
  #endif
   transformed=(SK*vec4(transformed,1.)).xyz;
  #ifdef SHADE
-  {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.018;}
+  {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.045;}
  #endif
  if(PD<pr.x||PD>=pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;`);
   s.vertexShader=v;
-  if(o.shade){s.fragmentShader='void main(){gl_FragColor=vec4(.015,.02,.035,.46);}';return}
+  if(o.shade){// every triangle of the flat body gives the same depth at the same dot, so no dot is darkened twice and none is lost
+   s.uniforms.rs=o.rs;s.vertexShader='flat varying vec4 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vPl=transpose(inverse(projectionMatrix*viewMatrix))*vec4(0.,1.,0.,-(modelMatrix*vec4(0.,.045,0.,1.)).y);');
+   s.fragmentShader='flat varying vec4 vPl;uniform vec2 rs;\nvoid main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}';return}
   s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',`vec4 PX=texture2D(map,vP);
   bool Skin=vP.x<.5&&vP.y<.5,Suit=vP.x>=.5&&vP.y<.5,Hair=vP.x<.5&&vP.y>=.5,Eye=vP.x>=.75&&vP.y>=.5&&vP.y<.75,Shoe=vP.x>=.5&&vP.x<.75&&vP.y>=.5&&vP.y<.75;
   bool Shirt=Suit&&PX.a<.86;if(Suit||Skin||Shoe||Eye)PX.a=1.;diffuseColor*=PX;`)
