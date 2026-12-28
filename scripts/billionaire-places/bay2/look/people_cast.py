@@ -1,0 +1,10 @@
+# Who is out at the bay. The six kinds the page always had: same clothes, same hair, same places
+F=lambda **k:{a.replace('__','/').replace('_','-'):b for a,b in k.items()}
+CAST=[
+ dict(n='p0',h=1.81,g=1,age=.12,mus=.25,wt=.05,ht=.25,race=dict(caucasian=1),face=F(chin__chin_width_incr=.5,nose__nose_hump_incr=.3,cheek__l_cheek_bones_incr=.3,cheek__r_cheek_bones_incr=.3),skin='yl2',tan=(.93,.86,.82),hair='short01',hcol=(.19,.13,.09),hk=.75,brow='eyebrow001',eye='brown',pants=(.20,.26,.37,.85),short=1,shoe='shoes02',scol=(.55,.54,.52)),
+ dict(n='p1',cup=1,h=1.77,g=1,age=.45,mus=.05,wt=.35,ht=.1,race=dict(caucasian=1),face=F(chin__chin_height_incr=.35,nose__nose_width1_incr=.4,head__head_square=.4),skin='ml',tan=(1.,.95,.92),hair='short04',hcol=(.36,.25,.16),hk=.75,brow='eyebrow002',eye='blue',pants=(.62,.54,.42,.55),short=1,shoe='shoes02',scol=(.36,.34,.32)),
+ dict(n='p2',h=1.8,g=1,age=.08,mus=.4,wt=-.15,ht=.3,race=dict(caucasian=.35,asian=.4,african=.25),face=F(chin__chin_prominent_incr=.4,nose__nose_width2_incr=.3),skin='ya',tan=(.80,.70,.62),hair='short04',hcol=(.10,.08,.07),hk=.8,brow='eyebrow001',eye='brown',pants=(.36,.41,.36,.5),short=1,shoe='shoes02',scol=(.72,.72,.70)),
+ dict(n='p3',h=1.68,g=0,age=.1,mus=0,wt=-.05,ht=.1,race=dict(caucasian=1),face=F(nose__nose_scale_vert_decr=.3,mouth__mouth_scale_horiz_incr=.25),skin='fl2',tan=(1.,.94,.90),hair='long01',hcol=(.46,.31,.18),brow='eyebrow010',eye='green',pants=(.36,.45,.60,.8),short=1,shoe='shoes02',scol=(.68,.66,.63)),
+ dict(n='p4',h=1.76,g=1,age=.85,mus=-.05,wt=.3,ht=.1,race=dict(caucasian=1),face=F(nose__nose_hump_incr=.5,chin__chin_width_incr=.3),skin='ol',tan=(.95,.88,.85),hair='short01',hcol=(.60,.58,.55),hk=.7,brow='eyebrow002',eye='grey',pants=(.60,.53,.42,.45),short=0,shoe='shoes03',scol=None),
+ dict(n='p5',h=1.7,g=0,age=.05,mus=.15,wt=-.2,ht=.2,race=dict(caucasian=.7,asian=.3),face=F(cheek__l_cheek_bones_incr=.3,cheek__r_cheek_bones_incr=.3),skin='fl',tan=(.95,.86,.80),hair='ponytail01',hcol=(.22,.15,.10),hk=.9,brow='eyebrow010',eye='brownlight',pants=(.86,.86,.84,.35),short=1,shoe='shoes02',scol=(.78,.76,.74)),
+]

@@ -456,7 +456,7 @@ export function stockMarket(G, r, box, block, sign) {
         map: tex,
         emissiveMap: tex,
         emissive: 0xffffff,
-        emissiveIntensity: drink ? 0.52 : 0.21,
+        emissiveIntensity: drink ? 0.3 : 0.03,
         roughness: 0.45,
       });
     const geom = drink

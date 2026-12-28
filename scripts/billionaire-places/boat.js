@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {onModels,carM,manM} from './bay2/look/models.js';
+import {onModels,carM} from './bay2/look/models.js';
+import {someone} from './bay2/look/people.js';
 // The boat for walk mode. It floats anywhere there is open water; docks, posts, moored boats and rocks stop it.
 //   W.water = {wet:(x,z)=>bool, y: water level, bounds:[x0,x1,z0,z1]}
 const TOP=47,REV=6,C=1; // m/s, m/s, metres per grid square
@@ -28,7 +29,7 @@ export function makeBoat(W,root){
   const S=spray.m.geometry.attributes.position;for(let q=0;q<(v>25?6:v>5?3:0);q++){const o=spray.P[spray.i=(spray.i+1)%spray.P.length],d=Math.random()<.5?-1:1,l=-1.4+Math.random()*1.8;Object.assign(o,{x:p.x+c*d*1.1+s*l,y:N.y+.1,z:p.z-s*d*1.1+c*l,a:c*d*(1.2+Math.random()*1.6)-s*v*.45,b:.9+Math.random()*v*.12,c:-s*d*(1.2+Math.random()*1.6)-c*v*.45})}spray.P.forEach((o,i)=>{o.b-=7*dt;o.x+=o.a*dt;o.y+=o.b*dt;o.z+=o.c*dt;if(o.y<N.y)o.y=-50;S.setXYZ(i,o.x,o.y,o.z)});S.needsUpdate=true};
  const draw=dt=>{t+=dt;const q=1-Math.min(1,Math.abs(v)/9),bob=.035*Math.sin(t*1.25)+.02*Math.sin(t*2.1+1);boat.position.set(p.x,p.y+bob+Math.min(.16,Math.max(0,v)*.011),p.z);boat.rotation.y=yaw;tip.rotation.set(pit+.012*Math.sin(t*1.05+.6)*(.4+q),0,roll+.022*Math.sin(t*.9)*(.35+q));wake.visible=spray.m.visible=boat.visible};
  onModels(m=>{const b=new T.Mesh(m.boat.clone(),carM),i=b.geometry.attributes.id,c=new Float32Array(b.geometry.attributes.color.array),k=new T.Color('#14294d');for(let j=0;j<i.count;j++)if(i.getX(j)<.5)c.set([k.r,k.g,k.b],j*3);b.geometry.setAttribute('color',new T.BufferAttribute(c,3));b.castShadow=b.receiveShadow=true;tip.add(b);
-  const d=new T.Mesh(m.p4.clone(),manM),e=new Float32Array(d.geometry.attributes.color.array),r=new T.Color('#8f2f2b'),I=d.geometry.attributes.id;for(let j=0;j<I.count;j++)if(I.getX(j)<.5)e.set([r.r,r.g,r.b],j*3);d.geometry.setAttribute('color',new T.BufferAttribute(e,3));d.position.set(.5,.27,.12);d.castShadow=true;tip.add(d)});
+  const d=someone('p4','#8f2f2b','till').o;d.position.set(.5,.27,.12);tip.add(d)});
  return{p,kind:'boat',get yaw(){return yaw},get v(){return v},get has(){return has},place,shore,cell,fits,get grid(){scan();return G},hide(){boat.visible=wake.visible=spray.m.visible=false;has=false;v=vx=vz=0;trail.length=0},park(){v=st=vx=vz=roll=pit=0;trail.length=0;froth(0);draw(0);wake.visible=spray.m.visible=false},
   // step off onto the closest dock, beach or path
   exit(m=420){for(let r=2;r<m;r+=r<16?.75:1.5)for(let i=0,n=Math.ceil(r*2.2)+6;i<n;i++){const a=yaw+1.571+i/n*6.283,x=p.x+Math.cos(a)*r,z=p.z-Math.sin(a)*r;if(cell(x,z)===1)continue;for(const y of[.66,1.6,3,4.2,5.15]){const g=W.at(x,z,y);if(g!=null&&g>N.y+.1&&!W.solid(x,z))return[x,z,g]}}return null},
