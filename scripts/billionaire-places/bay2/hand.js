@@ -249,7 +249,7 @@ export function handView() {
   const sun = new T.DirectionalLight(0xfff3dc, 1.78);
   sun.position.set(-3, 6, 4);
   scene.add(g, sun, new T.HemisphereLight(0xfffaff, 0xb5c6de, 1.75));
-  let info, scale;
+  let info, scale, pouch;
   return {
     hide() {
       dispose(g);
@@ -258,7 +258,7 @@ export function handView() {
     show(unit) {
       dispose(g);
       r.domElement.hidden = false;
-      info = foodInfo(unit.id);
+      info = foodInfo(unit.id);pouch=null;
       const { h, w, d } = info;
       if (info.sub) {
         const roll = new T.Group();
@@ -316,7 +316,21 @@ export function handView() {
         return;
       }
       const product = makePackage(unit.id, unit.open, true);
-      if (unit.open) opened(product, unit.id, info);
+      if (info.tin && unit.open) {
+        // Remove the printed lid and expose the loose contents. Keep a single
+        // pouch separate so it can be picked up while the tin stays in hand.
+        product.scale.z=.44;
+        product.position.z=-.006;
+        mesh(product,new T.CylinderGeometry(.033,.033,.003,48),0x99958e,0,.035,.011).rotation.x=Math.PI/2
+        mesh(g,new T.TorusGeometry(.033,.00155,8,52),0xf3eee8,0,.035,.006)
+        for(let i=0;i<unit.left;i++){
+          const a=i*2.4,r=.023*Math.sqrt((unit.left-i)/15)
+          const pad=mesh(g,new RoundedBoxGeometry(.022,.010,.005,3,.002),i%2?0xfffaec:0xe8e3da,r*Math.cos(a),.035+r*Math.sin(a),.002+i*.00049)
+          pad.rotation.set(.17*Math.sin(a),.26*Math.cos(a),a+1.57)
+          pouch=pad
+        }
+        pouch.userData.rest=pouch.position.clone()
+      }else if (unit.open) opened(product, unit.id, info);
       g.add(product);
       grip(g, w, d, h);
       scale = Math.min(1.32, 0.194 / Math.max(w, h));
@@ -324,6 +338,14 @@ export function handView() {
     draw(time, boat, lift, opening) {
       const { drink, h } = info;
       const bob = Math.sin(time * (boat ? 1.8 : 2.4)) * (boat ? 0.006 : 0.002);
+      if(pouch){
+        pouch.position.copy(pouch.userData.rest)
+        pouch.position.z+=lift*.213
+        pouch.position.y+=lift*.074
+        pouch.position.x-=lift*.048
+        pouch.visible=lift<.96
+      }
+      if(info.tin)lift=0
       const angle = 0.27 + 0.38 * opening + (drink ? 1.32 : 0.76) * lift;
       g.scale.setScalar(scale);
       g.rotation.set(
