@@ -10,7 +10,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 - Status: **active** · level: advanced · owner: claude · branch: `task/T-010`
 - Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
-- Checks: not run on this work yet
+- Checks: 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed
 - Review: none
 
 **Last entry: 2026-12-28T21:05Z · claude · active**
