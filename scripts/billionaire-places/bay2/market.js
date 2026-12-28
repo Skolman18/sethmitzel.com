@@ -1,3 +1,4 @@
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {coldRoom} from "./coldroom.js";
 import {beers} from "./beer.js";
 import {createBag} from "./provisions.js";
@@ -15,6 +16,30 @@ import { priceTags } from "./look/goods.js";
 import { lightAll } from "./look/roomlight.js";
 import { addFood, stash } from "../stash.js";
 import { hands } from "../hands.js";
+// faces with the same print next to each other, so a package takes fewer drawing orders
+const fewer = ([g, mats]) => {
+  if (!Array.isArray(mats) || !g.index || !g.groups.length) return [g, mats];
+  const by = new Map();
+  for (const q of g.groups) {
+    const m = mats[q.materialIndex],
+      k = m.map ? m.map.uuid + m.type : m.uuid;
+    if (!by.has(k)) by.set(k, [m, []]);
+    by.get(k)[1].push(q);
+  }
+  if (by.size === g.groups.length) return [g, mats];
+  const src = g.index.array,
+    out = [],
+    list = [];
+  g.clearGroups();
+  for (const [m, qs] of by.values()) {
+    const start = out.length;
+    for (const q of qs) for (let i = q.start; i < Math.min(src.length, q.start + q.count); i++) out.push(src[i]);
+    g.addGroup(start, out.length - start, list.length);
+    list.push(m);
+  }
+  g.setIndex(out);
+  return [g, list];
+};
 // Names, package colors, shelf prices in game cents, and package type.
 // Product indices are shared by the shelf geometry, hit targets and register.
 const items = [
@@ -311,6 +336,24 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
   };
   box(black, -1, 0, -8.04, 17, 0.17, 0.86);
   box(black, -1, 2.405, -8.04, 17, 0.134, 0.85);
+  const strips = [],
+    solid = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.5 });
+  // joins still parts into one piece, with their colors moved onto the shape
+  const join = (list, m, paint) => {
+    const q = list.map((b) => {
+      b.updateMatrix();
+      const g = b.geometry.toNonIndexed().applyMatrix4(b.matrix);
+      g.deleteAttribute("uv");
+      if (paint) {
+        const c = b.material.color,
+          a = new Float32Array(g.attributes.position.count * 3);
+        for (let i = 0; i < a.length; i += 3) a.set([c.r, c.g, c.b], i);
+        g.setAttribute("color", new T.BufferAttribute(a, 3));
+      }
+      return g;
+    });
+    return new T.Mesh(mergeGeometries(q), m);
+  };
   for (let j = 0; j < 17; j++) {
     const x = j - 9,
       start = [
@@ -344,7 +387,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
     for (const e of [-1, 1]) {
       const strip = new T.Mesh(new T.BoxGeometry(0.013, 2.1, 0.016), led);
       strip.position.set(x + e * 0.436, 1.27, -7.7);
-      G.add(strip);
+      strips.push(strip);
       (r.lamps ??= []).push([x + e * 0.4, 1.9, -7.7, 0.13, 0.1, 0.1], [x + e * 0.4, 0.8, -7.7, 0.13, 0.1, 0.1]);
     }
     for (const a of [0.018, 0.942])
@@ -361,6 +404,11 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
       part(hinge, handle, 0.874, y, 0.052, 0.036, 0.057, 0.078);
     for (const y of [0.22, 2.32])
       part(hinge, frame, 0.042, y, 0.048, 0.075, 0.08, 0.046);
+    {
+      const still = hinge.children.filter((b) => b.material !== glass);
+      hinge.remove(...still);
+      hinge.add(join(still, solid, true));
+    }
     box(black, x - 0.5, 0.04, -8.02, 0.04, 2.42, 0.73);
     box("#effaff", x, 2.36, -7.74, 0.92, 0.031, 0.054);
     for (const side of [-1, 1]) {
@@ -387,6 +435,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
           put(i, x + k * 0.082, y + 0.013, -7.778 - 0.098 * a);
     }
   }
+  G.add(join(strips, led));
   const zone=coldRoom(G,box,block,sign,put,addGeometry);
   counter(box, sign, put);
   priceTags(G, tags, items, (draw, w, h) => {
@@ -405,7 +454,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
     const trimBatches = new Map(),
       o = new T.Object3D();
     for (const [i, list] of stock) {
-      const m = new T.InstancedMesh(...packageModel(i), list.length);
+      const m = new T.InstancedMesh(...fewer(packageModel(i)), list.length);
       m.userData.keep = 1;
       m.name = name(i);
       G.add(m);

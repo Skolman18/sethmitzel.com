@@ -53,11 +53,13 @@ export function material(w,o={}){
  #endif
   transformed=(SK*vec4(transformed,1.)).xyz;
  #ifdef SHADE
-  {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.018;}
+  {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.045;}
  #endif
  if(PD<pr.x||PD>=pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;`);
   s.vertexShader=v;
-  if(o.shade){s.fragmentShader='void main(){gl_FragColor=vec4(.015,.02,.035,.46);}';return}
+  if(o.shade){// every triangle of the flat body gives the same depth at the same dot, so no dot is darkened twice and none is lost
+   s.uniforms.rs=o.rs;s.vertexShader='flat varying vec4 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vPl=transpose(inverse(projectionMatrix*viewMatrix))*vec4(0.,1.,0.,-(modelMatrix*vec4(0.,.045,0.,1.)).y);');
+   s.fragmentShader='flat varying vec4 vPl;uniform vec2 rs;\nvoid main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}';return}
   s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',`vec4 PX=texture2D(map,vP);
   bool Skin=vP.x<.5&&vP.y<.5,Suit=vP.x>=.5&&vP.y<.5,Hair=vP.x<.5&&vP.y>=.5,Eye=vP.x>=.75&&vP.y>=.5&&vP.y<.75,Shoe=vP.x>=.5&&vP.x<.75&&vP.y>=.5&&vP.y<.75;
   bool Shirt=Suit&&PX.a<.86;if(Suit||Skin||Shoe||Eye)PX.a=1.;diffuseColor*=PX;`)
@@ -107,7 +109,7 @@ export const peopleTick=(cam,dt)=>{U.t.value=(U.t.value+dt)%7200;cam.getWorldPos
  const K=new Map();I.copy(D.root.matrixWorld).invert();const y0=D.root.matrixWorld.elements[13];
  for(const a of all){const d=Math.hypot(a.x-e.x,a.y-e.y,a.z-e.z);if(d>R+4||!shown(a.par))continue;for(const l of[0,1,2]){if(l===0?d>hi+3:l===1?d<hi-3||d>md+3:d<md-3)continue;const k=a.n+a.role+(a.inside?'i':'')+l;if(!K.has(k))K.set(k,[]);K.get(k).push(a)}}
  for(const[k,o]of pool)if(!K.has(k))o.visible=false;
- for(const[k,A]of K){let o=pool.get(k);if(!o||o.instanceMatrix.count<A.length){if(o){D.root.remove(o);o.dispose()}const w=D.W[A[0].n],l=+k.slice(-1);w.cache??={};const m=w.cache[k]??=material(w,{role:A[0].role,inside:A[0].inside,blink:!l,lo:[0,hi,md][l],hi:[hi,md,R][l]});o=new T.InstancedMesh(w.g[l],m,Math.ceil(A.length*1.5)+2);o.setColorAt(0,A[0].c);o.frustumCulled=false;o.receiveShadow=true;o.userData.keep=o.userData.move=1;pool.set(k,o);D.root.add(o)}
+ for(const[k,A]of K){let o=pool.get(k);if(!o||o.instanceMatrix.count<A.length){if(o){D.root.remove(o);o.dispose()}const w=D.W[A[0].n],l=+k.slice(-1);w.cache??={};const m=w.cache[k]??=material(w,{role:A[0].role,inside:A[0].inside,blink:!l,lo:[1.8,hi,md][l],hi:[hi,md,R][l]});o=new T.InstancedMesh(w.g[l],m,Math.ceil(A.length*1.5)+2);o.setColorAt(0,A[0].c);o.frustumCulled=false;o.receiveShadow=true;o.userData.keep=o.userData.move=1;pool.set(k,o);D.root.add(o)}
   A.forEach((a,i)=>{o.setMatrixAt(i,M.multiplyMatrices(I,a.m));o.setColorAt(i,a.c)});o.count=A.length;o.visible=true;o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}};
 // one person on their own, moved by hand. a: what they do standing. U.ph turns through one full running stride every 6.283, U.am blends from standing to running
 export const someone=(n,shirt,a='idle0',go='run')=>{const o=new T.Group(),solo={value:new T.Vector4(0,0,0,20)},ph={value:0},am={value:0};o.userData.move=1;onPeople(({W,C})=>{const w=W[n],c=C[go],q=C[a],m=material(w,{solo,blink:1}),base=m.onBeforeCompile;solo.value.set(0,0,c[1],c[2]);m.onBeforeCompile=s=>{base(s);s.uniforms.clip.value[0].set(q[1],q[2],q[3])};m.customProgramCacheKey=()=>'folkS'+a;

@@ -32,20 +32,18 @@ Read this first when picking the work up again.
 
 ## Biggest things still wrong, worst first
 
-1. Lawns look smooth from a few steps away
-2. Car interiors are dark shells
-3. Hair is one solid shape from the side
-4. Kitchen equipment and some food are simple shapes
-5. The backs of people's shirts have few folds
-6. Spirit Shop cooler doors are a picture, not shelves
-7. Tree leaves are large and few up close
-8. Rock wall repeats the same few stones
-9. Asphalt cracks repeat
-10. Umbrella and sign cloth never moves
-11. Boat glass does not reflect
-12. Ceiling over the checkout has faint light streaks
-13. Room corners show a little uneven light
-14. Nobody sits down
+1. Hair is one solid shape from the side
+2. Kitchen equipment and some food are simple shapes
+3. The backs of people's shirts have few folds
+4. Spirit Shop cooler doors are a picture, not shelves
+5. Tree leaves are large and few up close
+6. Rock wall repeats the same few stones
+7. Asphalt cracks repeat
+8. Umbrella and sign cloth never moves
+9. Boat glass does not reflect
+10. Ceiling over the checkout has faint light streaks
+11. Room corners show a little uneven light
+12. Nobody sits down
 
 ## How the pieces are made
 
@@ -54,6 +52,10 @@ Read this first when picking the work up again.
 - `bay2/look/roomlight.js` applies the light. `bay2/look/goods.js` has softened boxes and price tags.
 - Random placement in the rooms starts at `seed.s=1701277513` in `inside.js`. Leave it, or people and dishes jump to new spots.
 - The character you control: `bay2/look/actor.js` is the body (walk, run, sit, two hands that can reach), `hero.js` is the camera behind him and the short scenes (`hands.js` is how the store asks for one), `deli.js` is ordering at Jersey Mike's. V switches between behind him and his eyes. `W.canopy`, `W.pump` and `W.tables` in `main.js` and `scene.js` tell the cameras and his feet what to keep clear of.
+- Speed: what costs time is the number of separate drawing orders, not triangles. `bay2/pool.js` sends everything that shares a shape and a surface out together, picked fresh from what is in view (13,400 orders from the air became about 800). The squares from `split.js` stay in the scene unseen, on layer 5, because boats and crashes look things up in them. `sheet` in `split.js` puts one building's signs on one picture. New repeated things should be InstancedMesh; new signs plain canvas textures. Anything that moves needs `userData.move`.
+- Lake homes have a joined light copy (`farhome`) past 170 m. Grass is two layers of blades in `look.js`, colored from a picture of the ground taken from above.
+- Car windows: nothing is behind the glass. `CABIN` in `models.js` follows the line of sight into a cabin fitted to each kind of car. `cockpit.js` is the driver's seat view (View button or V while driving).
+- Rocks: `tidy` in `scene.js` moves every rock off paving and below every ramp, dock and bridge when the page is built.
 - `bay2/look/pumps.js` is the detail on the fuel pumps, `bay2/look/strollers.js` the people out walking.
 - `stash.js` is the player's stash, and holds the game cash. Nothing is saved between games.
 
