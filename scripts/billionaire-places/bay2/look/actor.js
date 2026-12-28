@@ -19,11 +19,13 @@ export function makeActor(n='p0',shirt='#33465e'){
   const m=light(material({...w,bones:tex},{actor:1,blink:1})),i=new T.InstancedMesh(w.g[0],m,1);i.setMatrixAt(0,new T.Matrix4());i.setColorAt(0,new T.Color(shirt));i.receiveShadow=true;i.frustumCulled=false;i.userData.keep=i.userData.move=1;S.mesh=i;
   // his shadow: the same body laid flat along the sun
   const sm=material({...w,bones:tex},{actor:1,shade:S.sun={value:new T.Vector3(.4,.6,.3)},rs:S.rs={value:new T.Vector2(1,1)}}),sh=new T.InstancedMesh(w.g[1],sm,1);sh.setMatrixAt(0,new T.Matrix4());sh.frustumCulled=false;sh.renderOrder=2;sh.userData.keep=sh.userData.move=1;S.shade=sh;sh.onBeforeRender=r=>{const t=r.getRenderTarget();t?S.rs.value.set(t.width,t.height):r.getDrawingBufferSize(S.rs.value)};
-  const[g,f]=foot(),p=new T.Mesh(g,f);p.position.y=.014;p.renderOrder=1;S.pool=p;o.add(i,sh,p);S.ready=true;S.step(0,0)});
+  const[g,f]=foot(),p=new T.Mesh(g,f);p.position.y=.014;p.renderOrder=1;S.pool=p;o.add(i,sh,p);S.ready=true;S.step&&S.step(0,0)});
  // v: how fast he is going in metres a second
  S.step=(dt,v)=>{if(!S.ready)return;S.t+=dt;S.v+=(v-S.v)*Math.min(1,dt*9||1);const s=S.v,rn=Math.max(0,Math.min(1,(s-2.7)/1.3)),mv=Math.max(0,Math.min(1,s/.7)),L=1.67+(2.74-1.67)*rn;S.ph+=Math.min(s/L,rn>.5?1.75:1.7)*dt;S.hip.set(0,0,0);for(const q of Q)q.set(0,0,0,0);
   const si=S.sit;let first=1;const go=(nm,t,w)=>{if(w>.001){add(clips[nm],t,w,first);first=0}};go('idle0',S.t,(1-mv)*(1-si));go('walk',S.ph*clips.walk[2]/clips.walk[3],mv*(1-rn)*(1-si));go('run',S.ph*clips.run[2]/clips.run[3],mv*rn*(1-si));go('idle3',S.t,si);for(const q of Q)q.normalize();
   if(S.lean){a.setFromAxisAngle(d.set(1,0,0),S.lean);for(let q=0;q<N;q++)if(!/Leg|Foot|Toe|Hips/.test(B[q][0]))Q[q].premultiply(a)}if(S.nod){a.setFromAxisAngle(d.set(1,0,0),S.nod);Q[ix.Head].premultiply(a)}
+  // going down: knees and hips give way, arms fly up, the head drops
+  if(S.limp){const f=S.limp;for(let q=0;q<N;q++){const n=B[q][0],s=/^Left/.test(n)?1:-1,g=/UpLeg/.test(n)?-.55:/Leg|Foot|Toe/.test(n)?.75:0;if(g)Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),g*f*(s>0?1:.7)));else if(/Arm|Hand|Finger/.test(n))Q[q].premultiply(a.setFromAxisAngle(d.set(0,0,1),s*f*(/ForeArm|Hand|Finger/.test(n)?1.25:.9)));else if(n==='Head')Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),.35*f))}}
   for(const q of['R','L']){const r=S.reach[q];r.w+=(r.to-r.w)*Math.min(1,dt*(r.k||9))}fk();arm('Right',S.reach.R);arm('Left',S.reach.L);fk();
   for(let q=0;q<N;q++){M.makeRotationFromQuaternion(Q[q]);c.copy(J[q]).applyMatrix4(M);M.setPosition(P[q].x-c.x,P[q].y-c.y,P[q].z-c.z).premultiply(TURN);const m=M.elements,z=q*12;for(let r=0;r<3;r++)for(let w=0;w<4;w++)out[z+r*4+w]=m[w*4+r]}tex.needsUpdate=true;
   // what is in his right hand sits in the palm; the pack rides on his upper back

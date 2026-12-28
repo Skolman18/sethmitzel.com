@@ -101,16 +101,18 @@ let SH=null;export const foot=()=>{if(SH)return SH;const c=document.createElemen
 // rows: x, y, z, turn, size, job. inside: lit by the room's own lamps
 export const people=(L,par,inside)=>{if(!L.length)return;onPeople(({W})=>{const S={},d=new T.Object3D(),c=new T.Color();
  L.forEach(a=>{const n='p'+pick(a,6),role=a[5]||0;(S[n+(role===1?'t':'')]??=[]).push(a);const e={par,n,role,inside:!!inside,m:null,c:new T.Color(CLOTH[pick([a[0]*3.1,0,a[2]*5.7],10)]),x:0,y:0,z:0};d.position.set(a[0],a[1],a[2]);d.rotation.set(0,(a[3]||0)+(inside?Math.PI:0),0);d.scale.setScalar(a[4]||1);d.updateMatrix();e.l=d.matrix.clone();a.e=e;all.push(e)});
- for(const k in S){const w=W[k.slice(0,2)],o=new T.InstancedMesh(k[2]?w.till:w.still,inside?w.mats.stillIn:w.mats.still,S[k].length);S[k].forEach((a,i)=>{o.setMatrixAt(i,a.e.l);o.setColorAt(i,a.e.c)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{cell:60,far:190});o.computeBoundingSphere();par.add(o)}
+ for(const k in S){const w=W[k.slice(0,2)],o=new T.InstancedMesh(k[2]?w.till:w.still,inside?w.mats.stillIn:w.mats.still,S[k].length);S[k].forEach((a,i)=>{a.e.st=o;a.e.i=i;o.setMatrixAt(i,a.e.l);o.setColorAt(i,a.e.c)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{cell:60,far:190,fwd:1});o.computeBoundingSphere();par.add(o)}
  {const[g,m]=foot(),o=new T.InstancedMesh(g,m,L.length),M=new T.Matrix4().makeTranslation(0,.014,0);L.forEach((a,i)=>o.setMatrixAt(i,new T.Matrix4().multiplyMatrices(a.e.l,M)));Object.assign(o.userData,{cell:60,far:70});o.renderOrder=1;o.computeBoundingSphere();par.add(o)}
  dirty=1;window.SHADE&&SHADE()})};
+// take someone off the map, or put them back
+export const gone=(a,v)=>{a.off=v;const o=a.st;if(o){o.setMatrixAt(a.i,v?new T.Matrix4().makeScale(0,0,0):a.l);o.instanceMatrix.needsUpdate=true}wt=0;last.set(1e9,0,0);window.SHADE&&SHADE()};
 let dirty=1,wt=0;const last=new T.Vector3(1e9,0,0),M=new T.Matrix4(),I=new T.Matrix4();
 const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
 // called every frame: time goes on, and now and then the full bodies move to whoever is near
 export const peopleTick=(cam,dt)=>{U.t.value=(U.t.value+dt)%7200;cam.getWorldPosition(U.eye.value);if(!D)return;wt-=dt;const e=U.eye.value;if(!dirty&&wt>0&&last.distanceToSquared(e)<4)return;wt=.6;last.copy(e);
  const R=phone()?24:46,hi=phone()?3.5:6,md=phone()?9:20;near2.x=R;if(dirty){for(const a of all)if(!a.m||a.par.parent){a.par.updateWorldMatrix(true,false);a.m=new T.Matrix4().multiplyMatrices(a.par.matrixWorld,a.l);a.x=a.m.elements[12];a.y=a.m.elements[13];a.z=a.m.elements[14]}dirty=0}
  const K=new Map();I.copy(D.root.matrixWorld).invert();const y0=D.root.matrixWorld.elements[13];
- for(const a of all){const d=Math.hypot(a.x-e.x,a.y-e.y,a.z-e.z);if(d>R+4||!shown(a.par))continue;for(const l of[0,1,2]){if(l===0?d>hi+3:l===1?d<hi-3||d>md+3:d<md-3)continue;const k=a.n+a.role+(a.inside?'i':'')+l;if(!K.has(k))K.set(k,[]);K.get(k).push(a)}}
+ for(const a of all){if(a.off)continue;const d=Math.hypot(a.x-e.x,a.y-e.y,a.z-e.z);if(d>R+4||!shown(a.par))continue;for(const l of[0,1,2]){if(l===0?d>hi+3:l===1?d<hi-3||d>md+3:d<md-3)continue;const k=a.n+a.role+(a.inside?'i':'')+l;if(!K.has(k))K.set(k,[]);K.get(k).push(a)}}
  for(const[k,o]of pool)if(!K.has(k))o.visible=false;
  for(const[k,A]of K){let o=pool.get(k);if(!o||o.instanceMatrix.count<A.length){if(o){D.root.remove(o);o.dispose()}const w=D.W[A[0].n],l=+k.slice(-1);w.cache??={};const m=w.cache[k]??=material(w,{role:A[0].role,inside:A[0].inside,blink:!l,lo:[1.8,hi,md][l],hi:[hi,md,R][l]});o=new T.InstancedMesh(w.g[l],m,Math.ceil(A.length*1.5)+2);o.setColorAt(0,A[0].c);o.frustumCulled=false;o.receiveShadow=true;o.userData.keep=o.userData.move=1;pool.set(k,o);D.root.add(o)}
   A.forEach((a,i)=>{o.setMatrixAt(i,M.multiplyMatrices(I,a.m));o.setColorAt(i,a.c)});o.count=A.length;o.visible=true;o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}};
