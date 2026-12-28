@@ -6,16 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-008 Sibley Bay: see inside broken windows, military scope, blood, people never black
-
-- Status: **active** · level: intermediate · owner: claude · branch: `task/T-008`
-- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
-- Checks: efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-28T19:15Z · claude · active**
-
-Claimed.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
@@ -26,6 +17,21 @@ Claimed.
 Nothing.
 
 ## Recently completed
+
+### T-008 Sibley Bay: see inside broken windows, military scope, blood, people never black
+
+- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-008`
+- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
+- Checks: efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-28T19:25Z · claude · complete**
+
+- Done: Windows, scope, blood, picture retries
+- Still open: nothing
+- Test results: efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/pics.js, scripts/billionaire-places/shoot.js, scripts/billionaire-places/walk.js
+- Next step: publish, Seth said push live
 
 ### T-007 Sibley Bay: mini game menu and free roam shooting mode
 
