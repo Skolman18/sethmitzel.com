@@ -141,7 +141,7 @@ items.push(
   ["Combos", "Pizzeria Pretzel", "#294", 319],
   ["Live bait", "Nightcrawlers · 12 count", "#285", 449, "bait"],
 );
-for (const [brand,price,,count,kind] of beers)items.push([brand,count===1?(kind==="b"?"Single bottle":"Single can"):count+" pack","#16355f",price,"beer"]);
+for (const [brand,price,,count,kind] of beers)items.push([brand,count===1?(kind==="b"?"Single bottle":kind==="24oz"?"24 oz can":"Single can"):count+" pack","#16355f",price,"beer"]);
 const money = (n) => "$" + (n / 100).toFixed(2),
   name = (i) => items[i][0] + " " + items[i][1];
 function counter(box, sign, put) {
