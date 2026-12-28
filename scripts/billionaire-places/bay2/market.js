@@ -10,7 +10,8 @@ import {
 import * as T from "three";
 import { priceTags } from "./look/goods.js";
 import { lightAll } from "./look/roomlight.js";
-import { addFood } from "../stash.js";
+import { addFood, stash } from "../stash.js";
+import { hands } from "../hands.js";
 // Names, package colors, shelf prices in game cents, and package type.
 // Product indices are shared by the shelf geometry, hit targets and register.
 const items = [
@@ -485,7 +486,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
  @media(max-width:650px),(max-height:550px){#bay-store{left:5px;bottom:94px;width:min(226px,59vw);max-height:44vh;padding:8px}#bay-store button{font-size:11px;padding:6px}#bay-store img{width:18px;height:23px}}
  `;
   document.head.append(style);
-  let wallet = 10000,
+  let busy = false,
     cart = [],
     bag = [],
     active = null,
@@ -551,8 +552,8 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     return { best, dist };
   }
   function add(i, unit = nearest(i).best) {
-    if (!active?.ids.includes(i) || (active.hinge && !active.open)) return;
-    if (total() + items[i][3] > wallet) {
+    if (busy || !active?.ids.includes(i)) return;
+    if (total() + items[i][3] > stash.cash) {
       message = "Not enough game cash";
       render();
       return;
@@ -562,12 +563,30 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
       render();
       return;
     }
-    hideUnit(unit, true);
-    held.push(unit);
-    cart.push(i);
-    message = name(i) + " added";
-    tins = false;
-    render();
+    const take = () => {
+        hideUnit(unit, true);
+        held.push(unit);
+        cart.push(i);
+        message = name(i) + " added";
+        tins = false;
+      },
+      done = () => {
+        busy = false;
+        panel.hidden = !active;
+        render();
+      };
+    // tins and tubs behind a counter are handed over; everything else he takes himself
+    if (!hands.grab || active === checkout) {
+      take();
+      done();
+      return;
+    }
+    busy = true;
+    panel.hidden = true;
+    const mesh = new T.Group();
+    mesh.add(new T.Mesh(...packageModel(i)));
+    lightAll(mesh);
+    hands.grab({ G, door: active.hinge ? active : null, unit, h: height(i), mesh, take, done });
   }
   function toggle(d) {
     d.open = !d.open;
@@ -576,9 +595,9 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     render();
   }
   function pay() {
-    if (active !== checkout || !cart.length || total() > wallet) return;
+    if (active !== checkout || !cart.length || total() > stash.cash) return;
     const price = total();
-    wallet -= price;
+    stash.cash -= price;
     held.length = 0;
     const worms = 12 * cart.filter((i) => items[i][4] === "bait").length;
     bag.push(...cart);
@@ -587,6 +606,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
         addFood({ name: name(i), img: () => thumbnail(i), note: "From On the Run" });
     cart = [];
     if (worms) deliverWorms(worms);
+    hands.pay?.();
     message = "Paid " + money(price) + " • " + bag.length + " in your bag";
     review = false;
     render();
@@ -622,7 +642,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
       panel.append(b);
       return b;
     }
-    line(active.title + "   ·   " + money(wallet) + " game cash", "head");
+    line(active.title + "   ·   " + money(stash.cash) + " game cash", "head");
     if (message) line(message).setAttribute("role", "status");
     function product(i) {
       const row = document.createElement("div");
@@ -685,13 +705,8 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
           render();
         });
     } else {
-      if (active.hinge)
-        btn(
-          active.open ? "Close fridge" : "Open fridge",
-          () => toggle(active),
-          "primary",
-        );
-      if (active.ids && (!active.hinge || active.open))
+      if (active.hinge) line("Pick a drink and he will get it out.");
+      if (active.ids)
         for (const i of active.ids) product(i);
       if (active === hall && !cart.length)
         line("Approach a shelf or a fridge to shop.");
@@ -712,19 +727,19 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     uNow = u;
     vNow = v;
     const inside = Math.abs(u) < 13.7 && Math.abs(v) < 8.7;
-    const cooler =
-      inside && v < -5.91 && u >= -9.5 && u < 7.5
-        ? doors[Math.floor(u + 9.5)]
-        : null;
     const rack = shelves.find(
       (a) => Math.abs(u - a.x) < 1.37 && Math.abs(v - a.z) < a.len / 2 + 0.77,
     );
+    const cooler =
+      inside && v < (rack ? -5.91 : -5) && u >= -9.5 && u < 7.5
+        ? doors[Math.floor(u + 9.5)]
+        : null;
     const next = !inside
       ? null
       : u > 6.82 && u < 9.15 && v > -2.4 && v < 4.85
         ? checkout
         : cooler || rack || hall;
-    if (next !== active || seen !== loaded()) {
+    if (!busy && (next !== active || seen !== loaded())) {
       seen = loaded();
       tins = false;
       if (active?.hinge) active.open = false;

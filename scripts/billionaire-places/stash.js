@@ -1,7 +1,7 @@
 // Your stash: everything you have picked up in this game, in one place you can open and close. The fish you kept, your pole and
 // bait, and the food and drinks you bought. It starts empty every time the page opens; nothing is saved.
 const $=i=>document.getElementById(i);
-export const stash={log:{},fish:[],food:[],tackle:()=>({pole:false,down:false,worm:0,min:0})};
+export const stash={cash:10000,log:{},fish:[],food:[],tackle:()=>({pole:false,down:false,worm:0,min:0})};
 let KIND={},tab='fish',view='all';
 const lbs=v=>(v<10?v.toFixed(1):Math.round(v))+' lb',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // q: {name, img (an address, or a function that makes the picture), note}
@@ -21,7 +21,7 @@ const draw=()=>{const t=stash.tackle(),box=$('wwl'),tape=$('wwt'),K=Object.keys(
   for(const f of L){const r=el('div','wwf'),m=new Image();m.src='real/fish/'+f.k+'.webp';m.alt='';m.style.width=f.i/S*100+'%';const p=el('p');p.append(el('b','',KIND[f.k].n),el('span','',[f.i+' in',lbs(f.lb),f.c?(f.c===1?'1 caught':f.c+' caught'):''].filter(Boolean).join(', ')));r.append(m,p);box.append(r)}
   if(!L.length)box.append(el('p','wwe','No fish yet. Grab a pole and bait at On the Run and cast anywhere there is open water.'));
   tape.style.setProperty('--s',S);if(L.length)for(let i=6;i<=S;i+=6){const e=el('i','',i+(i===S?' in':''));e.style.left=i/S*100+'%';tape.append(e)}}
- else if(tab==='bait'){if(t.pole||t.down)box.append(row(ART.pole,'Fishing pole',t.pole?'In your hands':'Lying where you set it down'));if(t.worm)box.append(row(ART.worm,'Night crawlers',t.worm+' left'));if(t.min)box.append(row(ART.min,'Minnows',t.min+' left'));if(!box.children.length)box.append(el('p','wwe','No bait yet. The tackle counter is in the back left corner of On the Run.'))}
+ else if(tab==='bait'){if(t.pole||t.down)box.append(row(ART.pole,'Fishing pole',t.packed?'On your backpack':t.pole?'In your hands':'Lying where you set it down'));if(t.worm)box.append(row(ART.worm,'Night crawlers',t.worm+' left'));if(t.min)box.append(row(ART.min,'Minnows',t.min+' left'));if(!box.children.length)box.append(el('p','wwe','No bait yet. The tackle counter is in the back left corner of On the Run.'))}
  else{for(const f of stash.food)box.append(row(f.img,f.name,(f.n>1?f.n+' of them. ':'')+(f.note||'')));if(!nf)box.append(el('p','wwe','No food or drinks yet. Pick something up at On the Run and pay at the counter.'))}};
 export const openStash=t=>{const d=$('wwell');if(!d||d.open)return;dispatchEvent(new Event('blur'));tab=t||tab;draw();d.showModal();$('wwl').scrollTop=0};
 export const setupStash=kinds=>{KIND=kinds;const d=$('wwell'),b=$('wstash');if(!d||!b)return;b.onclick=()=>openStash();$('wwx').onclick=()=>d.close();$('wwv').onclick=()=>{view=view==='all'?'best':'all';draw()};for(const t of['fish','bait','food'])$('ww'+t).onclick=()=>{tab=t;draw();$('wwl').scrollTop=0};
