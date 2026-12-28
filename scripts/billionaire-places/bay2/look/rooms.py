@@ -25,7 +25,7 @@ async def main():
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);pg=await b.new_page()
     await pg.add_init_script("window.requestAnimationFrame=f=>{window.__f=f;return 1}");await pg.route('**/*',lambda r:r.continue_()if'localhost'in r.request.url or r.request.url.startswith(('blob','data'))else r.abort())
     await pg.goto('http://localhost:8765/billionaire-list/bay2/',wait_until='commit');await pg.wait_for_function('window.WLK&&window.WORLD&&window.LOOK',timeout=90000,polling=500);await pg.wait_for_timeout(5000)
-    n=await pg.evaluate('WORLD.walk.rooms.length')
+    await pg.evaluate("()=>{WLK.spot('On the Run');for(let i=0;i<8;i++){WLK.step(1/60);__f()}}");await pg.wait_for_timeout(9000);n=await pg.evaluate('WORLD.walk.rooms.length')
     ONLY=os.environ.get('ROOMS','').split(',')if os.environ.get('ROOMS')else None
     for i in range(n):
       rid=await pg.evaluate('i=>WORLD.walk.rooms[i].id',i);th=await pg.evaluate('i=>WORLD.walk.rooms[i].theme',i);cache=f'{TMP}/room_{rid}.out'

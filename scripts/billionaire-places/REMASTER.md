@@ -7,7 +7,7 @@ Read this first when picking the work up again.
 
 - Layouts, sizes, positions, businesses, controls and game play stay as they are. Run the layout check below before every push.
 - No paid assets, keys or trials. Every outside asset goes in `billionaire-list/bay2/real/LICENSES.md`.
-- `storefronts.js`, `interiors.js`, `old10.js` and the store pictures in `billionaire-list/bay2/` belong to another tool. Work around them, do not edit them.
+- `packaging.js`, `bait.js` and `products.bin` are the other tool's too. `storefronts.js`, `interiors.js`, `old10.js` and the store pictures in `billionaire-list/bay2/` belong to another tool. Work around them, do not edit them.
 - Branch `backup-bay2-before-remaster` on GitHub is the page as it was before all this.
 
 ## Steps
@@ -17,7 +17,7 @@ Read this first when picking the work up again.
 | 1 Record and back up | Done. Backup branch, 19 fixed cameras, layout check |
 | 2 Rendering | Done for rooms: light is traced through each room and stored; glossy things reflect the room |
 | 3 Gas station interior | Done, first full pass. Tile with grout, wood grain, lamps, cooler, checkout, coffee, fountain, hot case |
-| 4 Products | Done, first full pass. Pillow bags, molded bottles, cans with tabs, cartons, price tags. The printed art is unchanged |
+| 4 Products | Done. The other tool's photo based packages (`packaging.js`, `bait.js`), lit by the room, on shelves with rails and price tags |
 | 5 People | Done. Six kinds, same places, same clothes and hair as before |
 | 6 Movement | Done for standing, talking, drinking, working the till, running to a car. Not done: people who walk around, sitting |
 | 7 Vehicles | Not started in this pass. Bodies are from the earlier work |
@@ -45,7 +45,7 @@ Read this first when picking the work up again.
 11. Hair is one solid shape from the side
 12. The backs of people's shirts have few folds
 13. Spirit Shop cooler doors are a picture, not shelves
-14. The back counter is a flat print
+14. Ceiling over the checkout has faint light streaks
 15. Tree leaves are large and few up close
 16. Rock wall repeats the same few stones
 17. Umbrella and sign cloth never moves
@@ -57,7 +57,7 @@ Read this first when picking the work up again.
 
 - People: `bay2/look/people.py` builds bodies, `people_cast.py` says who they are, `clips.py` cuts the motion, `people.js` draws them. Needs numpy, opencv-python, bpy, the mpfb2 repository and the npm package makehuman-data.
 - Room light: `bay2/look/rooms.c` and `rooms.py`. Run again whenever something big in a room changes. About ten minutes on two cores; set `ROOMS=gas` to redo one room.
-- `bay2/look/roomlight.js` applies the light. `bay2/look/goods.js` has the package shapes.
+- `bay2/look/roomlight.js` applies the light. `bay2/look/goods.js` has softened boxes and price tags.
 - Random placement in the rooms starts at `seed.s=1701277513` in `inside.js`. Leave it, or people and dishes jump to new spots.
 - `stash.js` is the player's stash. Nothing is saved between games.
 

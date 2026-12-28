@@ -4,12 +4,12 @@ const $=i=>document.getElementById(i);
 export const stash={log:{},fish:[],food:[],tackle:()=>({pole:false,down:false,worm:0,min:0})};
 let KIND={},tab='fish',view='all';
 const lbs=v=>(v<10?v.toFixed(1):Math.round(v))+' lb',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-// q: {name, img, note}
+// q: {name, img (an address, or a function that makes the picture), note}
 export const addFood=q=>{const o=stash.food.find(f=>f.name===q.name);o?o.n++:stash.food.push({...q,n:1});refresh()};
 export const addFish=(k,i,lb)=>{const o=stash.log[k]||{c:0,i:0,lb:0};stash.log[k]={c:o.c+1,i:Math.max(o.i,i),lb:Math.max(o.lb,lb)};stash.fish.unshift({k,i,lb,d:Date.now()});refresh();return o};
 const count=()=>{const t=stash.tackle();return stash.fish.length+stash.food.reduce((a,f)=>a+f.n,0)+(t.pole||t.down?1:0)+(t.worm?1:0)+(t.min?1:0)};
 export const refresh=()=>{const b=$('wstash');if(!b)return;const n=count();b.hidden=!n;$('wstashn').textContent=n;if($('wwell').open)draw()};
-const row=(img,name,note)=>{const r=el('div','sti');if(img){const m=new Image();m.src=img;m.alt='';r.append(m)}r.append(el('b','',name),el('span','',note));return r};
+const row=(img,name,note)=>{const r=el('div','sti');if(typeof img==='function'){const w=el('i','stp');w.append(img());r.append(w)}else if(img){const m=new Image();m.src=img;m.alt='';r.append(m)}r.append(el('b','',name),el('span','',note));return r};
 // little drawings for the tackle
 const pic=s=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">'+s+'</svg>');
 const ART={pole:pic('<path d="M5 43 39 7" stroke="#e8d3a6" stroke-width="3"/><path d="M5 43l8-8.500" stroke="#b98a55" stroke-width="6"/><circle cx="17" cy="35" r="4" fill="#dfe6ea"/><path d="M39 7c5 8 4 17 1 25" stroke="#fff" stroke-width="1.200"/><circle cx="40" cy="35" r="3" fill="#e5483b"/>'),worm:pic('<path d="M10 20h28l-3 21H13z" fill="#f3efe4"/><rect x="8" y="14" width="32" height="7" rx="3" fill="#4f9a5b"/><path d="M17 31c3-5 5 4 8 0s5-3 6 1" stroke="#b4604c" stroke-width="3"/>'),min:pic('<path d="M9 16h30l-3 26H12z" fill="#8cc3dd"/><path d="M12 15C14 4 34 4 36 15" stroke="#e7edf0" stroke-width="2"/><path d="M15 28c4-4 10-4 13 0l4-3v6l-4-3c-3 4-9 4-13 0z" fill="#eef4f1"/>')};
