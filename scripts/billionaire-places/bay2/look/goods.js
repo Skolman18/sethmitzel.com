@@ -1,0 +1,12 @@
+import * as T from 'three';
+const hash=(x,y)=>{const v=Math.sin(x*127.1+y*311.7)*43758.5453;return v-Math.floor(v)};
+// box with small cut corners, so every edge catches light. Centered
+export const chamfer=(w,h,d,b=.006)=>{b=Math.min(b,w*.3,h*.3,d*.3);const X=w/2,Y=h/2,Z=d/2,P=[],q=(a,c,e,f)=>P.push(...a,...c,...e,...a,...e,...f);
+ for(const s of[1,-1]){const F=s>0?q:(a,c,e,f)=>q(f,e,c,a);F([X*s,-Y+b,Z-b],[X*s,-Y+b,-Z+b],[X*s,Y-b,-Z+b],[X*s,Y-b,Z-b]);F([-X+b,Y*s,Z-b],[X-b,Y*s,Z-b],[X-b,Y*s,-Z+b],[-X+b,Y*s,-Z+b]);F([-X+b,-Y+b,Z*s],[X-b,-Y+b,Z*s],[X-b,Y-b,Z*s],[-X+b,Y-b,Z*s])}
+ for(const s of[1,-1])for(const t of[1,-1]){const F=s*t>0?q:(a,c,e,f)=>q(f,e,c,a);F([X*s,Y*t-b*t,Z-b],[X*s,Y*t-b*t,-Z+b],[X*s-b*s,Y*t,-Z+b],[X*s-b*s,Y*t,Z-b]);F([-X+b,Y*s,Z*t-b*t],[-X+b,Y*s-b*s,Z*t],[X-b,Y*s-b*s,Z*t],[X-b,Y*s,Z*t-b*t]);F([X*s-b*s,-Y+b,Z*t],[X*s,-Y+b,Z*t-b*t],[X*s,Y-b,Z*t-b*t],[X*s-b*s,Y-b,Z*t])
+  for(const r of[1,-1]){const A=[X*s,Y*t-b*t,Z*r-b*r],B=[X*s-b*s,Y*t,Z*r-b*r],C=[X*s-b*s,Y*t-b*t,Z*r];s*t*r>0?P.push(...A,...B,...C):P.push(...A,...C,...B)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.computeVertexNormals();return g};
+// price tags: one sheet with every price, and a small slip of it on each rail
+export const priceTags=(G,L,items,picture)=>{if(!L.length)return;const nx=8,ny=Math.ceil(items.length/nx),map=picture((c,w,h)=>{const a=w/nx,b=h/ny;items.forEach((q,i)=>{const x=i%nx*a,y=(i/nx|0)*b;c.fillStyle=i%5===2?'#ffd23a':'#fbfaf4';c.fillRect(x,y,a,b);c.strokeStyle='#8f9296';c.lineWidth=2;c.strokeRect(x+1,y+1,a-2,b-2);c.fillStyle='#17191c';c.textAlign='left';c.font='900 46px Arial';c.fillText('$'+(q[3]/100).toFixed(2),x+8,y+b*.64,a*.62);c.font='bold 15px Arial';c.fillText(q[0],x+8,y+b*.92,a*.6);for(let k=0;k<18;k++)if(hash(i,k)>.4)c.fillRect(x+a*.68+k*3.6,y+b*.2,2.2,b*.5)})},1536,96*ny*1);
+ const P=[],U=[],N=[],w=.066,h=.031;for(const[i,x,y,z,ry]of L){const c=Math.cos(ry),s=Math.sin(ry),q=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([a,b])=>[x+a*c,y+b,z-a*s]),u0=i%nx/nx,v1=1-(i/nx|0)/ny,t=[[u0,v1-1/ny],[u0+1/nx,v1-1/ny],[u0+1/nx,v1],[u0,v1]];for(const k of[0,1,2,0,2,3]){P.push(...q[k]);U.push(...t[k]);N.push(s,0,c)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));const m=new T.Mesh(g,new T.MeshStandardMaterial({map,roughness:.5}));m.name='tags';G.add(m)};

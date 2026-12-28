@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {under,carMat,manM} from './bay2/look/models.js';
+import {under,carMat} from './bay2/look/models.js';
+import {someone} from './bay2/look/people.js';
 import MORE from './bay2/look/kinds.json';
 // Crashes for the cars you can drive: dents, scratches, broken glass, parts that hang or fall off, flat tires, and the push between two cars.
 // Nothing is saved, so a reload puts every car back as it was.
@@ -117,12 +118,8 @@ export function makeCrash({root,GG,at,solid}){
   let ch=false;for(let i=0;i<C.length;i++){const c=C[i];if(!c.on)continue;ch=true;c.v.y-=9.8*dt;c.p.addScaledVector(c.v,dt);if(c.g===undefined||c.v.y<0&&!c.f){c.g=(at(c.p.x,c.p.z,c.p.y)??c.p.y-.8)+.075;c.f=1}if(c.p.y<c.g){c.p.y=c.g;if(c.v.y<-1)c.v.set(c.v.x*.45,-c.v.y*.22,c.v.z*.45);else c.on=0}else c.r[0]+=dt*9;dm.position.copy(c.p);dm.rotation.set(...c.r);dm.scale.setScalar(c.s);dm.updateMatrix();crumb.setMatrixAt(i,dm.matrix)}if(ch)crumb.instanceMatrix.needsUpdate=true;
   if(hot.length){steam.visible=true;sc+=dt;const near=hot.filter(v=>(v.g.position.x-eye.x)**2+(v.g.position.z-eye.z)**2<14400);if(sc>.07&&near.length){sc=0;const v=near[si%near.length],n=si++%NS,f=puffs[n];f.t=0;sk[n]=v.dmg>.95?1:v.dmg>.65?.55:0;sg.attributes.k.needsUpdate=true;f.p=world(v,rr(-.4,.4),v.k.hood[2]+.02,v.k.hood[0]+.45);f.v=[rr(-.2,.3),rr(.7,1.2),rr(-.3,.2)]}puffs.forEach((f,i)=>{f.t+=dt/2.6;if(!f.p||f.t>1){sa[i]=0;return}f.p.x+=f.v[0]*dt;f.p.y+=f.v[1]*dt;f.p.z+=f.v[2]*dt;sp.set([f.p.x,f.p.y,f.p.z],i*3);sa[i]=Math.sin(Math.min(1,f.t*4)*1.57)*(1-f.t)});sg.attributes.position.needsUpdate=sg.attributes.a.needsUpdate=true}return mv};
  return{NIL:0,make:(n,c)=>{const v=make(n,c);live.add(v);return v},strike,scrape,mirror,pose,tick,lite,panel,swing,loose,shed,open,man:()=>man(GG,root),pop,drop,hang,web,bits,live,warm:()=>{const L=Object.keys(KINDS),f=()=>{const n=L.shift();if(n){body(n);(window.requestIdleCallback||setTimeout)(f)}};f()}}}
-// the person who gets in and out: one of the people on the map, with legs and arms that swing
-const man=(GG,root)=>{const U={ph:{value:0},am:{value:0}},m=manM.clone(),base=manM.onBeforeCompile;m.onBeforeCompile=s=>{base(s);Object.assign(s.uniforms,U);s.vertexShader='uniform float ph,am;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- {float sd=position.x<0.?-1.:1.,y=position.y,w=0.,py=0.;if(abs(position.x)>.19&&y>.62&&y<1.44){w=smoothstep(1.44,1.3,y);py=1.4;sd=-sd;}else if(y<.95){w=smoothstep(.98,.82,y);py=.92;}
-  float a=am*sin(ph)*sd*w,c=cos(a),q=sin(a);if(w>0.){float dy=transformed.y-py,dz=transformed.z;transformed.y=py+dy*c-dz*q;transformed.z=dy*q+dz*c;
-   if(y<.5){float k=am*1.3*max(0.,sin(ph+1.2)*sd)*smoothstep(.52,.4,y),ky=py-.44*c,kz=-.44*q;float ey=transformed.y-ky,ez=transformed.z-kz;transformed.y=ky+ey*cos(k)-ez*sin(-k);transformed.z=kz+ey*sin(-k)+ez*cos(k);}}}`)};m.customProgramCacheKey=()=>'mdlM';
- const o=new T.InstancedMesh(GG.p0,m,1);o.setMatrixAt(0,new T.Matrix4());o.setColorAt(0,new T.Color('#33465e'));o.castShadow=true;o.frustumCulled=false;o.userData.keep=o.userData.move=1;o.visible=false;o.rotation.order='YXZ';root.add(o);return{o,U}};
+// the person who gets in and out: one of the people on the map, running with real captured motion
+const man=(GG,root)=>{const v=someone('p0','#33465e');v.o.visible=false;v.o.rotation.order='YXZ';root.add(v.o);return v};
 // Two boxes on the ground: do they overlap, by how much, and where do they touch? n points from b to a
 export const meet=(a,b)=>{const A=[[Math.cos(a.yaw),-Math.sin(a.yaw)],[Math.sin(a.yaw),Math.cos(a.yaw)]],B=[[Math.cos(b.yaw),-Math.sin(b.yaw)],[Math.sin(b.yaw),Math.cos(b.yaw)]],dx=a.x-b.x,dz=a.z-b.z,ka=[a.k.w,a.k.l],kb=[b.k.w,b.k.l];let m=1e9,n=null;for(const u of[...A,...B]){const p=dx*u[0]+dz*u[1],q=(U,k)=>Math.abs(U[0][0]*u[0]+U[0][1]*u[1])*k[0]+Math.abs(U[1][0]*u[0]+U[1][1]*u[1])*k[1],o=q(A,ka)+q(B,kb)-Math.abs(p);if(o<=0)return null;if(o<m){m=o;n=p<0?[-u[0],-u[1]]:[u[0],u[1]]}}
  let x=0,z=0,c=0;const inn=(P,U,k,o,Q,h)=>{for(const s of[-1,1])for(const t of[-1,-.5,0,.5,1]){const X=P.x+U[0][0]*s*k[0]+U[1][0]*t*k[1]-o.x,Z=P.z+U[0][1]*s*k[0]+U[1][1]*t*k[1]-o.z;if(Math.abs(X*Q[0][0]+Z*Q[0][1])<=h[0]+.02&&Math.abs(X*Q[1][0]+Z*Q[1][1])<=h[1]+.02){x+=X+o.x;z+=Z+o.z;c++}}};inn(a,A,ka,b,B,kb);inn(b,B,kb,a,A,ka);return c?{n,d:m,x:x/c,z:z/c,c}:{n,d:m,x:(a.x+b.x)/2,z:(a.z+b.z)/2,c:1}};

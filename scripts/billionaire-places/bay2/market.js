@@ -8,6 +8,9 @@ import {
   height,
 } from "./packaging.js";
 import * as T from "three";
+import { priceTags } from "./look/goods.js";
+import { lightAll } from "./look/roomlight.js";
+import { addFood } from "../stash.js";
 // Names, package colors, shelf prices in game cents, and package type.
 // Product indices are shared by the shelf geometry, hit targets and register.
 const items = [
@@ -208,7 +211,8 @@ function counter(box, sign, put) {
     }
 }
 export function stockMarket(G, r, box, block, sign, deliverWorms) {
-  const doors = [],
+  const tags = [],
+    doors = [],
     shelves = [],
     stock = new Map();
   const blue = "#052c60",
@@ -258,6 +262,11 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
       const h = 0.204 + row * 0.36,
         d = 0.34 - row * 0.045,
         n = Math.floor(len / 0.18);
+      // a white rail along every shelf front holds the price tags
+      for (const side of [-1, 1]) {
+        box("#dcdedd", x + side * (d - 0.004), h - 0.042, z, 0.012, 0.04, len);
+        box("#aeb3b6", x + side * (d - 0.008), h - 0.006, z, 0.01, 0.022, len);
+      }
       for (const side of [-1, 1])
         for (let k = 0; k < n; k++) {
           const at = z - len / 2 + ((k + 0.5) * len) / n;
@@ -269,7 +278,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
             (side * Math.PI) / 2,
           );
           if (k % 4 === 1)
-            box("#ffc421", x + side * d, h - 0.024, at, 0.016, 0.033, 0.112);
+            tags.push([ids[(row + Math.floor(k / 4)) % 4], x + side * (d + 0.004), h - 0.022, at, (side * Math.PI) / 2]);
         }
       if (j < 4)
         for (let k = -1; k <= 1; k++)
@@ -280,12 +289,15 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
   block(-1, -8.13, 17, 0.99);
   const glass = new T.MeshPhysicalMaterial({
     transparent: true,
-    opacity: 0.165,
-    color: 0xc9f3ff,
-    roughness: 0.1,
+    opacity: 0.1,
+    color: 0xdff2f7,
+    roughness: 0.03,
+    ior: 1.9,
     depthWrite: false,
   });
-  const frame = new T.MeshStandardMaterial({ color: 0x161a21 });
+  const frame = new T.MeshStandardMaterial({ color: 0x23272c, roughness: 0.34, metalness: 0.65 }),
+    seal = new T.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.95 }),
+    led = new T.MeshBasicMaterial({ color: "#eefaff" });
   const part = (g, m, x, y, z, w, h, d) => {
     let b = new T.Mesh(new T.BoxGeometry(w, h, d), m);
     b.position.set(x, y, z);
@@ -319,7 +331,17 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
       open: false,
     };
     doors.push(door);
-    part(hinge, glass, 0.48, 1.27, 0, 0.92, 2.22, 0.012);
+    part(hinge, glass, 0.48, 1.27, 0, 0.92, 2.22, 0.012).renderOrder = 6;
+    // rubber seal behind the frame, white liner, and light strips that really light the shelves
+    for (const a of [0.018, 0.942]) part(hinge, seal, a, 1.27, -0.031, 0.04, 2.33, 0.012);
+    for (const y of [0.12, 2.42]) part(hinge, seal, 0.48, y, -0.031, 0.95, 0.07, 0.012);
+    box("#e8edef", x, 0.18, -8.325, 0.98, 2.2, 0.012);
+    for (const e of [-1, 1]) {
+      const strip = new T.Mesh(new T.BoxGeometry(0.013, 2.1, 0.016), led);
+      strip.position.set(x + e * 0.436, 1.27, -7.7);
+      G.add(strip);
+      (r.lamps ??= []).push([x + e * 0.4, 1.9, -7.7, 0.13, 0.1, 0.1], [x + e * 0.4, 0.8, -7.7, 0.13, 0.1, 0.1]);
+    }
     for (const a of [0.018, 0.942])
       part(hinge, frame, a, 1.27, 0, 0.036, 2.35, 0.052);
     for (const y of [0.12, 2.42])
@@ -351,8 +373,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
           ? ids[row % ids.length]
           : ids[row === 0 || row === 2 || row === 6 ? 1 : 0];
       for (let k = -1; k <= 1; k++) {
-        box("#fdedbb", x + k * 0.289, y - 0.016, -7.672, 0.097, 0.036, 0.011);
-        box("#1c2c35", x + k * 0.289, y - 0.014, -7.665, 0.053, 0.009, 0.003);
+        tags.push([ids.length > 2 ? ids[row % ids.length] : ids[row === 0 || row === 2 || row === 6 ? 1 : 0], x + k * 0.289, y + 0.004, -7.673, 0]);
       }
       for (let k = -5; k <= 5; k++)
         box("#ced4d7", x + k * 0.082, y + 0.026, -7.95, 0.002, 0.014, 0.51);
@@ -362,6 +383,16 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
     }
   }
   counter(box, sign, put);
+  priceTags(G, tags, items, (draw, w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const map = new T.CanvasTexture(c);
+    map.colorSpace = T.SRGBColorSpace;
+    map.anisotropy = 8;
+    return map;
+  });
   let ready = false;
   const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms);
   function install() {
@@ -409,6 +440,12 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
         unit.extra.push([m, j]);
       });
     }
+    // the room lights them now, so they only keep a hint of their own glow
+    G.traverse((q) => {
+      for (const m of q.isInstancedMesh ? [].concat(q.material) : [])
+        if (m.emissiveIntensity === 0.36) m.emissiveIntensity = 0.07;
+    });
+    lightAll(G);
     ready = true;
   }
   let started = false;
@@ -545,6 +582,9 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     held.length = 0;
     const worms = 12 * cart.filter((i) => items[i][4] === "bait").length;
     bag.push(...cart);
+    for (const i of cart)
+      if (items[i][4] !== "bait")
+        addFood({ name: name(i), img: () => thumbnail(i), note: "From On the Run" });
     cart = [];
     if (worms) deliverWorms(worms);
     message = "Paid " + money(price) + " • " + bag.length + " in your bag";

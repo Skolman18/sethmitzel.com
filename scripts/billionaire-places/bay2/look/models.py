@@ -239,66 +239,6 @@ def boat():
     p.add(box(0,3.02,1.06,.44,.62,.56,.12,seg=3),2,(.045,.047,.05));p.add(box(0,3.02,.86,.46,.64,.05,.02),3,CH);p.add(box(0,3.0,.42,.20,.34,.80,.05),2,(.05,.052,.055));p.add(box(0,3.04,-.28,.10,.40,.60,.03),2,KK);p.add(box(0,2.82,.72,.34,.18,.30,.03),2,KK)
     p.out('boat');far(p,'boat_f',.2)
 boat()
-# people: a skeleton with thickness, smoothed, then dressed by height
-def person(name,pose,seed,hair,skin,pants,shoe,sleeve=.55,shorts=0,longh=0,h=1.74,fem=0):
-    reset();R=random.Random(seed);p=Part();k=h/1.74;q=pose;J={};hip=.93;sw=.17 if fem else .195;hw=.10 if fem else .09
-    J['pel']=(q.get('sway',0),0,hip);J['wst']=(q.get('sway',0)*.5,.0,1.10);J['chs']=(0,.005,1.30);J['nk']=(0,.012,1.46);J['hd']=(0,-.005,1.56)
-    e=[('pel','wst'),('wst','chs'),('chs','nk'),('nk','hd')];r=dict(pel=(.155 if fem else .145,.115),wst=(.118 if fem else .135,.095),chs=(.150 if fem else .172,.108),nk=(.052,.055),hd=(.05,.055))
-    for s,n in((-1,'l'),(1,'r')):
-        a=q[n+'leg'];t=.45;kn=(s*hw+a[2]*.5,math.sin(a[0])*-t,hip-.05-math.cos(a[0])*t);an=(kn[0]+a[2]*.5,kn[1]+math.sin(a[1])*t*.96,kn[2]-math.cos(a[1])*t*.92);J[n+'h']=(s*hw,0,hip-.05);J[n+'k']=kn;J[n+'a']=an;J[n+'t']=(an[0]+s*.03,an[1]-.15,an[2]-.045)
-        e+=[('pel',n+'h'),(n+'h',n+'k'),(n+'k',n+'a'),(n+'a',n+'t')];r[n+'h']=(.092,.098);r[n+'k']=(.062,.066);r[n+'a']=(.045,.05);r[n+'t']=(.043,.032)
-        b=q[n+'arm'];u=.285;S0=(s*sw,.01,1.415);el=(S0[0]+s*math.sin(b[1])*u,S0[1]-math.sin(b[0])*u,S0[2]-math.cos(b[0])*math.cos(b[1])*u);w=.25;wr=(el[0]+s*math.sin(b[3])*w,el[1]-math.sin(b[2])*w,el[2]-math.cos(b[2])*w);hd=tuple(np.array(wr)+(np.array(wr)-np.array(el))*.42);J[n+'s']=S0;J[n+'e']=el;J[n+'w']=wr;J[n+'f']=hd;e+=[('chs',n+'s'),(n+'s',n+'e'),(n+'e',n+'w'),(n+'w',n+'f')];r[n+'s']=(.062,.062);r[n+'e']=(.043,.043);r[n+'w']=(.028,.033);r[n+'f']=(.022,.04)
-    N=list(J);me=bpy.data.meshes.new('s');me.from_pydata([J[n] for n in N],[(N.index(a),N.index(b)) for a,b in e],[]);o=link(me);o.modifiers.new('k','SKIN');sk=me.skin_vertices[0].data
-    for i,n in enumerate(N):sk[i].radius=r[n]
-    sk[0].use_root=True;m=o.modifiers.new('u','SUBSURF');m.levels=m.render_levels=2;d=o.modifiers.new('d','DECIMATE');d.ratio=.55;bd=bake(o,70);bd.transform(Matrix.Scale(k,4))
-    def seg(c):
-        best=(9,'');c=V(c)/k
-        for a,b in e:
-            A,B=V(J[a]),V(J[b]);t=max(0,min(1,(c-A).dot(B-A)/max(1e-6,(B-A).length_squared)));dd=(c-A-(B-A)*t).length-(r[a][0]*(1-t)+r[b][0]*t)
-            if dd<best[0]:best=(dd,a+'>'+b,t)
-        return best
-    def col(f):
-        z=f.center.z/k;_,s,t=seg(f.center)
-        if s[1:]in('a>'+s[0]+'t',):return shoe
-        if s in('lk>la','rk>ra'):return shoe if t>.93 else skin if shorts else pants
-        if s in('lh>lk','rh>rk'):return skin if shorts and t>.72 else pants
-        if s[:3]=='pel' and z<.985:return pants
-        if s[1:3]=='s>':return (1,1,1) if t<sleeve*1.45 or sleeve>.9 else skin
-        if s[1:3]=='e>':return (1,1,1) if sleeve>.9 and t<.93 else skin
-        if s[1:3]=='w>':return skin
-        if s=='nk>hd' or (s=='chs>nk' and t>.8):return skin
-        return (1,1,1)
-    # cut clean hems at the waist, shorts and sleeves
-    cuts=[(V((0,0,.985)),V((0,0,1)),lambda c:abs(c.x)<.17 and .9<c.z<1.07)]
-    for n in'lr':
-        for A,B,t in((J[n+'h'],J[n+'k'],.72),)*bool(shorts)+((J[n+'s'],J[n+'e'],sleeve*1.45),)*(sleeve<=.9 and sleeve*1.45<1):
-            A,B=V(A),V(B);D=B-A;cuts.append((A+D*t,D.normalized(),lambda c,A=A,D=D,t=t:(c-A-D*t).length<.15 and (c-A-D*max(0,min(1,(c-A).dot(D)/D.length_squared))).length<.11))
-    bb=bmesh.new();bb.from_mesh(bd)
-    for co,no,near in cuts:
-        F=[f for f in bb.faces if near(f.calc_center_median()/k)];bmesh.ops.bisect_plane(bb,geom=list({*F,*(e for f in F for e in f.edges),*(v for f in F for v in f.verts)}),plane_co=co*k,plane_no=no,dist=1e-5)
-    bmesh.ops.triangulate(bb,faces=bb.faces[:]);bb.to_mesh(bd);bb.free();bd.update()
-    p.add(bd,lambda f:0 if col(f)==(1,1,1) else 7,col)
-    b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=20,v_segments=14,radius=.1);me=bpy.data.meshes.new('h');b.to_mesh(me);b.free()
-    for v in me.vertices:
-        x,y,z=v.co;t=z/.1;v.co=(x*(.80-.16*max(0,-t)),y*(.98-.10*max(0,-t))-.012*max(0,-t),z*1.20)
-        if y<-.06 and abs(x)<.022 and -.35<t<.12:v.co.y-=.016*(1-abs(x)/.03)
-    yw=q.get('look',0);X=Matrix.Translation((0,-.012*k,1.625*k))@Matrix.Rotation(yw,4,'Z')@Matrix.Scale(k*1.02,4);me.transform(X);p.add(bake(link(me),80),7,skin)
-    b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=20,v_segments=14,radius=.1);bmesh.ops.delete(b,geom=[f for f in b.faces if (lambda c:c.z<.1*(-.75 if longh else -.38) or (c.y<-.018 and c.z<.052+abs(c.x)*-.12))(f.calc_center_median())],context='FACES');me=bpy.data.meshes.new('hr');b.to_mesh(me);b.free()
-    for v in me.vertices:
-        x,y,z=v.co;g=1.11+.03*math.sin(x*90+seed)*math.sin(z*70);v.co=(x*.84*g,y*1.02*g+.006,z*1.2*g*(1.0)+.004)
-        if longh and z<0:v.co.z*=1.9;v.co.y=max(v.co.y,.02)*1.0
-    me.transform(X);o=link(me);m=o.modifiers.new('s','SOLIDIFY');m.thickness=.02;p.add(bake(o,80),7,hair)
-    for s in(-1,1):b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=8,v_segments=6,radius=.011);me=bpy.data.meshes.new('e');b.to_mesh(me);b.free();me.transform(X@Matrix.Translation((s*.029,-.088,.012))@Matrix.Diagonal((1.2,.5,.6,1)));p.add(bake(link(me),80),7,(.03,.025,.022))
-    if q.get('cup'):x,y,z=[a*k for a in J['rf']];p.add(cyl(x+.01,y-.05,z+.03,.036,.13,12,.004,'Z'),7,(.62,.10,.09))
-    p.out(name);far(p,name+'_f',.2)
-st=dict(lleg=(.02,.03,-.02),rleg=(-.04,.05,.05),larm=(.06,.13,.28,.04),rarm=(-.05,.12,.22,.05))
-talk=dict(lleg=(.0,.02,-.05),rleg=(.10,.16,.06),larm=(.05,.16,.35,.0),rarm=(.35,.16,1.75,-.25),sway=.025,look=.3,cup=1)
-walk=dict(lleg=(.42,.10,.0),rleg=(-.30,.62,.0),larm=(-.42,.12,.02,.03),rarm=(.40,.10,.85,-.05))
-hips=dict(lleg=(.02,.03,-.05),rleg=(-.02,.04,.07),larm=(-.18,.55,.25,-.75),rarm=(.04,.12,.3,.03),sway=-.03,look=-.35)
-fold=dict(lleg=(.02,.04,-.04),rleg=(.02,.03,.04),larm=(.30,.14,1.35,-.85),rarm=(.34,.14,1.45,-.8),look=.1)
-sk=[(.70,.48,.37),(.55,.36,.26),(.78,.57,.45),(.36,.22,.16)];J1,J2,KH,BK=(.10,.14,.24),(.17,.22,.32),(.44,.37,.27),(.05,.05,.06)
-# summer clothes: shorts and short sleeves for nearly everyone
-person('p0',st,1,(.10,.065,.045),sk[0],J1,(.55,.53,.5),shorts=1);person('p1',talk,2,(.17,.10,.06),sk[2],KH,(.35,.33,.31),shorts=1);person('p2',walk,3,(.045,.035,.03),sk[1],(.16,.20,.17),(.62,.62,.60),shorts=1);person('p3',hips,4,(.30,.19,.10),sk[2],J2,(.55,.52,.5),shorts=1,fem=1,longh=1,h=1.65);person('p4',fold,5,(.33,.31,.29),sk[0],KH,BK);person('p5',{**walk,'look':.2},6,(.12,.07,.045),sk[2],(.80,.80,.78),(.7,.68,.66),shorts=1,fem=1,longh=1,h=1.66,sleeve=.4)
 # pack: a small header, then for each model 16-bit positions, 8-bit normals and colors, 16-bit indexes
 hd=[];blob=b''
 for n,u,ix in OUT:
