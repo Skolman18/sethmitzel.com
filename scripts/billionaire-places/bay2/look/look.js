@@ -78,12 +78,17 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
   vec3 gd=mix(vec3(.2,.21,.12),vec3(.3,.29,.26),smoothstep(-.3,-1.,v.y))*1.5;c=mix(gd,c,smoothstep(-.02,.0,v.y));float t=.035+.03*ns(vec2(atan(v.z,v.x)*22.,1.))+.02*ns(vec2(atan(v.z,v.x)*70.,4.));if(v.y>-.02&&v.y<t)c=vec3(.10,.125,.07);c=min(c,vec3(26.));c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.62);
  #endif
  gl_FragColor=vec4(c,1.);
- #ifndef ENV
+ #if !defined(ENV)&&!defined(BAKE)
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  #endif
  }`,side:T.BackSide,depthWrite:false,fog:false};
- const dome=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial(SK));dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
+ // the clouds are worked out onto the six sides of a box, one side now and then, and the picture only looks them up
+ const CB=phone?512:1024,cube=new T.WebGLCubeRenderTarget(CB,{type:T.HalfFloatType,generateMipmaps:false,minFilter:T.LinearFilter}),cc=new T.CubeCamera(.1,100,cube),cs=new T.Scene();cs.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{BAKE:1}})));cc.update(r,cs);let cf=0,cn=0;const clouds=()=>{if(++cn%50)return;cf=(cf+1)%5;const f=[0,1,2,4,5][cf],t=r.getRenderTarget();r.setRenderTarget(cube,f);r.render(cs,cc.children[f]);r.setRenderTarget(t)};
+ const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{sk:{value:cube.texture}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;uniform samplerCube sk;void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`,side:T.BackSide,depthWrite:false,fog:false}));dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
  {const es=new T.Scene(),m=new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}}));es.add(m);const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(es,0,.1,200).texture;pm.dispose()}
  sc.environmentIntensity=.62;dl.intensity=3.5;dl.color.set('#fff0d8');hemi.intensity=.12;sc.fog.color.copy(SK.uniforms.hz.value);sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.82;
 
@@ -110,21 +115,22 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  L.go=new T.Vector3();L.gt=new T.Vector2();let GM=null,gp=null,blades=null,gc=null;const GS=52,GN=512;
  if(post){gc=new T.OrthographicCamera(-GS/2,GS/2,GS/2,-GS/2,.05,9);gc.up.set(0,0,-1);GM=new T.WebGLRenderTarget(GN,GN,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(GN,GN,T.FloatType)});
   const N=230,D=.095,B=6,g=new T.InstancedBufferGeometry(),v=[],k=[];let s=9;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<B;i++){const a=R()*6.28,x=(R()-.5)*D*1.5,z=(R()-.5)*D*1.5,w=.0055+R()*.004,h=.6+R()*.6,lx=(R()-.5)*.9,lz=(R()-.5)*.9,c=Math.cos(a)*w,e=Math.sin(a)*w;v.push(x-c,0,z-e,x+c,0,z+e,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x-c,0,z-e,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x+lx*.35-c*.7,h*.6,z+lz*.35-e*.7,x+lx*.35-c*.7,h*.6,z+lz*.35-e*.7,x+lx*.35+c*.7,h*.6,z+lz*.35+e*.7,x+lx,h,z+lz);for(let j=0;j<9;j++)k.push(R)}
-  g.setAttribute('position',new T.Float32BufferAttribute(v,3));const id=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-N/2+.5,z=j-N/2+.5;if(x*x+z*z<N*N/4)id.push(x,z)}g.setAttribute('gid',new T.InstancedBufferAttribute(new Float32Array(id),2));g.instanceCount=id.length/2;
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));const id=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-N/2+.5,z=j-N/2+.5;if(x*x+z*z<N*N/4)id.push(x,z)}const PT=new Map(),PS=33;for(let i=0;i<id.length;i+=2){const a=Math.floor((id[i]+N/2)/PS),b=Math.floor((id[i+1]+N/2)/PS),k=a*99+b;if(!PT.has(k))PT.set(k,{x:((a+.5)*PS-N/2)*D,z:((b+.5)*PS-N/2)*D,l:[]});PT.get(k).l.push(id[i],id[i+1])}
   const m=new T.MeshBasicMaterial({side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{gm:{value:GM.texture},gd:{value:GM.depthTexture},o:{value:L.go},ct:{value:L.gt},time});s.vertexShader='attribute vec2 gid;uniform sampler2D gm,gd;uniform vec3 o;uniform vec2 ct;uniform float time;varying vec3 vB;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 cell=floor(ct/${D})+gid;vec2 hs=fract(sin(vec2(dot(cell,vec2(127.1,311.7)),dot(cell,vec2(269.5,183.3))))*43758.5453);float an=hs.x*6.283,ca=cos(an),sa=sin(an);vec2 c0=(cell+hs*.9)*${D};vec3 P=position;float dc=length(c0-ct),hh=mix(.055,.095,hs.y)*(1.-smoothstep(${(N*D/2-4).toFixed(1)},${(N*D/2).toFixed(1)},dc));
  vec2 fl=vec2(P.x,P.z);float tp=P.y;vec2 q=c0+vec2(ca*fl.x-sa*fl.y,sa*fl.x+ca*fl.y)*mix(1.,hh*8.,step(.01,tp)*0.+0.)+vec2(0.);vec2 lean=vec2(ca*fl.x-sa*fl.y,sa*fl.x+ca*fl.y);q=c0+lean*mix(1.,.55,tp);
  vec2 uvg=vec2((q.x-o.x)/${GS}.+.5,.5-(q.y-o.z)/${GS}.),uc=vec2((c0.x-o.x)/${GS}.+.5,.5-(c0.y-o.z)/${GS}.);vec3 k=textureLod(gm,uc,1.5).rgb,k0=textureLod(gm,uc,0.).rgb;float dd=textureLod(gd,uc,0.).x;float ok=step(k.r*.87,k.g)*step(k.b*2.1,k.g)*step(k0.b*1.7,k0.g)*step(k0.r*.82,k0.g)*step(dd,.999)*step(.0001,k.g);for(int i=0;i<4;i++){vec2 e=i<2?vec2(float(i)*2.-1.,0.):vec2(0.,float(i)*2.-5.);ok*=step((textureLod(gd,uc+e*.0065,0.).x-dd)*8.95,.32);}
- float yg=o.y-.05-dd*8.95;hh*=ok*(1.+dc*.012);q+=vec2(sin(time*1.7+c0.x*.8),cos(time*1.4+c0.y*.8))*.006*tp*tp;vec3 transformed=vec3(q.x,yg+tp*hh-.004,q.y);if(ok<.5)transformed=vec3(0.,-99.,0.);vB=k*mix(.98,1.42,tp)*(.88+.24*hs.y)*mix(vec3(1.),vec3(1.12,1.05,.8),hs.x*tp);`);s.fragmentShader='varying vec3 vB;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vB;')};blades=new T.Mesh(g,m);blades.frustumCulled=false;blades.visible=false;sc.add(blades)}
+ float yg=o.y-.05-dd*8.95;hh*=ok*(1.+dc*.012);q+=vec2(sin(time*1.7+c0.x*.8),cos(time*1.4+c0.y*.8))*.006*tp*tp;vec3 transformed=vec3(q.x,yg+tp*hh-.004,q.y);if(ok<.5)transformed=vec3(0.,-99.,0.);vB=k*mix(.98,1.42,tp)*(.88+.24*hs.y)*mix(vec3(1.),vec3(1.12,1.05,.8),hs.x*tp);`);s.fragmentShader='varying vec3 vB;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vB;')};blades=new T.Group();for(const q of PT.values()){const h=new T.InstancedBufferGeometry();h.setAttribute('position',g.attributes.position);h.setAttribute('gid',new T.InstancedBufferAttribute(new Float32Array(q.l),2));h.instanceCount=q.l.length/2;h.boundingSphere=new T.Sphere(new T.Vector3(),PS*D*.75+1.2);const o=new T.Mesh(h,m);o.userData.q=q;blades.add(o)}blades.visible=false;sc.add(blades);blades.at=(x,y,z)=>{x=Math.floor(x/D)*D;z=Math.floor(z/D)*D;for(const o of blades.children)o.geometry.boundingSphere.center.set(x+o.userData.q.x,y,z+o.userData.q.z)}}
  const map=p=>{gp=p.clone();const ry=world.root.position.y,y=p.y+1.05+ry;L.my=ry;gc.position.set(p.x,y,p.z);gc.lookAt(p.x,y-1,p.z);gc.updateMatrixWorld();const f=sc.fog,b=land.visible,a=r.shadowMap.autoUpdate;sc.fog=null;land.visible=dome.visible=blades.visible=false;r.shadowMap.autoUpdate=false;const c0=r.getClearColor(new T.Color()),a0=r.getClearAlpha();r.setClearColor(0,0);r.setRenderTarget(GM);r.clear();r.render(sc,gc);r.setRenderTarget(null);r.setClearColor(c0,a0);sc.fog=f;land.visible=b;dome.visible=blades.visible=true;r.shadowMap.autoUpdate=a;if(L.go)L.go.set(p.x,y,p.z);blades.position.y=0};
  // walker's position, or null when flying. fast is true in a moving truck
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
- let nt=0,sl=0,last=0;r.info.autoReset=false;
+ let nt=0,sl=0,last=0,ch=0,ups=0;L.s=1;const PX=phone?1.5e6:3.2e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
  L.render=t=>{r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
-  // if this computer can't keep up, ease off: first sharpness, then the blades and contact shadows
-  if(dt<400&&document.visibilityState==='visible'){sl+=((dt>30?1:0)-sl)*.02;if(++nt>150&&sl>.75&&L.q>0&&!L.lock){L.q-=.5;nt=0;sl=0;r.setPixelRatio(L.q>.4?Math.min(1.25,r.getPixelRatio()):1);W=0;if(L.resize)L.resize()}}
-  if(blades){blades.visible=!!foot&&!L.fast&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>5||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);if(L.gt)L.gt.set(foot.x,foot.z)}else gp=null}
+  // keep it smooth: watch the pace, and give up a little sharpness before anything else. Then the blades and contact shadows
+  if(dt<250&&document.visibilityState==='visible'){sl+=dt;if(++nt>=50){const a=sl/nt;nt=0;sl=0;if(!L.lock){if(a>21){if(L.s>.62){L.s*=.86;ch=now;refit()}else if(L.q>0){L.q-=.5;W=0}}else if(a<17.6&&L.s<1&&now-ch>9000&&ups<3){L.s=Math.min(1,L.s/.86);ups++;ch=now;refit()}}}}
+  clouds();
+  if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>5||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
   if(L.q>0&&(foot||cam.position.y<350)){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor('#fff',1);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}
   pass(mOut,null)};
- L.ready=L.dress().then(()=>{L.done=true});window.LOOK=L;return L}
+ L.ready=L.dress().then(()=>{L.done=true;window.SHADE&&SHADE()});window.LOOK=L;return L}
