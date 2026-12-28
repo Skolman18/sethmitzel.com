@@ -92,6 +92,23 @@ for (const [brand, flavors] of [
   ["ZYN", ["Menthol"]],
 ])
   for (const flavor of flavors) items.push([brand, flavor, "#fff", 599, "tin"]);
+items.push(
+  ...[
+    "Watermelon",
+    "Tropical",
+    "Juneberry",
+    "Strawberry Apricot",
+    "Iced Vanilla Berry",
+    "White Peach",
+  ].map((flavor) => ["Red Bull", flavor, "#aaa", 329, "slim"]),
+  ["C4", "Frozen Bombsicle", "#fdd523", 349, "can"],
+  ["C4 Ultimate", "Cherry Bomb Frost", "#222", 379, "can"],
+  ["Airheads", "Blue Raspberry", "#1a87cc", 79],
+  ["NERDS", "Rainbow Gummy Clusters", "#f09", 299],
+  ["Trolli", "Sour Brite Crawlers · Gummy Worms", "#222", 329],
+  ["Combos", "Pizzeria Pretzel", "#294", 319],
+  ["Live bait", "Nightcrawlers · 12 count", "#285", 449, "bait"],
+);
 const money = (n) => "$" + (n / 100).toFixed(2),
   name = (i) => items[i][0] + " " + items[i][1];
 function counter(box, sign, put) {
@@ -190,7 +207,7 @@ function counter(box, sign, put) {
       );
     }
 }
-export function stockMarket(G, r, box, block, sign) {
+export function stockMarket(G, r, box, block, sign, deliverWorms) {
   const doors = [],
     shelves = [],
     stock = new Map();
@@ -203,7 +220,24 @@ export function stockMarket(G, r, box, block, sign) {
     stock.set(i, list);
     list.push({ x, y, z, ry });
   }
-  const aisleNames = ["SNACKS", "CANDY", "CHIPS", "TRAIL MIX"];
+  // Stock the existing tackle counter alongside the minnow tanks.
+  shelves.push({
+    x: -11.3,
+    z: -3.3,
+    len: 1,
+    ids: [74],
+    title: "BAIT AND TACKLE",
+  });
+  for (let col = -1; col <= 1; col++)
+    for (let row = -1; row <= 1; row++)
+      put(74, -11.3 + row * 0.178, 1, -3.3 + col * 0.204, Math.PI / 2);
+  const aisleNames = [
+    "SNACKS",
+    "CANDY",
+    "CHIPS",
+    "TRAIL MIX",
+    "CANDY & COMBOS",
+  ];
   for (const [j, [x, z, len]] of [
     [-4.6, -3.2, 5.2],
     [-1.6, -3.2, 5.2],
@@ -212,8 +246,9 @@ export function stockMarket(G, r, box, block, sign) {
     [4.6, 3.4, 3],
     [-3.4, 3.2, 3],
   ].entries()) {
-    const group = [0, 1, 2, 3, 0, 1][j],
-      ids = [0, 1, 2, 3].map((k) => 4 * group + k);
+    const group = [0, 1, 2, 3, 0, 4][j],
+      ids =
+        group === 4 ? [70, 71, 72, 73] : [0, 1, 2, 3].map((k) => 4 * group + k);
     shelves.push({ x, z, len, ids, title: aisleNames[group] });
     sign(aisleNames[group], x, 1.54, z + len / 2 + 0.465, 0.65, 0.16, {
       bg: "#ffcd15",
@@ -268,6 +303,9 @@ export function stockMarket(G, r, box, block, sign) {
         start,
         [31, 31, 24, 28, 27, 29, 25, 21, 22, 23, 20, 19, 16, 17, 18, 26, 30][j],
       ];
+    // Separate facings for each edition, with the original energy lines still in stock.
+    if (start === 17) ids.splice(0, ids.length, 17, 62, 63, 64, 65, 66, 67);
+    if (start === 18) ids.splice(0, ids.length, 68, 69, 18);
     const hinge = new T.Group();
     hinge.userData.move = 1;
     hinge.position.set(x - 0.48, 0, -7.61);
@@ -276,7 +314,7 @@ export function stockMarket(G, r, box, block, sign) {
       hinge,
       x,
       ids,
-      title: items[start][0],
+      title: start === 18 ? "C4 & CELSIUS" : items[start][0],
       angle: 0,
       open: false,
     };
@@ -308,7 +346,10 @@ export function stockMarket(G, r, box, block, sign) {
       const y = 0.193 + 0.303 * row;
       box(steel, x, y, -8.01, 0.958, 0.026, 0.627);
       box(black, x, y - 0.015, -7.69, 0.94, 0.045, 0.028);
-      const i = ids[row === 0 || row === 2 || row === 6 ? 1 : 0];
+      const i =
+        ids.length > 2
+          ? ids[row % ids.length]
+          : ids[row === 0 || row === 2 || row === 6 ? 1 : 0];
       for (let k = -1; k <= 1; k++) {
         box("#fdedbb", x + k * 0.289, y - 0.016, -7.672, 0.097, 0.036, 0.011);
         box("#1c2c35", x + k * 0.289, y - 0.014, -7.665, 0.053, 0.009, 0.003);
@@ -322,7 +363,7 @@ export function stockMarket(G, r, box, block, sign) {
   }
   counter(box, sign, put);
   let ready = false;
-  const api = shopping(G, doors, shelves, stock, () => ready);
+  const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms);
   function install() {
     const trimBatches = new Map(),
       o = new T.Object3D();
@@ -388,7 +429,7 @@ export function stockMarket(G, r, box, block, sign) {
   };
 }
 // Each page load is a fresh game session. Transactions use integer cents only.
-function shopping(G, doors, shelves, stock, loaded) {
+function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
   const panel = document.createElement("aside");
   panel.id = "bay-store";
   panel.hidden = true;
@@ -415,7 +456,10 @@ function shopping(G, doors, shelves, stock, loaded) {
     message = "";
   let tins = false,
     seen = false;
-  const checkout = { title: "CHECKOUT", ids: items.map((_, i) => i).slice(32) },
+  const checkout = {
+      title: "CHECKOUT",
+      ids: items.map((_, i) => i).slice(32, 62),
+    },
     hall = { title: "ON THE RUN" };
   const total = () => cart.reduce((v, i) => v + items[i][3], 0);
   const held = [];
@@ -499,8 +543,10 @@ function shopping(G, doors, shelves, stock, loaded) {
     const price = total();
     wallet -= price;
     held.length = 0;
+    const worms = 12 * cart.filter((i) => items[i][4] === "bait").length;
     bag.push(...cart);
     cart = [];
+    if (worms) deliverWorms(worms);
     message = "Paid " + money(price) + " • " + bag.length + " in your bag";
     review = false;
     render();

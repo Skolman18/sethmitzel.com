@@ -1,3 +1,4 @@
+import { baitBox, baitThumbnail, showBait } from "./bait.js";
 import * as T from "three";
 // Unmodified retail product shots and source URLs in one length-prefixed archive.
 // The coordinates below select the package inside each shot, in original pixels.
@@ -5,7 +6,7 @@ const maps = new Map(),
   sources = new Map();
 let loading;
 export function loadPackages() {
-  return (loading ??= fetch("real/products.bin?v=1")
+  return (loading ??= fetch("real/products.bin?v=2")
     .then((r) => {
       if (!r.ok) throw Error("Product photos " + r.status);
       return r.arrayBuffer();
@@ -78,28 +79,47 @@ const frames = [
   [187, 10, 487, 75, 0.072, 0.224],
   [346, 10, 492, 67, 0.066, 0.24],
 ];
+// Keep the catalog IDs stable across the texture archive, shelves and checkout.
+for (let id = 62; id <= 67; id++)
+  frames[id - 16] = [176, 9, id < 65 ? 880 : 881, 169, 0.053, 0.134];
+frames[68 - 16] = [198, 20, 486, 92, 0.066, 0.157];
+frames[69 - 16] = [198, 22, 486, 92, 0.066, 0.157];
+snacks[70] = [0.154, 0.037, 0.008, 13, 195, 487, 305];
+snacks[71] = [0.167, 0.097, 0.036, 3, 111, 497, 389];
+snacks[72] = [0.128, 0.18, 0.043, 101, 36, 398, 466];
+snacks[73] = [0.143, 0.199, 0.054, 83, 14, 418, 485];
+const isSnack = (i) => !!snacks[i],
+  isDrink = (i) => !!frames[i - 16],
+  isTin = (i) => i >= 32 && i < 62,
+  isCan = (i) => i < 20 || i >= 62;
 export const height = (i) =>
-  i < 16 ? snacks[i][1] : i < 32 ? frames[i - 16][5] : 0.07;
+  i === 74
+    ? 0.08
+    : isSnack(i)
+      ? snacks[i][1]
+      : isDrink(i)
+        ? frames[i - 16][5]
+        : 0.07;
 export function thumbnail(i) {
+  if (i === 74) return baitThumbnail();
   const span = document.createElement("span"),
     m = maps.get(String(i));
   if (!m) return span;
   const { width: w, height: h } = m.image;
-  let [l, t, r, b] =
-    i < 16
-      ? snacks[i].slice(3)
-      : i < 32
-        ? (() => {
-            const [x, y, end, r] = frames[i - 16];
-            return [x - r, y, x + r, end];
-          })()
-        : i < 44 || i === 61
-          ? [27, 0, 433, 405]
-          : [0, 0, w, h];
+  let [l, t, r, b] = isSnack(i)
+    ? snacks[i].slice(3)
+    : isDrink(i)
+      ? (() => {
+          const [x, y, end, r] = frames[i - 16];
+          return [x - r, y, x + r, end];
+        })()
+      : i < 44 || i === 61
+        ? [27, 0, 433, 405]
+        : [0, 0, w, h];
   const scale = Math.min(36 / (r - l), 38 / (b - t));
   span.style.cssText =
     "display:block;flex:none;background-repeat:no-repeat;border-radius:" +
-    (i >= 32 ? "50%" : "3px");
+    (isTin(i) ? "50%" : "3px");
   Object.assign(span.style, {
     width: (r - l) * scale + "px",
     height: (b - t) * scale + "px",
@@ -133,8 +153,8 @@ function shell(i, cols, rows, point) {
     mats.push(
       new T.MeshStandardMaterial({
         map,
-        roughness: i < 16 ? 0.46 : 0.32,
-        metalness: i >= 16 && i < 20 ? 0.18 : 0,
+        roughness: isSnack(i) ? 0.46 : 0.32,
+        metalness: isDrink(i) && isCan(i) ? 0.18 : 0,
         emissiveMap: map,
         emissive: 0xffffff,
         emissiveIntensity: 0.36,
@@ -142,7 +162,7 @@ function shell(i, cols, rows, point) {
       }),
     );
   }
-  if (i < 16) {
+  if (isSnack(i)) {
     // Join the printed faces around the crimped ends and bottom gusset.
     const start = idx.length,
       stride = cols + 1,
@@ -165,7 +185,7 @@ function shell(i, cols, rows, point) {
 }
 function wrapper(i, fine) {
   const [w, h, d, x0, y0, x1, y1] = snacks[i],
-    bar = [4, 5, 6, 7, 14].includes(i),
+    bar = [4, 5, 6, 7, 14, 70, 71].includes(i),
     stand = [0, 12, 13, 15].includes(i);
   const rows = fine ? 54 : 12,
     cols = fine ? 58 : 10;
@@ -217,7 +237,7 @@ function wrapper(i, fine) {
       y,
       z,
       ((l + r) / 2 + (r - l) * 0.48 * u * pinch) / image.width,
-      (y1 - t * (y1 - y0)) / image.height,
+      back && i === 70 ? 1 - t : (y1 - t * (y1 - y0)) / image.height,
     ];
   });
 }
@@ -275,7 +295,7 @@ const cans = [
 ];
 function beverage(i, fine) {
   const [cx, top, bottom, r, w, h] = frames[i - 16],
-    can = i < 20,
+    can = isCan(i),
     sport = i >= 20 && i <= 23;
   let profile = can
     ? cans
@@ -374,10 +394,16 @@ function tin(i) {
   return [g, [rim, new T.MeshBasicMaterial({ map, toneMapped: false }), rim]];
 }
 export const packageModel = (i, fine = false) =>
-  i >= 32 ? tin(i) : i < 16 ? wrapper(i, fine) : beverage(i, fine);
+  i === 74
+    ? baitBox()
+    : isTin(i)
+      ? tin(i)
+      : isSnack(i)
+        ? wrapper(i, fine)
+        : beverage(i, fine);
 export function trim(i, put) {
-  if (i < 16) return;
-  if (i >= 32) {
+  if (isSnack(i) || i === 74) return;
+  if (isTin(i)) {
     for (const z of [0.008, 0.002, -0.008])
       put("ring", 0, 0.035, z, 0.0349, 0.00052, 0xe9e9e8, true);
     put("ring", 0, 0.035, 0.0028, 0.03495, 0.00028, 0x83898b, true);
@@ -385,7 +411,7 @@ export function trim(i, put) {
   }
   const h = height(i),
     r = frames[i - 16][4] / 2,
-    can = i < 20;
+    can = isCan(i);
   put("disc", 0, 0.001, 0, r * (can ? 0.81 : 0.74), 0.002, 0x90949a);
   if (can) {
     put("disc", 0, h - 0.001, 0, r * 0.84, 0.0015, 0xa6a9a9);
@@ -398,7 +424,7 @@ export function trim(i, put) {
       0.006,
       0.006,
       0.0012,
-      i === 16 ? 0x97c220 : 0xdededa,
+      i === 16 ? 0x97c220 : i >= 62 && i <= 67 ? 0x15568f : 0xdededa,
     );
     put("disc", 0, h + 0.0006, 0, 0.002, 0.001, 0x797c80);
   } else {
@@ -448,7 +474,12 @@ export function inspect(i, title, price, take) {
     model = new T.Group();
   scene.add(pivot);
   pivot.add(model);
-  const size = i < 16 ? Math.max(snacks[i][0] * 1.12, height(i)) : height(i);
+  const size =
+    i === 74
+      ? 0.213
+      : isSnack(i)
+        ? Math.max(snacks[i][0] * 1.12, height(i))
+        : height(i);
   camera.position.set(0, 0, size * 2.48);
   model.position.y = -height(i) / 2;
   model.add(new T.Mesh(...packageModel(i, true)));
@@ -471,6 +502,7 @@ export function inspect(i, title, price, take) {
   scene.add(fill);
   pivot.rotation.set(0.115, -0.18, 0, "YXZ");
   const draw = () => renderer.render(scene, camera);
+  if (i === 74) showBait(model, pivot, dialog, draw);
   let last = null;
   canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
