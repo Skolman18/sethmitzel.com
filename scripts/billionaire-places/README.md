@@ -71,3 +71,7 @@ Cars: every parked car is on the `LOT` list in `bay2/look/models.js` and can be 
 Crashes are in `crash.js` (how a car looks and breaks) and `drive.js` (the push between cars). Every car that is driven or hit gets its own body, which can be dented, scratched (a small painted sheet per car), lose glass, bumpers, fenders, hood, doors, mirrors or a wheel, and get a flat. Nothing is saved: a reload resets it all. Part numbers come from `bay2/look/models.py`.
 
 Kinds of cars: `models.py` builds eleven, all made-up designs with no real makes or badges. How many of each and their paint are in `MIX` and `PAINTS` in `bay2/look/models.js`; sizes, weight and speed are written to `bay2/look/kinds.json`. Getting out, running over and getting in is `hop` and `play` in `walk.js` (`WLK.quick=true` skips it for tests).
+
+Parking lots: `WAYIN` in `bay2/scene.js` places the ways into the two harbor lots (no stalls there, so they run through to both aisles) and `DRIVES` in `paradise/scene.js` the driveways into the Paradise Valley and Old 10 lots. Trees and stalls keep clear of both, and `bay2/main.js` counts every lot as pavement.
+
+Traffic is `traffic.js`: the cars that used to sit in the lanes drive around instead, up to 18 near you at once. They keep right, slow for corners, stop for people and cars, and turn from street to street. A hard hit makes one an ordinary wreck. Damage adds up in `dmg` (`crash.js`): a car gets slower, drifts and shakes, and at 1, or with three bad wheels, it will not drive (`step` in `drive.js`).
