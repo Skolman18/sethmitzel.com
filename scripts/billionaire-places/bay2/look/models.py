@@ -198,6 +198,15 @@ def person(name,pose,seed,hair,skin,pants,shoe,sleeve=.55,shorts=0,longh=0,h=1.7
         if s[1:3]=='w>':return skin
         if s=='nk>hd' or (s=='chs>nk' and t>.8):return skin
         return (1,1,1)
+    # cut clean hems at the waist, shorts and sleeves
+    cuts=[(V((0,0,.985)),V((0,0,1)),lambda c:abs(c.x)<.17 and .9<c.z<1.07)]
+    for n in'lr':
+        for A,B,t in((J[n+'h'],J[n+'k'],.72),)*bool(shorts)+((J[n+'s'],J[n+'e'],sleeve*1.45),)*(sleeve<=.9 and sleeve*1.45<1):
+            A,B=V(A),V(B);D=B-A;cuts.append((A+D*t,D.normalized(),lambda c,A=A,D=D,t=t:(c-A-D*t).length<.15 and (c-A-D*max(0,min(1,(c-A).dot(D)/D.length_squared))).length<.11))
+    bb=bmesh.new();bb.from_mesh(bd)
+    for co,no,near in cuts:
+        F=[f for f in bb.faces if near(f.calc_center_median()/k)];bmesh.ops.bisect_plane(bb,geom=list({*F,*(e for f in F for e in f.edges),*(v for f in F for v in f.verts)}),plane_co=co*k,plane_no=no,dist=1e-5)
+    bmesh.ops.triangulate(bb,faces=bb.faces[:]);bb.to_mesh(bd);bb.free();bd.update()
     p.add(bd,lambda f:0 if col(f)==(1,1,1) else 7,col)
     b=bmesh.new();bmesh.ops.create_uvsphere(b,u_segments=20,v_segments=14,radius=.1);me=bpy.data.meshes.new('h');b.to_mesh(me);b.free()
     for v in me.vertices:
@@ -218,7 +227,8 @@ walk=dict(lleg=(.42,.10,.0),rleg=(-.30,.62,.0),larm=(-.42,.12,.02,.03),rarm=(.40
 hips=dict(lleg=(.02,.03,-.05),rleg=(-.02,.04,.07),larm=(-.18,.55,.25,-.75),rarm=(.04,.12,.3,.03),sway=-.03,look=-.35)
 fold=dict(lleg=(.02,.04,-.04),rleg=(.02,.03,.04),larm=(.30,.14,1.35,-.85),rarm=(.34,.14,1.45,-.8),look=.1)
 sk=[(.70,.48,.37),(.55,.36,.26),(.78,.57,.45),(.36,.22,.16)];J1,J2,KH,BK=(.10,.14,.24),(.17,.22,.32),(.44,.37,.27),(.05,.05,.06)
-person('p0',st,1,(.10,.065,.045),sk[0],J1,BK);person('p1',talk,2,(.17,.10,.06),sk[2],KH,(.35,.33,.31),shorts=1);person('p2',walk,3,(.045,.035,.03),sk[1],J2,(.62,.62,.60));person('p3',hips,4,(.30,.19,.10),sk[2],J2,(.55,.52,.5),fem=1,longh=1,h=1.65);person('p4',fold,5,(.33,.31,.29),sk[0],BK,BK,sleeve=1);person('p5',{**walk,'look':.2},6,(.12,.07,.045),sk[2],(.05,.055,.07),(.7,.68,.66),fem=1,longh=1,h=1.66,sleeve=.4)
+# summer clothes: shorts and short sleeves for nearly everyone
+person('p0',st,1,(.10,.065,.045),sk[0],J1,(.55,.53,.5),shorts=1);person('p1',talk,2,(.17,.10,.06),sk[2],KH,(.35,.33,.31),shorts=1);person('p2',walk,3,(.045,.035,.03),sk[1],(.16,.20,.17),(.62,.62,.60),shorts=1);person('p3',hips,4,(.30,.19,.10),sk[2],J2,(.55,.52,.5),shorts=1,fem=1,longh=1,h=1.65);person('p4',fold,5,(.33,.31,.29),sk[0],KH,BK);person('p5',{**walk,'look':.2},6,(.12,.07,.045),sk[2],(.80,.80,.78),(.7,.68,.66),shorts=1,fem=1,longh=1,h=1.66,sleeve=.4)
 # pack: a small header, then for each model 16-bit positions, 8-bit normals and colors, 16-bit indexes
 hd=[];blob=b''
 for n,u,ix in OUT:
