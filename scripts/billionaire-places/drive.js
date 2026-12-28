@@ -1,48 +1,93 @@
 import * as T from 'three';
-import {onModels,carM,under} from './bay2/look/models.js';
-// The car for walk mode. It stays on the pavement, and the camera rides above and behind it (the camera lives in walk.js).
-//   W.roads = {lines:[[points,half width]], discs:[[x,z,r]], rects:[[ox,oz,cos,sin,u0,u1,v0,v1]], cars:[[x,z,turn]]}
-const EDGE=.3,TOP=29,BACK=7,BASE=3.24;
-function carMesh(){
- const g=new T.Group(),m=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.5,...o}),paint=m('#b3202a',{roughness:.28,metalness:.25}),glass=m('#18222c',{roughness:.08,metalness:.3}),dark=m('#1b1d20',{roughness:.85}),chrome=m('#d4d8dc',{roughness:.25,metalness:.8}),tire=m('#17181a',{roughness:.95}),head=m('#fffbe8',{emissive:'#fff3cf',emissiveIntensity:.7}),tail=m('#8d1016',{emissive:'#ff1a1a',emissiveIntensity:.25});
- const put=(geo,mt,x=0,y=0,z=0,p=g)=>{const o=new T.Mesh(geo,mt);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o},box=(mt,x,y,z,w,h,d)=>put(new T.BoxGeometry(w,h,d),mt,x,y,z);
- // side profiles are drawn nose to the right, then turned so the nose points down -z
- const side=(draw,w,mt,b=.05)=>{const s=new T.Shape();draw(s);const e=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:14});e.translate(0,0,-(w-2*b)/2);e.rotateY(Math.PI/2);return put(e,mt)};
- const AX=1.62,R=.5;
- side(s=>{s.moveTo(-2.6,.5);s.lineTo(-AX-R,.42);s.absarc(-AX,.42,R,Math.PI,0,true);s.lineTo(AX-R,.42);s.absarc(AX,.42,R,Math.PI,0,true);s.lineTo(2.52,.46);s.lineTo(2.62,.62);s.lineTo(2.58,.98);s.quadraticCurveTo(2.5,1.12,2.1,1.15);s.lineTo(1.05,1.22);s.lineTo(-2.6,1.22)},1.92,paint);
- side(s=>{s.moveTo(1.16,1.2);s.lineTo(.42,1.8);s.lineTo(-.86,1.8);s.lineTo(-1.02,1.2)},1.66,glass,.04);
- side(s=>{s.moveTo(.46,1.79);s.lineTo(.34,1.9);s.lineTo(-.8,1.9);s.lineTo(-.92,1.79)},1.68,paint,.04);
- for(const x of[-.82,.82]){const a=box(paint,x,1.52,-.77,.07,.92,.09);a.rotation.x=.9;box(paint,x,1.5,.28,.06,.6,.1);box(paint,x,1.5,.93,.06,.62,.14)}
- box(dark,0,1.275,1.8,1.5,.02,1.4);for(const x of[-.84,.84])box(paint,x,1.32,1.8,.17,.1,1.58);box(paint,0,1.32,2.55,1.8,.1,.12);
- box(dark,0,.86,-2.64,1.24,.3,.06);box(chrome,0,.86,-2.68,1.2,.05,.04);box(chrome,0,.56,-2.66,1.9,.16,.14);box(chrome,0,.56,2.66,1.9,.16,.14);
- for(const x of[-.78,.78]){box(head,x,.9,-2.62,.32,.2,.1);box(paint,x*1.32,1.3,-.62,.2,.14,.1)}const T2=[-.84,.84].map(x=>box(tail,x,.98,2.64,.16,.34,.07));
- const wg=new T.CylinderGeometry(.41,.41,.27,24).rotateZ(Math.PI/2),hg=new T.CylinderGeometry(.24,.24,.285,10).rotateZ(Math.PI/2),sp=new T.BoxGeometry(.29,.05,.42),W=[];
- for(const z of[-AX,AX])for(const x of[-.86,.86]){const s=new T.Group(),r=new T.Group();s.position.set(x,.41,z);s.add(r);g.add(s);put(wg,tire,0,0,0,r);put(hg,chrome,0,0,0,r);for(let i=0;i<3;i++)put(sp,dark,0,0,0,r).rotation.x=i*Math.PI/3;W.push({s,r,front:z<0})}
- // the detailed body and wheels, once they have loaded
- onModels(m=>{const old=[...g.children].filter(o=>!W.some(w=>w.s===o));old.forEach(o=>o.visible=false);const b=new T.Mesh(m.rig.clone(),carM);{const c=b.geometry.attributes.color,i=b.geometry.attributes.id,k=new T.Color('#7d1218'),n=new Float32Array(c.array);for(let j=0;j<i.count;j++)if(i.getX(j)<.5)n.set([k.r,k.g,k.b],j*3);b.geometry.setAttribute('color',new T.BufferAttribute(n,3))}b.castShadow=b.receiveShadow=true;g.add(b,under(6.1));T2.forEach((o,i)=>{o.visible=true;o.position.set(i?.955:-.955,1.0,2.86);o.scale.set(.75,.95,.6)});W.forEach((w,i)=>{w.r.clear();const q=new T.Mesh(m.wheel.clone().translate(0,-.405,0),carM);q.castShadow=true;w.r.add(q);w.s.position.set(Math.sign(w.s.position.x)*.87,.405,w.front?-1.86:1.80)})});
- return{g,W,brake:v=>T2.forEach(o=>o.material.emissiveIntensity=v?2.2:.25)}}
-export function makeDrive(W,root){
- const N=W.roads,p=new T.Vector3(),M=carMesh(),car=new T.Group();car.add(M.g);car.visible=false;root.add(car);let yaw=0,v=0,st=0,gy=0,tilt=0,lean=0,roll=0,has=false;
+import {onModels,carM,LOT,lift} from './bay2/look/models.js';
+import {makeCrash,meet,KINDS} from './crash.js';
+// Driving for walk mode. Any car on the map can be taken, it goes anywhere there is ground, and it stays where you leave it. The camera (in walk.js) rides above and behind. Damage and the look of a car are in crash.js.
+//   W.roads = {lines:[[points,half width]], discs:[[x,z,r]], rects:[[ox,oz,cos,sin,u0,u1,v0,v1]]}
+//   W.nocar(x,z,y) -> true where a car may not go (docks, water, inside a store)
+const EDGE=.3,TOP=29,ROUGH=16,BACK=7,BASE=3.24,CORNER=8.5,G9=9.8; // ROUGH: top speed off the pavement. CORNER: holding a turn eases the car down to this
+export function makeDrive(W,root,look){
+ const N=W.roads,p=new T.Vector3(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let yaw=0,v=0,st=0,gy=0,has=false,held=0,gone=0,X9=null,moved=0; // X9: the crash system, once the models are in
+ let sx=0,sz=0,sw=0; // sideways push and spin left over from a hit
+ // your own red truck, for when no car is close by
+ const own={own:1,n:'truck',k:KINDS.truck,col:'#7d1218',x:1e6,y:0,z:1e6,yaw:0};let me=own,D=KINDS.truck;
+ // every car on the map by 16 m square. Places are worked out the first time they are needed
+ const BIN=new Map(),key=(x,z)=>Math.floor(x/16)+','+Math.floor(z/16),bin=e=>{e.b=key(e.x,e.z);BIN.has(e.b)||BIN.set(e.b,[]);BIN.get(e.b).push(e)},unbin=e=>{const b=BIN.get(e.b);if(b&&b.includes(e))b.splice(b.indexOf(e),1)};let done=0,ox=0,oz=0,grace=true; // ox, oz: where you got in
+ const all=()=>{if(done<LOT.length){root.updateMatrixWorld(true);const I=root.matrixWorld.clone().invert(),m=new T.Matrix4(),q=new T.Vector3(),d=new T.Vector3();for(;done<LOT.length;done++){const e=LOT[done],a=e.a;m.multiplyMatrices(I,e.par.matrixWorld);q.set(a[0],a[1],a[2]).applyMatrix4(m);d.set(-Math.sin(a[3]||0),0,-Math.cos(a[3]||0)).transformDirection(m);Object.assign(e,{x:q.x,y:q.y,z:q.z,yaw:Math.atan2(-d.x,-d.z),k:KINDS[e.n]});bin(e)}}return BIN};
+ const around=(x,z,r,f)=>{const B=all();for(let i=Math.floor((x-r)/16);i<=Math.floor((x+r)/16);i++)for(let j=Math.floor((z-r)/16);j<=Math.floor((z+r)/16);j++)for(const e of B.get(i+','+j)||[])if(f(e))return e;return null};
+ const inCar=(x,z,w=.98)=>around(x,z,3.2,e=>{if(e===me&&has)return false;const X=x-e.x,Z=z-e.z,c=Math.cos(e.yaw),s=Math.sin(e.yaw);return Math.abs(X*c-Z*s)<w&&Math.abs(X*s+Z*c)<KINDS[e.n].l+.25});
+ // the car within r, and of several the one you are facing
+ const near=(x,z,r,a)=>{let b=null,m=1e9;around(x,z,r,e=>{const X=e.x-x,Z=e.z-z,d=Math.hypot(X,Z),q=a==null?d:d*(1.6+(X*Math.sin(a)+Z*Math.cos(a))/(d||1));if(d<r&&q<m){m=q;b=e}return false});return b};
+ // the car a line of sight meets first: o, d in map space
+ const pick=(o,d,far)=>{let b=null,m=far;for(const L of all().values())for(const e of L){if(e===me&&has)continue;const X=e.x-o.x,Y=e.y+.85-o.y,Z=e.z-o.z,t=X*d.x+Y*d.y+Z*d.z;if(t<0||t-4>m||X*X+Y*Y+Z*Z-t*t>12)continue;const c=Math.cos(e.yaw),s=Math.sin(e.yaw),O=[-(X*c-Z*s),-Y,-(X*s+Z*c)],R=[d.x*c-d.z*s,d.y,d.x*s+d.z*c],H=[1.12,1.0,KINDS[e.n].l+.25];let a=0,q=m;for(let i=0;i<3;i++){const u=(-H[i]-O[i])/R[i],w=(H[i]-O[i])/R[i];a=Math.max(a,Math.min(u,w));q=Math.min(q,Math.max(u,w))}if(a<=q&&a<m){m=a;b=e}}
+  if(b)for(let t=1;t<m-3;t+=.4)if(o.y+d.y*t<b.y+5&&W.solid(o.x+d.x*t,o.z+d.z*t))return null;return b};
  const seg=(P,x,z)=>{let m=1e18,b=null;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),X=a[0]+dx*t,Z=a[1]+dz*t,d=(X-x)**2+(Z-z)**2;if(d<m){m=d;b=[X,Z,dx,dz]}}b[4]=Math.sqrt(m);return b};
- // how far off the pavement a point is (0 or less means on it), and the closest spot back on
- const off=(x,z)=>{let o=1e9,r=null;for(const[P,w]of N.lines){const q=seg(P,x,z),k=w+EDGE,e=q[4]-k;if(e<=0)return null;if(e<o){o=e;r=[q[0]+(x-q[0])*k/q[4],q[1]+(z-q[1])*k/q[4],q[2],q[3]]}}for(const[a,b,k]of N.discs){const d=Math.hypot(x-a,z-b),e=d-k;if(e<=0)return null;if(e<o){o=e;r=[a+(x-a)*k/d,b+(z-b)*k/d,-(z-b),x-a]}}
-  for(const[a,b,c,s,u0,u1,v0,v1]of N.rects){const X=x-a,Z=z-b,u=c*X+s*Z,w=c*Z-s*X,U=Math.max(u0,Math.min(u1,u)),V=Math.max(v0,Math.min(v1,w)),e=Math.hypot(u-U,w-V);if(e<1e-6)return null;if(e<o){o=e;r=[a+c*U-s*V,b+s*U+c*V,U===u?c:-s,U===u?s:c]}}return r};
- const hit=(x,z)=>W.solid(x,z)||N.cars.some(([a,b,t])=>{const X=x-a,Z=z-b;if(Math.abs(X)+Math.abs(Z)>7)return false;const c=Math.cos(t),s=Math.sin(t);return Math.abs(X*c-Z*s)<1.8&&Math.abs(X*s+Z*c)<2.5});
- const bump=(x,z,a)=>{for(const k of[-2.1,0,2.1])if(hit(x-Math.sin(a)*k,z-Math.cos(a)*k))return true;return false};
- const high=(x,z,y)=>W.at(x,z,y)??y;
+ // the pavement under a point: null when there is none, else which way the street runs (or true on a lot or a turnaround)
+ const street=(x,z)=>{let o=1e9,r=null;for(const[P,w]of N.lines){const q=seg(P,x,z),e=q[4]-w-EDGE;if(e<=0&&e<o){o=e;r=q}}if(r)return r;for(const[a,b,k]of N.discs)if(Math.hypot(x-a,z-b)<=k)return true;for(const[a,b,c,s,u0,u1,v0,v1]of N.rects){const X=x-a,Z=z-b,u=c*X+s*Z,w=c*Z-s*X;if(u>=u0&&u<=u1&&w>=v0&&w<=v1)return true}return null};
+ // points around the car that are against something solid (in car space). A car that starts out touching a wall may leave, but not push further in
+ const RIM=k=>k.rim||(k.rim=[-1,-.5,0,.5,1].flatMap(l=>(Math.abs(l)===1?[-.72,0,.72]:[-.88,.88]).map(w=>[w,l*(k.l-.12)])));
+ const touch=(x,z,a,cars,list,K=D)=>{const s=Math.sin(a),c=Math.cos(a);let n=0;for(const[w,l]of RIM(K)){const X=x+c*w+s*l,Z=z-s*w+c*l;if(W.solid(X,Z)||cars&&inCar(X,Z)){n++;list&&list.push([w,l])}}return n};
+ const G=(x,z,y)=>{const h=W.at(x,z,y);return h===undefined?look(x,z,y):h},high=(x,z,y)=>G(x,z,y)??y;
+ // a car gets its own body the first time it is driven or hit
+ const wake=e=>{if(e.v)return e.v;all();if(!e.own){lift(root,e.x,e.z)}e.v=X9.make(e.n,e.col);Object.assign(e,{vx:0,vz:0,w:0,tilt:0,bank:0});root.add(e.v.g);X9.pose(e.v,e);return e.v};
+ const go=(x,y,z,a)=>{p.set(x,y,z);gy=y;yaw=a;v=st=held=sx=sz=sw=0;me.tilt=me.bank=me.lean=0;has=true;gone=0;ox=x;oz=z;grace=true;me.v.g.visible=true};
+ const leave=()=>{if(!has)return;Object.assign(me,{x:p.x,y:p.y+.07,z:p.z,yaw,vx:sx-Math.sin(yaw)*v,vz:sz-Math.cos(yaw)*v,w:sw});if(Math.hypot(me.vx,me.vz)>.3)roll.add(me);bin(me);has=false;v=0;me.v.U.brake.value=0;window.SHADE&&SHADE()};
+ const take=e=>{if(!X9)return false;leave();all();if(e.b)unbin(e);roll.delete(e);wake(e);me=e;D=e.k;const h=W.at(e.x,e.z,e.y);go(e.x,h??e.y-.07,e.z,e.yaw);me.tilt=e.tilt||0;draw(0);window.SHADE&&SHADE();return true};
  // put the car in the right-hand lane of the nearest street, facing the way you were looking
- const place=(x,z,a)=>{let b=null;for(const[P]of N.lines){const q=seg(P,x,z);if(!b||q[4]<b[4])b=q}let t=Math.atan2(-b[2],-b[3]);if(Math.cos(t-a)<0)t+=Math.PI;yaw=t;const l=Math.hypot(b[2],b[3])||1;let X=b[0],Z=b[1];
-  for(const s of[0,8,-8,16,-16,24]){const u=b[0]-Math.sin(t)*s+Math.cos(t)*1.9,w=b[1]-Math.cos(t)*s-Math.sin(t)*1.9;if(!off(u,w)&&!bump(u,w,t)){X=u;Z=w;break}}p.set(X,high(X,Z,W.flat),Z);gy=p.y;v=st=tilt=lean=0;has=true;car.visible=true;draw(0)};
- const draw=mv=>{car.position.copy(p);car.position.y+=.07;car.rotation.set(tilt,yaw,0,'YXZ');M.g.rotation.z=lean;roll-=mv/.41;for(const w of M.W){w.r.rotation.x=roll;if(w.front)w.s.rotation.y=st}};
- return{p,get yaw(){return yaw},get v(){return v},get has(){return has},place,hide(){car.visible=false;has=false;v=0},park(){v=0;st=0;M.brake(false);draw(0)},
+ const place=(x,z,a)=>{if(!X9)return false;if(!has)take(own);let b=null;for(const[P]of N.lines){const q=seg(P,x,z);if(!b||q[4]<b[4])b=q}let t=Math.atan2(-b[2],-b[3]);if(Math.cos(t-a)<0)t+=Math.PI;const l=Math.hypot(b[2],b[3])||1;let X=b[0],Z=b[1];gy=W.flat;
+  for(const s of[0,8,-8,16,-16,24,-24,32]){const u=b[0]-Math.sin(t)*s+Math.cos(t)*1.9,w=b[1]-Math.cos(t)*s-Math.sin(t)*1.9;if(street(u,w)&&!touch(u,w,t,1)){X=u;Z=w;break}}go(X,high(X,Z,W.flat),Z,t);draw(0)};
+ const draw=mv=>{const q=street0?0:Math.min(1,Math.abs(v)/12)*.012,f=me.v.flats?Math.min(1,Math.abs(v)/6)*.012:0;gone+=Math.abs(mv);X9.pose(me.v,{x:p.x,y:p.y+.07,z:p.z,yaw,st,mv,tilt:me.tilt+Math.sin(gone*1.9)*q+Math.sin(gone*2.6)*f,bank:me.bank+Math.sin(gone*1.3+1)*q,lean:me.lean,sp:Math.abs(v),yr:v*Math.tan(st)/BASE+sw})};let side=1,back=0,jam=0,street0=true,tk=0;const lev=[0,0,0,0];
+ const free=(x,z,a,n)=>{const w=W.at(x,z,gy),h=w===undefined?look(x,z,gy):w;if(h===null){if(!grace||G(p.x,p.z,gy)!==null)return false}else if(h-gy>(w===undefined||W.at(p.x,p.z,gy)===undefined?1.3:.6)||gy-h>1.7)return false;const s=Math.sin(a)*D.l,c=Math.cos(a)*D.l;if(W.nocar&&(W.nocar(x,z,h??gy)||W.nocar(x-s,z-c,h??gy)||W.nocar(x+s,z+c,h??gy))&&!(grace&&W.nocar(p.x,p.z,gy)))return false;return touch(x,z,a)<=n};
+ // --- cars hitting cars. Each one is a rigid box with its real weight; the hit is worked out where they touch
+ const roll=new Set(),pairs=new Map(),I=k=>k.m*(k.l*k.l+k.w*k.w)/2.6,loc=(o,x,z)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw),X=x-o.x,Z=z-o.z;return[X*c-Z*s,X*s+Z*c]},dir=(o,x,z)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw);return[x*c-z*s,0,x*s+z*c]};
+ const face=(k,q)=>{const a=k.w-Math.abs(q[0]),b=k.l-Math.abs(q[1]);return b<a?(q[1]<0?'F':'B'):q[0]<0?'L':'R'},skin=(k,f,q,y)=>f==='F'?[q[0],y,-k.l]:f==='B'?[q[0],y,k.l]:[f==='L'?-k.w:k.w,y,q[1]];
+ // rub two surfaces: carry the scrape on from where it was a moment ago
+ const rub=(o,q,sp,col,y)=>{const f=face(o.k,q),a=skin(o.k,f,q,y),L=o.v.last[f];if(L&&moved-L.t<.25){const d=Math.hypot(a[0]-L.p[0],a[2]-L.p[2]);if(d>.03){if(d<1.6)X9.scrape(o.v,f,L.p,a,.34,clamp(sp/9,.1,1),col);o.v.last[f]={p:a,t:moved,y}}else L.t=moved}else o.v.last[f]={p:a,t:moved}};
+ const bang=(a,b)=>{const m=meet(a,b);if(!m)return false;const[nx,nz]=m.n,ra=[m.x-a.x,m.z-a.z],rb=[m.x-b.x,m.z-b.z],ux=a.vx+a.w*ra[1]-b.vx-b.w*rb[1],uz=a.vz-a.w*ra[0]-b.vz+b.w*rb[0],vn=ux*nx+uz*nz,tx=-nz,tz=nx,vt=ux*tx+uz*tz,Ia=I(a.k),Ib=I(b.k),ca=ra[1]*nx-ra[0]*nz,cb=rb[1]*nx-rb[0]*nz;
+  if(vn<0){const e=vn<-2?.12:0,j=-(1+e)*vn/(1/a.k.m+1/b.k.m+ca*ca/Ia+cb*cb/Ib),jt=clamp(-vt/(1/a.k.m+1/b.k.m)*.6,-.42*j,.42*j),jx=nx*j+tx*jt,jz=nz*j+tz*jt;a.vx+=jx/a.k.m;a.vz+=jz/a.k.m;a.w+=(ra[1]*jx-ra[0]*jz)/Ia;b.vx-=jx/b.k.m;b.vz-=jz/b.k.m;b.w-=(rb[1]*jx-rb[0]*jz)/Ib;if(j/b.k.m>.12)roll.add(b);
+   // the hit each car feels, as if it had run into a wall: the heavier the other one, the worse
+   if(vn<-.9){wake(a);wake(b);const wide=clamp((m.c-1)/7,.1,1),y=.62+Math.random()*.12,V=(o,s)=>new T.Vector3(o.vx,.4,o.vz),s=-vn;for(const[o,q,sg]of[[a,b,1],[b,a,-1]]){const c=loc(o,m.x,m.z),d=dir(o,nx*sg,nz*sg);X9.strike(o.v,[c[0],y,c[1]],d,s*2*q.k.m/(a.k.m+b.k.m)*.62,V(o),wide,q.col)}}}
+  if(Math.abs(vt)>.7){wake(a);wake(b);const k=(a.n+b.n).length,y=.6+(k%3)*.08,s=Math.abs(vt);rub(a,loc(a,m.x,m.z),s,b.col,y);rub(b,loc(b,m.x,m.z),s,a.col,y)}
+  // mirrors stick out past the sides and catch first
+  for(const[o,q]of[[a,b],[b,a]])for(const s of[-1,1]){const M=o.k.mir,c=Math.cos(o.yaw),i=Math.sin(o.yaw),x=o.x+c*s*M[0]+i*M[2],z=o.z-i*s*M[0]+c*M[2],l=loc(q,x,z);if(Math.abs(l[0])<q.k.w+.06&&Math.abs(l[1])<q.k.l&&Math.hypot(ux,uz)>2){wake(o);X9.mirror(o.v,s<0?1:2,new T.Vector3(ux*.4,0,uz*.4))}}
+  // ease them apart
+  const wa=b.k.m/(a.k.m+b.k.m),d=Math.min(.25,m.d);if(vn<.3||m.d>.03){a.px=nx*d*wa;a.pz=nz*d*wa;b.x-=nx*d*(1-wa);b.z-=nz*d*(1-wa)}if(b!==me){if(b.b){unbin(b);bin(b)}if(b.v)roll.add(b)}return true};
+ const crowd=(o,f)=>{const L=[];around(o.x,o.z,6.4,e=>{if(e!==o&&!(e===me&&has))L.push(e);return false});for(const e of L)f(e)};
+ // the car you drive, as a box with a speed
+ const mine={get k(){return D},get col(){return me.col},get v(){return me.v},get n(){return me.n}};
+ const clash=()=>{const f=[-Math.sin(yaw),-Math.cos(yaw)];Object.assign(mine,{x:p.x,y:p.y,z:p.z,yaw,vx:f[0]*v+sx,vz:f[1]*v+sz,w:sw+v*Math.tan(st)/BASE*.5,px:0,pz:0});const w0=mine.w;let any=false;crowd(mine,e=>{if(e.v===undefined){e.vx=e.vz=e.w=0}if(Math.abs(e.y-p.y)<2&&bang(mine,e))any=true});if(!any)return;
+  v=mine.vx*f[0]+mine.vz*f[1];sx=mine.vx-f[0]*v;sz=mine.vz-f[1]*v;sw+=clamp(mine.w-w0,-4,4);if((mine.px||mine.pz)&&touch(p.x+mine.px,p.z+mine.pz,yaw)<=touch(p.x,p.z,yaw)){p.x+=mine.px;p.z+=mine.pz}};
+ // cars that were knocked away: they slide, spin and stop the way tires grip, and hit whatever is in the way
+ const coast=(o,dt)=>{const s=Math.sin(o.yaw),c=Math.cos(o.yaw);let f=-(o.vx*s+o.vz*c),l=o.vx*c-o.vz*s;const sp=Math.hypot(f,l),dr=(.5*Math.abs(f)+.72*Math.abs(l))/(sp||1)*G9*dt,k=sp>dr?1-dr/sp:0;o.vx*=k;o.vz*=k;const dw=4.2*dt;o.w=Math.abs(o.w)>dw?o.w-Math.sign(o.w)*dw:0;const x=o.x+o.vx*dt,z=o.z+o.vz*dt,a=o.yaw+o.w*dt,y=G(x,z,o.y),H=[];
+  const n0=touch(o.x,o.z,o.yaw,0,null,o.k),n1=touch(x,z,a,0,H,o.k);if(y===null||W.nocar&&W.nocar(x,z,y)||n1>n0){const q=Math.hypot(o.vx,o.vz);if(n1>n0&&q>1.2)wall(o,H,q);o.vx*=-.14;o.vz*=-.14;o.w*=-.3}else{if(o.b)unbin(o);o.x=x;o.z=z;o.yaw=a;bin(o);if(Math.abs(y-o.y)<1.5)o.y+=(y+.07-o.y)*Math.min(1,dt*10)}
+  crowd(o,e=>{if(e.v===undefined){e.vx=e.vz=e.w=0}bang(o,e);if(o.px){o.x+=o.px;o.z+=o.pz;o.px=o.pz=0}});X9.pose(o.v,{...o,st:0,mv:f*dt*.25,sp:Math.hypot(o.vx,o.vz),yr:o.w});return Math.hypot(o.vx,o.vz)>.03||Math.abs(o.w)>.03};
+ // a car against a wall, a post or a tree: H is the list of its points that are touching
+ const wall=(o,H,sp,glance)=>{if(!H.length)return;let x=0,z=0;for(const q of H){x+=q[0];z+=q[1]}x/=H.length;z/=H.length;const end=Math.abs(z)>o.k.l*.74,d=end?[-Math.sign(x)*(Math.abs(x)>.5?.3:0),0,-Math.sign(z)]:[-Math.sign(x)||1,0,0],l=Math.hypot(...d);X9.strike(o.v,[x,.66,z],d.map(q=>q/l),sp,new T.Vector3(o.vx||0,.5,o.vz||0),clamp((H.length-1)/2,.12,1),'#8d867a')};
+ onModels(m=>{X9=makeCrash({root,GG:Object.assign(m,{mat:carM}),at:(x,z,y)=>G(x,z,y),solid:W.solid});ready.splice(0).forEach(f=>f());(window.requestIdleCallback||setTimeout)(()=>X9.warm())});const ready=[];
+ return{p,near,pick,take,body:e=>{if(X9){all();if(!e.own||e.v)wake(e)}return e.v},side:(e,x,z)=>{const c=Math.cos(e.yaw),s=Math.sin(e.yaw);return[e.x+c*x+s*z,e.z-s*x+c*z]},clear:(x,z,w=.5)=>!W.solid(x,z)&&!inCar(x,z,w),when:f=>X9?f():ready.push(f),get ok(){return!!X9},get yaw(){return yaw},get v(){return v},set v(q){v=q},setYaw(a){yaw=a;gy=p.y},get has(){return has},get car(){return me},get list(){all();return LOT},get rolling(){return roll.size},get crash(){return X9},say:e=>e.k.say,place,hide(){leave()},park(){st=0;draw(0);leave()},
   // where you stand after getting out: the driver's side, or whichever spot is clear
-  exit(){for(const[a,b]of[[-1.9,0],[1.9,0],[0,3.8],[0,-3.8]]){const x=p.x+Math.cos(yaw)*a+Math.sin(yaw)*b,z=p.z-Math.sin(yaw)*a+Math.cos(yaw)*b;if(W.at(x,z,p.y)!=null&&!hit(x,z)&&!W.solid(x,z))return[x,z]}return[p.x,p.z]},
-  step(dt,gas,turn){const x0=p.x,z0=p.z,rev=gas<0&&v<.3,brk=gas*v<0&&Math.abs(v)>.3;
-   if(brk)v-=Math.sign(v)*Math.min(Math.abs(v),17*dt);else if(gas)v+=gas*(rev?4.5:8.5*(1-Math.max(0,v)/(TOP*1.06)))*dt;else v-=Math.sign(v)*Math.min(Math.abs(v),(1.6+Math.abs(v)*.16)*dt);v=Math.max(-BACK,Math.min(TOP,v));M.brake(brk);
-   const lim=Math.min(.66,Math.atan(8.5*BASE/Math.max(1,v*v)));st+=(turn*lim-st)*Math.min(1,dt*(turn?6:9));
-   const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.35)),h=dt/n;for(let i=0;i<n;i++){const a=yaw+v*Math.tan(st)/BASE*h,l=v*h;let x=p.x-Math.sin(a)*l,z=p.z-Math.cos(a)*l;const r=l?off(x,z):null;let t=a;
-     if(r){const lost=Math.min(1,Math.hypot(x-r[0],z-r[1])/Math.abs(l));x=r[0];z=r[1];v*=1-.45*lost*lost;let w=Math.atan2(-r[2],-r[3]);if(Math.cos(w-a)<0)w+=Math.PI;w=Math.atan2(Math.sin(w-a),Math.cos(w-a));if(Math.abs(w)<1.25)t=a+w*Math.min(1,Math.abs(l)*.16)}
-     if(bump(x,z,t)&&!bump(p.x,p.z,yaw)){v*=-.18;break}
-     p.x=x;p.z=z;yaw=t;gy=high(x,z,gy);p.y+=(gy-p.y)*Math.min(1,.12+Math.abs(l)*.9)}
-   const s=Math.sin(yaw),c=Math.cos(yaw),f=high(p.x-s*1.6,p.z-c*1.6,gy),b=high(p.x+s*1.6,p.z+c*1.6,gy);tilt+=(Math.atan2(f-b,3.2)-tilt)*Math.min(1,dt*7);lean+=(Math.max(-.045,Math.min(.045,-v*v*Math.tan(st)/BASE*.006))-lean)*Math.min(1,dt*6);
-   const mv=Math.hypot(p.x-x0,p.z-z0)*Math.sign(v);draw(mv);return Math.abs(mv)}}}
+  exit(){for(const r of[1.9,2.6,3.8,5.5,8])for(const[a,b]of[[-1,0],[1,0],[-.8,.8],[.8,.8],[0,1],[0,-1],[-.8,-.8],[.8,-.8]]){const A=a*r,B=b*Math.max(r,D.l+1),x=p.x+Math.cos(yaw)*A+Math.sin(yaw)*B,z=p.z-Math.sin(yaw)*A+Math.cos(yaw)*B,h=G(x,z,p.y);if(h!=null&&!W.solid(x,z)&&!inCar(x,z,1.2)&&!(W.nocar&&W.nocar(x,z,h)))return[x,z,h]}return[p.x,p.z]},
+  // everything that moves on its own: runs whether you are driving or on foot. True while something is still moving
+  tick(dt,eye){if(!X9)return false;dt=Math.min(dt,.05);moved+=dt;for(const o of[...roll])if(!(o===me&&has)){if(!o.v)wake(o);if(!coast(o,dt)){o.vx=o.vz=o.w=0;roll.delete(o)}}return X9.tick(dt,eye)||roll.size>0},
+  step(dt,gas,turn){
+   // blocked while you hold a turn: the car does its own three-point turn, backing up a little with the wheel the other way, then going on
+   if(!gas||!turn)back=jam=0;else if(back>0){back-=dt;gas=-gas;turn=back>.75?0:-turn}else if((jam=Math.abs(v)<.5?jam+dt:0)>.2){back=1.6;jam=0}
+   const F=me.v,x0=p.x,z0=p.z,rev=gas<0&&v<.3,brk=gas*v<0&&Math.abs(v)>.3,on=street(p.x,p.z),top=Math.min(on?D.top||TOP:ROUGH,F.flats?F.W.some(w=>w.off)?9:15:99);street0=!!on;
+   held=turn?held+dt:0;const slow=held>.2&&v>CORNER; // holding a turn slows you for the corner by itself
+   if(brk)v-=Math.sign(v)*Math.min(Math.abs(v),20*dt);else if(slow)v-=Math.min(v-CORNER,(9+v*.35)*dt);else if(gas&&v<top)v+=gas*(rev?back>0?8:5:8.5*(D.acc||1)*(1-Math.max(0,v)/(top*1.06)))*dt;else v-=Math.sign(v)*Math.min(Math.abs(v),(1.6+Math.abs(v)*.16)*dt);if(v>top)v-=Math.min(v-top,9*dt);v=clamp(v,-BACK,D.top||TOP);F.U.brake.value=brk||slow&&v>CORNER+3?1.4:0;
+   const lim=Math.min(.74,Math.atan(14*BASE/Math.max(1,v*v)));st+=(turn*lim-st)*Math.min(1,dt*(turn?9:12));
+   // with your hands off the wheel the car follows a bend in the street, and straightens up after a corner
+   if(!turn&&on&&on!==true&&v>2){const q=street(p.x-Math.sin(yaw)*v*.45,p.z-Math.cos(yaw)*v*.45),r=q&&q!==true?q:on;let w=Math.atan2(-r[2],-r[3]);if(Math.cos(w-yaw)<0)w+=Math.PI;w=Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw));if(Math.abs(w)<.5)yaw+=w*Math.min(1,dt*3)}
+   if(F.flats)for(const w of F.W)if(w.flat&&w.front)yaw-=w.s*v*.012*dt; // a flat front tire pulls that way
+   const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.35)),h=dt/n,v0=Math.abs(v);let hit=touch(p.x,p.z,yaw),scr=0;for(let i=0;i<n&&v;i++){const a=yaw+v*Math.tan(st)/BASE*h,l=v*h;let ok=false;
+     // up against something: slide along it at the smallest angle that is clear. At speed only a glancing hit slides; the rest is a crash
+     for(const o of v0>5?[0,.07,.15,.28]:[0,.07,.15,.28,.45,.7,1]){for(const g of o?turn?[o*Math.sign(turn*v)]:[o*side,-o*side]:[0]){const t=a+g,x=p.x-Math.sin(t)*l,z=p.z-Math.cos(t)*l;if(!free(x,z,t,hit))continue;const y=G(x,z,gy);p.x=x;p.z=z;yaw=t;if(y!==null)gy=y;hit=Math.min(hit,touch(x,z,t));if(g){scr=Math.max(scr,Math.abs(g));side=Math.sign(g)}ok=true;break}if(ok)break}
+     if(!ok||scr){const H=[],s=v0*(ok?Math.sin(scr)*.8:1);touch(p.x-Math.sin(a)*Math.sign(l)*(Math.abs(l)+.12),p.z-Math.cos(a)*Math.sign(l)*(Math.abs(l)+.12),a,0,H);if(H.length){Object.assign(me,{vx:-Math.sin(yaw)*v*.3,vz:-Math.cos(yaw)*v*.3});if(s>1.6&&!(F.wt>moved-.3)){F.wt=moved;wall(me,H,s)}else if(ok&&v0>1.5){const q=H[0];rub(me,[q[0],q[1]],v0,null,.66)}if(ok&&v0>3)for(const q of H)if(Math.abs(q[0])>.8&&Math.abs(q[1]-D.mir[2])<1)X9.mirror(F,q[0]<0?1:2,new T.Vector3(me.vx,0,me.vz))}}
+     if(!ok){v=v0>3?-.12*v:0;break}p.y+=(gy-p.y)*Math.min(1,.12+Math.abs(l)*.9)}
+   grace=grace&&Math.hypot(p.x-ox,p.z-oz)<9;if(scr)v*=1-Math.min(.5,scr*dt*9);
+   // knocked sideways: slide it off as the tires bite
+   if(sx||sz||sw){const x=p.x+sx*dt,z=p.z+sz*dt,a=yaw+sw*dt;if(free(x,z,a,hit)){p.x=x;p.z=z;yaw=a}else sx=sz=sw=0;const q=Math.hypot(sx,sz),d=7.5*dt,k=q>d?1-d/q:0;sx*=k;sz*=k;sw=Math.abs(sw)>5*dt?sw-Math.sign(sw)*5*dt:0}
+   clash();
+   // nose against a wall: turning swings the car around, easing off the wall as it needs to, so there is no need to back up
+   if(Math.abs(v)<.6&&gas&&turn){const g=Math.sign(gas),a=yaw+turn*g*1.5*dt;for(const b of[0,.03,.08,.16]){const x=p.x+Math.sin(a)*b*g,z=p.z+Math.cos(a)*b*g;if(!free(x,z,a,Math.max(0,hit-(b?1:0))))continue;p.x=x;p.z=z;yaw=a;const y=G(x,z,gy);if(y!==null)gy=y;break}}
+   tk++;const s=Math.sin(yaw),c=Math.cos(yaw),[f,b,L,R]=[[-s*1.6,-c*1.6],[s*1.6,c*1.6],[-c*.8,s*.8],[c*.8,-s*.8]].map(([X,Z],i)=>{const g=W.at(p.x+X,p.z+Z,gy);if(g!==undefined)return(lev[i]=(g??gy)-gy)+gy;if(tk%4===i)lev[i]=(look(p.x+X,p.z+Z,gy)??gy)-gy;return gy+lev[i]}),k=x=>clamp(x,-.5,.5);me.tilt+=(k(Math.atan2(f-b,3.2))-me.tilt)*Math.min(1,dt*7);me.bank+=(k(Math.atan2(R-L,1.6))-me.bank)*Math.min(1,dt*7);me.lean+=(clamp(-v*v*Math.tan(st)/BASE*.006,-.045,.045)-me.lean)*Math.min(1,dt*6);
+   const mv=Math.hypot(p.x-x0,p.z-z0)*Math.sign(v||1);draw(mv);return Math.abs(mv)}}}

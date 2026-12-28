@@ -50,7 +50,7 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  #ifdef USE_INSTANCING
   {float h=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.xz+=vec2(sin(time*1.3+h+position.y),cos(time*1.1+h+position.x*2.))*.012*max(0.,position.y);}
  #endif`);
-   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE).replace('#include <map_fragment>',`#include <map_fragment>
+   s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE).replace('#include <color_fragment>',`#include <color_fragment>
  // midsummer green: no yellow or brown left in the leaves
  diffuseColor.r=min(diffuseColor.r,diffuseColor.g*.74);diffuseColor.b=min(diffuseColor.b,diffuseColor.g*.5);`)};m.customProgramCacheKey=()=>'leaf';m.needsUpdate=true};
  // house trim, glass, stone and doors in one mesh: attribute mt says which is which (0 paint, 1 glass, 2 stone, 3 metal, 4 concrete)
