@@ -1,0 +1,37 @@
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+// Stop signs and street names, placed from the streets themselves. Where a street ends at or crosses a bigger one, the smaller one
+// gets a stop sign on its right-hand side, just short of the corner and facing its drivers, with both street names on top.
+//   roads: {n: name or '', w: half width, k: how major, P: [[x,z,y?]...]}; paths: more lines to keep clear of; round: [x,z,r] roundabout
+const seg=(a,b,x,z)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return[Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z),t]};
+export const dist=(P,x,z)=>{let m=1e9,k=0,u=0;for(let i=1;i<P.length;i++){const[d,t]=seg(P[i-1],P[i],x,z);if(d<m){m=d;k=i;u=t}}return[m,k,u]};
+export function placeSigns({roads,paths=[],round,ground,solid}){
+ const out=[],BX=roads.map(r=>{const X=r.P.map(p=>p[0]),Z=r.P.map(p=>p[1]);return[Math.min(...X)-20,Math.max(...X)+20,Math.min(...Z)-20,Math.max(...Z)+20]}),nr=(i,x,z)=>x<BX[i][0]||x>BX[i][1]||z<BX[i][2]||z>BX[i][3]?[1e9,0,0]:dist(roads[i].P,x,z);
+ const clear=(x,z,m=.6)=>{for(let i=0;i<roads.length;i++)if(nr(i,x,z)[0]<roads[i].w+m)return false;for(const p of paths)if(dist(p[0],x,z)[0]<p[1]+.35)return false;if(round&&Math.hypot(x-round[0],z-round[1])<round[2]+1)return false;return!solid(x,z)};
+ // walk back along road A from a corner: s metres from vertex end (dir -1 = coming from lower indexes)
+ const back=(P,k,u,dir,s)=>{let i=k,x=P[k-1][0]+(P[k][0]-P[k-1][0])*u,z=P[k-1][1]+(P[k][1]-P[k-1][1])*u;while(true){const j=dir<0?i-1:i,q=P[j];if(!q)return null;const l=Math.hypot(q[0]-x,q[1]-z);if(l>=s&&l>1e-6){const f=s/l,X=x+(q[0]-x)*f,Z=z+(q[1]-z)*f;return[X,Z,(x-q[0])/l,(z-q[1])/l,q[2]]}s-=l;x=q[0];z=q[1];if(dir<0){i--;if(i<1)return null}else{i++;if(i>P.length)return null}}};
+ // one approach: traffic on A comes toward B
+ const post=(A,B,k,u,dir,kind)=>{const L=[];for(let s=2;s<34;s+=.5){const q=back(A.P,k,u,dir,s);if(!q)break;const d=kind==='yield'?Math.hypot(q[0]-round[0],q[1]-round[1])-round[2]:dist(B.P,q[0],q[1])[0]-B.w;if(d<(kind==='yield'?1.5:2.2))continue;if(d>16)break;for(const o of[1.35,1.7,2.1,2.6,3.2]){const x=q[0]-q[3]*(A.w+o),z=q[1]+q[2]*(A.w+o);if(clear(x,z)){L.push([x,z,q]);break}}if(L.length)break}
+  if(!L.length)return null;const[x,z,q]=L[0];if(out.some(o=>Math.hypot(o.x-x,o.z-z)<4.5&&o.d[0]*q[2]+o.d[1]*q[3]>.5))return null;const t=dist(B.P,x,z),a=B.P[t[1]-1],b=B.P[t[1]],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+  const h=ground(x,z,q[4]??5)??q[4]??5,o={x,z,y:h,d:[q[2],q[3]],kind,A:A.n,B:B.n,bd:[(b[0]-a[0])/l,(b[1]-a[1])/l],w:A.w};out.push(o);return o};
+ for(let i=0;i<roads.length;i++){const A=roads[i],n=A.P.length;
+  for(const e of[0,n-1]){const p=A.P[e],k=e?n-1:1,u=e?1:0,dir=e?-1:1;if(round&&Math.hypot(p[0]-round[0],p[1]-round[1])<round[2]+4){post(A,A,k,u,dir,'yield');continue}
+   let best=null;const ends=[];for(let j=0;j<roads.length;j++)if(j!==i){const B=roads[j],q=nr(j,p[0],p[1]);if(q[0]>B.w+4)continue;const m=B.P.length,at=Math.min(Math.hypot(B.P[0][0]-p[0],B.P[0][1]-p[1]),Math.hypot(B.P[m-1][0]-p[0],B.P[m-1][1]-p[1]));if(at<B.w+4)ends.push(B);else if(!best||B.k>best.k)best=B}
+   if(best){post(A,best,k,u,dir,'stop');continue}
+   // streets that only meet end to end: a bend in one street needs no sign, three or more is a corner
+   if(ends.length>1){const top=[A,...ends].sort((a,b)=>b.k-a.k||(a.n<b.n?-1:1));if(A!==top[0]&&A!==top[1])post(A,top[0],k,u,dir,'stop')}}
+  // streets that cross in the middle
+  for(let j=i+1;j<roads.length;j++){const B=roads[j];if(BX[i][0]>BX[j][1]||BX[j][0]>BX[i][1]||BX[i][2]>BX[j][3]||BX[j][2]>BX[i][3])continue;for(let a=1;a<n;a++)for(let b=1;b<B.P.length;b++){const p=A.P[a-1],q=A.P[a],r=B.P[b-1],s=B.P[b],D=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(Math.abs(D)<1e-6)continue;const t=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/D,v=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/D;if(t<0||t>1||v<0||v>1)continue;const X=p[0]+(q[0]-p[0])*t,Z=p[1]+(q[1]-p[1])*t,far=(R,x,z)=>Math.min(Math.hypot(R.P[0][0]-x,R.P[0][1]-z),Math.hypot(R.P.at(-1)[0]-x,R.P.at(-1)[1]-z));if(far(A,X,Z)<15||far(B,X,Z)<15||round&&Math.hypot(X-round[0],Z-round[1])<40)continue;
+    const minor=A.k<B.k||(A.k===B.k&&A.P.length<B.P.length)?A:B,major=minor===A?B:A,[mk,mu]=minor===A?[a,t]:[b,v];post(minor,major,mk,mu,-1,'stop');post(minor,major,mk,mu,1,'stop')}}}
+ return out}
+export function buildSigns(S,{root,std}){
+ const G=new T.Group();root.add(G);const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+ const oct=(x,w,r,c,n,o)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<n;i++)x.lineTo(w/2+Math.cos(i*6.2832/n+o)*w*r,w/2+Math.sin(i*6.2832/n+o)*w*r);x.fill()},stopT=cv(256,256,(x,w)=>{oct(x,w,.5,'#f4f3ee',8,.3927);oct(x,w,.46,'#b3262d',8,.3927);x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)}),yT=cv(256,256,(x,w)=>{oct(x,w,.5,'#b3262d',3,1.5708);oct(x,w,.3,'#f4f3ee',3,1.5708);x.fillStyle='#b3262d';x.font='700 30px Arial';x.textAlign='center';x.fillText('YIELD',w/2,w/2-6)});
+ const post=std('#8b8f92',{roughness:.6,metalness:.4}),gray=std('#9ba0a3',{roughness:.6,metalness:.3}),d=new T.Object3D(),lay=(g,m,L,f)=>{if(!L.length)return;const o=new T.InstancedMesh(g,m,L.length);L.forEach((s,i)=>{d.position.set(s.x,s.y,s.z);d.rotation.set(0,Math.atan2(-s.d[0],-s.d[1]),0);d.scale.setScalar(1);f&&f(s);d.updateMatrix();o.setMatrixAt(i,d.matrix)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{far:260,cell:120});o.computeBoundingSphere();G.add(o)};
+ const st=S.filter(s=>s.kind==='stop'),yl=S.filter(s=>s.kind==='yield');
+ lay(new T.BoxGeometry(.06,3.75,.05).translate(0,1.4,-.04),post,st.filter(s=>s.A||s.B));lay(new T.BoxGeometry(.06,3.1,.05).translate(0,1.1,-.04),post,[...st.filter(s=>!s.A&&!s.B),...yl]);
+ for(const[L,t]of[[st,stopT],[yl,yT]]){lay(new T.PlaneGeometry(.78,.78).translate(0,2.25,.002),std('#fff',{map:t,alphaTest:.5,roughness:.6}),L);lay(t===yT?new T.CircleGeometry(.39,3,-1.5708).rotateY(Math.PI).translate(0,2.25,-.008):new T.CircleGeometry(.38,8,.3927).rotateY(Math.PI).translate(0,2.25,-.008),gray,L)}
+ // name blades, all drawn from one sheet
+ const names=[...new Set(S.flatMap(s=>[s.A,s.B]).filter(Boolean))],R=Math.max(1,Math.ceil(names.length/2)),tex=cv(1024,R*64,(x)=>{x.textAlign='center';x.textBaseline='middle';names.forEach((n,i)=>{const u=(i%2)*512,v=(i>>1)*64;x.fillStyle='#1d6b45';x.fillRect(u,v,512,64);x.strokeStyle='#f3f3ee';x.lineWidth=4;x.strokeRect(u+4,v+4,504,56);let f=42;x.font=`700 ${f}px Arial`;while(x.measureText(n).width>476)x.font=`700 ${--f}px Arial`;x.fillStyle='#fff';x.fillText(n,u+256,v+34)})}),g=[];
+ for(const s of st){const B=[];if(s.B)B.push([s.B,s.bd,3.12]);if(s.A&&s.A!==s.B)B.push([s.A,s.d,s.B?2.86:3]);for(const[n,v,y]of B){const i=names.indexOf(n),a=Math.atan2(-v[1],v[0]),w=Math.min(1.75,Math.max(1.05,.34+n.length*.1));for(const f of[0,Math.PI]){const q=new T.PlaneGeometry(w,.24),U=q.attributes.uv;for(let j=0;j<4;j++)U.setXY(j,((i%2)+U.getX(j))/2,1-((i>>1)+1-U.getY(j))/R);q.translate(0,0,.012);q.rotateY(a+f);q.translate(s.x,s.y+y,s.z);g.push(q)}}}
+ if(g.length){const o=new T.Mesh(mergeGeometries(g),std('#fff',{map:tex,roughness:.6}));o.castShadow=true;G.add(o)}return G}
