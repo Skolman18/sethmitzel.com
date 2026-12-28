@@ -210,6 +210,12 @@ photo("Bud Light Next", 1409, 1493, 1500, 1602, "box", 1, 12);
 photo("Busch Light For the Farmers", 811, 1484, 1183, 1647, "box", 1, 30);
 photo("Natural Light", 304, 219, 355, 237, "box", 2, 15);
 photo("Keystone Light", 390, 124, 480, 158, "box", 2, 15);
+// The single and the case share a product photograph, but scan as separate purchases.
+const singles = [4,1,2,6,7,8,18,21];
+for(const i of singles){
+ const [brand,,, ,kind,crop]=beers[i];
+ beers.push([brand,i===4||i===8||i===7?199:249,null,1,kind,crop,undefined,"single",i]);
+}
 export const beerAt = (id) => beers[id - 75];
 export function drinkSize(id) {
   const [, , , count, k] = beerAt(id),
@@ -235,7 +241,7 @@ export function packSize(id) {
   };
 }
 const texKey = (id) =>
-  beerAt(id)[6] === undefined ? "beer" + (id - 75) : "shelf" + beerAt(id)[6];
+  beerAt(id)[6] === undefined ? "beer" + (beerAt(id)[8] ?? id - 75) : "shelf" + beerAt(id)[6];
 const size = (id) =>
   [
     [756, 1008],

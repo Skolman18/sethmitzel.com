@@ -126,8 +126,9 @@ export function coldRoom(G, box, block, sign, put, add) {
   }
   const groups = [[], [], []];
   beers.forEach((a, k) =>
-    groups[k < 11 || k >= 57 ? 0 : k < 31 ? 1 : 2].push(k + 75),
+    groups[k >= 62 ? 1 : k < 11 || k >= 57 ? 0 : k < 31 ? 1 : 2].push(k + 75),
   );
+  groups[1].unshift(...groups[1].splice(20));
   // Stack packs on deep shelves, with the short side of the case facing the wall.
   const zones = [];
   for (let wall = 0; wall < 3; wall++) {
@@ -158,7 +159,7 @@ export function coldRoom(G, box, block, sign, put, add) {
       const y = 0.135 + 0.363 * row;
       part(0, y - 0.035, 0, length, 0.032, 0.532, "#555e65");
       part(0, y - 0.059, 0.257, length, 0.057, 0.023, steel);
-      const bays = wall === 2 ? 5 : 4;
+      const bays = wall === 0 ? 4 : 5;
       for (let col = 0; col < bays; col++) {
         const i = ids[(row * bays + col) % ids.length],
           { w, h, d } = packSize(i),
