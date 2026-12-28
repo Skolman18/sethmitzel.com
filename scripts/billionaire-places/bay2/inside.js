@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {people,ROLE} from './look/people.js';
 import {chamfer} from './look/goods.js';
-import {light,setRooms,loadRooms,snap,RU} from './look/roomlight.js';
+import {light,setRooms,loadRooms,hurry,snap,RU} from './look/roomlight.js';
 // Rooms you can walk into: the harbor restaurants and the fuel stop market. Each room is measured from its own middle:
 // u runs along the front, v runs from the back (-9) to the front door (+9), and y=0 is the floor.
 //   rooms: {id, x, z, ry, W, H, name, theme, back: true when there is a door at the back too}
@@ -178,7 +178,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
  let pv=null; for(const q of out)q.r.doorOpen=f=>(q.doors.find(d=>d.v*f>0)||{o:0}).o;
  return{early,get bag(){return shopping?.bag},onWormSale:fn=>{deliverWorms=fn},tapStore:ray=>shopping?.tap(ray),rooms:out.map(q=>q.r),solid,floor:(x,z)=>at(x,z)?Y+.1:null,inside:(x,z)=>at(x,z)?.[0].r||null,shop:out.find(q=>q.shop)?.shop,deli:out.find(q=>q.deli)?.deli,
   // only the rooms close to you are drawn
-  show(p){me=p;if(p&&!asked&&out.some(q=>Math.hypot(p.x-q.r.x,p.z-q.r.z)<90)){early()}if(!p)shopping?.update(99,99,1);for(const q of out){const v=!!p&&Math.hypot(p.x-q.r.x,p.z-q.r.z)<62;if(!v&&q.G.visible&&q.r.id==="gas")shopping?.update(99,99,1);if(v!==q.G.visible||q.first===undefined){q.first=1;q.G.visible=v;q.r.far.visible=!v;q.r.near.visible=v}}},
+  show(p){me=p;hurry.on=!!p&&out.some(q=>Math.hypot(p.x-q.r.x,p.z-q.r.z)<18);if(p&&!asked&&out.some(q=>Math.hypot(p.x-q.r.x,p.z-q.r.z)<90)){early()}if(!p)shopping?.update(99,99,1);for(const q of out){const v=!!p&&Math.hypot(p.x-q.r.x,p.z-q.r.z)<62;if(!v&&q.G.visible&&q.r.id==="gas")shopping?.update(99,99,1);if(v!==q.G.visible||q.first===undefined){q.first=1;q.G.visible=v;q.r.far.visible=!v;q.r.near.visible=v}}},
   tick(t,dt){if(!me){pv=null;return}fw.value=t;if(RU.on.value&&window.LOOK?.done){let b=null,bd=16;for(const q of out)if(q.G.visible){const[u,v]=loc(q,me.x,me.z),d=Math.max(Math.abs(u)-q.W/2,Math.abs(v)-9,0);if(d<bd){bd=d;b=q}}if(b&&b!==mir){mir=b;RU.ry.value=b.G.getWorldPosition(new T.Vector3()).y;snap(renderer,scene(),b.G,out.indexOf(b))}}for(const q of out)if(q.G.visible){const[u,v]=loc(q,me.x,me.z);if(q.r.id==="gas")shopping?.update(u,v,dt);for(const d of q.doors){const r=Math.hypot(u,v-d.v),sp=pv?Math.hypot(me.x-pv[0],me.z-pv[1])/Math.max(.008,dt):0,o=r<(d.o>.5?6.5:5)+Math.min(7,sp*.7)?1:0;d.o+=(o-d.o)*Math.min(1,dt*(o?6+sp:3.5));for(const[g,s]of d.L)g.position.x=s*(.65+d.o*1.2)}const F=FG.get(q.G);if(F){F.L.forEach((f,i)=>{const a=f.a+t*f.s;dm.position.set(f.u+Math.cos(a)*f.r*(f.k||1)*.9,f.y+.03*Math.sin(t*2+i),f.v+Math.sin(a)*(f.z||f.r*1.7));dm.rotation.y=-a;dm.scale.setScalar(f.k||1);dm.updateMatrix();F.o.setMatrixAt(i,dm.matrix)});F.o.instanceMatrix.needsUpdate=true}}pv=[me.x,me.z];for(const f of fires)if(f.G.visible){const k=.75+.35*Math.sin(t*11+f.s)+.2*Math.sin(t*23+f.s*3);f.g.scale.set(1,Math.max(.3,k),1)}}}}
 
 // East harbor. Use the same batches, fixture lights and collision list as the other rooms.

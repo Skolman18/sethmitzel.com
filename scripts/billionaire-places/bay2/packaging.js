@@ -7,31 +7,49 @@ import * as T from "three";
 const maps = new Map(),
   sources = new Map();
 let loading;
+// phones drop a download or a picture now and then: ask again before giving up
+const again = async (f, n = 3) => {
+  for (;;)
+    try {
+      return await f();
+    } catch (e) {
+      if (!--n) throw e;
+      await new Promise((r) => setTimeout(r, 700));
+    }
+};
+const picture = (src) =>
+  again(async () => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return image;
+  });
 export function loadPackages() {
   return (loading ??= Promise.all([
     readArchive("real/products.bin?v=2"),
     readArchive("real/cooler.bin"),
     ...[0, 1, 2].map(async (i) => {
-      const image = new Image(),
-        key = "shelf" + i,
-        url = "real/" + key + ".jpg";
-      image.src = url;
-      await image.decode();
+      const key = "shelf" + i,
+        image = await picture("real/" + key + ".jpg").catch((e) => console.warn(key, e));
+      if (!image) return;
       sources.set(key, image.src);
       const texture = new T.Texture(image);
       texture.colorSpace = T.SRGBColorSpace;
       texture.needsUpdate = true;
       maps.set(key, texture);
     }),
-  ]));
+  ]).catch((e) => {
+    loading = null;
+    throw e;
+  }));
 }
 function readArchive(url) {
-  return fetch(url)
-    .then((r) => {
+  return again(() =>
+    fetch(url).then((r) => {
       if (!r.ok) throw Error("Product photos " + r.status);
       return r.arrayBuffer();
-    })
-    .then(async (data) => {
+    }),
+  ).then(async (data) => {
       const length = new DataView(data).getUint32(0, true),
         index = JSON.parse(
           new TextDecoder().decode(new Uint8Array(data, 4, length)),
@@ -49,9 +67,8 @@ function readArchive(url) {
                       : "image/jpeg",
               }),
             );
-          const image = new Image();
-          image.src = src;
-          await image.decode();
+          const image = await picture(src).catch((e) => console.warn(key, e));
+          if (!image) return;
           sources.set(key, src);
           const map = new T.Texture(image);
           map.colorSpace = T.SRGBColorSpace;

@@ -452,23 +452,36 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
   const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms,zone);
   async function install() {
     let t = performance.now();
-    // a few products at a time, so the picture never waits for the shelves
+    // a few products at a time, so the picture never waits for the shelves. With someone in the store the shelves come first:
+    // every pause costs a whole frame, and on a slow device a hundred of those is minutes of empty shelves
     const rest = async () => {
-      if (performance.now() - t < 4) return;
+      if (performance.now() - t < (near ? 90 : 4)) return;
       await new Promise((f) => setTimeout(f, 10));
       t = performance.now();
     };
-    const made = [],
-      trimBatches = new Map(),
+    // on the shelf as soon as it is there, lit by the room like the rest
+    const show = (m) => {
+      for (const q of [].concat(m.material)) if (q.emissiveIntensity === 0.36) q.emissiveIntensity = 0.07;
+      G.add(m);
+      lightAll(m);
+      window.WORLD?.pool?.single?.(m);
+    };
+    const trimBatches = new Map(),
       o = new T.Object3D();
     for (const [i, list] of stock) {
       await rest();
-      const m = new T.InstancedMesh(...fewer(packageModel(i)), list.length);
+      let model;
+      try {
+        model = fewer(packageModel(i));
+      } catch (e) {
+        // one product without its picture is out of stock, the others are not
+        console.warn("no picture", name(i), e);
+        for (const unit of list) unit.original = [];
+        continue;
+      }
+      const m = new T.InstancedMesh(...model, list.length);
       m.userData.keep = 1;
       m.name = name(i);
-      m.visible = false;
-      made.push(m);
-      G.add(m);
       list.forEach((unit, j) => {
         const { x, y, z, ry } = unit;
         Object.assign(unit, { mesh: m, j, extra: [] });
@@ -491,6 +504,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
           group.push([a.matrix.premultiply(o.matrix), c, unit]);
         });
       });
+      show(m);
     }
     for (const [kind, entries] of trimBatches) {
       await rest();
@@ -500,38 +514,30 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
         entries.length,
       );
       m.userData.keep = 1;
-      m.visible = false;
-      made.push(m);
-      G.add(m);
       entries.forEach(([matrix, color, unit], j) => {
         m.setMatrixAt(j, matrix);
         m.setColorAt(j, new T.Color(color));
         unit.extra.push([m, j]);
       });
-    }
-    // the room lights them now, so they only keep a hint of their own glow
-    G.traverse((q) => {
-      for (const m of q.isInstancedMesh ? [].concat(q.material) : [])
-        if (m.emissiveIntensity === 0.36) m.emissiveIntensity = 0.07;
-    });
-    lightAll(G);
-    for (const m of made) {
-      m.visible = true;
-      window.WORLD?.pool?.single?.(m);
+      show(m);
     }
     ready = true;
   }
-  let started = null;
+  let started = null,
+    near = false;
   const begin = () =>
     (started ??= loadPackages()
       .then(install)
       .catch((error) => {
+        // nothing has gone on the shelves yet, so it can simply be asked for again
         console.error(error);
         ready = "failed";
+        setTimeout(() => (started = null), 4000);
       }));
   return {
     begin,bag:api.bag,tap: api.tap,
     update(u, v, dt) {
+      near = Math.abs(u) < 16 && Math.abs(v) < 12;
       if (Math.abs(u) < 36 && Math.abs(v) < 36) begin();
       api.update(u, v, dt);
     },
@@ -689,7 +695,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     if (loaded() !== true) {
       panel.textContent =
         loaded() === "failed"
-          ? "Could not load stock. Reload to retry."
+          ? "The stock did not load. Trying again…"
           : "Stocking shelves…";
       return;
     }
