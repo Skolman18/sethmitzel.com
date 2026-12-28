@@ -266,7 +266,7 @@ export function build(renderer){reseed(57);
  // fuel stop with a store on Washington Street, and a fuel dock in the corner of the harbor for boats
  // 3-foot stone seawall between the harbor lot and the homes and walking path, open at both driveways
  site('sw',()=>{const w=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),q=x0===x1,x=(x0+x1)/2,z=(z0+z1)/2;box('swall',x,-.4,z,q?.46:L,1.2,q?L:.46,0,2.4);box('conc',x,.8,z,q?.66:L+.1,.11,q?L+.1:.66)},p=(x,z)=>{box('swall',x,-.4,z,.8,1.42,.8,0,2.4);box('conc',x,1.02,z,1,.13,1)},X=1202.1,S=-318.4;w(1120.6,S,X,S);for(const[a,b]of[[S,-335],[-345.4,-614.6],[-625,-640]]){w(X,a,X,b);p(X,b);if(a!==S)p(X,a);const n=Math.floor(Math.abs(b-a)/34);for(let i=1;i<n;i++)p(X,a+(b-a)*i/n)}p(X,S);p(1120.6,S);p(1148,S);p(1175,S)});
- site('oldDining',()=>{const r=room({id:'old10',x:1412,z:-2417.1,ry:0,W:34,H:5.15,theme:'tap',name:'OLD 10 BAR & GRILL',wall:'#c9b6a0',wl:2,wt:3.5});shell(r,(m,u,y,v,w,h,d,t)=>box(m,1412+u,y,-2417.1+v,w,h,d,0,t),'stone','dkbrick',5.2)});
+ site('oldDining',()=>{const r=room({id:'old10',x:1412,z:-2417.1,ry:0,W:34,H:5.15,theme:'tap',name:'OLD 10 BAR & GRILL',wall:'#29252a',floor:'walnut',wl:2,wt:3.5});shell(r,(m,u,y,v,w,h,d,t)=>box(m,1412+u,y,-2417.1+v,w,h,d,0,t),'stone','dkbrick',5.2)});
  site('gas',()=>{const x=1113,z=-750;shell(room({id:'gas',x,z,ry:Math.PI/2,W:28,H:4.5,theme:'market',wt:3.3,wall:'#e9e5da'}),(m,u,y,v,w,h,d,t)=>box(m,x+v,y,z-u,d,h,w,0,t),'stone','white',4.6);stores.market();
   car(1153.4,z-1,0);car(1166.6,z+2,Math.PI);car(1173.4,z,0);for(let i=0;i<9;i++)if(rnd()<.6&&Math.abs(i-4)>1)car(1127.2,-761.1+i*2.75,Math.PI/2);
   man(1123.5,-748);man(1152,-746);
