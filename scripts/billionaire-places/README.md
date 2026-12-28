@@ -54,3 +54,4 @@ Put `pilot.glb` in `billionaire-list/bay2/real/`. The button is off by default a
 Yards: `HIT` in `bay2/scene.js` holds the true outline of every bay home, garage, hedge and pool (keep it in step with the house shapes above it), and `hit` in `paradise/scene.js` does the same for Paradise Valley. Beaches and the river bank can be walked right to the water.
 
 South Washington: `bay2/road.js` sets its center, width and height (four lanes from the Burleigh roundabout to the harbor). Rooms: `bay2/inside.js` builds the inside of the market and the seven restaurants, and `room`/`shell` in `bay2/scene.js` cut their walls. Fishing: `fish.js`.
+Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body and bends it along a backbone every frame.
