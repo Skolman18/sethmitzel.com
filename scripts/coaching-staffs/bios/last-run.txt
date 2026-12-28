@@ -1,4 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 8 coaches without a Wikipedia career to look up
-  Indiana Hoosiers: 48 bio links, 3/8 careers found
-Merged 1597 careers from team bios / Grokipedia into coaching-history.json (3035 of 5036 coaches now have a career on file)
+Merged 1595 careers from team bios / Grokipedia into coaching-history.json (3032 of 5024 coaches now have a career on file)

@@ -1,18 +1,23 @@
 HC: VACANT
-OC: Pryce Tracy
-DC: Kenny McClendon
-ST: Kyle Krantz
-Kenny McClendon | Assistant/Defensive Line
-Matty Ah You | Nickelbacks
-Drew Anderson | Assistant Wide Receivers
-Mickey Grace | Director of Player Development / Pass Rush Specialist / Assistant Defensive Line
-Brayden Herdic | Safeties
-Luke Hyde | Assistant Offensive Line
-Rante Jones | Assistant Cornerbacks
-Trent Matthews | Cornerbacks
-Trey Mora | Assistant Quarterbacks
-Jagger Pagano | Assistant Running Backs
-Kort Shankweiler | Senior Offensive Analyst / Assistant Offensive Line
-Beau Sidwell | Assistant Tight Ends
-William Vlachos | Senior Defensive Assistant
+OC: Pete Sterbick
+DC: Bobby Daly
+ST: Marcus Monaco
+Pete Sterbick | Quarterbacks
+Matt Smith | Offensive Line
+Jordan Walsh | Assistant Offensive Line
+Sam Mix | Running Backs
+James Price | Wide Receivers
+Josh Firm | Tight Ends
+Jody Owens | Linebackers
+Nick Jean-Baptiste | Defensive Line
+Trent Matthews | Defensive Ends
+Bryan Shepherd | Safeties / Nickels / Defensive Passing Game Coordinator
+Jordan Lee | Cornerbacks
+Curt Mallory | Associate Head Coach / Senior Defensive Assistant
+Nolan Askelson | Defensive Analyst
+Kade Glenn | Defensive Analyst
+Jesse Moser | Offensive Analyst
+Omar Aigbedion | Offensive Analyst
+Drew Adams | Offensive Analyst
+Walker Camp | Special Teams Analyst
 Colton Bosnos | Associate A.D. / Football Chief of Staff

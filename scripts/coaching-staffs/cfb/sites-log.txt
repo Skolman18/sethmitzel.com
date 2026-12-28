@@ -1,7 +1,6 @@
-2026-12-27 17:02 UTC: 176 of 189 schools updated from official sites
+2026-12-28 20:57 UTC: 177 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
-KEPT  Colorado State Rams: only 5 coaches read at https://csurams.com/sports/football/staff
 KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
@@ -61,7 +60,7 @@ OK    Ball State Cardinals: 23 coaches from https://ballstatesports.com/sports/f
 OK    Baylor Bears: 21 coaches from https://baylorbears.com/sports/football/coaches
 OK    Bethel Royals: 12 coaches from https://athletics.bethel.edu/sports/football/coaches
 OK    Boise State Broncos: 23 coaches from https://broncosports.com/sports/football/coaches
-OK    Boston College Eagles: 31 coaches from https://bceagles.com/sports/football/coaches
+OK    Boston College Eagles: 37 coaches from https://bceagles.com/sports/football/roster
 OK    Bowling Green Falcons: 16 coaches from https://bgsufalcons.com/sports/football/coaches
 OK    Buffalo Bulls: 23 coaches from https://ubbulls.com/sports/football/coaches
 OK    Butler Bulldogs: 15 coaches from https://butlersports.com/sports/football/coaches
@@ -73,6 +72,7 @@ OK    Cincinnati Bearcats: 26 coaches from https://gobearcats.com/sports/footbal
 OK    Clemson Tigers: 16 coaches from https://clemsontigers.com/sports/football/roster
 OK    Coastal Carolina Chanticleers: 27 coaches from https://goccusports.com/sports/football/coaches
 OK    Colorado Buffaloes: 37 coaches from https://cubuffs.com/sports/football/coaches
+OK    Colorado State Rams: 22 coaches from https://csurams.com/sports/football/coaches
 OK    Davidson Wildcats: 13 coaches from https://davidsonwildcats.com/sports/football/roster
 OK    Dayton Flyers: 12 coaches from https://daytonflyers.com/sports/football/coaches
 OK    Delaware Fightin' Blue Hens: 18 coaches from https://bluehens.com/sports/football/coaches
@@ -96,7 +96,7 @@ OK    Idaho State Bengals: 17 coaches from https://isubengals.com/sports/footbal
 OK    Idaho Vandals: 17 coaches from https://govandals.com/sports/football/coaches
 OK    Illinois Fighting Illini: 34 coaches from https://fightingillini.com/sports/football/staff
 OK    Illinois State Redbirds: 14 coaches from https://goredbirds.com/sports/football/coaches
-OK    Indiana Hoosiers: 29 coaches from https://iuhoosiers.com/sports/football/roster
+OK    Indiana Hoosiers: 21 coaches from https://iuhoosiers.com/sports/football/coaches
 OK    Iowa Hawkeyes: 26 coaches from https://hawkeyesports.com/sports/football/roster
 OK    Iowa State Cyclones: 29 coaches from https://cyclones.com/sports/football/coaches
 OK    Jacksonville State Gamecocks: 32 coaches from https://jsugamecocksports.com/sports/football/coaches
@@ -104,7 +104,7 @@ OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football
 OK    John Carroll Blue Streaks: 22 coaches from https://jcusports.com/sports/football/coaches
 OK    Johns Hopkins Blue Jays: 12 coaches from https://hopkinssports.com/sports/football/staff
 OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
-OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
+OK    Kansas State Wildcats: 42 coaches from https://kstatesports.com/sports/football/roster
 OK    Kennesaw State Owls: 19 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
 OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
@@ -182,7 +182,7 @@ OK    St. Thomas Tommies: 14 coaches from https://tommiesports.com/sports/footba
 OK    Stanford Cardinal: 27 coaches from https://gostanford.com/sports/football/roster
 OK    Stetson Hatters: 14 coaches from https://gohatters.com/sports/football/coaches
 OK    Syracuse Orange: 34 coaches from https://cuse.com/sports/football/coaches
-OK    TCU Horned Frogs: 37 coaches from https://gofrogs.com/sports/football/staff
+OK    TCU Horned Frogs: 24 coaches from https://gofrogs.com/sports/football/staff
 OK    Temple Owls: 24 coaches from https://owlsports.com/sports/football/coaches
 OK    Tennessee Volunteers: 41 coaches from https://utsports.com/sports/football/coaches
 OK    Texas A&M Aggies: 41 coaches from https://12thman.com/sports/football/roster
