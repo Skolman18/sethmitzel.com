@@ -388,87 +388,6 @@ window.stockRooms = (() => {
           }
     }
     if (shop) {
-      for (const [x, z, len, side, row, y, depth] of room.racks) {
-        const n = Math.floor(len / 0.178),
-          face = x + side * (depth - 0.073);
-        for (let k = 0; k < n; k++) {
-          const p = z - len / 2 + ((k + 0.5) * len) / n,
-            idx = (Math.floor(k / 4) + row + Math.round(x + 8)) % 4;
-          if (row === 0) {
-            const color = ["#8ebbd8", "#28864a", "#472620", "#ef8d23"][idx];
-            round(color, face, y, p, 0.058, 0.218);
-            round(color, face, y + 0.218, p, 0.027, 0.055);
-            round(packs[8 + idx][0], face, y + 0.27, p, 0.03, 0.021);
-            add(
-              "drink",
-              white,
-              face,
-              y + 0.045,
-              p,
-              0.119,
-              0.135,
-              0.119,
-              (side * Math.PI) / 2,
-              8 + idx,
-            );
-          } else if (row === 1) {
-            add(
-              "pack",
-              white,
-              face,
-              y,
-              p,
-              0.158,
-              0.248,
-              0.114,
-              (side * Math.PI) / 2,
-              12 + idx,
-            );
-          } else {
-            add(
-              "bag",
-              white,
-              face,
-              y,
-              p,
-              0.17,
-              0.223 + (k % 3) * 0.012,
-              0.127,
-              (side * Math.PI) / 2,
-              idx + (row === 2 ? 4 : 0),
-            );
-          }
-          if (k % 4 === 1)
-            box("#ffda61", x + side * depth, y - 0.02, p, 0.012, 0.035, 0.111);
-        }
-      }
-      for (const [x, txt] of [
-        [-4.6, "SNACKS"],
-        [-1.6, "CANDY"],
-        [1.4, "CHIPS"],
-        [4.4, "TRAIL MIX"],
-      ]) {
-        label(txt, x, 1.52, -0.18, 0.65, 0.165, "#ffcf19", navy);
-        for (let row = 0; row < 4; row++)
-          for (let j = -1; j <= 1; j++)
-            add(
-              "bag",
-              white,
-              x + j * 0.19,
-              0.22 + row * 0.29,
-              -0.14,
-              0.18,
-              0.256,
-              0.1,
-              0,
-              (j + row + Math.round(x + 7)) % 8,
-            );
-      }
-      for (let x = -9; x <= 7; x++) {
-        box("#d5f3ff", x, 2.391, -7.66, 0.92, 0.034, 0.042);
-        for (let row = 0; row < 5; row++)
-          box("#dde5e8", x, 0.187 + row * 0.437, -7.665, 0.88, 0.022, 0.03);
-      }
       // Coffee grinders, stacked takeaway cups and syrup bottles.
       for (const z of [4, 4.9, 5.8]) {
         round("#40281c", -13, 1.76, z, 0.176, 0.207);
@@ -487,18 +406,6 @@ window.stockRooms = (() => {
       }
       for (let j = 0; j < 5; j++)
         bottle(-12.72, 0.973, 2.66 + j * 0.16, 0.277, "#7b3313", j);
-      for (const z of [-1, 3.4])
-        label(
-          z < 0 ? "HOT COFFEE" : "COLD DRINKS",
-          13.056,
-          2.59,
-          z,
-          1.6,
-          0.52,
-          navy,
-          white,
-          -Math.PI / 2,
-        );
     }
     if (fish)
       for (const x of [-19.5, -5.5])
