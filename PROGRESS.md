@@ -10,7 +10,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-007](.tasks/T-007.md) | Sibley Bay: mini game menu and free roam shooting mode | intermediate |  |
 
 ## Ready
 
