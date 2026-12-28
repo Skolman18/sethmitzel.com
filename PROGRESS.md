@@ -7,6 +7,7 @@
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
 | [T-001](.tasks/T-001.md) | Shared workflow for several AI tools | advanced | 100338f07553 · 2026-12-28T17:24Z · file check passed (19 files), sibley bay build passed, workflow tests 13 passed |
+| [T-007](.tasks/T-007.md) | Sibley Bay: mini game menu and free roam shooting mode | intermediate | c4c53e57a162 · 2026-12-28T19:05Z · file check passed (16 files), sibley bay build passed |
 
 ## In progress
 
