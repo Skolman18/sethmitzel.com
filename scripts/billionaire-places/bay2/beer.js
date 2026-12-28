@@ -216,14 +216,18 @@ for(const i of singles){
  const [brand,,, ,kind,crop]=beers[i];
  beers.push([brand,i===4||i===8||i===7?199:249,null,1,kind,crop,undefined,"single",i]);
 }
+beers.push(
+  ["Twisted Tea Original Hard Iced Tea",399,null,1,"24oz",[250,24,373,68]],
+  ["Twisted Tea Half & Half Hard Iced Tea",399,null,1,"24oz",[250,25,373,65]],
+);
 export const beerAt = (id) => beers[id - 75];
 export function drinkSize(id) {
   const [, , , count, k] = beerAt(id),
     b = k === "b";
   return {
-    w: k === "s" ? 0.058 : 0.066,
-    d: k === "s" ? 0.058 : 0.066,
-    h: b ? 0.228 : k === "c" ? 0.123 : 0.159,
+    w: k === "24oz" ? .076 : k === "s" ? 0.058 : 0.066,
+    d: k === "24oz" ? .076 : k === "s" ? 0.058 : 0.066,
+    h: k === "24oz" ? .205 : b ? 0.228 : k === "c" ? 0.123 : 0.159,
     drink: true,
     can: !b,
     count,

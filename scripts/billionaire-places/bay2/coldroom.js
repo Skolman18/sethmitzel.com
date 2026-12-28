@@ -149,7 +149,7 @@ export function coldRoom(G, box, block, sign, put, add) {
     zones.push({
       ids,
       cold: true,
-      title: ["DOMESTIC & IMPORTED", "SINGLES & SELTZERS", "CRAFT & SIX-PACKS"][
+      title: ["DOMESTIC & IMPORTED", "SINGLES, HARD TEA & SELTZERS", "CRAFT & SIX-PACKS"][
         wall
       ],
     });

@@ -29,6 +29,7 @@ export function loadPackages() {
   return (loading ??= Promise.all([
     readArchive("real/products.bin?v=2"),
     readArchive("real/cooler.bin"),
+    readArchive("real/tea.bin"),
     ...[0, 1, 2].map(async (i) => {
       const key = "shelf" + i,
         image = await picture("real/" + key + ".jpg").catch((e) => console.warn(key, e));
