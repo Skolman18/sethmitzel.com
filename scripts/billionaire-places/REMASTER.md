@@ -83,3 +83,9 @@ Work cut into slices waits a whole frame per slice, so on a slow device the shel
 
 ## v82: mini games, free roam shootout
 `shoot.js` holds the whole mode; Mini games on the opening panel starts it. It hooks in as `GAME` in `walk.js`, `gun` in `hero.js` (hands on the gun), `S.limp` in `actor.js` (knees give way), `gone` in `people.js` (take someone off the map and put them back a minute later), `shot` in `crash.js` (one bullet on a car) and `ZOOM` in `lite.js` (things seen through the scope are drawn as if you stood nearer). Rules to keep: no gore, nobody small is a target, the guns are made up, and they only work around the imagined bay (`inBay`), because the streets to the north follow real people's homes. One shot lists what can be hit nearby and keeps the list for 2.5 seconds.
+
+## v83: windows, scope, blood, people never black
+- Broken glass in `shoot.js`: about half the first shots only leave a hole with cracks (`thru`), and every hole makes the pane weaker. Eight break shapes sit on one sheet (`EIGHT`), picked by where the pane is. A storefront's glass is one long strip; `cut` splits it into the panes between its frames at the first hit. Rooms you can enter get a real hole. Other windows show a furnished room worked out in the shader (`roomM`), there is nothing modelled. Bullets carry on through clear glass (`trace`).
+- Storefronts have two panes, one for near and one for far. The one not shown has `material.visible=false`; shots must skip it.
+- Blood is a short spray and a stain on the ground. No wounds.
+- `pics.js`: pictures that must not be missing are asked for again. People wear a plain stand-in until theirs arrive. On a filtered work network they had failed once and stayed black.
