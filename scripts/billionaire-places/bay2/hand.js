@@ -1,3 +1,4 @@
+import { sandwich } from "./sandwich.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { foodInfo, makePackage } from "./packaging.js";
@@ -259,6 +260,61 @@ export function handView() {
       r.domElement.hidden = false;
       info = foodInfo(unit.id);
       const { h, w, d } = info;
+      if (info.sub) {
+        const roll = new T.Group();
+        if (unit.open) {
+          for (const layer of sandwich(unit.id)) {
+            // Cut from the free end towards the grip, leaving a scalloped edge.
+            if (unit.left < 3) {
+              const q = layer.geometry,
+                p = q.attributes.position,
+                edge = unit.left === 2 ? -44 : 28;
+              for (let i = 0; i < p.count; i++) {
+                const x = p.getX(i),
+                  y = p.getY(i),
+                  z = p.getZ(i);
+                if (x < edge + 12)
+                  p.setX(
+                    i,
+                    Math.max(
+                      x,
+                      edge +
+                        5 * Math.cos(z * 0.19) +
+                        3 * Math.sin(y * 0.21) +
+                        x * 0.018,
+                    ),
+                  );
+              }
+              q.computeVertexNormals();
+            }
+            roll.add(layer);
+          }
+        }
+        const paper = unit.open ? 0.064 : 0.252;
+        mesh(
+          roll,
+          new RoundedBoxGeometry(paper, 0.109, 0.103, 5, 0.036),
+          0xfff5da,
+          unit.open ? 0.092 : 0,
+          0.055,
+          0,
+        );
+        for (const t of [-1, 1])
+          mesh(
+            roll,
+            new RoundedBoxGeometry(0.004, 0.11, 0.104, 4, 0.036),
+            t < 0 ? 0xa3282b : 0x214884,
+            (unit.open ? 0.092 : 0) + t * paper * 0.35,
+            0.055,
+            0,
+          );
+        roll.rotation.z = -1.18;
+        roll.position.set(-0.049, 0.12, 0);
+        g.add(roll);
+        grip(g, w, d, h);
+        scale = 0.91;
+        return;
+      }
       const product = makePackage(unit.id, unit.open, true);
       if (unit.open) opened(product, unit.id, info);
       g.add(product);

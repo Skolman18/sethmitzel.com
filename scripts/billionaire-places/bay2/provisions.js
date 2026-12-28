@@ -29,7 +29,9 @@ export function createBag() {
     if (current)
       use.textContent = current.open
         ? (foodInfo(current.id).drink ? "Drink" : "Eat") + " · " + current.left
-        : "Open " + (foodInfo(current.id).drink ? "drink" : "snack");
+        : current.id < 0
+          ? "Unwrap sub"
+          : "Open " + (foodInfo(current.id).drink ? "drink" : "snack");
   }
   function stow() {
     current = null;
@@ -111,6 +113,7 @@ export function createBag() {
             finish();
             return;
           }
+          if (!action.open && current.id < 0) hand.show(current);
           action = null;
           update();
           refresh();
