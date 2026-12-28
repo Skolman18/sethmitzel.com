@@ -334,6 +334,7 @@ window.storeArt = (() => {
       photo = new Image();
     // WebGL allocates immutable storage on the first frame, before image load.
     const sizes = {
+      robin: [178, 91],
       beer: [340, 156],
       jersey: [345, 251],
       old: [368, 396],

@@ -1,4 +1,7 @@
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import {coldRoom} from "./coldroom.js";
+import {beers} from "./beer.js";
+import {createBag} from "./provisions.js";
 import {
   loadPackages,
   packageModel,
@@ -138,6 +141,7 @@ items.push(
   ["Combos", "Pizzeria Pretzel", "#294", 319],
   ["Live bait", "Nightcrawlers · 12 count", "#285", 449, "bait"],
 );
+for (const [brand,price,,count,kind] of beers)items.push([brand,count===1?(kind==="b"?"Single bottle":"Single can"):count+" pack","#16355f",price,"beer"]);
 const money = (n) => "$" + (n / 100).toFixed(2),
   name = (i) => items[i][0] + " " + items[i][1];
 function counter(box, sign, put) {
@@ -236,7 +240,7 @@ function counter(box, sign, put) {
       );
     }
 }
-export function stockMarket(G, r, box, block, sign, deliverWorms) {
+export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
   const tags = [],
     doors = [],
     shelves = [],
@@ -432,6 +436,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
     }
   }
   G.add(join(strips, led));
+  const zone=coldRoom(G,box,block,sign,put,addGeometry);
   counter(box, sign, put);
   priceTags(G, tags, items, (draw, w, h) => {
     const c = document.createElement("canvas");
@@ -444,7 +449,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
     return map;
   });
   let ready = false;
-  const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms);
+  const api = shopping(G, doors, shelves, stock, () => ready, deliverWorms,zone);
   function install() {
     const trimBatches = new Map(),
       o = new T.Object3D();
@@ -500,7 +505,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
   }
   let started = false;
   return {
-    tap: api.tap,
+    bag:api.bag,tap: api.tap,
     update(u, v, dt) {
       if (!started && Math.abs(u) < 36 && Math.abs(v) < 36) {
         started = true;
@@ -516,7 +521,7 @@ export function stockMarket(G, r, box, block, sign, deliverWorms) {
   };
 }
 // Each page load is a fresh game session. Transactions use integer cents only.
-function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
+function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
   const panel = document.createElement("aside");
   panel.id = "bay-store";
   panel.hidden = true;
@@ -535,6 +540,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
  @media(max-width:650px),(max-height:550px){#bay-store{left:5px;bottom:94px;width:min(226px,59vw);max-height:44vh;padding:8px}#bay-store button{font-size:11px;padding:6px}#bay-store img{width:18px;height:23px}}
  `;
   document.head.append(style);
+  const provisions=createBag();
   let busy = false,
     cart = [],
     bag = [],
@@ -581,7 +587,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
       if (unit.original) continue;
       const { x, y, z } = unit;
       if (
-        active !== checkout &&
+        active !== checkout && !active.cold &&
         (active.hinge
           ? Math.abs(x - active.x) > 0.48
           : Math.abs(x - active.x) > 0.4 ||
@@ -652,7 +658,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     bag.push(...cart);
     for (const i of cart)
       if (items[i][4] !== "bait")
-        addFood({ name: name(i), img: () => thumbnail(i), note: "From On the Run" });
+        addFood({ ...provisions.item(i),name: name(i), img: () => thumbnail(i), note: "From On the Run" });
     cart = [];
     if (worms) deliverWorms(worms);
     hands.pay?.();
@@ -754,10 +760,12 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
           render();
         });
     } else {
+      if(active.cold)line("Walk to another rack for more choices.");
       if (active.hinge) line("Pick a drink and he will get it out.");
       if (active.ids)
         for (const i of active.ids) product(i);
-      if (active === hall && !cart.length)
+      if(active===hall&&uNow>6&&vNow< -4.5)line("Walk through the sliding doors for beer and hard seltzer.");
+      else if (active === hall && !cart.length)
         line("Approach a shelf or a fridge to shop.");
       if (cart.length || bag.length)
         btn(
@@ -780,14 +788,15 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
       (a) => Math.abs(u - a.x) < 1.37 && Math.abs(v - a.z) < a.len / 2 + 0.77,
     );
     const cooler =
-      inside && v < (rack ? -5.91 : -5) && u >= -9.5 && u < 7.5
+      inside && !(u>6.1&&v> -6.38&&v< -4.72) && v < (rack ? -5.91 : -5) && u >= -9.5 && u < 7.5
         ? doors[Math.floor(u + 9.5)]
         : null;
+    const room=zone(u,v,dt);
     const next = !inside
       ? null
       : u > 6.82 && u < 9.15 && v > -2.4 && v < 4.85
         ? checkout
-        : cooler || rack || hall;
+        : room || cooler || rack || hall;
     if (!busy && (next !== active || seen !== loaded())) {
       seen = loaded();
       tins = false;
@@ -795,7 +804,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
       active = next;
       message = "";
       review = false;
-      panel.hidden = !active;
+      panel.hidden = !active;panel.scrollTop=0;
       render();
     }
     for (const d of doors) {
@@ -845,5 +854,5 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms) {
     else add(...selected);
     return true;
   }
-  return { update, tap };
+  return { update, tap,bag:provisions };
 }

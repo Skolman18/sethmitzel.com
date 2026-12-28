@@ -209,15 +209,30 @@ export function build(renderer){reseed(57);
  const ROOMS=[],room=r=>{r.far=mats['pf'+r.id]=Object.assign(mats.glass.clone(),{name:'glass'});r.near=mats['pn'+r.id]=new T.MeshStandardMaterial({color:'#a9c3cf',transparent:true,opacity:.2,roughness:.04,metalness:.3,depthWrite:false,visible:false});r.near.userData.clear=true;ROOMS.push(r);return r};
  // hollow building: B places a box in the building's own frame (u along the front, v toward the front door)
  const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else{for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else{B(lo,s*(r.W/2-.15),0,0,.3,1,17.7,3);B(hi,s*(r.W/2-.16),1,0,.26,H-1,17.7,3)}};
- const THEME={'NORTH HARBOR GRILL':{theme:'grill',wall:'#cbbfa9'},'BEER & FISH COMPANY':{theme:'fish',wall:'#eeeae2',floor:'slate'},'JERSEY MIKE’S':{theme:'subs',wall:'#f2efe7',floor:'floorW'},'THE BOATHOUSE':{theme:'boat',wall:'#c9c3ad'},'SMOKE AND ANCHOR':{theme:'smoke',wall:'#a5937c'},'SUNSET DOCK BAR':{theme:'sunset',wall:'#dcc7a0'},'SIBLEY TAPROOM':{theme:'tap',wall:'#b5b1a6',floor:'slate'}};
+ const THEME={'NORTH HARBOR GRILL':{theme:'grill',wall:'#cbbfa9'},'BEER & FISH COMPANY':{theme:'fish',wall:'#eeeae2',floor:'slate'},'JERSEY MIKE’S':{theme:'subs',wall:'#f2efe7',floor:'floorW'},'THE BOATHOUSE':{theme:'boat',wall:'#c9c3ad'},'SMOKE AND ANCHOR':{theme:'smoke',wall:'#a5937c'},'SUNSET DOCK BAR':{theme:'sunset',wall:'#dcc7a0'},'RED ROBIN':{theme:'robin',wall:'#eac897',floor:'slate'}};
  const place=(st,name,X)=>{const W=[44,38,36,46][st],D=18,c=-23,zf=c+D/2,B=(m,x,y,z,w,h,d,t)=>box(m,X+x,y,z,w,h,d,0,t);
   const e=X<-120||ROOMS.length>2,r=room({id:'r'+ROOMS.length,x:e?1142:979+X,z:e?-480+X:-695,ry:e?-Math.PI/2:0,W,H:st===3?7.48:4.95,name,back:true,wl:st===2?9.3:2,wt:st===2?3.4:st===3?6.2:4.4,...THEME[name]});shell(r,(m,u,y,v,w,h,d,t)=>B(m,u,y,c+v,w,h,d,t),'stone',['dkbrick','wood','white','fishBrick'][st],st===3?7.5:5);
   if(st===0){B('conc',0,5,c,W+1.4,.4,D+1.4);B('wood',-W/4,5.4,c+1,W/2-2,.12,D-3,2.4);for(const q of[-1,1])B('glassL',-W/4,5.5,c+1+q*(D/2-1.6),W/2-2,1,.06);B('dkbrick',W/4,5.4,c,W/2-1,3.6,D-2,3);wall(X+W/4,5.7,zf-1,W/2-5,2.8,'z',2.4,'lit');B('dark',W/4,9,c,W/2+.6,.35,D-.6);for(let i=0;i<8;i++)umb(X-W/2+4+(i%4)*5,c-3+(i/4|0)*6,i%2?'rust':'white',5.5);crowd(22,X-W/2+3,X-2,c-5,c+6,5.5)}
-  if(st===3)window.fishFacade(B,board,X);if(st===1){gable([X,c],Math.PI/2,5,D,W,st===1?4.6:5.4,st===1?'dark':'copper',1.8,st===1?'wood':'cream');B('wood',0,3.6,-10,W,.22,8.4,2);for(let i=0;i<6;i++)B('white',-W/2+1+i*(W-2)/5,0,-6.2,.35,3.6,.35);for(const s of[-1,1]){B('wood',s*3.9,0,-9.5,4.6,1.1,1.2,2);B('white',s*3.9,1.1,-9.5,4.9,.1,1.6)}for(let i=0;i<9;i++)if(i<3||i>5)man(X-5+i*1.25,-8.3)}
+  if(r.theme==='robin'){
+   B('dark',0,7.46,c,W+.42,.4,18.4);
+   for(const s of [-1,1]){
+     const face=c+s*9.12,rot=s===1?0:Math.PI;
+     B('dkbrick',0,4.25,face,W,3.52,.43);
+     B('subRed',0,4.15,face+s*.44,W+.5,.23,1.62);
+     B('dark',0,4.38,face+s*.43,W+.5,.08,1.62);
+     for(let j=0;j<18;j++)B(['trim','runWood','rubber','wood','runGray','runWood'][j%6],0,3.68+j*.281,face+s*.32,9.6,.273,.51);
+     B('trim',0,4.31,face+s*.63,8.7,4.12,.13);
+     board({file:'robin'},8.53,4.36,X,6.36,face+s*.71,rot);
+     for(const a of [-1,1]){
+       board('GOURMET BURGERS & BREWS',13.7,1.04,X+a*13.7,5.84,face+s*.24,rot,'#ffe4ad');
+       for(const x of [5,11,17,22.65])B('dkbrick',a*x,0,face,.51,4.24,.68);
+     }
+   }
+  }else if(st===3)window.fishFacade(B,board,X);if(st===1){gable([X,c],Math.PI/2,5,D,W,st===1?4.6:5.4,st===1?'dark':'copper',1.8,st===1?'wood':'cream');B('wood',0,3.6,-10,W,.22,8.4,2);for(let i=0;i<6;i++)B('white',-W/2+1+i*(W-2)/5,0,-6.2,.35,3.6,.35);for(const s of[-1,1]){B('wood',s*3.9,0,-9.5,4.6,1.1,1.2,2);B('white',s*3.9,1.1,-9.5,4.9,.1,1.6)}for(let i=0;i<9;i++)if(i<3||i>5)man(X-5+i*1.25,-8.3)}
   if(r.theme==='subs'){stores.subs(B,X)}else if(st===2){B('dark',0,5,c+1.5,W+3,.45,D+6);B('wood',-W/2+5,5,c,8,2.6,D+.6,2);for(const f of[1,-1])B('wood',-W/2+5,1,c+f*(D/2+.1),8,4,.2,2);for(let i=0;i<9;i++)B(i%2?'navy':'white',-W/2+2+i*(W-4)/8,3.5,zf+1.6,(W-4)/8,.12,3)}
   const sz=st===0?zf+.75:st===2?zf+4.6:-5.75,sy=st===2?5.3:4;if(r.theme!=='subs'&&st!==3){B('navy',0,sy,sz,20,1.8,.24);board(name,18,1.5,X,sy+.9,sz+.14,0,'#f6d98e');board(name,16,1.5,X,st===0?4.1:6.2,c-D/2-(st===0?.8:1.9),Math.PI,'#f6d98e')}
   // patio at ground level, on the concrete
-  B('conc2',0,.02,-6.4,54,.08,11.6);const cl=[['rust','white'],['navy','white'],r.theme==='subs'?['navy','subRed']:['gold','white'],['green','white']][st];for(let i=0;i<8;i++)umb(X-24.5+i*7,-3.2,cl[i%2],.1,1);for(const q of r.theme==='subs'?[-1]:[-1,1])for(const z of st%2?[-11,-18,-25]:[-9.5,-16,-23])umb(X+q*(W/2+4.6),z,cl[z&1],0);if(!(st%2))for(let i=0;i<6;i++)umb(X-17.5+i*7,-9.6,cl[(i+1)%2],.1);K.wet.push([X,-12,2.2],[X,-9,1.8]);crowd(44,X-26,X+26,-12,-1.6,.1);K.wet.length=0};
+  B('conc2',0,.02,-6.4,54,.08,11.6);const cl=[['rust','white'],['navy','white'],r.theme==='subs'?['navy','subRed']:['gold','white'],r.theme==='robin'?['subRed','white']:['green','white']][st];for(let i=0;i<8;i++)umb(X-24.5+i*7,-3.2,cl[i%2],.1,1);for(const q of r.theme==='subs'?[-1]:[-1,1])for(const z of st%2?[-11,-18,-25]:[-9.5,-16,-23])umb(X+q*(W/2+4.6),z,cl[z&1],0);if(!(st%2))for(let i=0;i<6;i++)umb(X-17.5+i*7,-9.6,cl[(i+1)%2],.1);K.wet.push([X,-12,2.2],[X,-9,1.8]);crowd(44,X-26,X+26,-12,-1.6,.1);K.wet.length=0};
  // docks laid out like Southport: a long walk just off the rocks, ramps down to it, and even piers with fingers on both sides
  const strip7=(id,side,L0,L1,P,W0,W1,piers,n,ramps,huts)=>site(id,()=>{const BL=kinds.map(()=>[]),TR=[],m='conc',zw=16,p=7;P.forEach(a=>place(...a));
   const WK=[],FG=[],TE=[],PT=[],GW=[],SP=[],SK=[0,1,2,3,4].map(()=>[]),yt=yw+.16,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/7)),r=Math.atan2(bx-ax,bz-az);for(let i=0;i<n;i++)WK.push([ax+(bx-ax)*(i+.5)/n,yt,az+(bz-az)*(i+.5)/n,r,L/n/7])};
@@ -228,7 +243,7 @@ export function build(renderer){reseed(57);
   for(let x=L0+8;x<L1;x+=17)lamp(side==='n'&&x===78?x+7:x,-1.6);for(let x=L0+6;x<L1-4;x+=11){TR.push([side==='n'&&Math.abs(x)<23?Math.sign(x||1)*(26+Math.abs(x)*.32):side==='n'&&x>60&&x<96?(x<78?58:100):x,-.1,-35.4,rnd()*6,rr(.8,1.1),1]);if(!P.some(a=>Math.abs(a[2]-x)<30)&&!huts.some(a=>Math.abs(a-x)<6))TR.push([x,-.1,-22,rnd()*6,rr(.8,1.2),1])}inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TR,{roughness:1});
   crowd(small?30:80,L0+4,L1-4,-8.4,-1,0);kinds.forEach((t,i)=>inst(t,BL[i],{roughness:.35}));PK[side].forEach(a=>car(...a))});
  strip7('grill','n',-118,122,[[0,'NORTH HARBOR GRILL',-78],[3,'BEER & FISH COMPANY',0],[2,'JERSEY MIKE’S',78]],-94,110,[-82,-49,-16,17,50,83],4,[-70,0,68],[-39,39]);
- strip7('bar','e',-176,158,[[2,'THE BOATHOUSE',-134],[0,'SMOKE AND ANCHOR',-52],[1,'SUNSET DOCK BAR',26],[3,'SIBLEY TAPROOM',104]],-128,146,[-99,-66,-33,0,33,66,99,132],20,[-93,-13,65,139],[-13,65]);
+ strip7('bar','e',-176,158,[[2,'THE BOATHOUSE',-134],[0,'SMOKE AND ANCHOR',-52],[1,'SUNSET DOCK BAR',26],[3,'RED ROBIN',104]],-128,146,[-99,-66,-33,0,33,66,99,132],20,[-93,-13,65,139],[-13,65]);
  site('bridge',()=>{ // x is across the road (+ is the lake), z runs along it. Same road, curb and walk as the ground on both sides
   mats.rd=std('#5d5f61',{roughness:.96});mats.cb=std('#cbc4b3',{roughness:.96});mats.wk=std('#ecd9a4',{roughness:.96});const R=8.9,Q=-7.1,Z=6;
   box('conc',(R+Q)/2,-.7,0,R-Q,.68,Z*2);box('cb',(R+Q)/2,-.03,0,R-Q-.2,.05,Z*2);box('rd',0,-.02,0,8,.055,Z*2);box('wk',6.35,-.02,0,4.4,.13,Z*2);box('cb',4.1,-.02,0,.25,.15,Z*2);

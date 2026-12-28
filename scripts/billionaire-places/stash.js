@@ -22,7 +22,10 @@ const draw=()=>{const t=stash.tackle(),box=$('wwl'),tape=$('wwt'),K=Object.keys(
   if(!L.length)box.append(el('p','wwe','No fish yet. Grab a pole and bait at On the Run and cast anywhere there is open water.'));
   tape.style.setProperty('--s',S);if(L.length)for(let i=6;i<=S;i+=6){const e=el('i','',i+(i===S?' in':''));e.style.left=i/S*100+'%';tape.append(e)}}
  else if(tab==='bait'){if(t.pole||t.down)box.append(row(ART.pole,'Fishing pole',t.packed?'On your backpack':t.pole?'In your hands':'Lying where you set it down'));if(t.worm)box.append(row(ART.worm,'Night crawlers',t.worm+' left'));if(t.min)box.append(row(ART.min,'Minnows',t.min+' left'));if(!box.children.length)box.append(el('p','wwe','No bait yet. The tackle counter is in the back left corner of On the Run.'))}
- else{for(const f of stash.food)box.append(row(f.img,f.name,(f.n>1?f.n+' of them. ':'')+(f.note||'')));if(!nf)box.append(el('p','wwe','No food or drinks yet. Pick something up at On the Run and pay at the counter.'))}};
+ else{for(const f of stash.food){
+ const r=row(f.img,f.name,(f.n>1?f.n+' of them. ':'')+(f.progress?.(f)||f.note||''));
+ if(f.hold){const b=el('button','hold-unit','Hold');b.setAttribute('aria-label','Hold '+f.name);b.onclick=()=>{if(f.hold(f))$('wwell').close();else b.textContent='Finish current action first'};r.append(b)}
+ box.append(r)}if(!nf)box.append(el('p','wwe','No food or drinks yet. Pick something up at On the Run and pay at the counter.'))}};
 export const openStash=t=>{const d=$('wwell');if(!d||d.open)return;dispatchEvent(new Event('blur'));tab=t||tab;draw();d.showModal();$('wwl').scrollTop=0};
 export const setupStash=kinds=>{KIND=kinds;const d=$('wwell'),b=$('wstash');if(!d||!b)return;b.onclick=()=>openStash();$('wwx').onclick=()=>d.close();$('wwv').onclick=()=>{view=view==='all'?'best':'all';draw()};for(const t of['fish','bait','food'])$('ww'+t).onclick=()=>{tab=t;draw();$('wwl').scrollTop=0};
  d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('keydown',e=>{if(/^[iI]$/.test(e.key))d.close();e.stopPropagation()});d.addEventListener('keyup',e=>e.stopPropagation());d.addEventListener('close',()=>{const c=$('c');c.focus&&c.focus({preventScroll:true})});

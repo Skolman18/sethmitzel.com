@@ -1,3 +1,4 @@
+import { anchor, sculpt, fascia } from "./coachwork.js";
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 // Key, garage label, shared chassis, relative frequency, length, width, height.
@@ -52,6 +53,7 @@ export function configure(kinds) {
       m: Math.round(b.m * x * y * z),
       stretch: [x, y, z],
     };
+    kinds[n].mapZ = anchor(n, kinds[n]);
   }
 }
 // Keep the crash system's original panel IDs on each new trim piece.
@@ -88,6 +90,88 @@ export function customize(g, kinds) {
         part,
       );
     }
+    // Use the same wheel in the parked mesh and on the moving suspension.
+    const spokes = {
+      cyber: 7,
+      charger: 5,
+      f150: 6,
+      f250: 8,
+      silver: 6,
+      colorado: 6,
+      malibu: 10,
+      honda: 5,
+      tesla: 10,
+      lambo: 5,
+      kia: 5,
+      tundra: 6,
+      runner: 6,
+      deville: 14,
+      escalade: 12,
+      explorer: 5,
+      grandam: 5,
+      ram: 5,
+      subaru: 8,
+    }[n];
+    const smoked = [
+      "cyber",
+      "charger",
+      "lambo",
+      "tesla",
+      "runner",
+      "tundra",
+      "kia",
+    ].includes(n);
+    const rim = smoked ? "#444953" : chrome,
+      split = [
+        "lambo",
+        "charger",
+        "honda",
+        "kia",
+        "silver",
+        "explorer",
+      ].includes(n);
+    const tire = g.wheel.clone();
+    tire.setIndex(
+      Array.from(tire.index.array).filter(
+        (i) => tire.attributes.id.getX(i) !== 3,
+      ),
+    );
+    pieces.push(tire);
+    for (const s of [-1, 1]) {
+      const face = s * 0.139;
+      finish(
+        new T.TorusGeometry(0.272, 0.009, 5, 32)
+          .rotateY(Math.PI / 2)
+          .translate(face, 0.405, 0),
+        rim,
+        3,
+        0,
+      );
+      finish(
+        new T.CylinderGeometry(0.073, 0.073, 0.032, 16)
+          .rotateZ(Math.PI / 2)
+          .translate(face, 0.405, 0),
+        rim,
+        3,
+        0,
+      );
+      for (let j = 0; j < spokes; j++) {
+        const a = (j * 2 * Math.PI) / spokes;
+        for (const t of split ? [-1, 1] : [0]) {
+          const q = new T.BoxGeometry(
+            0.022,
+            0.228,
+            n === "cyber" ? 0.112 : split ? 0.024 : 0.26 / spokes,
+          )
+            .rotateX(t * 0.165)
+            .translate(face, 0.162, t * 0.02)
+            .rotateX(a)
+            .translate(0, 0.405, 0);
+          finish(q, rim, 3, 0);
+        }
+      }
+    }
+    g["wheel_" + n] = mergeGeometries(pieces.splice(0));
     if (n === "cyber") {
       // Faceted body, dark triangular glazing, vault cover and polygonal arches.
       function quad(a, b, c, d, id, part, col) {
@@ -148,7 +232,7 @@ export function customize(g, kinds) {
         );
         for (const axle of [k.f, k.b]) {
           for (const j of [-1, 1]) {
-            const q = new T.BoxGeometry(0.112, 0.55, 0.105)
+            const q = new T.BoxGeometry(0.112, 0.61, 0.105)
               .rotateX(j * 0.53)
               .translate(s * 0.989, 0.637, axle + j * 0.42);
             finish(q, black, 2, axle < 0 ? (s < 0 ? 5 : 6) : 0);
@@ -187,138 +271,68 @@ export function customize(g, kinds) {
       bar(red, 5, 0, 1.22, 2.83, 1.86, 0.048, 0.04, 12);
     } else {
       const body = g["rig_" + base].clone().scale(x, y, z);
-      const { id, color } = body.attributes;
-      for (let i = 0; i < id.count; i++)
-        if (id.getX(i) % 16 === 6) {
-          id.setX(i, id.getX(i) - 3);
-          color.setXYZ(i, 0.23, 0.25, 0.27);
-        }
+      sculpt(body, k, n, k.mapZ);
+      body.setIndex(
+        Array.from(body.index.array).filter(
+          (i) => body.attributes.id.getX(i) % 16 !== 6,
+        ),
+      );
       pieces.push(body);
       const truck = base === "hd",
-        suv = base === "big" || base === "cross",
-        nose = -L - 0.015;
-      const mid = H * (truck ? 0.49 : suv ? 0.446 : 0.44),
-        height = H * (truck ? 0.265 : suv ? 0.224 : 0.153);
-      const wide =
-        W *
-        ({
-          tundra: 1.47,
-          grandam: 0.95,
-          deville: 0.91,
-          charger: 1.68,
-          runner: 1.22,
-          honda: 1.31,
-          malibu: 1.26,
-        }[n] || 1.18);
-      if (!["tesla", "lambo"].includes(n)) {
-        const shiny = [
-          "f250",
-          "deville",
-          "escalade",
-          "silver",
-          "ram",
-          "explorer",
-        ].includes(n);
-        bar(
-          shiny ? chrome : black,
-          shiny ? 3 : 2,
-          0,
-          mid,
-          nose + 0.055,
-          wide + 0.08,
-          height + 0.07,
-          0.132,
-        );
-        bar(black, 2, 0, mid, nose - 0.02, wide, height, 0.04);
-        const vertical = ["deville", "escalade", "tundra"].includes(n),
-          num = vertical
-            ? 14
-            : ({ f150: 2, f250: 4, ram: 2, malibu: 1, charger: 1, grandam: 0 }[
-                n
-              ] ?? 3);
-        for (let i = 1; i <= num; i++) {
-          const f = i / (num + 1) - 0.5;
-          bar(
-            shiny || n === "malibu" ? chrome : "#41474e",
-            shiny ? 3 : 2,
-            vertical ? f * wide : 0,
-            mid + (vertical ? 0 : f * height),
-            nose - 0.045,
-            vertical ? 0.017 : wide,
-            vertical ? height : 0.025,
-            0.026,
-          );
+        suv = base === "big" || base === "cross";
+      fascia(n, k, bar, finish);
+      // Curve the lamp clusters round the corners of the bumper.
+      for (const q of pieces.slice(1)) {
+        const p = q.attributes.position;
+        for (let j = 0; j < p.count; j++) {
+          const z = p.getZ(j),
+            u = Math.abs(p.getX(j)) / W;
+          if (z < 0) {
+            const sweep =
+              (truck
+                ? 0.1
+                : suv
+                  ? 0.19
+                  : n === "lambo"
+                    ? 0.44
+                    : n === "tesla"
+                      ? 0.55
+                      : 0.32) * Math.pow(u, 3.8);
+            if (n === "tesla" && p.getY(j) > 0.5) p.setY(j, p.getY(j) - 0.062);
+            p.setZ(
+              j,
+              z +
+                sweep +
+                (n === "lambo" ? Math.max(0, p.getY(j) - 0.31) * 0.39 : 0),
+            );
+          }
         }
-        if (n === "grandam")
-          bar("#ffffff", 0, 0, mid, nose - 0.06, 0.075, height + 0.05, 0.035);
-        if (["silver", "colorado", "malibu"].includes(n)) {
-          for (const [w, h] of [
-            [0.26, 0.046],
-            [0.104, 0.093],
-          ])
-            bar("#eeb545", 7, 0, mid, nose - 0.075, w, h, 0.023);
-        } else if (["explorer", "f150", "f250"].includes(n)) {
-          const q = new T.SphereGeometry(1, 12, 6)
-            .scale(0.11, 0.049, 0.022)
-            .translate(0, mid, nose - 0.068);
-          finish(q, "#174788", 7, 3);
-        }
+        q.computeVertexNormals();
       }
       for (const s of [-1, 1]) {
-        const upright = ["escalade", "kia", "f250", "f150", "silver"].includes(
-          n,
-        );
-        const at = mid + height * 0.41;
-        if (upright)
-          bar(led, 6, s * W * 0.844, mid, nose + 0.008, 0.045, height, 0.09);
-        if (n === "lambo") {
-          for (const t of [-1, 1])
-            bar(
-              led,
-              6,
-              s * 0.68,
-              0.433 + t * 0.034,
-              nose + 0.035,
-              0.18,
-              0.022,
-              0.05,
-              3,
-              s * t * 0.42,
-            );
+        if (n === "lambo")
           bar(black, 2, s * 0.85, 0.35, 0.69, 0.22, 0.22, 0.4, 0);
-        } else
-          bar(
-            led,
-            6,
-            s * W * 0.72,
-            at,
-            nose + 0.014,
-            0.33,
-            0.04,
-            0.085,
-            3,
-            s * (n === "tesla" ? 0.21 : 0),
-          );
-        if (["silver", "f150", "f250", "tundra"].includes(n))
-          bar(led, 6, s * 0.75, mid - height * 0.38, nose, 0.23, 0.029, 0.065);
         if (["escalade", "deville", "kia", "runner"].includes(n))
           bar(
             red,
             5,
-            s * 0.876 * W,
+            s * 0.798 * W,
             H * 0.57,
-            L - 0.045,
+            L - 0.196,
             0.07,
             H * (n === "deville" ? 0.23 : 0.44),
-            0.14,
+            0.3,
             4,
           );
+        if (suv)
+          for (const z of [-0.34, 1.18])
+            bar(black, 2, s * W * 0.61, H - 0.115, z, 0.062, 0.22, 0.142, 0);
         if (suv)
           bar(
             n === "subaru" ? black : chrome,
             n === "subaru" ? 2 : 3,
-            s * W * 0.66,
-            H + 0.015,
+            s * W * 0.61,
+            H - 0.034,
             0.42,
             0.055,
             0.054,
@@ -338,7 +352,47 @@ export function customize(g, kinds) {
               1.85,
               0,
             );
+        if (truck) {
+          // Boxed tail lamps with a clear reverse lens, bed caps and tie rails.
+          bar(
+            "#791421",
+            5,
+            s * W * 0.79,
+            H * 0.55,
+            L - 0.112,
+            0.142,
+            H * 0.246,
+            0.227,
+            4,
+          );
+          bar(
+            "#fff5d8",
+            7,
+            s * W * 0.79,
+            H * 0.531,
+            L + 0.014,
+            0.109,
+            0.048,
+            0.018,
+            4,
+          );
+          bar(
+            black,
+            2,
+            s * W * 0.89,
+            H * 0.667,
+            L - 0.986,
+            0.098,
+            0.045,
+            1.46,
+            0,
+          );
+        }
         if (truck) bar("#26292c", 2, s * W, 0.31, 0, 0.14, 0.08, 2.39, 0);
+      }
+      if (truck) {
+        bar(black, 2, 0, H * 0.592, L + 0.018, 0.29, 0.082, 0.044, 12);
+        bar(chrome, 3, 0, H * 0.603, L + 0.046, 0.176, 0.017, 0.016, 12);
       }
       if (n === "charger")
         for (const t of [-1, 1])
@@ -347,7 +401,7 @@ export function customize(g, kinds) {
         bar(chrome, 3, 0, 0.88, L - 0.006, 1.46, 0.032, 0.043, 12);
       if (n === "runner" || n === "subaru")
         for (const d of [-0.2, 0.88])
-          bar(black, 2, 0, H + 0.055, d, 1.47, 0.05, 0.086, 0);
+          bar(black, 2, 0, H + 0.006, d, 1.47, 0.05, 0.086, 0);
     }
     g[k.g] = mergeGeometries(pieces);
   }
