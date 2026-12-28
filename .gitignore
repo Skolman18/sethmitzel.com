@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+
+# Local check results from scripts/agent
+.agent/
