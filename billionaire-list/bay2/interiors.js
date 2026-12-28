@@ -505,7 +505,7 @@ window.stockRooms = (() => {
         panel(x, 3.94, -7.68, 3.36, 1.77, gameScreen);
     if (fish) {
       const start = -room.W / 2 + 1.4;
-      for (let k = 0; k < 8; k++) {
+      for (let k = 0; k < 32; k++) {
         const x = start + k * 0.167;
         round(steel, x, 1.13, -4.6, 0.024, 0.39);
         round(
