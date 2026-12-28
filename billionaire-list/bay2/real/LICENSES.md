@@ -17,6 +17,7 @@ Not used: Kenney City Kit, Quaternius packs, Poly Haven and ambientCG textures. 
 | What | From | License |
 |---|---|---|
 | Body shapes, skins, hair, eyebrows, eyelashes, eyes, clothes, shoes | MakeHuman core assets, by the MakeHuman team (Manuel Bastioni, Jonas Hauquier, Thomas Larsson and others). Body and shape files from github.com/makehumancommunity (makehuman, mpfb2). Skins, hair and clothes from the npm copy `makehuman-data` | CC0 1.0. The npm copy is from 2015 and still carries the old AGPL note. The owners moved all core assets to CC0 in September 2020: static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html and static.makehumancommunity.org/about/license.html. Only core pieces by the MakeHuman team are used, none of the user-made ones in that package |
+| The person you play (`people/hero.*`) | Built for this page on the MakeHuman body above. The face comes from Seth's own pictures of a character he made up | Body, eyes, jeans, shoes: CC0 1.0. Face: Seth's |
 | Standing, talking, drinking, walking and running motion | CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, BVH version by Bruce Hahne | Free for any use, including commercial. "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217." |
 
 Changed here: logos removed from the shirts, shirt folds added, shorts cut from the jeans, new shirt and hair colors, a paper cup added.
