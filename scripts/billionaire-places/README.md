@@ -57,3 +57,7 @@ South Washington: `bay2/road.js` sets its center, width and height (four lanes f
 Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body and bends it along a backbone every frame.
 
 `bay2/docks.js` builds every dock, gangway, pipe post, canopy lift and jet ski float; `bay2/fleet.js` builds the pontoons, fishing boats, wake boats and jet skis (original shapes, no maker's marks). `LOCAL` in `kit.js` sets the mix of boats. If a dock changes shape, change its walkable area in `at()` / `DK` in `bay2/scene.js` too. The splitter draws full detail only for pieces near the walker (`dyn` is that distance). The Livewell (fish log) lives in `fish.js` and is saved in the browser only.
+
+`billionaire-list/bay2/storefronts.js`, `interiors.js` and the pictures beside them are plain files loaded before `bay2.js`. The source calls them through `window.harborStores`, `subShop`, `fishFacade`, `fishRoom`, `cornerWindow`, `storeArt` and `stockRooms`. Always change the source and rebuild; an edit made only in the built `bay2.js` is lost on the next build.
+
+`tackle.js` is the fishing rod and line: the blank bends toward the pull of the line, and the line is a chain of points with weight, slack, drag and a light breeze.
