@@ -23,7 +23,7 @@ export const APT=[[1158,1180,-2432,-2345.6],[1158,1180,-2338.6,-2230.4],[1089,11
 export const onVerge=(x,z)=>onBlock(x,z)||z<-880&&z>N0&&x>westX(z)+.6&&x<eastX(z)-.6;
 export const blocked=(x,z)=>{if(z>-880||z<N0-9||x<1073||x>1280)return false;if(blockSolid(x,z))return true;if(Math.abs(x-FX)<.3&&fenced(z))return true;if(z<-2160)for(const b of[...APT,GAR])if(x>b[0]-.4&&x<b[1]+(b===GAR?.3:.5)&&z>b[2]-.4&&z<b[3]+.4)return true;for(const t of trunks)if(Math.abs(t[0]-x)<.8&&Math.abs(t[1]-z)<.8&&Math.hypot(t[0]-x,t[1]-z)<.65*t[2])return true;return false};
 export function buildTrail(K,root){
- let s=77;const R=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),{std,cv,small}=K,G=new T.Group(),near=new T.Group();root.add(G);G.add(near);near.visible=false;
+ let s=77;const R=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),{std,cv,small}=K,G=new T.Group(),near=new T.Group();root.add(G);G.add(near);near.visible=false;near.userData.tog=1;
  const Y=5.1,mesh=(g,m,p=G,c=0)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!c;p.add(o);return o};
  const speck=(x,n,cols,a,b,w=512)=>{for(let i=0;i<n;i++){const u=R()*w,v=R()*w,r=rr(a,b);x.fillStyle=cols[R()*cols.length|0];for(const du of[0,w,-w])for(const dv of[0,w,-w])if(u+du>-9&&u+du<w+9&&v+dv>-9&&v+dv<w+9){x.beginPath();x.ellipse(u+du,v+dv,r,r*.55,R()*3,0,7);x.fill()}}};
  const leafT=cv(512,512,x=>{x.fillStyle='#8a7a5d';x.fillRect(0,0,512,512);speck(x,900,['rgba(60,48,32,.2)','rgba(200,184,140,.16)','rgba(104,112,58,.22)'],6,22);speck(x,6500,['#6d5a3e','#9c8a62','#b59a5c','#7b6440','#54452f','#a7813c'],1.6,4.2)},1);

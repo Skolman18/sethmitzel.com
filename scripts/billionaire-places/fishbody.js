@@ -19,7 +19,7 @@ export const makeBody=(k,s)=>{const d=s[k],A=d.h/d.w,N=56,R=22,P=[],U=[],I=[],at
  const n0=new Float32Array(g.attributes.normal.array);g.addGroup(0,cap,0);g.addGroup(cap,I.length-cap,1);
  const map=TX[k],skin=new T.MeshPhysicalMaterial({map,bumpMap:map,bumpScale:1.1,roughness:.42,clearcoat:.75,clearcoatRoughness:.22,envMapIntensity:.9,side:2}),fin=new T.MeshPhysicalMaterial({map,transparent:true,alphaTest:.04,roughness:.45,clearcoat:.4,side:2,depthWrite:false,emissive:'#ffffff',emissiveMap:map,emissiveIntensity:.07});
  skin.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.a=1.;')};
- const m=new T.Mesh(g,[skin,fin]);m.castShadow=true;m.frustumCulled=false;m.userData.move=1;m.renderOrder=4;
+ const m=new T.Mesh(g,[skin,fin]);m.frustumCulled=false;m.userData.move=1;m.renderOrder=4;
  // backbone: S pieces, each turned a little more than the last. bend(s) is the curve at s (0 nose, 1 tail tip)
  const S=48,sx=new Float32Array(S+1),sz=new Float32Array(S+1),sa=new Float32Array(S+1),PA=g.attributes.position,NA=g.attributes.normal;
  m.pose=(bend,flutter=0,t=0,head=.3)=>{let a=0,x=0,z=0;sx[0]=sz[0]=sa[0]=0;for(let i=1;i<=S;i++){a+=bend(i/S)/S;x+=Math.cos(a)/S;z+=Math.sin(a)/S;sx[i]=x;sz[i]=z;sa[i]=a}
