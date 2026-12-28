@@ -12,7 +12,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-009](.tasks/T-009.md) | Sibley Bay gun game: guns that look and feel powerful | advanced |  |
 
 ## Ready
 
