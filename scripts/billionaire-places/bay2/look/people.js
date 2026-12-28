@@ -35,7 +35,8 @@ const TOP=`mat4 PM=modelMatrix;
 #endif
  vec3 PO=PM[3].xyz;float PH=fract(sin(dot(floor(PO.xz*20.+.5),vec2(12.9898,78.233)))*43758.5453),PD=distance(PO,pe);`;
 // what each part of the picture is made of
-const FRAG=`varying vec2 vP;varying float vIn;
+const FRAG=`#define CLEAN
+varying vec2 vP;varying float vIn;
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 `;
 export function material(w,o={}){

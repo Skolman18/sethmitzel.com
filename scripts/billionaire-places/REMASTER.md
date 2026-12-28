@@ -99,3 +99,11 @@ Plan, rules and sources: `gun/GAME.md`, `gun/ARCHITECTURE.md`, `gun/NOTES.md`.
 - New sound: layered shots with an echo off the bay, bolt, brass, and hits that arrive late from far away.
 - People near a shot run (16, or 6 on lighter computers and phones) and can be hit while running.
 - A shot went from 50 to 75 ms down to about 6 (`gun/ray.js`).
+
+## v85: one block at film quality (Dec 28, 2026)
+
+A trial Seth asked for, to compare with an Unreal game: only the harbor plaza around Beer & Fish (x 929 to 1029, z -772 to -644). Outside it nothing changes; the look fades in over the last 16 m.
+- `bay2/look/block.js` adds to the one program all lit surfaces share: bounced light from `real/block.webp`, wear and dirt, live reflections (one side of a small box a frame), sun through umbrellas. `#define CLEAN` keeps people, leaves and guns free of dirt.
+- `look.js`, last pass: haze, glow, film color, darker rim, grain. Its strength is `LOOK.block.w`. The phone version has no last pass, so it gets the light and wear only. Lighter computers skip the glow and the live reflections.
+- The light is traced by `block.c` + `block.py` from the page's own triangles (13 numbers each: 9 place, 3 color, 1 kind).
+- `?block=0` shows the old look. To do another block: new box in `block.js` and `block.c`, export, trace.
