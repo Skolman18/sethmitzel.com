@@ -17,7 +17,7 @@ window.harborStores = function (box, sign, materials, standard) {
   }))
     materials[key] = standard(color, { roughness: 0.54 });
   materials.fishBrick = materials.dkbrick.clone();
-  materials.fishBrick.color.set("#686e78");
+  materials.fishBrick.color.set("#8392a2");
   const jersey = { file: "jersey" },
     run = window.runLogo;
   const half = Math.PI / 2;
@@ -509,8 +509,12 @@ window.fishFacade = (b, sign, x) => {
     face("BEER", -3.92, 7.12, 5.25, 1.48);
     face("&", -0.42, 7.12, 1.45, 1.55, cyan);
     face("FISH CO.", 4.25, 7.12, 7.34, 1.48);
+    if (side < 0) {
+      face("ROBERT’S ALLEY", 5.95, 4.85, 5.18, 0.51);
+      face("FARGO   •   ND", 5.95, 4.19, 4, 0.34, cyan);
+    }
     for (const dir of [-1, 1]) {
-      if (side > 0 || dir < 0)
+      if (side > 0 || dir > 0)
         face(
           dir < 0 ? "FISH & CHIPS" : "OYSTER BAR",
           dir * 15.8,
@@ -518,20 +522,32 @@ window.fishFacade = (b, sign, x) => {
           7.2,
           0.72,
         );
-      for (const y of [2.61, 4.26])
+      if (side < 0 && dir < 0) continue;
+      for (const y of [1.5, 2.61, 3.48, 4.26, 5.25])
         b("dark", dir * 5.25, y, z, 7.55, 0.085, 0.19);
     }
-    b("dark", 0, 2.65, z, 2.8, 3.55, 0.15);
-    face(mural, 0, 4.37, 2.52, 1.85);
+    for (const pos of [-0.92, 0, 0.92])
+      b("dark", pos, 2.65, z, 0.085, 3.55, 0.18);
+    for (const y of [3.48, 4.26, 5.25]) b("dark", 0, y, z, 2.95, 0.09, 0.18);
+    for (let n = -8; n <= 8; n++)
+      if (Math.abs(n) > 1 && (side > 0 || n > 0))
+        b("dark", n * 1.08, 2.65, z, 0.06, 3.55, 0.17);
+    for (const px of [-7, -3, 3, 7, 12, 16, 19]) {
+      b("dark", px, 4.31, z + side * 0.53, 0.072, 0.09, 0.85);
+      b("dark", px, 4.15, z + side * 0.91, 0.37, 0.17, 0.32);
+      b("trim", px, 4.1, z + side * 0.91, 0.29, 0.052, 0.26);
+    }
   }
+  for (const side of [-1, 1])
+    b("glassL", 0, 2.65, -23 + side * 8.85, 2.85, 3.55, 0.05);
   // Solid street wall over the kitchen carries the full logo and fish mural.
-  b("fishBrick", -14.6, 0.4, -32.16, 13, 7.1, 0.4, 2.2);
+  b("fishBrick", 14.6, 0.4, -32.16, 13, 7.1, 0.4, 2.2);
 
   sign(
     { file: "beer", paint: true },
     7.16,
     3.29,
-    x - 14.6,
+    x + 14.6,
     5.92,
     -32.53,
     Math.PI,
@@ -558,7 +574,7 @@ window.fishFacade = (b, sign, x) => {
         -23 + side * 9.59,
         side > 0 ? 0 : Math.PI,
       );
-  sign(mural, 5.7, 3.85, x - 14.6, 2.26, -32.56, Math.PI);
+  sign(mural, 5.7, 3.85, x + 14.6, 2.26, -32.56, Math.PI);
   for (const dir of [-1, 1]) {
     b("trim", dir * 23.08, 3.07, -23, 0.2, 3.9, 8.5);
     sign(
@@ -572,7 +588,19 @@ window.fishFacade = (b, sign, x) => {
     );
   }
 };
-window.fishRoom = (box, cyl, block, label, globe, art) => {
+window.fishRoom = (
+  box,
+  cyl,
+  block,
+  label,
+  globe,
+  art,
+  table,
+  person,
+  room,
+  T,
+  root,
+) => {
   const oak = "#d9ac73",
     navy = "#103978",
     metal = "#20252c";
@@ -586,28 +614,142 @@ window.fishRoom = (box, cyl, block, label, globe, art) => {
     box("#f2eee6", x, 3.06, -7.8, 3.38, 1.75, 0.04);
     if (x === -12.5) art("beer", null, x, 3.94, -7.75, 3.28, 1.5, 0);
   }
-  for (const x of [-19, -12, -5, 5, 12, 19]) {
-    box(metal, x, 4.62, 0, 0.09, 0.1, 15);
+  // Long paired banquettes flank the main dining aisle.
+  const pad = "#191f29",
+    white = "#fff9ec";
+  function booth(x, z, dir) {
+    const back = z + dir * 0.97;
+    box(navy, x, 0, back, 2.18, 1.31, 0.14);
+    box(oak, x, 1.31, back, 2.24, 0.075, 0.18);
+    for (let j = -6; j <= 6; j++)
+      box(
+        "#082956",
+        x + j * 0.16,
+        0.05,
+        back + dir * 0.072,
+        0.009,
+        1.26,
+        0.008,
+      );
+    for (const end of [-1, 1])
+      box(oak, x + end * 1.06, 0, back, 0.055, 1.32, 0.16);
+    box(oak, x, 0, z + dir * 0.71, 2.02, 0.41, 0.52);
+    box(pad, x, 0.41, z + dir * 0.7, 2.03, 0.095, 0.53);
+    box(pad, x, 0.49, z + dir * 0.86, 2.03, 0.67, 0.13);
+  }
+  for (const x of [-10, -5, 5, 12, 19]) {
+    const left = x < 0;
+    for (const z of left ? [2.45, 5.05] : [-5.85, -3.25, -0.65, 3.05, 5.65]) {
+      for (const dir of [-1, 1]) booth(x, z, dir);
+      box(oak, x, 0.706, z, 1.72, 0.06, 0.88);
+      cyl(metal, x, 0, z, 0.069, 0.069, 0.71);
+      cyl(metal, x, 0, z, 0.31, 0.32, 0.04);
+      (room.settings ??= []).push([x, z]);
+      block(x, z, 2.18, 2.1);
+      const edge = x + (left ? -1 : 1) * 1.08;
+      box(navy, edge, 0, z, 0.12, 1.32, 2.1);
+      box(oak, edge, 1.32, z, 0.17, 0.07, 2.15);
+      for (const s of [-1, 1])
+        box(metal, edge, 1.37, z + s * 0.72, 0.06, 2.35, 0.06);
+      for (let j = 0; j < 7; j++)
+        box(oak, edge, 1.58 + j * 0.34, z, 0.2, 0.073, 2.13);
+    }
+  }
+  for (const x of [-20.6, -17.8, -15, -12.2, -9.4, -6.6, -3.8]) {
+    table(x, -0.84, oak);
+    if (x < -13) for (const z of [2.45, 5.45]) table(x, z, oak);
+  }
+  for (const x of [8.5, 15.5, 21.7])
+    for (const z of [-5.85, -3.25, -0.65, 3.05, 5.65]) table(x, z, oak);
+  for (const [x, z] of [
+    [-19, 1],
+    [-8, 3.2],
+    [7, 5],
+    [14, -3.8],
+    [17, 4.7],
+    [-12, 5],
+    [-15.5, 4],
+  ])
+    person(x, z, x > 0 ? 1.6 : -1.6);
+  // White paneling, oak back-bar frames and tiled service returns.
+  for (const x of [-22, -16, -9, -3]) {
+    box(white, x, 0, -6.48, 1.08, 6.93, 1.19);
+    for (let j = -4; j <= 4; j++)
+      box("#d3ccc1", x + 0.12 * j, 0, -5.88, 0.009, 6.9, 0.017);
+  }
+  for (const x of [-19.5, -12.5, -5.5]) {
+    for (const d of [-1, 1]) box(oak, x + 1.88 * d, 1, -7.73, 0.15, 4, 0.34);
+    for (const y of [1.45, 2.07, 2.86, 4.93])
+      box(oak, x, y, -7.72, 3.82, 0.105, 0.39);
+  }
+  for (const x of [-22.74, -2.38]) {
+    box(white, x, 0, -4.6, 0.16, 1.1, 0.94);
+    for (let j = 0; j < 9; j++)
+      box("#a3a3a3", x, 0.12 * j, -4.6, 0.17, 0.008, 0.93);
+  }
+  box("#dce0dc", -12.65, 1.107, -4.54, 20.7, 0.021, 0.91);
+  for (const x of [-20, -12, -4, 5, 12, 19]) {
+    box(metal, x, 4.26, 0, 0.09, 0.1, 15);
     for (const z of [-6, -3, 0, 3, 6]) {
-      const y = 3.04 + 0.22 * Math.cos(x + z);
-      box(metal, x, y, z, 0.019, 4.62 - y, 0.019);
+      box(metal, x, 4.31, z, 0.032, 2.93, 0.032);
+      const y = 2.86 + 0.17 * Math.cos(x + z);
+      box(metal, x, y, z, 0.019, 4.26 - y, 0.019);
       globe(x, y, z);
     }
   }
-  for (const x of [-16, 0, 16]) {
-    for (const dir of [-1, 1])
-      box("#888e93", x + dir * 2.6, 5.74, 0, 0.45, 0.42, 17, 0, "sh");
+  for (const z of [-3.28, 1.1, 6.7]) {
+    box(metal, 0, 4.41, z, 44, 0.085, 0.085);
+    for (let x = -21; x <= 21; x += 2.65) {
+      box(metal, x, 3.29, z, 0.018, 1.15, 0.018);
+      globe(x, 3.29, z);
+    }
   }
-  // Slatted screens run along the booths, leaving breaks for cross traffic.
-  for (const z of [-4.3, 0, 4.3]) {
-    box(navy, 17.14, 0, z, 0.18, 1.28, 3.18);
-    box(oak, 17.14, 1.28, z, 0.26, 0.09, 3.27);
-    for (const end of [-1, 1])
-      box(metal, 17.14, 1.32, z + end * 1.31, 0.08, 2.45, 0.08);
-    for (let j = 0; j < 7; j++)
-      box(oak, 17.14, 1.55 + j * 0.35, z, 0.21, 0.065, 3.1);
-    block(17.14, z, 0.18, 3.16);
+  const steel = new T.MeshStandardMaterial({
+    color: 0xabb2b6,
+    metalness: 0.38,
+    roughness: 0.4,
+  });
+  for (const x of [-16, -2.4, 9, 18]) {
+    const duct = new T.Mesh(
+      new T.CylinderGeometry(0.26, 0.26, 17.25, 20),
+      steel,
+    );
+    duct.rotation.x = Math.PI / 2;
+    duct.position.set(x, 5.68, 0);
+    root.add(duct);
+    for (let j = -4; j <= 4; j++)
+      box("#7a8087", x, 5.42, j * 1.8, 0.52, 0.52, 0.036);
   }
+  for (const x of [-12, 5, 15]) {
+    cyl(metal, x, 5, 1, 0.045, 0.045, 2.3);
+    cyl(metal, x, 4.93, 1, 0.18, 0.18, 0.15);
+    for (let i = 0; i < 4; i++)
+      box("#899199", x, 5, 1, 3.15, 0.024, 0.112, (i * Math.PI) / 4);
+  }
+  // Suspended silver catch over the transom.
+  const fish = new T.Group();
+  const body = new T.Mesh(new T.SphereGeometry(1, 24, 12), steel);
+  body.scale.set(1.62, 0.44, 0.34);
+  fish.add(body);
+  const fin = new T.Mesh(new T.ConeGeometry(0.62, 0.92, 3), steel);
+  fin.rotation.z = Math.PI / 2;
+  fin.position.x = 1.59;
+  fish.add(fin);
+  for (const s of [-1, 1]) {
+    const eye = new T.Mesh(
+      new T.SphereGeometry(0.068, 8, 6),
+      new T.MeshBasicMaterial({ color: 0x13253d }),
+    );
+    eye.position.set(-1.21, 0.085, s * 0.22);
+    fish.add(eye);
+    box(metal, s, 3.95, -7.43, 0.014, 3.45, 0.014);
+  }
+  fish.position.set(0, 3.98, -7.43);
+  root.add(fish);
+  label("Beer & Fish", -0.05, 3.99, -7.075, 1.99, 0.41, {
+    font: "Georgia",
+    col: "#ffffff",
+  });
   for (const x of [-3.3, -4.2]) {
     cyl("#afb6b9", x, 0, 6.4, 0.32, 0.32, 0.68, 24, "sh");
     cyl(oak, x, 0.68, 6.4, 0.33, 0.33, 0.09, 24);
@@ -615,12 +757,11 @@ window.fishRoom = (box, cyl, block, label, globe, art) => {
       cyl("#757e85", x, y, 6.4, 0.34, 0.34, 0.045, 24);
     block(x, 6.4, 0.65, 0.65);
   }
-  label("BEER & FISH COMPANY", -12.4, 5.24, -8, 11, 0.85, {
-    col: "#ffffff",
-    g: 0.9,
+  label("OYSTER   BAR", -12.4, 5.24, -8, 9, 0.85, {
+    col: "#fff",
+    bg: "#153573",
   });
 };
-
 window.runLogo = (c, w, h, stack = false) => {
   c.scale(w / 1000, h / (stack ? 1000 : 270));
   if (!stack) {
