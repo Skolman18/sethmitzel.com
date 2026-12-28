@@ -332,13 +332,17 @@ window.storeArt = (() => {
     if (cache.has(key)) return cache.get(key);
     const canvas = document.createElement("canvas"),
       photo = new Image();
+    // WebGL allocates immutable storage on the first frame, before image load.
+    const sizes = {
+      beer: [340, 156], jersey: [345, 251], old: [368, 396],
+      beachprint: [242, 185], menu: [394, 91], mural: [508, 493],
+    };
+    [canvas.width, canvas.height] = sizes[file];
     const texture = new Texture(canvas);
     texture.colorSpace = sRGB;
     texture.anisotropy = 8;
     photo.onload = () => {
       const crop = rect || [0, 0, photo.width, photo.height];
-      canvas.width = crop[2];
-      canvas.height = crop[3];
       canvas
         .getContext("2d")
         .drawImage(photo, ...crop, 0, 0, canvas.width, canvas.height);
