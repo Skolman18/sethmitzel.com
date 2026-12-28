@@ -55,3 +55,5 @@ Yards: `HIT` in `bay2/scene.js` holds the true outline of every bay home, garage
 
 South Washington: `bay2/road.js` sets its center, width and height (four lanes from the Burleigh roundabout to the harbor). Rooms: `bay2/inside.js` builds the inside of the market and the seven restaurants, and `room`/`shell` in `bay2/scene.js` cut their walls. Fishing: `fish.js`.
 Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body and bends it along a backbone every frame.
+
+`bay2/docks.js` builds every dock, gangway, pipe post, canopy lift and jet ski float; `bay2/fleet.js` builds the pontoons, fishing boats, wake boats and jet skis (original shapes, no maker's marks). `LOCAL` in `kit.js` sets the mix of boats. If a dock changes shape, change its walkable area in `at()` / `DK` in `bay2/scene.js` too. The splitter draws full detail only for pieces near the walker (`dyn` is that distance). The Livewell (fish log) lives in `fish.js` and is saved in the browser only.
