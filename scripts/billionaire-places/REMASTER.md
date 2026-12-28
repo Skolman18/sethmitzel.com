@@ -77,3 +77,6 @@ He is now his own character (`bay2/look/hero/README.md`), 53,000 triangles, load
 
 ## v80: shelves never wait
 Work cut into slices waits a whole frame per slice, so on a slow device the shelf filling of v77 took minutes and nothing showed until the end. Now each product shows as soon as it is placed, slices are long when someone is in the room (`near` in `market.js`, `hurry` in `roomlight.js`), downloads and pictures are tried again, and one missing picture only takes that product off the shelf. Test new loading work at real speed on a slow page, not only with the clock stepped by hand.
+
+## v81: weaker computers
+`lite.js` spots graphics built into the processor (`LITE.on`; try it anywhere with `?lite=1`). Those get half-size sign sheets, a smaller shadow picture redrawn less often, 1.5 instead of 2.7 million dots, coarser Google ground, simpler far shapes, and nothing is made ready for places not visited yet: the whole bay's pictures are 300 megapixels, 1.6 GB of graphics memory, which such a laptop does not have. For everyone: the first picture waits for its shading programs to be made in the background (`shaders` in `viewer.js`) instead of freezing the page, shadows of moving things are redrawn every third frame, the sharpness control needs two slow spells in a row and also works below 8 frames a second, and a lost graphics chip reloads the page once.

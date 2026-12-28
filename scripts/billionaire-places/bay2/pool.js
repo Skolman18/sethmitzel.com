@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {LITE} from '../lite.js';
 import {lods,tris} from './lod.js';
 // Drawing in few pieces. The map is cut into small squares (split.js) so far things can be left out, but every square used to be
 // a drawing order of its own, and handing out thousands of orders a frame is what made the page slow. Here all squares that share
@@ -25,7 +26,7 @@ export function pooler(root){
   if(bad)for(let i=all.length;i--;)if(all[i].gone)all.splice(i,1);act=B;
   // single things too small to see from here
   for(const s of solo){const d=Math.hypot(s.x-p.x,s.y-p.y,s.z-p.z),f=s.r<d*(s.off?.0036:.003);if(f!==s.off){s.off=f;s.o.layers.set(f?OFF:0)}}};
- const eye=new T.Vector3();let ry=0;const EDGE=.0011,put=(g,i,geo,n,main)=>{let m=g.lm[i];if(!m||m.instanceMatrix.count<n){if(m){top.remove(m);m.dispose()}m=g.lm[i]=new T.InstancedMesh(geo,g.mat,Math.ceil(n*1.4)+4);if(g.col&&main)m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.matrixAutoUpdate=false;m.receiveShadow=g.rec;m.renderOrder=g.order;Object.assign(m.userData,{keep:1,move:1,dup:1,pool:1});if(!main){m.castShadow=true;m.onBeforeShadow=()=>{m.count=m.ns};m.onAfterShadow=()=>{m.count=0}}top.add(m);m.updateMatrixWorld(true)}return m};
+ const eye=new T.Vector3();let ry=0;const EDGE=LITE.on?.0024:.0011,put=(g,i,geo,n,main)=>{let m=g.lm[i];if(!m||m.instanceMatrix.count<n){if(m){top.remove(m);m.dispose()}m=g.lm[i]=new T.InstancedMesh(geo,g.mat,Math.ceil(n*1.4)+4);if(g.col&&main)m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count*3),3);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=false;m.matrixAutoUpdate=false;m.receiveShadow=g.rec;m.renderOrder=g.order;Object.assign(m.userData,{keep:1,move:1,dup:1,pool:1});if(!main){m.castShadow=true;m.onBeforeShadow=()=>{m.count=m.ns};m.onAfterShadow=()=>{m.count=0}}top.add(m);m.updateMatrixWorld(true)}return m};
  const send=(m,n)=>{const q=(b,z)=>{b.clearUpdateRanges();b.addUpdateRange(0,n*z);b.needsUpdate=true};q(m.instanceMatrix,16);if(m.instanceColor)q(m.instanceColor,3)};
  // shapes with lighter copies: every single thing gets the lightest one you could not tell apart from here. Shadows always use a light one
  const lay=[[],[],[],[],[]],fillL=g=>{g.dirty=false;g.ex=eye.x;g.ey=eye.y;g.ez=eye.z;if(g.mesh){top.remove(g.mesh);g.mesh.dispose();g.mesh=null}const V=g.lv,n=V.length;for(const l of lay)l.length=0;if(!g.geo.boundingSphere)g.geo.computeBoundingSphere();const R=g.geo.boundingSphere.radius;let low=1e9;

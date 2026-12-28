@@ -1,5 +1,6 @@
 import * as T from 'three';
 import MEAN from './means.json';
+import {LITE} from '../../lite.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
@@ -118,7 +119,7 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  sc.environmentIntensity=.66;dl.intensity=4.3;dl.color.set('#fff1da');hemi.intensity=.14;sc.fog.color.copy(SK.uniforms.hz.value);sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.84;
 
  /* contact shadows and final picture */
- const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,W=0,H=0;L.q=1;
+ const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,W=0,H=0;L.q=LITE.soft?0:LITE.on?.5:1;
  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
  const sm=(f,o)=>new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...o});
  const mAO=sm(Z+`void main(){float z0=vz(v);if(z0>260.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v),a=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(px.x,0.)),c=vp(v+vec2(0.,px.y))-p,e=p-vp(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
@@ -158,11 +159,11 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  // walker's position, or null when flying. fast is true in a moving truck
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
- let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;L.s=1;const PX=phone?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
+ let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const PX=phone||LITE.on?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
  L.render=t=>{r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
-  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<120&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&b<a*.6){if(L.s>.72){L.s*=.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
+  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
   clouds();
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
