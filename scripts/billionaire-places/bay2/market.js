@@ -1,3 +1,12 @@
+import {
+  loadPackages,
+  packageModel,
+  trim,
+  trimShape,
+  inspect,
+  thumbnail,
+  height,
+} from "./packaging.js";
 import * as T from "three";
 // Names, package colors, shelf prices in game cents, and package type.
 // Product indices are shared by the shelf geometry, hit targets and register.
@@ -35,153 +44,7 @@ const items = [
   ["Aquafina", "Purified Water", "#0f4494", 199, "water"],
   ["Smartwater", "Vapor Distilled", "#0956ab", 299, "water"],
 ];
-const money = (n) => "$" + (n / 100).toFixed(2),
-  name = (i) => items[i][0] + " " + items[i][1];
-function art(c, i) {
-  const [brand, flavor, color] = items[i];
-  const rect = (t, x, y, w, h) => {
-    c.fillStyle = t;
-    c.fillRect(x, y, w, h);
-  };
-  const oval = (t, x, y, w, h) => {
-    c.fillStyle = t;
-    c.beginPath();
-    c.ellipse(x, y, w, h, 0, 0, 7);
-    c.fill();
-  };
-  const text = (t, label, y, font, w = 224) => {
-    c.fillStyle = t;
-    c.textAlign = "center";
-    c.font = font;
-    c.fillText(label, 128, y, w);
-  };
-  rect(color, 0, 0, 256, 256);
-  if (i < 16) {
-    if (i === 0) {
-      rect("#f0dec1", 0, 134, 256, 85);
-      oval("#591218", 128, 83, 106, 56);
-      oval("#fff9db", 128, 82, 100, 51);
-      text("#98111a", brand, 105, "italic bold 74px Georgia");
-    } else if (i === 4) {
-      rect("#143d8a", 12, 61, 232, 74);
-      rect("white", 17, 66, 222, 64);
-      text("#243391", "SNICKERS", 117, "italic 900 50px Arial", 209);
-    } else if (i === 1) {
-      c.strokeStyle = "#ffb32c";
-      c.lineWidth = 9;
-      c.stroke(new Path2D("M34 55L211 28L155 165Z"));
-      text("white", brand, 108, "italic 900 59px Arial");
-    } else {
-      if ([2, 8, 10].includes(i)) {
-        oval("#ffce1d", 128, 85, 89, 65);
-        oval("#dd2027", 128, 88, 108, 39);
-      }
-      c.shadowColor = "#20141b";
-      c.shadowOffsetY = 4;
-      c.shadowBlur = 3;
-      text(
-        [3, 5, 9, 13].includes(i) ? "#ffe43c" : "white",
-        brand,
-        105,
-        "italic 900 58px Arial",
-      );
-      c.shadowBlur = c.shadowOffsetY = 0;
-    }
-    rect(i === 0 ? "#891723" : "#171821ba", 0, 133, 256, 31);
-    text("white", flavor.toUpperCase(), 155, "bold 19px Arial");
-    for (let j = 0; j < 5; j++) {
-      c.save();
-      c.translate(43 + j * 42, 196 + 8 * Math.sin(j * 4));
-      c.rotate(j * 0.7);
-      if (!i) {
-        c.lineWidth = 7;
-        for (let k = -1; k <= 1; k += 2) {
-          c.strokeStyle = k > 0 ? "#d6822a" : "#9a4619";
-          c.stroke(new Path2D("M-28 0 Q-15 " + 18 * k + " 0 0 T28 0"));
-        }
-      } else if ([4, 5, 12, 14].includes(i))
-        rect(j % 2 ? "#77371a" : "#55280e", -17, -12, 38, 28);
-      else if ([6, 7, 15].includes(i))
-        oval(
-          ["#e92d17", "#ffd000", "#33a743", "#0068ae", "#8b42a3"][j],
-          0,
-          0,
-          17,
-          16,
-        );
-      else {
-        oval("#a25c1c", 0, 0, 27, 15);
-        oval(i === 9 ? "#db3520" : "#f5ac35", 0, -3, 26, 14);
-      }
-      c.restore();
-    }
-    for (let x = 0; x < 256; x += 6)
-      for (const y of [3, 241]) rect("#fff5", x, y, 2, 12);
-  } else {
-    const dark = [18, 19, 28].includes(i);
-    if (i === 16 || i === 19) {
-      for (let j = -1; j <= 1; j++) {
-        c.save();
-        c.translate(128 + 43 * j, 39);
-        c.fillStyle = i === 16 ? "#9deb21" : "#82848c";
-        c.fill(new Path2D("M-22 0 L9 9 L4 43 L10 39 L0 109 L-8 55 L-13 59 Z"));
-        c.restore();
-      }
-      text(dark ? "#38393e" : "white", "MONSTER", 180, "bold 43px Georgia");
-    } else if (i === 17) {
-      rect("#c9ceda", 0, 0, 128, 128);
-      rect("#c9ceda", 128, 128, 128, 128);
-      oval("#ffcf13", 128, 137, 46, 44);
-      for (const x of [76, 180]) oval("#d62134", x, 138, 47, 18);
-      text("white", "Red Bull", 91, "900 52px Arial");
-      text("#dc1020", "Red Bull", 89, "900 50px Arial");
-    } else if (i >= 20 && i <= 23) {
-      rect("#d9d9d5", 0, 0, 256, 256);
-      text("#12151b", "G", 180, "italic 900 195px Arial");
-      c.fillStyle = "#fa6613";
-      c.fill(new Path2D("M140 64H184L146 107H168L96 158L120 119H101Z"));
-      rect(color, 0, 187, 256, 69);
-    } else if (i === 25) {
-      oval("white", 128, 122, 92, 92);
-      c.beginPath();
-      c.arc(128, 122, 84, Math.PI, 2 * Math.PI);
-      c.fillStyle = "#e32634";
-      c.fill();
-      text("#12131a", "PEPSI", 147, "900 56px Arial", 162);
-    } else {
-      text(
-        i === 28 ? "#ca1220" : dark ? "#222" : "white",
-        brand,
-        145,
-        i === 24 ? "italic bold 66px Georgia" : "italic 900 62px Arial",
-      );
-      if (i === 18) rect("#ff911a", 0, 153, 256, 13);
-    }
-    if (i !== 25)
-      text(
-        dark ? "#292830" : "white",
-        flavor.toUpperCase(),
-        221,
-        "bold 21px Arial",
-      );
-  }
-  const g = c.createLinearGradient(0, 0, 256, 0);
-  ["#0005", "#fff2", "#fff0", "#0001", "#0005"].forEach((v, j) =>
-    g.addColorStop(j / 4, v),
-  );
-  rect(g, 0, 0, 256, 256);
-}
-function picture(draw, w = 256, h = 256) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d"), w, h);
-  const map = new T.CanvasTexture(c);
-  map.colorSpace = T.SRGBColorSpace;
-  map.anisotropy = 4;
-  return map;
-}
-const groups = [
+for (const [brand, flavors] of [
   [
     "ZYN",
     [
@@ -189,7 +52,6 @@ const groups = [
       "Peppermint",
       "Wintergreen",
       "Spearmint",
-      "Menthol",
       "Cinnamon",
       "Citrus",
       "Coffee",
@@ -201,35 +63,18 @@ const groups = [
     ],
   ],
   [
-    "ZYN ULTRA",
+    "ZYN Ultra",
     [
       "Citrus Zest",
       "Wintergreen Blast",
       "Peppermint Frost",
       "Arctic Mint",
       "Fresh Spearmint",
-      "Menthol Ice",
       "Signature Smooth",
-      "Chill Mist",
     ],
   ],
   [
-    "VELO",
-    [
-      "Mint",
-      "Citrus",
-      "Wintergreen",
-      "Spearmint",
-      "Cinnamon",
-      "Dragon Fruit",
-      "Citrus Burst",
-      "Black Cherry",
-      "Peppermint",
-      "Coffee",
-    ],
-  ],
-  [
-    "VELO PLUS",
+    "VELO Plus",
     [
       "Spearmint",
       "Wintergreen",
@@ -241,104 +86,112 @@ const groups = [
       "Cappuccino",
       "Tropical Heat",
       "Watermelon Chill",
-      "Smooth Tobacco",
+      "Smooth",
     ],
   ],
-];
-function counter(G, box) {
-  // The back counter is a display only, outside the self-service inventory.
-  const palette = [
-    "#148ac2",
-    "#3958b3",
-    "#139482",
-    "#56ab63",
-    "#548686",
-    "#b83834",
-    "#e3ab23",
-    "#704131",
-    "#54aecf",
-    "#697280",
-    "#9e2847",
-    "#f89952",
-    "#af469c",
-  ];
-  const display = picture(
-    (c, w, h) => {
-      c.fillStyle = "#142333";
-      c.fillRect(0, 0, w, h);
-      c.textAlign = "center";
-      groups.forEach(([label, list], j) => {
-        const x = (j % 2) * 1024,
-          y = Math.floor(j / 2) * 355;
-        c.fillStyle = j < 2 ? "#d5effb" : "#10212c";
-        c.fillRect(x, y, 1024, 65);
-        c.fillStyle = j < 2 ? "#164985" : "white";
-        c.font = "900 53px Arial";
-        c.fillText(label, x + 512, y + 52);
-        list.forEach((v, i) => {
-          const px = x + 78 + 145 * (i % 7),
-            py = y + 128 + 140 * Math.floor(i / 7);
-          c.beginPath();
-          c.arc(px, py, 56, 0, 7);
-          c.fillStyle = palette[i];
-          c.fill();
-          c.beginPath();
-          c.arc(px, py, 46, 0, 7);
-          c.fillStyle = j < 2 ? "white" : "#131a21";
-          c.fill();
-          c.fillStyle = j < 2 ? "#184584" : "white";
-          c.font = "900 29px Arial";
-          c.fillText(label.split(" ")[0], px, py + 6);
-          c.font = "bold 16px Arial";
-          c.fillStyle = "white";
-          c.fillText(v, px, py + 76, 136);
-        });
-      });
-      for (let j = 0; j < 17; j++) {
-        const x = j * 120 + 5;
-        c.fillStyle = "#f7f3e9";
-        c.fillRect(x, 723, 113, 151);
-        c.fillStyle = ["#b32c28", "#c49751", "#285f89", "#26796a"][j % 4];
-        c.fillRect(x, 723, 113, 46);
-        c.fillStyle = "#192433";
-        c.font = "bold 20px Georgia";
-        c.fillText(
-          ["Marlboro", "Camel", "American Spirit", "Newport"][j % 4],
-          x + 56,
-          806,
-          104,
-        );
-        c.fillStyle = "#333";
-        c.fillRect(x + 8, 838, 96, 3);
-        c.fillRect(x + 15, 846, 82, 3);
+  ["ZYN", ["Menthol"]],
+])
+  for (const flavor of flavors) items.push([brand, flavor, "#fff", 599, "tin"]);
+const money = (n) => "$" + (n / 100).toFixed(2),
+  name = (i) => items[i][0] + " " + items[i][1];
+function counter(box, sign, put) {
+  // Each spring lane holds a row of 70 mm tins. The clerk hands one over per selection.
+  const charcoal = "#202731",
+    aluminium = "#a4a8ad";
+  for (const [j, ids] of [
+    [
+      0,
+      Array.from({ length: 12 }, (_, k) => 32 + k).concat([
+        61, 44, 45, 46, 47, 48, 49,
+      ]),
+    ],
+    [1, Array.from({ length: 11 }, (_, k) => 50 + k)],
+  ]) {
+    const center = j ? 1.64 : 0.48;
+    box(charcoal, 12.74, 1.31, center, 0.33, 0.63, 1.04);
+    sign(j ? "VELO" : "ZYN", 12.562, 1.861, center, 0.98, 0.121, {
+      bg: j ? "#161d27" : "#ecf7ff",
+      col: j ? "#fff" : "#174478",
+      ry: -Math.PI / 2,
+    });
+    for (let row = 0; row < 4; row++) {
+      const y = 1.35 + row * 0.11;
+      box(aluminium, 12.55, y, center, 0.245, 0.011, 1.01);
+      box(charcoal, 12.427, y, center, 0.021, 0.023, 1.02);
+      for (let col = 0; col < 11; col++) {
+        const z = center + (col - 5) * 0.089,
+          i = ids[(col + row * 11) % ids.length];
+        for (let k = 0; k < 5; k++)
+          put(i, 12.45 + k * 0.022, y + 0.012, z, -Math.PI / 2);
+        box(charcoal, 12.54, y + 0.01, z + 0.043, 0.208, 0.036, 0.005);
       }
-      c.fillStyle = "white";
-      c.font = "bold 31px Arial";
-      c.fillText(
-        "WARNING: This product contains nicotine. Nicotine is an addictive chemical.",
-        1024,
-        919,
+    }
+    sign(
+      "WARNING: This product contains nicotine. Nicotine is an addictive chemical.",
+      12.408,
+      1.303,
+      center,
+      1.02,
+      0.05,
+      { bg: "#fff", col: "#14181f", ry: -Math.PI / 2 },
+    );
+  }
+  // Individual cigarette packs, full-size cartons and sliding packs in the neighboring bays.
+  for (let j = 0; j < 4; j++) {
+    const z = [-1.32, -0.39, 2.65, 3.59][j];
+    const c = ["#b72320", "#bd8730", "#00858e", "#1f825b"][j];
+    const name = ["Marlboro", "Camel", "American Spirit", "Newport"][j];
+    box(charcoal, 12.78, 0.89, z, 0.37, 1.6, 0.9);
+    sign(name, 12.562, 2.37, z, 0.85, 0.154, {
+      bg: c,
+      col: "#fff",
+      font: "Georgia",
+      ry: -Math.PI / 2,
+    });
+    for (let row = 0; row < 9; row++) {
+      const y = 0.982 + row * 0.144;
+      box(charcoal, 12.55, y, z, 0.23, 0.026, 0.9);
+      for (let k = 0; k < 12; k++) {
+        const at = z + (k - 5.5) * 0.071;
+        box("#f4f1ea", 12.48, y + 0.027, at, 0.072, 0.108, 0.065);
+        box(
+          row % 4 === 1 ? "#acb9c6" : c,
+          12.477,
+          y + 0.099,
+          at,
+          0.076,
+          0.036,
+          0.065,
+        );
+        box("#433934", 12.442, y + 0.071, at, 0.005, 0.007, 0.044);
+        box("#c99b54", 12.441, y + 0.084, at, 0.005, 0.011, 0.015);
+      }
+    }
+  }
+  for (let j = 0; j < 6; j++)
+    for (let row = 0; row < 3; row++) {
+      box(
+        row === 2 ? "#273848" : "#e7e2d5",
+        12.68,
+        0.916 + row * 0.111,
+        0.15 + j * 0.328,
+        0.22,
+        0.106,
+        0.315,
       );
-    },
-    2048,
-    939,
-  );
-  const panel = new T.Mesh(
-    new T.PlaneGeometry(6.22, 2.85),
-    new T.MeshBasicMaterial({ map: display, toneMapped: false }),
-  );
-  panel.position.set(12.86, 1.53, 1.2);
-  panel.rotation.y = -Math.PI / 2;
-  G.add(panel);
-  for (const z of [-1.97, 1.2, 4.37])
-    box("#111923", 12.86, 0.1, z, 0.21, 2.88, 0.067);
-  for (const y of [0.12, 0.78, 1.63, 2.71, 2.96])
-    box("#323a43", 12.85, y, 1.2, 0.2, 0.027, 6.35);
+      box(
+        "#8d3023",
+        12.566,
+        0.937 + row * 0.111,
+        0.15 + j * 0.328,
+        0.014,
+        0.03,
+        0.302,
+      );
+    }
 }
 export function stockMarket(G, r, box, block, sign) {
-  counter(G, box);
-  const parts = [],
-    doors = [],
+  const doors = [],
     shelves = [],
     stock = new Map();
   const blue = "#052c60",
@@ -392,8 +245,8 @@ export function stockMarket(G, r, box, block, sign) {
   block(-1, -8.13, 17, 0.99);
   const glass = new T.MeshPhysicalMaterial({
     transparent: true,
-    opacity: 0.114,
-    color: 0xb5ebff,
+    opacity: 0.165,
+    color: 0xc9f3ff,
     roughness: 0.1,
     depthWrite: false,
   });
@@ -404,6 +257,8 @@ export function stockMarket(G, r, box, block, sign) {
     g.add(b);
     return b;
   };
+  box(black, -1, 0, -8.04, 17, 0.17, 0.86);
+  box(black, -1, 2.405, -8.04, 17, 0.134, 0.85);
   for (let j = 0; j < 17; j++) {
     const x = j - 9,
       start = [
@@ -431,124 +286,109 @@ export function stockMarket(G, r, box, block, sign) {
       part(hinge, frame, a, 1.27, 0, 0.036, 2.35, 0.052);
     for (const y of [0.12, 2.42])
       part(hinge, frame, 0.48, y, 0, 0.96, 0.074, 0.052);
-    part(hinge, frame, 0.85, 1.24, 0.055, 0.044, 0.71, 0.092);
+    const handle = new T.MeshStandardMaterial({
+      color: 0x42464a,
+      metalness: 0.46,
+      roughness: 0.24,
+    });
+    part(hinge, handle, 0.874, 1.24, 0.083, 0.032, 0.87, 0.037);
+    for (const y of [0.84, 1.64])
+      part(hinge, handle, 0.874, y, 0.052, 0.036, 0.057, 0.078);
+    for (const y of [0.22, 2.32])
+      part(hinge, frame, 0.042, y, 0.048, 0.075, 0.08, 0.046);
     box(black, x - 0.5, 0.04, -8.02, 0.04, 2.42, 0.73);
     box("#effaff", x, 2.36, -7.74, 0.92, 0.031, 0.054);
-    for (let row = 0; row < 5; row++) {
-      const y = 0.184 + 0.433 * row;
+    for (const side of [-1, 1]) {
+      box("#ebfaff", x + side * 0.436, 0.174, -7.725, 0.013, 2.214, 0.016);
+      box("#647480", x + side * 0.451, 0.16, -7.786, 0.017, 2.22, 0.073);
+    }
+    for (let j = 0; j < 5; j++)
+      box("#485361", x, 0.026 + j * 0.025, -7.602, 0.89, 0.006, 0.015);
+    for (let row = 0; row < 7; row++) {
+      const y = 0.193 + 0.303 * row;
       box(steel, x, y, -8.01, 0.958, 0.026, 0.627);
       box(black, x, y - 0.015, -7.69, 0.94, 0.045, 0.028);
-      const i = ids[row === 0 || row === 4 ? 1 : 0];
-      for (let k = -3; k <= 3; k++)
-        for (let a = 0; a < 2; a++)
-          put(i, x + k * 0.123, y + 0.013, -7.79 - 0.144 * a);
-    }
-  }
-  for (const [i, list] of stock) {
-    const [brand, flavor, col, price, type] = items[i],
-      drink = i >= 16,
-      can = type === "can" || type === "slim",
-      sport = type === "sport";
-    const w = drink ? (type === "slim" ? 0.081 : 0.103) : 0.161,
-      h = drink ? (can ? 0.241 : 0.3) : 0.234;
-    const tex = picture((c) => art(c, i)),
-      mat = new T.MeshStandardMaterial({
-        map: tex,
-        emissiveMap: tex,
-        emissive: 0xffffff,
-        emissiveIntensity: drink ? 0.52 : 0.21,
-        roughness: 0.45,
-      });
-    const geom = drink
-      ? new T.CylinderGeometry(
-          w / 2,
-          w / 2,
-          can ? h : 0.157,
-          16,
-          1,
-          true,
-          Math.PI,
-        )
-      : new T.BoxGeometry(w, h, 0.089, 6, 6, 1);
-    const uv = geom.attributes.uv;
-    if (drink) {
-      for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * 2 - 0.5);
-      tex.wrapS = T.RepeatWrapping;
-    } else if (i < 12 && i !== 4 && i !== 5) {
-      const v = geom.attributes.position;
-      for (let k = 0; k < v.count; k++)
-        v.setZ(
-          k,
-          v.getZ(k) *
-            (0.08 + 0.94 * Math.cos(18 * v.getX(k)) * Math.cos(13 * v.getY(k))),
-        );
-      geom.computeVertexNormals();
-    }
-    const m = new T.InstancedMesh(geom, mat, list.length);
-    m.userData.keep = 1;
-    m.name = name(i);
-    G.add(m);
-    const o = new T.Object3D();
-    list.forEach((unit, j) => {
-      const { x, y, z, ry } = unit;
-      Object.assign(unit, {
-        mesh: m,
-        j,
-        first: parts.length,
-        count: drink ? (can ? 2 : 4) : 0,
-      });
-      o.position.set(x, y + (drink && !can ? 0.117 : h / 2), z);
-      o.rotation.y = ry;
-      o.updateMatrix();
-      m.setMatrixAt(j, o.matrix);
-      if (!drink) return;
-      if (can) {
-        round(steel, x, y, z, w * 0.49, 0.009);
-        round(steel, x, y + h, z, w * 0.49, 0.009);
-        return;
+      const i = ids[row === 0 || row === 2 || row === 6 ? 1 : 0];
+      for (let k = -1; k <= 1; k++) {
+        box("#fdedbb", x + k * 0.289, y - 0.016, -7.672, 0.097, 0.036, 0.011);
+        box("#1c2c35", x + k * 0.289, y - 0.014, -7.665, 0.053, 0.009, 0.003);
       }
-      const body =
-        type === "water" || i === 26
-          ? "#a2d1e1"
-          : sport || i === 29
-            ? col
-            : "#391f16";
-      round(body, x, y, z, w * 0.486, 0.219);
-      round(body, x, y + 0.219, z, 0.038, 0.029);
-      round(body, x, y + 0.248, z, 0.024, 0.028);
-      round(
-        sport ? "#fc7116" : type === "water" ? blue : col,
-        x,
-        y + 0.276,
-        z,
-        sport ? 0.031 : 0.026,
-        0.026,
+      for (let k = -5; k <= 5; k++)
+        box("#ced4d7", x + k * 0.082, y + 0.026, -7.95, 0.002, 0.014, 0.51);
+      for (let k = -5; k <= 5; k++)
+        for (let a = 0; a < 2; a++)
+          put(i, x + k * 0.082, y + 0.013, -7.778 - 0.098 * a);
+    }
+  }
+  counter(box, sign, put);
+  let ready = false;
+  const api = shopping(G, doors, shelves, stock, () => ready);
+  function install() {
+    const trimBatches = new Map(),
+      o = new T.Object3D();
+    for (const [i, list] of stock) {
+      const m = new T.InstancedMesh(...packageModel(i), list.length);
+      m.userData.keep = 1;
+      m.name = name(i);
+      G.add(m);
+      list.forEach((unit, j) => {
+        const { x, y, z, ry } = unit;
+        Object.assign(unit, { mesh: m, j, extra: [] });
+        o.position.set(x, y, z);
+        o.rotation.set(0, ry, 0);
+        o.updateMatrix();
+        m.setMatrixAt(j, o.matrix);
+        trim(i, (kind, u, v, w, rad, h, c, vertical) => {
+          const group = trimBatches.get(kind) || [];
+          trimBatches.set(kind, group);
+          const a = new T.Object3D();
+          a.position.set(u, v, w);
+          a.scale.set(
+            rad,
+            kind === "disc" ? h : kind === "tab" ? rad : h / 0.025,
+            rad,
+          );
+          if (vertical) a.rotation.x = Math.PI / 2;
+          a.updateMatrix();
+          group.push([a.matrix.premultiply(o.matrix), c, unit]);
+        });
+      });
+    }
+    for (const [kind, entries] of trimBatches) {
+      const m = new T.InstancedMesh(
+        trimShape(kind),
+        new T.MeshStandardMaterial({ emissive: 0x121212, roughness: 0.34 }),
+        entries.length,
       );
-    });
+      m.userData.keep = 1;
+      G.add(m);
+      entries.forEach(([matrix, color, unit], j) => {
+        m.setMatrixAt(j, matrix);
+        m.setColorAt(j, new T.Color(color));
+        unit.extra.push([m, j]);
+      });
+    }
+    ready = true;
   }
-  function round(color, x, y, z, radius, h) {
-    // Bottle shoulders, caps and rims are instanced separately from printed labels.
-    parts.push([color, x, y, z, radius, h]);
-  }
-  const caps = new T.InstancedMesh(
-    new T.CylinderGeometry(1, 1, 1, 10),
-    new T.MeshStandardMaterial({ emissive: 0x181818 }),
-    parts.length,
-  );
-  caps.userData.keep = 1;
-  G.add(caps);
-  const o = new T.Object3D();
-  parts.forEach(([c, x, y, z, r, h], j) => {
-    o.position.set(x, y + h / 2, z);
-    o.scale.set(r, h, r);
-    o.updateMatrix();
-    caps.setMatrixAt(j, o.matrix);
-    caps.setColorAt(j, new T.Color(c));
-  });
-  return shopping(G, doors, shelves, stock, caps);
+  let started = false;
+  return {
+    tap: api.tap,
+    update(u, v, dt) {
+      if (!started && Math.abs(u) < 36 && Math.abs(v) < 36) {
+        started = true;
+        loadPackages()
+          .then(install)
+          .catch((error) => {
+            console.error(error);
+            ready = "failed";
+          });
+      }
+      api.update(u, v, dt);
+    },
+  };
 }
 // Each page load is a fresh game session. Transactions use integer cents only.
-function shopping(G, doors, shelves, stock, caps) {
+function shopping(G, doors, shelves, stock, loaded) {
   const panel = document.createElement("aside");
   panel.id = "bay-store";
   panel.hidden = true;
@@ -567,23 +407,15 @@ function shopping(G, doors, shelves, stock, caps) {
  @media(max-width:650px),(max-height:550px){#bay-store{left:5px;bottom:94px;width:min(226px,59vw);max-height:44vh;padding:8px}#bay-store button{font-size:11px;padding:6px}#bay-store img{width:18px;height:23px}}
  `;
   document.head.append(style);
-  const icons = new Map();
-  function icon(i) {
-    if (!icons.has(i)) {
-      const c = document.createElement("canvas");
-      c.width = c.height = 256;
-      art(c.getContext("2d"), i);
-      icons.set(i, c.toDataURL());
-    }
-    return icons.get(i);
-  }
   let wallet = 10000,
     cart = [],
     bag = [],
     active = null,
     review = false,
     message = "";
-  const checkout = { title: "CHECKOUT" },
+  let tins = false,
+    seen = false;
+  const checkout = { title: "CHECKOUT", ids: items.map((_, i) => i).slice(32) },
     hall = { title: "ON THE RUN" };
   const total = () => cart.reduce((v, i) => v + items[i][3], 0);
   const held = [];
@@ -607,7 +439,7 @@ function shopping(G, doors, shelves, stock, caps) {
     }
     unit.original = [];
     update(unit.mesh, unit.j);
-    for (let j = 0; j < unit.count; j++) update(caps, unit.first + j);
+    for (const [m, j] of unit.extra) update(m, j);
   };
   let uNow = 0,
     vNow = 0;
@@ -618,15 +450,17 @@ function shopping(G, doors, shelves, stock, caps) {
       if (unit.original) continue;
       const { x, y, z } = unit;
       if (
-        active.hinge
+        active !== checkout &&
+        (active.hinge
           ? Math.abs(x - active.x) > 0.48
           : Math.abs(x - active.x) > 0.4 ||
-            Math.abs(z - active.z) > active.len / 2 + 0.48
+            Math.abs(z - active.z) > active.len / 2 + 0.48)
       )
         continue;
-      const center = new T.Vector3(x, y + 0.122, z);
+      const center = new T.Vector3(x, y + height(i) * 0.5, z);
       const score = ray
-        ? ray.distanceSqToPoint(center)
+        ? ray.distanceSqToPoint(center) +
+          0.00025 * ray.origin.distanceTo(center)
         : Math.hypot(x - uNow, z - vNow) + Math.abs(1.42 - y) * 0.08;
       if (score < dist) {
         dist = score;
@@ -650,7 +484,8 @@ function shopping(G, doors, shelves, stock, caps) {
     hideUnit(unit, true);
     held.push(unit);
     cart.push(i);
-    message = items[i][0] + " added";
+    message = name(i) + " added";
+    tins = false;
     render();
   }
   function toggle(d) {
@@ -673,6 +508,13 @@ function shopping(G, doors, shelves, stock, caps) {
   function render() {
     panel.replaceChildren();
     if (!active) return;
+    if (loaded() !== true) {
+      panel.textContent =
+        loaded() === "failed"
+          ? "Could not load stock. Reload to retry."
+          : "Stocking shelves…";
+      return;
+    }
     function line(text, cls = "") {
       let a = document.createElement("small");
       a.className = cls;
@@ -685,10 +527,7 @@ function shopping(G, doors, shelves, stock, caps) {
       b.type = "button";
       b.className = cls;
       if (i !== null) {
-        const img = document.createElement("img");
-        img.src = icon(i);
-        img.alt = "";
-        b.append(img);
+        b.append(thumbnail(i));
       }
       const t = document.createElement("strong");
       t.textContent = txt;
@@ -699,6 +538,33 @@ function shopping(G, doors, shelves, stock, caps) {
     }
     line(active.title + "   ·   " + money(wallet) + " game cash", "head");
     if (message) line(message).setAttribute("role", "status");
+    function product(i) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:stretch;gap:4px";
+      const plus = btn(name(i), () => add(i), "", i, "+ " + money(items[i][3]));
+      const view = btn("3D", () =>
+        inspect(i, name(i), money(items[i][3]), () => add(i)),
+      );
+      view.setAttribute("aria-label", "Inspect " + name(i));
+      view.title = "Inspect and rotate";
+      view.style.width = "41px";
+      row.append(plus, view);
+      panel.append(row);
+    }
+    if (active === checkout && tins) {
+      btn(
+        "Back to checkout",
+        () => {
+          tins = false;
+          render();
+        },
+        "primary",
+      );
+      line("Single cans • Contains nicotine, an addictive chemical.");
+      for (const i of checkout.ids) product(i);
+      panel.scrollTop = 0;
+      return;
+    }
     if (active === checkout || review) {
       if (cart.length) {
         for (const i of new Set(cart))
@@ -717,6 +583,11 @@ function shopping(G, doors, shelves, stock, caps) {
         if (active === checkout) btn("Pay " + money(total()), pay, "primary");
         else line("Take your basket to PAY HERE on the right as you enter.");
       } else if (!bag.length) line("Pick up snacks or drinks before paying.");
+      if (active === checkout)
+        btn("Ask cashier for ZYN or VELO", () => {
+          tins = true;
+          render();
+        });
       if (bag.length) {
         line("PURCHASED");
         for (const i of new Set(bag))
@@ -735,8 +606,7 @@ function shopping(G, doors, shelves, stock, caps) {
           "primary",
         );
       if (active.ids && (!active.hinge || active.open))
-        for (const i of active.ids)
-          btn(name(i), () => add(i), "", i, "+ " + money(items[i][3]));
+        for (const i of active.ids) product(i);
       if (active === hall && !cart.length)
         line("Approach a shelf or a fridge to shop.");
       if (cart.length || bag.length)
@@ -768,7 +638,9 @@ function shopping(G, doors, shelves, stock, caps) {
       : u > 6.82 && u < 9.15 && v > -2.4 && v < 4.85
         ? checkout
         : cooler || rack || hall;
-    if (next !== active) {
+    if (next !== active || seen !== loaded()) {
+      seen = loaded();
+      tins = false;
       if (active?.hinge) active.open = false;
       active = next;
       message = "";
@@ -788,7 +660,7 @@ function shopping(G, doors, shelves, stock, caps) {
   }
   // A tap in the world uses the same local coordinate system as the doors.
   function tap(ray) {
-    if (!active || !active.ids || review) return false;
+    if (loaded() !== true || !active || !active.ids || review) return false;
     const r = ray.clone().applyMatrix4(G.matrixWorld.clone().invert()),
       o = r.origin,
       d = r.direction;
@@ -804,7 +676,7 @@ function shopping(G, doors, shelves, stock, caps) {
       }
     }
     let selected = null,
-      minimum = 0.032;
+      minimum = active === checkout ? 0.0025 : 0.014;
     for (const i of active.ids) {
       const { best, dist } = nearest(i, r);
       if (best && dist < minimum) {
@@ -813,7 +685,14 @@ function shopping(G, doors, shelves, stock, caps) {
       }
     }
     if (!selected) return false;
-    add(...selected);
+    if (active === checkout)
+      inspect(
+        selected[0],
+        name(selected[0]),
+        money(items[selected[0]][3]),
+        () => add(...selected),
+      );
+    else add(...selected);
     return true;
   }
   return { update, tap };
