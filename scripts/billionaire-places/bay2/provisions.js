@@ -14,6 +14,8 @@ export function createBag() {
   };
   const use = make("use-item", "Open"),
     put = make("stow-item", "Stow");
+  use.dataset.key = "R";
+  put.dataset.key = "X";
   const style = document.createElement("style");
   style.textContent = `#wbar #use-item,.sti .hold-unit{background:#ffcb36;color:#092958}.sti .hold-unit{grid-column:2;justify-self:start;border:0;cursor:pointer;font-weight:bold;padding:9px 18px;border-radius:9px;margin-top:7px}#wbar button[hidden],#held-food[hidden]{display:none!important}#held-food{max-width:none!important}body.holding #wview,body.holding #wpace,body.holding #wtip{display:none!important}`;
   document.head.append(style);
@@ -61,7 +63,9 @@ export function createBag() {
     u.left = foodInfo(u.id).drink ? 4 : 3;
     if (--u.remaining === 0) {
       u.remaining = u.pack;
-      if (--u.n === 0) stash.food.splice(stash.food.indexOf(u), 1);
+      if (--u.n === 0)
+        for (const list of [stash.food, stash.left])
+          if (list.includes(u)) list.splice(list.indexOf(u), 1);
     }
     refresh();
   }
