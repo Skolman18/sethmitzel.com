@@ -4,6 +4,7 @@ import * as T from 'three';
 const $=i=>document.getElementById(i);
 import {loadFish,makeBody,swim,flop} from './fishbody.js';
 import {makeTackle} from './tackle.js';
+import {stash,setupStash,refresh,addFish,addFood} from './stash.js';
 // name, how often it takes worms or minnows, length in inches, pounds at the longest, fight 0 to 1, how much it likes to jump
 const KIND={
  bluegill:{n:'Bluegill',worm:38,min:6,len:[5,10.5],lb:1.3,pw:.15,j:.1},
@@ -13,30 +14,15 @@ const KIND={
  pike:{n:'Northern pike',worm:6,min:20,len:[18,42],lb:21,pw:.8,j:.5},
  carp:{n:'Carp',worm:18,min:4,len:[15,36],lb:24,pw:.7,j:.15}};
 const pick=b=>{const L=Object.keys(KIND),t=L.reduce((a,k)=>a+KIND[k][b],0);let r=Math.random()*t;for(const k of L)if((r-=KIND[k][b])<=0)return k;return'bluegill'};
-// The Livewell: every fish you have kept, drawn to scale over one tape measure. Opens from the button under the map
-const livewell=get=>{const b=$('wlive'),d=$('wwell');let tab='best';if(!b||!d)return{show(){},open(){}};
- const date=t=>t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'',lbs=v=>(v<10?v.toFixed(1):Math.round(v))+' lb';
- const draw=()=>{const{log,list}=get(),K=Object.keys(KIND),tot=K.reduce((a,k)=>a+(log[k]?log[k].c:0),0),kinds=K.filter(k=>log[k]).length;
-  // fish caught before the list was kept still show up as the best of their kind
-  const top=K.map(k=>{if(!log[k])return{k,none:1};const m=list.filter(f=>f.k===k&&f.i===log[k].i).sort((x,y)=>y.lb-x.lb)[0];return m?{...m,c:log[k].c}:{k,i:log[k].i,lb:log[k].lb,c:log[k].c}}).sort((x,y)=>(x.none||0)-(y.none||0)||(y.i||0)-(x.i||0)),L=tab==='best'?top:list,long=L.reduce((a,f)=>Math.max(a,f.i||0),0),S=Math.max(12,Math.ceil((long+1)/6)*6);
-  $('wwn').textContent=tot?`${tot} fish, ${kinds} of ${K.length} kinds`:'Nothing in here yet';for(const t of['best','all'])$('ww'+t).setAttribute('aria-pressed',tab===t);
-  const box=$('wwl');box.innerHTML='';box.style.setProperty('--n',S/6);for(const f of L){const r=document.createElement('div');r.className='wwf'+(f.none?' none':'');const im=new Image();im.src='real/fish/'+f.k+'.webp';im.alt='';im.style.width=(f.none?KIND[f.k].len[0]:f.i)/S*100+'%';const h=document.createElement('p'),n=document.createElement('b'),s=document.createElement('span');n.textContent=KIND[f.k].n;s.textContent=f.none?'Not caught yet':[f.i+' in',lbs(f.lb),tab==='best'?(f.c===1?'1 caught':f.c+' caught'):date(f.d)].filter(Boolean).join(', ');h.append(n,s);r.append(im,h);box.append(r)}
-  if(!L.length){const p=document.createElement('p');p.className='wwe';p.textContent='Catch a fish and it goes in here.';box.append(p)}
-  const tp=$('wwt');tp.innerHTML='';tp.style.setProperty('--s',S);for(let i=6;i<=S;i+=6){const e=document.createElement('i');e.textContent=i+(i===S?' in':'');e.style.left=i/S*100+'%';tp.append(e)}};
- const open=()=>{dispatchEvent(new Event('blur'));tab='best';draw();d.showModal();$('wwl').scrollTop=0};
- b.onclick=open;$('wwx').onclick=()=>d.close();for(const t of['best','all'])$('ww'+t).onclick=()=>{tab=t;draw();$('wwl').scrollTop=0};d.addEventListener('click',e=>{if(e.target===d)d.close()});for(const q of['keydown','keyup'])d.addEventListener(q,e=>e.stopPropagation());d.addEventListener('close',()=>{const c=$('c');c.focus&&c.focus({preventScroll:true})});
- return{open,show(v){const{log}=get(),n=Object.values(log).reduce((a,q)=>a+q.c,0);b.hidden=!v;$('wliven').textContent=n}}};
+const SUB='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path d="M5 27c0-9 9-13 19-13s19 4 19 13z" fill="#d39a55"/><path d="M4 27h40l-3 5H7z" fill="#6fa347"/><path d="M6 31h36v3H6z" fill="#f2d27a"/><path d="M6 34h36c0 5-3 7-7 7H13c-4 0-7-2-7-7z" fill="#c98b45"/></svg>');
 export function makeFish({W,root,cam,busy}){
  const N=W.water,G=new T.Group();G.userData.move=1;G.userData.boat=1;root.add(G);G.visible=false;
  let pole=false,worm=0,min=0,bait='worm',st='idle',t=0,T0=0,nib=0,far=0,ten=0,run=0,hook=null,hold=false,deliNear=false,sub=0,aim=0,rest=-2,slack=0,msg='',msgT=0,shopNear=false,can=null,key='',cx=0,cz=0,ph=0,last=null;
- let log={},list=[],down=null,downNear=false;try{log=JSON.parse(localStorage.getItem('bayfish')||'{}')||{}}catch(e){}
- try{list=JSON.parse(localStorage.getItem('baycatch')||'[]')||[]}catch(e){}if(!Array.isArray(list))list=[];
- const save=()=>{try{localStorage.setItem('baycatch',JSON.stringify(list));localStorage.setItem('bayfish',JSON.stringify(log))}catch(e){}};
+ let down=null,downNear=false;const log=stash.log;stash.tackle=()=>({pole,down:!!down,worm,min});setupStash(KIND);
  // the pole in your hands
  const TK=makeTackle(),rod=TK.rod,line=TK.line,LEAD=1.02;G.add(rod,line);
  // the pole when you set it down: it lies on its side where you left it
  const lay=rod.clone(true);lay.visible=false;lay.userData.move=1;root.add(lay);
- const well=livewell(()=>({log,list}));
  const bob=new T.Group();bob.add(new T.Mesh(new T.SphereGeometry(.075,18,9,0,6.3,0,1.57),new T.MeshStandardMaterial({color:'#d5281f',roughness:.3,emissive:'#5a0a06'})),new T.Mesh(new T.SphereGeometry(.075,18,9,0,6.3,1.57,1.57),new T.MeshStandardMaterial({color:'#f6f4ee',roughness:.3})));{const s=new T.Mesh(new T.CylinderGeometry(.008,.008,.13,6),new T.MeshStandardMaterial({color:'#f2cf3a'}));s.position.y=.12;bob.add(s)}G.add(bob);
  // under the bobber: a short leader, a split shot, the hook and the bait
  const bait3=new T.Group();bob.add(bait3);{const a=(g,c,y,o={})=>{const m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.5,...o}));m.position.y=y;bait3.add(m);return m};a(new T.CylinderGeometry(.0012,.0012,.3,5),'#e8eeee',-.2);a(new T.SphereGeometry(.009,10,8),'#6f767b',-.24,{metalness:.6});const h=new T.CatmullRomCurve3([[0,.045,0],[0,0,0],[.006,-.018,0],[.02,-.02,0],[.026,-.006,0],[.024,.008,0]].map(q=>new T.Vector3(...q)));a(new T.TubeGeometry(h,18,.0016,6),'#c4cacd',-.38,{metalness:.85,roughness:.25});
@@ -47,13 +33,13 @@ export function makeFish({W,root,cam,busy}){
  const say=(m,s=4)=>{msg=m;msgT=s;ui()},stock=()=>bait==='worm'?worm:min,other=()=>{if(!stock())bait=bait==='worm'&&min?'min':worm?'worm':bait};
  // farthest open water along where you look
  const reach=(p,yaw,m=15)=>{const s=-Math.sin(yaw),c=-Math.cos(yaw);let b=0,gap=0;for(let d=2;d<=m;d+=.75){if(N.wet(p.x+s*d,p.z+c*d)&&!W.solid(p.x+s*d,p.z+c*d)&&W.at(p.x+s*d,p.z+c*d,.66)==null)b=d;else if(b&&++gap>8)break}return b};
- const ui=()=>{const B=[],in_=st!=='idle';well.show(pole||Object.keys(log).length>0);if(shopNear&&!in_){if(!pole)B.push(['pole','Pick up a pole']);B.push(['worm','Buy 12 worms'],['min','Buy 12 minnows'])}else if(deliNear&&!in_){B.push(['sub','Order a sub'])}else if(!pole&&down&&downNear&&!in_)B.push(['take','Pick up your pole']);else if(pole){if(st==='idle'){if(can)B.push(['go','Cast']);if(can&&worm&&min)B.push(['swap',bait==='worm'?'Switch to minnows':'Switch to worms']);B.push(['drop','Put the pole down'])}else if(st==='wait'||st==='fly')B.push(['go','Reel in']);else if(st==='bite')B.push(['go','Pull up!']);else if(st==='fight')B.push(['reel','Hold to reel']);else if(st==='held')B.push(['go','Let it go'])}
+ const ui=()=>{const B=[],in_=st!=='idle';refresh();if(shopNear&&!in_){if(!pole)B.push(['pole','Pick up a pole']);B.push(['worm','Buy 12 worms'],['min','Buy 12 minnows'])}else if(deliNear&&!in_){B.push(['sub','Order a sub'])}else if(!pole&&down&&downNear&&!in_)B.push(['take','Pick up your pole']);else if(pole){if(st==='idle'){if(can)B.push(['go','Cast']);if(can&&worm&&min)B.push(['swap',bait==='worm'?'Switch to minnows':'Switch to worms']);B.push(['drop','Put the pole down'])}else if(st==='wait'||st==='fly')B.push(['go','Reel in']);else if(st==='bite')B.push(['go','Pull up!']);else if(st==='fight')B.push(['reel','Hold to reel']);else if(st==='held')B.push(['go','Let it go'])}
   const n=JSON.stringify([B,msg,pole,worm,min,bait,st==='held'&&last]);if(n===key)return;key=n;const box=$('wfish');box.hidden=!(B.length||msg);const say_=$('wfsay');say_.textContent=msg;say_.hidden=!msg;const row=$('wfbtn');row.innerHTML='';for(const[a,l]of B){const b=document.createElement('button');b.textContent=l;b.dataset.a=a;if(/^(go|reel|pole|sub|take)$/.test(a))b.className='hot';if(a==='reel'){b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);hold=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>hold=false;b.oncontextmenu=e=>e.preventDefault()}else b.onclick=()=>act(a);row.append(b)}
-  $('wlog').hidden=true;$('wkit').hidden=!pole&&!worm&&!min;$('wkit').textContent=(pole?'':down?'Pole is down. ':'No pole yet. ')+worm+' worms, '+min+' minnows';};
+  $('wkit').hidden=!pole;$('wkit').textContent=worm+' worms, '+min+' minnows';};
  const home=()=>{if(st==='held'){TK.len=LEAD;TK.drop()}st='idle';hook=null;hold=false;show.visible=false;F=null;$('wten').hidden=true};
  const act=a=>{if(/^(pole|worm|min)$/.test(a))ready();if(a==='pole'){pole=true;down=null;lay.visible=false;say(worm||min?'You have a pole. Walk down to any water and cast.':'You have a pole. Grab some worms or minnows too.',7)}
   else if(a==='worm'||a==='min'){a==='worm'?worm+=12:min+=12;bait=a;say(pole?'Good to go. Walk down to any water and cast.':'Now pick up a pole.',6)}
-  else if(a==='sub'){sub++;say(['One turkey and provolone, wrapped up. The docks are right out the water door.','Italian stack, coming with you. Your boat is out the water door.','Walleye melt, still hot. Head down the ramp and hop in.'][sub%3],7)}
+  else if(a==='sub'){sub++;addFood({name:['Turkey and provolone sub','Italian sub','Walleye melt'][(sub-1)%3],note:'Wrapped up from Jersey Mike’s',img:SUB});say(['One turkey and provolone, wrapped up. The docks are right out the water door.','Italian stack, coming with you. Your boat is out the water door.','Walleye melt, still hot. Head down the ramp and hop in.'][(sub-1)%3],7)}
   else if(a==='drop'&&pole&&st==='idle'){let x,z,y=null;for(const d of[1.9,1.5,1.1,.8]){x=pos.x-Math.sin(yaw)*d;z=pos.z-Math.cos(yaw)*d;y=W.solid(x,z)?null:W.at(x,z,pos.y)??null;if(y!=null&&Math.abs(y-pos.y)<.4)break;y=null}if(y==null){x=pos.x;z=pos.z;y=pos.y}pole=false;can=null;TK.reset();TK.bend(0,0);down=[x,z];downNear=true;G.visible=false;lay.visible=true;lay.position.set(x-Math.cos(yaw)*.9,y+.045,z+Math.sin(yaw)*.9);lay.rotation.set(0,yaw-Math.PI/2,1.45,'YXZ');say('You set your pole down. Come back to this spot to pick it up.',5)}
   else if(a==='take'&&down){pole=true;down=null;lay.visible=false;say('You have your pole back.',3)}
   else if(a==='swap'){bait=bait==='worm'?'min':'worm';say(bait==='worm'?'Worms: good for bluegill, carp and bass.':'Minnows: good for walleye, pike and bass.',5)}
@@ -62,9 +48,9 @@ export function makeFish({W,root,cam,busy}){
  const cast=()=>{if(!pole||!can)return;other();if(!stock())return say('Out of bait. The market by the harbor has more.',6);const d=Math.max(3,can-(can>8?1.5+Math.random()*2.5:.5));const Y=yaw+aim;cx=pos.x-Math.sin(Y)*d;cz=pos.z-Math.cos(Y)*d;if(!N.wet(cx,cz)){cx=pos.x-Math.sin(Y)*can;cz=pos.z-Math.cos(Y)*can}from.copy(pos);st='fly';t=0;nib=0;say('')};
  const wait=()=>{st='wait';t=0;nib=0;T0=5+Math.random()*11;splash(cx,cz,10,.8)};
  const set=()=>{const k=pick(bait),f=KIND[k],q=Math.random()**1.7,i=f.len[0]+(f.len[1]-f.len[0])*q,lb=Math.max(.2,f.lb*(i/f.len[1])**3.05*(.9+Math.random()*.2));bait==='worm'?worm--:min--;hook={k,i:Math.round(i*2)/2,lb,pw:Math.min(1,f.pw*(.6+.6*q))};st='fight';t=0;far=1;ten=.35;run=0;rest=-2;slack=0;splash(cx,cz,16,1.2);leap=9;put(k,i*.0254*1.5);show.visible=false;say('Fish on! Hold to reel, and ease off when the bar turns red.',5);$('wten').hidden=false};
- const land=()=>{const f=KIND[hook.k],o=log[hook.k]||{c:0,i:0,lb:0},big=hook.i>o.i;log[hook.k]={c:o.c+1,i:Math.max(o.i,hook.i),lb:Math.max(o.lb,+hook.lb.toFixed(1))};list.unshift({k:hook.k,i:hook.i,lb:+hook.lb.toFixed(1),d:Date.now()});list.length=Math.min(list.length,300);save();st='held';t=0;hold=false;$('wten').hidden=true;put(hook.k,hook.i*.0254*1.12);show.userData.from=bob.position.clone();splash(bob.position.x,bob.position.z,26,1.5);last=hook.k+hook.i;say(`${f.n}, ${hook.i} inches, ${hook.lb<10?hook.lb.toFixed(1):Math.round(hook.lb)} pounds.${big?(o.c?' Your biggest yet!':' Your first one!'):''}`,999)};
+ const land=()=>{const f=KIND[hook.k],o=addFish(hook.k,hook.i,+hook.lb.toFixed(1)),big=hook.i>o.i;st='held';t=0;hold=false;$('wten').hidden=true;put(hook.k,hook.i*.0254*1.12);show.userData.from=bob.position.clone();splash(bob.position.x,bob.position.z,26,1.5);last=hook.k+hook.i;say(`${f.n}, ${hook.i} inches, ${hook.lb<10?hook.lb.toFixed(1):Math.round(hook.lb)} pounds.${big?(o.c?' Your biggest yet!':' Your first one!'):''}`,999)};
  const lost=m=>{home();say(m,4)};
- ui();return{well,get dbg(){return{leap,down,lay,TK,bob}},get active(){return st!=='idle'},get state(){return st},get kit(){return{pole,worm,min,bait,can,log,hook,ten,far}},act,
+ ui();return{get dbg(){return{leap,down,lay,TK,bob}},get active(){return st!=='idle'},get state(){return st},get kit(){return{pole,worm,min,bait,can,log,hook,ten,far}},act,
   press(d){if(st==='fight'){hold=!!d;return true}if(!d)return st!=='idle';if(st!=='idle'){act('go');return true}if(can&&pole){act('go');return true}return false},
   tap(){if(st==='fight')return true;if(st==='bite'||st==='held'){act('go');return true}return st!=='idle'},
   hide(){if(st!=='idle')home();G.visible=false;can=null;shopNear=deliNear=false;msg='';ui()},

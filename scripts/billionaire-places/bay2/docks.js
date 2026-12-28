@@ -2,7 +2,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {swap} from '../kit.js';
-import {onModels,carM} from './look/models.js';
+import {onModels,carM,BOATS} from './look/models.js';
 import {pontoon,PONT,fishBoat,wakeBoat,WAKE,jetSki,SKI} from './fleet.js';
 // Docks the way they are built around Bismarck and Mandan: ribbed deck panels on black floats, thin galvanized pipes in brackets,
 // aluminum gangways with truss railings, cleats, bumpers and ladders. Boats, canopies and jet skis to go with them.
@@ -100,7 +100,7 @@ export function dockMods(K){
 // the shared kit only names a kind of boat; the detailed ones are built here, once per color
 const HULL={pontoon:[pontoon,PONT],fish:[fishBoat,null],wake:[wakeBoat,WAKE],ski:[jetSki,SKI],cruiser:[cruiserBoat,null]},CB=new Map();
 export const boatGeo=(k,c)=>{const n=k+c;if(!CB.has(n)){const[f,P]=HULL[k],a=P?P[c]:c;CB.set(n,[mergeGeometries(f(a)),k==='cruiser'?null:mergeGeometries(f(a,1))])}return CB.get(n)};
-export const moor=(k,c,L,par,lo)=>{if(!L.length)return;const[g,l]=boatGeo(k,c),o=new T.InstancedMesh(g,boatM,L.length),d=new T.Object3D();L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(0,a[3]||0,0);d.scale.setScalar(a[4]||1);d.updateMatrix();o.setMatrixAt(i,d.matrix)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{fleet:k,lo:l||lo,cell:k==='ski'?240:300,dyn:l?(k==='ski'?26:38):0,far:k==='ski'?260:560,air:9e9});o.computeBoundingSphere();par.add(o)};
+export const moor=(k,c,L,par,lo)=>{if(!L.length)return;for(const a of L)BOATS.push({par,a,kind:k,col:c});const[g,l]=boatGeo(k,c),o=new T.InstancedMesh(g,boatM,L.length),d=new T.Object3D();L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(0,a[3]||0,0);d.scale.setScalar(a[4]||1);d.updateMatrix();o.setMatrixAt(i,d.matrix)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{fleet:k,lo:l||lo,cell:k==='ski'?240:300,dyn:l?(k==='ski'?26:38):0,far:k==='ski'?260:560,air:9e9});o.computeBoundingSphere();par.add(o)};
 const plain=p=>mergeGeometries(p.map(q=>{q=q.index?q.toNonIndexed():q.clone();for(const n in q.attributes)if(!/^(position|normal|color)$/.test(n))q.deleteAttribute(n);return q}));
 for(const k of['pontoon','fish','wake','cruiser'])swap[k]=(l,g,col,parts)=>moor(k,col,l,g,k==='cruiser'?plain(parts):null);
-swap.solo=(p,m)=>{if(HULL[p.kind]){m.geometry=boatGeo(p.kind,p.col)[0];m.material=boatM}else if(p.kind==='boat')onModels(M=>{const g=M.boat.clone(),i=g.attributes.id,c=new Float32Array(g.attributes.color.array),k=new T.Color({'#b3262d':'#7a1a1f','#f2f0ea':'#d3d2cc','#1c2f63':'#14294d'}[p.col]||p.col);for(let j=0;j<i.count;j++)if(i.getX(j)<.5)c.set([k.r,k.g,k.b],j*3);g.setAttribute('color',new T.BufferAttribute(c,3));m.geometry=g;m.material=carM})};
+swap.solo=(p,m)=>{BOATS.push({m,kind:p.kind,col:p.kind==='boat'?({'#b3262d':'#7a1a1f','#f2f0ea':'#d3d2cc','#1c2f63':'#14294d'}[p.col]||p.col):p.col});if(HULL[p.kind]){m.geometry=boatGeo(p.kind,p.col)[0];m.material=boatM}else if(p.kind==='boat')onModels(M=>{const g=M.boat.clone(),i=g.attributes.id,c=new Float32Array(g.attributes.color.array),k=new T.Color({'#b3262d':'#7a1a1f','#f2f0ea':'#d3d2cc','#1c2f63':'#14294d'}[p.col]||p.col);for(let j=0;j<i.count;j++)if(i.getX(j)<.5)c.set([k.r,k.g,k.b],j*3);g.setAttribute('color',new T.BufferAttribute(c,3));m.geometry=g;m.material=carM})};

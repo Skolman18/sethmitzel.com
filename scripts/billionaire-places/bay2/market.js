@@ -1,4 +1,5 @@
 import * as T from "three";
+import { addFood } from "../stash.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { bag, carton, bottle, can as canShape, label, priceTags } from "./look/goods.js";
 // Names, package colors, shelf prices in game cents, and package type.
@@ -662,6 +663,7 @@ function shopping(G, doors, shelves, stock) {
     wallet -= price;
     held.length = 0;
     bag.push(...cart);
+    for (const i of cart) addFood({ name: name(i), img: icon(i), note: "From On the Run" });
     cart = [];
     message = "Paid " + money(price) + " • " + bag.length + " in your bag";
     review = false;
