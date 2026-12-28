@@ -4,13 +4,13 @@
 
 ## Completed
 
-None.
-
-## In progress
-
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
 | [T-001](.tasks/T-001.md) | Shared workflow for several AI tools | advanced | 100338f07553 · 2026-12-28T17:24Z · file check passed (19 files), sibley bay build passed, workflow tests 13 passed |
+
+## In progress
+
+None.
 
 ## Ready
 
