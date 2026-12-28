@@ -6,11 +6,11 @@ import {TilesRenderer,EnvironmentControls} from '3d-tiles-renderer';
 import {GoogleCloudAuthPlugin,GLTFExtensionsPlugin,TileCompressionPlugin,ReorientationPlugin,TileFlatteningPlugin} from '3d-tiles-renderer/plugins';
 import {topray} from './topray.js';
 import {makeWalk} from './walk.js';
-export function start({HEIGHT,LAT,LON,build,views:V,tall:VT,tags:TG,shapes:SH,photo:PH,sunAt=[0,0,0],span=360,near=210,low=3,top,roof,look}){
+export function start({HEIGHT,LAT,LON,build,views:V,tall:VT,tags:TG,shapes:SH,photo:PH,sunAt=[0,0,0],sunDir=[46,212],span=360,near=210,low=3,top,roof,look}){
 const $=i=>document.getElementById(i),phone=matchMedia('(max-width:760px)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const r=new T.WebGLRenderer({canvas:$('c'),antialias:true});r.setPixelRatio(Math.min(devicePixelRatio||1,phone?1.6:2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.78;
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(42,1,2,60000);cam.layers.enable(1);sc.fog=new T.Fog('#c3d3e0',2500,16000);
-const sun=new T.Vector3().setFromSphericalCoords(1,T.MathUtils.degToRad(46),T.MathUtils.degToRad(212));
+const sun=new T.Vector3().setFromSphericalCoords(1,T.MathUtils.degToRad(sunDir[0]),T.MathUtils.degToRad(sunDir[1]));
 const sky=new Sky();sky.scale.setScalar(50000);Object.assign(sky.material.uniforms.turbidity,{value:3});sky.material.uniforms.rayleigh.value=1.1;sky.material.uniforms.mieCoefficient.value=.004;sky.material.uniforms.mieDirectionalG.value=.8;sky.material.uniforms.sunPosition.value.copy(sun);
 const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(sky);sc.environment=pm.fromScene(es,0,1,60000).texture;sc.environmentIntensity=.55;sc.add(sky);
 const dl=new T.DirectionalLight('#fff3df',3.1);dl.position.copy(sun).multiplyScalar(800).add(new T.Vector3(...sunAt));dl.target.position.set(...sunAt);dl.castShadow=true;dl.shadow.mapSize.setScalar(phone?2048:4096);Object.assign(dl.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:50,far:1600});dl.shadow.bias=-.0004;dl.shadow.normalBias=.35;const hemi=new T.HemisphereLight('#cfe2f5','#77705a',.7);sc.add(dl,dl.target,hemi);

@@ -63,3 +63,5 @@ Fish: `fishbody.js` wraps the photos from `fish_photos.py` around a solid body a
 `tackle.js` is the fishing rod and line: the blank bends toward the pull of the line, and the line is a chain of points with weight, slack, drag and a light breeze.
 
 Keeping it fast: shadows are drawn once and kept (`SHADE()` in `viewer.js` asks for a fresh set; call it after changing anything that casts one). `pack()` in `bay2/split.js` joins small still pieces, `freeze()` stops still branches from being recalculated (anything that moves needs `userData.move=1`), and from high up `fuse()` draws all pieces of a kind together. `bay2/look/look.js` caps the picture at about 3.2 million pixels and trades sharpness for speed only when a computer falls behind.
+
+The day: a sunny July afternoon in Bismarck, about 3 PM and 90 degrees. `sunDir` in `bay2/main.js` is where the sun sits (degrees from straight up, then the compass angle for three.js). Sky, clouds, light and the heat shimmer (`ht`, on foot only) are in `bay2/look/look.js`. People's summer clothes are in `bay2/look/models.py`.
