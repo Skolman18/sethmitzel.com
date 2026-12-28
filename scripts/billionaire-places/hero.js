@@ -32,6 +32,8 @@ export function makeHero({W,root,cam,p,sun}){
  // pay at the counter: hand it over, then everything goes in the backpack
  hands.pay=done=>{if(scene||!A.ready){packOn();done&&done();return}const h=room(p.x,p.z),r=h.r,[x,z]=world(r,8.35,Math.max(-2,Math.min(4.4,h.v))),a=Math.atan2(-(world(r,1,0)[0]-r.x),-(world(r,1,0)[1]-r.z)),v=Math.max(-2,Math.min(4.4,h.v));start([goTo(x,z,a),wait(.5,{on(){A.grab('R',new T.Vector3(-.12,1.12,.52),8);A.grab('L',new T.Vector3(.16,1.08,.42),8)}}),wait(.45),wait(.5,{on(){A.grab('L',new T.Vector3(.1,1.3,.2),7);A.grab('R',new T.Vector3(-.12,1.34,.16),7);packOn()}}),wait(.35,{on(){A.grab('L',null);A.grab('R',null)},off(){done&&done()}})],()=>{const[X,Z]=world(r,6.35,v+1.55);return[new T.Vector3(X,p.y+1.95,Z),new T.Vector3(...(([a,b])=>[a,p.y+1.2,b])(world(r,8.9,v-.2)))]})};
  return{A,eye,get behind(){return behind},set behind(v){behind=v;fresh=true},get scene(){return!!scene},get pack(){return!!pack},get face(){return face},set face(v){face=v},packOn,play,start,wait,goTo,at,room,world,carry,subRoll,
+  // jumped away in the middle of a scene: finish it at once, so nothing is left half done
+  skip(){const S=scene;if(!S)return;const s=S.list[S.i];s.off&&s.off();for(const q of S.list.slice(S.i+1)){q.on&&q.on();q.off&&q.off()}end();fresh=true},
   hide(){A.o.visible=false},reset(){fresh=true},
   // d: how far he moved this frame, w: which way he went (null: standing), F: the fishing game
   step(dt,yaw,pitch,d,w,F,drag){const v=d/Math.max(dt,.001),fish=F&&F.pole,busy=F&&F.active;if(busy||fish&&v<.2&&!drag)face=turn(face,yaw,Math.min(1,dt*7));else if(w!=null&&v>.15)face=turn(face,w,Math.min(1,dt*11));
