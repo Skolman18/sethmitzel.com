@@ -1,3 +1,4 @@
+import {away} from '../lod.js';
 import * as T from 'three';
 // Light inside the rooms. bake.py follows light from every lamp, lit sign, cooler and window as it bounces around each room and
 // stores how much arrives at points 40 cm apart (rooms.webp). Everything in a room looks its light up there, so corners, shelves
@@ -6,10 +7,9 @@ export const GRID={nx:96,ny:13,nz:48,s:.4,max:3.2};
 export const RU={A:{value:null},B:{value:null},RM:{value:Array.from({length:12},()=>new T.Vector4(1e6,1e6,1,0))},RD:{value:Array.from({length:12},()=>new T.Vector4(0,0,0,0))},ry:{value:0},on:{value:0},env:{value:null},eb:{value:new T.Vector4(1e6,0,0,0)},ec:{value:new T.Vector4(1,0,1,1)}};
 const blank=()=>{const t=new T.Data3DTexture(new Uint8Array([90,90,90,255]),1,1,1);t.needsUpdate=true;return t};RU.A.value=blank();RU.B.value=blank();
 export const setRooms=L=>L.forEach((r,i)=>{RU.RM.value[i].set(r.x,r.z,Math.cos(r.ry),Math.sin(r.ry));RU.RD.value[i].set(r.W,r.H,i,1)});
-export const loadRooms=async base=>{const n=await(await fetch(base+'rooms.webp?v=70')).blob(),b=await createImageBitmap(n,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);const{nx,ny,nz}=GRID,rows=b.height/(nz*2),D=x.getImageData(0,0,b.width,b.height).data,N=Math.round(b.width/nx),H=rows*N;
- // the picture holds flat slices side by side: color on top, direction below
- const mk=o=>{const t=new T.Data3DTexture(new Uint8Array(nx*nz*H*4),nx,nz,H),d=t.image.data;for(let k=0;k<H;k++){const cx=(k%N)*nx,cy=(k/N|0)*nz+o*b.height/2;for(let z=0;z<nz;z++)for(let q=0;q<nx;q++){const a=((cy+z)*b.width+cx+q)*4,e=((k*nz+z)*nx+q)*4;d[e]=D[a];d[e+1]=D[a+1];d[e+2]=D[a+2];d[e+3]=255}}t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t};
- RU.A.value=mk(0);RU.B.value=mk(1);RU.on.value=1;RU.slices=H};
+export const loadRooms=async(base,r)=>{const{nx,nz}=GRID,{A,B,H}=await away('rooms',{url:new URL(base+'rooms.webp?v=70',location.href).href,nx,nz}),g=r.getContext(),STEP=12;
+ const mk=async d=>{const t=new T.Data3DTexture(d,nx,nz,H);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.generateMipmaps=false;t.source.dataReady=false;t.needsUpdate=true;r.initTexture(t);for(let k=0;k<H;k+=STEP){await new Promise(f=>setTimeout(f,12));const n=Math.min(STEP,H-k);r.state.activeTexture(g.TEXTURE0);r.state.bindTexture(g.TEXTURE_3D,r.properties.get(t).__webglTexture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.pixelStorei(g.UNPACK_ROW_LENGTH,0);g.texSubImage3D(g.TEXTURE_3D,0,0,0,k,nx,nz,n,g.RGBA,g.UNSIGNED_BYTE,d.subarray(k*nx*nz*4,(k+n)*nx*nz*4))}r.state.unbindTexture();return t};
+ const a=await mk(A),b=await mk(B);RU.A.value=a;RU.B.value=b;RU.on.value=1;RU.slices=H};
 export const VERT=`uniform vec4 RM[12],RD[12];uniform float ry;varying vec3 vRP;varying mat3 vRT;flat varying vec4 vRD;`;
 export const VMAIN=`{vec4 wp=modelMatrix*
 #ifdef USE_INSTANCING
@@ -30,5 +30,6 @@ export const light=(m,k)=>{if(m.userData.lit2)return m;m.userData.lit2=1;const f
 export const lightAll=o=>o.traverse(q=>{for(const m of q.isMesh?[].concat(q.material):[])if(m.isMeshStandardMaterial&&!m.userData.room){m.userData.room=1;light(m);m.needsUpdate=true}});
 // a picture of the room for reflections: taken once, when you come near it. It is lined up with the room, not with north
 const none=(()=>{const c=document.createElement('canvas');c.width=c.height=1;const t=new T.CubeTexture([c,c,c,c,c,c]);t.needsUpdate=true;return t})();RU.env.value=none;
-let rt=null,eye=null;export const snap=(renderer,scene,G,slot)=>{if(!rt){rt=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,type:T.HalfFloatType});eye=new T.CubeCamera(.08,90,rt);eye.position.y=1.7}
- RU.env.value=none;RU.eb.value.w=0;G.add(eye);G.updateMatrixWorld(true);const a=renderer.shadowMap.autoUpdate,f=scene.fog;renderer.shadowMap.autoUpdate=false;scene.fog=null;eye.update(renderer,scene);renderer.shadowMap.autoUpdate=a;scene.fog=f;G.remove(eye);RU.env.value=rt.texture;RU.eb.value.set(slot,0,0,1)};
+// One broken pixel (a number that is not a number) would be smeared over every reflection in the room, so the picture is copied without them
+let rt=null,eye=null,raw=null,wash=null,ws=null;export const snap=(renderer,scene,G,slot)=>{if(!rt){rt=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,type:T.HalfFloatType});raw=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:false});eye=new T.CubeCamera(.08,90,raw);wash=new T.CubeCamera(.1,10,rt);ws=new T.Scene();ws.add(new T.Mesh(new T.SphereGeometry(2,48,32),new T.ShaderMaterial({uniforms:{a:{value:raw.texture}},side:T.BackSide,depthTest:false,depthWrite:false,vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 d;uniform samplerCube a;void main(){vec3 c=textureCube(a,d).rgb;for(int i=0;i<3;i++)if(!(c[i]>=0.&&c[i]<40.))c[i]=0.;gl_FragColor=vec4(c,1.);}'})));eye.position.y=1.7}
+ RU.env.value=none;RU.eb.value.w=0;G.add(eye);G.updateMatrixWorld(true);const a=renderer.shadowMap.autoUpdate,f=scene.fog;renderer.shadowMap.autoUpdate=false;scene.fog=null;eye.update(renderer,scene);wash.update(renderer,ws);renderer.shadowMap.autoUpdate=a;scene.fog=f;G.remove(eye);RU.env.value=rt.texture;RU.eb.value.set(slot,0,0,1)};

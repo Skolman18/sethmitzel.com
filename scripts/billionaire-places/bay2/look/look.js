@@ -158,11 +158,11 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  // walker's position, or null when flying. fast is true in a moving truck
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
- let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;L.s=1;const PX=phone?1.5e6:3.2e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
+ let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;L.s=1;const PX=phone?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
  L.render=t=>{r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
-  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<120&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>20&&b<a*.55){if(L.s>.72){L.s*=.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
+  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<120&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&b<a*.6){if(L.s>.72){L.s*=.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
   clouds();
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));

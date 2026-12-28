@@ -1,3 +1,4 @@
+import {lods} from '../lod.js';
 import * as T from 'three';
 import {light} from './roomlight.js';
 // The people of the bay. Bodies, clothes and pictures come from people.py, their motion from clips.py (real captured motion).
@@ -89,7 +90,7 @@ function still(g,w,H,row){const h=new T.BufferGeometry(),p=g.attributes.position
  h.setAttribute('position',new T.BufferAttribute(A,3));h.setAttribute('normal',new T.BufferAttribute(N,3));h.setAttribute('uv',g.attributes.uv);h.setIndex(g.index);h.computeBoundingSphere();return h}
 export const loadPeople=async(base,root)=>{const V='?v=64',b=await(await fetch(base+'people/people.bin'+V)).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,C=Object.fromEntries(H.clips.map(c=>[c[0],c])),L=new T.TextureLoader(),pic=(f,c)=>{const t=L.load(base+'people/'+f+'.webp'+V);t.flipY=false;t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace;return t};
  const q=new Int16Array(b,o+H.q,H.n*H.bones.length*4),hip=new Int16Array(b,o+H.hip,H.n*3);D={C,H,W:{},root,q,hip};
- for(const w of H.who){Object.assign(w,{bones:skeleton(w,H,q,hip),map:pic(w.n,1),nor:pic(w.n+'_n'),g:w.L.map(r=>geo(b,o,r))});w.still=still(w.g[2],w,H,C.idle0[1]);w.till=still(w.g[2],w,H,C.till[1]);w.mats={still:material(w,{still:1}),stillIn:material(w,{still:1,inside:1})};D.W[w.n]=w}
+ for(const w of H.who){Object.assign(w,{bones:skeleton(w,H,q,hip),map:pic(w.n,1),nor:pic(w.n+'_n'),g:w.L.map(r=>geo(b,o,r))});w.still=still(w.g[2],w,H,C.idle0[1]);w.till=still(w.g[2],w,H,C.till[1]);w.mats={still:material(w,{still:1}),stillIn:material(w,{still:1,inside:1})};D.W[w.n]=w;w.g.forEach((q,i)=>lods(q,L=>{const b=L.filter(e=>e.err<[.0025,.007,.016][i]).at(-1);if(!b)return;w.g[i]=b.geo;for(const o of pool.values())if(o.geometry===q)o.geometry=b.geo}))}
  wait.splice(0).forEach(f=>f(D))};
 const pick=(a,n)=>{const h=Math.abs(Math.round(a[0]*13.7)+Math.round(a[2]*7.3));return h%n};
 const CLOTH=['#7c2f2d','#d9d6cc','#33465e','#8a7a52','#46584a','#5b5560','#1f2226','#a9b3b8','#9a6a4a','#c5bda8'];
