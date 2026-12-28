@@ -334,8 +334,12 @@ window.storeArt = (() => {
       photo = new Image();
     // WebGL allocates immutable storage on the first frame, before image load.
     const sizes = {
-      beer: [340, 156], jersey: [345, 251], old: [368, 396],
-      beachprint: [242, 185], menu: [394, 91], mural: [508, 493],
+      beer: [340, 156],
+      jersey: [345, 251],
+      old: [368, 396],
+      beachprint: [242, 185],
+      menu: [394, 91],
+      mural: [508, 493],
     };
     [canvas.width, canvas.height] = sizes[file];
     const texture = new Texture(canvas);
@@ -404,7 +408,7 @@ window.subShop = (box, block, label, art, globe) => {
     col: "#63716b",
     g: 0.32,
   });
-  art("menu", null, -9.72, 2.83, -6.96, 5.6, 1.3, 0);
+
   box(steel, -14.45, 2.44, -7.99, 3.45, 0.82, 1.32, 0, "sh");
   label("Grilled Fresh", -14.45, 2.84, -7.3, 2.35, 0.48, {
     col: "#bd2032",
@@ -414,20 +418,6 @@ window.subShop = (box, block, label, art, globe) => {
   block(-8.1, -3.94, 3.7, 0.56);
   for (let row = 0; row < 4; row++) {
     box(steel, -8.1, 0.14 + row * 0.24, -3.94, 3.65, 0.025, 0.48, 0, "sh");
-    for (let k = 0; k < 13; k++) {
-      const x = -9.78 + k * 0.28,
-        y = 0.17 + row * 0.24;
-      box(
-        ["#ca2426", "#1f60ae", "#e9ab17", "#308342"][(row + (k >> 2)) % 4],
-        x,
-        y,
-        -3.89,
-        0.247,
-        0.214,
-        0.13,
-      );
-      box("#ffedbf", x, y + 0.07, -3.82, 0.18, 0.065, 0.012);
-    }
   }
   // Shiplap, framed beach prints, ledge seating and the story wall.
   box(white, -17.55, 0, 1, 0.12, 4.34, 13);
@@ -594,7 +584,7 @@ window.fishRoom = (box, cyl, block, label, globe, art) => {
   for (const x of [-19.5, -12.5, -5.5]) {
     box(metal, x, 2.97, -7.9, 3.56, 1.92, 0.17);
     box("#f2eee6", x, 3.06, -7.8, 3.38, 1.75, 0.04);
-    art("beer", null, x, 3.94, -7.75, 3.28, 1.5, 0);
+    if (x === -12.5) art("beer", null, x, 3.94, -7.75, 3.28, 1.5, 0);
   }
   for (const x of [-19, -12, -5, 5, 12, 19]) {
     box(metal, x, 4.62, 0, 0.09, 0.1, 15);
