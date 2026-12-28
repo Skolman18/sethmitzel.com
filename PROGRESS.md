@@ -13,7 +13,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-010](.tasks/T-010.md) | Sibley Bay: one block at film quality | advanced |  |
 
 ## Ready
 
