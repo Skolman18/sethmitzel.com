@@ -19,12 +19,12 @@ Read this first when picking the work up again.
 | 3 Gas station interior | Done, first full pass. Tile with grout, wood grain, lamps, cooler, checkout, coffee, fountain, hot case |
 | 4 Products | Done. The other tool's photo based packages (`packaging.js`, `bait.js`), lit by the room, on shelves with rails and price tags |
 | 5 People | Done. Six kinds, same places, same clothes and hair as before |
-| 6 Movement | Done for standing, talking, drinking, working the till, running to a car. Not done: people who walk around, sitting |
+| 6 Movement | Done for standing, talking, drinking, working the till, running to a car. Ten people stroll the harbor and the Washington Street path. Not done: people sitting |
 | 7 Vehicles | Not started in this pass. Bodies are from the earlier work |
-| 8 Other interiors | Light, floors, wood, softened edges and people are done in all nine rooms. Tables, chairs, food and kitchen pieces still need real shapes |
-| 9 Exteriors | Not started. Fuel pumps and canopy first |
-| 10 Roads and landscaping | Not started |
-| 11 Water and docks | Not started. Every boat can now be driven |
+| 8 Other interiors | Light, floors, wood, softened edges and people are done in all nine rooms. Chairs, table bases, booths and bottles have real shapes. Kitchen pieces and some food are still simple |
+| 9 Exteriors | Fuel pumps have screens, grades, hoses and nozzles; canopy has lights; patio sets are real furniture; home windows have rooms behind them. Building fronts otherwise as before |
+| 10 Roads and landscaping | Sand has ripples and grains, concrete is cut in squares. Lawns and asphalt as before |
+| 11 Water and docks | Sand is dark and wet at the water line. Every boat can be driven. Water itself as before |
 | 12 Outdoor light and shadow | Not started |
 | 13 Speed | People have three levels of detail. Measure again after each step |
 | 14 Look, compare, fix | Pass 1 done on steps 2 to 6 |
@@ -32,26 +32,20 @@ Read this first when picking the work up again.
 
 ## Biggest things still wrong, worst first
 
-1. Restaurant chairs, tables and booths are plain boxes
-2. Old 10 and the restaurants: bottles, glasses and food are simple shapes
-3. Fuel pumps and canopy are simple shapes
-4. Outdoor patio chairs and umbrellas are thin and flat
-5. Lawns look smooth from a few steps away
-6. Beach sand has no texture up close
-7. Shoreline has no wet edge
-8. Nobody outside walks anywhere
-9. Car interiors are dark shells
-10. Home fronts: windows are flat panes, no rooms behind them
-11. Hair is one solid shape from the side
-12. The backs of people's shirts have few folds
-13. Spirit Shop cooler doors are a picture, not shelves
-14. Ceiling over the checkout has faint light streaks
-15. Tree leaves are large and few up close
-16. Rock wall repeats the same few stones
-17. Umbrella and sign cloth never moves
-18. Boat glass does not reflect
-19. Asphalt cracks repeat
-20. Room corners show a little uneven light
+1. Lawns look smooth from a few steps away
+2. Car interiors are dark shells
+3. Hair is one solid shape from the side
+4. Kitchen equipment and some food are simple shapes
+5. The backs of people's shirts have few folds
+6. Spirit Shop cooler doors are a picture, not shelves
+7. Tree leaves are large and few up close
+8. Rock wall repeats the same few stones
+9. Asphalt cracks repeat
+10. Umbrella and sign cloth never moves
+11. Boat glass does not reflect
+12. Ceiling over the checkout has faint light streaks
+13. Room corners show a little uneven light
+14. Nobody sits down
 
 ## How the pieces are made
 
@@ -59,7 +53,9 @@ Read this first when picking the work up again.
 - Room light: `bay2/look/rooms.c` and `rooms.py`. Run again whenever something big in a room changes. About ten minutes on two cores; set `ROOMS=gas` to redo one room.
 - `bay2/look/roomlight.js` applies the light. `bay2/look/goods.js` has softened boxes and price tags.
 - Random placement in the rooms starts at `seed.s=1701277513` in `inside.js`. Leave it, or people and dishes jump to new spots.
-- `stash.js` is the player's stash. Nothing is saved between games.
+- The character you control: `bay2/look/actor.js` is the body (walk, run, sit, two hands that can reach), `hero.js` is the camera behind him and the short scenes (`hands.js` is how the store asks for one), `deli.js` is ordering at Jersey Mike's. V switches between behind him and his eyes. `W.canopy`, `W.pump` and `W.tables` in `main.js` and `scene.js` tell the cameras and his feet what to keep clear of.
+- `bay2/look/pumps.js` is the detail on the fuel pumps, `bay2/look/strollers.js` the people out walking.
+- `stash.js` is the player's stash, and holds the game cash. Nothing is saved between games.
 
 ## Checks
 

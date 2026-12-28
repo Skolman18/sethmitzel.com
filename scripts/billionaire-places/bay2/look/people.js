@@ -15,6 +15,9 @@ attribute vec4 bi,bw;
 attribute vec3 bl;
 #endif
 uniform sampler2D bt;uniform float pt;uniform vec3 clip[4];uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;
+#ifdef SHADE
+uniform vec3 flat3;
+#endif
 #ifdef SOLO
 uniform vec4 solo;
 #endif
@@ -31,13 +34,15 @@ const TOP=`mat4 PM=modelMatrix;
 const FRAG=`varying vec2 vP;varying float vIn;
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 `;
-function material(w,o={}){
- const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.blink?{BLINK:1}:{})};
+export function material(w,o={}){
+ const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.actor?{ACTOR:1}:{}),...(o.shade?{SHADE:1}:{}),...(o.blink?{BLINK:1}:{})};
  const c=[...(w.n==='p1'?(o.role?DO[o.role]:SIP):DO[o.role||0])].map(n=>{const q=D.C[n];return new T.Vector3(q[1],q[2],q[3])});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{bt:{value:w.bones},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{bt:{value:w.bones},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
   let v=s.vertexShader;
   v=(o.still?'uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;\n':BONE)+v.replace('#include <beginnormal_vertex>',o.still?TOP+'\n#include <beginnormal_vertex>':TOP+`
- #ifdef SOLO
+ #ifdef ACTOR
+  mat4 SK=pose(0.);
+ #elif defined(SOLO)
   mat4 SK=clipAt(clip[0],pt)*(1.-solo.y)+pose(solo.z+floor(mod(solo.x,solo.w)))*(1.-fract(solo.x))*solo.y+pose(solo.z+floor(mod(solo.x+1.,solo.w)))*fract(solo.x)*solo.y;
  #else
   vec3 CK=clip[int(PH*3.999)];mat4 SK=clipAt(CK,pt*(.9+.2*fract(PH*17.))+PH*91.);
@@ -46,8 +51,13 @@ function material(w,o={}){
  #ifdef BLINK
   {float bk=fract(pt*.21+PH*7.),b2=fract(pt*.137+PH*3.);transformed+=bl*max(smoothstep(.0,.012,bk)*smoothstep(.034,.018,bk),smoothstep(.0,.012,b2)*smoothstep(.034,.018,b2));}
  #endif
-  transformed=(SK*vec4(transformed,1.)).xyz;if(PD<pr.x||PD>=pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;`);
+  transformed=(SK*vec4(transformed,1.)).xyz;
+ #ifdef SHADE
+  {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.018;}
+ #endif
+ if(PD<pr.x||PD>=pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;`);
   s.vertexShader=v;
+  if(o.shade){s.fragmentShader='void main(){gl_FragColor=vec4(.015,.02,.035,.46);}';return}
   s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',`vec4 PX=texture2D(map,vP);
   bool Skin=vP.x<.5&&vP.y<.5,Suit=vP.x>=.5&&vP.y<.5,Hair=vP.x<.5&&vP.y>=.5,Eye=vP.x>=.75&&vP.y>=.5&&vP.y<.75,Shoe=vP.x>=.5&&vP.x<.75&&vP.y>=.5&&vP.y<.75;
   bool Shirt=Suit&&PX.a<.86;if(Suit||Skin||Shoe||Eye)PX.a=1.;diffuseColor*=PX;`)
@@ -62,6 +72,7 @@ function material(w,o={}){
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.52:Hair?.46:Eye?.07:Shoe?.62:.9;')
   .replace('#include <emissivemap_fragment>',`{float f=1.-abs(dot(normalize(vViewPosition),normal));vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
    if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*.05;}`)};
+ if(o.shade)Object.assign(m,{transparent:true,depthWrite:true,depthFunc:T.LessDepth,alphaTest:0,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-3});
  m.customProgramCacheKey=()=>'folk'+Object.keys(m.defines).join();return o.inside?light(m):m}
 const share=(a,n,k=1)=>new T.BufferAttribute(a,n,k!==0);
 function geo(b,o,r){const[v,i,p,n,u,x,w,ix,bl]=r,g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(b,o+p,v*3),q=>q/10000),3));const N=new Int8Array(b,o+n,v*3);g.setAttribute('normal',share(N,3));g.setAttribute('uv',share(new Uint16Array(b,o+u,v*2),2));g.setAttribute('bi',share(new Uint8Array(b,o+x,v*4),4,0));g.setAttribute('bw',share(new Uint8Array(b,o+w,v*4),4));if(bl)g.setAttribute('bl',new T.BufferAttribute(Float32Array.from(new Int8Array(b,o+bl,v*3),q=>q/8000),3));g.setIndex(new T.BufferAttribute(new Uint16Array(b,o+ix,i),1));g.boundingSphere=new T.Sphere(new T.Vector3(0,.9,0),1.5);return g}
@@ -75,13 +86,13 @@ function still(g,w,H,row){const h=new T.BufferGeometry(),p=g.attributes.position
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=n.getX(i),b=n.getY(i),c=n.getZ(i);for(let k=0;k<4;k++){const s=W[i*4+k]/255;if(!s)continue;const o=b0+I[i*4+k]*12;for(let r=0;r<3;r++){const e=o+r*4;A[i*3+r]+=s*(R[e]*x+R[e+1]*y+R[e+2]*z+R[e+3]);N[i*3+r]+=s*(R[e]*a+R[e+1]*b+R[e+2]*c)}}}
  h.setAttribute('position',new T.BufferAttribute(A,3));h.setAttribute('normal',new T.BufferAttribute(N,3));h.setAttribute('uv',g.attributes.uv);h.setIndex(g.index);h.computeBoundingSphere();return h}
 export const loadPeople=async(base,root)=>{const V='?v=64',b=await(await fetch(base+'people/people.bin'+V)).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,C=Object.fromEntries(H.clips.map(c=>[c[0],c])),L=new T.TextureLoader(),pic=(f,c)=>{const t=L.load(base+'people/'+f+'.webp'+V);t.flipY=false;t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace;return t};
- const q=new Int16Array(b,o+H.q,H.n*H.bones.length*4),hip=new Int16Array(b,o+H.hip,H.n*3);D={C,H,W:{},root};
+ const q=new Int16Array(b,o+H.q,H.n*H.bones.length*4),hip=new Int16Array(b,o+H.hip,H.n*3);D={C,H,W:{},root,q,hip};
  for(const w of H.who){Object.assign(w,{bones:skeleton(w,H,q,hip),map:pic(w.n,1),nor:pic(w.n+'_n'),g:w.L.map(r=>geo(b,o,r))});w.still=still(w.g[2],w,H,C.idle0[1]);w.till=still(w.g[2],w,H,C.till[1]);w.mats={still:material(w,{still:1}),stillIn:material(w,{still:1,inside:1})};D.W[w.n]=w}
  wait.splice(0).forEach(f=>f(D))};
 const pick=(a,n)=>{const h=Math.abs(Math.round(a[0]*13.7)+Math.round(a[2]*7.3));return h%n};
 const CLOTH=['#7c2f2d','#d9d6cc','#33465e','#8a7a52','#46584a','#5b5560','#1f2226','#a9b3b8','#9a6a4a','#c5bda8'];
 // soft dark patch where the feet meet the floor
-let SH=null;const foot=()=>{if(SH)return SH;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.45,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,64,64);return SH=[new T.PlaneGeometry(.95,.72).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})]};
+let SH=null;export const foot=()=>{if(SH)return SH;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.45,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,64,64);return SH=[new T.PlaneGeometry(.95,.72).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})]};
 // rows: x, y, z, turn, size, job. inside: lit by the room's own lamps
 export const people=(L,par,inside)=>{if(!L.length)return;onPeople(({W})=>{const S={},d=new T.Object3D(),c=new T.Color();
  L.forEach(a=>{const n='p'+pick(a,6),role=a[5]||0;(S[n+(role===1?'t':'')]??=[]).push(a);const e={par,n,role,inside:!!inside,m:null,c:new T.Color(CLOTH[pick([a[0]*3.1,0,a[2]*5.7],10)]),x:0,y:0,z:0};d.position.set(a[0],a[1],a[2]);d.rotation.set(0,(a[3]||0)+(inside?Math.PI:0),0);d.scale.setScalar(a[4]||1);d.updateMatrix();e.l=d.matrix.clone();a.e=e;all.push(e)});
@@ -99,7 +110,7 @@ export const peopleTick=(cam,dt)=>{U.t.value=(U.t.value+dt)%7200;cam.getWorldPos
  for(const[k,A]of K){let o=pool.get(k);if(!o||o.instanceMatrix.count<A.length){if(o){D.root.remove(o);o.dispose()}const w=D.W[A[0].n],l=+k.slice(-1);w.cache??={};const m=w.cache[k]??=material(w,{role:A[0].role,inside:A[0].inside,blink:!l,lo:[0,hi,md][l],hi:[hi,md,R][l]});o=new T.InstancedMesh(w.g[l],m,Math.ceil(A.length*1.5)+2);o.setColorAt(0,A[0].c);o.frustumCulled=false;o.receiveShadow=true;o.userData.keep=o.userData.move=1;pool.set(k,o);D.root.add(o)}
   A.forEach((a,i)=>{o.setMatrixAt(i,M.multiplyMatrices(I,a.m));o.setColorAt(i,a.c)});o.count=A.length;o.visible=true;o.instanceMatrix.needsUpdate=true;o.instanceColor.needsUpdate=true}};
 // one person on their own, moved by hand. a: what they do standing. U.ph turns through one full running stride every 6.283, U.am blends from standing to running
-export const someone=(n,shirt,a='idle0')=>{const o=new T.Group(),solo={value:new T.Vector4(0,0,0,20)},ph={value:0},am={value:0};o.userData.move=1;onPeople(({W,C})=>{const w=W[n],c=C.run,q=C[a],m=material(w,{solo,blink:1}),base=m.onBeforeCompile;solo.value.set(0,0,c[1],c[2]);m.onBeforeCompile=s=>{base(s);s.uniforms.clip.value[0].set(q[1],q[2],q[3])};m.customProgramCacheKey=()=>'folkS'+a;
+export const someone=(n,shirt,a='idle0',go='run')=>{const o=new T.Group(),solo={value:new T.Vector4(0,0,0,20)},ph={value:0},am={value:0};o.userData.move=1;onPeople(({W,C})=>{const w=W[n],c=C[go],q=C[a],m=material(w,{solo,blink:1}),base=m.onBeforeCompile;solo.value.set(0,0,c[1],c[2]);m.onBeforeCompile=s=>{base(s);s.uniforms.clip.value[0].set(q[1],q[2],q[3])};m.customProgramCacheKey=()=>'folkS'+a;
  const i=new T.InstancedMesh(w.g[0],m,1);i.setMatrixAt(0,new T.Matrix4());i.setColorAt(0,new T.Color(shirt));i.receiveShadow=true;i.frustumCulled=false;i.userData.keep=i.userData.move=1;i.onBeforeRender=()=>{solo.value.x=ph.value/6.2832*c[2];solo.value.y=Math.min(1,am.value/.55)};
  const[g,f]=foot(),p=new T.Mesh(g,f);p.position.y=.014;p.renderOrder=1;o.add(i,p)});return{o,U:{ph,am}}};
 export const crowd=()=>({all,pool,get data(){return D}});
