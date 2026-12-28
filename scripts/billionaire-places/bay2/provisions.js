@@ -28,7 +28,9 @@ export function createBag() {
     document.body.classList.toggle("holding", !!current);
     use.hidden = put.hidden = !current;
     use.disabled = put.disabled = !!action;
-    if (current)
+    if(current && foodInfo(current.id).tin){
+      use.textContent=current.open?"Use pouch · "+current.left:"Open tin";
+    }else if (current)
       use.textContent = current.open
         ? (foodInfo(current.id).drink ? "Drink" : "Eat") + " · " + current.left
         : current.id < 0
@@ -60,7 +62,7 @@ export function createBag() {
     const u = current;
     stow();
     u.open = false;
-    u.left = foodInfo(u.id).drink ? 4 : 3;
+    u.left = foodInfo(u.id).portions || (foodInfo(u.id).drink ? 4 : 3);
     if (--u.remaining === 0) {
       u.remaining = u.pack;
       if (--u.n === 0)
@@ -83,12 +85,12 @@ export function createBag() {
         hold,
         pack,
         remaining: pack,
-        left: info.drink ? 4 : 3,
+        left: info.portions || (info.drink ? 4 : 3),
         open: false,
         progress: (u) =>
           (pack > 1 ? u.remaining + " in pack · " : "") +
           (u.open
-            ? u.left + (info.drink ? " sips" : " bites") + " left"
+            ? u.left + (info.tin ? " pouches" : info.drink ? " sips" : " bites") + " left"
             : "Unopened"),
       };
     },
@@ -117,7 +119,7 @@ export function createBag() {
             finish();
             return;
           }
-          if (!action.open && current.id < 0) hand.show(current);
+          if (!action.open && (current.id < 0 || foodInfo(current.id).tin)) hand.show(current);
           action = null;
           update();
           refresh();
