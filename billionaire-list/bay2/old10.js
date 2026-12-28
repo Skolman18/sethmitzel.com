@@ -245,7 +245,25 @@ window.old10 = ({
     box(iron, x, 0.27, -2.74, 0.4, 0.035, 0.035);
   }
   block(0, -2.55, 9.17, 0.44);
-  const accent = new T.PointLight(0xff7997, 4, 3);
+  // a painted glow, not a lamp: one real lamp makes every surface on the whole map stop and rebuild its shader
+  const pink = document.createElement("canvas");
+  pink.width = pink.height = 64;
+  const pc = pink.getContext("2d"),
+    pg = pc.createRadialGradient(32, 32, 1, 32, 32, 32);
+  pg.addColorStop(0, "rgba(255,121,151,.42)");
+  pg.addColorStop(0.5, "rgba(255,121,151,.13)");
+  pg.addColorStop(1, "rgba(255,121,151,0)");
+  pc.fillStyle = pg;
+  pc.fillRect(0, 0, 64, 64);
+  const accent = new T.Mesh(
+    new T.PlaneGeometry(4.6, 3),
+    new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(pink),
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+    }),
+  );
   accent.position.set(0, 1.91, -6.86);
   root.add(accent);
   for (let s of [-1, 1]) {
