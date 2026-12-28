@@ -1,4 +1,6 @@
 import * as T from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { bag, carton, bottle, can as canShape, label, priceTags } from "./look/goods.js";
 // Names, package colors, shelf prices in game cents, and package type.
 // Product indices are shared by the shelf geometry, hit targets and register.
 const items = [
@@ -337,8 +339,7 @@ function counter(G, box) {
 }
 export function stockMarket(G, r, box, block, sign) {
   counter(G, box);
-  const parts = [],
-    doors = [],
+  const doors = [],
     shelves = [],
     stock = new Map();
   const blue = "#052c60",
@@ -350,6 +351,7 @@ export function stockMarket(G, r, box, block, sign) {
     stock.set(i, list);
     list.push({ x, y, z, ry });
   }
+  const tags = [];
   const aisleNames = ["SNACKS", "CANDY", "CHIPS", "TRAIL MIX"];
   for (const [j, [x, z, len]] of [
     [-4.6, -3.2, 5.2],
@@ -370,6 +372,10 @@ export function stockMarket(G, r, box, block, sign) {
       const h = 0.204 + row * 0.36,
         d = 0.34 - row * 0.045,
         n = Math.floor(len / 0.18);
+      for (const side of [-1, 1]) {
+        box("#dcdedd", x + side * (d - 0.004), h - 0.042, z, 0.012, 0.04, len);
+        box("#aeb3b6", x + side * (d - 0.008), h - 0.006, z, 0.01, 0.022, len);
+      }
       for (const side of [-1, 1])
         for (let k = 0; k < n; k++) {
           const at = z - len / 2 + ((k + 0.5) * len) / n;
@@ -381,7 +387,7 @@ export function stockMarket(G, r, box, block, sign) {
             (side * Math.PI) / 2,
           );
           if (k % 4 === 1)
-            box("#ffc421", x + side * d, h - 0.024, at, 0.016, 0.033, 0.112);
+            tags.push([ids[(row + Math.floor(k / 4)) % 4], x + side * (d + 0.004), h - 0.022, at, (side * Math.PI) / 2]);
         }
       if (j < 4)
         for (let k = -1; k <= 1; k++)
@@ -390,14 +396,12 @@ export function stockMarket(G, r, box, block, sign) {
   }
   box("#202630", -1, 0, -8.45, 17, 2.52, 0.24);
   block(-1, -8.13, 17, 0.99);
-  const glass = new T.MeshPhysicalMaterial({
-    transparent: true,
-    opacity: 0.114,
-    color: 0xb5ebff,
-    roughness: 0.1,
-    depthWrite: false,
-  });
-  const frame = new T.MeshStandardMaterial({ color: 0x161a21 });
+  // door glass: nearly clear, with the room mirrored in it
+  const glass = new T.MeshPhysicalMaterial({ transparent: true, opacity: 0.1, color: 0xdff2f7, roughness: 0.03, metalness: 0, specularIntensity: 1, ior: 1.9, depthWrite: false });
+  const frame = new T.MeshStandardMaterial({ color: 0x23272c, roughness: 0.34, metalness: 0.65 });
+  const seal = new T.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.95 });
+  const chrome = new T.MeshStandardMaterial({ color: 0xc9ced2, roughness: 0.2, metalness: 1 });
+  const led = new T.MeshBasicMaterial({ color: "#eefaff" });
   const part = (g, m, x, y, z, w, h, d) => {
     let b = new T.Mesh(new T.BoxGeometry(w, h, d), m);
     b.position.set(x, y, z);
@@ -426,129 +430,122 @@ export function stockMarket(G, r, box, block, sign) {
       open: false,
     };
     doors.push(door);
-    part(hinge, glass, 0.48, 1.27, 0, 0.92, 2.22, 0.012);
-    for (const a of [0.018, 0.942])
-      part(hinge, frame, a, 1.27, 0, 0.036, 2.35, 0.052);
-    for (const y of [0.12, 2.42])
-      part(hinge, frame, 0.48, y, 0, 0.96, 0.074, 0.052);
-    part(hinge, frame, 0.85, 1.24, 0.055, 0.044, 0.71, 0.092);
-    box(black, x - 0.5, 0.04, -8.02, 0.04, 2.42, 0.73);
-    box("#effaff", x, 2.36, -7.74, 0.92, 0.031, 0.054);
+    part(hinge, glass, 0.48, 1.27, 0, 0.9, 2.22, 0.01).renderOrder = 6;
+    // aluminum frame, rubber seal behind it, and a round bar handle on two posts
+    for (const a of [0.018, 0.942]) {
+      part(hinge, frame, a, 1.27, 0, 0.036, 2.35, 0.044);
+      part(hinge, seal, a < 0.5 ? 0.044 : 0.916, 1.27, -0.012, 0.016, 2.24, 0.03);
+      part(hinge, seal, a, 1.27, -0.028, 0.04, 2.33, 0.012);
+    }
+    for (const y of [0.12, 2.42]) {
+      part(hinge, frame, 0.48, y, 0, 0.96, 0.074, 0.044);
+      part(hinge, seal, 0.48, y < 1 ? 0.165 : 2.375, -0.012, 0.88, 0.016, 0.03);
+      part(hinge, seal, 0.48, y, -0.028, 0.95, 0.07, 0.012);
+    }
+    {
+      const bar = new T.Mesh(new T.CapsuleGeometry(0.0135, 0.68, 5, 14), chrome);
+      bar.position.set(0.87, 1.24, 0.072);
+      hinge.add(bar);
+      for (const y of [0.95, 1.53]) {
+        const post = new T.Mesh(new T.CylinderGeometry(0.009, 0.012, 0.058, 12).rotateX(Math.PI / 2), chrome);
+        post.position.set(0.87, y, 0.045);
+        hinge.add(post);
+      }
+    }
+    // inside: white liner, a post between doors with a light strip on each side, a lamp along the top
+    box("#e8edef", x, 0.1, -8.325, 0.98, 2.36, 0.012);
+    box(black, x - 0.5, 0.04, -7.66, 0.045, 2.42, 0.05);
+    box("#dfe5e8", x - 0.5, 0.04, -8.02, 0.012, 2.42, 0.66);
+    for (const e of [-1, 1]) {
+      const strip = new T.Mesh(new T.BoxGeometry(0.012, 2.1, 0.02), led);
+      strip.position.set(x + e * 0.468, 1.27, -7.692);
+      G.add(strip);
+      (r.lamps ??= []).push([x + e * 0.4, 1.9, -7.7, 0.13, 0.1, 0.1], [x + e * 0.4, 0.8, -7.7, 0.13, 0.1, 0.1]);
+    }
+    {
+      const top = new T.Mesh(new T.BoxGeometry(0.88, 0.02, 0.04), led);
+      top.position.set(x, 2.375, -7.74);
+      G.add(top);
+    }
     for (let row = 0; row < 5; row++) {
       const y = 0.184 + 0.433 * row;
-      box(steel, x, y, -8.01, 0.958, 0.026, 0.627);
-      box(black, x, y - 0.015, -7.69, 0.94, 0.045, 0.028);
+      // wire shelf with a clear price rail in front
+      box(steel, x, y + 0.008, -7.70, 0.95, 0.008, 0.012);
+      box(steel, x, y + 0.008, -8.31, 0.95, 0.008, 0.012);
+      for (let q = -11; q <= 11; q++) box(steel, x + q * 0.0415, y + 0.006, -8.005, 0.004, 0.006, 0.61);
+      box("#f2f4f4", x, y - 0.024, -7.688, 0.94, 0.036, 0.006);
       const i = ids[row === 0 || row === 4 ? 1 : 0];
+      for (const q of [-0.3, 0.05, 0.36]) tags.push([i, x + q, y + 0.0, -7.683, 0]);
       for (let k = -3; k <= 3; k++)
         for (let a = 0; a < 2; a++)
           put(i, x + k * 0.123, y + 0.013, -7.79 - 0.144 * a);
     }
   }
+  // every package is a real shape: pillow bags with crimped ends, molded bottles, cans with a rim and a pull tab
+  const shapes = new Map(),
+    shape = (k, f) => (shapes.has(k) || shapes.set(k, f()), shapes.get(k));
+  const plastic = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, clearcoat: 0.8, clearcoatRoughness: 0.08 });
+  const metal = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.26, metalness: 0.95 });
   for (const [i, list] of stock) {
     const [brand, flavor, col, price, type] = items[i],
       drink = i >= 16,
-      can = type === "can" || type === "slim",
+      tin = type === "can" || type === "slim",
       sport = type === "sport";
     const w = drink ? (type === "slim" ? 0.081 : 0.103) : 0.161,
-      h = drink ? (can ? 0.241 : 0.3) : 0.234;
+      h = drink ? (tin ? 0.241 : 0.3) : 0.234;
     const tex = picture((c) => art(c, i)),
-      mat = new T.MeshStandardMaterial({
+      soft = i < 12 && i !== 4 && i !== 5,
+      mat = new T.MeshPhysicalMaterial({
         map: tex,
         emissiveMap: tex,
         emissive: 0xffffff,
-        emissiveIntensity: drink ? 0.3 : 0.03,
-        roughness: 0.45,
+        emissiveIntensity: drink ? 0.24 : 0.03,
+        roughness: drink ? (tin ? 0.3 : 0.42) : soft ? 0.3 : 0.5,
+        metalness: tin ? 0.35 : 0,
+        clearcoat: soft ? 0.35 : 0,
+        clearcoatRoughness: 0.3,
       });
+    tex.wrapS = drink ? T.RepeatWrapping : T.ClampToEdgeWrapping;
     const geom = drink
-      ? new T.CylinderGeometry(
-          w / 2,
-          w / 2,
-          can ? h : 0.157,
-          16,
-          1,
-          true,
-          Math.PI,
-        )
-      : new T.BoxGeometry(w, h, 0.089, 6, 6, 1);
-    const uv = geom.attributes.uv;
-    if (drink) {
-      for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) * 2 - 0.5);
-      tex.wrapS = T.RepeatWrapping;
-    } else if (i < 12 && i !== 4 && i !== 5) {
-      const v = geom.attributes.position;
-      for (let k = 0; k < v.count; k++)
-        v.setZ(
-          k,
-          v.getZ(k) *
-            (0.08 + 0.94 * Math.cos(18 * v.getX(k)) * Math.cos(13 * v.getY(k))),
-        );
-      geom.computeVertexNormals();
-    }
+      ? shape("l" + type, () => label(w, tin ? h : 0.157, tin, type))
+      : soft
+        ? shape("bag" + (i % 3), () => bag(w, h, i % 3))
+        : shape("box", () => carton(w, h, 0.089));
     const m = new T.InstancedMesh(geom, mat, list.length);
     m.userData.keep = 1;
     m.name = name(i);
     G.add(m);
+    let body = null;
+    if (drink) {
+      const liquid =
+          type === "water" || i === 26 ? "#bfe0ea" : sport || i === 29 ? col : "#2a150e",
+        cap = sport ? "#fc7116" : type === "water" ? blue : col;
+      body = new T.InstancedMesh(tin ? canShape(w, h) : bottle(w, liquid, cap, type), tin ? metal : plastic, list.length);
+      body.userData.keep = 1;
+      G.add(body);
+    }
     const o = new T.Object3D();
     list.forEach((unit, j) => {
       const { x, y, z, ry } = unit;
-      Object.assign(unit, {
-        mesh: m,
-        j,
-        first: parts.length,
-        count: drink ? (can ? 2 : 4) : 0,
-      });
-      o.position.set(x, y + (drink && !can ? 0.117 : h / 2), z);
-      o.rotation.y = ry;
+      Object.assign(unit, { mesh: m, body, j });
+      o.position.set(x, y + (drink && !tin ? 0.117 : h / 2), z);
+      // nobody lines them up perfectly
+      const n = Math.sin(x * 91.7 + z * 57.3 + y * 33.1) * 43758.5,
+        k = n - Math.floor(n) - 0.5;
+      o.rotation.set(0, ry + k * (drink ? 0.22 : 0.09), soft ? k * 0.05 : 0);
       o.updateMatrix();
       m.setMatrixAt(j, o.matrix);
-      if (!drink) return;
-      if (can) {
-        round(steel, x, y, z, w * 0.49, 0.009);
-        round(steel, x, y + h, z, w * 0.49, 0.009);
-        return;
-      }
-      const body =
-        type === "water" || i === 26
-          ? "#a2d1e1"
-          : sport || i === 29
-            ? col
-            : "#391f16";
-      round(body, x, y, z, w * 0.486, 0.219);
-      round(body, x, y + 0.219, z, 0.038, 0.029);
-      round(body, x, y + 0.248, z, 0.024, 0.028);
-      round(
-        sport ? "#fc7116" : type === "water" ? blue : col,
-        x,
-        y + 0.276,
-        z,
-        sport ? 0.031 : 0.026,
-        0.026,
-      );
+      if (!body) return;
+      o.position.y = y;
+      o.updateMatrix();
+      body.setMatrixAt(j, o.matrix);
     });
   }
-  function round(color, x, y, z, radius, h) {
-    // Bottle shoulders, caps and rims are instanced separately from printed labels.
-    parts.push([color, x, y, z, radius, h]);
-  }
-  const caps = new T.InstancedMesh(
-    new T.CylinderGeometry(1, 1, 1, 10),
-    new T.MeshStandardMaterial({ emissive: 0x181818 }),
-    parts.length,
-  );
-  caps.userData.keep = 1;
-  G.add(caps);
-  const o = new T.Object3D();
-  parts.forEach(([c, x, y, z, r, h], j) => {
-    o.position.set(x, y + h / 2, z);
-    o.scale.set(r, h, r);
-    o.updateMatrix();
-    caps.setMatrixAt(j, o.matrix);
-    caps.setColorAt(j, new T.Color(c));
-  });
-  return shopping(G, doors, shelves, stock, caps);
+  priceTags(G, tags, items, picture);
+  return shopping(G, doors, shelves, stock);
 }
 // Each page load is a fresh game session. Transactions use integer cents only.
-function shopping(G, doors, shelves, stock, caps) {
+function shopping(G, doors, shelves, stock) {
   const panel = document.createElement("aside");
   panel.id = "bay-store";
   panel.hidden = true;
@@ -607,7 +604,7 @@ function shopping(G, doors, shelves, stock, caps) {
     }
     unit.original = [];
     update(unit.mesh, unit.j);
-    for (let j = 0; j < unit.count; j++) update(caps, unit.first + j);
+    if (unit.body) update(unit.body, unit.j);
   };
   let uNow = 0,
     vNow = 0;
