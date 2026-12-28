@@ -40,10 +40,23 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  // painted ground: the paint says what is there, the texture says what it looks like up close
  const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,a,c,nz]=await Promise.all([get('grass_c',1),get('asph_c',1),get('conc_c',1),get('noise')]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{gT:{value:g},aT:{value:a},cT:{value:c},nz:{value:nz},gM:v('grass'),aM:v('asph'),cM:v('conc')});
    s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
-   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz;uniform vec3 gM,aM,cM;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz;uniform vec3 gM,aM,cM;float sM=0.,sF=0.;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
  float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
- q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);q=mix(q,c*vec3(1.42,1.34,1.2)*mix(vec3(1.),texture2D(aT,w/1.7).rgb/aM,.5)*(.8+.4*a)*(1.-.35*texture2D(nz,w/12.).b),as);q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));diffuseColor.rgb=q;}`)};m.customProgramCacheKey=()=>'gnd';m.needsUpdate=true};
+ q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);q=mix(q,c*vec3(1.42,1.34,1.2)*mix(vec3(1.),texture2D(aT,w/1.7).rgb/aM,.5)*(.8+.4*a)*(1.-.35*texture2D(nz,w/12.).b),as);q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));
+ sM=(1.-gr)*(1.-as)*smoothstep(.30,.42,sat)*smoothstep(.3,.42,mx);sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition));if(sM>.01)q=mix(q,c*(.84+.32*b)*mix(1.,.80+.40*texture2D(nz,w*5.3).b,sF),sM);
+ // poured concrete is cut into squares
+ float cj=(1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(14.,46.,distance(vGw,cameraPosition)));if(cj>.01){vec2 j=abs(fract(w/2.4)-.5)*2.4;float l=1.-smoothstep(.006,.016,min(1.2-j.x,1.2-j.y));vec2 id=floor(w/2.4);q*=1.-cj*(.34*l+.07*(fract(sin(dot(id,vec2(12.98,78.2)))*43758.5)-.5));}diffuseColor.rgb=q;}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(sM*sF>.01)normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*sM),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>'gnd';m.needsUpdate=true};
+ // sand: wind ripples, grains and scuffs up close, dark and shiny where the water has just been
+ const SAND=`float sH(vec2 w,float f){vec2 k=w+vec2(texture2D(nz,w/7.).r,texture2D(nz,w/7.+.4).g)*.9;float r=sin(k.x*24.+k.y*9.)*.5+.5;return (r*r*.012*(.35+texture2D(nz,w/11.).r)+texture2D(nz,w*.9).r*.030+texture2D(nz,w*3.7).g*.006)*f;}
+ vec3 sG(vec2 w,float f){float e=.012,h=sH(w,f);return vec3(h-sH(w+vec2(e,0.),f),0.,h-sH(w+vec2(0.,e),f))/e;}
+ float wetAt(vec3 g){return 1.-smoothstep(.16,.42,g.y+.10*texture2D(nz,g.xz/3.).r+.03*sin(g.x*.9+g.z*.7));}
+`;
+ const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const nz=await get('noise');m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
+   s.fragmentShader='varying vec3 vGw;uniform sampler2D nz;uniform float ry;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition)),sW=wetAt(vGw-vec3(0.,ry,0.));diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.47,.43),sW);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.28,sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>'sand';m.needsUpdate=true};
  // leaves: lit as one soft crown, not a pile of cards
  const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
    s.vertexShader='uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -53,20 +66,30 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE).replace('#include <color_fragment>',`#include <color_fragment>
  // midsummer green: no yellow or brown left in the leaves
  diffuseColor.r=min(diffuseColor.r,diffuseColor.g*.74);diffuseColor.b=min(diffuseColor.b,diffuseColor.g*.5);`)};m.customProgramCacheKey=()=>'leaf';m.needsUpdate=true};
+ const ROOM=`vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition);vec2 a=dFdx(vM),b=dFdy(vM);float dt=a.x*b.y-a.y*b.x;if(abs(dt)>1e-9){vec3 TT=normalize((X*b.y-Y*a.y)/dt),BB=normalize((Y*a.x-X*b.x)/dt),NN=cross(TT,BB),V=normalize(-vViewPosition);if(dot(NN,V)>0.)NN=-NN;vec3 rd=vec3(dot(V,TT),dot(V,BB),0.);rd.z=abs(dot(V,NN));
+   vec3 S=vec3(4.2,2.7,4.+1.5*h);vec2 cell=floor(vM/S.xy);vec3 p0=vec3(fract(vM/S.xy)*S.xy,0.),tm=(max(sign(rd),0.)*S-p0)/(abs(rd)+1e-5)*sign(rd+1e-6);float tz=S.z/max(rd.z,.02),t0=min(min(abs(tm.x),abs(tm.y)),tz);vec3 H=p0+rd*t0;vec3 wall=mix(vec3(.62,.58,.52),vec3(.44,.50,.52),h),k;
+   if(t0==tz){k=wall;vec2 q=abs(H.xy-vec2(2.1,1.55));if(max(q.x/.7,q.y/.42)<1.)k=mix(vec3(.16,.2,.24),vec3(.5,.36,.22),fract(h*7.));if(H.y<.85&&abs(H.x-2.)<1.15)k=mix(vec3(.24,.25,.28),vec3(.36,.24,.17),fract(h*3.));}else if(abs(tm.y)<=abs(tm.x))k=rd.y>0.?vec3(.72,.71,.68):vec3(.30,.19,.11);else k=wall*.8;
+   k*=mix(1.,.28,smoothstep(0.,S.z,H.z));`;
+ // plain house glass gets the same rooms
+ const pane=m=>{if(m.userData.sk||m.isShaderMaterial)return;m.userData.sk=1;m.onBeforeCompile=s=>{s.uniforms.tile={value:1};metres(s);s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vO=position;');s.fragmentShader='varying vec2 vM;varying vec3 vO;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ {float h=fract(sin(dot(floor(vO.xz*.25),vec2(12.98,78.2)))*43758.5),c=0.;vec3 room=vec3(0.);${ROOM}room=k*.2;}totalEmissiveRadiance+=room*(1.-pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.))*(1.-smoothstep(60.,160.,length(vViewPosition)));}`)};m.customProgramCacheKey=()=>'pane';m.needsUpdate=true};
  // house trim, glass, stone and doors in one mesh: attribute mt says which is which (0 paint, 1 glass, 2 stone, 3 metal, 4 concrete)
  const detail=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[st,sn,cn]=await Promise.all([get('stone_c',1),get('stone_n'),get('conc_c',1)]);m.map=st;m.normalMap=sn;m.roughness=.55;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tile:{value:1.6},cT:{value:cn}});metres(s);s.vertexShader='attribute float mt;varying float vT;varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  vT=mt;vO=position;
  #ifdef USE_INSTANCING
   vO+=instanceMatrix[3].xyz*.31;
  #endif`);
-   s.fragmentShader='varying float vT;varying vec3 vO;varying vec2 vM;uniform sampler2D cT;\n'+s.fragmentShader.replace('#include <map_fragment>',`vec4 sC=texture2D(map,vMapUv);bool isG=abs(vT-1.)<.3,isS=abs(vT-2.)<.3,isM=abs(vT-3.)<.3;if(isS)diffuseColor.rgb=sC.rgb;`).replace('#include <color_fragment>',`#ifdef USE_COLOR
+   s.fragmentShader='varying float vT;varying vec3 vO;varying vec2 vM;uniform sampler2D cT;vec3 room=vec3(0.);\n'+s.fragmentShader.replace('#include <map_fragment>',`vec4 sC=texture2D(map,vMapUv);bool isG=abs(vT-1.)<.3,isS=abs(vT-2.)<.3,isM=abs(vT-3.)<.3;if(isS)diffuseColor.rgb=sC.rgb;`).replace('#include <color_fragment>',`#ifdef USE_COLOR
  if(!isS)diffuseColor.rgb*=vColor;
  #endif
  if(abs(vT-4.)<.3)diffuseColor.rgb*=texture2D(cT,vM/3.).rgb*2.3;
- if(isG){vec2 q=floor(vO.xz*.45+vO.yy*.33);float h=fract(sin(dot(q,vec2(12.98,78.2)))*43758.5);float c=smoothstep(.42,.5,abs(fract(vM.x*.42+h)-.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.59,.54),max(c,step(.72,h)*step(.12,fract(vM.y*13.)))*step(.3,h)*.8);}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=isG?.04:isM?.35:isS?.95:abs(vT-4.)<.3?.92:roughness;').replace('#include <metalnessmap_fragment>','float metalnessFactor=isG?.55:isM?.7:0.;').replace('#include <normal_fragment_maps>',`if(isS){
+ if(isG){vec2 q=floor(vO.xz*.45+vO.yy*.33);float h=fract(sin(dot(q,vec2(12.98,78.2)))*43758.5);float c=smoothstep(.42,.5,abs(fract(vM.x*.42+h)-.5));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.60,.59,.54),max(c,step(.72,h)*step(.12,fract(vM.y*13.)))*step(.3,h)*.8);
+  // a room behind the pane, worked out from where you stand: walls, floor, ceiling, and a few things in it
+${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ if(isG)totalEmissiveRadiance+=room*(1.-pow(1.-abs(dot(normal,normalize(vViewPosition))),3.))*(1.-smoothstep(60.,160.,length(vViewPosition)));`).replace('#include <roughnessmap_fragment>','float roughnessFactor=isG?.04:isM?.35:isS?.95:abs(vT-4.)<.3?.92:roughness;').replace('#include <metalnessmap_fragment>','float metalnessFactor=isG?.55:isM?.7:0.;').replace('#include <normal_fragment_maps>',`if(isS){
  #include <normal_fragment_maps>
  }else if(isG)normal=normalize(normal+.012*vec3(sin(vM.x*3.+vO.y),sin(vM.y*2.6+vO.x),0.));`)};m.customProgramCacheKey=()=>'det';m.needsUpdate=true};
- L.dress=()=>{const J=[],seen=new Set();for(const mats of world.mats||[])for(const k in mats)if(!mats[k].name)mats[k].name=k;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(seen.has(m))continue;seen.add(m);const n=m.name;if(n==='ground')J.push(ground(m));else if(n==='leaf')J.push(leaf(m));else if(n==='detail')J.push(detail(m));else if(S[n])J.push(skin(m));if(/^glass/.test(n)){m.envMapIntensity=1.25;m.roughness=.05}}});return Promise.all(J)};
+ L.dress=()=>{const J=[],seen=new Set();for(const mats of world.mats||[])for(const k in mats)if(!mats[k].name)mats[k].name=k;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(seen.has(m))continue;seen.add(m);const n=m.name;if(n==='ground')J.push(ground(m));else if(n==='leaf')J.push(leaf(m));else if(n==='sand'||n==='shore')J.push(sandy(m));else if(n==='detail')J.push(detail(m));else if(S[n])J.push(skin(m));if(n==='glass')pane(m);if(/^glass/.test(n)){m.envMapIntensity=1.25;m.roughness=.05}}});return Promise.all(J)};
 
  /* sky */
  const SK={uniforms:{sd:{value:sun},time,hz:{value:lin('#bfd6ea').multiplyScalar(1.3)}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:`varying vec3 d;uniform vec3 sd,hz;uniform float time;

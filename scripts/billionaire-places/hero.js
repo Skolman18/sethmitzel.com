@@ -7,7 +7,7 @@ import {stash} from './stash.js';
 const EYE=1.68,ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 export function makeHero({W,root,cam,p,sun}){
  const A=makeActor('p0','#33465e');root.add(A.o);const eye={position:new T.Vector3(),quaternion:new T.Quaternion()},E=new T.Euler(0,0,0,'YXZ'),q=new T.Vector3(),f=new T.Vector3();
- let behind=true,face=0,dist=3.3,pack=null,rod=null,scene=null,held=null,lookP=new T.Vector3(),camP=new T.Vector3(),fresh=true;
+ let swing=0,behind=true,face=0,dist=3.3,pack=null,rod=null,scene=null,held=null,lookP=new T.Vector3(),camP=new T.Vector3(),fresh=true;
  const room=(x,z)=>{for(const r of W.rooms||[]){const a=x-r.x,b=z-r.z,c=Math.cos(r.ry),s=Math.sin(r.ry),u=a*c-b*s,v=a*s+b*c;if(Math.abs(u)<r.W/2&&Math.abs(v)<9)return{r,u,v}}return null},world=(r,u,v)=>{const c=Math.cos(r.ry),s=Math.sin(r.ry);return[r.x+u*c+v*s,r.z-u*s+v*c]};
  // can the camera be at x,z when he is in room h (or outside)
  const open=(x,z,h)=>{const g=room(x,z);if(g){if(!h||h.r!==g.r)return Math.abs(g.u)<1&&Math.abs(g.v)>7.6;return Math.abs(g.u)<g.r.W/2-.5&&(Math.abs(g.v)<8.45||Math.abs(g.u)<1)}return!W.solid(x,z)};
@@ -36,9 +36,9 @@ export function makeHero({W,root,cam,p,sun}){
   // d: how far he moved this frame, w: which way he went (null: standing), F: the fishing game
   step(dt,yaw,pitch,d,w,F,drag){const v=d/Math.max(dt,.001),fish=F&&F.pole,busy=F&&F.active;if(busy||fish&&v<.2&&!drag)face=turn(face,yaw,Math.min(1,dt*7));else if(w!=null&&v>.15)face=turn(face,w,Math.min(1,dt*11));
    // the pole: both hands on the grip, tip up and ahead. Put away, it rides on the pack
-   if(fish){A.grab('R',new T.Vector3(-.235,1.31,.40),9,new T.Vector3(.1,.15,1));A.grab('L',F.state==='held'?new T.Vector3(.2,1.5,.5):new T.Vector3(-.13,1.27,.53),8)}else if(A.reach.R.to&&!scene){A.grab('R',null);A.grab('L',null)}
-   if(F){if(F.packed&&!rod){packOn();rod=F.clone();rod.visible=true;rod.position.set(-.13,1.02,-.30);rod.rotation.set(-1.45,0,.05);A.back.add(rod)}else if(!F.packed&&rod){A.back.remove(rod);rod=null}}
+   if(fish){A.grab('R',new T.Vector3(-.235,1.31,.40),9,new T.Vector3(.1,.15,1));A.grab('L',F.state==='held'?new T.Vector3(.08,1.37,.50):new T.Vector3(-.13,1.27,.53),8)}else if(A.reach.R.to&&!scene){A.grab('R',null);A.grab('L',null)}
+   if(F){if(F.packed&&!rod){packOn();rod=F.clone();rod.visible=true;rod.position.set(-.15,1.0,-.27);rod.rotation.set(1.47,0,.05);A.back.add(rod)}else if(!F.packed&&rod){A.back.remove(rod);rod=null}}
    body(dt,v);E.set(Math.max(-.5,Math.min(.5,pitch)),face,0);eye.quaternion.setFromEuler(E);eye.position.set(p.x,p.y+EYE-.02+root.position.y,p.z);
    if(!behind){A.o.visible=false;return false}
-   const h=room(p.x,p.z),pt=Math.max(-1.15,Math.min(.55,pitch-.13)),want=(cam.aspect<1?3.9:h?2.75:3.4)+Math.min(1.6,v*.12),up=root.position.y;E.set(pt,yaw,0);cam.quaternion.setFromEuler(E);f.set(0,0,-1).applyQuaternion(cam.quaternion);const sx=Math.cos(yaw)*.38,sz=-Math.sin(yaw)*.38;let fx=p.x+sx,fz=p.z+sz;if(!open(fx,fz,h)){fx=p.x;fz=p.z}const fy=p.y+1.52;let r=.25;while(r<want){const n=r+.12,x=fx-f.x*n,y=fy-f.y*n,z=fz-f.z*n;if(!open(x,z,h)||y<p.y+.22||h&&room(x,z)&&y>p.y+h.r.H-.95)break;r=n}
+   const h=room(p.x,p.z),pt=Math.max(-1.15,Math.min(.55,pitch-.13)),want=(cam.aspect<1?3.9:h?2.75:3.4)+Math.min(1.6,v*.12),up=root.position.y,cy=yaw+(swing+=((F&&F.state==='held'?2.65:0)-swing)*Math.min(1,dt*3.2)),near=Math.abs(swing)/2.65;E.set(pt*(1-near*.7),cy,0);cam.quaternion.setFromEuler(E);f.set(0,0,-1).applyQuaternion(cam.quaternion);const sx=Math.cos(cy)*.38,sz=-Math.sin(cy)*.38;let fx=p.x+sx,fz=p.z+sz;if(!open(fx,fz,h)){fx=p.x;fz=p.z}const fy=p.y+1.52;let r=.25;while(r<want-near*1.1){const n=r+.12,x=fx-f.x*n,y=fy-f.y*n,z=fz-f.z*n;if(!open(x,z,h)||y<p.y+.22||h&&room(x,z)&&y>p.y+h.r.H-.95)break;r=n}
    dist+=(r-dist)*Math.min(1,fresh?1:dt*(r<dist?14:3.2));dist=Math.min(dist,r+.02);fresh=false;cam.position.set(fx-f.x*dist,fy-f.y*dist+up,fz-f.z*dist);if(cam.near!==.12){cam.near=.12;cam.updateProjectionMatrix()}cam.updateMatrixWorld();A.o.visible=dist>.75;return true}}}
