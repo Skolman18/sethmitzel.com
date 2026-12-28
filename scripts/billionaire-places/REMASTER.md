@@ -74,3 +74,6 @@ Read this first when picking the work up again.
 
 ## v79: the person you play
 He is now his own character (`bay2/look/hero/README.md`), 53,000 triangles, loaded beside people.bin; if hero.bin is missing the old body p0 stands in. The backpack straps in `actor.js` are cut for the hoodie. Counting the cars moved into the warm-up, so the first step no longer waits for it.
+
+## v80: shelves never wait
+Work cut into slices waits a whole frame per slice, so on a slow device the shelf filling of v77 took minutes and nothing showed until the end. Now each product shows as soon as it is placed, slices are long when someone is in the room (`near` in `market.js`, `hurry` in `roomlight.js`), downloads and pictures are tried again, and one missing picture only takes that product off the shelf. Test new loading work at real speed on a slow page, not only with the clock stepped by hand.
