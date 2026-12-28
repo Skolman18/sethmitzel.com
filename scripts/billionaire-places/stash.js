@@ -6,7 +6,7 @@ export const stash={cash:10000,log:{},fish:[],food:[],left:[],pack:()=>null,tack
 let KIND={},tab='fish',view='all';
 const lbs=v=>(v<10?v.toFixed(1):Math.round(v))+' lb',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 // q: {name, img (an address, or a function that makes the picture), note}
-export const addFood=q=>{const o=stash.food.find(f=>f.name===q.name);o?o.n++:stash.food.push({...q,n:1});refresh()};
+export const addFood=q=>{const o=stash.food.find(f=>f.name===q.name);o?o.n++:stash.food.push({...q,n:1});refresh();return o||stash.food.at(-1)};
 export const addFish=(k,i,lb)=>{const o=stash.log[k]||{c:0,i:0,lb:0};stash.log[k]={c:o.c+1,i:Math.max(o.i,i),lb:Math.max(o.lb,lb)};stash.fish.unshift({k,i,lb,d:Date.now()});refresh();return o};
 export const leavePack=()=>{stash.left=stash.food;stash.food=[];refresh()};
 export const takePack=()=>{for(const q of stash.food){const o=stash.left.find(f=>f.name===q.name&&!f.open&&!q.open&&f.remaining===f.pack&&q.remaining===q.pack);o?o.n+=q.n:stash.left.push(q)}stash.food=stash.left;stash.left=[];refresh()};
