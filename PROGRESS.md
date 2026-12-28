@@ -13,7 +13,7 @@
 
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
-| [T-008](.tasks/T-008.md) | Sibley Bay: see inside broken windows, military scope, blood, people never black | intermediate |  |
+| [T-008](.tasks/T-008.md) | Sibley Bay: see inside broken windows, military scope, blood, people never black | intermediate | efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed |
 
 ## Ready
 
