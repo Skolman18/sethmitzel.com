@@ -78,7 +78,7 @@ window.stockRooms = (() => {
     atlas.anisotropy = 4;
     return atlas;
   }
-  return (T, root, room, sign) => {
+  return (T, root, room, sign, layout) => {
     const deli = room.theme === "subs",
       fish = room.theme === "fish",
       pub = room.id === "old10",
@@ -210,8 +210,13 @@ window.stockRooms = (() => {
           round(red, px, y + 0.16, z + 0.308, 0.052, 0.013);
           round(white, px, y + 0.17, z + 0.308, 0.005, 0.083);
         } else {
-          round(white, px, y, pz, 0.143, 0.02);
-          round("#ded7c9", px, y + 0.02, pz, 0.122, 0.004);
+          if (pub) {
+            box(black, px, y, pz, 0.29, 0.02, 0.234);
+            add("liner", white, px, y + 0.02, pz, 0.28, 0.004, 0.224);
+          } else {
+            round(white, px, y, pz, 0.143, 0.02);
+            round("#ded7c9", px, y + 0.02, pz, 0.122, 0.004);
+          }
           if (pub) {
             for (const [c, dy, h] of [
               ["#c98638", 0, 0.033],
@@ -262,6 +267,7 @@ window.stockRooms = (() => {
         }
       }
     }
+    if (pub) window.old10({ ...layout, T, root, box, round, bottle, panel, gameScreen, sign });
     (room.settings || []).forEach(([x, z], i) => place(x, z, i));
     if (deli) {
       box(black, -9.72, 2.126, -7.03, 5.72, 1.42, 0.08);
@@ -497,7 +503,7 @@ window.stockRooms = (() => {
     if (fish)
       for (const x of [-19.5, -5.5])
         panel(x, 3.94, -7.68, 3.36, 1.77, gameScreen);
-    if (fish || pub) {
+    if (fish) {
       const start = -room.W / 2 + 1.4;
       for (let k = 0; k < 8; k++) {
         const x = start + k * 0.167;
@@ -529,69 +535,6 @@ window.stockRooms = (() => {
             j,
           );
       }
-      if (pub) {
-        for (const z of [-4.4, 1.2, 6.2]) {
-          box(black, -16.49, 2.16, z, 0.13, 1.61, 2.76);
-          panel(-16.4, 2.965, z, 2.64, 1.49, gameScreen, Math.PI / 2);
-        }
-        label(
-          "OLD 10   •   BAR & GRILL",
-          -8.75,
-          3.68,
-          -7.82,
-          8.4,
-          0.85,
-          "#211f1d",
-          "#ffe4aa",
-        );
-        label(
-          "BISMARCK    /    MANDAN",
-          8.5,
-          3.61,
-          -8.53,
-          6.7,
-          0.52,
-          "#822c27",
-        );
-        label(
-          "BURGERS     •     WINGS     •     PIZZA",
-          8.5,
-          2.8,
-          -8.52,
-          8,
-          0.61,
-          "#282627",
-        );
-        for (const x of [-14, -9, -4]) {
-          box("#50271a", x, 0, -8.02, 0.15, 4.23, 0.29);
-          box("#d89f57", x, 0.99, -7.91, 0.023, 2.24, 0.03);
-        }
-        for (const z of [-5.4, 0, 5.4]) {
-          box("#492c22", 16.48, 1.73, z, 0.15, 1.96, 3.76);
-          label(
-            "OLD 10",
-            16.39,
-            2.85,
-            z,
-            3.39,
-            1.04,
-            black,
-            white,
-            -Math.PI / 2,
-          );
-          label(
-            "BAR & GRILL",
-            16.39,
-            2.11,
-            z,
-            3.39,
-            0.45,
-            "#862023",
-            white,
-            -Math.PI / 2,
-          );
-        }
-      }
     }
     const transform = new T.Object3D(),
       color = new T.Color();
@@ -621,6 +564,20 @@ window.stockRooms = (() => {
         emissive: white,
         emissiveIntensity: 0.035,
       });
+      if (kind === "liner") {
+        const paper = document.createElement("canvas");
+        paper.width = 160;
+        paper.height = 128;
+        const ctx = paper.getContext("2d");
+        for (let i = 0; i < 10; i++)
+          for (let j = 0; j < 8; j++) {
+            ctx.fillStyle = (i + j) % 2 ? "#141414" : "#fff";
+            ctx.fillRect(i * 16, j * 16, 16, 16);
+          }
+        mat.map = new T.CanvasTexture(paper);
+        mat.map.colorSpace = T.SRGBColorSpace;
+        mat.map.anisotropy = 4;
+      }
       if (wrapped) {
         mat.map = packaging(T);
         mat.emissiveMap = mat.map;
