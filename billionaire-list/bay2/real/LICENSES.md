@@ -26,3 +26,7 @@ Changed here: logos removed from the shirts, shirt folds added, shorts cut from 
 Worked out by our own tracer (`scripts/billionaire-places/bay2/look/rooms.c`, `rooms.py`). Nothing from outside.
 
 Nothing in this folder was paid for, and nothing needs a subscription or a key.
+
+## Walk-in cooler
+
+The three shelf textures are JPEG encodings of the owner's supplied package reference photos. The 24 retail product photos in cooler.bin come from Kroger. The archive header lists the source URL for each photograph. Packaging, photography and marks belong to their respective owners. No separate redistribution license is claimed. The game builds the shelf and package geometry from measurements and photo coordinates.
