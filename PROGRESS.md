@@ -9,12 +9,11 @@
 | [T-001](.tasks/T-001.md) | Shared workflow for several AI tools | advanced | 100338f07553 · 2026-12-28T17:24Z · file check passed (19 files), sibley bay build passed, workflow tests 13 passed |
 | [T-007](.tasks/T-007.md) | Sibley Bay: mini game menu and free roam shooting mode | intermediate | c4c53e57a162 · 2026-12-28T19:05Z · file check passed (16 files), sibley bay build passed |
 | [T-008](.tasks/T-008.md) | Sibley Bay: see inside broken windows, military scope, blood, people never black | intermediate | efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed |
+| [T-009](.tasks/T-009.md) | Sibley Bay gun game: guns that look and feel powerful | advanced | 981c8cc20a8f · 2026-12-28T20:31Z · file check passed (23 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-009](.tasks/T-009.md) | Sibley Bay gun game: guns that look and feel powerful | advanced | 981c8cc20a8f · 2026-12-28T20:31Z · file check passed (23 files), sibley bay build passed |
+None.
 
 ## Ready
 
