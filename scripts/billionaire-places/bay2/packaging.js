@@ -1,3 +1,4 @@
+import {subInfo} from "./sandwich.js";
 import { beerAt, beerIcon, beerModel, packSize, drinkSize } from "./beer.js";
 import { baitBox, baitThumbnail, showBait } from "./bait.js";
 import * as T from "three";
@@ -482,6 +483,7 @@ export function trimShape(kind, fine = false) {
     .scale(1, 1, kind === "tab" ? 1.6 : 1);
 }
 export function foodInfo(id) {
+ if(id<0)return subInfo(id);
   if (beerAt(id)) return drinkSize(id);
   if (isSnack(id))
     return { w: snacks[id][0], d: snacks[id][2], h: height(id), drink: false };
