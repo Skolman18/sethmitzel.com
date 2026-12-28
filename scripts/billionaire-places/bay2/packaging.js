@@ -2,6 +2,7 @@ import {subInfo} from "./sandwich.js";
 import { beerAt, beerIcon, beerModel, packSize, drinkSize } from "./beer.js";
 import { baitBox, baitThumbnail, showBait } from "./bait.js";
 import * as T from "three";
+import { LITE } from "../lite.js";
 // Unmodified retail product shots and source URLs in one length-prefixed archive.
 // The coordinates below select the package inside each shot, in original pixels.
 const maps = new Map(),
@@ -33,7 +34,18 @@ export function loadPackages() {
         image = await picture("real/" + key + ".jpg").catch((e) => console.warn(key, e));
       if (!image) return;
       sources.set(key, image.src);
-      const texture = new T.Texture(image);
+      // these photos are far bigger than a shelf needs (one is 7,300 dots wide)
+      const k = Math.min(1, (LITE.on ? 2048 : 4096) / Math.max(image.width, image.height));
+      let pic = image;
+      if (k < 1) {
+        pic = document.createElement("canvas");
+        pic.width = Math.round(image.width * k);
+        pic.height = Math.round(image.height * k);
+        const x = pic.getContext("2d");
+        x.imageSmoothingQuality = "high";
+        x.drawImage(image, 0, 0, pic.width, pic.height);
+      }
+      const texture = new T.Texture(pic);
       texture.colorSpace = T.SRGBColorSpace;
       texture.needsUpdate = true;
       maps.set(key, texture);
