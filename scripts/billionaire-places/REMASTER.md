@@ -89,3 +89,13 @@ Work cut into slices waits a whole frame per slice, so on a slow device the shel
 - Storefronts have two panes, one for near and one for far. The one not shown has `material.visible=false`; shots must skip it.
 - Blood is a short spray and a stain on the ground. No wounds.
 - `pics.js`: pictures that must not be missing are asked for again. People wear a plain stand-in until theirs arrive. On a filtered work network they had failed once and stayed black.
+
+## v84: the gun wave (Dec 28, 2026)
+
+Plan, rules and sources: `gun/GAME.md`, `gun/ARCHITECTURE.md`, `gun/NOTES.md`.
+- Both guns remodelled in Blender with a moving slide, bolt and trigger, worn edges and real reflections (`real/guns.bin`, 785 KB, loaded only when the game starts).
+- The player's own hands close around each grip, in both views. Through his eyes the same body is hung from the camera with the head left out (`bare` in `actor.js`).
+- Springs for recoil, view climb that comes back, flash, smoke, tracers, brass that bounces, and a different hit for metal, ground, wall, wood, water and people. Handgun: right-click or Z aims down the sights.
+- New sound: layered shots with an echo off the bay, bolt, brass, and hits that arrive late from far away.
+- People near a shot run (16, or 6 on lighter computers and phones) and can be hit while running.
+- A shot went from 50 to 75 ms down to about 6 (`gun/ray.js`).
