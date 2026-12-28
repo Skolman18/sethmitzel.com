@@ -1,6 +1,7 @@
 import * as T from 'three';
 import MEAN from './means.json';
 import {LITE} from '../../lite.js';
+import {fetchPic} from '../../pics.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
@@ -12,8 +13,8 @@ const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col
  wood:['cedar',1.8,{col:'#7b5a43',n:.8,r:.7}],conc:['conc',3,{n:.6,r:.92,mac:.3}],conc2:['conc',3,{n:.6,r:.92,mac:.4}],roof:['conc',4,{n:.4,r:.95,mac:.4}],lawn:['grass',3,{col:'own',n:.6,r:1,mac:1}],hedge:['grass',1.1,{col:'#4d6330',n:1.6,r:1,mac:.6}],white:['siding',3,{n:.35,r:.6}],dockc:['conc',3,{n:.6,r:.9,mac:.3}]};
 const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0');
 export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
- const L={},base='real/tex/',ld=new T.TextureLoader(),A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
- const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=ld.loadAsync(base+n+'.webp').then(t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
+ const L={},base='real/tex/',A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
+ const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=fetchPic(base+n+'.webp').then(im=>{const t=new T.Texture(im);t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
  const time={value:0};
  // map a texture at true size on any flat-sided shape, however it is turned or stretched
  const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>

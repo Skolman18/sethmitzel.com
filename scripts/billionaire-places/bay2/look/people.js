@@ -1,6 +1,9 @@
 import {lods} from '../lod.js';
 import * as T from 'three';
 import {light} from './roomlight.js';
+import {steady} from '../../pics.js';
+// until someone's picture is there (or if it never comes): plain skin, shirt, trousers, hair, shoes and eyes instead of black
+let STAND=null;const standIn=c=>{if(!STAND){const mk=f=>{const c=document.createElement('canvas');c.width=c.height=64;f(c.getContext('2d'));return c};STAND=[mk(x=>{for(const[a,b,w,h,s]of[[0,0,32,32,'#c39a80'],[32,0,32,25,'rgba(208,206,202,.66)'],[32,25,32,7,'#2b3444'],[0,32,32,32,'#211b18'],[32,32,16,16,'#4a4d52'],[48,32,16,16,'#d9d4cc'],[48,48,16,16,'rgba(16,16,16,.3)']]){x.fillStyle=s;x.fillRect(a,b,w,h)}}),mk(x=>{x.fillStyle='rgb(128,128,255)';x.fillRect(0,0,64,64)})]}return STAND[c?0:1]};
 // The people of the bay. Bodies, clothes and pictures come from people.py, their motion from clips.py (real captured motion).
 // Everyone keeps the place, turn and shirt color they were given. Close by they are full bodies that breathe, blink, shift
 // their weight, talk or work the till; further out a light still copy stands in the very same spot. The still copy also throws the shadow.
@@ -88,7 +91,7 @@ function skeleton(w,H,q,hip){const B=H.bones,n=B.length,F=H.n,out=new Float32Arr
 function still(g,w,H,row){const h=new T.BufferGeometry(),p=g.attributes.position,n=g.attributes.normal,I=g.attributes.bi.array,W=g.attributes.bw.array,A=new Float32Array(p.count*3),N=new Float32Array(p.count*3),R=w.bones.raw,b0=row*H.bones.length*12;
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=n.getX(i),b=n.getY(i),c=n.getZ(i);for(let k=0;k<4;k++){const s=W[i*4+k]/255;if(!s)continue;const o=b0+I[i*4+k]*12;for(let r=0;r<3;r++){const e=o+r*4;A[i*3+r]+=s*(R[e]*x+R[e+1]*y+R[e+2]*z+R[e+3]);N[i*3+r]+=s*(R[e]*a+R[e+1]*b+R[e+2]*c)}}}
  h.setAttribute('position',new T.BufferAttribute(A,3));h.setAttribute('normal',new T.BufferAttribute(N,3));h.setAttribute('uv',g.attributes.uv);h.setIndex(g.index);h.computeBoundingSphere();return h}
-export const loadPeople=async(base,root)=>{const V='?v=64',hero=fetch(base+'people/hero.bin'+V).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),b=await(await fetch(base+'people/people.bin'+V)).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,C=Object.fromEntries(H.clips.map(c=>[c[0],c])),L=new T.TextureLoader(),pic=(f,c)=>{const t=L.load(base+'people/'+f+'.webp'+V);t.flipY=false;t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace;return t};
+export const loadPeople=async(base,root)=>{const V='?v=64',hero=fetch(base+'people/hero.bin'+V).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null),b=await(await fetch(base+'people/people.bin'+V)).arrayBuffer(),n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,C=Object.fromEntries(H.clips.map(c=>[c[0],c])),pic=(f,c)=>steady(base+'people/'+f+'.webp'+V,standIn(c),t=>{t.flipY=false;t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace});
  const q=new Int16Array(b,o+H.q,H.n*H.bones.length*4),hip=new Int16Array(b,o+H.hip,H.n*3);D={C,H,W:{},root,q,hip};
  for(const w of H.who){Object.assign(w,{bones:skeleton(w,H,q,hip),map:pic(w.n,1),nor:pic(w.n+'_n'),g:w.L.map(r=>geo(b,o,r))});w.still=still(w.g[2],w,H,C.idle0[1]);w.till=still(w.g[2],w,H,C.till[1]);w.mats={still:material(w,{still:1}),stillIn:material(w,{still:1,inside:1})};D.W[w.n]=w;w.g.forEach((q,i)=>lods(q,L=>{const b=L.filter(e=>e.err<[.0025,.007,.016][i]).at(-1);if(!b)return;w.g[i]=b.geo;for(const o of pool.values())if(o.geometry===q)o.geometry=b.geo}))}
  // the one you play: his own body, face and clothes (look/hero/), on the same bones
