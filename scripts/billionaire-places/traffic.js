@@ -39,5 +39,5 @@ export function makeTraffic({N,root,at,wake,X9,bin,unbin,blocked}){
    if(c.wait>14&&Math.hypot(e.x-eye.x,e.z-eye.z)>70){rest(e);continue}
    c.u+=c.v*dt;while(c.i<c.S.length-1&&c.S[c.i]<c.u)c.i++;const f=where(c,c.u+1.5),b=where(c,c.u-1.4),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,yaw=Math.atan2(-(f[0]-b[0]),-(f[1]-b[1]));let w=Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw));e.w=dt?w/dt:0;if(Math.abs(e.w)>3)e.w=0;unbin(e);e.x=x;e.z=z;e.yaw=yaw;bin(e);e.vx=-Math.sin(yaw)*c.v;e.vz=-Math.cos(yaw)*c.v;
    const y=at(x,z,e.y);if(y!=null)e.y+=(y+.07-e.y)*Math.min(1,dt*9);if(fr%4===0){const F=at(f[0],f[1],e.y),G=at(b[0],b[1],e.y);if(F!=null&&G!=null)c.tilt=Math.atan2(F-G,2.9)}e.tilt+=((c.tilt||0)-e.tilt)*Math.min(1,dt*5);
-   const r=Math.hypot(x-eye.x,z-eye.z);X9.lite(e.v,r>75);e.v.U.brake.value=want<c.v-.6?1.4:0;X9.pose(e.v,{x:e.x,y:e.y,z:e.z,yaw,st:Math.max(-.5,Math.min(.5,c.v>.5?e.w*3.1/c.v:0)),mv:c.v*dt,tilt:e.tilt,sp:c.v})}};
+   const r=Math.hypot(x-eye.x,z-eye.z);X9.lite(e.v,r>75);e.v.U.brake.value=want<c.v-.6?1.4:0;e.v.U.drv.value=1;X9.pose(e.v,{x:e.x,y:e.y,z:e.z,yaw,st:Math.max(-.5,Math.min(.5,c.v>.5?e.w*3.1/c.v:0)),mv:c.v*dt,tilt:e.tilt,sp:c.v})}};
  return{step,free,out,pool,L}}

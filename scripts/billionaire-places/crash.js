@@ -1,11 +1,12 @@
 import * as T from 'three';
-import {under,carMat} from './bay2/look/models.js';
+import {under,carMat,cabOf,fitCabs} from './bay2/look/models.js';
 import {someone} from './bay2/look/people.js';
 import MORE from './bay2/look/kinds.json';
 // Crashes for the cars you can drive: dents, scratches, broken glass, parts that hang or fall off, flat tires, and the push between two cars.
 // Nothing is saved, so a reload puts every car back as it was.
 // Sizes follow real tests: lasting damage starts near 2 m/s, and a 15 m/s hit on a solid wall crushes the front about half a metre (SAE 2010-01-0069; bounce .03 to .2).
 export const KINDS={truck:{x:.87,f:-1.86,b:1.80,r:.405,l:2.95,w:1.0,m:2400,s:6.1,g:'rig',say:'truck',lamp:[.97,1.02],mir:[1.13,1.2,-.92],hood:[-2.62,-1.23,1.24],dr:[-1.12,-.02,.86,2.84],roof:1.86,tail:'gate'},suv:{x:.84,f:-1.45,b:1.42,r:.365,l:2.42,w:.97,m:2000,s:5.1,g:'rig_suv',say:'SUV',lamp:[.81,.98],mir:[1.05,1.09,-.78],hood:[-2.19,-1.03,1.08],dr:[-.98,.08,1.08,1.99],roof:1.7,tail:'lift'},sedan:{x:.80,f:-1.42,b:1.40,r:.335,l:2.42,w:.94,m:1500,s:5.1,g:'rig_sedan',say:'car',lamp:[.68,.80],mir:[.99,.96,-.70],hood:[-2.16,-.92,.93],dr:[-.92,.12,.98,1.74],roof:1.43,tail:'deck'},...MORE};
+fitCabs(KINDS);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),R=Math.random,rr=(a,b)=>a+R()*(b-a),sm=x=>{x=cl(x);return x*x*(3-2*x)};
 const S=innerWidth<760?512:1024; // scratch sheet for one car, in pixels
 // the sheet holds five views of the car: right side, left side, top, back, front
@@ -23,7 +24,7 @@ export function makeCrash({root,GG,at,solid}){
  const wheelG=GG.wheel.clone().translate(0,-.405,0),dkM=new T.MeshStandardMaterial({color:'#17181a',roughness:.9}),mtM=new T.MeshStandardMaterial({color:'#55585b',roughness:.6,metalness:.6});
  const nil=new T.DataTexture(new Uint8Array(4),1,1);nil.needsUpdate=true;
  // everything drawn for one car. It drives this: g sits on the ground, tip leans in turns
- const make=(n,col)=>{const k=KINDS[n],g=new T.Group(),tip=new T.Group(),U={paint:{value:new T.Color(col)},dm:{value:nil},gs:{value:new T.Vector4()},hole:{value:new T.Vector3(0,0,-1)},brake:{value:0}},m=carMat(U),mesh=new T.Mesh(body(n),m);mesh.castShadow=mesh.receiveShadow=true;tip.add(mesh);g.add(tip,under(k.s));g.userData.move=1;g.rotation.order='YXZ';const W=[];
+ const make=(n,col)=>{const k=KINDS[n],g=new T.Group(),tip=new T.Group(),U={paint:{value:new T.Color(col)},dm:{value:nil},gs:{value:new T.Vector4()},hole:{value:new T.Vector3(0,0,-1)},brake:{value:0},cabU:{value:new T.Vector4(...cabOf(k))},drv:{value:0}},m=carMat(U),mesh=new T.Mesh(body(n),m);mesh.castShadow=mesh.receiveShadow=true;tip.add(mesh);g.add(tip,under(k.s));g.userData.move=1;g.rotation.order='YXZ';const W=[];
   for(const z of[k.f,k.b])for(const s of[-1,1]){const a=new T.Group(),r=new T.Group(),w=new T.Mesh(wheelG,GG.mat);w.castShadow=true;a.position.set(s*k.x,k.r,z);a.scale.setScalar(k.r/.405);r.add(w);a.add(r);g.add(a);W.push({a,r,s,z,front:z<0,flat:0,bend:0,y:k.r})}
   return{n,k,col,g,tip,mesh,U,W,off:new Set(),pan:{},loose:new Set(),crush:0,hits:0,last:{},glass:[0,0,0,0],flats:0,dmg:0,pull:0,roll:0}};
  // far away, one light mesh stands in for the whole car
