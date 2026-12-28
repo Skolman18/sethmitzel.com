@@ -6,7 +6,7 @@ import {stash} from './stash.js';
 // are lists of steps that run one after another while the camera watches from the side.
 const EYE=1.68,ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 export function makeHero({W,root,cam,p,sun}){
- const A=makeActor('p0','#33465e');root.add(A.o);const eye={position:new T.Vector3(),quaternion:new T.Quaternion()},E=new T.Euler(0,0,0,'YXZ'),q=new T.Vector3(),f=new T.Vector3();
+ const A=makeActor('hero','#8f8d8c');root.add(A.o);const eye={position:new T.Vector3(),quaternion:new T.Quaternion()},E=new T.Euler(0,0,0,'YXZ'),q=new T.Vector3(),f=new T.Vector3();
  let swing=0,behind=true,face=0,dist=3.3,pack=null,rod=null,keep=false,scene=null,held=null,lookP=new T.Vector3(),camP=new T.Vector3(),fresh=true;
  const room=(x,z)=>{for(const r of W.rooms||[]){const a=x-r.x,b=z-r.z,c=Math.cos(r.ry),s=Math.sin(r.ry),u=a*c-b*s,v=a*s+b*c;if(Math.abs(u)<r.W/2&&Math.abs(v)<9)return{r,u,v}}return null},world=(r,u,v)=>{const c=Math.cos(r.ry),s=Math.sin(r.ry);return[r.x+u*c+v*s,r.z-u*s+v*c]};
  // can the camera be at x,z when he is in room h (or outside)
