@@ -5,7 +5,8 @@ import {light} from '../bay2/look/roomlight.js';
 const KIND=[['#2c2d30',.60,.0],['#55585f',.34,.92],['#b4b2ac',.26,1],['#1d1e20',.86,0],['#23163f',.05,.9],['#5d6048',.58,.1],['#f1f1ea',.5,0],['#ff3b1a',.45,0],['#020202',1,0]];
 export const glow={value:0};
 let mat=null;const metal=()=>{if(mat)return mat;const m=mat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:1,envMapIntensity:1.5});m.onBeforeCompile=s=>{s.uniforms.gGlow=glow;s.vertexShader='attribute vec4 srf;varying vec4 vS;varying vec3 vO;varying vec3 vON;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vS=srf;vO=position;vON=normal;');
- s.fragmentShader=`varying vec4 vS;varying vec3 vO;varying vec3 vON;uniform float gGlow;
+ s.fragmentShader=`#define CLEAN
+varying vec4 vS;varying vec3 vO;varying vec3 vON;uniform float gGlow;
 float gh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float gn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(gh(i),gh(i+vec3(1,0,0)),f.x),mix(gh(i+vec3(0,1,0)),gh(i+vec3(1,1,0)),f.x),f.y),mix(mix(gh(i+vec3(0,0,1)),gh(i+vec3(1,0,1)),f.x),mix(gh(i+vec3(0,1,1)),gh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

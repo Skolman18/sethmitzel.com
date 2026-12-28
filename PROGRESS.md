@@ -10,6 +10,7 @@
 | [T-007](.tasks/T-007.md) | Sibley Bay: mini game menu and free roam shooting mode | intermediate | c4c53e57a162 · 2026-12-28T19:05Z · file check passed (16 files), sibley bay build passed |
 | [T-008](.tasks/T-008.md) | Sibley Bay: see inside broken windows, military scope, blood, people never black | intermediate | efd7e2a608e5 · 2026-12-28T19:25Z · file check passed (10 files), sibley bay build passed |
 | [T-009](.tasks/T-009.md) | Sibley Bay gun game: guns that look and feel powerful | advanced | 981c8cc20a8f · 2026-12-28T20:31Z · file check passed (23 files), sibley bay build passed |
+| [T-010](.tasks/T-010.md) | Sibley Bay: one block at film quality | advanced | 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed |
 
 ## In progress
 

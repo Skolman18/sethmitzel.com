@@ -18,7 +18,8 @@ export const VMAIN=`{vec4 wp=modelMatrix*
  instanceMatrix*
 #endif
  vec4(transformed,1.);vRD=vec4(0.);vRP=vec3(0.);vRT=mat3(1.);for(int i=0;i<12;i++){if(RD[i].w<.5)break;vec2 a=wp.xz-RM[i].xy;float c=RM[i].z,s=RM[i].w;vec2 l=vec2(a.x*c-a.y*s,a.x*s+a.y*c);if(abs(l.x)<RD[i].x*.5+.7&&abs(l.y)<9.7){vRD=RD[i];vRP=vec3(l.x,wp.y-ry,l.y);vRT=mat3(c,0.,s,0.,1.,0.,-s,0.,c);break;}}}`;
-export const FRAGL=`uniform mediump sampler3D rA,rB;uniform float rOn,rS;varying vec3 vRP;varying mat3 vRT;flat varying vec4 vRD;uniform samplerCube rE;uniform vec4 rEB,rEC;
+export const FRAGL=`#define RL
+uniform mediump sampler3D rA,rB;uniform float rOn,rS;varying vec3 vRP;varying mat3 vRT;flat varying vec4 vRD;uniform samplerCube rE;uniform vec4 rEB,rEC;
 vec3 roomE(vec3 p,vec3 n){vec3 g=vec3(p.x/${GRID.s}+${GRID.nx/2}.,clamp((p.y-.12)/${GRID.s},.0,${GRID.ny-1}.)+vRD.z*${GRID.ny}.+.5,p.z/${GRID.s}+${GRID.nz/2}.);vec3 u=vec3(g.x/${GRID.nx}.,g.z/${GRID.nz}.,g.y/rS);vec3 a=texture(rA,u).rgb;a*=a*${GRID.max.toFixed(1)};vec3 d=texture(rB,u).rgb*4.-2.;return a*max(.06,1.+1.15*dot(d,n));}
 // the room as seen from its middle, shifted so a reflection lands on the right spot of the walls
 vec3 roomR(vec3 p,vec3 r,float rough){vec3 h=vec3(vRD.x*.5,vRD.y,9.),a=(vec3(h.x,h.y,h.z)-p)/r,b=(vec3(-h.x,0.,-h.z)-p)/r,m=max(a,b);float t=min(min(m.x,m.y),m.z);vec3 q=p+r*t-vec3(0.,1.7,0.);return textureLod(rE,vec3(q.x,q.y,q.z),rough*7.).rgb;}`;
