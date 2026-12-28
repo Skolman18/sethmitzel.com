@@ -11,7 +11,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-008](.tasks/T-008.md) | Sibley Bay: see inside broken windows, military scope, blood, people never black | intermediate |  |
 
 ## Ready
 

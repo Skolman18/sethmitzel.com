@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-008 Sibley Bay: see inside broken windows, military scope, blood, people never black
+
+- Status: **active** · level: intermediate · owner: claude · branch: `task/T-008`
+- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-28T19:15Z · claude · active**
+
+Claimed.
 
 ## Next actionable task
 
