@@ -1,3 +1,4 @@
+import { badge } from "./badges.js";
 import * as T from "three";
 // Side elevations traced by eye from front-quarter and profile references.
 // Axes along the car: cowl, A pillar top, roof end, rear glass foot, B pillar,
@@ -39,7 +40,7 @@ const lines = {
   ],
 };
 export function bodywork(n, k, finish, bar) {
-  const [A, B, C, D, P, taper, nose, belt, deck, gap] = lines[n];
+  const [A, B, C, rearGlass, P, taper, nose, belt, deck, gap] = lines[n];
   const { w: W, l: L, roof: H, r: R, f, b } = k;
   const truck = k.tail === "gate",
     suv = k.tail === "lift",
@@ -81,13 +82,24 @@ export function bodywork(n, k, finish, bar) {
     }
     finish(q, c, id, part);
   }
-  const sill = truck ? 0.348 : suv ? 0.253 : sport ? 0.115 : 0.165;
+  const sill = truck
+    ? n === "f250"
+      ? 0.36
+      : 0.308
+    : suv
+      ? n === "runner"
+        ? 0.327
+        : 0.233
+      : sport
+        ? 0.115
+        : 0.165;
   const bend = truck ? 0.1 : suv ? 0.19 : sport ? 0.44 : ev ? 0.55 : 0.32;
   const corner = (x) => Math.pow(Math.max(0, Math.abs(x) - 0.54) / 0.46, 2);
   const bumper = (x, rear) =>
     rear ? L - 0.189 * Math.pow(Math.abs(x), 3.8) : -L + bend * corner(x);
   const F = bumper(1, false),
-    E = bumper(1, true);
+    E = bumper(1, true),
+    D = Math.min(rearGlass, E - 0.025);
   const shoulder = (z) =>
     z < A
       ? mix(nose, belt, clamp((z - F) / (A - F)) ** 0.53)
@@ -110,7 +122,9 @@ export function bodywork(n, k, finish, bar) {
     (0.933 +
       0.045 * Math.sin(t * Math.PI * 0.87) +
       0.039 * flare(z) +
-      0.012 * Math.sin(5 * t * Math.PI) * Math.sin(t * Math.PI) -
+      0.016 * Math.sin(4 * t * Math.PI) * Math.sin(t * Math.PI) +
+      (suv ? 0.027 : truck ? 0.02 : 0.01) * flare(z) * Math.sin(Math.PI * t) +
+      0.018 * Math.exp(-(((t - 0.82) / 0.073) ** 2)) -
       0.026 * smooth(t, 0.91, 1));
   const width = (z) => waist(z, 1);
   const sideX = (z, y) => waist(z, clamp((y - sill) / (shoulder(z) - sill)));
@@ -239,6 +253,102 @@ export function bodywork(n, k, finish, bar) {
     );
     // Full cabin perimeter with raised window seals and distinct A/B/C pillars.
     const pos = (u, t) => mix(mix(A, B, t), mix(D, C, t), u);
+    // Recessed backing behind the glazing seals. Do not bridge the actual window with opaque paint.
+    const post =
+      n === "runner"
+        ? 1.29
+        : n === "escalade"
+          ? 1.37
+          : n === "kia"
+            ? 1.02
+            : n === "subaru"
+              ? 1.07
+              : 1.14;
+    const postWidth = n === "runner" ? 0.257 : n === "honda" ? 0.19 : 0.122;
+    if (suv)
+      patch(
+        4,
+        12,
+        (u, t) => {
+          const p = cabin(s, post + (u - 0.5) * postWidth, t);
+          p[0] += s * 0.004;
+          return p;
+        },
+        [s, 0, 0],
+        n === "runner" || n === "honda" ? white : black,
+        n === "runner" || n === "honda" ? 0 : 2,
+      );
+    // Bumper return meets the sill along the entire edge, even below the axle.
+    for (const end of [F, E])
+      patch(
+        3,
+        12,
+        (u, t) => {
+          const y = mix(sill, shoulder(end), t);
+          return [
+            s * (sideX(end, y) - u * 0.065),
+            y,
+            end + (end === F ? 1 : -1) * u * 0.021,
+          ];
+        },
+        [s, 0, end === F ? -1 : 1],
+        white,
+        0,
+        end === F ? 3 : 4,
+      );
+    for (const axle of [f, b]) {
+      // Dark inner wheel tub, including the vertical sections below the spring line.
+      patch(
+        32,
+        2,
+        (u, v) => {
+          const z = axle + (2 * u - 1) * radius * 0.99999;
+          return [s * (W - 0.252), mix(sill, arch(z) + 0.022, v), z];
+        },
+        [s, 0, 0],
+        black,
+        2,
+      );
+      for (const side of [-1, 1])
+        patch(
+          2,
+          3,
+          (u, t) => {
+            const z = axle + side * radius,
+              y = mix(sill, R + 0.02, t);
+            return [s * mix(sideX(z, y), W - 0.252, u), y, z];
+          },
+          [s, 0, -side],
+          black,
+          2,
+        );
+    }
+    if (suv || truck) {
+      patch(
+        26,
+        3,
+        (u, v) => {
+          const z = mix(f + radius, b - radius, u),
+            y = sill + v * (n === "subaru" ? 0.183 : 0.092);
+          return [s * (sideX(z, y) + 0.012), y, z];
+        },
+        [s, 0, 0],
+        black,
+        2,
+      );
+      if (n === "runner" || n === "escalade" || n === "f250")
+        bar(
+          "#2a3035",
+          2,
+          s * W,
+          0.289,
+          (f + b) / 2,
+          0.167,
+          0.064,
+          b - f - 2 * radius,
+          0,
+        );
+    }
     for (const [lo, hi] of [
       [0, 0.074],
       [0.891, 1],
@@ -264,7 +374,7 @@ export function bodywork(n, k, finish, bar) {
           ),
         [s, 0, 0],
       );
-    for (const z of sport ? [] : suv ? [P, 1.14] : [P])
+    for (const z of sport ? [] : [P])
       patch(
         2,
         8,
@@ -288,7 +398,7 @@ export function bodywork(n, k, finish, bar) {
         2,
       );
     }
-    const divisions = suv ? [A, P, 1.14, D] : sport ? [A, D] : [A, P, D];
+    const divisions = suv ? [A, P, post, D] : sport ? [A, D] : [A, P, D];
     for (let i = 1; i < divisions.length; i++) {
       const part = (s < 0 ? 8 : 9) + (i === 1 ? 0 : 2);
       for (const pad of [0, 0.018])
@@ -297,13 +407,15 @@ export function bodywork(n, k, finish, bar) {
           9,
           (u, v) => {
             const t = mix(0.063 + pad, 0.903 - pad, v),
-              corner = 0.045 * Math.pow(Math.abs(2 * v - 1), 6);
+              corner = 0.033 * Math.pow(Math.abs(2 * v - 1), 6);
             const left =
-              i === 1 ? mix(A, B, t) + 0.078 : divisions[i - 1] + 0.037;
+              i === 1
+                ? mix(A, B, t) + 0.078
+                : divisions[i - 1] + (i === 3 ? postWidth * 0.44 : 0.037);
             const right =
               i === divisions.length - 1
                 ? mix(D, C, t) - (suv ? 0.173 : 0.107)
-                : divisions[i] - 0.037;
+                : divisions[i] - (suv && i === 2 ? postWidth * 0.44 : 0.037);
             const z = mix(left + pad + corner, right - pad - corner, u),
               p = cabin(s, z, t);
             p[0] += s * (pad ? 0.009 : 0.005);
@@ -384,6 +496,21 @@ export function bodywork(n, k, finish, bar) {
             z = mix(start, end, v),
             p = deckPoint(z, x);
           p[2] += v * (edge(x) - end);
+          if (!rear && (truck || suv)) {
+            const ridge =
+              n === "runner"
+                ? 0.54
+                : n === "ram"
+                  ? 0.44
+                  : n === "tundra"
+                    ? 0.71
+                    : 0.64;
+            p[1] +=
+              (truck ? 0.046 : 0.029) *
+              Math.sin(Math.PI * v) *
+              (1 - x * x) *
+              Math.exp(-(((Math.abs(x) - ridge) / 0.147) ** 2));
+          }
           if (!rear)
             p[1] +=
               (sport ? 0.08 : 0.025) *
@@ -408,7 +535,8 @@ export function bodywork(n, k, finish, bar) {
           y,
           edge(x) +
             (rear ? -1 : 1) *
-              (0.038 * (1 - t) ** 3 + 0.019 * Math.sin(t * 2 * Math.PI)),
+              ((0.038 * (1 - t) ** 3 + 0.019 * Math.sin(t * 2 * Math.PI)) *
+                (1 - x ** 8)),
         ];
       },
       [0, 0, rear ? 1 : -1],
@@ -560,7 +688,13 @@ export function bodywork(n, k, finish, bar) {
       );
     }
   const led = "#b7151a",
-    y = deck - 0.121;
+    y =
+      deck -
+      (truck
+        ? 0.25
+        : ["kia", "escalade", "runner", "deville"].includes(n)
+          ? 0.21
+          : 0.121);
   for (const s of [-1, 1]) {
     const high = ["kia", "escalade", "runner", "deville"].includes(n);
     const start = truck ? 0.708 : high ? 0.74 : ev ? 0.347 : 0.45;
@@ -586,15 +720,23 @@ export function bodywork(n, k, finish, bar) {
       );
     }
   }
-  bar(black, 2, 0, y - 0.127, L + 0.011, 0.371, 0.19, 0.031, 12);
-  bar("#e4e1cc", 7, 0, y - 0.127, L + 0.029, 0.323, 0.156, 0.01, 12);
-  bar("#234478", 7, 0, y - 0.066, L + 0.036, 0.323, 0.021, 0.004, 12);
+  // Rear nameplate and trim, below the rear glass and above the plate.
+  const emblemY = deck - (truck ? 0.174 : 0.088);
+  const band = truck ? deck - 0.338 : deck - 0.193;
+  const span = n === "runner" ? 0.551 : truck ? 0.72 : 0.467;
+  bar("#20252a", 2, 0, band, L + 0.012, span + 0.091, 0.094, 0.052, 12);
+  badge(n, finish, band, L + 0.042, span, true, true, 0.111);
+  badge(n, finish, emblemY, L + 0.041, truck ? 0.194 : 0.139, true);
+  const plateY = truck ? deck - 0.555 : deck - 0.36;
+  bar(black, 2, 0, plateY, L + 0.011, 0.371, 0.19, 0.031, 12);
+  bar("#e4e1cc", 7, 0, plateY, L + 0.029, 0.323, 0.156, 0.01, 12);
+  bar("#234478", 7, 0, plateY + 0.061, L + 0.036, 0.323, 0.021, 0.004, 12);
   for (let i = 0; i < 6; i++)
     bar(
       "#293243",
       7,
       (i - 2.5) * 0.04,
-      y - 0.136,
+      plateY - 0.009,
       L + 0.036,
       0.017,
       0.054,

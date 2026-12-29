@@ -1,3 +1,4 @@
+import { badge } from "./badges.js";
 import * as T from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -47,7 +48,7 @@ const faces = {
   colorado: [1.19, 0.45, 0.26, 0.8, 0.065, 3, 0.05, 0.26],
   tundra: [1.32, 0.455, 0.365, 1.19, 0.1, -15, 0.038, 0.24],
   ram: [1.21, 0.505, 0.273, 0.91, 0.105, 5, 0.016, 0.27],
-  runner: [1.09, 0.411, 0.305, 1.28, 0.045, 5, 0.061, 0.23],
+  runner: [1.065, 0.324, 0.197, 1.24, 0.045, 4, 0.061, 0.23],
   honda: [1.17, 0.48, 0.227, 0.79, 0.061, 4, 0.024, 0.22],
   kia: [1.27, 0.473, 0.188, 0.9, 0.03, 3, 0.018, 0.49],
   explorer: [1.16, 0.469, 0.185, 0.82, 0.046, 4, 0.036, 0.31],
@@ -201,6 +202,7 @@ export function fascia(n, k, bar, finish) {
     const y = M + h * 0.34 + (n === "malibu" ? 0.086 : 0),
       t = h * depth;
     const side = (pts) => pts.map(([x, y]) => [s * x, y]);
+    if (n === "runner") continue;
     panel(
       "#202b36",
       2,
@@ -255,6 +257,33 @@ export function fascia(n, k, bar, finish) {
       ].includes(n)
     ) {
       const bottom = n === "escalade" ? H * 0.258 : M - h * 0.388;
+      const size = n === "escalade" ? 0.073 : n === "kia" ? 0.145 : 0.198;
+      const lx = v - 0.055;
+      panel(
+        "#17212a",
+        2,
+        side([
+          [lx - size, y],
+          [lx + 0.025, y],
+          [lx + 0.008, bottom - 0.024],
+          [lx - size, bottom - 0.024],
+        ]),
+        F - 0.001,
+        0.114,
+      );
+      for (const f of [0.19, 0.45, 0.72]) {
+        const yy = bottom + (y - bottom) * f;
+        stripe(
+          n === "silver" && f === 0.45 ? gold : silver,
+          7,
+          s * (lx - size + 0.012),
+          yy,
+          s * (lx - 0.015),
+          yy,
+          0.027,
+          F - 0.022,
+        );
+      }
       lamp(v - 0.03, y + rise + t * 0.3, v - 0.056, bottom, 0.032);
       if (!["escalade", "kia"].includes(n))
         lamp(v - 0.056, bottom, u + 0.035, bottom, 0.031);
@@ -281,132 +310,100 @@ export function fascia(n, k, bar, finish) {
         );
     }
   }
-  const Z = F - 0.054;
-  const mark = (a, b, c, d, w = 0.012, col = silver) =>
-    stripe(col, 7, a, M + b, c, M + d, w, Z);
-  const oval = (color) => {
-    disc(silver, 3, 0, M, 0.112, 0.052, F - 0.027);
-    disc(color, 7, 0, M, 0.099, 0.043, F - 0.035);
-  };
-  if (["f150", "f250", "explorer"].includes(n)) {
-    oval("#103a76");
-    for (const [a, b, c, d] of [
-      [0.066, 0.023, 0.016, 0.023],
-      [0.041, 0.026, 0.057, -0.025],
-      [0.057, 0.002, 0.028, 0.002],
-      [0.022, -0.013, -0.04, -0.013],
-      [-0.035, -0.018, -0.05, 0.026],
-    ])
-      mark(a, b, c, d, 0.006, ice);
-  } else if (["silver", "colorado", "malibu"].includes(n)) {
-    const y = M + (n === "malibu" ? h * 0.47 : 0);
+  // Emblem plinth is independent of the grille ribs.
+  const badgeY =
+    n === "malibu"
+      ? M + h * 0.46
+      : n === "runner"
+        ? 0.958
+        : n === "tundra"
+          ? M + 0.19
+          : n === "lambo"
+            ? M - 0.054
+            : M;
+  const badgeW =
+    {
+      ram: 0.205,
+      tesla: 0.131,
+      lambo: 0.081,
+      charger: 0.102,
+      grandam: 0.078,
+      kia: 0.226,
+      runner: 0.226,
+      tundra: 0.252,
+    }[n] || 0.207;
+  if (n === "runner") {
     panel(
-      gold,
-      7,
+      dark,
+      2,
       [
-        [-0.145, y + 0.023],
-        [-0.052, y + 0.023],
-        [-0.052, y + 0.05],
-        [0.052, y + 0.05],
-        [0.052, y + 0.023],
-        [0.144, y + 0.023],
-        [0.123, y - 0.022],
-        [0.052, y - 0.022],
-        [0.052, y - 0.05],
-        [-0.052, y - 0.05],
-        [-0.052, y - 0.022],
-        [-0.166, y - 0.022],
+        [-0.46, 1.04],
+        [0.46, 1.04],
+        [0.536, 0.884],
+        [-0.536, 0.884],
       ],
-      Z,
-      0.058,
+      F - 0.024,
     );
-  } else if (["runner", "tundra"].includes(n)) {
-    oval(dark);
-    for (const [y, a, b] of [
-      [0, 0.026, 0.042],
-      [0.022, 0.082, 0.02],
-    ])
-      finish(
-        new T.TorusGeometry(1, 0.105, 5, 22)
-          .scale(a, b, 0.035)
-          .translate(0, M + y, Z),
-        silver,
-        3,
-        3,
-      );
-  } else if (n === "honda") {
+    panel(
+      "#ffffff",
+      0,
+      [
+        [-0.54, 0.887],
+        [0.54, 0.887],
+        [0.574, 0.789],
+        [-0.574, 0.789],
+      ],
+      F - 0.033,
+    );
     for (const s of [-1, 1]) {
-      mark(0.077 * s, 0.064, 0.065 * s, -0.06);
-      mark(0.041 * s, 0.05, 0.031 * s, -0.048, 0.019);
-    }
-    for (const p of [-0.06, 0.064, 0])
-      mark(p ? -0.07 : -0.035, p, p ? 0.07 : 0.035, p);
-  } else if (n === "tesla") {
-    mark(-0.077, 0.032, 0, 0.046);
-    mark(0, 0.046, 0.077, 0.032);
-    mark(0, 0.04, 0, -0.054, 0.018);
-    mark(-0.04, 0.021, 0.04, 0.021);
-  } else if (n === "charger") {
-    for (let i of [0.32, 0.35]) mark(-i, 0, -i - 0.033, 0.055, 0.018, red);
-  } else if (n === "kia") {
-    for (const pts of [
-      [0.1, 0.025, 0.1, -0.025],
-      [0.1, -0.025, 0.014, 0.025],
-      [0.014, 0.025, 0.014, -0.025],
-      [0.014, -0.025, -0.088, 0.025],
-      [-0.088, 0.025, -0.044, -0.028],
-    ])
-      mark(...pts);
-  } else if (n === "subaru") {
-    oval("#113e82");
-    for (let j = 0; j < 6; j++)
-      disc(
-        ice,
-        7,
-        0.052 - j * 0.021,
-        M + (j % 2 ? 0.014 : -0.012),
-        j ? 0.009 : 0.021,
-        0.007,
-        Z,
+      const shape = (points) => points.map(([x, y]) => [s * x, y]);
+      panel(
+        dark,
+        2,
+        shape([
+          [0.638, 0.827],
+          [0.806, 0.776],
+          [0.831, 0.58],
+          [0.76, 0.453],
+          [0.707, 0.426],
+          [0.723, 0.561],
+        ]),
+        F - 0.018,
+        0.124,
       );
-  } else if (n === "grandam") {
-    bar("#ffffff", 0, 0, M, F - 0.024, 0.07, h + 0.06, 0.061);
-    panel(
-      red,
-      7,
-      [
-        [-0.023, M + 0.048],
-        [0.023, M + 0.048],
-        [0, M - 0.042],
-      ],
-      Z,
-      0.024,
-    );
-  } else {
-    const a = n === "lambo" ? 0.042 : 0.091;
-    panel(
-      n === "lambo" ? gold : silver,
-      7,
-      [
-        [-a, M + 0.055],
-        [a, M + 0.055],
-        [a * 0.8, M - 0.03],
-        [0, M - 0.064],
-        [-a * 0.8, M - 0.03],
-      ],
-      Z,
-      0.057,
-    );
-    if (n === "deville" || n === "escalade")
-      for (const [i, c] of [gold, red, dark].entries())
-        mark(
-          -0.067 + i * 0.01,
-          0.034 - 0.028 * i,
-          0.067 - i * 0.01,
-          0.034 - 0.028 * i,
-          0.022,
-          c,
-        );
-    else mark(-a * 0.7, 0.024, a * 0.7, 0.024, 0.034, dark);
+      disc(silver, 3, s * 0.753, 0.625, 0.068, 0.068, F - 0.047);
+      disc(ice, 6, s * 0.753, 0.625, 0.047, 0.047, F - 0.059);
+      panel(
+        "#273444",
+        2,
+        shape([
+          [0.468, 0.998],
+          [0.838, 1.052],
+          [0.895, 0.984],
+          [0.814, 0.846],
+          [0.61, 0.827],
+        ]),
+        F - 0.026,
+        0.18,
+      );
+      for (const x of [0.65, 0.765]) {
+        disc(silver, 3, s * x, 0.935, 0.056, 0.057, F - 0.049);
+        disc(ice, 6, s * x, 0.935, 0.035, 0.035, F - 0.063);
+      }
+      stripe(ice, 6, s * 0.57, 0.992, s * 0.842, 1.016, 0.016, F - 0.06);
+    }
+    bar("#a5acaf", 3, 0, 0.369, F - 0.04, 0.92, 0.085, 0.09);
   }
+  if (n === "grandam")
+    bar("#ffffff", 0, 0, M, F - 0.023, 0.089, h + 0.033, 0.07);
+  if (n === "charger") bar(dark, 2, 0, M, F - 0.032, 0.4, 0.084, 0.035);
+  if (
+    n === "ram" ||
+    n === "kia" ||
+    n === "honda" ||
+    n === "escalade" ||
+    n === "deville"
+  )
+    bar(dark, 2, 0, badgeY, F - 0.032, badgeW + 0.022, badgeW * 0.71, 0.05);
+  badge(n, finish, badgeY, F - 0.065, badgeW);
 }

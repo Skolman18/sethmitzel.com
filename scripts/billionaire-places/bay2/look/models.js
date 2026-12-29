@@ -1,3 +1,4 @@
+import {paintBadges} from './badges.js';
 import {mix as MIX, chassis, configure, customize} from './fleetVariants.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -45,7 +46,7 @@ const mat=car=>{const m=new T.MeshPhysicalMaterial({vertexColors:true,roughness:
  #endif
  }`:''));
  s.fragmentShader='varying float vI;varying vec3 vK;\n'+(car?'flat varying vec4 vCB;flat varying vec3 vCC;flat varying float vDR;float bare=0.;\n'+CABIN:'')+s.fragmentShader.replace('#include <roughnessmap_fragment>',car?'int I=int(vI+.5);float roughnessFactor=I==0?.3:I==1?.03:I==3?.16:I==4?.95:I>4?.18:.55;':'float roughnessFactor=.92;').replace('#include <metalnessmap_fragment>',car?'float metalnessFactor=I==0?.18:I==1?.0:I==3?.92:0.;':'float metalnessFactor=0.;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n'+(car?'material.clearcoat=I<2||I>4?1.:0.;':'')).replace('#include <emissivemap_fragment>',car?'if(I==6)totalEmissiveRadiance+=vec3(.16);if(I==5)totalEmissiveRadiance+=vec3(.05,0.,0.);\n if(I==1&&vCB.x>.1){float cd=distance(vCC,vK);if(cd<34.){CBx=vCB;DRV=vDR;vec3 rd=normalize(vK-vCC);float fr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),4.);vec3 k=cabin(vK+rd*.02,rd,vec3(0.));bool back=vK.z>vCB.z+.15;totalEmissiveRadiance+=k*(bare>.5?1.:(back?.42:.80)*(1.-.85*fr))*(1.-smoothstep(22.,34.,cd));}}':'').replace('#include <color_fragment>',car?'#include <color_fragment>':`#include <color_fragment>
- if(vI<.5)diffuseColor.rgb*=.82+.18*sin(vK.y*46.+sin(vK.x*31.)*1.6)*smoothstep(.0,.5,abs(sin(vK.y*5.)));`)};m.customProgramCacheKey=()=>'mdl'+(car?1:0);return m};
+ if(vI<.5)diffuseColor.rgb*=.82+.18*sin(vK.y*46.+sin(vK.x*31.)*1.6)*smoothstep(.0,.5,abs(sin(vK.y*5.)));`);if(car)paintBadges(s)};m.customProgramCacheKey=()=>'mdl'+(car?1:0);return m};
 export const carM=mat(true);
 // moored runabouts use the same boat you can drive
 // every boat on the map, so any of them can be driven

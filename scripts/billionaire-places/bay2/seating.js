@@ -1,3 +1,4 @@
+import { beers } from "./beer.js";
 import { makeActor } from "./look/actor.js";
 import { stash, addFood } from "../stash.js";
 import { loadPackages, thumbnail } from "./packaging.js";
@@ -20,6 +21,11 @@ const menus = {
   ],
   boat: [
     [-11, "Shore lunch", 21],
+    ...beers.flatMap(([name, , , count], i) =>
+      count === 1 && /^(Busch Light$|Michelob Ultra$|Twisted Tea Original)/.test(name)
+        ? [[75 + i, name, 5]]
+        : [],
+    ),
     [-12, "Steak fries", 5],
   ],
   fish: [
@@ -54,6 +60,10 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
         : null;
     seats.push({ ...s, room });
   }
+  const roomAt = (x, z, y) =>
+    y > 8 && Math.abs(x - 1142) < 11 && Math.abs(z + 614) < 22
+      ? null
+      : W.inside(x, z);
   const btn = (id, key) => {
     const b = document.createElement("button");
     b.id = id;
@@ -94,7 +104,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     assets = false;
   let counter = null;
   function checkCounter() {
-    const r = busy() ? null : W.inside(p.x, p.z);
+    const r = busy() ? null : roomAt(p.x, p.z, p.y);
     const next =
       r &&
       carryMenus[r.id] &&
@@ -246,8 +256,8 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
               const X = x + u * d,
                 Z = z + v * d;
               if (
-                W.solid(X, Z) ||
-                W.inside(X, Z) !== (seat.inside ? seat.room : null) ||
+                W.solid(X, Z, seat.y) ||
+                roomAt(X, Z, seat.y) !== (seat.inside ? seat.room : null) ||
                 Math.abs((W.at(X, Z, seat.y) ?? seat.y) - seat.y) > 0.36
               )
                 break;
@@ -309,18 +319,18 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
   function search(yaw) {
     near = null;
     if (!busy()) {
-      const room = W.inside(p.x, p.z);
+      const room = roomAt(p.x, p.z, p.y);
       let best = Infinity;
       for (const s of seats) {
         if (
-          Math.abs(s.x - p.x) > 2.1 ||
-          Math.abs(s.z - p.z) > 2.1 ||
+          Math.abs(s.x - p.x) > 3.3 ||
+          Math.abs(s.z - p.z) > 3.3 ||
           Math.abs(s.y - p.y) > 0.75 ||
           (s.inside ? s.room : null) !== room
         )
           continue;
         const d = distance(s, p);
-        if (d > 2.05) continue;
+        if (d > 3.25) continue;
         const score =
           d +
           (0.72 * ((s.x - p.x) * Math.sin(yaw) + (s.z - p.z) * Math.cos(yaw))) /
@@ -336,7 +346,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
   }
   sit.onclick = () => {
     if (seat) return stand();
-    if (!near || busy() || distance(near, p) > 2.05) return;
+    if (!near || busy() || distance(near, p) > 4.6) return;
     counter = null;
     panel.hidden = true;
     seat = near;
@@ -401,7 +411,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     let back = A.o.visible ? 2.1 : 0;
     while (
       back > 0.7 &&
-      W.inside(p.x + Math.sin(yaw) * back, p.z + Math.cos(yaw) * back) !==
+      roomAt(p.x + Math.sin(yaw) * back, p.z + Math.cos(yaw) * back, p.y) !==
         (seat.inside ? seat.room : null)
     )
       back -= 0.15;
@@ -422,6 +432,41 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     return true;
   }
   return {
+    tap(ray) {
+      if (seat || busy()) return false;
+      const room = roomAt(p.x, p.z, p.y);
+      let best = Infinity;
+      for (const s of seats) {
+        if (
+          Math.abs(s.y - p.y) > 0.65 ||
+          distance(s, p) > 4.6 ||
+          (s.inside ? s.room : null) !== room
+        )
+          continue;
+        for (const table of [false, true]) {
+          if (table && !s.room) continue;
+          const offset = table ? (s.kind === "patio" ? 0.98 : 0.72) : 0;
+          const target = p
+            .clone()
+            .set(
+              s.x - offset * Math.sin(s.yaw),
+              root.position.y + s.y + (table ? 0.76 : s.h + 0.1),
+              s.z - offset * Math.cos(s.yaw),
+            );
+          const miss = ray.distanceToPoint(target);
+          if (miss > (table ? 0.61 : 0.42)) continue;
+          const score = miss + distance(s, p) * 0.06 + (table ? 0.25 : 0);
+          if (score < best) {
+            near = s;
+            best = score;
+          }
+        }
+      }
+      if (!Number.isFinite(best)) return false;
+      sit.hidden = false;
+      sit.click();
+      return !!seat;
+    },
     tick,
     stand,
     seats,

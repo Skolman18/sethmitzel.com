@@ -1,3 +1,4 @@
+import { badge } from "./badges.js";
 import { bodywork } from "./bodywork.js";
 import { anchor, fascia } from "./coachwork.js";
 import * as T from "three";
@@ -122,7 +123,7 @@ export function customize(g, kinds) {
       "tundra",
       "kia",
     ].includes(n);
-    const rim = smoked ? "#444953" : chrome,
+    const rim = smoked ? "#697481" : "#e2e5e9",
       split = [
         "lambo",
         "charger",
@@ -139,7 +140,48 @@ export function customize(g, kinds) {
     );
     pieces.push(tire);
     for (const s of [-1, 1]) {
-      const face = s * 0.139;
+      const face = s * 0.141;
+      // Turned lip, brushed disc, hub and lug circle on either side of the same wheel.
+      finish(
+        new T.CylinderGeometry(0.228, 0.228, 0.011, 24)
+          .rotateZ(Math.PI / 2)
+          .translate(s * 0.124, 0.405, 0),
+        "#474d53",
+        3,
+        0,
+      );
+      finish(
+        new T.TorusGeometry(0.252, 0.006, 4, 32)
+          .rotateY(Math.PI / 2)
+          .translate(s * 0.152, 0.405, 0),
+        chrome,
+        3,
+        0,
+      );
+      finish(
+        new T.CylinderGeometry(0.042, 0.042, 0.012, 12)
+          .rotateZ(Math.PI / 2)
+          .translate(s * 0.159, 0.405, 0),
+        "#15191e",
+        2,
+        0,
+      );
+      const nuts = k.tail === "gate" ? 6 : 5;
+      for (let i = 0; i < nuts; i++) {
+        const a = (i * 2 * Math.PI) / nuts;
+        finish(
+          new T.CylinderGeometry(0.011, 0.011, 0.012, 6)
+            .rotateZ(Math.PI / 2)
+            .translate(
+              s * 0.161,
+              0.405 + 0.056 * Math.cos(a),
+              0.056 * Math.sin(a),
+            ),
+          chrome,
+          3,
+          0,
+        );
+      }
       finish(
         new T.TorusGeometry(0.272, 0.009, 5, 32)
           .rotateY(Math.PI / 2)
@@ -218,15 +260,19 @@ export function customize(g, kinds) {
           const top = (z) => [z, 1.04 + (0.24 * (z + 2.82)) / 5.64, 0.96];
           side([a, h, 0.96], top(a), top(b), [b, t, 0.96], 0, 0, "#ffffff");
         }
-        side(
-          [-2.75, 1.04, 0.96],
-          [-0.28, H, 0.8],
-          [0.85, 1.6, 0.84],
+        const ridge = [
+          [-2.82, 1.04, 0.96],
+          [-1.94, 1.3, 0.91],
+          [-0.28, H, 0.805],
+          [1, 1.59, 0.865],
           [2.82, 1.28, 0.96],
-          0,
-          0,
-          "#ffffff",
-        );
+        ];
+        const belt = (z) => [z, 1.04 + (0.24 * (z + 2.82)) / 5.64, 0.96];
+        for (let j = 1; j < ridge.length; j++) {
+          const a = ridge[j - 1],
+            b = ridge[j];
+          side(belt(a[0]), a, b, belt(b[0]), 0, 0, "#ffffff");
+        }
         side(
           [-1.38, 1.15, 0.972],
           [-0.27, 1.73, 0.835],
@@ -292,6 +338,9 @@ export function customize(g, kinds) {
           12,
         );
       bar(led, 6, 0, 1.023, -2.83, 1.91, 0.048, 0.04);
+      badge(n, finish, 0.87, -2.825, 0.124);
+      badge(n, finish, 1.053, 2.83, 0.152, true);
+      badge(n, finish, 0.839, 2.831, 0.604, true, true, 0.124);
       bar(red, 5, 0, 1.22, 2.83, 1.86, 0.048, 0.04, 12);
     } else {
       bodywork(n, k, finish, bar);
@@ -362,7 +411,6 @@ export function customize(g, kinds) {
       }
       if (truck) {
         bar(black, 2, 0, H * 0.592, L + 0.018, 0.29, 0.082, 0.044, 12);
-        bar(chrome, 3, 0, H * 0.603, L + 0.046, 0.176, 0.017, 0.016, 12);
       }
       if (n === "runner" || n === "subaru")
         for (const d of [-0.2, 0.88])

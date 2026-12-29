@@ -1,3 +1,4 @@
+import {boathouse} from './boathouse.js';
 import * as T from 'three';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
@@ -240,10 +241,10 @@ export function build(renderer){reseed(57);
      }
    }
   }else if(st===3)window.fishFacade(B,board,X);if(st===1){gable([X,c],Math.PI/2,5,D,W,st===1?4.6:5.4,st===1?'dark':'copper',1.8,st===1?'wood':'cream');B('wood',0,3.6,-10,W,.22,8.4,2);for(let i=0;i<6;i++)B('white',-W/2+1+i*(W-2)/5,0,-6.2,.35,3.6,.35);for(const s of[-1,1]){B('wood',s*3.9,0,-9.5,4.6,1.1,1.2,2);B('white',s*3.9,1.1,-9.5,4.9,.1,1.6)}for(let i=0;i<9;i++)if(i<3||i>5)man(X-5+i*1.25,-8.3)}
-  if(r.theme==='subs'){stores.subs(B,X)}else if(st===2){B('dark',0,5,c+1.5,W+3,.45,D+6);B('wood',-W/2+5,5,c,8,2.6,D+.6,2);for(const f of[1,-1])B('wood',-W/2+5,1,c+f*(D/2+.1),8,4,.2,2);for(let i=0;i<9;i++)B(i%2?'navy':'white',-W/2+2+i*(W-4)/8,3.5,zf+1.6,(W-4)/8,.12,3)}
-  const sz=st===0?zf+.75:st===2?zf+4.6:-5.75,sy=st===2?5.3:4;if(r.theme!=='subs'&&st!==3){B('navy',0,sy,sz,20,1.8,.24);board(name,18,1.5,X,sy+.9,sz+.14,0,'#f6d98e');board(name,16,1.5,X,st===0?4.1:6.2,c-D/2-(st===0?.8:1.9),Math.PI,'#f6d98e')}
+  if(r.theme==='subs'){stores.subs(B,X)}else if(r.theme==='boat')boathouse(K,X);else if(st===2){B('dark',0,5,c+1.5,W+3,.45,D+6);B('wood',-W/2+5,5,c,8,2.6,D+.6,2);for(const f of[1,-1])B('wood',-W/2+5,1,c+f*(D/2+.1),8,4,.2,2);for(let i=0;i<9;i++)B(i%2?'navy':'white',-W/2+2+i*(W-4)/8,3.5,zf+1.6,(W-4)/8,.12,3)}
+  const sz=st===0?zf+.75:st===2?zf+4.6:-5.75,sy=st===2?5.3:4;if(r.theme!=='subs'&&r.theme!=='boat'&&st!==3){B('navy',0,sy,sz,20,1.8,.24);board(name,18,1.5,X,sy+.9,sz+.14,0,'#f6d98e');board(name,16,1.5,X,st===0?4.1:6.2,c-D/2-(st===0?.8:1.9),Math.PI,'#f6d98e')}
   // patio at ground level, on the concrete
-  B('conc2',0,.02,-6.4,54,.08,11.6);const cl=[['rust','white'],['navy','white'],r.theme==='subs'?['navy','subRed']:['gold','white'],r.theme==='robin'?['subRed','white']:['green','white']][st];for(let i=0;i<8;i++)umb(X-24.5+i*7,-3.2,cl[i%2],.1,1);for(const q of r.theme==='subs'?[-1]:[-1,1])for(const z of st%2?[-11,-18,-25]:[-9.5,-16,-23])umb(X+q*(W/2+4.6),z,cl[z&1],0);if(!(st%2))for(let i=0;i<6;i++)umb(X-17.5+i*7,-9.6,cl[(i+1)%2],.1);K.wet.push([X,-12,2.2],[X,-9,1.8]);crowd(44,X-26,X+26,-12,-1.6,.1);K.wet.length=0};
+  B('conc2',0,.02,-6.4,54,.08,11.6);const cl=[['rust','white'],['navy','white'],r.theme==='subs'?['navy','subRed']:['gold','white'],r.theme==='robin'?['subRed','white']:['green','white']][st];for(let i=0;i<8;i++)umb(X-24.5+i*7,-3.2,cl[i%2],.1,1);for(const q of r.theme==='subs'?[-1]:[-1,1])if(r.theme!=='boat'||q<0)for(const z of st%2?[-11,-18,-25]:[-9.5,-16,-23])umb(X+q*(W/2+4.6),z,cl[z&1],0);if(!(st%2))for(let i=0;i<6;i++)umb(X-17.5+i*7,-9.6,cl[(i+1)%2],.1);K.wet.push([X,-12,2.2],[X,-9,1.8]);crowd(44,X-26,X+26,-12,-1.6,.1);K.wet.length=0};
  // docks laid out like Southport: a long walk just off the rocks, ramps down to it, and even piers with fingers on both sides
  const strip7=(id,side,L0,L1,P,W0,W1,piers,n,ramps,huts)=>site(id,()=>{const BL=kinds.map(()=>[]),TR=[],m='conc',zw=16,p=7;P.forEach(a=>place(...a));
   const WK=[],FG=[],TE=[],PT=[],GW=[],SP=[],SK=[0,1,2,3,4].map(()=>[]),yt=yw+.16,run=(ax,az,bx,bz)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.round(L/7)),r=Math.atan2(bx-ax,bz-az);for(let i=0;i<n;i++)WK.push([ax+(bx-ax)*(i+.5)/n,yt,az+(bz-az)*(i+.5)/n,r,L/n/7])};
