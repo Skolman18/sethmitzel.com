@@ -40,3 +40,5 @@ The three shelf textures are JPEG encodings of the owner's supplied package refe
 - papa.svg — Papa Johns wordmark from https://commons.wikimedia.org/wiki/File:Papa_Johns_logo.svg (simple text logo, trademark of Papa Johns).
 - rita.png — Rita’s Italian Ice logo from https://cdn.ritasice.com/wp-content/uploads/logo-header.png (Rita’s, rights retained by owner).
 - Both identify the corresponding businesses in the fictional model. No endorsement implied.
+
+Vehicle badges — Cadillac, Chevrolet, Ford, Honda, Kia, Lamborghini, RAM, Subaru, Tesla and Toyota paths from Simple Icons v13 (https://github.com/simple-icons/simple-icons/tree/13.0.0/icons, CC0 project). The marks remain trademarks of their respective owners. Dodge and Pontiac details drawn in code. Vehicle photographs are comparison references only and are not distributed with the game.
