@@ -2,6 +2,7 @@
 window.detailGasStation = (T, root, room) => {
   if (room.id !== "gas" || !room.racks?.length) return;
   detailFixtures(T, root, room.racks);
+  if (room.x===1113 && room.z===-750) stationExterior(T,root.parent,root.position.y-.1);
   const width = room.W - .2, depth = 17.8;
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -378,4 +379,226 @@ function sculptStock(T,mesh) {
   next.computeVertexNormals();
   next.userData.sculpted=bag?"foil":"drink";
   mesh.geometry=next;
+}
+
+// Exterior uses the existing forecourt footprint and the same elevation as
+// the site. No walk, traffic, parking, pump or landscaping anchors are added.
+function stationExterior(T, world, grade) {
+  const lod = new T.LOD();
+  lod.name = "On the Run • forecourt";
+  lod.position.set(1148,grade,-750);
+  const group = new T.Group();
+  group.position.set(-1148,0,750);
+  lod.addLevel(group,0);
+  lod.addLevel(new T.Group(),185);
+  let seed = 831;
+  const random = () => (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+  function add(mesh,name) {
+    mesh.name = name;
+    mesh.userData.keep = 1;
+    mesh.raycast = () => {};
+    group.add(mesh);
+    return mesh;
+  }
+  const steel=0xa1a7aa, graphite=0x303538, aluminum=0xe2e3df, rubber=0x171a1b;
+  const pieces=[];
+  const box=(x,y,z,w,h,d,col)=>pieces.push([x,y,z,w,h,d,col]);
+
+  // Flashing, panel joints, fascia reveals, soffit slats and vented ice chest.
+  for(let i=0;i<=13;i++) {
+    const z=-763.6+i*2.1;
+    box(1123.066,5.61,z,.014,.664,.024,0x817e75);
+    box(1123.26,3.104,z,2.82,.02,.045,graphite);
+  }
+  for(let i=0;i<8;i++) {
+    const z=-764.7+i*1.21;
+    if(z<-762.5 || z>-757.7) box(1123.308,5.86,z,.017,4.81,.017,0xd9a412);
+  }
+  for(const z of [-763,-737]) {
+    for(let j=1;j<8;j++) box(1122.67,j*.407,z,.024,.016,1.99,0x858179);
+    box(1122.68,.104,z,.05,.18,2,graphite);
+  }
+  for(let j=0;j<6;j++) box(1123.755,.77+j*.021,-756.4,.024,.011,1.91,graphite);
+  for(const z of [-756.87,-755.93]) {
+    box(1123.79,1.24,z+.3,.06,.215,.025,graphite);
+    for(const dy of [-.09,.09]) box(1123.766,1.24+dy,z+.3,.069,.024,.038,steel);
+  }
+  for(const z of [-757.06,-742.94]) {
+    box(1160,5.81,z,30.12,.066,.054,steel);
+    box(1160,4.978,z,30.12,.046,.058,graphite);
+    for(let i=1;i<15;i++) box(1145+i*2,5.38,z,.019,.41,.015,0xcd930b);
+  }
+  for(let i=0;i<25;i++) box(1145.55+i*1.2,4.991,-750,.027,.024,13.94,steel);
+  for(const x of [1150,1160,1170]) {
+    box(x,.229,-750,.87,.097,.87,graphite);
+    for(const y of [1.36,4.89]) box(x,y,-750,.82,.075,.82,steel);
+    for(const s of [-1,1]) {
+      box(x+s*.87,.127,-750,.018,.066,7.97,0xb2a17d);
+      const z=-750+s*2.3;
+      // Cap the existing square guard and give it a weathered foot plate.
+      box(x,.214,z+s*1.21,.236,.065,.236,graphite);
+      box(x,1.103,z+s*1.21,.146,.018,.146,steel);
+      box(x,1.014,z+s*1.21,.144,.06,.144,0xf2c636);
+      box(x,.245,z,.805,.127,1.21,rubber);
+      box(x,2.265,z,.826,.024,1.239,aluminum);
+      box(x,2.014,z,.783,.04,1.2,graphite);
+      for(const face of [-1,1]) {
+        // Hardware surrounds the existing LCD, octane buttons and curved hose.
+        const edge=x+face*.455;
+        for(const dz of [-.425,.425]) box(edge,1.5,z+dz,.032,1.015,.021,steel);
+        for(const y of [.99,2.004]) box(edge,y,z,.039,.018,.865,steel);
+        for(let j=0;j<5;j++) box(x+face*.385,.357+.031*j,z,.026,.013,.794,graphite);
+        for(const dz of [-.547,.547]) box(x+face*.38,.627,z+dz,.026,.737,.023,steel);
+        for(const y of [1.03,1.95]) for(const dz of [-.39,.39])
+          box(edge+face*.007,y,z+dz,.009,.016,.016,aluminum);
+        // Boot, trigger guard and nozzle coupling, on the original hose side.
+        box(x+face*.37,2.062,z+face*.635,.12,.11,.136,graphite);
+        box(x+face*.443,2.062,z+face*.659,.045,.073,.076,steel);
+        const dock=z+face*.50;
+        box(x+face*.448,1.23,dock,.092,.38,.162,graphite);
+        box(x+face*.55,1.323,dock,.075,.045,.096,steel);
+        box(x+face*.55,1.142,dock+.037,.019,.078,.015,aluminum);
+        box(x+face*.55,1.008,dock-.04,.049,.042,.047,rubber);
+      }
+    }
+  }
+  const hardware=add(new T.InstancedMesh(new T.BoxGeometry(),
+    new T.MeshStandardMaterial({metalness:.21,roughness:.53}),pieces.length),"Forecourt trim");
+  const matrix=new T.Matrix4(), color=new T.Color();
+  pieces.forEach(([x,y,z,w,h,d,tint],i)=>{
+    hardware.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
+    hardware.setColorAt(i,color.setHex(tint));
+  });
+  hardware.receiveShadow=true;
+
+  // Keep the painted parking lines and site texture visible through this
+  // transparent weathering layer. Bake once, only when approached.
+  const surface = add(new T.Mesh(new T.PlaneGeometry(102,45).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})), "Forecourt wear");
+  surface.position.set(1149,.004,-749.5);
+  surface.onBeforeRender=()=>{
+    surface.onBeforeRender=()=>{};
+    const image=document.createElement("canvas");
+    image.width=1536; image.height=672;
+    const c=image.getContext("2d");
+    c.scale(image.width/102,image.height/45);
+    c.translate(-1098,772);
+    function stain(x,z,w,d,a) {
+      c.save(); c.translate(x,z); c.scale(w,d);
+      const grad=c.createRadialGradient(0,0,0,0,0,1);
+      grad.addColorStop(0,"rgba(32,27,22,"+a+")");grad.addColorStop(1,"rgba(32,27,22,0)");
+      c.fillStyle=grad;c.fillRect(-1,-1,2,2);c.restore();
+    }
+    for(let i=0;i<560;i++) stain(1098+102*random(),-772+45*random(),.4+random()*3,.4+random()*3,.055);
+    for(let i=0;i<31000;i++) {
+      c.fillStyle=i%3?"rgba(29,23,17,.13)":"rgba(255,251,236,.16)";
+      c.fillRect(1098+102*random(),-772+45*random(),.045+random()*.06,.062);
+    }
+    c.fillStyle="rgba(45,41,38,.25)";
+    for(let x=1104;x<1200;x+=6) c.fillRect(x,-772,.055,45);
+    for(let z=-769;z<-727;z+=6) c.fillRect(1098,z,102,.055);
+    // Diffuse occlusion under the roof and in the recessed strip at the shop.
+    for(let i=0;i<10;i++) {
+      const pad=i*.29;
+      c.fillStyle="rgba(40,34,30,.019)";
+      c.fillRect(1146.4-pad,-755.5-pad,27.2+pad*2,11+pad*2);
+    }
+    for(let i=0;i<26;i++) stain(1122.5,-763+i,1.6,1.8,.21);
+    for(const x of [1150,1160,1170]) {
+      for(let j=-4;j<=4;j++) stain(x,-750+j,2.1,1.8,.34);
+      for(const s of [-1,1]) {
+        const lane=x+s*2.86;
+        for(const offset of [-.83,.83]) {
+          for(let j=-13;j<=13;j++) stain(lane+offset+random()*.1,-750+j,.42,3.3,.047*(1-Math.abs(j)/16));
+        }
+        for(let j=0;j<26;j++) stain(lane+random()-.5,-754+random()*8,.08+random()*.36,.13+random()*.42,.1+random()*.23);
+      }
+    }
+    for(let i=0;i<9;i++) stain(1127,-761.1+i*2.75,2.2,.95,.18);
+    const map=new T.CanvasTexture(image);
+    map.colorSpace=T.SRGBColorSpace;
+    map.anisotropy=4;
+    Object.assign(surface.material,{map,opacity:.91,needsUpdate:true});
+  };
+
+  // Low prairie grasses and seed heads inside the existing rounded lawn,
+  // concentrated at the bases of the plaza trees, away from the path.
+  const verts=[],tints=[];
+  const patch=document.createElement("canvas");
+  patch.width=1024;patch.height=128;
+  const soil=patch.getContext("2d");
+  soil.scale(20,20);soil.translate(-1103,722);
+  function tuftShadow(x,z,size) {
+    const g=soil.createRadialGradient(x,z,0,x,z,size);
+    g.addColorStop(0,"rgba(38,43,15,.59)");g.addColorStop(1,"rgba(50,50,18,0)");
+    soil.fillStyle=g;soil.fillRect(x-size,z-size,2*size,2*size);
+  }
+  function blade(x,z,h,bend,w,angle,base,tip) {
+    const dx=Math.cos(angle)*w,dz=Math.sin(angle)*w;
+    const mx=x+Math.sin(angle)*bend*.26,mz=z-Math.cos(angle)*bend*.26;
+    const tx=x+Math.sin(angle)*bend,tz=z-Math.cos(angle)*bend;
+    verts.push(x-dx,.006,z-dz,x+dx,.006,z+dz,mx-dx*.63,h*.46,mz-dz*.63,
+      mx-dx*.63,h*.46,mz-dz*.63,x+dx,.006,z+dz,tx,h,tz);
+    color.setHex(base);tints.push(color.r,color.g,color.b,color.r,color.g,color.b);
+    color.lerp(new T.Color(tip),.52);
+    for(let i=0;i<3;i++) tints.push(color.r,color.g,color.b);
+    color.setHex(tip);tints.push(color.r,color.g,color.b);
+  }
+  for(const [x,z] of [[1107,-719],[1139,-718],[1155,-719]]) {
+    tuftShadow(x,z,2.6);
+    for(let i=0;i<190;i++) {
+      const a=random()*6.283,r=.38+random()*1.72;
+      const px=x+r*Math.cos(a),pz=z+r*Math.sin(a),h=.1+.39*random();
+      tuftShadow(px,pz,.2+h*.61);
+      for(let j=0;j<8;j++) blade(px,pz,h*(.62+.38*random()),.06+random()*.25,.018,random()*6.283,0x344423,j%3?0x91a44a:0xb0ac62);
+      if(i%3===0) blade(px,pz,h+.18,.095,.012,a,0x65572d,0xe3c688);
+    }
+  }
+  const mulch=new T.CanvasTexture(patch);
+  mulch.colorSpace=T.SRGBColorSpace;
+  const bed=add(new T.Mesh(new T.PlaneGeometry(51.2,6.4).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({map:mulch,transparent:true,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),"Planting shadows");
+  bed.position.set(1128.6,.006,-718.8);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute("position",new T.Float32BufferAttribute(verts,3));
+  geo.setAttribute("color",new T.Float32BufferAttribute(tints,3));
+  geo.computeVertexNormals();
+  const meadow=add(new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,
+    side:T.DoubleSide,roughness:1})),"Plaza planting");
+  meadow.receiveShadow=true;
+
+  // The existing Mundus aisle view is visible only from outside at a distance.
+  // Fade it out before approaching the entrance so real merchandise takes over.
+  const glazing=new T.ShaderMaterial({transparent:true,depthWrite:false,
+    uniforms:{aisle:{value:null},ready:{value:0}},
+    vertexShader:`varying vec3 ray;
+      void main(){vec4 w=modelMatrix*vec4(position,1.);ray=w.xyz-cameraPosition;
+        gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`varying vec3 ray;uniform sampler2D aisle;uniform float ready;
+      void main(){
+        vec3 d=normalize(ray);
+        vec2 tc=vec2(.5+atan(-d.z,-d.x)/6.2831853,.5+asin(clamp(d.y,-1.,1.))/3.14159265);
+        vec3 interior=texture2D(aisle,tc).rgb;
+        gl_FragColor=vec4(interior*.68,ready*smoothstep(10.,27.,length(ray))*.54);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`});
+  for(const sign of [-1,1]) {
+    const pane=add(new T.Mesh(new T.PlaneGeometry(10.45,2.7),glazing),"Shopfront glazing");
+    pane.rotation.y=Math.PI/2;
+    pane.position.set(1121.884,1.95,-750+sign*6.775);
+    pane.renderOrder=2;
+  }
+  const first=hardware.onBeforeRender;
+  hardware.onBeforeRender=()=>{
+    hardware.onBeforeRender=first;
+    new T.TextureLoader().load("/billionaire-list/bay2/gas-aisle.webp",map=>{
+      map.colorSpace=T.SRGBColorSpace;
+      glazing.uniforms.aisle.value=map;
+      glazing.uniforms.ready.value=1;
+    },undefined,()=>{});
+  };
+  world.add(lod);
 }
