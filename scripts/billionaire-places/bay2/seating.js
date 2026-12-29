@@ -2,7 +2,9 @@ import { makeActor } from "./look/actor.js";
 import { stash, addFood } from "../stash.js";
 import { loadPackages, thumbnail } from "./packaging.js";
 
+import { carryMenus } from "./carryout.js";
 const menus = {
+  ...carryMenus,
   robin: [
     [-10, "Royal Red Robin", 15],
     [-12, "Steak fries", 5],
@@ -90,6 +92,48 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     order,
     phase,
     assets = false;
+  let counter = null;
+  function checkCounter() {
+    const r = busy() ? null : W.inside(p.x, p.z);
+    const next =
+      r &&
+      carryMenus[r.id] &&
+      Math.abs(p.x - r.x) < 3.8 &&
+      p.z - r.z > -0.98 &&
+      p.z - r.z < 1.65
+        ? r
+        : null;
+    if (next === counter) return;
+    counter = next;
+    if (!r || !next) {
+      panel.hidden = true;
+      return;
+    }
+    const line = say("Order at the counter", money(stash.cash) + " game cash");
+    for (const [id, name, price] of carryMenus[r.id]) {
+      const cost = price * 100,
+        b = line("button", name + " · " + money(cost));
+      b.disabled = stash.cash < cost;
+      b.onclick = () => {
+        if (counter !== r || stash.cash < cost) return;
+        stash.cash -= cost;
+        const item = addFood({ ...W.bag.item(id), name, note: r.name });
+        const held = item.hold(item);
+        const line = say(
+          name,
+          (held ? "In your hand" : "In My stash") +
+            " · " +
+            money(stash.cash) +
+            " left",
+        );
+        line("button", "Order more").onclick = () => {
+          counter = null;
+          checkCounter();
+        };
+        line("button", "Done").onclick = () => (panel.hidden = true);
+      };
+    }
+  }
   function say(title, note) {
     panel.hidden = false;
     panel.replaceChildren();
@@ -99,7 +143,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
       panel.append(e);
       return e;
     }
-    line("b", seat.room.name);
+    line("b", (seat?.room || counter).name);
     line("strong", title);
     if (note) line("small", note);
     return line;
@@ -245,7 +289,11 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
   }
   menu.onclick = call;
   function stand() {
-    if (!seat) return;
+    if (!seat) {
+      counter = null;
+      panel.hidden = true;
+      return;
+    }
     p.copy(previous);
     p.gy = p.y;
     look(seat.yaw, -0.04);
@@ -289,6 +337,8 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
   sit.onclick = () => {
     if (seat) return stand();
     if (!near || busy() || distance(near, p) > 2.05) return;
+    counter = null;
+    panel.hidden = true;
     seat = near;
     previous = p.clone();
     p.set(seat.x, seat.y, seat.z);
@@ -300,6 +350,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
   };
   function tick(dt, yaw, pitch) {
     if (!seat) {
+      checkCounter();
       search(yaw);
       return false;
     }

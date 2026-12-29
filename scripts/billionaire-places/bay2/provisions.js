@@ -32,9 +32,9 @@ export function createBag() {
       use.textContent=current.open?"Use pouch · "+current.left:"Open tin";
     }else if (current)
       use.textContent = current.open
-        ? (foodInfo(current.id).drink ? "Drink" : "Eat") + " · " + current.left
+        ? (foodInfo(current.id).pizza ? "Eat slice" : foodInfo(current.id).drink ? "Drink" : "Eat") + " · " + current.left
         : current.id < 0
-          ? (foodInfo(current.id).meal?"Unwrap meal":"Unwrap sub")
+          ? foodInfo(current.id).pizza?"Open pizza box":foodInfo(current.id).ice?"Remove lid":(foodInfo(current.id).meal?"Unwrap meal":"Unwrap sub")
           : "Open " + (foodInfo(current.id).drink ? "drink" : "snack");
   }
   function stow() {
@@ -90,7 +90,7 @@ export function createBag() {
         progress: (u) =>
           (pack > 1 ? u.remaining + " in pack · " : "") +
           (u.open
-            ? u.left + (info.tin ? " pouches" : info.drink ? " sips" : " bites") + " left"
+            ? u.left + (info.pizza?" slices":info.tin ? " pouches" : info.drink ? " sips" : " bites") + " left"
             : "Unopened"),
       };
     },
