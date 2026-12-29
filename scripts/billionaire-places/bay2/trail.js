@@ -13,14 +13,14 @@ export const tx=z=>{if(z>=S0)return W[0][0];for(let i=1;i<W.length;i++)if(z>=W[i
 export const TRAIL=[];for(let z=S0;z>N0;z-=3)TRAIL.push([tx(z),z,5.1]);TRAIL.push([1194.1,N0,5.1]);
 export {roadX} from './road.js';
 // side streets and driveways that cross the path or meet the road: [z, west side, east side, half width]
-export const SIDE=[[-869,1,1,4.4],[-943.6,1,0,2.3],[-1006,1,0,1.8],[-1076,1,0,3.6],[-1363,1,1,3.7],[-1537,0,1,4.6],[-1648,1,0,4.8],[-1788,1,1,5.4],[-2146,1,0,6.4],[-2289,0,1,5.4]];
+export const SIDE=[[-869,1,1,4.4],[-943.6,1,0,2.3],[-1006,1,0,1.8],[-1076,1,0,3.6],[-1363,1,1,3.7],[-1537,0,1,4.6],[-1648,1,0,4.8],[-1788.8,1,1,5.4],[-2146,1,0,6.4],[-2289.1,0,1,5.4]];
 const gap=(z,x,m=3)=>SIDE.some(s=>Math.abs(z-s[0])<s[3]+m&&(x<1211?s[1]:s[2]));
 export const FX=1189.4,eastX=z=>z>-1664?1236:1224,westX=z=>z<-2158?1156:z<-1560?1183:1185;
 const fenced=z=>z<-1290&&z>-1582&&!gap(z,1190,2);
 export const trunks=[];
 // the apartments and garage beside the path at the north end: x0, x1, z0, z1
 export const APT=[[1158,1180,-2432,-2345.6],[1158,1180,-2338.6,-2230.4],[1089,1176,-2185,-2164.6]],GAR=[1149,1180,-2222,-2208];
-export const onVerge=(x,z)=>onBlock(x,z)||z<-880&&z>N0&&x>westX(z)+.6&&x<eastX(z)-.6;
+export const onVerge=(x,z)=>onBlock(x,z)||z<-880&&z>N0&&x>=westX(z)&&x<=eastX(z);
 export const blocked=(x,z)=>{if(z>-880||z<N0-9||x<1073||x>1280)return false;if(blockSolid(x,z))return true;if(Math.abs(x-FX)<.3&&fenced(z))return true;if(z<-2160)for(const b of[...APT,GAR])if(x>b[0]-.4&&x<b[1]+(b===GAR?.3:.5)&&z>b[2]-.4&&z<b[3]+.4)return true;for(const t of trunks)if(Math.abs(t[0]-x)<.8&&Math.abs(t[1]-z)<.8&&Math.hypot(t[0]-x,t[1]-z)<.65*t[2])return true;return false};
 export function buildTrail(K,root){
  let s=77;const R=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),{std,cv,small}=K,G=new T.Group(),near=new T.Group();root.add(G);G.add(near);near.visible=false;near.userData.tog=1;
@@ -37,7 +37,7 @@ export function buildTrail(K,root){
  for(const[a,b]of[[A,LW],[LW-.01,-2158],[-2158.01,N0]]){strip(M.green,c(westX((a+b)/2)),rw,Y+.01,Y+.01,a,b,6);strip(M.green,c(westX((a+b)/2)-7),c(westX((a+b)/2)),1.6,Y+.01,a,b,12)}
  strip(M.leaf,z=>tx(z)-2.7+wob(z,1,.35),z=>Math.min(rw(z)-1.6,tx(z)+7)+wob(z,3,.35),Y+.03,Y+.03,A,LW,2,z=>gap(z,1190,1));
  strip(M.leaf,c(1185),z=>tx(z)-3.4+wob(z,6,.4),Y+.02,Y+.02,A,-1290,2,z=>gap(z,1190,1));
- strip(M.dry,re,eastX,Y,Y-.12,A,-1664,8);strip(M.dry,eastX,z=>eastX(z)+9,Y-.12,1.6,A,-1664,12);strip(M.dry,re,c(1224.5),Y,Y,-1664,N0,8);
+ strip(M.dry,re,eastX,Y,Y-.12,A,-1664,8);strip(M.dry,eastX,z=>eastX(z)+9,Y-.12,1.6,A,-1664,12);strip(M.green,re,c(1224.5),Y,Y,-1664,N0,8);
  strip(M.green,re,z=>re(z)+2.4+wob(z,2,.4),Y+.03,Y+.02,A,N0,2);strip(M.green,c(1221.4),z=>1222.8+wob(z,5,.5),Y+.01,Y+.01,A,-1664,2);
  for(const[m,a,b]of[[M.path,S0,NA],[M.tan,NA,N0]])strip(m,z=>tx(z)-1.35+wob(z,4,.05),z=>tx(z)+1.35+wob(z,7,.05),Y+.06,Y+.06,a,b,2);
  tilt(strip(M.road,z=>roadX(z)-roadW(z)+wob(z,1,.04),z=>roadX(z)+roadW(z)+wob(z,6,.04),0,0,SW,RN,3));
@@ -52,7 +52,7 @@ export function buildTrail(K,root){
   const st=std('#a79c88',{roughness:1,name:'ledge'});for(let i=0;i<9;i++){const a=i*.7+.2,q=rr(1.2,2.6);mesh(new T.DodecahedronGeometry(rr(.45,.85),0).scale(1.3,.7,1).rotateY(a).translate(x+Math.cos(a)*q,y+.45,z+Math.sin(a)*q),st,G,1)}
   const pl=[];for(let i=0;i<34;i++){const a=i*2.4,q=3.4+Math.sqrt(i/34)*5.2;pl.push([x+Math.cos(a)*q,y+.15,z+Math.sin(a)*q,R()*6,rr(.4,.75)])}plant('shrub',pl,G);plant('ash',[[x,y+.1,z,1,1.15]],G)}
  // side streets cross the path and drop off the far edge
- for(const[z,w,e,h]of SIDE)for(const[on,d]of[[w,-1],[e,1]])if(on){const far=d<0?(z<-1560?1182:westX(z)-1):(z<-1664?1224:eastX(z)),x0=roadX(z)+d*(roadW(z)-.2),g=new T.PlaneGeometry(Math.abs(far-x0),h*2);g.rotateX(-Math.PI/2);g.translate((far+x0)/2,Y+.07,z);const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5,p.getZ(i)/5);mesh(g,M.road);const L=30,dy=2.2,l=Math.hypot(L,dy),r=new T.PlaneGeometry(l,h*2);r.rotateX(-Math.PI/2);r.rotateZ(-d*Math.atan2(dy,L));r.translate(far+d*L/2,Y+.07-dy/2,z);mesh(r,M.road)}
+ for(const[z,w,e,h]of SIDE)for(const[on,d]of[[w,-1],[e,1]])if(on){const far=d<0?(z<-1560?1182:westX(z)-1):(z<-1664?1224:eastX(z)),x0=roadX(z)+d*(roadW(z)-.2),g=new T.PlaneGeometry(Math.abs(far-x0),h*2);g.rotateX(-Math.PI/2);g.translate((far+x0)/2,Y+.07,z);const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5,p.getZ(i)/5);mesh(g,M.road);if(d>0&&z< -1664)continue;const L=30,dy=2.2,l=Math.hypot(L,dy),r=new T.PlaneGeometry(l,h*2);r.rotateX(-Math.PI/2);r.rotateZ(-d*Math.atan2(dy,L));r.translate(far+d*L/2,Y+.07-dy/2,z);mesh(r,M.road)}
  const inst=(g,m,L,p=G,sh=1)=>{if(!L.length)return;const o=new T.InstancedMesh(g,m,L.length),d=new T.Object3D();L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(a[5]||0,a[3]||0,a[6]||0);d.scale.setScalar(a[4]||1);d.updateMatrix();o.setMatrixAt(i,d.matrix);if(a[7])o.setColorAt(i,new T.Color(a[7]))});o.castShadow=!!sh;o.receiveShadow=true;if(g.userData.lo)Object.assign(o.userData,{lo:g.userData.lo,cell:120,hi:30,air:9e9,far:640});p.add(o);o.computeBoundingSphere()};
  // cottonwoods: big grey leaning trunks, bare lower limbs and full green summer leaves
  const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),limb=(a,b,r0,r1,n)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r1,r0,d.length(),n,1,true);{const U=g.attributes.uv,q=Math.max(.55,Math.round(5.7*r0)*1.1);for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*q,U.getY(i)*d.length());}g.applyMatrix4(new T.Matrix4().compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(UP,d.normalize()),V(1,1,1)));return g};

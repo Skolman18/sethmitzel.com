@@ -7,13 +7,34 @@ import P from './plan.json';
 // Same frame as Sibley Bay: x east, z south, metres, y=0 is the river there.
 export {LON,LAT} from '../bay2/scene.js';
 export const Y=5.15,WL=3.75,C=[1810,0,-1895],X0=1206,X1=2420,Z0=-2496,Z1=-1254;
-const V=a=>a.map(p=>new T.Vector2(...p)),SITE=V(P.site),LAKE=V(P.lake);
+// Keep the surveyed parcel outline for the map. The ground underneath extends
+// to the neighboring pavement. Use the same boundary for road clipping, the
+// terrain mask, collision heights and the outside slope, including the inset lot.
+const surface = [
+ [1223,-2436],[1251,-2468.1],[2015,-2468.1],
+ ...P.site.slice(5,15),
+ [1226.3,-1664],[1223,-1664],
+ [1223,-2090],[1278,-2090],[1278,-2147],[1223,-2147]
+];
+const V=a=>a.map(p=>new T.Vector2(...p)),SITE=V(surface),LAKE=V(P.lake);
 const inP=(x,z,Q)=>{let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[i],b=Q[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
 const edge=(x,z,Q)=>{let m=1e9;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const a=Q[j],b=Q[i],dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return m};
 const ss=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 // the real height of Burleigh Avenue, read off the real ground, so the north side ties in
 const BU=[[1200,4.75],[1300,4.77],[1400,4.4],[1500,3.85],[1600,3.7],[1700,3.95],[1800,3.94],[1900,3.7],[2000,3.62]],bur=x=>{for(let i=1;i<BU.length;i++)if(x<BU[i][0]){const a=BU[i-1],b=BU[i];return a[1]+(b[1]-a[1])*Math.max(0,(x-a[0])/(b[0]-a[0]))}return 3.62};
-const base=(x,z)=>z>-2412?Y:Y+(bur(x)+.12-Y)*ss((-2412-z)/44);
+// Meet the modeled E Burleigh roadway, which sits above the original
+// survey. Ease into it beyond the north row of lots without raising buildings.
+const northGrade=[[1212,5.4],[1275,5.3],[1320,5.2],[1364,5],[1409,4.9],[1453,4.9],[1470,4.8],[1502,4.7],[1565,4.6],[1614,4.5],[1701,4.5],[1744,4.4],[1830,4.3],[1874,4.2],[1917,4.3],[1960,4.2],[1987,4.1],[2015,4.1]];
+const base=(x,z)=>{
+ if(z>-2412)return Y;
+ const y=Y+(bur(x)+.12-Y)*ss((-2412-z)/44);
+ if(z>=-2444)return y;
+ const i=northGrade.findIndex(a=>a[0]>=x);
+ const [a,h]=northGrade[Math.max(0,i<0?northGrade.length-2:i-1)];
+ const [b,k]=northGrade[i<0?northGrade.length-1:Math.max(1,i)];
+ const road=h+(k-h)*Math.max(0,Math.min(1,(x-a)/(b-a)));
+ return y+(road-y)*ss((-2444-z)/23);
+};
 const inside=(x,z)=>x>X0&&x<X1&&z>Z0&&z<Z1&&inP(x,z,SITE);
 export const H=(x,z)=>x>1335&&x<1606&&z>-2230&&z<-1780&&inP(x,z,LAKE)?Y-Math.min(3.4,edge(x,z,LAKE)*.3):base(x,z);
 export const ground=(x,z)=>inside(x,z)?Math.min(H(x,z),WL)-.8:null;
@@ -50,7 +71,7 @@ export function build(renderer){reseed(91);
  // park: the loop trail, play area and shelter from the park plan
  P.trail.forEach(p=>{const c=new T.CatmullRomCurve3(p.map(q=>new T.Vector3(q[0],0,q[1])),false,'centripetal').getPoints(120).map(v=>[v.x,v.z]);st(c,3.4,'#d6d0c0');st(c,2.9,'#cac3b2')});
  const PL=P.pk.play,SL=P.pk.shelter;k.save();k.translate(...PL);k.rotate(.62);k.fillStyle='#cfc8b6';k.beginPath();k.roundRect(-14.5,-8.5,29,17,6);k.fill();k.fillStyle='#d9c493';k.beginPath();k.roundRect(-13.6,-7.6,12.6,15.2,5);k.fill();k.beginPath();k.roundRect(1,-7.6,12.6,15.2,5);k.fill();k.fillStyle='#57a9bd';k.fillRect(-1,-7.6,2,15.2);k.restore();dot(SL,5.2,'#cbc4b4');
- k.globalCompositeOperation='destination-in';poly2(P.site);k.fillStyle='#000';k.fill('nonzero');k.globalCompositeOperation='source-over';
+ k.globalCompositeOperation='destination-in';poly2(surface);k.fillStyle='#000';k.fill('nonzero');k.globalCompositeOperation='source-over';
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
  const grid=(x0,z0,x1,z1,q)=>{const nx=Math.round((x1-x0)/q),nz=Math.round((z1-z0)/q),g=new T.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,H(x,z));u.setXY(i,(x-X0)/WX,1-(z-Z0)/WZ)}return g};
  // fine squares around the lake, plain flat ground elsewhere
