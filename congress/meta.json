@@ -5,10 +5,15 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-28T21:28Z",
+ "lastAttempt": "2026-12-29T18:47Z",
  "lastSuccess": "2026-12-28T21:28Z",
- "ok": true,
- "errors": {},
+ "ok": false,
+ "errors": {
+  "house": [
+   "2025 roll 363: fetch failed: https://clerk.house.gov/evs/2025/roll363.xml (HTTP Error 500: Internal Server Error) (will retry next run)",
+   "2026 roll 384: fetch failed: https://clerk.house.gov/evs/2026/roll384.xml (HTTP Error 500: Internal Server Error) (will retry next run)"
+  ]
+ },
  "warnings": {},
  "counts": {
   "bills": 573,
