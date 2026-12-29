@@ -103,9 +103,13 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     phase,
     assets = false;
   let counter = null;
+  const cafe=W.rooms.find(q=>q.id==='latte')
+  function atPickup(){
+    return cafe && atWindow() && Math.abs(p.x-(cafe.x-cafe.W/2-3.5))<3 && Math.abs(p.z-(cafe.z-2))<3.4
+  }
   function checkCounter() {
-    const drive = atWindow() && Math.abs(p.x-1254.5)<3 && Math.abs(p.z+2423)<3.4;
-    const r = drive ? W.rooms.find(q=>q.id==='latte') : busy() ? null : roomAt(p.x, p.z, p.y);
+    const drive = atPickup();
+    const r = drive ? cafe : busy() ? null : roomAt(p.x, p.z, p.y);
     const next = drive ? r :
       r &&
       carryMenus[r.id] &&
@@ -126,7 +130,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
         b = line("button", name + " · " + money(cost));
       b.disabled = stash.cash < cost;
       b.onclick = () => {
-        if (counter !== r || stash.cash < cost) return;
+        if (counter !== r || stash.cash < cost || (drive && !atPickup())) return;
         stash.cash -= cost;
         const item = addFood({ ...W.bag.item(id), name, note: r.name });
         const held = !drive && item.hold(item);
@@ -213,7 +217,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       img: id >= 0 ? () => thumbnail(id) : null,
       note: seat.room.name,
     });
-    const held = !W.bag.holding && item.hold(item);
+    const held = item.hold(item);
     say(
       name,
       (held ? "In your hand" : "In My stash") +
@@ -324,14 +328,14 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       let best = Infinity;
       for (const s of seats) {
         if (
-          Math.abs(s.x - p.x) > 3.3 ||
-          Math.abs(s.z - p.z) > 3.3 ||
+          Math.abs(s.x - p.x) > 4.6 ||
+          Math.abs(s.z - p.z) > 4.6 ||
           Math.abs(s.y - p.y) > 0.75 ||
           (s.inside ? s.room : null) !== room
         )
           continue;
         const d = distance(s, p);
-        if (d > 3.25) continue;
+        if (d > 4.6) continue;
         const score =
           d +
           (0.72 * ((s.x - p.x) * Math.sin(yaw) + (s.z - p.z) * Math.cos(yaw))) /
@@ -360,6 +364,8 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     if (seat.room && menus[seat.room.theme]) call();
   };
   function tick(dt, yaw, pitch) {
+    // Staff can open it from inside as well.
+    cafe?.slidePickup(atPickup() || (!busy() && Math.abs(p.x-cafe.x+7.6)<1.4 && Math.abs(p.z-cafe.z+2)<1.9),dt);
     if (!seat) {
       checkCounter();
       search(yaw);

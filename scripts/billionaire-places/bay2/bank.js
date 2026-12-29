@@ -318,7 +318,10 @@ export function bankService(W, p, game, seating, canVisit) {
  #bank-panel strong{display:block;font-size:17px;margin-bottom:4px}
  #bank-panel button{border:0;background:#e8f4ff;color:#103b74;border-radius:9px;font:700 14px system-ui;padding:12px;margin:10px 6px 0 0;cursor:pointer}
  #bank-panel button:disabled{opacity:.45}
- body.heist :is(#ghud,#gx,#wspots,#wcar,#wboat,#wauto,#wpack,#wstash,#wmapb,#wpace){display:none!important}
+ body.heist #ghud{background:none;left:auto;right:16px;bottom:185px;padding:0;z-index:15}
+ body.heist #ghud div{max-width:none}
+ body.heist #ghud #gfire{display:block;background:#ffc543;color:#112341;min-width:72px}
+ body.heist :is(#ghud p,#gb0,#gb1,#gb2,#gzoom,#wspots,#wcar,#wboat,#wauto,#wpack,#wstash,#wmapb,#wpace){display:none!important}
  @media(max-width:760px){
  body:has(#bank-panel:not([hidden])) :is(#wbar > :not(#wx),#wmapb,#wtip){display:none!important}
  #bank-panel{top:calc(70px + env(safe-area-inset-top));bottom:auto;max-height:28vh;padding:12px;font-size:13px}
