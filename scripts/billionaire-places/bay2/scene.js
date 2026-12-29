@@ -1,3 +1,4 @@
+import {branch} from './bank.js';
 import {boathouse} from './boathouse.js';
 import * as T from 'three';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
@@ -49,7 +50,7 @@ const flat=(P,y)=>{const g=new T.ShapeGeometry(new T.Shape(P.map(p=>new T.Vector
 // a worn stone: a ball with a few flat chips knocked off
 const boulder=(n=2)=>{const g=new T.IcosahedronGeometry(1,n),p=g.attributes.position,v=new T.Vector3(),N=[[.3,.9,.2,.62],[-.7,.3,.5,.7],[.8,-.1,.5,.72],[.1,.2,-1,.7],[-.6,-.2,-.7,.74],[.6,.5,-.6,.72],[-.2,.6,.8,.75]].map(a=>[new T.Vector3(a[0],a[1],a[2]).normalize(),a[3]]);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);v.multiplyScalar(1+.05*Math.sin(v.x*7+1)*Math.sin(v.y*6)*Math.sin(v.z*8+2));for(const[n,d]of N){const q=v.dot(n);if(q>d)v.addScaledVector(n,(d-q)*.92)}p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 export function build(renderer){reseed(57);
- const K=makeKit(renderer,{land:{y:Y},docks:{px:0,pz:0,rot:-Math.PI/2,y:0},grill:{px:979,pz:-672,rot:0,y:Y},bar:{px:1119,pz:-480,rot:-Math.PI/2,y:Y},bridge:{px:FB[0],pz:FB[1],rot:FB[2],y:Y},plaza:{px:1161,pz:-722,rot:0,y:Y},fresh:{y:Y},foot:{y:Y},loop:{y:Y},high:{y:Y},old6:{y:Y},high2:{y:Y},gas:{y:Y},oldDining:{y:Y},sw:{y:Y},pool:{y:Y},bh:{px:L.bpark[0]-78.5*Math.cos(L.bpark[2])+18.5*Math.sin(L.bpark[2]),pz:L.bpark[1]-78.5*Math.sin(L.bpark[2])-18.5*Math.cos(L.bpark[2]),rot:-L.bpark[2],y:Y},river:{y:.1}}),{box,cyl,wall,add,gable,board,site,car,man,crowd,lamp,umb,flag,inst,kinds,mover,small,crown,std,mats}=K;const stores=window.harborStores(box,board,mats,std);
+ const K=makeKit(renderer,{land:{y:Y},docks:{px:0,pz:0,rot:-Math.PI/2,y:0},grill:{px:979,pz:-672,rot:0,y:Y},bar:{px:1119,pz:-480,rot:-Math.PI/2,y:Y},bridge:{px:FB[0],pz:FB[1],rot:FB[2],y:Y},plaza:{px:1161,pz:-722,rot:0,y:Y},fresh:{y:Y},foot:{y:Y},loop:{y:Y},high:{y:Y},old6:{y:Y},high2:{y:Y},gas:{y:Y},chase:{y:Y},oldDining:{y:Y},sw:{y:Y},pool:{y:Y},bh:{px:L.bpark[0]-78.5*Math.cos(L.bpark[2])+18.5*Math.sin(L.bpark[2]),pz:L.bpark[1]-78.5*Math.sin(L.bpark[2])-18.5*Math.cos(L.bpark[2]),rot:-L.bpark[2],y:Y},river:{y:.1}}),{box,cyl,wall,add,gable,board,site,car,man,crowd,lamp,umb,flag,inst,kinds,mover,small,crown,std,mats}=K;const stores=window.harborStores(box,board,mats,std);
  mats.sand=std('#d6c59a',{roughness:1});mats.swall=std('#a08f77',{map:mats.stone.map,roughness:.95});mats.pool=std('#3fa3bd',{roughness:.15});
  const G=at0(),wet=(x,z)=>G(x,z,2)>127,here=(x,z)=>G(x,z,0)>127;
  const shoreZ=x=>Math.max(...WATER.filter(p=>Math.abs(p.x-x)<9&&p.y<-300&&p.y>-470).map(p=>p.y));
@@ -338,6 +339,7 @@ export function build(renderer){reseed(57);
   const u=table+side*.65;
   K.seats.push({x:1132.5+(u+v)*Math.SQRT1_2,z:-2108.6+(v-u)*Math.SQRT1_2,y:Y,h:.48,yaw:Math.PI/4+side*Math.PI/2,kind:'picnic'});
  }
+ site('chase',()=>branch(K,room,shell));
  const IN=buildInside({K,Y,rooms:ROOMS,root:K.root,renderer}),block2=[[L.pump[0]-6,L.pump[0]+6,L.pump[1]-4.5,L.pump[1]+4.5],[438.8,445.4,-491,-477]],bhS=[FB?L.bpark[0]-78.5*Math.cos(L.bpark[2])+18.5*Math.sin(L.bpark[2]):0,L.bpark[1]-78.5*Math.sin(L.bpark[2])-18.5*Math.cos(L.bpark[2]),-L.bpark[2]];
  // the true outline of every home, garage, hedge and pool, so you can walk between houses. [centre x, z, cos, sin, u0, u1, v0, v1] by 40 m squares
  const HIT=new Map(),wallR=(l,u0,u1,v0,v1,kz=1)=>{if(u0>u1)[u0,u1]=[u1,u0];if(kz<1){v0=v0*kz+25.25*(1-kz);v1=v1*kz+25.25*(1-kz)}const c=Math.cos(l[2]),s=Math.sin(l[2]),r=[l[0],l[1],c,s,u0,u1,v0,v1],X=[],Z=[];for(const u of[u0,u1])for(const v of[v0,v1]){const p=pos(l,u,v);X.push(p[0]);Z.push(p[1])}for(let a=Math.floor(Math.min(...X)/40);a<=Math.floor(Math.max(...X)/40);a++)for(let b=Math.floor(Math.min(...Z)/40);b<=Math.floor(Math.max(...Z)/40);b++){const k=a*4096+b;HIT.has(k)?HIT.get(k).push(r):HIT.set(k,[r])}};
