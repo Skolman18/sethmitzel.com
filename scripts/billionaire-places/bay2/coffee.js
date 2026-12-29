@@ -22,11 +22,28 @@ export function cafe(K,room,shell){
  b('espresso',0,3.01,9.83,7.9,.17,2.1)
  for(let i=-4;i<=4;i++)b('maple',i*.9,2.91,9.85,.085,.1,2)
  // West pickup window, reached from behind the shop.
- b('espresso',-9.04,1,-2,.22,2.18,3.25)
- K.mats.cafeGlass=K.std('#51717b',{roughness:.12,metalness:.32})
- b('cafeGlass',-9.17,1.16,-2,.04,1.76,2.94)
- b('espresso',-9.2,1.1,-2,.06,2,.09)
- b('maple',-9.32,1,-2,.7,.11,3.4)
+ // Two framed panes slide into pockets on either side of the opening.
+ for(const v of [-3.53,-.47])b('espresso',-8.89,1,v,.55,1.82,.12)
+ for(const y of [1,2.69])b('espresso',-8.89,y,-2,.55,.12,3.2)
+ const glass=new T.MeshStandardMaterial({color:'#91c7d6',opacity:.28,transparent:true,depthWrite:false,roughness:.13})
+ const sash=new T.Group()
+ sash.userData.move=1;sash.name='Coffee pickup window';sash.position.set(x-8.85,1.12,z-2)
+ K.G.add(sash)
+ for(const s of [-1,1]){
+  const panel=new T.Group()
+  const part=(m,w,h,d,v,y)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(0,y,v);panel.add(o)}
+  part(glass,.025,1.52,1.42,0,.79)
+  for(const v of [-.72,.72])part(K.mats.espresso,.075,1.58,.06,v,.79)
+  for(const y of [.04,1.54])part(K.mats.espresso,.075,.08,1.48,0,y)
+  panel.position.z=s*.75;sash.add(panel)
+ }
+ let travel=0
+ r.slidePickup=(open,dt)=>{
+  travel=Math.max(0,Math.min(1,travel+(open?1:-1)*dt*1.7))
+  const offset=.75+1.51*travel*travel*(3-2*travel)
+  sash.children[0].position.z=-offset;sash.children[1].position.z=offset
+ }
+ b('maple',-8.98,1,-2,1.45,.11,3.4)
  b('espresso',-9.79,3.24,-2,2,.16,4.4)
  K.board('PICK UP',2.5,.48,x-9.17,3.79,z-2,-Math.PI/2,'#fff','#242325')
  for(const [u,v,label] of [[15,9,'DRIVE THRU  ↑'],[-9.5,-8,'ORDER  ↓']]){
@@ -91,5 +108,8 @@ export function coffeeInterior({G,box,cyl,skin,block,man,table,sign,add}){
  box(cream,2.45,1.82,-1.49,2.08,.04,.84)
  box(dark,0,1.14,-1.6,.11,.22,.11)
  text('ORDER HERE',0,1.35,-1.52,.59,.21)
+ block(-8.42,-2,.6,3.4)
+ text('DRIVE THROUGH',-7.35,3.08,-3.66,2,.36)
+ man(-7.98,-2.6,-Math.PI/2)
  man(0,-2.63,0);man(-4,-2.67,.4)
 }

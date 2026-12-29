@@ -16,6 +16,27 @@ export const ROADS=D.r.map(r=>{if(r.n==='S Washington St')r.p=r.p.filter(p=>p[1]
  for(let q=0;q<3;q++)for(let i=1;i<P.length-1;i++)P[i][2]=(P[i-1][2]+2*P[i][2]+P[i+1][2])/4;
  for(const p of P){let m=45,h=0;for(const n in LINES){const q=near(LINES[n][1].map(a=>[a[0],a[1],0]),p[0],p[1]);if(q[3]<m){m=q[3];h=roadY(n,q[0])}}if(m<45)p[2]=h+(p[2]-h)*Math.max(0,m-6)/39;if(p[0]>1186&&p[0]<1280&&p[1]>-2440)p[2]=5.17+(p[2]-5.17)*Math.min(1,Math.max(0,(p[0]-1238)/40));const s=southHeight(p[0],p[1]);if(s!=null)p[2]=Math.max(p[2],s+.07)}
  const zs=P.reduce((a,p)=>a+p[1],0)/P.length,xs=P.reduce((a,p)=>a+p[0],0)/P.length,art=ART.has(r.n),town=!art&&(zs<-2480||(zs<-1690&&xs<800));return{n:r.n,P,art,town,w:art?4.6:town?5:3.8}});
+// Streets that share a survey node must meet at the same elevation, including
+// the shoulders. Ease the approach over the last few metres of each leg.
+const links=new Map()
+for(const r of ROADS)for(const [x,z,y] of r.P){
+ const key=x+','+z,link=links.get(key)
+ if(link){link.sum+=y;link.n++}else links.set(key,{sum:y,n:1})
+}
+for(const r of ROADS){
+ const P=r.P,original=P.map(p=>p[2])
+ for(let i=0;i<P.length;i++){
+  const [x,z]=P[i];let best=17
+  for(let j=Math.max(0,i-6);j<=Math.min(P.length-1,i+6);j++){
+   const [u,v]=P[j],link=links.get(u+','+v)
+   if(link.n<2)continue
+   const d=Math.hypot(x-u,z-v)
+   if(d>=best)continue
+   best=d;const f=Math.max(0,(d-6)/11)
+   P[i][2]=link.sum/link.n*(1-f)+original[i]*f
+  }
+ }
+}
 // index of everything by 48 m squares
 const S=48,C=new Map(),key=(a,b)=>a*4096+b,push=(x0,x1,z0,z1,o)=>{for(let a=Math.floor(x0/S);a<=Math.floor(x1/S);a++)for(let b=Math.floor(z0/S);b<=Math.floor(z1/S);b++){const k=key(a,b);C.has(k)?C.get(k).push(o):C.set(k,[o])}},cell=(x,z)=>C.get(key(Math.floor(x/S),Math.floor(z/S)))||[];
 const YARD=r=>r.town?46:r.art?22:52,lane=(a,b,w,k,r)=>{const e=k===0?YARD(r)+2:w+8;push(Math.min(a[0],b[0])-e,Math.max(a[0],b[0])+e,Math.min(a[1],b[1])-e,Math.max(a[1],b[1])+e,{k,a,b,w,r})};
@@ -30,7 +51,13 @@ const hash=(x,z)=>{let h=(Math.round(x)*374761393+Math.round(z)*668265263)|0;h=M
 const ALL=D.b.map(([x,z,w,d,deg,area,h10])=>{const a=deg*Math.PI/180,q=nearestRoad(x,z),h=yard(x,z)??h10/10,f=[[Math.cos(a),Math.sin(a),d,w],[-Math.cos(a),-Math.sin(a),d,w],[-Math.sin(a),Math.cos(a),w,d],[Math.sin(a),-Math.cos(a),w,d]];let b=f[2],m=-9;if(q)for(const g of f){const s=g[0]*(q.x-x)+g[1]*(q.z-z)+(area<90||area>430?0:0);if(s>m){m=s;b=g}}
  const k=area<95||Math.min(w,d)<7.5?'shed':area>520||(Math.max(w,d)/Math.min(w,d)>2.5&&area>200)?'big':'home',e=hash(x,z);return{x,z,h,ry:Math.atan2(b[0],b[1]),W:b[2],L:b[3],k,e,q,area,t:[0,2,3,1,0,3][e*6|0]}});
 // leave out anything the older outlines put on top of a street
-export const B=ALL.filter(b=>!b.q||b.q.d>b.q.r.w+Math.min(b.W,b.L)*.4);
+export const B=ALL.filter(b=>{
+ if(!b.q)return true
+ // Project the oriented footprint toward the street, including the eaves.
+ const {x,z,d,r}=b.q,c=Math.cos(b.ry),s=Math.sin(b.ry)
+ const dx=x-b.x,dz=z-b.z
+ return d*d>(r.w+.55)*d+(Math.abs(dx*c-dz*s)*b.W+Math.abs(dx*s+dz*c)*b.L)/2
+});
 for(const b of B){const c=Math.cos(b.ry),s=Math.sin(b.ry),r=Math.hypot(b.W,b.L)/2+4;push(b.x-r,b.x+r,b.z-r,b.z+r,{k:1,b,c,s});if(b.k==='home'&&b.q&&b.q.d<95&&b.q.d>b.q.r.w+b.L/2){const g=[3.2,3.1,-2.9,2.9][b.t]*b.W/13.6,x=b.x+g*c+(b.L/2-1)*s,z=b.z-g*s+(b.L/2-1)*c,n=near(b.q.r.P||[[b.q.x,b.q.z,b.q.h],[b.q.x+.1,b.q.z,b.q.h]],x,z),l=n[3]||1,o=b.q.r.w;b.dr=[[x,z,b.h+.02],[n[0]+(x-n[0])*o/l,n[1]+(z-n[1])*o/l,n[2]]];lane(b.dr[0],b.dr[1],3,2,b)}}
 const inside=(o,x,z,p)=>{const X=x-o.b.x,Z=z-o.b.z;return Math.abs(X*o.c-Z*o.s)<o.b.W/2+p&&Math.abs(X*o.s+Z*o.c)<o.b.L/2+p};
 // height of streets and driveways, where they are
@@ -44,12 +71,12 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
  const asph=std('#fff',{map:M.tan.map,roughness:1,side:2,name:'asph'}),conc=std('#cbc7bb',{roughness:1,side:2,name:'walk'}),curb=std('#bdb8ab',{roughness:1,side:2,name:'curb'}),wht=std('#e2dfd2',{roughness:1,side:2,name:'paint'}),yel=std('#c9973a',{roughness:1,side:2,name:'paint'});
  const geo=()=>({v:[],u:[],i:[]}),flush=(g,m,par)=>{if(!g.i.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(g.v,3));q.setAttribute('uv',new T.Float32BufferAttribute(g.u,2));q.setAttribute('normal',new T.Float32BufferAttribute(g.v.map((_,i)=>i%3===1?1:0),3));q.setIndex(g.i);mesh(q,m,par)};
  const crossing=r=>p=>{for(const o of cell(p[0],p[1]))if(!o.k&&o.r!==r&&along(o,p[0],p[1])[0]<o.w+r.w*.2+.6)return true;for(const n in LINES)if(Math.abs(LINES[n][1][0][0]-p[0])<700&&near(LINES[n][1].map(a=>[a[0],a[1],0]),p[0],p[1])[3]<LINES[n][0]+1)return true;return false};
- const rib=(g,P,a,b,y,skip,yb=y)=>{let ok=false,D0=0;P.forEach((p,i)=>{if(i)D0+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);if(skip&&skip[i]){ok=false;return}const s=P[Math.max(0,i-1)],e=P[Math.min(P.length-1,i+1)],l=Math.hypot(e[0]-s[0],e[1]-s[1])||1,nx=-(e[1]-s[1])/l,nz=(e[0]-s[0])/l,k=g.v.length/3;for(const[o,h]of[[a,y],[b,yb]]){const x=p[0]+nx*o,z=p[1]+nz*o;g.v.push(x,p[2]+h,z);g.u.push(o,D0)}if(ok)g.i.push(k-2,k-1,k,k,k-1,k+1);ok=true})};
+ const rib=(g,P,a,b,y,skip,yb=y,full=P,start=0)=>{let ok=false,D0=0;P.forEach((p,i)=>{if(i)D0+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);if(skip&&skip[i]){ok=false;return}const s=full[Math.max(0,start+i-1)],e=full[Math.min(full.length-1,start+i+1)],l=Math.hypot(e[0]-s[0],e[1]-s[1])||1,nx=-(e[1]-s[1])/l,nz=(e[0]-s[0])/l,k=g.v.length/3;for(const[o,h]of[[a,y],[b,yb]]){const x=p[0]+nx*o,z=p[1]+nz*o;g.v.push(x,p[2]+h,z);g.u.push(o,D0)}if(ok)g.i.push(k-2,k-1,k,k,k-1,k+1);ok=true})};
  // split into blocks. On foot only the blocks around you are drawn, and only the closest cast shadows
  const A=420,GR=new Map(),block=(x,z)=>{const a=Math.floor(x/A),b=Math.floor(z/A),k=a+','+b;let g=GR.get(k);if(!g){g=new T.Group();g.userData={x:(a+.5)*A,z:(b+.5)*A,near:new T.Group(),mid:new T.Group()};g.add(g.userData.near,g.userData.mid);G.add(g);GR.set(k,g)}return g},Z=new Map(),zone=(x,z,n)=>{const g=block(x,z);if(!Z.has(g))Z.set(g,{});const q=Z.get(g);return q[n]=q[n]||geo()};
- for(const r of ROADS)for(let s=0;s<r.P.length-1;s+=40){const P=r.P.slice(s,s+41),[x,z]=P[0],sk=P.map(crossing(r));rib(zone(x,z,r.town?'asph':'road'),P,-r.w,r.w,.05);
-  if(r.town)for(const q of[-1,1]){for(const[a,b,u,v]of[[r.w-.42,r.w,.056,.052],[r.w,r.w+.05,.052,.18],[r.w+.05,r.w+.19,.18,.185],[r.w+.19,r.w+.6,.185,.06]])rib(zone(x,z,'curb'),P,q*a,q*b,u,sk,v);rib(zone(x,z,'conc'),P,q*(r.w+2.2),q*(r.w+3.7),.07,sk)}else for(const q of[-1,1])rib(zone(x,z,'dry'),P,q*r.w,q*(r.w+.9),.02,sk);
-  if(r.art){for(const q of[-1,1])rib(zone(x,z,'wht'),P,q*(r.w-1.05),q*(r.w-.92),.08,sk);for(let i=0;i<P.length-1;i+=2)if(!sk[i]){const a=P[i],b=P[i+1],m=[a[0]+(b[0]-a[0])*.5,a[1]+(b[1]-a[1])*.5,a[2]+(b[2]-a[2])*.5];rib(zone(x,z,'yel'),[a,m],-.07,.07,.08)}}}
+ for(const r of ROADS)for(let s=0;s<r.P.length-1;s+=40){const P=r.P.slice(s,s+41),[x,z]=P[0],sk=P.map(crossing(r)),strip=(g,p,a,b,y,skip,yb)=>rib(g,p,a,b,y,skip,yb,r.P,s);strip(zone(x,z,r.town?'asph':'road'),P,-r.w,r.w,.05);
+  if(r.town)for(const q of[-1,1]){for(const[a,b,u,v]of[[r.w-.42,r.w,.056,.052],[r.w,r.w+.05,.052,.18],[r.w+.05,r.w+.19,.18,.185],[r.w+.19,r.w+.6,.185,.06]])strip(zone(x,z,'curb'),P,q*a,q*b,u,sk,v);strip(zone(x,z,'conc'),P,q*(r.w+2.2),q*(r.w+3.7),.07,sk)}else for(const q of[-1,1])strip(zone(x,z,'dry'),P,q*r.w,q*(r.w+.9),.02,sk);
+  if(r.art){for(const q of[-1,1])strip(zone(x,z,'wht'),P,q*(r.w-1.05),q*(r.w-.92),.08,sk);for(let i=0;i<P.length-1;i+=2)if(!sk[i]&&!sk[i+1]){const a=P[i],b=P[i+1],m=[a[0]+(b[0]-a[0])*.5,a[1]+(b[1]-a[1])*.5,a[2]+(b[2]-a[2])*.5];rib(zone(x,z,'yel'),[a,m],-.07,.07,.08)}}}
  for(const b of B)if(b.dr){const a=b.dr[0],c=b.dr[1],n=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/8)),P=[];for(let i=0;i<=n;i++)P.push([0,1,2].map(k=>a[k]+(c[k]-a[k])*i/n));rib(zone(b.x,b.z,'conc'),P,-2.9,2.9,.05)}
   // lawns on a 5 m grid
  {const lawn=std('#fbf7e6',{map:M.green.map,roughness:1,side:2,name:'grass'}),q=5,H=new Map(),at=(i,j)=>{const k=i*8192+j;if(!H.has(k)){const y=yard(i*q,j*q);H.set(k,y===undefined?null:y-.09)}return H.get(k)},seen=new Set();for(const r of ROADS)for(const p of r.P){const I=Math.round(p[0]/q),J=Math.round(p[1]/q),K=Math.ceil(YARD(r)/q);for(let i=I-K;i<=I+K;i++)for(let j=J-K;j<=J+K;j++){const k=i*8192+j;if(seen.has(k))continue;seen.add(k);const y=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)];if(y.some(a=>a==null))continue;const g=zone(i*q,j*q,'lawn'),n=g.v.length/3;[[0,0],[1,0],[1,1],[0,1]].forEach(([a,b],c)=>{g.v.push((i+a)*q,y[c],(j+b)*q);g.u.push(i+a,j+b)});g.i.push(n,n+2,n+1,n,n+3,n+2)}}

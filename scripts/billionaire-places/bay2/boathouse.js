@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { BoxGeometry, Vector3 } from "three";
 const rise = 5.4,
   steps = 30,
   run = 10;
@@ -8,6 +8,8 @@ const deck = 10.5;
 export function barFloor(x, z, y) {
   const u = z + 614,
     v = 1142 - x;
+  if (Math.abs(u-15)<1.42 && v>=-3.5 && v<=6.5 && (y<9.9 || v< -1.8))
+    return 5.2 + (deck-5.2)*(6.5-v)/run;
   if (u > 18.1 && u < 21.2 && v >= 0 && v <= run)
     return deck - (rise * v) / run;
   if (
@@ -20,6 +22,12 @@ export function barFloor(x, z, y) {
 export function barSolid(x, z, y) {
   const u = z + 614,
     v = 1142 - x;
+  // Separate the stair from both floors, leaving the upper landing open.
+  if (u>13.48 && u<16.52 && v>=-3.5 && v<6.5) {
+    if(y<8 && v< -2) return true;
+    if(y>9.9 && v>=-1.8) return v<3.5;
+    return Math.abs(u-15)>1.04;
+  }
   if (u >= 17.99 && u <= 21.55 && v >= -3.3 && v < 10) {
     if (v >= 0) return u < 18.45 || u > 20.92;
     if (y > 8) return v < -2.68 || u > 20.92;
@@ -40,8 +48,29 @@ export function boathouse(K, X) {
     sign = (s, w, h, u, y, v, a = 0) =>
       K.board(s, w, h, X + u, y, v - 23, a, "#fff1bd", "#102b43"),
     post = (u, v, h) => b("dark", u, rise, v, 0.12, h, 0.12);
-  b("navy", 0, 5, 0, 36.4, 0.34, 18.4);
-  b("wood", 0, 5.34, 0, 36, 0.06, 18);
+  // The deck and its supporting slab share a real opening above the flight.
+  for (const [m,y,h,w,d] of [["navy",5,.34,18.2,9.2],["wood",5.34,.06,18,9]]) {
+    for(const [a,c,f,g] of [[-w,13.6,-d,d],[16.4,w,-d,d],[13.6,16.4,-d,-3.5],[13.6,16.4,3.3,d]])
+      b(m,(a+c)/2,y,(f+g)/2,c-a,h,g-f);
+  }
+  for(let i=0;i<steps;i++){
+    const v=6.5-(i+.5)*run/steps,h=.1+5.3*(i+1)/steps;
+    b("wood",15,.1,v,2.8,h-.1,run/steps);
+    b("gold",15,h-.028,v+.16,2.8,.03,.025);
+    for(const u of [13.65,16.35]){
+      if(i%3===0)b("dark",u,h,v,.055,1.04,.055);
+
+    }
+  }
+  for(const u of [13.63,16.37]){
+    K.add("wood",new BoxGeometry(.09,.1,Math.hypot(run,5.3)).rotateX(Math.atan2(5.3,run)).translate(X+u,3.86,1.5-23));
+    for(let j=0;j<=6;j++)post(u,-3.45+j*1.12,1.1);
+    for(const h of [.34,.7,1.06])b("dark",u,rise+h,-.1,.055,.06,6.8);
+  }
+  for(const h of [.34,.7,1.06])b("dark",15,rise+h,3.29,2.8,.06,.055);
+  sign("UPSTAIRS",2.7,.48,15,4.74,3.52);
+  sign("←  BAR  •  PATIO",3.7,.72,15,7.28,-8.52);
+  sign("DOWNSTAIRS",2.7,.42,15,6.1,3.34);
   // Open-front taproom, shaded porch, backlit bottle racks and brass taps.
   b("dkbrick", 0, rise, -8.75, 36, 4.15, 0.4);
   b("navy", 0, 9.55, -4.6, 36.65, 0.33, 9.4);
