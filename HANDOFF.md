@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-013 Sibley Bay exterior materials
+
+- Status: **complete** · level: intermediate · owner: codex · branch: `task/T-013`
+- Files: `scripts/bay-materials/**`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`
+- Checks: c7838c3106fc · 2026-12-29T23:40Z · file check passed (6 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-29T23:41Z · codex · complete**
+
+- Done: Added finishes for siding, masonry, shingles, wood, concrete, asphalt, lawns and trees. WebGL rendered 12 comparison swatches at the same 12 calls, 24 triangles, 23 textures and 5 programs as v100. Separate horizontal ground comparison passed.
+- Still open: No real device performance benchmark. T-011 should sync before integration.
+- Test results: c7838c3106fc · 2026-12-29T23:40Z · file check passed (6 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-materials/surfaces.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js
+- Next step: Verify gameplay, public assets and the rendered residential camera on v101.
+
 ### T-012 Sibley Bay shoreline and outdoor lighting
 
 - Status: **complete** · level: intermediate · owner: codex · branch: `task/T-012`
@@ -46,19 +61,4 @@ Nothing.
 - Still open: nothing
 - Test results: 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/block.webp, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/look/block.c, scripts/billionaire-places/bay2/look/block.js, scripts/billionaire-places/bay2/look/block.py, scripts/billionaire-places/bay2/look/block_export.py, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/bay2/look/roomlight.js, scripts/billionaire-places/gun/models.js
-- Next step: publish, Seth said push live
-
-### T-009 Sibley Bay gun game: guns that look and feel powerful
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-009`
-- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
-- Checks: 981c8cc20a8f · 2026-12-28T20:31Z · file check passed (23 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-28T20:31Z · claude · complete**
-
-- Done: New gun models, hands, recoil, effects, sound, fleeing people, faster shots
-- Still open: nothing
-- Test results: 981c8cc20a8f · 2026-12-28T20:31Z · file check passed (23 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/guns.bin, billionaire-list/bay2/real/hands.bin, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/actor.js, scripts/billionaire-places/gun/ARCHITECTURE.md, scripts/billionaire-places/gun/GAME.md, scripts/billionaire-places/gun/NOTES.md, scripts/billionaire-places/gun/blender/guns.py, scripts/billionaire-places/gun/blender/hands.py, scripts/billionaire-places/gun/fx.js, scripts/billionaire-places/gun/hold.js, scripts/billionaire-places/gun/models.js, scripts/billionaire-places/gun/panic.js, scripts/billionaire-places/gun/ray.js, scripts/billionaire-places/gun/sound.js, scripts/billionaire-places/hero.js, scripts/billionaire-places/shoot.js, scripts/billionaire-places/walk.js
 - Next step: publish, Seth said push live
