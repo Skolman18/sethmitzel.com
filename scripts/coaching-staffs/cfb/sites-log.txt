@@ -1,7 +1,7 @@
-2026-12-28 20:57 UTC: 177 of 189 schools updated from official sites
+2026-12-29 18:11 UTC: 177 of 189 schools updated from official sites
 KEPT  Arkansas Razorbacks: https://arkansasrazorbacks.com/sports/football/roster/staff: HTTP 404
 KEPT  Auburn Tigers: only 0 coaches read, no head coach at https://auburntigers.com/sports/football/roster
-KEPT  Eastern Michigan Eagles: only 2 coaches read, no head coach at https://emueagles.com/sports/football/roster
+KEPT  Eastern Michigan Eagles: only 3 coaches read, no head coach at https://emueagles.com/sports/football/roster
 KEPT  Georgia Tech Yellow Jackets: https://ramblinwreck.com/sports/football/roster/staff: HTTP 404
 KEPT  Indiana State Sycamores: page at https://gosycamores.com/sports/football/staff lists none of the coaches we know are there (1 of 3); not trusted
 KEPT  Louisiana–Monroe Warhawks: page at https://ulmwarhawks.com/sports/football/staff lists none of the coaches we know are there (0 of 19); not trusted
@@ -59,8 +59,8 @@ OK    BYU Cougars: 34 coaches from https://byucougars.com/sports/football/roster
 OK    Ball State Cardinals: 23 coaches from https://ballstatesports.com/sports/football/coaches
 OK    Baylor Bears: 21 coaches from https://baylorbears.com/sports/football/coaches
 OK    Bethel Royals: 12 coaches from https://athletics.bethel.edu/sports/football/coaches
-OK    Boise State Broncos: 23 coaches from https://broncosports.com/sports/football/coaches
-OK    Boston College Eagles: 37 coaches from https://bceagles.com/sports/football/roster
+OK    Boise State Broncos: 31 coaches from https://broncosports.com/sports/football/roster
+OK    Boston College Eagles: 31 coaches from https://bceagles.com/sports/football/coaches
 OK    Bowling Green Falcons: 16 coaches from https://bgsufalcons.com/sports/football/coaches
 OK    Buffalo Bulls: 23 coaches from https://ubbulls.com/sports/football/coaches
 OK    Butler Bulldogs: 15 coaches from https://butlersports.com/sports/football/coaches
@@ -104,7 +104,7 @@ OK    James Madison Dukes: 29 coaches from https://jmusports.com/sports/football
 OK    John Carroll Blue Streaks: 22 coaches from https://jcusports.com/sports/football/coaches
 OK    Johns Hopkins Blue Jays: 12 coaches from https://hopkinssports.com/sports/football/staff
 OK    Kansas Jayhawks: 13 coaches from https://kuathletics.com/sports/football/coaches
-OK    Kansas State Wildcats: 42 coaches from https://kstatesports.com/sports/football/roster
+OK    Kansas State Wildcats: 33 coaches from https://kstatesports.com/sports/football/coaches
 OK    Kennesaw State Owls: 19 coaches from https://ksuowls.com/sports/football/coaches
 OK    Kent State Golden Flashes: 17 coaches from https://kentstatesports.com/sports/football/coaches
 OK    Kentucky Wildcats: 38 coaches from https://ukathletics.com/sports/football/roster
@@ -135,9 +135,9 @@ OK    Murray State Racers: 17 coaches from https://goracers.com/sports/football/
 OK    NC State Wolfpack: 25 coaches from https://gopack.com/sports/football/coaches
 OK    Navy Midshipmen: 22 coaches from https://navysports.com/sports/football/coaches
 OK    Nebraska Cornhuskers: 25 coaches from https://huskers.com/sports/football/roster
-OK    Nevada Wolf Pack: 26 coaches from https://nevadawolfpack.com/sports/football/coaches
-OK    New Mexico Lobos: 17 coaches from https://golobos.com/sports/football/roster
-OK    New Mexico State Aggies: 12 coaches from https://nmstatesports.com/sports/football/coaches
+OK    Nevada Wolf Pack: 24 coaches from https://nevadawolfpack.com/sports/football/coaches
+OK    New Mexico Lobos: 20 coaches from https://golobos.com/sports/football/roster
+OK    New Mexico State Aggies: 20 coaches from https://nmstatesports.com/sports/football/coaches
 OK    North Carolina Tar Heels: 14 coaches from https://goheels.com/sports/football/coaches
 OK    North Central Cardinals: 17 coaches from https://northcentralcardinals.com/sports/football/coaches
 OK    North Dakota Fighting Hawks: 12 coaches from https://fightinghawks.com/sports/football/coaches
