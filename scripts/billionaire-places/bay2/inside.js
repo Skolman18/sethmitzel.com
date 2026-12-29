@@ -1,3 +1,4 @@
+import {coffeeInterior} from './coffee.js';
 import {lobby} from './bank.js';
 import {stockMarket} from './market.js';
 import * as T from 'three';
@@ -79,7 +80,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
    for(const[g,m]of c){g.rotateX(.5);g.rotateY(-Math.PI/2);g.translate(9.1,1.075,v+.42);add(m,g)}s('#1b1c1f',9.115,1.03,v+.42,.075,.055,.06);{const g=tint(new T.TubeGeometry(new T.CatmullRomCurve3([[9.15,1.05,v+.42],[9.2,1.036,v+.36],[9.24,1.036,v+.25],[9.3,1.04,v+.15]].map(q=>new T.Vector3(...q))),18,.0045,7),'#101112');add('vc',g)}};
   const F={u:0};
   if(r.id==='old10')for(let i=-5;i<=5;i++)seat(i*.87,-2.55,i*.87,-3.55,.79,'stool');
-  if(r.id==='chase')lobby({r,G,box,cyl,skin,block,seat,sign,add,man});else if(carryMenus[r.id])carryInterior({r,G,box,cyl,sign,block,man,table,add,seat});else if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
+  if(r.id==='latte')coffeeInterior({G,box,cyl,skin,block,man,table,sign,add});else if(r.id==='chase')lobby({r,G,box,cyl,skin,block,seat,sign,add,man});else if(carryMenus[r.id])carryInterior({r,G,box,cyl,sign,block,man,table,add,seat});else if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
   function market(){
    const gold='#ffce18',navy='#003789';for(let u=-12;u<=12;u+=4)for(const v of[-6,-1,4,7.4])can(u,v);
    // back wall: a wood face over a long row of lit coolers

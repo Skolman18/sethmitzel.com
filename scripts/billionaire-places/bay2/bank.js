@@ -3,8 +3,9 @@ import paths from "./chase.json";
 import { makeActor } from "./look/actor.js";
 import { stash } from "../stash.js";
 
-const X = 1319,
-  Z = -2250,
+export const CHASE_X = 1316, CHASE_Z = -2421;
+const X = CHASE_X,
+  Z = CHASE_Z,
   blue = "#0056a4",
   ink = "#19334d",
   silver = "#b9c4ca";

@@ -376,6 +376,14 @@ export function handView() {
       r.domElement.hidden = false;
       info = foodInfo(unit.id);pouch=null;
       const { h, w, d } = info;
+      if(info.coffee){
+        mesh(g,new T.CylinderGeometry(.048,.033,.135,48),0x252424,0,.0675,0)
+        mark(g,'latte',0,.075,.046,.052)
+        mesh(g,new T.CylinderGeometry(.049,.049,.006,48),0xeedac7,0,.135,0)
+        if(!unit.open)mesh(g,new T.CylinderGeometry(.047,.052,.015,48),0x141414,0,.145,0)
+        else mesh(g,new T.CylinderGeometry(.046,.046,.005,48),0xb37b48,0,.14,0)
+        grip(g,w,d,h);scale=1.28;return
+      }
       if(info.pizza){carryPizza(g,unit);scale=.72;return}
       if(info.ice){iceCup(g,unit);grip(g,w,d,h);scale=1.28;return}
       if(info.meal){hotMeal(g,unit);grip(g,w,d,h);scale=1.24;return}
