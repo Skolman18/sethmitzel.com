@@ -19,6 +19,7 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
  // the mini game with guns
  const GAME=HERO&&FISH&&$('gsay')?makeShoot({W,root:world.root,cam,dom,p,CAR,HERO,FISH,sun,look:(x,y)=>{yaw+=x;pitch=Math.max(-1.2,Math.min(1.2,pitch+y))},get:{on:()=>on,busy:()=>driving||!!act,pitch:()=>pitch,yaw:()=>yaw,steady:()=>!!k.run,start:(...a)=>{if(driving)drive(false);if(act){act=null}start(...a)}}}):null;
  const seating=HERO&&W.bag?makeSeating({W,hero:HERO,root:world.root,p,cam,view,
+  atWindow:()=>on&&driving&&D===CAR&&!act&&!GAME?.on&&Math.abs(D.v)<.55,
   busy:()=>!on||driving||!!act||HERO.scene||FISH?.active||GAME?.on,
   look:(a,b)=>{yaw=a;pitch=b;auto=goal=null;v=0;for(const q in k)k[q]=0;ui()}}):null;
  const bank=bankService(W,p,GAME,seating,()=>on&&!driving&&!act&&!FISH?.active&&!HERO?.scene);

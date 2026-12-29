@@ -47,7 +47,7 @@ const menus = {
 };
 const money = (n) => "$" + (n / 100).toFixed(2);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
+export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow }) {
   const seats = [];
   for (const room of W.rooms)
     for (const s of room.seats || []) seats.push({ ...s, room, inside: true });
@@ -104,8 +104,9 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     assets = false;
   let counter = null;
   function checkCounter() {
-    const r = busy() ? null : roomAt(p.x, p.z, p.y);
-    const next =
+    const drive = atWindow() && Math.abs(p.x-1254.5)<3 && Math.abs(p.z+2423)<3.4;
+    const r = drive ? W.rooms.find(q=>q.id==='latte') : busy() ? null : roomAt(p.x, p.z, p.y);
+    const next = drive ? r :
       r &&
       carryMenus[r.id] &&
       Math.abs(p.x - r.x) < 3.8 &&
@@ -119,7 +120,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
       panel.hidden = true;
       return;
     }
-    const line = say("Order at the counter", money(stash.cash) + " game cash");
+    const line = say(drive?"Drive-through":"Order at the counter", money(stash.cash) + " game cash");
     for (const [id, name, price] of carryMenus[r.id]) {
       const cost = price * 100,
         b = line("button", name + " · " + money(cost));
@@ -128,7 +129,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
         if (counter !== r || stash.cash < cost) return;
         stash.cash -= cost;
         const item = addFood({ ...W.bag.item(id), name, note: r.name });
-        const held = item.hold(item);
+        const held = !drive && item.hold(item);
         const line = say(
           name,
           (held ? "In your hand" : "In My stash") +

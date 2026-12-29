@@ -1,3 +1,4 @@
+import {cafe} from './coffee.js';
 import {branch} from './bank.js';
 import {boathouse} from './boathouse.js';
 import * as T from 'three';
@@ -339,7 +340,7 @@ export function build(renderer){reseed(57);
   const u=table+side*.65;
   K.seats.push({x:1132.5+(u+v)*Math.SQRT1_2,z:-2108.6+(v-u)*Math.SQRT1_2,y:Y,h:.48,yaw:Math.PI/4+side*Math.PI/2,kind:'picnic'});
  }
- site('chase',()=>branch(K,room,shell));
+ site('chase',()=>{branch(K,room,shell);cafe(K,room,shell)});
  const IN=buildInside({K,Y,rooms:ROOMS,root:K.root,renderer}),block2=[[L.pump[0]-6,L.pump[0]+6,L.pump[1]-4.5,L.pump[1]+4.5],[438.8,445.4,-491,-477]],bhS=[FB?L.bpark[0]-78.5*Math.cos(L.bpark[2])+18.5*Math.sin(L.bpark[2]):0,L.bpark[1]-78.5*Math.sin(L.bpark[2])-18.5*Math.cos(L.bpark[2]),-L.bpark[2]];
  // the true outline of every home, garage, hedge and pool, so you can walk between houses. [centre x, z, cos, sin, u0, u1, v0, v1] by 40 m squares
  const HIT=new Map(),wallR=(l,u0,u1,v0,v1,kz=1)=>{if(u0>u1)[u0,u1]=[u1,u0];if(kz<1){v0=v0*kz+25.25*(1-kz);v1=v1*kz+25.25*(1-kz)}const c=Math.cos(l[2]),s=Math.sin(l[2]),r=[l[0],l[1],c,s,u0,u1,v0,v1],X=[],Z=[];for(const u of[u0,u1])for(const v of[v0,v1]){const p=pos(l,u,v);X.push(p[0]);Z.push(p[1])}for(let a=Math.floor(Math.min(...X)/40);a<=Math.floor(Math.max(...X)/40);a++)for(let b=Math.floor(Math.min(...Z)/40);b<=Math.floor(Math.max(...Z)/40);b++){const k=a*4096+b;HIT.has(k)?HIT.get(k).push(r):HIT.set(k,[r])}};
