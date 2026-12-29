@@ -356,7 +356,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy }) {
     document.body.classList.add("seated");
     sit.textContent = "Stand up";
     look(seat.yaw, -0.12);
-    if (seat.room) call();
+    if (seat.room && menus[seat.room.theme]) call();
   };
   function tick(dt, yaw, pitch) {
     if (!seat) {

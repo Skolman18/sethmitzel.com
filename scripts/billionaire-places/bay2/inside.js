@@ -1,3 +1,4 @@
+import {lobby} from './bank.js';
 import {stockMarket} from './market.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -60,7 +61,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
    booth=(u,v,c,ry=0)=>{const at=(a,b)=>[u+a*Math.cos(ry)+b*Math.sin(ry),v-a*Math.sin(ry)+b*Math.cos(ry)];const pad=(w,h,d,b,x,y,z,tl)=>{const q=tint(chamfer(w,h,d,b).rotateX(tl||0).translate(x,y,z),c);q.rotateY(ry);q.translate(u,0,v);add('vc',q)};for(const s of[-1,1]){for(const dx of [-.32,.32])seat(...at(dx,s*.76),...at(dx,0),.46,'booth');let p=at(0,s*.8);box('#231d1a',p[0],0,p[1],1.33,.33,.48,ry);p=at(0,s*1.05);box('#3a2a1e',p[0],0,p[1],1.37,1.2,.05,ry);for(let i=0;i<5;i++){const x=-.54+i*.27;pad(.262,.13,.52,.035,x,.4,s*.77);pad(.262,.62,.11,.035,x,.8,s*.99,s*.1)}pad(1.36,.07,.12,.03,0,1.17,s*1.03)}box('#6e4f35',u,.72,v,1.2,.05,.72,ry);box('#1d1d1f',u,0,v,.12,.72,.12,ry);cyl('#b9322b',u+.1,.77,v,.028,.032,.16,8);block(u,v,ry?2.2:1.4,ry?1.4:2.2)};
   // floor, open black ceiling with joists, and lined walls
   {const g=new T.PlaneGeometry(W-.2,D-.2).rotateX(-Math.PI/2),U=g.attributes.uv,t=r.theme==='market'?2.4:2;for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*W/t,U.getY(i)*D/t);g.translate(0,.012,0);add(r.theme==='market'?'tile':r.floor||'floorW',g)}
-  if(r.theme!=='subs'&&r.id!=='old10'){box('#0f1012',0,H-.06,0,W-.3,.05,D-.3);for(let u=-W/2+1.2;u<W/2-.6;u+=1.6){if(r.theme==='market'&&u>7.5)continue;box('#1a1b1e',u,H-.62,0,.05,.05,D-.4);box('#1a1b1e',u,H-.2,0,.05,.05,D-.4);for(let v=-D/2+.6;v<D/2-.6;v+=1.1){const g=bx('#1a1b1e',0,-.29,0,.03,.58,.03);g.rotateX(Math.round(v/1.1)%2?.9:-.9);g.translate(u,H-.38,v);add('vc',g)}}for(const v of[-4.5,0,4.5])box('#202125',r.theme==='market'?-3:0,H-.8,v,W-(r.theme==='market'?6.4:.4),.16,.1)}
+  if(r.theme!=='subs'&&r.id!=='old10'&&r.id!=='chase'){box('#0f1012',0,H-.06,0,W-.3,.05,D-.3);for(let u=-W/2+1.2;u<W/2-.6;u+=1.6){if(r.theme==='market'&&u>7.5)continue;box('#1a1b1e',u,H-.62,0,.05,.05,D-.4);box('#1a1b1e',u,H-.2,0,.05,.05,D-.4);for(let v=-D/2+.6;v<D/2-.6;v+=1.1){const g=bx('#1a1b1e',0,-.29,0,.03,.58,.03);g.rotateX(Math.round(v/1.1)%2?.9:-.9);g.translate(u,H-.38,v);add('vc',g)}}for(const v of[-4.5,0,4.5])box('#202125',r.theme==='market'?-3:0,H-.8,v,W-(r.theme==='market'?6.4:.4),.16,.1)}
   const lin=r.wall||'#e4dfd3';for(const f of[1,-1])cut(W-.4,H,holes(r,f>0),(a,b,y0,y1)=>box(lin,(a+b)/2,y0,f*(D/2-.33),b-a,y1-y0,.04));for(const s of r.theme==='subs'?[-1]:[-1,1])box(lin,s*(W/2-.33),0,0,.04,H,D-.5);
   for(const s of[-1,1])box('#3a3632',s*(W/2-.36),0,0,.04,.14,D-.6);
   // sliding doors
@@ -78,7 +79,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
    for(const[g,m]of c){g.rotateX(.5);g.rotateY(-Math.PI/2);g.translate(9.1,1.075,v+.42);add(m,g)}s('#1b1c1f',9.115,1.03,v+.42,.075,.055,.06);{const g=tint(new T.TubeGeometry(new T.CatmullRomCurve3([[9.15,1.05,v+.42],[9.2,1.036,v+.36],[9.24,1.036,v+.25],[9.3,1.04,v+.15]].map(q=>new T.Vector3(...q))),18,.0045,7),'#101112');add('vc',g)}};
   const F={u:0};
   if(r.id==='old10')for(let i=-5;i<=5;i++)seat(i*.87,-2.55,i*.87,-3.55,.79,'stool');
-  if(carryMenus[r.id])carryInterior({r,G,box,cyl,sign,block,man,table,add,seat});else if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
+  if(r.id==='chase')lobby({r,G,box,cyl,skin,block,seat,sign,add,man});else if(carryMenus[r.id])carryInterior({r,G,box,cyl,sign,block,man,table,add,seat});else if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
   function market(){
    const gold='#ffce18',navy='#003789';for(let u=-12;u<=12;u+=4)for(const v of[-6,-1,4,7.4])can(u,v);
    // back wall: a wood face over a long row of lit coolers

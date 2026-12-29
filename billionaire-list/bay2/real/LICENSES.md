@@ -42,3 +42,5 @@ The three shelf textures are JPEG encodings of the owner's supplied package refe
 - Both identify the corresponding businesses in the fictional model. No endorsement implied.
 
 Vehicle badges — Cadillac, Chevrolet, Ford, Honda, Kia, Lamborghini, RAM, Subaru, Tesla and Toyota paths from Simple Icons v13 (https://github.com/simple-icons/simple-icons/tree/13.0.0/icons, CC0 project). The marks remain trademarks of their respective owners. Dodge and Pontiac details drawn in code. Vehicle photographs are comparison references only and are not distributed with the game.
+
+Chase branch signage uses vector paths from [Chase logo 2007](https://commons.wikimedia.org/wiki/File:Chase_logo_2007.svg), public domain simple logo, Chase trademark. White lettering variant for the interior. Architecture modeled from [Method Architecture branch photographs, p. 17](https://methodarchitecture.com/wp-content/uploads/2024/12/MA2024-BR-Retail-1_08.pdf#page=17). No photographs embedded.
