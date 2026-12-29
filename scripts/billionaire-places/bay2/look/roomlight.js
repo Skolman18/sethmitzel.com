@@ -6,7 +6,7 @@ import * as T from 'three';
 export const GRID={nx:96,ny:13,nz:48,s:.4,max:3.2};
 export const RU={A:{value:null},B:{value:null},RM:{value:Array.from({length:12},()=>new T.Vector4(1e6,1e6,1,0))},RD:{value:Array.from({length:12},()=>new T.Vector4(0,0,0,0))},ry:{value:0},on:{value:0},env:{value:null},eb:{value:new T.Vector4(1e6,0,0,0)},ec:{value:new T.Vector4(1,0,1,1)}};
 const blank=()=>{const t=new T.Data3DTexture(new Uint8Array([90,90,90,255]),1,1,1);t.needsUpdate=true;return t};RU.A.value=blank();RU.B.value=blank();
-export const setRooms=L=>L.forEach((r,i)=>{RU.RM.value[i].set(r.x,r.z,Math.cos(r.ry),Math.sin(r.ry));RU.RD.value[i].set(r.W,r.H,i,1)});
+export const setRooms=L=>L.forEach((r,i)=>{RU.RM.value[i].set(r.x,r.z,Math.cos(r.ry),Math.sin(r.ry));RU.RD.value[i].set(r.W,r.H,r.lightIndex??i,1)});
 // someone is standing in a room that is still dark: finish the light first, a pause costs a whole frame
 export const hurry={on:false};
 export const loadRooms=async(base,r,tries=3)=>{const{nx,nz}=GRID,{A,B,H}=await away('rooms',{url:new URL(base+'rooms.webp?v=70',location.href).href,nx,nz}).catch(async e=>{if(tries<2)throw e;await new Promise(f=>setTimeout(f,900));return null})||{};if(!A)return loadRooms(base,r,tries-1);const g=r.getContext(),STEP=12;

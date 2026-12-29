@@ -6,6 +6,7 @@ import {height as outHeight,solid as outSolid,roofAt as outRoof} from './around.
 import L from './layout.json';
 import {buildInside,holes,cut} from './inside.js';
 import {realistic,PILOT,DOCKS} from './real.js';
+import {carryShops} from './carryout.js';
 import {dockMods,moor} from './docks.js';
 import {pumps} from './look/pumps.js';
 import {pack} from './split.js';
@@ -70,7 +71,12 @@ export function build(renderer){reseed(57);
  {const[x,z,a]=L.bpark,q=Math.cos(a),n=Math.sin(a);k.save();k.transform(q,n,-n,q,x,z);k.fillStyle=asphalt;k.fillRect(-62,-26,132,18.4);k.fillRect(-4,-9,8,9);k.fillStyle='#ecebe3';for(let i=0;i<=48;i++)for(const v of[-26,-13])if(v<-20||Math.abs(-60.8+i*2.7)>5)k.fillRect(-60.8+i*2.7,v,.15,5.4);k.fillStyle='#d3ccbc';k.fillRect(-94,-29,31,20);k.fillStyle='#cfc7b5';k.fillRect(-103,-34,188,6);k.restore()}
  // harbor: concrete promenade on both sides and two parking lots, four rows each
  const PK={n:[],e:[]};k.fillStyle='#c3beb2';k.fillRect(858,-775,348,103);k.fillRect(1119,-775,87,457);k.strokeStyle='#aba698';k.lineWidth=.12;for(let x=858;x<1206;x+=6){k.beginPath();k.moveTo(x,-775);k.lineTo(x,x<1119?-672:-318);k.stroke()}for(let z=-775;z<-318;z+=6){k.beginPath();k.moveTo(z<-672?858:1119,z);k.lineTo(1206,z);k.stroke()}
- for(const[s,t,a,out]of[['n',[1,0,0,1,979,-672],105.3,-108],['e',[0,1,-1,0,1119,-480],145.8,-88]]){k.save();k.transform(...t);k.fillStyle=asphalt;k.fillRect(-a-4,-76,2*a+8,38);const GAP=WAYIN[s],gap=x=>[-a+6,a-6,...GAP].some(g=>Math.abs(x-g)<4.7);for(const x of[-a+6,a-6,...GAP])k.fillRect(x-4,out,8,-76-out+2);k.strokeStyle='#ecebe3';k.lineWidth=.15;for(const[z,o]of[[-75.6,1],[-57.2,-1],[-56.8,1],[-38.4,-1]])for(let i=0;i<=2*a/2.7;i++){const x=-a+i*2.7;if(z===-75.6&&Math.abs(Math.abs(x+1.35)-a+6)<6)continue;if(!(z<-50&&gap(x))){k.beginPath();k.moveTo(x,z);k.lineTo(x,z+o*5.4);k.stroke()}if(i<2*a/2.7-1&&rnd()<.55&&!(z<-50&&gap(x+1.35))&&!(z===-75.6&&Math.abs(Math.abs(x+4)-a+6)<7)&&!(s==='n'&&z===-38.4&&[0,78].some(c=>Math.abs(x+1.35-c)<3.2)))PK[s].push([x+1.35,z+o*2.7,o>0?0:Math.PI])}k.restore()}
+ for(const[s,t,a,out]of[['n',[1,0,0,1,979,-672],105.3,-108],['e',[0,1,-1,0,1119,-480],145.8,-88]]){k.save();k.transform(...t);k.fillStyle=asphalt;k.fillRect(-a-4,-76,2*a+8,38);const GAP=WAYIN[s],gap=x=>[-a+6,a-6,...GAP].some(g=>Math.abs(x-g)<4.7);for(const x of[-a+6,a-6,...GAP])k.fillRect(x-4,out,8,-76-out+2);k.strokeStyle='#ecebe3';k.lineWidth=.15;for(const[z,o]of[[-75.6,1],[-57.2,-1],[-56.8,1],[-38.4,-1]])for(let i=0;i<=2*a/2.7;i++){const x=-a+i*2.7;if(z===-75.6&&Math.abs(Math.abs(x+1.35)-a+6)<6)continue;if(!(z<-50&&gap(x))){k.beginPath();k.moveTo(x,z);k.lineTo(x,z+o*5.4);k.stroke()}if(i<2*a/2.7-1&&rnd()<.55&&!(z<-50&&gap(x+1.35))&&!(z===-75.6&&Math.abs(Math.abs(x+4)-a+6)<7)&&!(s==='n'&&z===-38.4&&[0,78].some(c=>Math.abs(x+1.35-c)<3.2)))if(!(s==="n"&&z===-75.6&&[26,76].some(c=>Math.abs(x+1.35-c)<4.2)))PK[s].push([x+1.35,z+o*2.7,o>0?0:Math.PI])}k.restore()}
+ // Keep the two pedestrian approaches clear of parking.
+ for(const x of [1005,1055]){
+  k.fillStyle='#d6cebf';k.fillRect(x-2.5,-752,5,10);
+  k.fillStyle='#f9f4e3';for(let i=0;i<7;i++)k.fillRect(x-1.75,-741.6+i*.97,3.5,.45)
+ }
  const disc=(c,r,f)=>{k.fillStyle=f;k.beginPath();k.arc(c[0],c[1],r,0,7);k.fill()};L.cul.forEach(c=>disc(c,14.6,'#c9c4b6'));L.streets.forEach(p=>{st(p,8.7,'#bdb8aa');for(const e of[p[0],p.at(-1)])if(e[1]>-855&&here(...e)&&L.streets.filter(q=>q!==p&&q.some(a=>Math.hypot(a[0]-e[0],a[1]-e[1])<14)).length===0)st([e,e],22,'#bdb8aa')});
  L.streets.forEach(p=>{st(p,8,asphalt);for(const e of[p[0],p.at(-1)])if(e[1]>-855&&L.streets.filter(q=>q!==p&&q.some(a=>Math.hypot(a[0]-e[0],a[1]-e[1])<14)).length===0)st([e,e],21.3,asphalt)});
  L.cul.forEach(c=>disc(c,14,asphalt));
@@ -299,6 +305,7 @@ export function build(renderer){reseed(57);
  site('gas',()=>{const x=1113,z=-750;shell(room({id:'gas',x,z,ry:Math.PI/2,W:28,H:4.5,theme:'market',wt:3.3,wall:'#e9e5da'}),(m,u,y,v,w,h,d,t)=>box(m,x+v,y,z-u,d,h,w,0,t),'stone','white',4.6);stores.market();pumps(K.G,K.cv);
   car(1153.4,z-1,0);car(1166.6,z+2,Math.PI);car(1173.4,z,0);for(let i=0;i<9;i++)if(rnd()<.6&&Math.abs(i-4)>1)car(1127.2,-761.1+i*2.75,Math.PI/2);
   man(1123.5,-748);man(1152,-746);
+  carryShops(K,room,shell);
   // fuel dock
   const y=.5-Y,yt=y+.16,P=[[1096.65,-650],[1096.65,-637]].map(([x,z])=>[x,yt,z,-Math.PI/2]);DM.lay(DM.walk(3),[...Array(5)].map((_,i)=>[1095,yt,-655+(i+.5)*7.2,0,7.2/7]),K.G);DM.lay(DM.walk(4.4),[0,1,2].map(i=>[1075+(i+.5)*8,yt,-617,Math.PI/2,8/7]),K.G);DM.lay(DM.post(),[...P,...[1077,1087,1097].map(x=>[x,yt,-614.65,Math.PI])],K.G);DM.lay(DM.ramp(1.5,16.6,4.47),[[1095,.05,-671.8,0]],K.G);
   for(const px of[1081,1090]){box('navy',px,y+.16,-616.2,.75,1.6,.7);box('white',px,y+1.76,-616.2,.8,.3,.75)}box('white',1095.6,y+.16,-618,2.8,2.5,2.8);box('navy',1095.6,y+2.66,-618,3.4,.25,3.4);board('FUEL',2.6,.8,1095.6,y+2.1,-616.5,0,'#1c2f63');man(1086,-616.6,y+.16);inst(kinds[3],[[1080,-Y+.03,-611.6,Math.PI/2,1.05]],{roughness:.35});inst(kinds[1],[[1091.5,-Y+.03,-611.8,-Math.PI/2,1.05]],{roughness:.35})});

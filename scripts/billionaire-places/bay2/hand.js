@@ -290,6 +290,68 @@ function hotMeal(g, unit) {
   }
 }
 
+import {mark,iceColors} from './carryout.js'
+
+function carryPizza(g,unit){
+ const paper=0xfff7e1,green=0x006647,red=0xcd2135
+ const tray=new T.Group();g.add(tray)
+ const box=(c,x,y,z,w,h,d)=>mesh(tray,new RoundedBoxGeometry(w,h,d,2,.001),c,x,y,z)
+ box(0xc78a4e,0,0,0,.369,.004,.369)
+ for(const s of [-1,1]){
+  box(paper,.182*s,.021,0,.004,.043,.367)
+  box(paper,0,.021,.182*s,.363,.043,.004)
+  box(s===1?red:green,s*.09,.008,.184,.18,.012,.003)
+ }
+ mark(tray,'papa',0,.028,.1845,.13)
+ for(const side of [-1,1]){
+  const arm=new T.Group();tray.add(arm);arm.scale.x=side;arm.position.set(.128,-.025,.075)
+  oval(arm,0xcf905c,0,0,0,.057,.025,.06)
+  oval(arm,0xcf905c,.058,.043,.028,.016,.032,.017);oval(arm,0xcf905c,.047,.072,.027,.02,.013,.014)
+  mesh(arm,new T.CylinderGeometry(.032,.044,.26,24),0xc58454,.034,-.084,.103).rotation.set(-.89,0,.25)
+ }
+ if(!unit.open){
+   box(paper,0,.045,0,.37,.004,.37)
+   for(const s of [-1,1]){
+     box(s<0?green:red,0,.0475,.166*s,.365,.001,.034)
+     for(let i=0;i<6;i++)box(s<0?red:green,s*.167,.0475,(i-2.5)*.05,.03,.001,.025)
+   }
+   mark(tray,'papa',0,.048,0,.294).rotation.x=-Math.PI/2
+   for(let i=0;i<9;i++){
+    const a=i*2*Math.PI/9
+    oval(tray,i%2?red:green,.111*Math.cos(a),.047,.113*Math.sin(a),.011,.001,.009)
+   }
+   return
+ }
+ const slice=Math.PI/4
+ for(let i=0;i<unit.left;i++){
+   const wedge=new T.Group();tray.add(wedge);wedge.rotation.y=i*slice
+   for(const [r,y,c] of [[.171,.011,0xd48b3b],[.157,.019,0xbd451c],[.152,.022,0xffc14a]])
+    mesh(wedge,new T.CylinderGeometry(r,r,y===.011?.016:.004,16,1,false,.009,slice-.018),c,0,y,0)
+   for(let j=0;j<20;j++){
+    const a=.08+(j*.373% .63),r=.042+(j*.037%.098)
+    oval(wedge,0xe99532,r*Math.sin(a),.024,r*Math.cos(a),.004,.001,.003)
+   }
+   if(unit.id===-20)for(const [a,r] of [[.38,.073],[.21,.128],[.58,.128]])
+    mesh(wedge,new T.CylinderGeometry(.019,.019,.003,24),0xb82e1c,r*Math.sin(a),.026,r*Math.cos(a))
+   if(i===unit.left-1)wedge.name='slice'
+ }
+}
+function iceCup(g,unit){
+ const c=iceColors[-unit.id-22]
+ const cup=mesh(g,new T.CylinderGeometry(.048,.034,.103,64),0xfffbea,0,.052,0)
+ for(let i=0;i<15;i++)mesh(g,new T.CylinderGeometry(.0485,.0345,.103,8,1,true,i*.419,.21),0xce1136,0,.052,0)
+ mesh(g,new T.TorusGeometry(.048,.0026,8,48),0xffffff,0,.104,0).rotation.x=Math.PI/2
+ mark(g,'rita',.008,.061,.049,.067).rotation.y=.17
+ if(!unit.open){mesh(g,new T.CylinderGeometry(.048,.051,.014,48),0xfaf8f4,0,.111,0);return}
+ const y=.024*unit.left
+ mesh(g,new T.CylinderGeometry(.033+.0036*unit.left,.032,y,40),c,0,y/2+.002,0)
+ for(let i=0;i<64;i++){
+   const r=.033*Math.sqrt(i/64),a=i*2.4
+   oval(g,unit.id===-25?0xfff4cd:c,r*Math.sin(a),y+.012-r*.32,r*Math.cos(a),.01,.009,.01)
+ }
+ mesh(g,new T.BoxGeometry(.008,.127,.003),0xe82938,-.026,y+.045,0).rotation.z=.28
+}
+
 export function handView() {
   const r = new T.WebGLRenderer({ alpha: true, antialias: true }),
     scene = new T.Scene(),
@@ -314,6 +376,8 @@ export function handView() {
       r.domElement.hidden = false;
       info = foodInfo(unit.id);pouch=null;
       const { h, w, d } = info;
+      if(info.pizza){carryPizza(g,unit);scale=.72;return}
+      if(info.ice){iceCup(g,unit);grip(g,w,d,h);scale=1.28;return}
       if(info.meal){hotMeal(g,unit);grip(g,w,d,h);scale=1.24;return}
       if (info.sub) {
         const roll = new T.Group();
@@ -401,6 +465,14 @@ export function handView() {
         pouch.visible=lift<.96
       }
       if(info.tin)lift=0
+      if(info.pizza){
+        const piece=g.getObjectByName('slice')
+        if(piece)piece.position.set(-.05*lift,.32*lift,.36*lift)
+        g.rotation.set(.52+.18*opening,-.1,-.035)
+        g.scale.setScalar(scale)
+        g.position.set(-.021,-.071+bob,-.51)
+        r.render(scene,camera);return
+      }
       const angle = 0.27 + 0.38 * opening + (drink ? 1.32 : 0.76) * lift;
       g.scale.setScalar(scale);
       g.rotation.set(

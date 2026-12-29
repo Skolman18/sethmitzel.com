@@ -35,3 +35,8 @@ The three shelf textures are JPEG encodings of the owner's supplied package refe
 - `guns.bin`, `hands.bin`: made for this page (`scripts/billionaire-places/gun/blender/`). Made-up guns, no real make. Nothing downloaded.
 
 - `block.webp`: light worked out by our own tracer (`bay2/look/block.c`). Nothing from outside.
+
+### Harbor carryout signs and packaging
+- papa.svg — Papa Johns wordmark from https://commons.wikimedia.org/wiki/File:Papa_Johns_logo.svg (simple text logo, trademark of Papa Johns).
+- rita.png — Rita’s Italian Ice logo from https://cdn.ritasice.com/wp-content/uploads/logo-header.png (Rita’s, rights retained by owner).
+- Both identify the corresponding businesses in the fictional model. No endorsement implied.

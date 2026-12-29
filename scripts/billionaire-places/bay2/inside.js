@@ -12,6 +12,7 @@ const D=18,DOOR=1.3,DH=2.6;
 export const holes=(r,front)=>{const h=[];if(front||r.back)h.push([-DOOR,DOOR,0,r.theme==='fish'?6.2:DH]);if(front)h.push([-r.W/2+(r.wl||2),-DOOR-.25,.6,r.wt||4.2],[DOOR+.25,r.W/2-2,.6,r.wt||4.2]);else if(r.theme==='fish')h.push([1.55,8.1,.6,6.2],[-2.28,-1.55,.6,6.2]);else if(r.theme==='subs')h.push([1.55,16,.6,3.4]);else if(r.back)h.push([r.W/4-2,r.W/2-2,.9,3.4]);return h};
 // cut a wall into boxes around its openings: f(u0,u1,y0,y1)
 export const cut=(W,H,hs,f)=>{const X=[-W/2,W/2,...hs.flatMap(h=>[h[0],h[1]])].sort((a,b)=>a-b);for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i];if(b-a<.01)continue;const h=hs.find(q=>q[0]<=a+.001&&q[1]>=b-.001);if(!h)f(a,b,0,H);else{if(h[2]>0)f(a,b,0,h[2]);if(h[3]<H)f(a,b,h[3],H)}}};
+import {carryInterior,carryMenus} from './carryout.js';
 export function buildInside({K,Y,rooms,root,renderer}){
  const scene=()=>{let o=root;while(o.parent)o=o.parent;return o};
  const{cv,bx,tint}=K,seed={s:4242},rnd=()=>(seed.s=seed.s*16807%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a),pick=a=>a[rnd()*a.length|0];
@@ -77,7 +78,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
    for(const[g,m]of c){g.rotateX(.5);g.rotateY(-Math.PI/2);g.translate(9.1,1.075,v+.42);add(m,g)}s('#1b1c1f',9.115,1.03,v+.42,.075,.055,.06);{const g=tint(new T.TubeGeometry(new T.CatmullRomCurve3([[9.15,1.05,v+.42],[9.2,1.036,v+.36],[9.24,1.036,v+.25],[9.3,1.04,v+.15]].map(q=>new T.Vector3(...q))),18,.0045,7),'#101112');add('vc',g)}};
   const F={u:0};
   if(r.id==='old10')for(let i=-5;i<=5;i++)seat(i*.87,-2.55,i*.87,-3.55,.79,'stool');
-  if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
+  if(carryMenus[r.id])carryInterior({r,G,box,cyl,sign,block,man,table,add,seat});else if(r.id==='old10')window.stockRooms(T,G,r,sign,{wood:skin,block,table,person:man});else{if(r.theme==='market')market();else food();window.stockRooms(T,G,r,sign)}
   function market(){
    const gold='#ffce18',navy='#003789';for(let u=-12;u<=12;u+=4)for(const v of[-6,-1,4,7.4])can(u,v);
    // back wall: a wood face over a long row of lit coolers
