@@ -56,9 +56,9 @@ window.detailGasStation = (T, root, room) => {
         float glow=.19*exp(-9.*d*d)+.05*exp(-.72*d*d);
         vec3 light=vec3(1.,.95,.85)*glow;
         if(strength>0.){
-          vec2 uvP=vec2(.5+atan(ray.x,-ray.z)/6.2831853,.5+asin(clamp(ray.y,0.,1.))/3.14159265);
+          vec2 uvP=vec2(.5+atan(ray.x,-ray.z+0.000001)/6.2831853,.5+asin(clamp(ray.y,0.,1.))/3.14159265);
           float k=strength*(1.-.65*ray.y);
-          light+=texture2D(panorama,uvP,3.).rgb*k;
+          light+=texture2D(panorama,uvP,1.5).rgb*k;
           glow+=k;
         }
         float alpha=ao+(1.-ao)*glow;
@@ -72,39 +72,15 @@ window.detailGasStation = (T, root, room) => {
   floor.raycast = () => {};
   root.add(floor);
 
-  // Local-only Mundus preview. No model, external requests or uploaded photos.
-  if (new URLSearchParams(location.search).get("mundus") !== "gas") return;
-  const picker = document.createElement("input");
-  picker.type = "file";
-  picker.accept = "image/png";
-  picker.setAttribute("aria-label", "Mundus gas station panorama.png");
-  picker.style.cssText = "position:fixed;top:70px;left:12px;z-index:99999;background:white;color:black;padding:8px;max-width:75vw";
-  document.body.append(picker);
-  picker.onchange = async () => {
-    const file = picker.files[0];
-    if (!file) return;
-    picker.disabled = true;
-    try {
-      const image = await createImageBitmap(file);
-      try {
-        if (image.width !== 2*image.height) throw Error("Expected 2:1 panorama");
-        const small = document.createElement("canvas");
-        small.width = 1024;
-        small.height = 512;
-        small.getContext("2d").drawImage(image,0,0,1024,512);
-        const map = new T.CanvasTexture(small);
-        map.colorSpace = T.SRGBColorSpace;
-        map.wrapS = T.RepeatWrapping;
-        uniforms.panorama.value = map;
-        uniforms.strength.value = .22;
-        picker.remove();
-      } finally { image.close(); }
-    } catch {
-      picker.value = "";
-      picker.disabled = false;
-      picker.setCustomValidity("Select a readable 2:1 panorama.png");
-      picker.reportValidity();
-      picker.onclick = () => picker.setCustomValidity("");
-    }
+  // Mundus Fast, seed 7. Only the reflection map is served. Start loading
+  // when the gas room first renders, leaving the procedural finish on failure.
+  floor.onBeforeRender = () => {
+    floor.onBeforeRender = () => {};
+    new T.TextureLoader().load("/billionaire-list/bay2/gas-light.webp", map => {
+      map.colorSpace = T.SRGBColorSpace;
+      map.wrapS = T.RepeatWrapping;
+      uniforms.panorama.value = map;
+      uniforms.strength.value = .19;
+    }, undefined, () => {});
   };
 };
