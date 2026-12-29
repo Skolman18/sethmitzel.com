@@ -120,6 +120,27 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  {const es=new T.Scene(),m=new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}}));es.add(m);const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(es,0,.1,200).texture;pm.dispose()}
  sc.environmentIntensity=.66;dl.intensity=4.3;dl.color.set('#fff1da');hemi.intensity=.14;sc.fog.color.copy(SK.uniforms.hz.value);sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.84;
 
+ // A fixed -.0004 bias over 1550 metres separated feet from shadows by
+ // up to 62 cm even when the close camera covered just 170 metres.
+ // Scale depth and normal offsets to the current shadow texel instead.
+ // Keep room lighting and the overview's coarser shadow settings intact.
+ const outsideSky=lin('#c6dffb'),outsideGround=lin('#988466');
+ const roomSky=hemi.color.clone(),roomGround=hemi.groundColor.clone();
+ let lastInside,lastWidth,lastNormal;
+ function daylight(){
+  const p=window.WLK?.on && window.WLK.pos;
+  const inside=!!(p && world.walk?.inside?.(p.x,p.z));
+  const shadow=dl.shadow,c=shadow.camera,width=c.right-c.left;
+  if(lastInside===inside && lastWidth===width && shadow.normalBias===lastNormal)return;
+  lastInside=inside;lastWidth=width;
+  hemi.color.copy(inside?roomSky:outsideSky);
+  hemi.groundColor.copy(inside?roomGround:outsideGround);
+  hemi.intensity=inside ? .14 : .24;
+  const close=width<600;
+  const texel=width/shadow.mapSize.x;
+  shadow.bias=close&&!inside ? -Math.min(.0004,1.25*texel/(c.far-c.near)) : -.0004;
+  lastNormal=shadow.normalBias=close&&!inside ? Math.min(.12,.85*texel) : close ? .06 : .35;
+ }
  /* contact shadows and final picture */
  const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,G1,G2,W=0,H=0;L.q=LITE.soft?0:LITE.on?.5:1;
  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
@@ -169,7 +190,7 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
  let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const PX=phone||LITE.on?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
- L.render=t=>{r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
+ L.render=t=>{daylight();r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
   if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}

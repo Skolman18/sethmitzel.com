@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sibley Bay · Shoreline preview</title>
+</head><body>
+<p id="message">Opening the shoreline preview…</p>
+<a href="../bay2/">Open the original bay</a>
+<script>
+// Load the same game and assets as the main page, inserting one local script
+// after riprap.js and before scene construction. Never maintain a second build.
+(async () => {
+  const response = await fetch('/billionaire-list/bay2/index.html');
+  if (!response.ok) throw Error('Game unavailable');
+  const source = await response.text();
+  const hook = '<script src="/billionaire-list/bay2/bay2.js?';
+  if (source.split(hook).length !== 2 || !source.split(hook)[0].includes('/bay2/riprap.js?'))
+    throw Error('Game scripts changed');
+  const script = '<script src="/billionaire-list/bay-shore-preview/shore.js?v=2"><\/script>';
+  document.open();
+  document.write(source.replace('<head>', '<head><base href="/billionaire-list/bay2/">')
+    .replace(hook, script + hook));
+  document.close();
+})().catch(() => {
+  document.getElementById('message').textContent = 'Preview unavailable. The original game is still accessible.';
+});
+</script>
+</body></html>

@@ -25,7 +25,7 @@ Read this first when picking the work up again.
 | 9 Exteriors | Fuel pumps have screens, grades, hoses and nozzles; canopy has lights; patio sets are real furniture; home windows have rooms behind them. Building fronts otherwise as before |
 | 10 Roads and landscaping | Sand has ripples and grains, concrete is cut in squares. Lawns and asphalt as before |
 | 11 Water and docks | Sand is dark and wet at the water line. Every boat can be driven. Water itself as before |
-| 12 Outdoor light and shadow | Not started |
+| 12 Outdoor light and shadow | v100 scales contact offsets with shadow resolution and balances sky and ground fill outdoors. |
 | 13 Speed | People have three levels of detail. Measure again after each step |
 | 14 Look, compare, fix | Pass 1 done on steps 2 to 6 |
 | 15 Layout check | Passing |
@@ -107,3 +107,9 @@ A trial Seth asked for, to compare with an Unreal game: only the harbor plaza ar
 - `look.js`, last pass: haze, glow, film color, darker rim, grain. Its strength is `LOOK.block.w`. The phone version has no last pass, so it gets the light and wear only. Lighter computers skip the glow and the live reflections.
 - The light is traced by `block.c` + `block.py` from the page's own triangles (13 numbers each: 9 place, 3 color, 1 kind).
 - `?block=0` shows the old look. To do another block: new box in `block.js` and `block.c`, export, trace.
+
+## v100 — Source recovery and daylight
+
+- Keep both index files identical. Gas, interiors, homes and riprap are standalone scripts. The scene calls bayHomes after spreading hedges and bayRiprap after seating rocks. Forward player height to the rock collision check in main.js.
+- The riprap bed now shares the wetness curve and texture images of the rocks. Use /billionaire-list/bay-shore-preview/ to compare materials in the same scene.
+- Daylight in look/look.js adjusts existing hemisphere lighting and close shadow bias without extra shadow maps or postprocessing. The room detector restores the original indoor parameters.
