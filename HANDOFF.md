@@ -18,20 +18,20 @@ Nothing.
 
 ## Recently completed
 
-### T-012 Sibley Bay shoreline material preview
+### T-012 Sibley Bay shoreline and outdoor lighting
 
 - Status: **complete** · level: intermediate · owner: codex · branch: `task/T-012`
-- Files: `billionaire-list/bay-shore-preview/**`
-- Checks: 06d6124f3c5a · 2026-12-29T23:20Z · file check passed (2 files)
+- Files: `billionaire-list/bay-shore-preview/**`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/riprap.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/REMASTER.md`, `billionaire-list/bay2/real/LICENSES.md`
+- Checks: 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed
 - Review: none
 
-**Last entry: 2026-12-29T23:22Z · codex · complete**
+**Last entry: 2026-12-29T23:28Z · codex · complete**
 
-- Done: Added separate shoreline preview and toggle. Focused WebGL comparisons passed at 850 and 390 px including reduced motion. Real scene construction test found 13 bank meshes and 17423 rocks with unchanged transforms and collision probes.
-- Still open: Full interactive gameplay and live performance unverified. T-011 owns core files. Source index and game entry hooks lag the published bundle. Do not rebuild until reconciled.
-- Test results: 06d6124f3c5a · 2026-12-29T23:20Z · file check passed (2 files)
-- Files changed: billionaire-list/bay-shore-preview/index.html, billionaire-list/bay-shore-preview/shore.js
-- Next step: Review the isolated preview and coordinate main scene integration after T-011.
+- Done: Reconciled four v99 source gaps and both entry pages. Matched 2299420 collision and height samples. Tested walking, car, boat, buying minnows and casting at desktop and reduced-motion phone widths. Passed isolated WebGL and 2048/4096 daylight transitions.
+- Still open: Hardware performance not benchmarked. T-011 must sync before touching the shared scene.
+- Test results: 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed
+- Files changed: billionaire-list/bay-shore-preview/index.html, billionaire-list/bay-shore-preview/shore.js, billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/riprap.js, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/scene.js
+- Next step: Verify the deployed version and asset hashes.
 
 ### T-010 Sibley Bay: one block at film quality
 

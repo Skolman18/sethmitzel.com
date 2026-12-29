@@ -23,6 +23,47 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
   }
   mesh.castShadow=mesh.receiveShadow=true;
   const loader=new T.TextureLoader();
+  // Reuse the loaded images. Keep the plain lit bank if any map fails.
+  function finishBank(bed) {
+    if (!bed.map || !material.normalMap || !material.roughnessMap) return;
+    const original = {
+      normalMap: bed.normalMap, roughnessMap: bed.roughnessMap,
+      normalScale: bed.normalScale, onBeforeCompile: bed.onBeforeCompile,
+      customProgramCacheKey: bed.customProgramCacheKey
+    };
+    // Match the repeating diffuse UVs without changing rock sampler settings.
+    function repeat(source) {
+      const copy = source.clone();
+      copy.wrapS = copy.wrapT = T.RepeatWrapping;
+      copy.needsUpdate = true;
+      return copy;
+    }
+    const finish = {
+      normalMap: repeat(material.normalMap), roughnessMap: repeat(material.roughnessMap),
+      normalScale: new T.Vector2(.58,.58),
+      customProgramCacheKey: () => 'shore-bed-v1',
+      onBeforeCompile(shader, renderer) {
+        original.onBeforeCompile.call(this, shader, renderer);
+        // Both bed vertices and seated rock centers use the bay's local Y.
+        shader.vertexShader = 'varying float shoreY;\n' + shader.vertexShader.replace(
+          '#include <project_vertex>', 'shoreY = transformed.y;\n#include <project_vertex>');
+        shader.fragmentShader = 'varying float shoreY;\n' + shader.fragmentShader.replace(
+          '#include <roughnessmap_fragment>', `
+            #include <roughnessmap_fragment>
+            float wetBed = 1.0 - smoothstep(.14, .94, shoreY);
+            diffuseColor.rgb *= mix(vec3(1.), vec3(.47,.54,.58), wetBed);
+            roughnessFactor = mix(clamp(.24 + .56 * roughnessFactor,.54,.89),
+                                  .24 + .19 * roughnessFactor, wetBed);
+          `);
+      }
+    };
+    function show(enabled) {
+      Object.assign(bed, enabled ? finish : original);
+      bed.needsUpdate = true;
+    }
+    show(true);
+    window.bayShoreCompare?.(show);
+  }
   for(const [slot,file] of [['map','color'],['normalMap','normal'],['roughnessMap','rough']]){
     loader.load('/billionaire-list/bay2/rock-'+file+'.jpg',tex=>{
       if(slot==='map') tex.colorSpace=T.SRGBColorSpace;
@@ -40,6 +81,7 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
         bankMaterial.needsUpdate=true;
       }
       material[slot]=tex;
+      finishBank(bankMaterial);
       material.needsUpdate=true;
     },undefined,()=>{}); // retain lit stone if a map is unavailable
   }

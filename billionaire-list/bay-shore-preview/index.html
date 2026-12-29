@@ -17,7 +17,7 @@
   const hook = '<script src="/billionaire-list/bay2/bay2.js?';
   if (source.split(hook).length !== 2 || !source.split(hook)[0].includes('/bay2/riprap.js?'))
     throw Error('Game scripts changed');
-  const script = '<script src="/billionaire-list/bay-shore-preview/shore.js?v=1"><\/script>';
+  const script = '<script src="/billionaire-list/bay-shore-preview/shore.js?v=2"><\/script>';
   document.open();
   document.write(source.replace('<head>', '<head><base href="/billionaire-list/bay2/">')
     .replace(hook, script + hook));
