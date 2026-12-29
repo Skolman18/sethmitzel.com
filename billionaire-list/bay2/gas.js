@@ -1,6 +1,7 @@
-// Surface detail only. All coordinates are in the existing On the Run room.
+// On the Run only. Preserve room coordinates, product instances and collision data.
 window.detailGasStation = (T, root, room) => {
   if (room.id !== "gas" || !room.racks?.length) return;
+  detailFixtures(T, root, room.racks);
   const width = room.W - .2, depth = 17.8;
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
@@ -204,3 +205,177 @@ window.detailGasStation = (T, root, room) => {
     }, undefined, () => {});
   }
 };
+
+// Static details share one draw. Leave all six gondolas and the refrigerated
+// cases at their original anchors. The price tags sit proud of the rails.
+function detailFixtures(T, root, racks) {
+  const parts = [];
+  function box(x,y,z,w,h,d,color) { parts.push([x,y,z,w,h,d,color]); }
+  const steel = 0x9aa5af, lip = 0xc5cdd1, dark = 0x25313c;
+  for (const [x,z,length,side,level,y,depth] of racks) {
+    const edge = x+side*depth;
+    for (const dy of [-.041,.006])
+      box(edge,y+dy,z,.005,.006,length,dy<0?dark:lip);
+    const sections = Math.round(length/1.04);
+    for (let i=0;i<=sections;i++) {
+      const along = z+(length-.04)*(i/sections-.5);
+      if (level===0) {
+        box(x+side*.049,.87,along,.022,1.45,.032,dark);
+        box(x+side*.063,.87,along,.006,1.45,.014,steel);
+        box(x+side*.18,.096,along,.31,.155,.038,dark);
+      }
+      box(x+side*(depth+.06)/2,y-.046,along,depth-.06,.025,.014,steel);
+    }
+    if (level===0) {
+      box(x+side*.314,.09,z,.026,.145,length,dark);
+      box(x+side*.329,.046,z,.006,.013,length,steel);
+      box(x+side*.052,1.586,z,.026,.018,length,steel);
+    }
+  }
+  for(let x=-9;x<=7;x++) {
+    box(x,.086,-7.606,.955,.139,.008,dark);
+    for(let k=-5;k<=5;k++) box(x+k*.08,.079,-7.592,.007,.12,.013,steel);
+    for(const side of [-1,1]) {
+      box(x+side*.464,1.27,-7.714,.012,2.19,.054,steel);
+      box(x+side*.447,1.27,-7.714,.007,2.19,.025,lip);
+    }
+    for(let k=0;k<7;k++) {
+      const y=.193+.303*k;
+      box(x,y+.009,-7.687,.94,.006,.009,lip);
+      box(x,y-.034,-7.687,.94,.004,.009,steel);
+      for(const dx of [-.305,0,.305])
+        box(x+dx,y+.038,-8.02,.004,.045,.59,steel);
+    }
+  }
+  const batch = new T.InstancedMesh(new T.BoxGeometry(),
+    new T.MeshStandardMaterial({roughness:.36,metalness:.38}),parts.length);
+  const matrix = new T.Matrix4(), color = new T.Color();
+  parts.forEach(([x,y,z,w,h,d,c],i)=>{
+    batch.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
+    batch.setColorAt(i,color.setHex(c));
+  });
+  batch.name="On the Run • shelf hardware";
+  batch.userData.keep=1;
+  batch.raycast=()=>{};
+  root.add(batch);
+  for (const hinge of root.children) {
+    if (!hinge.userData.move || hinge.position.z!==-7.61) continue;
+    const frame=hinge.children.find(m=>m.isMesh && m.geometry.attributes.color);
+    if (frame) roundGrip(T,frame);
+  }
+  // Stock appears after the product images decode. Keep the same meshes,
+  // material slots, UV islands and instance indices used by the checkout.
+  root.addEventListener("childadded",({child})=>{
+    if(child.isInstancedMesh && child.userData.keep && child.name)
+      sculptStock(T,child);
+  });
+}
+
+// Add contoured grips and brushed mounting collars to the moving frame's
+// existing triangle buffer, avoiding a separate draw for each fitting.
+function roundGrip(T,frame) {
+  const old=frame.geometry;
+  if(old.index || Object.keys(old.attributes).length!==3) return;
+  const pos=Array.from(old.attributes.position.array);
+  const normals=Array.from(old.attributes.normal.array);
+  const colors=Array.from(old.attributes.color.array);
+  const profile=[[.831,.023],[.837,.028],[.848,.028],[.852,.025],
+    [.874,.025],[.886,.025],[1.594,.025],[1.606,.025],[1.628,.025],
+    [1.632,.028],[1.643,.028],[1.649,.023]];
+  const grip=new T.LatheGeometry(profile.map(([y,r])=>new T.Vector2(r,y)),16)
+    .translate(.874,0,.083).toNonIndexed();
+  pos.push(...grip.attributes.position.array);
+  normals.push(...grip.attributes.normal.array);
+  const c=new T.Color();
+  for(let i=0;i<grip.attributes.position.count;i++) {
+    const y=grip.attributes.position.getY(i);
+    c.setHex(y<.88 || y>1.60 ? 0xb7c0c9 : 0x394451);
+    colors.push(c.r,c.g,c.b);
+  }
+  const next=new T.BufferGeometry();
+  for(const [name,values] of Object.entries({position:pos,normal:normals,color:colors}))
+    next.setAttribute(name,new T.Float32BufferAttribute(values,3));
+  frame.geometry=next;
+  grip.dispose();
+}
+
+// The shop's paired front/back grids use 11 columns on wrappers and 10
+// on drinks. Reject unrelated or changed geometry instead of guessing.
+function sculptStock(T,mesh) {
+  const geo=mesh.geometry, {position:p,uv}=geo.attributes;
+  if (!geo.index || !uv || !geo.groups.length || !Array.isArray(mesh.material) ||
+      !mesh.material[0]?.emissiveMap) return;
+  const bag=p.count===286, cols=bag?11:10, rows=p.count/(2*cols);
+  if(!Number.isInteger(rows) || rows<10 || rows>40 ||
+     geo.index.count!==12*(cols-1)*(rows-1)+(bag?120:0)) return;
+  const middle=Math.floor(cols/2);
+  const height=p.getY((rows-1)*cols+middle);
+  const bar=bag && height<.1;
+  const pos=[],tex=[],index=[],groups=[];
+  const profile=[];
+  for(let row=0;row<rows;row++) {
+    profile.push([row,0,1]);
+    if(row===rows-1) break;
+    if(bag && !bar && (row===0 || row===rows-2)) {
+      // Narrow pressed seams before the foil billows out.
+      profile.push([row,row===0?.43:.57,.055]);
+    } else if (!bag) {
+      const y=p.getY(row*cols)/height, top=p.getY((row+1)*cols)/height;
+      if(y>.94 && top-y>.025) profile.push([row,.16,1.025],[row,.84,1.025]);
+      if(y<.45 && top-y>.14) profile.push([row,.30,.987],[row,.34,1]);
+    }
+  }
+  const width=bar?cols+2:cols;
+  for(let face=0;face<2;face++) {
+    const start=index.length;
+    for(let j=0;j<profile.length;j++) for(let i=0;i<width;i++) {
+      const [row,t,scale]=profile[j];
+      const u=bar ? (i===0?0:i===width-1?10:i===1?.38:i===width-2?9.62:i-1) : i;
+      const a=(face*rows+row)*cols+Math.floor(u), b=u%1?a+1:a;
+      const off=t?cols:0;
+      function sample(attr,k) {
+        const read=n=>attr.array[n*attr.itemSize+k];
+        const lo=read(a)+(read(b)-read(a))*(u%1);
+        return t?lo*(1-t)+(read(a+off)+(read(b+off)-read(a+off))*(u%1))*t:lo;
+      }
+      let x=sample(p,0)*scale,y=sample(p,1),z=sample(p,2)*scale;
+      if(bag) {
+        const edge=bar?Math.min(i,width-1-i):Math.min(j,profile.length-1-j);
+        const ridge=(bar?j:i)%2?1:-1;
+        if(edge===1 && bar) z*=.07;
+        if(edge===0) {
+          if(bar) x*=1+ridge*.006;
+          else if(j>0) y+=ridge*.00065;
+        }
+        if(edge>1) z*=1+.055*Math.sin(i*3.7+j*.76)*Math.cos(j*.81);
+      }
+      const v=pos.length/3;
+      pos.push(x,y,z);
+      tex.push(sample(uv,0),sample(uv,1));
+      if(i && j) index.push(v-width-1,v-width,v,v-width-1,v,v-1);
+    }
+    groups.push([start,index.length-start,Math.min(face,mesh.material.length-1)]);
+  }
+  if(bag) {
+    const split=width*profile.length;
+    for(const y of [0,profile.length-1]) for(let i=0;i<width-1;i++) {
+      const a=y*width+i,b=split+y*width+width-1-i;
+      if(y) index.push(a,a+1,b,b,a+1,b-1);
+      else index.push(a,b,a+1,b,b-1,a+1);
+    }
+    // Front artwork also wraps over the pressed edge.
+    const seals=index.splice(groups[1][0]+groups[1][1]);
+    index.splice(groups[1][0],0,...seals);
+    groups[0][1]+=seals.length;
+    groups[1][0]+=seals.length;
+  }
+  const next=new T.BufferGeometry();
+  next.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+  next.setAttribute("uv",new T.Float32BufferAttribute(tex,2));
+  next.setIndex(index);
+  if(mesh.material.length===1) next.addGroup(0,index.length,0);
+  else for(const group of groups) next.addGroup(...group);
+  next.computeVertexNormals();
+  next.userData.sculpted=bag?"foil":"drink";
+  mesh.geometry=next;
+}
