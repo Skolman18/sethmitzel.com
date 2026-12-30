@@ -1,4 +1,5 @@
 import {wash} from '../../../bay-marine/wash.js';
+import {roadSurface,roadNormal} from '../../../bay-roads/surface.js';
 import {finishSkin,terrainFinish,terrainNormal,leafTone} from '../../../bay-materials/surfaces.js';
 import * as T from 'three';
 import MEAN from './means.json';
@@ -36,20 +37,20 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
   vNormalMapUv=vM/tile;
  #endif
  }`);
- const skin=async m=>{const d=S[m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|paint)$/.test(m.name),k=new T.Vector3(...MEAN[n].map(v=>own?1:1/v));
-  m.map=c;m.normalMap=nm;m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
+ const skin=async m=>{const d=S[m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz,rS,rW]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise'),get('road-stone'),get('road-wear')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|paint)$/.test(m.name),k=new T.Vector3(...MEAN[n].map(v=>own?1:1/v));
+  m.map=c;m.normalMap=nm;m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{roadS:{value:rS},roadW:{value:rW},tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+NZ+'uniform vec3 tK,mc;').replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 k=sampledDiffuseColor.rgb*tK;diffuseColor.rgb*=mix(vec3(1.),k,mc.z)/max(sampledDiffuseColor.rgb,vec3(.0001));}if(mc.x>0.){float a=texture2D(nz,vM/47.).r,b=texture2D(nz,vM/9.+.31).g;diffuseColor.rgb*=mix(1.,(.62+.76*a)*(.78+.44*b),mc.x);if(mc.y>0.){float k=texture2D(nz,vM/12.).b;diffuseColor.rgb*=1.-mc.y*k;}}`);if(m.name==='siding')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  diffuseColor.rgb*=mix(1.75,1.,smoothstep(.03,.5,dot(diffuseColor.rgb,vec3(.3,.6,.1))));`);finishSkin(s,m.name);if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
   m.customProgramCacheKey=()=>'sk'+(o.uv?1:0)+(up?1:0)+(m.name==='siding'?1:0);m.needsUpdate=true};
  // painted ground: the paint says what is there, the texture says what it looks like up close
  const sandMaps=()=>Promise.all([get('sand03-Diffuse',true),get('sand03-nor_gl'),get('sand03-Rough')]).catch(()=>null);
- const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,a,c,nz,beachMaps]=await Promise.all([get('grass_c',1),get('asph_c',1),get('conc_c',1),get('noise'),sandMaps()]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sandC:{value:beachMaps?.[0]||c},sandN:{value:beachMaps?.[1]||nz},sandR:{value:beachMaps?.[2]||nz},sandReady:{value:beachMaps?1:0},gT:{value:g},aT:{value:a},cT:{value:c},nz:{value:nz},gM:v('grass'),aM:v('asph'),cM:v('conc')});
+ const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,rS,rW,c,nz,beachMaps]=await Promise.all([get('grass_c',1),get('road-stone'),get('road-wear'),get('conc_c',1),get('noise'),sandMaps()]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sandC:{value:beachMaps?.[0]||c},sandN:{value:beachMaps?.[1]||nz},sandR:{value:beachMaps?.[2]||nz},sandReady:{value:beachMaps?1:0},gT:{value:g},roadS:{value:rS},roadW:{value:rW},cT:{value:c},nz:{value:nz},gM:v('grass'),cM:v('conc')});
    s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
-   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz,sandC,sandN,sandR;uniform float sandReady;uniform vec3 gM,aM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,cT,nz,sandC,sandN,sandR;uniform float sandReady;uniform vec3 gM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+roadSurface+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {bayRough=roughness;vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
  float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
- q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);q=mix(q,c*vec3(1.42,1.34,1.2)*mix(vec3(1.),texture2D(aT,w/1.7).rgb/aM,.5)*(.8+.4*a)*(1.-.35*texture2D(nz,w/12.).b),as);q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));
+ q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);vec4 pave=vec4(0.,0.,0.,.95);if(as>.01){pave=roadSkin(w,c*vec3(1.42,1.34,1.2),1.,distance(vGw,cameraPosition));q=mix(q,pave.rgb,as);}q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));
  sM=(1.-gr)*(1.-as)*smoothstep(.30,.42,sat)*smoothstep(.3,.42,mx);sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition));if(sM>.01)q=mix(q,c*(.84+.32*b)*mix(1.,.80+.40*texture2D(nz,w*5.3).b,sF),sM);
  // poured concrete is cut into squares
  float cj=(1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(14.,46.,distance(vGw,cameraPosition)));if(cj>.01){vec2 j=abs(fract(w/2.4)-.5)*2.4;float l=1.-smoothstep(.006,.016,min(1.2-j.x,1.2-j.y));vec2 id=floor(w/2.4);q*=1.-cj*(.34*l+.07*(fract(sin(dot(id,vec2(12.98,78.2)))*43758.5)-.5));}
@@ -61,6 +62,7 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  }else sM=0.;
  diffuseColor.rgb=q;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=bayRough;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  ${terrainNormal}
+ ${roadNormal}
  if(sM*sF>.01){
    vec2 tilt=texture2D(sandN,vGw.xz*.5).xy*2.-1.;
    normal=normalize(normal+mat3(viewMatrix)*vec3(tilt.x,0.,-tilt.y)*sM*sF*1.18);
