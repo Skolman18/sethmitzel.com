@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-015 Sibley Bay natural human movement
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-015`
+- Files: `scripts/bay-motion/**`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/look/people.js`, `scripts/billionaire-places/bay2/look/strollers.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`
+- Checks: 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30T04:17Z · codex · complete**
+
+- Done: Aligned gait to shipped motion capture, eased pedestrian turns, refined skin, clothing and blinks. Seven motion tests and WebGL character render passed. Height and collision samples match v101.
+- Still open: No physical device benchmark. T-011 should sync before further Bay edits.
+- Test results: 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-motion/gait.mjs, scripts/bay-motion/gait.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/actor.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/bay2/look/strollers.js
+- Next step: Confirm public v102 deployment after review.
+
 ### T-014 Sibley Bay station materials
 
 - Status: **complete** · level: intermediate · owner: codex · branch: `task/T-014`
@@ -47,18 +62,3 @@ Nothing.
 - Test results: c7838c3106fc · 2026-12-29T23:40Z · file check passed (6 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-materials/surfaces.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js
 - Next step: Verify gameplay, public assets and the rendered residential camera on v101.
-
-### T-012 Sibley Bay shoreline and outdoor lighting
-
-- Status: **complete** · level: intermediate · owner: codex · branch: `task/T-012`
-- Files: `billionaire-list/bay-shore-preview/**`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/riprap.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/REMASTER.md`, `billionaire-list/bay2/real/LICENSES.md`
-- Checks: 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-29T23:28Z · codex · complete**
-
-- Done: Reconciled four v99 source gaps and both entry pages. Matched 2299420 collision and height samples. Tested walking, car, boat, buying minnows and casting at desktop and reduced-motion phone widths. Passed isolated WebGL and 2048/4096 daylight transitions.
-- Still open: Hardware performance not benchmarked. T-011 must sync before touching the shared scene.
-- Test results: 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed
-- Files changed: billionaire-list/bay-shore-preview/index.html, billionaire-list/bay-shore-preview/shore.js, billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/riprap.js, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/scene.js
-- Next step: Verify the deployed version and asset hashes.

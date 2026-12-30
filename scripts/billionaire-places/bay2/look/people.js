@@ -18,7 +18,7 @@ attribute vec4 bi,bw;
 #ifdef BLINK
 attribute vec3 bl;
 #endif
-uniform sampler2D bt;uniform float pt;uniform vec3 clip[4];uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;
+uniform sampler2D bt;uniform float pt,blinkSeed;uniform vec3 clip[4];uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;
 #ifdef SHADE
 uniform vec3 flat3;
 #endif
@@ -39,22 +39,27 @@ const FRAG=`#define CLEAN
 varying vec2 vP;varying float vIn;
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 `;
+let blinkIndex=0;
 export function material(w,o={}){
+ const blinkSeed=o.blink?(++blinkIndex*.618033989)%1:0;
  const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.actor?{ACTOR:1}:{}),...(o.shade?{SHADE:1}:{}),...(o.blink?{BLINK:1}:{})};
  const c=[...(w.n==='p1'?(o.role?DO[o.role]:SIP):DO[o.role||0])].map(n=>{const q=D.C[n];return new T.Vector3(q[1],q[2],q[3])});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{bt:{value:w.bones},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
   let v=s.vertexShader;
   v=(o.still?'uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;\n':BONE)+v.replace('#include <beginnormal_vertex>',o.still?TOP+'\n#include <beginnormal_vertex>':TOP+`
  #ifdef ACTOR
   mat4 SK=pose(0.);
  #elif defined(SOLO)
-  mat4 SK=clipAt(clip[0],pt)*(1.-solo.y)+pose(solo.z+floor(mod(solo.x,solo.w)))*(1.-fract(solo.x))*solo.y+pose(solo.z+floor(mod(solo.x+1.,solo.w)))*fract(solo.x)*solo.y;
+  mat4 SK=clipAt(clip[0],pt+blinkSeed*6.)*(1.-solo.y)+pose(solo.z+floor(mod(solo.x,solo.w)))*(1.-fract(solo.x))*solo.y+pose(solo.z+floor(mod(solo.x+1.,solo.w)))*fract(solo.x)*solo.y;
  #else
   vec3 CK=clip[int(PH*3.999)];mat4 SK=clipAt(CK,pt*(.9+.2*fract(PH*17.))+PH*91.);
  #endif
   vec3 objectNormal=mat3(SK)*normal;`).replace('#include <begin_vertex>',o.still?'#include <begin_vertex>\n if(PD<pr.x||PD>pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;':`vec3 transformed=position;
  #ifdef BLINK
-  {float bk=fract(pt*.21+PH*7.),b2=fract(pt*.137+PH*3.);transformed+=bl*max(smoothstep(.0,.012,bk)*smoothstep(.034,.018,bk),smoothstep(.0,.012,b2)*smoothstep(.034,.018,b2));}
+  // Independent of position. Blinks close faster than they reopen.
+  float lid=mod(pt+blinkSeed*7.,7.3+blinkSeed);
+  float pulse=lid<2.?lid:lid-3.1-blinkSeed;
+  transformed+=bl*smoothstep(0.,.055,pulse)*(1.-smoothstep(.066,.165,pulse));
  #endif
   transformed=(SK*vec4(transformed,1.)).xyz;
  #ifdef SHADE
@@ -72,13 +77,17 @@ export function material(w,o={}){
  #ifdef USE_COLOR
   if(Shirt)diffuseColor.rgb*=vColor.rgb;
  #endif
-  float PN=pn(vP*(Suit?1500.:900.));if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`)
+  // Fade fine grain before it becomes smaller than one pixel.
+  vec2 fiberUV=vP*(Suit?1500.:900.);
+  float detail=1.-smoothstep(.8,3.,length(fwidth(fiberUV)));
+  float PN=mix(.5,pn(fiberUV),detail);if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`)
   .replace('#include <normal_fragment_maps>',o.still?'':`{vec3 e=vec3(0.,0.,1.);if(Suit){e=texture2D(normalMap,vec2(vP.x*2.-1.,vP.y*2.)).xyz*2.-1.;e.xy*=1.25;}
    float k=Suit?.10:Skin?.05:0.;if(k>0.){float q=PN;e.xy+=vec2(dFdx(q),dFdy(q))*k;}
    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vP),s1=dFdy(vP);vec3 q1p=cross(q1,normal),q0p=cross(normal,q0),TT=q1p*s0.x+q0p*s1.x,BB=q1p*s0.y+q0p*s1.y;float dt=max(dot(TT,TT),dot(BB,BB)),sc=dt==0.?0.:inversesqrt(dt);normal=normalize(TT*e.x*sc+BB*e.y*sc+normal*e.z);}`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.52:Hair?.46:Eye?.07:Shoe?.62:.9;')
-  .replace('#include <emissivemap_fragment>',`{float f=1.-abs(dot(normalize(vViewPosition),normal));vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz;
-   if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*.05;}`)};
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?.43:Eye?.12:Shoe?.61:.86+.12*(PN-.5);')
+  .replace('#include <emissivemap_fragment>',`{float f=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
+   if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*(.02+.055*f*f);
+   if(Suit)totalEmissiveRadiance+=sqrt(max(diffuseColor.rgb,vec3(0.)))*.045*f*f*f;}`)};
  if(o.shade)Object.assign(m,{transparent:true,depthWrite:true,depthFunc:T.LessDepth,alphaTest:0,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-3});
  m.customProgramCacheKey=()=>'folk'+Object.keys(m.defines).join();return o.inside?light(m):m}
 const share=(a,n,k=1)=>new T.BufferAttribute(a,n,k!==0);
