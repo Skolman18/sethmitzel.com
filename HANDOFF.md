@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-018 Sibley Bay Sand 03 and On the Run remodel
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-018`
+- Files: `scripts/bay-shop/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/real/tex/sand03-Diffuse.webp`, `billionaire-list/bay2/real/tex/sand03-nor_gl.webp`, `billionaire-list/bay2/real/tex/sand03-Rough.webp`, `billionaire-list/bay2/real/LICENSES.md`, `billionaire-list/bay2/gas.js`
+- Checks: 51002d3f4622 · 2026-12-30T13:14Z · file check passed (15 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30T13:18Z · codex · complete**
+
+- Done: Added Sand 03 and On the Run island, signage, tile, hooks, stock and checkout. Verified walking, driving, boating, purchase, bait, fishing, collision and 20 motion tests.
+- Still open: No physical device or Google terrain benchmark. T-011 should sync.
+- Test results: 51002d3f4622 · 2026-12-30T13:14Z · file check passed (15 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/gas.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/tex/sand03-Diffuse.webp, billionaire-list/bay2/real/tex/sand03-Rough.webp, billionaire-list/bay2/real/tex/sand03-nor_gl.webp, scripts/bay-shop/fixtures.js, scripts/bay-shop/letters.json, scripts/bay-shop/store.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/market.js
+- Next step: Confirm public v106 deployment.
+
 ### T-017 Sibley Bay water and vessel realism
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-017`
@@ -47,18 +62,3 @@ Nothing.
 - Test results: 9cb91bf8d351 · 2026-12-30T04:25Z · file check passed (12 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-vehicles/dynamics.mjs, scripts/bay-vehicles/dynamics.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/models.js, scripts/billionaire-places/cockpit.js, scripts/billionaire-places/crash.js, scripts/billionaire-places/drive.js, scripts/billionaire-places/traffic.js, scripts/billionaire-places/walk.js
 - Next step: Verify public v103 after merge.
-
-### T-015 Sibley Bay natural human movement
-
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-015`
-- Files: `scripts/bay-motion/**`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/look/people.js`, `scripts/billionaire-places/bay2/look/strollers.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`
-- Checks: 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30T04:17Z · codex · complete**
-
-- Done: Aligned gait to shipped motion capture, eased pedestrian turns, refined skin, clothing and blinks. Seven motion tests and WebGL character render passed. Height and collision samples match v101.
-- Still open: No physical device benchmark. T-011 should sync before further Bay edits.
-- Test results: 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-motion/gait.mjs, scripts/bay-motion/gait.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/actor.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/bay2/look/strollers.js
-- Next step: Confirm public v102 deployment after review.

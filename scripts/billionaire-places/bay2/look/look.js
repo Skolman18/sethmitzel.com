@@ -42,9 +42,10 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  diffuseColor.rgb*=mix(1.75,1.,smoothstep(.03,.5,dot(diffuseColor.rgb,vec3(.3,.6,.1))));`);finishSkin(s,m.name);if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
   m.customProgramCacheKey=()=>'sk'+(o.uv?1:0)+(up?1:0)+(m.name==='siding'?1:0);m.needsUpdate=true};
  // painted ground: the paint says what is there, the texture says what it looks like up close
- const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,a,c,nz]=await Promise.all([get('grass_c',1),get('asph_c',1),get('conc_c',1),get('noise')]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{gT:{value:g},aT:{value:a},cT:{value:c},nz:{value:nz},gM:v('grass'),aM:v('asph'),cM:v('conc')});
+ const sandMaps=()=>Promise.all([get('sand03-Diffuse',true),get('sand03-nor_gl'),get('sand03-Rough')]).catch(()=>null);
+ const ground=async m=>{if(m.userData.sk)return;m.userData.sk=1;const[g,a,c,nz,beachMaps]=await Promise.all([get('grass_c',1),get('asph_c',1),get('conc_c',1),get('noise'),sandMaps()]),v=n=>({value:new T.Vector3(...MEAN[n])});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{sandC:{value:beachMaps?.[0]||c},sandN:{value:beachMaps?.[1]||nz},sandR:{value:beachMaps?.[2]||nz},sandReady:{value:beachMaps?1:0},gT:{value:g},aT:{value:a},cT:{value:c},nz:{value:nz},gM:v('grass'),aM:v('asph'),cM:v('conc')});
    s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
-   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz;uniform vec3 gM,aM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,aT,cT,nz,sandC,sandN,sandR;uniform float sandReady;uniform vec3 gM,aM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {bayRough=roughness;vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
  float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
  q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);q=mix(q,c*vec3(1.42,1.34,1.2)*mix(vec3(1.),texture2D(aT,w/1.7).rgb/aM,.5)*(.8+.4*a)*(1.-.35*texture2D(nz,w/12.).b),as);q=mix(q,c*texture2D(cT,w/3.).rgb/cM*(.86+.28*b),(1.-gr)*(1.-as));
@@ -52,18 +53,49 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  // poured concrete is cut into squares
  float cj=(1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(14.,46.,distance(vGw,cameraPosition)));if(cj>.01){vec2 j=abs(fract(w/2.4)-.5)*2.4;float l=1.-smoothstep(.006,.016,min(1.2-j.x,1.2-j.y));vec2 id=floor(w/2.4);q*=1.-cj*(.34*l+.07*(fract(sin(dot(id,vec2(12.98,78.2)))*43758.5)-.5));}
  ${terrainFinish}
+ if(sM*sandReady>.01 && c.r>c.g+.025 && c.g>c.b){
+   vec3 sand=texture2D(sandC,w*.5).rgb*(.89+.22*b);
+   q=mix(q,sand,sM);
+   bayRough=mix(bayRough,clamp(texture2D(sandR,w*.5).r,.54,.98),sM);
+ }else sM=0.;
  diffuseColor.rgb=q;}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=bayRough;').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  ${terrainNormal}
- if(sM*sF>.01)normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*sM),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>'gnd';m.needsUpdate=true};
+ if(sM*sF>.01){
+   vec2 tilt=texture2D(sandN,vGw.xz*.5).xy*2.-1.;
+   normal=normalize(normal+mat3(viewMatrix)*vec3(tilt.x,0.,-tilt.y)*sM*sF*1.18);
+ }`)};m.customProgramCacheKey=()=>'gnd';m.needsUpdate=true};
  // sand: wind ripples, grains and scuffs up close, dark and shiny where the water has just been
  const SAND=`float sH(vec2 w,float f){vec2 k=w+vec2(texture2D(nz,w/7.).r,texture2D(nz,w/7.+.4).g)*.9;float r=sin(k.x*24.+k.y*9.)*.5+.5;return (r*r*.012*(.35+texture2D(nz,w/11.).r)+texture2D(nz,w*.9).r*.030+texture2D(nz,w*3.7).g*.006)*f;}
  vec3 sG(vec2 w,float f){float e=.012,h=sH(w,f);return vec3(h-sH(w+vec2(e,0.),f),0.,h-sH(w+vec2(0.,e),f))/e;}
  float wetAt(vec3 g){return 1.-smoothstep(.16,.42,g.y+.10*texture2D(nz,g.xz/3.).r+.03*sin(g.x*.9+g.z*.7));}
 `;
- const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const nz=await get('noise');m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
+ const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const [nz,maps]=await Promise.all([get('noise'),sandMaps()]);
+ m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
+   if(maps){
+     const [sandC,sandN,sandR]=maps;
+     Object.assign(s.uniforms,{sandC:{value:sandC},sandN:{value:sandN},sandR:{value:sandR}});
+     s.fragmentShader='varying vec3 vGw;uniform sampler2D nz,sandC,sandN,sandR;uniform float ry;\n'+SAND+s.fragmentShader
+       .replace('#include <color_fragment>',`#include <color_fragment>
+         vec2 beachUV=vGw.xz*.5;
+         float beachWet=wetAt(vGw-vec3(0.,ry,0.));
+         float grainNear=1.-smoothstep(2.,13.,length(vViewPosition));
+         float sandMask=smoothstep(.025,.088,diffuseColor.r-diffuseColor.b)*smoothstep(-.02,.035,diffuseColor.r-diffuseColor.g);
+         vec3 beach=texture2D(sandC,beachUV).rgb;
+         beach*=.89+.22*texture2D(nz,vGw.xz/11.).r;
+         beach*=mix(vec3(1.),vec3(.53,.51,.48),beachWet);
+         diffuseColor.rgb=mix(diffuseColor.rgb,beach,sandMask);`)
+       .replace('#include <roughnessmap_fragment>',`
+         float beachR=texture2D(sandR,beachUV).r;
+         float roughnessFactor=mix(roughness,mix(clamp(beachR,.54,.98),.26,beachWet),sandMask);`)
+       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+         vec2 relief=texture2D(sandN,beachUV).xy*2.-1.;
+         relief+=grainNear*.16*(texture2D(sandN,beachUV*6.7).yx*2.-1.);
+         normal=normalize(normal+mat3(viewMatrix)*vec3(relief.x,0.,-relief.y)*sandMask*(1.18-.43*beachWet));`);
+     return;
+   }
    s.fragmentShader='varying vec3 vGw;uniform sampler2D nz;uniform float ry;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition)),sW=wetAt(vGw-vec3(0.,ry,0.));diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.47,.43),sW);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.28,sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>'sand';m.needsUpdate=true};
+ normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>maps?'sand03':'sand';m.needsUpdate=true};
  // leaves: lit as one soft crown, not a pile of cards
  const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
    s.vertexShader='varying float bayCrown; uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
