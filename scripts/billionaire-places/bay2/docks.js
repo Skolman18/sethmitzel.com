@@ -66,7 +66,30 @@ export const cruiserBoat=(col='#1c2f63')=>{const W='#f1efe9',q=[],N=30,S=26,prof
  q.push(tb('#d6dadc',[[-1.05,1.2,1.9],[-1.02,2.5,2.2],[-.8,2.72,2.25],[.8,2.72,2.25],[1.02,2.5,2.2],[1.05,1.2,1.9]],.045,30,8),cy(W,0,2.86,2.25,.24,.26,.16,18),rb('#e6dcc6',-.6,1.0,2.6,1.1,.36,.6,.1,3),rb('#e6dcc6',.65,1.0,2.6,.95,.36,.6,.1,3),rb('#e6dcc6',0,1.0,3.72,2.2,.5,.5,.1,3));
  for(const s of[-1,1]){const P=[];for(let i=0;i<=7;i++){const t=.5+i/7*.48,[w,sh]=prof(t);P.push([s*w*.9,sh+.62-.1*(i===0),4.2-t*8.7-.17*t*t])}q.push(tb('#d6dadc',[[P[0][0],P[0][1]-.52,P[0][2]],...P],.017,30));for(let i=1;i<=7;i+=2)q.push(tb('#d6dadc',[[P[i][0],P[i][1]-.62,P[i][2]],P[i]],.013,1,5));for(const z of[-1.6,-.7])q.push(tint(new T.CylinderGeometry(.13,.13,.02,18).rotateZ(Math.PI/2).scale(1,.62,1.5).translate(s*1.445,.98,z),'#1d2a33'));for(const z of[.8,2.6])q.push(tint(new T.CapsuleGeometry(.09,.4,4,9).translate(s*1.5,.55,z),'#22386e'))}
  q.push(...motor(.6,4.55).map(g=>g.translate(.45,0,0)),...motor(.6,4.55).map(g=>g.translate(-.45,0,0)));return q};
-export const boatM=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.42,clearcoat:.5,clearcoatRoughness:.2,envMapIntensity:1.1});
+export const boatM=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.32,clearcoat:.68,clearcoatRoughness:.13,envMapIntensity:1.18});
+// Local coordinates keep the finish attached to moving and instanced boats.
+boatM.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 hullPos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n hullPos=position;');
+ s.fragmentShader='varying vec3 hullPos;\n'+s.fragmentShader
+ .replace('#include <roughnessmap_fragment>',`
+   float dry=smoothstep(.08,.34,hullPos.y);
+   float soft=smoothstep(.54,.8,hullPos.y)*smoothstep(.24,.68,diffuseColor.r)*(1.-smoothstep(.82,1.13,abs(hullPos.x)));
+   float alloy=1.-smoothstep(.04,.09,distance(vColor.rgb,vec3(.54,.58,.61)));
+   float rubber=1.-smoothstep(.009,.032,max(vColor.r,max(vColor.g,vColor.b)));
+   float matte=max(soft,rubber)*(1.-alloy);
+   float roughnessFactor=mix(.17+.14*dry,.68,matte);
+   diffuseColor.rgb*=.84+.16*dry;
+   // Shallow channels in the cream vinyl. Derivative filtering fades them at distance.
+   float seam=(hullPos.y+hullPos.z*.92)*9.;
+   float channel=1.-smoothstep(.012,.065,abs(fract(seam)-.5));
+   float vinyl=soft*(1.-smoothstep(1.7,2.0,hullPos.y))*(1.-alloy)*(1.-smoothstep(.02,.14,fwidth(seam)));
+   diffuseColor.rgb*=1.-.16*vinyl*channel;
+   vec3 cell=hullPos*215.;
+   float tooth=fract(dot(fract(floor(cell)*vec3(.13,.17,.19)),vec3(11.3,13.1,9.7)))-.5;
+   diffuseColor.rgb*=1.+tooth*.12*matte*(1.-smoothstep(.45,1.5,length(fwidth(cell))));
+ `).replace('#include <metalnessmap_fragment>','float metalnessFactor=.78*alloy;')
+ .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-.94*max(matte,alloy);');
+};
 // Repeated dock sections. Up close each one is drawn in full; far away a plain copy stands in, and the deck tops stay
 export function dockMods(K){
  const D=dockKit(K),{at,B}=D,TEX=/^dk(cream|gray|grate)$/,PAL={dkalu:'#c3c8ca',dkgalv:'#a3a9ab',dkfloat:'#17191c',dkskirt:'#c6bb9f',dkskirt2:'#8c877c',dkrub:'#e4e0d5',dkcanvas:'#22386e',dkcap:'#e9e7e0',dkconc:'#b9b4a7',dkblack:'#1c1e21',bulb:'#fff3cf'},vc=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22,side:2,envMapIntensity:1.1}),C=new Map();

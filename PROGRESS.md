@@ -16,6 +16,7 @@
 | [T-014](.tasks/T-014.md) | Sibley Bay station materials | intermediate | 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed |
 | [T-015](.tasks/T-015.md) | Sibley Bay natural human movement | advanced | 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed |
 | [T-016](.tasks/T-016.md) | Sibley Bay vehicle dynamics and cabin detail | advanced | 9cb91bf8d351 · 2026-12-30T04:25Z · file check passed (12 files), sibley bay build passed |
+| [T-017](.tasks/T-017.md) | Sibley Bay water and vessel realism | advanced | 35a771be1b1b · 2026-12-30T04:35Z · file check passed (12 files), sibley bay build passed |
 
 ## In progress
 

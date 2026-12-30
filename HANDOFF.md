@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-017 Sibley Bay water and vessel realism
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-017`
+- Files: `scripts/bay-marine/**`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/docks.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`
+- Checks: 35a771be1b1b · 2026-12-30T04:35Z · file check passed (12 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30T04:36Z · codex · complete**
+
+- Done: Added model-specific handling, helm views, water and wake detail. Rendered all six helms and waterfront in WebGL. Wide and phone-width gameplay checks covered walking, driving, all six craft, exit, buying and fishing. Same height and collision checksum. Twenty motion tests passed.
+- Still open: No physical device benchmark or Google ground locally. T-011 must sync.
+- Test results: 35a771be1b1b · 2026-12-30T04:35Z · file check passed (12 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/handling.mjs, scripts/bay-marine/handling.test.mjs, scripts/bay-marine/helm.js, scripts/bay-marine/surface.js, scripts/billionaire-places/bay2/docks.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/scene.js, scripts/billionaire-places/boat.js, scripts/billionaire-places/walk.js
+- Next step: Confirm public v104 deployment.
+
 ### T-016 Sibley Bay vehicle dynamics and cabin detail
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-016`
@@ -47,18 +62,3 @@ Nothing.
 - Test results: 8f2416a5e305 · 2026-12-30T04:16Z · file check passed (9 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-motion/gait.mjs, scripts/bay-motion/gait.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/actor.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/bay2/look/strollers.js
 - Next step: Confirm public v102 deployment after review.
-
-### T-014 Sibley Bay station materials
-
-- Status: **complete** · level: intermediate · owner: codex · branch: `task/T-014`
-- Files: `scripts/bay-materials/station.test.mjs`, `billionaire-list/bay2/gas.js`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/index.html`
-- Checks: 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30T00:09Z · codex · complete**
-
-- Done: Separated hardware, cooler rim, foil and bottle finishes. Matched floor reflections to tile joints. Passed three regression tests, focused Chromium WebGL renders and an eight-mesh comparison with v101.
-- Still open: No hardware performance benchmark or full checkout walkthrough. Do not merge until Seth authorizes publishing this phase.
-- Test results: 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/gas.js, billionaire-list/bay2/index.html, scripts/bay-materials/station.test.mjs, scripts/billionaire-places/bay2/index.html
-- Next step: Review the station in the gas room. T-011 needs sync after this merges.
