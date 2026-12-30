@@ -3,7 +3,7 @@ import {roadSurface,roadNormal} from '../../../bay-roads/surface.js';
 import {finishSkin,terrainFinish,terrainNormal,leafTone} from '../../../bay-materials/surfaces.js';
 import * as T from 'three';
 import MEAN from './means.json';
-import {LITE} from '../../lite.js';
+import {LITE,GFX,stepDown} from '../../lite.js';
 import {fetchPic} from '../../pics.js';
 import {makeBlock} from './block.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
@@ -200,7 +200,7 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
   lastNormal=shadow.normalBias=close&&!inside ? Math.min(.12,.85*texel) : close ? .06 : .35;
  }
  /* contact shadows and final picture */
- const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,G1,G2,W=0,H=0;L.q=LITE.soft?0:LITE.on?.5:1;
+ const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,G1,G2,W=0,H=0;L.q=GFX.q;
  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={immersion:{value:0},dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
  const sm=(f,o)=>new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...o});
  const mAO=sm(Z+`void main(){float z0=vz(v);if(z0>260.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v),a=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(px.x,0.)),c=vp(v+vec2(0.,px.y))-p,e=p-vp(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
@@ -227,7 +227,7 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  vec3 k=gl_FragColor.rgb;float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,1.04);if(gz>.003)k=film(k);gl_FragColor.rgb=k+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.;}`);
- const size=()=>{const v=r.getDrawingBufferSize(new T.Vector2());if(v.x===W&&v.y===H&&RT)return;W=v.x;H=v.y;for(const t of[RT,A1,A2,G1,G2])if(t){t.depthTexture&&t.depthTexture.dispose();t.dispose()}RT=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:L.q>.5?4:2,depthTexture:new T.DepthTexture(W,H,T.FloatType)});const o={type:T.UnsignedByteType,depthBuffer:false};A1=new T.WebGLRenderTarget(W>>1,H>>1,o);A2=new T.WebGLRenderTarget(W>>1,H>>1,o);const h={type:T.HalfFloatType,depthBuffer:false};G1=new T.WebGLRenderTarget(W>>2,H>>2,h);G2=new T.WebGLRenderTarget(W>>2,H>>2,h)};
+ const size=()=>{const v=r.getDrawingBufferSize(new T.Vector2());if(v.x===W&&v.y===H&&RT)return;W=v.x;H=v.y;for(const t of[RT,A1,A2,G1,G2])if(t){t.depthTexture&&t.depthTexture.dispose();t.dispose()}RT=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,samples:GFX.samples,depthTexture:new T.DepthTexture(W,H,T.FloatType)});const o={type:T.UnsignedByteType,depthBuffer:false};A1=new T.WebGLRenderTarget(W>>1,H>>1,o);A2=new T.WebGLRenderTarget(W>>1,H>>1,o);const h={type:T.HalfFloatType,depthBuffer:false};G1=new T.WebGLRenderTarget(W>>2,H>>2,h);G2=new T.WebGLRenderTarget(W>>2,H>>2,h)};
  const pass=(m,t)=>{Q.material=m;r.setRenderTarget(t);r.render(qs,qc)};
  // Google's ground already looks like a photo, so undo the tone curve it is about to get
  const INV=`{vec3 y=gl_FragColor.rgb;{float l=dot(y,vec3(.2126,.7152,.0722));vec3 w=y*vec3(1.42,1.08,.66);w*=l/max(dot(w,vec3(.2126,.7152,.0722)),1e-4);y=mix(y,w,wk);}y=clamp(y,0.,.985);y=mat3(0.64303825,0.05926869,0.00596190,0.31118675,0.93143649,0.06392902,0.04577546,0.00929492,0.93011838)*y;y=clamp(y,0.,.99);vec3 A=1.-.983729*y,B=.0245786-.432951*y,C=-(.000090537+.238081*y);vec3 x=(-B+sqrt(max(B*B-4.*A*C,0.)))/(2.*A);gl_FragColor.rgb=max(mat3(1.76474097,-0.14702785,-0.03633683,-0.67577768,1.16025151,-0.16243644,-0.08896329,-0.01322366,1.19877327)*x,0.)*.6/${r.toneMappingExposure.toFixed(4)};}`;
@@ -270,11 +270,13 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  }
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
- let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const PX=phone||LITE.on?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
+ let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(GFX.level==='low'?.5:.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt((phone?1.5e6:GFX.px)/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
+ // a new graphics setting: start from full sharpness and measure again
+ GFX.change.push(()=>{if(phone)return;L.q=GFX.q;L.s=1;nt=sl=js=low=bad=0;L.t0=performance.now()-1500;refit()});
  L.render=t=>{daylight();r.info.reset();time.value=t;warm.value+=((foot?1:0)-warm.value)*.08;const now=performance.now(),dt=now-last;last=now;
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
-  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(L.q>0&&++low>1){L.q-=.5;W=0}}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
+  if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(++low>1)stepDown()}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
   clouds();BK.frame(cam.position,!!foot);
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
