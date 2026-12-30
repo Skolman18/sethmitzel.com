@@ -1,3 +1,4 @@
+import {casework} from "../../bay-shop/casework.js";
 import {fixtures} from "../../bay-shop/fixtures.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {coldRoom} from "./coldroom.js";
@@ -437,6 +438,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
     }
   }
   G.add(join(strips, led));
+  casework(box);
   const zone=coldRoom(G,box,block,sign,put,addGeometry);
   counter(box, sign, put);
   priceTags(G, tags, items, (draw, w, h) => {
