@@ -13,6 +13,7 @@
 | [T-010](.tasks/T-010.md) | Sibley Bay: one block at film quality | advanced | 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed |
 | [T-012](.tasks/T-012.md) | Sibley Bay shoreline and outdoor lighting | intermediate | 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed |
 | [T-013](.tasks/T-013.md) | Sibley Bay exterior materials | intermediate | c7838c3106fc · 2026-12-29T23:40Z · file check passed (6 files), sibley bay build passed |
+| [T-014](.tasks/T-014.md) | Sibley Bay station materials | intermediate | 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed |
 
 ## In progress
 
