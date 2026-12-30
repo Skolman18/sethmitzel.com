@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-014 Sibley Bay station materials
+
+- Status: **complete** · level: intermediate · owner: codex · branch: `task/T-014`
+- Files: `scripts/bay-materials/station.test.mjs`, `billionaire-list/bay2/gas.js`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/index.html`
+- Checks: 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30T00:09Z · codex · complete**
+
+- Done: Separated hardware, cooler rim, foil and bottle finishes. Matched floor reflections to tile joints. Passed three regression tests, focused Chromium WebGL renders and an eight-mesh comparison with v101.
+- Still open: No hardware performance benchmark or full checkout walkthrough. Do not merge until Seth authorizes publishing this phase.
+- Test results: 6786fa148be1 · 2026-12-30T00:08Z · file check passed (4 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/gas.js, billionaire-list/bay2/index.html, scripts/bay-materials/station.test.mjs, scripts/billionaire-places/bay2/index.html
+- Next step: Review the station in the gas room. T-011 needs sync after this merges.
+
 ### T-013 Sibley Bay exterior materials
 
 - Status: **complete** · level: intermediate · owner: codex · branch: `task/T-013`
@@ -47,18 +62,3 @@ Nothing.
 - Test results: 4733338893fc · 2026-12-29T23:28Z · file check passed (12 files), sibley bay build passed
 - Files changed: billionaire-list/bay-shore-preview/index.html, billionaire-list/bay-shore-preview/shore.js, billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/riprap.js, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/scene.js
 - Next step: Verify the deployed version and asset hashes.
-
-### T-010 Sibley Bay: one block at film quality
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-010`
-- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
-- Checks: 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-28T21:22Z · claude · complete**
-
-- Done: Bounced light, wear, live reflections, haze and film color in one block
-- Still open: nothing
-- Test results: 230822c0d3d2 · 2026-12-28T21:22Z · file check passed (14 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/block.webp, scripts/billionaire-places/REMASTER.md, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/look/block.c, scripts/billionaire-places/bay2/look/block.js, scripts/billionaire-places/bay2/look/block.py, scripts/billionaire-places/bay2/look/block_export.py, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/look/people.js, scripts/billionaire-places/bay2/look/roomlight.js, scripts/billionaire-places/gun/models.js
-- Next step: publish, Seth said push live

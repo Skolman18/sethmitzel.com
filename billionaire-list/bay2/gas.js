@@ -28,7 +28,8 @@ window.detailGasStation = (T, root, room) => {
   const mask = new T.CanvasTexture(canvas);
   const uniforms = {
     mask: {value:mask}, panorama: {value:mask}, strength: {value:0},
-    lampHeight: {value:room.H-1.005}
+    lampHeight: {value:room.H-1.005},
+    tileGrid: {value:new T.Vector2(room.W/1.2,18/.6)}
   };
   const finish = new T.ShaderMaterial({
     uniforms, transparent:true, depthWrite:false,
@@ -47,6 +48,7 @@ window.detailGasStation = (T, root, room) => {
       varying vec3 pos, eye;
       uniform sampler2D mask, panorama;
       uniform float strength, lampHeight;
+      uniform vec2 tileGrid;
       void main(){
         float ao=texture2D(mask,st).a;
         vec3 ray=reflect(normalize(pos-eye),vec3(0.,1.,0.));
@@ -63,6 +65,17 @@ window.detailGasStation = (T, root, room) => {
           light+=texture2D(panorama,uvP,1.5).rgb*k;
           glow+=k;
         }
+        // Match the half-offset tile pattern used by the underlying room floor.
+        // Grout is matte. Keep shelf contact shadows independent of the polish.
+        vec2 tile=st*tileGrid;
+        vec2 span=max(fwidth(tile),vec2(.0001));
+        tile.x-=.5*mod(floor(tile.y),2.);
+        vec2 joint=.5-abs(fract(tile)-.5);
+        vec2 polish=smoothstep(vec2(0.),vec2(.006,.012)+span*.5,joint);
+        float gloss=1.-.74*(1.-min(polish.x,polish.y))*
+          (1.-smoothstep(.055,.23,max(span.x,span.y)));
+        light*=gloss;
+        glow*=gloss;
         float alpha=ao+(1.-ao)*glow;
         gl_FragColor=vec4((light*(1.-ao)+vec3(.018,.014,.012)*ao)/max(alpha,.001),alpha);
         #include <colorspace_fragment>
@@ -94,17 +107,20 @@ window.detailGasStation = (T, root, room) => {
       map.colorSpace = T.SRGBColorSpace;
       map.wrapS = T.RepeatWrapping;
       const variants = new WeakMap();
-      function finishFor(source, kind) {
+      function finishFor(source, kind, form) {
         if (!source.isMeshStandardMaterial || !source.userData.room) return source;
         let versions = variants.get(source);
         if (!versions) variants.set(source, versions = new Map());
-        if (versions.has(kind)) return versions.get(kind);
+        const variant = kind + "/" + form;
+        if (versions.has(variant)) return versions.get(variant);
         const material = source.clone();
         const key = source.customProgramCacheKey();
-        material.customProgramCacheKey = () => key + "/gas3/" + kind;
+        material.customProgramCacheKey = () => key + "/gas4/" + kind;
         material.onBeforeCompile = function(shader, renderer) {
           source.onBeforeCompile.call(this, shader, renderer);
           shader.uniforms.aisleLight = {value:map};
+          // A scalar per material keeps the same stock shader and label UVs.
+          shader.uniforms.gasFinish = {value:form};
           shader.vertexShader = "varying vec3 gasPoint;\n" + shader.vertexShader.replace(
             "#include <project_vertex>", `
             gasPoint = transformed;
@@ -112,7 +128,7 @@ window.detailGasStation = (T, root, room) => {
               gasPoint = (instanceMatrix * vec4(transformed,1.)).xyz;
             #endif
             #include <project_vertex>`);
-          shader.fragmentShader = `uniform sampler2D aisleLight;
+          shader.fragmentShader = `uniform sampler2D aisleLight; uniform float gasFinish;
             varying vec3 gasPoint;
             #define GAS_${kind}
           ` + shader.fragmentShader.replace("#include <opaque_fragment>", `
@@ -128,13 +144,23 @@ window.detailGasStation = (T, root, room) => {
             #ifdef GAS_GLASS
               vec3 roomLight = texture2D(aisleLight,sphere,.6).rgb;
               outgoingLight = roomLight*.84 + vec3(.021,.036,.048);
-              diffuseColor.a = .135+.27*edge;
+              // Glass coordinates are relative to the pane, so the cold rim
+              // stays on the moving door. Preserve visibility through its center.
+              vec2 seal = vec2(.46,1.11)-abs(gasPoint.xy);
+              float rim = 1.-smoothstep(.0,.065,min(seal.x,seal.y));
+              float frost = rim*(1.-smoothstep(2.,7.,length(vViewPosition)));
+              outgoingLight += vec3(.032,.048,.055)*frost;
+              diffuseColor.a = .115+.29*edge+.07*frost;
             #elif defined(GAS_STOCK)
               // Slight foil highlights and cooler case lighting, without tinting labels.
               bool chilled = gasPoint.z < -7.62;
               vec3 fill = chilled ? vec3(.28,.36,.43) : vec3(.21,.19,.16);
               vec3 sheen = texture2D(aisleLight,sphere,1.35).rgb;
-              outgoingLight += diffuseColor.rgb * fill + sheen*(.044+.105*edge);
+              // Foil catches thin creases, while curved bottles reflect a wider strip.
+              float foil = max(0.,-gasFinish);
+              float bottle = max(0.,gasFinish);
+              float glint = foil*edge*edge*.12 + bottle*.065*smoothstep(.12,.76,edge);
+              outgoingLight += diffuseColor.rgb * fill + sheen*(.044+.105*edge+glint);
               if (chilled) {
                 float row = fract((gasPoint.y-.206)/.303);
                 float side = abs(fract(gasPoint.x+.5)-.5);
@@ -183,18 +209,20 @@ window.detailGasStation = (T, root, room) => {
             #endif
             #include <opaque_fragment>`);
         };
-        versions.set(kind, material);
+        versions.set(variant, material);
         return material;
       }
       function light(mesh) {
-        if (!mesh.isMesh || mesh.isSkinnedMesh) return;
+        if (!mesh.isMesh || mesh.isSkinnedMesh || mesh.userData.stationTrim) return;
+        const shape = mesh.geometry.userData.sculpted;
+        const form = shape==="foil" ? -1 : shape==="drink" ? 1 : 0;
         const door = mesh.parent?.userData.move && mesh.parent.position.z === -7.61;
         const kind = door ? (mesh.material.transparent ? "GLASS" : "METAL")
           : mesh.isInstancedMesh && mesh.userData.keep ? "STOCK"
           : mesh.parent === root && !mesh.isInstancedMesh ? "ROOM" : null;
         if (!kind) return;
         mesh.material = Array.isArray(mesh.material)
-          ? mesh.material.map(m => finishFor(m,kind)) : finishFor(mesh.material,kind);
+          ? mesh.material.map(m => finishFor(m,kind,form)) : finishFor(mesh.material,kind,form);
       }
       root.traverse(light);
       // The shop loads merchandise asynchronously and registers its room lighting
@@ -206,6 +234,27 @@ window.detailGasStation = (T, root, room) => {
     }, undefined, () => {});
   }
 };
+
+// Instance colors already identify the hardware finishes. Keep the shelf and
+// pump batches intact, including the room-light hook installed after assembly.
+function stationTrim(mesh) {
+  mesh.userData.stationTrim = true;
+  const mat = mesh.material;
+  mat.customProgramCacheKey = () => "station-trim-1";
+  mat.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <metalnessmap_fragment>", `
+      #include <metalnessmap_fragment>
+      #ifdef USE_COLOR
+        // Neutral silver trim, dark enamel and rubber get distinct reflections.
+        float bright = min(vColor.r,min(vColor.g,vColor.b));
+        float silver = smoothstep(.12,.32,bright);
+        float rubber = 1.-smoothstep(.008,.017,bright);
+        metalnessFactor = mix(.09,.76,silver)*(1.-rubber);
+        roughnessFactor = mix(mix(.48,.31,silver),.87,rubber);
+      #endif`);
+  };
+}
 
 // Static details share one draw. Leave all six gondolas and the refrigerated
 // cases at their original anchors. The price tags sit proud of the rails.
@@ -255,6 +304,7 @@ function detailFixtures(T, root, racks) {
     batch.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
     batch.setColorAt(i,color.setHex(c));
   });
+  stationTrim(batch);
   batch.name="On the Run • shelf hardware";
   batch.userData.keep=1;
   batch.raycast=()=>{};
@@ -469,6 +519,7 @@ function stationExterior(T, world, grade) {
     hardware.setMatrixAt(i,matrix.makeScale(w,h,d).setPosition(x,y,z));
     hardware.setColorAt(i,color.setHex(tint));
   });
+  stationTrim(hardware);
   hardware.receiveShadow=true;
 
   // Keep the painted parking lines and site texture visible through this
