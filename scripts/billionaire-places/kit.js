@@ -1,3 +1,4 @@
+import {LAMPS} from './bay2/look/daytime.js';
 import * as T from 'three';
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // a page can swap in its own trees, cars or people here before it builds: kind -> (list, group)
@@ -33,7 +34,7 @@ const manP=()=>{const g=new T.SphereGeometry(.115,9,7);g.scale(.92,1.15,1);g.tra
  let trees,cars,ppl,bulbs;const wet=[];
  const tree=(x,z,s=1,y=0)=>trees.push([x,y-.05,z,rnd()*6,s*rr(.92,1.1),rr(.92,1.12)]),car=(x,z,r,y=0)=>cars.push([x,y,z,r,1,1,PAINT[rnd()*8|0]]),man=(x,z,y=0)=>ppl.push([x,y,z,rnd()*6,rr(.92,1.06),1,SHIRT[rnd()*6|0]]);
  const crowd=(n,x0,x1,z0,z1,y=0)=>{for(let i=0;i<n;i++){const x=rr(x0,x1),z=rr(z0,z1);if(wet.some(q=>Math.hypot(x-q[0],z-q[1])<q[2]))i--;else man(x,z,y)}};
- const lamp=(x,z)=>{box('dark',x,0,z,.13,4.4,.13);box('bulb',x,4.4,z,.46,.4,.46);box('dark',x,4.8,z,.66,.1,.66)};
+ const lamp=(x,z)=>{LAMPS.push({o:G,p:[x,4.6,z],kind:'street'});box('dark',x,0,z,.13,4.4,.13);box('bulb',x,4.4,z,.46,.4,.46);box('dark',x,4.8,z,.66,.1,.66)};
  const seats=[];
  const register=(x,y,z,yaw,h,kind,site=S0)=>{
   const a=site.rot||0,c=Math.cos(a),s=Math.sin(a);
@@ -55,7 +56,7 @@ const manP=()=>{const g=new T.SphereGeometry(.115,9,7);g.scale(.92,1.15,1);g.tra
    for(const site of S0.copies||[S0])register(X,y,Z,Math.atan2(c,e),.46,'patio',site);
    for(const v of[-.21,.21]){bar(L(.2,0,v),L(.2,.45,v));bar(L(-.21,0,v),L(-.19,.44,v));bar(L(.2,.44,v),L(.29,.9,v));bar(L(-.2,.44,v),L(.2,.44,v));if(rich){bar(L(-.2,.44,v),L(-.17,.65,v));bar(L(-.19,.65,v),L(.24,.67,v),.016)}}
    bar(L(.29,.9,-.21),L(.29,.9,.21));if(rich){for(let k=0;k<8;k++){const u=-.18+k*.052;box('dark',...L(u,.445,0),.04,.012,.42,-a)}for(let k=0;k<6;k++)bar(L(.215+.012*k,.52+.063*k,-.21),L(.215+.012*k,.52+.063*k,.21),.013,6)}else{box('dark',...L(0,.44,0),.42,.025,.42,-a);for(const h of[.6,.74])box('dark',...L(.2+(h-.44)*.2,h,0),.015,.08,.42,-a)}}};
- const strand=(a,b,sag=1.1,n=0)=>{const L=a.distanceTo(b);n=n||Math.round(L/1.1);const pts=[];for(let i=0;i<=n;i++){const t=i/n,p=a.clone().lerp(b,t);p.y-=sag*4*t*(1-t);pts.push(p);if(i&&i<n)bulbs.push([p.x,p.y-.14,p.z])}add('dark',new T.TubeGeometry(new T.CatmullRomCurve3(pts),n,.025,4))};
+ const strand=(a,b,sag=1.1,n=0)=>{const L=a.distanceTo(b);n=n||Math.round(L/1.1);const pts=[];for(let i=0;i<=n;i++){const t=i/n,p=a.clone().lerp(b,t);p.y-=sag*4*t*(1-t);pts.push(p);if(i&&i<n){bulbs.push([p.x,p.y-.14,p.z]);LAMPS.push({o:G,p:[p.x,p.y-.14,p.z],kind:'small'})}}add('dark',new T.TubeGeometry(new T.CatmullRomCurve3(pts),n,.025,4))};
  const board=(txt,w,h,x,y,z,ry,col='#fff',bg=null,font='600 {}px Georgia,serif',vert=0)=>{const c=txt.file?Object.assign(window.storeArt(txt,T.CanvasTexture,T.SRGBColorSpace),{userData:{late:1}}):cv(vert?160:1024,vert?1024:Math.round(1024*h/w),(k,W,H)=>{if(typeof txt==='function')return txt(k,W,H);if(bg){k.fillStyle=bg;k.fillRect(0,0,W,H)}k.fillStyle=col;k.textAlign='center';k.textBaseline='middle';if(vert){k.font=font.replace('{}',Math.round(H/txt.length*.82));txt.split('').forEach((q,i)=>k.fillText(q,W/2,H*(i+.54)/txt.length))}else{let f=H*.74;k.font=font.replace('{}',f);while(k.measureText(txt).width>W*.93){f*=.94;k.font=font.replace('{}',f)}k.fillText(txt,W/2,H*.54)}});const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:c,transparent:!bg,roughness:.6,emissive:'#fff',emissiveMap:c,emissiveIntensity:.18}));m.position.set(x,y,z);m.rotation.y=ry;G.add(m)};
  const flag=(x,z,h)=>{cyl('steel',x,0,z,.05,.09,h,8);const t=cv(256,136,(k,W,H)=>{for(let i=0;i<13;i++){k.fillStyle=i%2?'#f4f2ee':'#a5292e';k.fillRect(0,i*H/13,W,H/13+1)}k.fillStyle='#1c2f63';k.fillRect(0,0,W*.4,H*7/13);k.fillStyle='#fff';for(let r=0;r<5;r++)for(let i=0;i<6;i++)k.fillRect(8+i*16,8+r*13,4,4)});const m=new T.Mesh(new T.PlaneGeometry(3.4,1.8,14,1),new T.MeshStandardMaterial({map:t,side:2,roughness:.9}));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin((p.getX(i)+1.7)*2)*.22);m.geometry.computeVertexNormals();m.position.set(x+1.75,h-1,z);m.castShadow=true;G.add(m)};
  const awn=(m,x,y,z,w,d=1.6)=>{const g=new T.BoxGeometry(w,.09,d);g.rotateX(.38);g.translate(x,y,z+d/2-.05);add(m,g)};

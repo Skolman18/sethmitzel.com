@@ -1,3 +1,4 @@
+import {DU} from '../billionaire-places/bay2/look/daytime.js';
 import * as T from 'three';
 import {makeSea,N,CELL} from './sea.mjs';
 // Hands the moving water in sea.mjs to the picture. Waves tip the light on the water, docks and moored boats ride on it.
@@ -24,13 +25,19 @@ const PLACE=`vec4 seaPos=vec4(transformed,1.);
  #endif
  seaPos=modelMatrix*seaPos;`;
 // Docks: everything on a section goes up and down with it. The pipes it slides on are driven into the bed and stay (see fixed)
-export const afloat=m=>ride(m,'afloat',`{${PLACE}
+export const afloat=m=>{ride(m,'afloat',`{${PLACE}
  float seaHold=1.-smoothstep(2.2,5.,seaPos.y);
  #if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)
   if(vColor.r>4.){vColor.r-=8.;seaHold=0.;}
+  seaLamp=0.;if(vColor.g>4.){vColor.g-=8.;seaLamp=1.;}
  #endif
  transformed.y+=seaAt(seaPos.xz).a*seaHold;}`);
+ // the caps of the power posts light up at dusk
+ if(m.vertexColors){const was=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{was.call(m,s,r);s.uniforms.nk=DU.night;s.vertexShader='varying float seaLamp;\n'+s.vertexShader;s.fragmentShader='uniform float nk;varying float seaLamp;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(1.,.72,.38)*seaLamp*nk*2.6;')}}
+ return m};
 // marks a shape that must not move with the dock. Read back above
+// marks a lamp, read back above too
+export const glowing=g=>{const c=g.attributes.color;for(let i=0;i<c.count;i++)c.setY(i,c.getY(i)+8);return g};
 export const fixed=g=>{const c=g.attributes.color;for(let i=0;i<c.count;i++)c.setX(i,c.getX(i)+8);return g};
 // Moored boats: lifted by the water at the bow and at the stern
 export const moored=m=>ride(m,'moored',`

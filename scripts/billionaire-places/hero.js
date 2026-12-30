@@ -1,3 +1,4 @@
+import {DAY} from './bay2/look/daytime.js';
 import * as T from 'three';
 import {makeActor,backpack,subRoll} from './bay2/look/actor.js';
 import {hands} from './hands.js';
@@ -18,7 +19,7 @@ export function makeHero({W,root,cam,p,sun}){
  const dark=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,10,32,32,31);g.addColorStop(0,'rgba(0,0,0,.72)');g.addColorStop(.55,'rgba(0,0,0,.6)');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,64,64);const m=new T.Mesh(new T.PlaneGeometry(.44,.66).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.renderOrder=2;m.userData.keep=1;spot.add(m);return m})();
  const casts=v=>pack.traverse(o=>{if(!o.isMesh)return;o.castShadow=v;const s=o.userData.strap;if(s!=null){o.scale.set(1,1,v?.3:1);o.position.z=v?-.105+s*.3:s}}),carrier=()=>away?pack:A.back;
  const packDown=(x,y,z,a)=>{if(!pack||away)return;away={x,y,z};if(rod)pack.add(rod);spot.position.set(x,y,z);spot.rotation.set(0,a,0);spot.add(pack);{const w=Math.atan2(sun.x,sun.z)-a;dark.visible=!room(x,z);dark.rotation.y=w;dark.position.set(-Math.sin(w)*.17,.105,-Math.cos(w)*.17)}pack.position.set(0,-.95,.22);casts(true);spot.visible=true;window.SHADE&&SHADE()},packUp=()=>{if(!away)return;away=null;casts(false);pack.position.set(0,0,0);A.back.add(pack);if(rod)A.back.add(rod);spot.visible=false;window.SHADE&&SHADE()},packNear=()=>!!away&&Math.hypot(p.x-away.x,p.z-away.z)<2.6&&Math.abs(p.y-away.y)<1.6;
- const sunny=()=>{if(!A.shade)return;const inside=room(p.x,p.z);A.shade.visible=!inside;const a=-A.o.rotation.y,s=sun,c=Math.cos(a),n=Math.sin(a);A.sun.value.set(s.x*c+s.z*n,s.y,-s.x*n+s.z*c)};
+ const sunny=()=>{if(!A.shade)return;const inside=room(p.x,p.z);A.shade.visible=!inside&&!DAY.dark;const a=-A.o.rotation.y,s=sun,c=Math.cos(a),n=Math.sin(a);A.sun.value.set(s.x*c+s.z*n,s.y,-s.x*n+s.z*c)};
  const body=(dt,v)=>{A.o.position.set(p.x,p.y,p.z);A.o.rotation.set(0,face,0);A.step(dt,v);sunny()};
  // --- scenes
  const start=(list,view)=>{keep=!view;scene={list,i:0,t:0,view,cam0:null};hands.busy=true;const s=list[0];s.on&&s.on()},end=()=>{scene=null;hands.busy=false;A.grab('R',null);A.grab('L',null);A.lean=0;A.nod=0};
