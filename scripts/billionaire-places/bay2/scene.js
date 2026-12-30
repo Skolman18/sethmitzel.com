@@ -1,3 +1,4 @@
+import bankStone from './bank-stone.json';
 import {surface,bankMap} from '../../bay-marine/surface.js';
 import {bayview,corner} from './bayview.js';
 import {cafe} from './coffee.js';
@@ -211,14 +212,24 @@ export function build(renderer){reseed(57);
   for(let i=0;i<34;i++){const x=rr(390,454),z=shoreZ(x)-rr(3,17);if(wet(x,z))continue;if(i%2){const u=new T.ConeGeometry(1.5,.6,8);u.translate(x,2.4,z);add(['rust','navy','gold','white'][i%4],u);box('white',x,0,z,.06,2.3,.06)}man(x+1.5,z)}
   // swim area: roped off with buoys in front of the club beach; boat beach across the bay; boats tied up together in the middle
   const buoy=(a,b)=>{const n=Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/5);for(let i=0;i<=n;i++){const g=new T.SphereGeometry(.35,8,6);g.translate(a[0]+(b[0]-a[0])*i/n,-Y+.2,a[1]+(b[1]-a[1])*i/n);add(i%4?'white':'rust',g)}},sw=[[390,shoreZ(395)+4],[390,shoreZ(395)+50],[456,shoreZ(445)+50],[456,shoreZ(445)+4]];for(let i=0;i<3;i++)buoy(sw[i],sw[i+1]);
-  for(let i=0;i<40;i++)man(rr(393,453),shoreZ(420)+rr(8,42),-Y-1.1);{const q=[424,shoreZ(420)+38];box('wood',q[0],-Y+.15,q[1],7,.35,5,0,2.4)}
+  // Preserve every swim-area XZ and random draw. In the shallows, place
+  // feet on the actual sand triangles instead of below the rising bed.
+  const beachSlopes=K.root.children.filter(o=>o.material===sandM);
+  const down=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
+  for(let i=0;i<40;i++){
+    const sx=rr(393,453),sz=shoreZ(420)+rr(8,42);
+    down.ray.origin.set(sx,Y+1,sz);
+    const bed=down.intersectObjects(beachSlopes,false)[0]?.point.y;
+    man(sx,sz,Math.max(-1.1,bed??-1.1)-Y);
+  }
+  {const q=[424,shoreZ(420)+38];box('wood',q[0],-Y+.15,q[1],7,.35,5,0,2.4)}
   const BB=BE.filter(p=>p.x<0),HB2=kinds.map(()=>[]);for(let i=6;i<BB.length-6;i+=4){const p=BB[i],a=BB[i-1],b=BB[i+1],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();if(!wet(p.x+d.x*12,p.y+d.y*12))d.negate();if(rnd()<.75)HB2[K.pickBoat(rnd())].push([p.x+d.x*25,-Y+.05,p.y+d.y*25,Math.atan2(d.x,d.y),rr(1,1.08)]);if(rnd()<.7){const x=p.x-d.x*rr(2,9),z=p.y-d.y*rr(2,9);if(!wet(x,z)){man(x,z);if(i%3===0){const u=new T.ConeGeometry(1.5,.6,8);u.translate(x+1.6,2.4,z);add(['rust','navy','gold','white'][i%4],u);box('white',x+1.6,0,z,.06,2.3,.06)}}}man(p.x+d.x*rr(19,24),p.y+d.y*rr(19,24),-Y-1.0)}
   const RF2=[700,-235];for(let i=0;i<7;i++)HB2[[3,11,8,14,5,12,16][i]].push([RF2[0]+i*3.4,-Y+.05,RF2[1],0,1.05]);kinds.forEach((t,i)=>inst(t,HB2[i],{roughness:.35}));
   for(const[sx]of[[64],[270],[743],[-419]]){for(const o of[-9,9])box('stone',sx+o,-.8,-846,1.6,2.8,1.6,0,2);board('SIBLEY BAY',3.4,.7,sx-9,1.4,-846.9,Math.PI)}});
  site('old6',()=>{const TL=OT;PS.forEach(l=>yardBits(l,TL));inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TL,{roughness:1})});
  /* neighborhood dock: 2 piers, 56 slips. In this frame x runs out into the water */
  site('docks',()=>{const SP=[],SK=[0,1,2,3,4].map(()=>[]),skis=(x,c,o)=>{for(const k of[-1,1]){const X=x+k*1.2,Z=c+o*2.98;SP.push([X,.49,Z,o>0?0:Math.PI]);SK[(SP.length*3)%5].push([X,.655,Z-o*.05,o>0?0:Math.PI]);SKP.push([X,Z,0])}},Q=kinds.map(()=>[]),WK=[],GW=[],FG=[];let n=0;for(const wx of[318,356]){const c=-wx,x0=shoreZ(wx)+14,N=14,P=7,len=N*P+2;for(let k=0;k<N;k++)WK.push([x0+(k+.5)*len/N,.6,c,Math.PI/2,len/N/7]);GW.push([x0-14.6,Y+.05,c,Math.PI/2]);
-   for(let i=0;i<=N;i++){const x=x0+1+i*P;for(const o of[-1,1]){FG.push([x,.6,c+o*5.6,-o*Math.PI/2]);if(i<N){n++;if(rnd()<.75){const u=rnd(),e=rr(1,1.05);if(u<.12)skis(x+P/2,c,o);else Q[K.pickBoat((u-.12)/.88)].push([x+P/2,.03,c+o*6,(o>0?0:Math.PI),e])}}}}}DM.lay(DM.walk(2.4),WK,K.G);DM.lay(DM.finger(),FG,K.G);DM.lay(DM.ramp(1.3,14.7,4.45),GW,K.G);DM.lay(DM.pad(),SP,K.G);SK.forEach((l,i)=>moor('ski',i,l,K.G));kinds.forEach((t,i)=>inst(t,Q[i],{roughness:.35}));K.info={slips:n,acres,homes:LOTS.length,onWater:LOTS.filter(l=>l[3]).length,townhomes:L.town.length*6}});
+   for(let i=0;i<=N;i++){const x=x0+1+i*P;for(const o of[-1,1]){FG.push([x,.6,c+o*5.6,-o*Math.PI/2]);if(i<N){n++;if(rnd()<.75){const u=rnd(),e=rr(1,1.05);if(u<.12)skis(x+P/2,c,o);else Q[K.pickBoat((u-.12)/.88)].push([x+P/2,.03,c+o*6,(o>0?0:Math.PI),e])}}}}}DM.lay(DM.walk(2.4,false,true),WK,K.G);DM.lay(DM.finger(8.8,true,true),FG,K.G);DM.lay(DM.ramp(1.3,14.7,4.45),GW,K.G);DM.lay(DM.pad(),SP,K.G);SK.forEach((l,i)=>moor('ski',i,l,K.G));kinds.forEach((t,i)=>inst(t,Q[i],{roughness:.35}));K.info={slips:n,acres,homes:LOTS.length,onWater:LOTS.filter(l=>l[3]).length,townhomes:L.town.length*6}});
 
  /* harbor: seven restaurants, a promenade, guest docks and paid slips. In these frames the shoreline is z=0, water +z, parking -z */
  const yw=.5-Y;let paid=0,guest=0;
@@ -340,7 +351,7 @@ export function build(renderer){reseed(57);
    for(const j of near.get(key(Math.floor(x/C),Math.floor(z/C)))||[]){const d=D[j],X=x-d.x,Z=z-d.z,a=X*d.c-Z*d.s,b=X*d.s+Z*d.c,A=Math.max(d.a0,Math.min(d.a1,a)),B=Math.max(d.b0,Math.min(d.b1,b)),g=r+.22;if((a-A)**2+(b-B)**2>g*g)continue;let h=1e9;for(const q of[-r,0,r])for(const w of[-r,0,r])h=Math.min(h,d.h(Math.max(d.a0,Math.min(d.a1,a+q)),Math.max(d.b0,Math.min(d.b1,b+w))));const top=h-(h<1?.95:.42);if(y+ry>top){y=top-ry;ch=1;sunk++}}
    {const X=x-fA[0],Z=z-fA[1],t=X*fu[0]+Z*fu[1],o=Math.abs(-X*fu[1]+Z*fu[0]);if(t>-3&&t<fl+3&&o<1.7+r&&y+ry>Y-.25&&!(t>8&&t<fl-8)){y=Y-.25-ry;ch=1;sunk++}}
    if(ch){e[12]=x;e[13]=y;e[14]=z;m.setMatrixAt(i,M)}}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();K.info.rocks=[m.count,moved,sunk]};tidy();
- const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y);
+ const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y,bankStone);
  const lane=(P,w,x,z)=>{let b=null,m=w;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<m){m=d;b=a[2]+(c[2]-a[2])*t}}return b};
  const NBR=[];const near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const d=(WATER[i].x-x)**2+(WATER[i].y-z)**2;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
  // Park shelter picnic benches in blocks.js.

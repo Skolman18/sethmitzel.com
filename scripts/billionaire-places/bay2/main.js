@@ -1,3 +1,4 @@
+import {exposeBed} from '../../bay-marine/wash.js';
 import {visit,homeFloor,homeSolid,homeCamera} from './bayview.js';
 import {CAFE} from './coffee.js';
 import {setupHud} from './hud.js';
@@ -40,6 +41,7 @@ const walking=(a,b,SP)=>{const A=a.walk,B=b.walk,L=A.L,rev=p=>[...p].reverse(),l
 // a July afternoon in Bismarck, 3 PM: the sun is 60 degrees up, 34 degrees west of south
 start({...cfg,look:makeLook,sunDir:[30.4,325.6],build:r=>{const a=cfg.build(r),b=pv.build(r);a.root.add(b.root);const s=a.step;a.pv=b.info;let fr=0,ST=null;a.step=(t,d)=>{s(t,d);b.step(t,d);window.CAM&&peopleTick(CAM,Math.min(.1,d||0));(ST??=strollers(a.root,a.walk))(Math.min(.1,d||0));if(++fr%12===1&&window.CAM&&!(window.WLK&&WLK.on))SP.near(CAM.position,Math.max(1,CAM.position.y-5))};for(const c of[...a.root.children])if(c.children.length>300)pack(c);for(const k of['grill','bar','gas','land'])if(a.groups[k])sheet(a.groups[k]);const SP=splitter(a.root);SP.split();a.pool=SP;{const A=a.walk;a.walk=walking(a,b,SP);a.walk.canopy=A.canopy;a.walk.tables=A.tables;a.walk.pump=(x,z)=>Math.abs(z+750)<3.9&&[1150,1160,1170].some(q=>Math.abs(x-q)<.75)}loadModels('real/').then(()=>{SP.split();if(window.WLK&&WLK.on)SP.near(WLK.pos);window.SHADE&&SHADE()},e=>console.log('models',e));loadPeople('real/',a.root).then(()=>{SP.split();if(window.WLK&&WLK.on)SP.near(WLK.pos);window.SHADE&&SHADE()},e=>console.log('people',e));window.FOLK=crowd;a.mats=[a.mats,b.mats];
   // shadows follow whichever neighborhood the camera is over
+  a.level=exposeBed;
   a.focus=c=>c.position.z<-1190&&c.position.x>700?{center:{x:1813,y:0,z:-1875},radius:690}:null;return a},
  top:(x,z)=>cfg.top(x,z)??pv.top(x,z),roof:(x,z)=>cfg.roof(x,z)||pv.roof(x,z),
  views:{...cfg.views,both:[250,820,820,1150,0,-1080],...PV.views},tall:{...cfg.tall,both:[-300,2700,1500,900,0,-900]},tags:[...cfg.tags,['pv','Paradise Valley',1720,60,-1900],...PV.tags],shapes:T=>[...cfg.shapes(T),...PV.shapes(T)],

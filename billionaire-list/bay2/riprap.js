@@ -1,6 +1,6 @@
 // Rock Face by Greg Zaal, Poly Haven (CC0). Original 1K diffuse, OpenGL
 // normal and roughness maps. https://polyhaven.com/a/rock_face
-window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
+window.bayRiprap = function(T, root, mesh, bankMaterial, grade, stone) {
   const material=mesh.material;
   material.userData.sk=1; // keep the generic concrete pass off these meshes
   bankMaterial.name="riprap bed";
@@ -41,15 +41,19 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
     const finish = {
       normalMap: repeat(material.normalMap), roughnessMap: repeat(material.roughnessMap),
       normalScale: new T.Vector2(.58,.58),
-      customProgramCacheKey: () => 'shore-bed-v1',
+      customProgramCacheKey: () => 'shore-bed-v2',
       onBeforeCompile(shader, renderer) {
         original.onBeforeCompile.call(this, shader, renderer);
         // Both bed vertices and seated rock centers use the bay's local Y.
-        shader.vertexShader = 'varying float shoreY;\n' + shader.vertexShader.replace(
-          '#include <project_vertex>', 'shoreY = transformed.y;\n#include <project_vertex>');
-        shader.fragmentShader = 'varying float shoreY;\n' + shader.fragmentShader.replace(
+        shader.vertexShader = 'attribute float fillTint; varying float chip; varying float shoreY;\n' + shader.vertexShader.replace(
+          '#include <project_vertex>', 'chip=fillTint; shoreY = transformed.y;\n#include <project_vertex>');
+        shader.fragmentShader = 'varying float chip; varying float shoreY;\n' + shader.fragmentShader.replace(
           '#include <roughnessmap_fragment>', `
             #include <roughnessmap_fragment>
+            if(chip>0.){
+              vec3 stone=mix(vec3(.089,.092,.096),vec3(.38,.33,.265),chip);
+              diffuseColor.rgb=mix(diffuseColor.rgb,stone,.62);
+            }
             float wetBed = 1.0 - smoothstep(.14, .94, shoreY);
             diffuseColor.rgb *= mix(vec3(1.), vec3(.47,.54,.58), wetBed);
             roughnessFactor = mix(clamp(.24 + .56 * roughnessFactor,.54,.89),
@@ -85,9 +89,9 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
       material.needsUpdate=true;
     },undefined,()=>{}); // retain lit stone if a map is unavailable
   }
-  material.customProgramCacheKey=()=>'bay-riprap-1';
+  material.customProgramCacheKey=()=>'bay-riprap-2';
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec2 bankHeight;\n'+shader.vertexShader.replace(
+    shader.vertexShader='varying vec2 bankHeight; varying vec3 stratum;\n'+shader.vertexShader.replace(
       '#include <project_vertex>',`
         vec4 rp=vec4(transformed,1.);
         float localY=position.y;
@@ -96,8 +100,16 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
           localY=(rp.y-instanceMatrix[3].y)/max(.01,length(vec3(instanceMatrix[0].y,instanceMatrix[1].y,instanceMatrix[2].y)));
         #endif
         bankHeight=vec2(rp.y,localY);
+        stratum=vec3(0.);
+        #ifdef USE_INSTANCING
+          vec2 center=instanceMatrix[3].xz;
+          float band=min(abs(center.x-318.),abs(center.x-356.));
+          float local=(1.-smoothstep(7.,11.,band))*(1.-smoothstep(5.,7.,abs(center.y+390.)));
+          float seed=fract(dot(center,vec2(7.358,3.793)));
+          stratum=vec3(local,seed,dot(position,vec3(2.7,8.4,1.4))+seed*21.);
+        #endif
         #include <project_vertex>`);
-    shader.fragmentShader='varying vec2 bankHeight;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec2 bankHeight; varying vec3 stratum;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>',`
         #include <map_fragment>
         float damp=1.-smoothstep(.14,.94,bankHeight.x);
@@ -105,6 +117,14 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
           float value=dot(diffuseColor.rgb,vec3(.299,.587,.114));
           diffuseColor.rgb=mix(vec3(value),diffuseColor.rgb,.035)*vec3(10.45,10.9,11.6);
           diffuseColor.rgb=min(diffuseColor.rgb,vec3(.86));
+          // Veins follow the local fracture plane and rotate with each stone.
+          if(stratum.x>0.){
+            float line=abs(sin(stratum.z+.36*sin(2.3*stratum.z)+value*7.));
+            float quartz=(1.-smoothstep(.025,.16,line))*smoothstep(.58,.77,stratum.y);
+            vec3 minerals=mix(vec3(.52,.61,.69),vec3(.88,.71,.56),stratum.y);
+            vec3 rock=diffuseColor.rgb*minerals+vec3(.083,.074,.055)*quartz;
+            diffuseColor.rgb=mix(diffuseColor.rgb,rock,stratum.x);
+          }
         #endif
         diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.54,.58),damp);
       `).replace('#include <roughnessmap_fragment>',`
@@ -191,6 +211,81 @@ window.bayRiprap = function(T, root, mesh, bankMaterial, grade) {
         cells.get(cell).push(dst);
       }
     indexed++;
+  }
+  // Fragmented fill below the two club ramps. Attach the relief to the
+  // existing bank batch, below walking step height, outside the gangways.
+  function scree(g){
+    const {position:p,uv}=g.attributes;
+    if(!p||!uv||!g.index)return;
+    g.computeBoundingBox();
+    const {min,max}=g.boundingBox;
+    if(min.x>365||max.x<309||min.z>-387||max.z< -394)return;
+    const v=Array.from(p.array),u=Array.from(uv.array),ix=Array.from(g.index.array);
+    let seed=98761;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    const count=matchMedia('(max-width:760px)').matches?1400:2850;
+    const tint=new Array(p.count).fill(0);
+    let added=0;
+    const facets=[];
+    // Replace a sparse subset of caps with welded Blender LOD1 profiles.
+    // Preserve the seeded fill pattern and the same slope contact checks.
+    for(const pier of [318,356])for(let i=0;i<count;i++){
+      const side=rand()<.5?-1:1,x=pier+side*(1.14+rand()*7.6),z=-394.72+rand()*8.03;
+      const y=height(x,z);
+      if(!Number.isFinite(y)||x<min.x||x>max.x||y<.25||y>5.07)continue;
+      // Preserve the larger stones' contact patches.
+      const near=cells.get(key(Math.floor(x/2),Math.floor(z/2)))||[];
+      if(near.some(k=>(x-data[k+12])**2+(z-data[k+14])**2<.105))continue;
+      const r=.053+.117*rand()**1.35,theta=rand()*6.283,top=v.length/3;
+      const hue=rand(),tone=rand(),lift=Math.min(.077,r*(.45+.37*rand()));
+      if(stone && r>.13 && tone>.84){
+        facets.push({x,z,y,theta,r,hue,tone});
+        for(let j=0;j<5;j++)rand();
+        continue;
+      }
+      tint.push(.24+.76*tone);
+      v.push(x,y+lift,z);u.push(hue,tone);
+      for(let j=0;j<5;j++){
+        const a=theta+j*1.25664,rad=r*(.74+rand()*.48);
+        const dx=Math.cos(a)*rad,dz=Math.sin(a)*rad*.84;
+        const floor=height(x+dx,z+dz);
+        v.push(x+dx,(Number.isFinite(floor)?floor:y)-.015,z+dz);
+        u.push(hue+dx*.58,tone+dz*.58);
+        tint.push(.02+.44*tone);
+        ix.push(top,top+1+(j+1)%5,top+1+j);
+      }
+      added++;
+    }
+    if(!added)return;
+    // Keep the original triangle batch and UV domain. Each stone straddles
+    // the bed, with its lower half embedded and crown below step height.
+    const start=v.length/3;
+    for(const {x,z,y,theta,r,hue,tone} of facets){
+      const c=Math.cos(theta)*r*2.55,s=Math.sin(theta)*r*2.55,base=v.length/3;
+      for(const [a,h,b] of stone.points){
+        const dx=a*c-b*s,dz=a*s+b*c,floor=height(x+dx,z+dz);
+        const bed=Number.isFinite(floor)?floor:y;
+        v.push(x+dx,bed+h*.29-.009,z+dz);
+        u.push(hue+dx*.8,tone+dz*.8);
+        tint.push(.28+tone*.39+h*.8);
+      }
+      for(const j of stone.triangles)ix.push(base+j);
+    }
+    g.userData.fillEnd=start;
+    g.userData.blenderCount=facets.length;
+    g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+    g.setAttribute('fillTint',new T.Float32BufferAttribute(tint,1));
+    g.setIndex(ix);
+    g.deleteAttribute('normal');
+    g.computeVertexNormals();
+    g.computeBoundingSphere();
+    g.userData.scree=added;
+  }
+  for(const o of root.children)if(o.material===bankMaterial){
+    const g=o.geometry;
+    scree(g);
+    if(!g.attributes.fillTint)g.setAttribute('fillTint',new T.BufferAttribute(new Float32Array(g.attributes.position.count),1));
   }
   terrain.clear();
   mesh.count=indexed;

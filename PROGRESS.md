@@ -18,6 +18,7 @@
 | [T-016](.tasks/T-016.md) | Sibley Bay vehicle dynamics and cabin detail | advanced | 9cb91bf8d351 · 2026-12-30T04:25Z · file check passed (12 files), sibley bay build passed |
 | [T-017](.tasks/T-017.md) | Sibley Bay water and vessel realism | advanced | 35a771be1b1b · 2026-12-30T04:35Z · file check passed (12 files), sibley bay build passed |
 | [T-018](.tasks/T-018.md) | Sibley Bay Sand 03 and On the Run remodel | advanced | 51002d3f4622 · 2026-12-30T13:14Z · file check passed (15 files), sibley bay build passed |
+| [T-019](.tasks/T-019.md) | Integrate club waterfront pilot with Sand 03 and existing store | advanced | 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed |
 
 ## In progress
 

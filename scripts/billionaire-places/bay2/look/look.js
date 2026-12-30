@@ -1,3 +1,4 @@
+import {wash} from '../../../bay-marine/wash.js';
 import {finishSkin,terrainFinish,terrainNormal,leafTone} from '../../../bay-materials/surfaces.js';
 import * as T from 'three';
 import MEAN from './means.json';
@@ -74,15 +75,25 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
    if(maps){
      const [sandC,sandN,sandR]=maps;
      Object.assign(s.uniforms,{sandC:{value:sandC},sandN:{value:sandN},sandR:{value:sandR}});
-     s.fragmentShader='varying vec3 vGw;uniform sampler2D nz,sandC,sandN,sandR;uniform float ry;\n'+SAND+s.fragmentShader
+     s.fragmentShader=wash+'varying vec3 vGw;uniform sampler2D nz,sandC,sandN,sandR;uniform float ry;\n'+SAND+s.fragmentShader
        .replace('#include <color_fragment>',`#include <color_fragment>
          vec2 beachUV=vGw.xz*.5;
          float beachWet=wetAt(vGw-vec3(0.,ry,0.));
+         float reach=beachMask(vGw.xz);
+         float drift=vGw.z+378.16-beachReach(vGw.x);
+         float noiseGrain=texture2D(nz,vGw.xz/1.48).r-.5;
+         float margin=drift+.38*noiseGrain+.12*sin(.71*vGw.x);
+         beachWet=mix(beachWet,smoothstep(-1.85,-.4,margin),reach);
          float grainNear=1.-smoothstep(2.,13.,length(vViewPosition));
          float sandMask=smoothstep(.025,.088,diffuseColor.r-diffuseColor.b)*smoothstep(-.02,.035,diffuseColor.r-diffuseColor.g);
          vec3 beach=texture2D(sandC,beachUV).rgb;
          beach*=.89+.22*texture2D(nz,vGw.xz/11.).r;
          beach*=mix(vec3(1.),vec3(.53,.51,.48),beachWet);
+         float grain=dot(beach,vec3(.25,.65,.1));
+         float tideMark=1.-smoothstep(.015,.16,abs(margin+.97+.17*noiseGrain));
+         beach*=1.-.14*tideMark*reach;
+         vec3 submerged=vec3(.139,.128,.094)*clamp(grain*5.,.4,1.7);
+         beach=mix(beach,submerged,reach*smoothstep(-.4,.32,drift)*.62);
          diffuseColor.rgb=mix(diffuseColor.rgb,beach,sandMask);`)
        .replace('#include <roughnessmap_fragment>',`
          float beachR=texture2D(sandR,beachUV).r;
@@ -93,9 +104,11 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
          normal=normalize(normal+mat3(viewMatrix)*vec3(relief.x,0.,-relief.y)*sandMask*(1.18-.43*beachWet));`);
      return;
    }
-   s.fragmentShader='varying vec3 vGw;uniform sampler2D nz;uniform float ry;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- float sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition)),sW=wetAt(vGw-vec3(0.,ry,0.));diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.47,.43),sW);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.28,sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>maps?'sand03':'sand';m.needsUpdate=true};
+   s.fragmentShader=wash+'varying vec3 vGw;uniform sampler2D nz;uniform float ry;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition)),sW=wetAt(vGw-vec3(0.,ry,0.));
+ sW=mix(sW,smoothstep(-1.85,-.4,vGw.z+378.16-beachReach(vGw.x)),beachMask(vGw.xz));
+ diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.47,.43),sW);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.28,sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>maps?'sand03-club':'sand-club';m.needsUpdate=true};
  // leaves: lit as one soft crown, not a pile of cards
  const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
    s.vertexShader='varying float bayCrown; uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>

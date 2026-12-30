@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-019 Integrate club waterfront pilot with Sand 03 and existing store
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-019`
+- Files: `scripts/bay-marine/surface.js`, `scripts/bay-marine/wash.js`, `scripts/billionaire-places/bay2/club-dock.js`, `scripts/billionaire-places/bay2/bank-stone.json`, `scripts/billionaire-places/bay2/docks.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/scene.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/riprap.js`, `billionaire-list/bay2/real/LICENSES.md`
+- Checks: 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30T19:13Z · codex · complete**
+
+- Done: Integrated club beach, shallows, Blender rock fill and dock details with Sand 03. Tested both widths and 23 unit tests.
+- Still open: No physical phone test. T-011 needs sync.
+- Test results: 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/riprap.js, scripts/bay-marine/surface.js, scripts/bay-marine/wash.js, scripts/billionaire-places/bay2/bank-stone.json, scripts/billionaire-places/bay2/club-dock.js, scripts/billionaire-places/bay2/docks.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/scene.js
+- Next step: Verify live v108.
+
 ### T-018 Sibley Bay Sand 03 and On the Run remodel
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-018`
@@ -47,18 +62,3 @@ Nothing.
 - Test results: 35a771be1b1b · 2026-12-30T04:35Z · file check passed (12 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/handling.mjs, scripts/bay-marine/handling.test.mjs, scripts/bay-marine/helm.js, scripts/bay-marine/surface.js, scripts/billionaire-places/bay2/docks.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/scene.js, scripts/billionaire-places/boat.js, scripts/billionaire-places/walk.js
 - Next step: Confirm public v104 deployment.
-
-### T-016 Sibley Bay vehicle dynamics and cabin detail
-
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-016`
-- Files: `scripts/bay-vehicles/**`, `scripts/billionaire-places/drive.js`, `scripts/billionaire-places/crash.js`, `scripts/billionaire-places/traffic.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/cockpit.js`, `scripts/billionaire-places/bay2/look/models.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`
-- Checks: 9cb91bf8d351 · 2026-12-30T04:25Z · file check passed (12 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30T04:25Z · codex · complete**
-
-- Done: Improved vehicle finishes, steering, suspension and instruments. Rendered all 30 cabins and exteriors, exercised impact damage and ran 12 motion tests. Local wide and phone checks covered walking, driving, cabin switching, boating, buying and fishing.
-- Still open: No real device benchmark or Google ground on local server. T-011 must sync before merging.
-- Test results: 9cb91bf8d351 · 2026-12-30T04:25Z · file check passed (12 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-vehicles/dynamics.mjs, scripts/bay-vehicles/dynamics.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/models.js, scripts/billionaire-places/cockpit.js, scripts/billionaire-places/crash.js, scripts/billionaire-places/drive.js, scripts/billionaire-places/traffic.js, scripts/billionaire-places/walk.js
-- Next step: Verify public v103 after merge.
