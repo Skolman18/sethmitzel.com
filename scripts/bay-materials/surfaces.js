@@ -1,6 +1,8 @@
 // Exterior finishes for the bay's existing MeshStandardMaterials. The harbor
 // shader supplies vBw (world position). Use the same metre scale across lots.
+import {roadSurface,roadNormal} from '../bay-roads/surface.js';
 const families = {
+  paint:'paint',
   siding:'wall', white:'wall', barn:'wall', wood:'wood', log:'wood',
   red:'masonry', dkbrick:'masonry', tan:'masonry', cream:'masonry', stone:'masonry',
   shingle:'shingle', roof:'shingle',
@@ -31,10 +33,16 @@ const finishes = {
     diffuseColor.rgb *= 1.+(batch-.5)*.36*nearFinish;
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
-    float weather = bayWeather();
-    float aggregate = clamp((surfaceLight-.5)*2.,-.6,.6);
-    diffuseColor.rgb *= vec3(.94,.96,.99)*(1.+.30*aggregate*nearFinish+.12*(weather-.5));
-    roughnessFactor = clamp(.84-.16*aggregate+.10*(weather-.5),.68,.99);`,
+    vec4 pave = roadSkin(vBw.xz,bayTint(),bayOil,length(vViewPosition));
+    diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
+  // Road paint sits on the stones. Traffic wears it off their tops first, and sealed cracks cut through it.
+  paint: `
+    vec4 pave = roadSkin(vBw.xz,vec3(.165,.16,.15),0.,length(vViewPosition));
+    float bare = dot(pave.rgb,vec3(.333))/.16, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
+    float gone = smoothstep(.50,.72,use+.16*(bare-1.))*.85;
+    gone = max(gone,1.-smoothstep(.16,.42,bare));
+    diffuseColor.rgb = mix(bayTint()*(.80+.16*bare)*(.90+.2*use),pave.rgb,gone);
+    roughnessFactor = mix(.66,pave.a,gone); bayTilt *= mix(.55,1.,gone); bayPave = 1.;`,
   concrete: `
     float weather = bayWeather();
     // Fine grooves from the finishing broom fade before they become subpixel.
@@ -57,8 +65,16 @@ const branches = kinds.map((kind,i) =>
 
 export function finishSkin(shader, name) {
   shader.uniforms.bayKind={value:kinds.indexOf(family(name))+1};
+  shader.uniforms.bayOil={value:name==='lot'?1:.3};
   shader.fragmentShader=shader.fragmentShader.replace('void main() {',`
-    uniform int bayKind;
+    uniform int bayKind;uniform float bayOil;${roadSurface}
+    vec3 bayTint() {
+      vec3 c=diffuse;
+      #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)
+        c*=vColor.rgb;
+      #endif
+      return c;
+    }
     float bayWeather() {
       return smoothstep(.23,.78,texture2D(nz,vBw.xz/18.+.17).r);
     }
@@ -69,7 +85,8 @@ export function finishSkin(shader, name) {
       float nearFinish = 1.-smoothstep(18.,70.,length(vViewPosition));
       ${branches}
       roughnessFactor = clamp(roughnessFactor,.36,1.);
-    }`);
+    }`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    if(bayPave>.01)normal=nonPerturbedNormal;${roadNormal}`);
 }
 
 // The painted ground already distinguishes lawns, streets, sand and concrete.
@@ -78,13 +95,12 @@ export const terrainFinish = `
   float paving = (1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(.20,.30,sat));
   float bayPatch = smoothstep(.26,.74,.62*a+.38*b);
   q *= mix(vec3(1.),mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),bayPatch),gr);
-  q *= mix(vec3(1.),vec3(.94,.96,.99)*(.94+.12*bayPatch),as);
   q *= mix(vec3(1.),mix(vec3(.90,.88,.85),vec3(1.05,1.06,1.07),bayPatch),paving);
   float grain = dot(q,vec3(.21,.72,.07));
-  float relief = gr*.010 + as*.0035 + paving*.0018;
+  float relief = gr*.010 + paving*.0018;
   bayHeight = grain*relief*sF;
   bayRough = mix(bayRough,.95,gr);
-  bayRough = mix(bayRough,clamp(.86+.10*(a-.5)-.4*(grain-.14),.71,.98),as);
+  bayRough = mix(bayRough,pave.a,as); bayPave = as;
   bayRough = mix(bayRough,.86+.10*(bayPatch-.5),paving);
 `;
 

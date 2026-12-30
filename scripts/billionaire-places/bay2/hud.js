@@ -42,22 +42,58 @@ body:not(.walking) #acts,.scoped #acts,.shooting #acts,body:has(dialog[open]) #a
 #acts:not(:empty)~#wtip,body:has(#acts:not(:empty)) #wtip{display:none}
 #said{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:14;color:#fff;font:600 15px/1.3 "Instrument Sans",system-ui,sans-serif;text-shadow:0 1px 3px #000d,0 0 12px #0009;pointer-events:none;transition:opacity .25s;text-align:center;max-width:calc(100vw - 40px)}
 #said:empty,body:not(.walking) #said{display:none}
-/* lists of things to buy or order: folded away until you ask for them */
-.walking #bay-store,.walking #wdeli,.walking #waiter,.walking #bank-panel{left:max(16px,env(safe-area-inset-left))!important;background:#0b1420d9!important;backdrop-filter:blur(10px);border:0!important;border-radius:10px!important;box-shadow:0 8px 30px #0005!important;color:#fff!important;padding:12px!important;width:min(290px,calc(100vw - 32px))!important}
-.walking #bay-store,.walking #wdeli{bottom:calc(46px + env(safe-area-inset-bottom))!important}
-.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button{background:#ffffff14!important;color:#fff!important;border-radius:6px!important;font-weight:600!important}
-.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button:hover{background:#ffffff2e!important}
-.walking :is(#bay-store .primary,#wdeli .go,#wdeli [aria-pressed=true]){background:#fff6e4!important;color:#17202c!important}
-.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) :is(small,p,b,.head){color:#d5dde8!important}
+/* lists of things to buy or order: folded away until you ask for them, then clear glass over the scene */
+.walking :is(#bay-store,#wdeli,#waiter,#bank-panel){left:max(16px,env(safe-area-inset-left))!important;background:linear-gradient(#141c2852,#141c2870)!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);border:1px solid #ffffff2e!important;border-radius:16px!important;box-shadow:0 12px 36px #0003,inset 0 1px 0 #ffffff24!important;color:#fff!important;padding:14px 8px 8px!important;width:min(320px,calc(100vw - 32px))!important;font-family:"Instrument Sans",system-ui,sans-serif!important;scrollbar-width:none}
+.walking :is(#bay-store,#wdeli,#waiter,#bank-panel)::-webkit-scrollbar{display:none}
+.walking #bay-store,.walking #wdeli{bottom:calc(46px + env(safe-area-inset-bottom))!important;max-height:min(56vh,460px)!important}
+.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button{background:none!important;border:0!important;border-radius:9px!important;box-shadow:none!important;color:#fff!important;font:600 15px/1.25 "Instrument Sans",system-ui,sans-serif!important;min-height:44px;margin:0!important;padding:8px 10px!important;gap:10px;text-shadow:0 1px 2px #0006}
+.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button:is(:hover,:focus-visible){background:#ffffff2b!important}
+.walking #bay-store button strong{font-weight:600}
+.walking #bay-store div>button+button{flex:none;width:40px!important;opacity:.65;font-size:12px!important;justify-content:center}
+.walking #bay-store img{filter:drop-shadow(0 1px 3px #0005)}
+.walking :is(#bay-store .primary,#wdeli .go,#wdeli [aria-pressed=true]){background:#ffffffe6!important;color:#17202c!important;text-shadow:none!important;margin-top:6px!important}
+.walking :is(#bay-store,#wdeli,#waiter,#bank-panel) :is(small,p,b,.head){color:#ffffffd9!important;text-shadow:0 1px 2px #0006;margin:0!important;padding:0 10px 6px;font-weight:500}
+.walking :is(#wdeli h2,#waiter strong,#bank-panel strong){padding:0 10px;font:600 18px/1.25 "Instrument Sans",system-ui,sans-serif!important;color:#fff}
+.walking #wbar #tools:not(.closed),.walking #wspots{background:linear-gradient(#141c2852,#141c2878)!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)!important;border:1px solid #ffffff2e!important;border-radius:16px!important}
 .fold-store #bay-store,.fold-deli #wdeli,.fold-waiter #waiter{visibility:hidden!important;pointer-events:none!important}
 @media(hover:hover) and (pointer:fine){.act kbd,#wfbtn button[data-key]::before{display:inline-block}}
 @media not all and (hover:hover) and (pointer:fine){.act,#wfbtn button{min-height:44px;padding:0 14px!important;border-radius:9px;background:#0b1420a8!important}#acts{bottom:calc(196px + env(safe-area-inset-bottom))}#wfish{bottom:calc(196px + env(safe-area-inset-bottom))!important}#said{bottom:calc(250px + env(safe-area-inset-bottom))}.driving #wbar #wmph{bottom:auto;top:calc(20px + env(safe-area-inset-top));right:auto;left:66px;font-size:24px!important}.driving #wbar #wcond:not([hidden]){bottom:auto;top:calc(56px + env(safe-area-inset-top));right:auto;left:66px}.walking :is(#bay-store,#wdeli){bottom:calc(196px + env(safe-area-inset-bottom))!important;max-height:40dvh!important}}
 @media(max-width:760px){#wmapb,#wmap{width:92px}#wmap{height:92px}}
 `;
+// The view from the air: a small title card, one list of places, zoom, and quiet labels
+const HOME=`
+body:not(.walking) .top,.nav:not(#wspots),#ba,body:not(.walking) .pad button{background:linear-gradient(#ffffffa6,#ffffff80);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid #ffffff8c;box-shadow:0 8px 28px #1220401f}
+.top{padding:14px 16px 16px;border-radius:18px;width:250px}
+.top a{font-size:14px;color:#26365c;padding:0}.top h1{font:600 24px/1.15 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;margin:4px 0 12px;color:#101a30}
+.top button{display:block;width:100%;margin:0!important;min-height:42px;padding:0 12px;border:0;border-radius:10px;background:none!important;color:#18233d!important;font-size:15px!important;font-weight:600;text-align:left;cursor:pointer}
+.top button:hover,.top button[aria-expanded=true]{background:#ffffffa8!important}
+.top button:not(#wk),.top #rb{padding:0 12px!important;font-weight:600!important}.top button#rb{background:none!important;color:#18233d!important}.top button#rb:hover,.top button#rb[aria-pressed=true]{background:#ffffffa8!important}
+.top #wk{background:#14203c!important;color:#fff!important;text-align:center;min-height:46px;margin-bottom:6px!important}.top #wk:hover{background:#24345c!important}
+.nav:not(#wspots){left:calc(max(16px,env(safe-area-inset-left)) + 262px);right:auto;top:max(14px,env(safe-area-inset-top));bottom:auto;transform:none;display:grid;grid-template-columns:1fr 1fr;gap:0;width:380px;max-height:calc(100dvh - 60px);overflow:auto;padding:8px;border-radius:18px;z-index:12}
+.nav:not(#wspots).shut{display:none}
+.nav:not(#wspots) button{text-align:left;font-size:15px;min-height:38px;padding:0 12px;color:#18233d;border-radius:9px;overflow:hidden;text-overflow:ellipsis}
+.nav:not(#wspots) button:hover{background:#ffffffa8}.nav:not(#wspots) [aria-pressed=true]{background:#14203c;color:#fff}
+#ba{min-height:42px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;color:#18233d}#ba:hover{background:#ffffffd0}
+body:not(.picking) #tip{display:none}
+body.picking #tip{background:#14203ccc!important;color:#fff!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);bottom:calc(52px + env(safe-area-inset-bottom));border-radius:12px;font-weight:600}
+#tags button{background:none;color:#fff;padding:3px 4px;font-size:13px;font-weight:650;text-shadow:0 0 3px #0a1428,0 1px 6px #0a1428d9,0 0 12px #0a142899}
+#tags button::after{border:0;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 4px #0a1428}
+#tags button:hover{background:#14203ccc;border-radius:7px}
+#load{top:auto;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14203c99;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:14px;padding:7px 14px;border-radius:99px}
+body:not(.walking) .pad{top:auto;bottom:calc(46px + env(safe-area-inset-bottom));transform:none;gap:6px}
+body:not(.walking) .pad button{width:42px;height:42px}
+.at{background:linear-gradient(transparent,#0a142859);color:#fff;text-shadow:0 1px 2px #000a;padding-top:14px;pointer-events:none}.at b{color:#fff}
+@media(hover:hover) and (pointer:fine){.pad:not(#wpad) button:nth-child(n+3){display:none}}
+@media(max-width:760px){.top{width:200px;padding:12px;max-width:none}.top h1{font-size:20px;margin:2px 0 8px}.nav:not(#wspots){left:10px;right:10px;width:auto;top:auto;bottom:calc(40px + env(safe-area-inset-bottom));max-height:52dvh}}
+`;
 const $=id=>document.getElementById(id),up=e=>!!e&&!e.hidden;
 export function setupHud(){
- const css=document.createElement('style');css.textContent=CSS;document.body.append(css);
+ const css=document.createElement('style');css.textContent=CSS+HOME;document.body.append(css);
  const bar=$('wbar'),places=$('wspots'),body=document.body;
+ // --- the view from the air: every place in one list instead of a strip along the bottom
+ {const nav=document.querySelector('.nav:not(#wspots)'),card=document.querySelector('.top');if(nav&&card){const b=document.createElement('button'),set=v=>{nav.classList.toggle('shut',!v);b.setAttribute('aria-expanded',v)};b.id='hud-places';b.type='button';b.textContent='Places';b.setAttribute('aria-controls','views');nav.id='views';b.onclick=()=>set(nav.classList.contains('shut'));set(false);
+  card.insertBefore($('wk'),card.querySelector('button'));$('wk').after(b);b.after($('mg'));$('mg').after($('rb'));
+  nav.addEventListener('click',e=>{if(e.target.closest('button'))set(false)});document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!b.contains(e.target))set(false)},true);addEventListener('keydown',e=>{if(e.key==='Escape')set(false)})}}
  // --- the menu
  const tools=document.createElement('div');tools.id='tools';bar.append(tools);
  const item=(id,text,key,run)=>{const b=document.createElement('button');b.id=id;b.textContent=text;if(key)b.dataset.key=key;b.onclick=run;return b};
