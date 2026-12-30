@@ -23,7 +23,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-021](.tasks/T-021.md) | On the Run cabinet and shelf finishes | intermediate |  |
 
 ## Ready
 

@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-021 On the Run cabinet and shelf finishes
+
+- Status: **active** · level: intermediate · owner: codex · branch: `task/T-021`
+- Files: `scripts/bay-shop/casework.js`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-30T19:29Z · codex · active**
+
+Claimed.
 
 ## Next actionable task
 
