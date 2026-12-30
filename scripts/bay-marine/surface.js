@@ -3,7 +3,7 @@ import {seaAt,seaUniforms} from './sea.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
-export function bankMap(points,river){
+export function bankMap(points,river,sand=[]){
  const canvas=document.createElement('canvas');
  canvas.width=1024;canvas.height=768;
  const ctx=canvas.getContext('2d');
@@ -19,6 +19,11 @@ export function bankMap(points,river){
  for(const width of [44,32,22,14,8,4]){
    ctx.lineWidth=width;ctx.strokeStyle='rgba(255,0,0,.24)';ctx.stroke();
  }
+ // Blue: how far out from the lawn edge, on home banks only. Their sand reaches the water 13.4 m out, not at the edge itself.
+ // sand: [points, stretch] for every run of bank
+ ctx.globalCompositeOperation='lighten';ctx.lineCap='butt';
+ for(const [run,k] of sand)for(let t=24;t>0;t--){ctx.beginPath();for(const p of run)ctx.lineTo(p.x,p.y);ctx.lineWidth=2*t*k;ctx.strokeStyle=`rgb(0,0,${Math.round(255*(1-(t-.5)/24))})`;ctx.stroke()}
+ ctx.globalCompositeOperation='source-over';
  const map=new T.CanvasTexture(canvas);
  map.flipY=false;
  return map;
@@ -39,27 +44,44 @@ export function rockContact(map,rocks){
  map.needsUpdate=true;
 }
 
+// The same mix as gravel() in look.js, wet, without its relief
+const BOTTOM=`vec3 bottom(vec2 w){
+  float big=texture2D(shoreZ,w/37.).r,d=texture2D(shoreZ,w/9.+.2).g,e=texture2D(shoreZ,w/3.1+.3).b;
+  vec2 q=vec2(w.y*.8+w.x*.6,w.y*.6-w.x*.8);float swap=smoothstep(.42,.58,texture2D(shoreZ,w/5.3+.6).r);
+  vec3 a=mix(texture2D(shoreC,w/1.6).rgb,texture2D(shoreC,q/2.1+.37).rgb,swap),s=texture2D(shoreS,w/.55).rgb;
+  vec3 g=mix(s*vec3(1.02,.98,.92),a,smoothstep(.30,.62,d*.62+big*.25+.24))*vec3(1.42,1.27,1.16)*(.76+.34*big+.26*e)*vec3(.50,.47,.43);
+  return mix(g,g*vec3(.78,.95,.58),smoothstep(.45,.8,e+.2*d)*.7);}
+`;
 export function surface(m,bank){
  m.normalScale.set(.22,.22);
  m.envMapIntensity=.92;
  m.side=T.DoubleSide;
  m.forceSinglePass=true;
  const sky=m.userData.riverSky={value:null};
+ // the bank's own gravel, handed over by look.js once it has loaded, so the bottom carries on from the shore stone for stone
+ const shore=m.userData.shore={c:{value:null},s:{value:null},n:{value:null},on:{value:0}};
  m.metalness=0;
  m.onBeforeCompile=shader=>{
-   shader.uniforms.riverSky=sky;seaUniforms(shader);
+   shader.uniforms.riverSky=sky;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
    shader.uniforms.bankMap={value:bank};
    shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap; varying vec2 bayXZ;\n'+shader.fragmentShader
+   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
-     vec2 bankData=texture2D(bankMap,uvBank).rg;
+     vec3 bankData=texture2D(bankMap,uvBank).rgb;
      float shelf=bankData.r;
      // Away from surveyed geometry estimate depth from bank distance.
      float club=beachMask(bayXZ);
      float depthM=mix(4.6*pow(max(0.,1.-shelf),2.4),max(0.,bayXZ.y+378.16)*.19,club);
-     vec3 channel=vec3(.014,.044,.066);
-     vec3 suspended=vec3(.076,.105,.084);
+     // On a home bank the depth is that of the sloping bed under it.
+     float out0=(1.-bankData.b)*24.,home=(1.-club)*smoothstep(.02,.1,bankData.b),bedM=max(0.,(out0-13.25)*.235);
+     // No bank is even: the water reaches in here and stands back there, in long bays with small ones along them.
+     vec2 bend=vec2(sin(bayXZ.x*.21+1.7*sin(bayXZ.y*.13)),sin(bayXZ.y*.24+1.9*sin(bayXZ.x*.11)));
+     float edge=.115+.05*(bend.x+bend.y)+.05*sin(bayXZ.x*1.13+bayXZ.y*.92+1.4*bend.x)+.03*sin(bayXZ.x*2.9-bayXZ.y*2.3)+.02*sin(bayXZ.x*6.1+bayXZ.y*5.3+2.*bend.y);
+     bedM=max(0.,bedM-max(0.,edge));
+     depthM=mix(depthM,mix(bedM,max(bedM,depthM),smoothstep(17.,23.,out0)),home);
+     vec3 channel=vec3(.017,.053,.046);
+     vec3 suspended=vec3(.066,.096,.056);
      vec3 shallows=vec3(.159,.156,.102);
      vec3 river=mix(shallows,suspended,smoothstep(.02,.74,depthM));
      diffuseColor.rgb=mix(river,channel,1.-exp(-.89*max(0.,depthM-.55)));
@@ -112,7 +134,7 @@ export function surface(m,bank){
      foam=max(foam,.62*smoothstep(.1,.26,length(sea.xy))*smoothstep(.38,.66,breakUp+.15*chop.x));
      // Near the shore you see down to the bottom: wet sand with stones in it, shifted by the slant of the view and bent by the waves,
      // and lost in the green a couple of metres down. Looking along the surface it still mirrors the sky.
-     float thin=(1.-club)*exp(-.62*depthM)*(1.-smoothstep(1.5,3.1,depthM));
+     float thin=(1.-club)*(1.-home)*exp(-.62*depthM)*(1.-smoothstep(1.5,3.1,depthM));
      if(thin>.01){
        float look=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
        vec3 down=-normalize(vViewPosition)*mat3(viewMatrix);
@@ -124,11 +146,24 @@ export function surface(m,bank){
        sand=mix(sand,vec3(.17,.166,.155)*(.45+1.1*grit),stone*.75);
        // light gathered by the ripples, moving over the bottom
        float net=1.-abs(ripple.x+chop.y);sand*=1.+.34*pow(clamp(net,0.,1.),7.)*fine;
-       diffuseColor.rgb=mix(diffuseColor.rgb,sand*exp(-vec3(.62,.3,.42)*depthM),thin*smoothstep(.02,.27,look));
+       diffuseColor.rgb=mix(diffuseColor.rgb,sand*exp(-vec3(1.05,.6,1.)*depthM),thin*smoothstep(.02,.27,look));
+     }
+     // The last hand's breadth of water is clear, and its edge creeps up and down the gravel with the ripples.
+     // On home banks the gravel runs on under the water: bare and wet where a wave has just drawn back, greenish brown at the knee,
+     // then too green to see through.
+     float lapped=max(0.,bedM+.035*(ripple.x+chop.x)-.01),slant=clamp(dot(normal,normalize(vViewPosition)),.3,1.),bare=home*(1.-smoothstep(.0,.05,lapped));
+     if(home>.01){
+       vec3 dn=-normalize(vViewPosition)*mat3(viewMatrix);
+       vec2 at=bayXZ+dn.xz/max(.45,-dn.y)*lapped*.7+slope*min(.5,lapped)*.55;
+       vec3 floorC=mix(vec3(.12,.10,.07),bottom(at),shoreOn);
+       float net=1.-abs(ripple.x+chop.y);floorC*=1.+.4*pow(clamp(net,0.,1.),7.)*smoothstep(.04,.3,lapped);
+       vec3 murkC=mix(vec3(.092,.098,.046),diffuseColor.rgb,smoothstep(.25,1.7,bedM));
+       vec3 through=exp(-vec3(2.0,1.45,2.3)*lapped/slant);
+       diffuseColor.rgb=mix(diffuseColor.rgb,murkC*(1.-through)+floorC*through,home);
      }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.67,.59),foam*.78);
      diffuseColor.a=mix(diffuseColor.a,1.,foam*.78);
-     roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);
+     roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);roughnessFactor=mix(roughnessFactor,.7,bare);normal=normalize(mix(normal,tbn*vec3(0.,0.,1.),bare));
     `)
     .replace('#include <opaque_fragment>',`
      vec3 viewRay=normalize(vViewPosition);
@@ -137,13 +172,13 @@ export function surface(m,bank){
      vec3 reflected=reflect(-viewRay,normal)*mat3(viewMatrix);
      reflected.y=max(.025,reflected.y);
      float skyWeight=(.018+.24*pow(grazing,3.)+.125*distanceFade)*(.36+.64*distanceFade);
-     vec3 clouds=textureCube(riverSky,reflected).rgb;
-     outgoingLight=mix(outgoingLight,clouds,skyWeight*(1.-foam));
+     vec3 clouds=textureCube(riverSky,reflected).rgb*vec3(.86,1.,.88);
+     outgoingLight=mix(outgoingLight,clouds,skyWeight*(1.-foam)*(1.-bare));
      if(!gl_FrontFacing){
        outgoingLight=mix(vec3(.07,.125,.104),vec3(.38,.49,.39),smoothstep(.58,.9,1.-grazing));
        diffuseColor.a=.97;
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-115';
+ m.customProgramCacheKey=()=>'river-117';
 }
