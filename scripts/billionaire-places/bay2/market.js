@@ -880,5 +880,23 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     else add(...selected);
     return true;
   }
+  // The one thing on the shelf closest to where you look, for the line of text beside it (hud.js).
+  panel.pick = (ray) => {
+    if (loaded() !== true || busy || !active?.ids || active === checkout || review) return null;
+    const r = ray.clone().applyMatrix4(G.matrixWorld.clone().invert());
+    let pick = null,
+      least = Infinity;
+    for (const i of active.ids) {
+      const { best, dist } = nearest(i, r);
+      if (best && dist < least) {
+        pick = [i, best];
+        least = dist;
+      }
+    }
+    if (!pick) return null;
+    const [i, unit] = pick,
+      at = new T.Vector3(unit.x, unit.y + height(i) * 0.5, unit.z).applyMatrix4(G.matrixWorld);
+    return { name: name(i), price: money(items[i][3]), at, take: () => add(i, unit) };
+  };
   return { update, tap,bag:provisions };
 }
