@@ -1,5 +1,5 @@
 import bankStone from './bank-stone.json';
-import {surface,bankMap} from '../../bay-marine/surface.js';
+import {surface,bankMap,rockContact} from '../../bay-marine/surface.js';
 import {bayview,corner} from './bayview.js';
 import {cafe} from './coffee.js';
 import {branch} from './bank.js';
@@ -176,9 +176,9 @@ export function build(renderer){reseed(57);
    B('wood',u-s*1,3.35,4,10.6,.24,3.8,2);B('glassL',u-s*1,3.6,2.15,10.6,1,.06);B('glassL',u+s*4.3,3.6,4,.06,1,3.7);for(const e of[-5.2,0,5.2])B('stone',u-s*1+e,0,2.4,.5,3.35,.5);
    B('glass',u+s*7.9,.5,11,2.6,2.7,5.4);B('stone',u+s*7.9,0,11,2.9,.5,5.7);B('dark',u+s*7.9,3.2,11,3.1,.28,6);
    B(A,u,0,22.6,8.6,3.3,5.2,3);gable([u,22.2],0,3.3,8.6,6,2.4,'dark',.5,'stone');B(q===1?'wood':'dark',u,.1,25.25,5.2,2.5,.12);B('stone',u-3.6,0,25.2,1.2,3.2,.3);B('stone',u+3.6,0,25.2,1.2,3.2,.3);B('wood',u+s*5.4,.5,20.3,1.1,2.4,.14);for(const e of[-3.4,0,3.4])B('glass',u+e,4.2,20.16,1.5,1.7,.1)}gable([0,13.2],Math.PI/2,6.8,14,26,4.2,'dark',.7,A);B('stone',0,7,13.6,1.6,5.2,1.6,2);B('hedge',0,0,1.4,.6,1.4,5)});spread('tw'+q,list)}
- let yardBits;const OT=[];
+ let bank,yardBits;const OT=[];
  site('land',()=>{
-  const bank=bankMap(WATER);for(const wp of[WATER]){K.water(10,10,0,0,-Y+.08,[0,0,0,0]);const m=K.G.children.at(-1),g=flat(wp,0),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/26,p.getZ(i)/26);m.geometry=g;m.material.normalMap.repeat.set(1,1);m.material.alphaMap=null;m.material.color.set('#284c59');surface(m.material,bank);K.wm=m.material}
+  bank=bankMap(WATER,L.bank);for(const wp of[WATER]){K.water(10,10,0,0,-Y+.08,[0,0,0,0]);const m=K.G.children.at(-1),g=flat(wp,0),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/26,p.getZ(i)/26);m.geometry=g;m.material.normalMap.repeat.set(1,1);m.material.alphaMap=null;m.material.color.set('#284c59');surface(m.material,bank);K.wm=m.material}
   const HB=kinds.map(()=>[]),TL=[];FL.forEach((l,i)=>{const q=i%3;if(rnd()<.82&&!isCove(l)){const c=pos(l,q===1?-2.9:0,-l[8]-[22,18.6,18.8][q]);HB[K.pickBoat(rnd())].push([c[0],-Y+.05,c[1],l[2]+(q?0:Math.PI/2)+(rnd()<.5?Math.PI:0),1])}if(rnd()<(small?.12:.3)){const v=rr(4,8),y=-Y*v/12.7*.98,a=pos(l,rr(5,12)*(i%2?1:-1),-l[8]-v);if(wet(...a)){umb(a[0],a[1],['white','navy','rust','gold'][i%4],y);man(a[0]+1.4,a[1]+.6,y)}}});kinds.forEach((t,i)=>inst(t,HB[i],{roughness:.35}));
   yardBits=(l,TL)=>{const s=l[4],wd=l[9];if(rnd()<.7)car(...pos(l,s*9.5+rr(-2,2),39.5),l[2]);for(const[a,b]of[[-s*10,l[5]-4],[s*13.5,8],[-s*13.5,31],[s*2,l[5]-3],[-s*15,4]])if(rnd()<(small?.4:wd?.5:.7)){const c=pos(l,a,b);if(!(l[10]&&b>20)&&!wet(c[0],c[1])&&here(c[0],c[1]))TL.push([c[0],-.1,c[1],rnd()*6,rr(1,1.8),rr(.9,1.2)])}if(rnd()<.4)man(...pos(l,rr(-6,2),12))};
   LOTS.forEach(l=>{if(!PS.has(l))yardBits(l,TL)});
@@ -352,6 +352,7 @@ export function build(renderer){reseed(57);
    {const X=x-fA[0],Z=z-fA[1],t=X*fu[0]+Z*fu[1],o=Math.abs(-X*fu[1]+Z*fu[0]);if(t>-3&&t<fl+3&&o<1.7+r&&y+ry>Y-.25&&!(t>8&&t<fl-8)){y=Y-.25-ry;ch=1;sunk++}}
    if(ch){e[12]=x;e[13]=y;e[14]=z;m.setMatrixAt(i,M)}}m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();K.info.rocks=[m.count,moved,sunk]};tidy();
  const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y,bankStone);
+ rockContact(bank,RKM);
  const lane=(P,w,x,z)=>{let b=null,m=w;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<m){m=d;b=a[2]+(c[2]-a[2])*t}}return b};
  const NBR=[];const near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const d=(WATER[i].x-x)**2+(WATER[i].y-z)**2;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
  // Park shelter picnic benches in blocks.js.

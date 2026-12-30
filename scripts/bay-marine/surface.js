@@ -2,7 +2,7 @@ import {wash} from './wash.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
-export function bankMap(points){
+export function bankMap(points,river){
  const canvas=document.createElement('canvas');
  canvas.width=1024;canvas.height=768;
  const ctx=canvas.getContext('2d');
@@ -10,27 +10,58 @@ export function bankMap(points){
  ctx.scale(1024/2600,768/1800);ctx.translate(1300,930);
  ctx.beginPath();
  for(const p of points)ctx.lineTo(p.x,p.y);
- ctx.closePath();ctx.lineJoin='round';
+ ctx.closePath();
+ // Include the river-facing bank without connecting the ends across the channel.
+ ctx.moveTo(river[0][0],river[0][1]);
+ for(const [x,z] of river)ctx.lineTo(x,z);
+ ctx.lineJoin='round';
  for(const width of [44,32,22,14,8,4]){
-   ctx.lineWidth=width;ctx.strokeStyle='rgba(255,255,255,.24)';ctx.stroke();
+   ctx.lineWidth=width;ctx.strokeStyle='rgba(255,0,0,.24)';ctx.stroke();
  }
  const map=new T.CanvasTexture(canvas);
  map.flipY=false;
  return map;
 }
 
+// Green holds only the footprint of rocks that meet the water, after seating.
+// Preserve the red distance field and use the same texture lookup on phones.
+export function rockContact(map,rocks){
+ const ctx=map.image.getContext('2d'),a=rocks.instanceMatrix.array;
+ ctx.globalCompositeOperation='lighter';
+ ctx.fillStyle='#00ff00';
+ for(let i=0;i<rocks.count*16;i+=16){
+   const h=Math.hypot(a[i+1],a[i+5],a[i+9]);
+   if(Math.abs(a[i+13]-.08)>h)continue;
+   ctx.fillRect(a[i+12]-.97,a[i+14]-.97,1.94,1.94);
+ }
+ ctx.globalCompositeOperation='source-over';
+ map.needsUpdate=true;
+}
+
 export function surface(m,bank){
  m.normalScale.set(.22,.22);
- m.envMapIntensity=1.05;
+ m.envMapIntensity=.92;
+ m.side=T.DoubleSide;
+ m.forceSinglePass=true;
+ const sky=m.userData.riverSky={value:null};
  m.metalness=0;
  m.onBeforeCompile=shader=>{
+   shader.uniforms.riverSky=sky;
    shader.uniforms.bankMap={value:bank};
    shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=wash+'uniform sampler2D bankMap; varying vec2 bayXZ;\n'+shader.fragmentShader
+   shader.fragmentShader=wash+'uniform samplerCube riverSky; uniform sampler2D bankMap; varying vec2 bayXZ;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
-     float shelf=texture2D(bankMap,uvBank).r;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.111,.175,.145),shelf*.73);
+     vec2 bankData=texture2D(bankMap,uvBank).rg;
+     float shelf=bankData.r;
+     // Away from surveyed geometry estimate depth from bank distance.
+     float club=beachMask(bayXZ);
+     float depthM=mix(4.6*pow(max(0.,1.-shelf),2.4),max(0.,bayXZ.y+378.16)*.19,club);
+     vec3 channel=vec3(.014,.044,.066);
+     vec3 suspended=vec3(.076,.105,.084);
+     vec3 shallows=vec3(.159,.156,.102);
+     vec3 river=mix(shallows,suspended,smoothstep(.02,.74,depthM));
+     diffuseColor.rgb=mix(river,channel,1.-exp(-.89*max(0.,depthM-.55)));
     `)
     .replace('#include <normal_fragment_maps>',`
      vec2 flow=vNormalMapUv-bayXZ/26.;
@@ -41,7 +72,8 @@ export function surface(m,bank){
      normal=normalize(tbn*vec3(slope,1.));
      // Club beach only. The layout polygon edge is inland of the visible
      // waterline. Use the sloped mesh rings here instead of the coarse bank map.
-     float club=beachMask(bayXZ);
+     float foam=0.;
+     float breakUp=texture2D(normalMap,bayXZ*.84+flow.yx*1.7).x;
      if(club>0.){
        // The first submerged triangle falls 19 cm per metre. Keep the
        // translucent leading lip entirely over the submerged part of the bed.
@@ -53,7 +85,7 @@ export function surface(m,bank){
        float depth=.19*max(d,0.);
        float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
        float reflection=.02+.98*pow(1.-facing,5.);
-       float absorb=1.-exp(-depth*2.3/max(.45,facing));
+       float absorb=1.-exp(-depth*2.85/max(.54,facing));
        float coverage=smoothstep(-.08,.17,d);
        float opacity=mix(.18+.82*absorb,1.,reflection)*coverage;
        // Fade before the viewing ray passes the submerged slope's end.
@@ -65,11 +97,30 @@ export function surface(m,bank){
        float murk=max(smoothstep(1.65,3.85,bottom),smoothstep(.35,1.35,path));
        diffuseColor.a*=mix(1.,mix(opacity,1.,murk),club);
        float lip=1.-smoothstep(.01,.105,abs(d-.085));
-       vec3 silt=vec3(.092,.149,.117)+lip*(.035+.02*ripple.x);
+       foam=club*lip*smoothstep(.45,.68,breakUp+.17*chop.x+.08*sin(3.*x+flow.x*135.));
+       vec3 silt=vec3(.134,.138,.095)+lip*.019;
        diffuseColor.rgb=mix(diffuseColor.rgb,silt,club*(1.-absorb));
      }
-     roughnessFactor=clamp(roughnessFactor+.055*(1.-nearWater)+.035*shelf,.14,.43);
-    `);
+     float rockWash=smoothstep(.22,.82,bankData.g)*smoothstep(.53,.79,breakUp+.2*chop.y);
+     foam=max(foam,.62*rockWash)*nearWater;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.67,.59),foam*.78);
+     diffuseColor.a=mix(diffuseColor.a,1.,foam*.78);
+     roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);
+    `)
+    .replace('#include <opaque_fragment>',`
+     vec3 viewRay=normalize(vViewPosition);
+     float grazing=1.-clamp(dot(normal,viewRay),0.,1.);
+     float distanceFade=smoothstep(25.,230.,length(vViewPosition));
+     vec3 reflected=reflect(-viewRay,normal)*mat3(viewMatrix);
+     reflected.y=max(.025,reflected.y);
+     float skyWeight=(.018+.24*pow(grazing,3.)+.125*distanceFade)*(.36+.64*distanceFade);
+     vec3 clouds=textureCube(riverSky,reflected).rgb;
+     outgoingLight=mix(outgoingLight,clouds,skyWeight*(1.-foam));
+     if(!gl_FrontFacing){
+       outgoingLight=mix(vec3(.07,.125,.104),vec3(.38,.49,.39),smoothstep(.58,.9,1.-grazing));
+       diffuseColor.a=.97;
+     }
+     #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'bay-wave-club-2';
+ m.customProgramCacheKey=()=>'river-109';
 }

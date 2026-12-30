@@ -164,10 +164,15 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  }`,side:T.BackSide,depthWrite:false,fog:false};
  // the clouds are worked out onto the six sides of a box, one side now and then, and the picture only looks them up
  const CB=phone?512:1024,cube=new T.WebGLCubeRenderTarget(CB,{type:T.HalfFloatType,generateMipmaps:false,minFilter:T.LinearFilter}),cc=new T.CubeCamera(.1,100,cube),cs=new T.Scene();cs.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{BAKE:1}})));cc.update(r,cs);let cf=0,cn=0;const clouds=()=>{if(++cn%50)return;cf=(cf+1)%5;const f=[0,1,2,4,5][cf],t=r.getRenderTarget();r.setRenderTarget(cube,f);r.render(cs,cc.children[f]);r.setRenderTarget(t)};
- const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{sk:{value:cube.texture}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;uniform samplerCube sk;void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);
+ const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{sk:{value:cube.texture},belowSurface:{value:false}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;uniform samplerCube sk;uniform bool belowSurface;
+ void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- }`,side:T.BackSide,depthWrite:false,fog:false}));dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
+  if(belowSurface)gl_FragColor=vec4(.278,.388,.337,1.);
+ }`,side:T.BackSide,depthWrite:false,fog:false}));
+ // Sample the same cloud cube for distant water reflections.
+ world.root.traverse(o=>{if(o.material?.userData?.riverSky)o.material.userData.riverSky.value=cube.texture});
+ dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
  {const es=new T.Scene(),m=new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}}));es.add(m);const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(es,0,.1,200).texture;pm.dispose()}
  sc.environmentIntensity=.66;dl.intensity=4.3;dl.color.set('#fff1da');hemi.intensity=.14;sc.fog.color.copy(SK.uniforms.hz.value);sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.84;
 
@@ -194,7 +199,7 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  }
  /* contact shadows and final picture */
  const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,G1,G2,W=0,H=0;L.q=LITE.soft?0:LITE.on?.5:1;
- const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
+ const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={immersion:{value:0},dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
  const sm=(f,o)=>new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...o});
  const mAO=sm(Z+`void main(){float z0=vz(v);if(z0>260.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v),a=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(px.x,0.)),c=vp(v+vec2(0.,px.y))-p,e=p-vp(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
  float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,s2=0.;float R=min(.22,.9/(z0*pj.y)),R2=min(.35,3.4/(z0*pj.y));
@@ -204,11 +209,19 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
  // bright things bleed a little light around them, as they do in a lens
  mBR=sm(`uniform sampler2D cT;uniform vec2 dir;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec3 c=min(texture2D(cT,v+dir*vec2(i<2?-1.:1.,i%2==0?-1.:1.)).rgb,vec3(12.));s+=c*smoothstep(.75,1.9,max(c.r,max(c.g,c.b)));}gl_FragColor=vec4(s*.25,1.);}`),
  mGB=sm(`uniform sampler2D bT;uniform vec2 dir;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)*.07);s+=texture2D(bT,v+dir*float(i)).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`),
- mOut=sm(Z+`uniform sampler2D cT,aT,bT;uniform float ht,tm,gz,bk;uniform vec3 sv;
+ mOut=sm(Z+`uniform sampler2D cT,aT,bT;uniform float ht,tm,gz,bk,immersion;uniform vec3 sv;
  // film: air between you and what is far off, a shoulder on the bright end, warm light and cool shade, a darker rim, fine grain
  vec3 air(vec3 c){float z=vz(v),far=step(nf.y*.9,z);vec3 rd=normalize(vec3((v*2.-1.)*pj,-1.));float m=max(dot(rd,sv),0.),f=mix(.62*(1.-exp(-max(z-9.,0.)*.0052)),.02+.12*pow(m,4.),far)*gz;c=mix(c,mix(vec3(.66,.72,.79),vec3(1.30,1.10,.84),pow(m,3.)*.75+.18),f);return(c+texture2D(bT,v).rgb*bk*.16)*mix(1.,.97,gz);}
  vec3 film(vec3 k){float l=dot(k,vec3(.2126,.7152,.0722));float bl=smoothstep(.02,.16,k.b-k.r);vec3 g=mix(vec3(l),k,mix(.95,1.06,bl));g=mix(g,g*g*(3.-2.*g),.34);g*=mix(vec3(.965,1.,1.035),mix(vec3(1.03,1.003,.965),vec3(1.),bl),smoothstep(.12,.72,l));vec2 q=(v-.5)*vec2(1.05,.95);g*=1.-.45*dot(q,q)*smoothstep(.12,.6,dot(q,q)*2.);g+=(fract(sin(dot(floor(gl_FragCoord.xy)+fract(tm)*61.,vec2(12.9898,78.233)))*43758.5)-.5)*.018*(1.-l*.6);return mix(k,g,gz);}
  void main(){vec2 w=v;if(ht>0.){float z=min(min(vz(v),vz(v-vec2(0.,.004))),vz(v+vec2(0.,.004))),k=smoothstep(70.,420.,z)*(1.-smoothstep(1500.,4000.,z))*ht;w+=vec2(sin(v.y*620.+tm*5.3+sin(v.x*41.+tm*1.7)*1.6),.5*sin(v.y*410.-tm*6.1+v.x*70.))*k*.00055;}vec4 c=texture2D(cT,w);float a=texture2D(aT,v).r;{float g=step(c.r*.95,c.g)*smoothstep(1.7,2.4,c.g/max(c.b,1e-4));a=mix(a,1.-(1.-a)*.4,g);}gl_FragColor=vec4(c.rgb*mix(vec3(a),vec3(1.),vec3(.06,.05,.04)),1.);if(gz>.003)gl_FragColor.rgb=air(gl_FragColor.rgb);
+ // Optical path through silty water. Warm wavelengths fall off first.
+ if(immersion>0.){
+   float path=min(length(vp(v)),12.);
+   vec3 transmit=exp(-vec3(.96,.59,.68)*path);
+   vec3 scatter=vec3(.059,.112,.096)*exp(-.43*immersion);
+   vec3 filtered=gl_FragColor.rgb*transmit+scatter*(1.-transmit);
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,filtered,smoothstep(0.,.09,immersion));
+ }
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  vec3 k=gl_FragColor.rgb;float l=dot(k,vec3(.2126,.7152,.0722));k=mix(vec3(l),k,1.04);if(gz>.003)k=film(k);gl_FragColor.rgb=k+(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5)/255.;}`);
@@ -238,6 +251,21 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
   blades.at=(x,y,z)=>{for(const o of blades.children){const D=o.userData.D;o.geometry.boundingSphere.center.set(Math.floor(x/D)*D+o.userData.q.x,y,Math.floor(z/D)*D+o.userData.q.z)}}}
  const map=p=>{gp=p.clone();const ry=world.root.position.y,y=p.y+1.05+ry;L.my=ry;gc.position.set(p.x,y,p.z);gc.lookAt(p.x,y-1,p.z);gc.updateMatrixWorld();const f=sc.fog,f0=f.near,f1=f.far,b=land.visible,a=r.shadowMap.autoUpdate;f.near=1e7;f.far=2e7;land.visible=dome.visible=blades.visible=false;r.shadowMap.autoUpdate=false;const c0=r.getClearColor(new T.Color()),a0=r.getClearAlpha();r.setClearColor(0,0);r.setRenderTarget(GM);r.clear();r.render(sc,gc);r.setRenderTarget(null);r.setClearColor(c0,a0);f.near=f0;f.far=f1;land.visible=b;dome.visible=blades.visible=true;r.shadowMap.autoUpdate=a;if(L.go)L.go.set(p.x,y,p.z);blades.position.y=0};
  // walker's position, or null when flying. fast is true in a moving truck
+ // Mobile skips the depth compositor. Use scene fog for the submerged pass.
+ const immersion=()=>{const d=.08+world.root.position.y-cam.position.y;
+   return d>0&&world.walk?.water?.wet(cam.position.x,cam.position.z)?d:0};
+ if(!post){
+   const air=sc.fog,water=new T.FogExp2('#476356',.57),before=sc.onBeforeRender;
+   sc.onBeforeRender=function(renderer,scene,camera,...args){
+     before.call(this,renderer,scene,camera,...args);
+     if(camera===cam){
+       const depth=immersion();
+       water.density=.57+.16*Math.min(2,depth);
+       dome.material.uniforms.belowSurface.value=depth>0;
+       sc.fog=depth>0?water:air;
+     }
+   };
+ }
  let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
  let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const PX=phone||LITE.on?1.5e6:2.7e6,refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt(PX/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
@@ -249,5 +277,6 @@ ${ROOM}room=k*.27*(1.-max(c,0.)*step(.3,h)*.85);}}`).replace('#include <emissive
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
   if(L.q>0&&(foot||cam.position.y<350)){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor('#fff',1);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}
+  U.immersion.value=immersion();
   U.ht.value+=((foot&&L.q>0?1:0)-U.ht.value)*.05;U.gz.value=BK.w;U.sv.value.copy(sun).transformDirection(cam.matrixWorldInverse);U.bk.value=0;U.bT.value=G2.texture;if(BK.w>.01&&L.q>.5){const a=1/(W>>2),b=1/(H>>2);U.dir.value.set(a*.6,b*.6);U.bT.value=null;pass(mBR,G1);U.bT.value=G1.texture;U.dir.value.set(a*1.5,0);pass(mGB,G2);U.bT.value=G2.texture;U.dir.value.set(0,b*1.5);pass(mGB,G1);U.bT.value=G1.texture;U.bk.value=BK.w}pass(mOut,null)};L.block=BK;
  L.ready=L.dress().then(()=>{L.done=true;window.SHADE&&SHADE()});window.LOOK=L;return L}
