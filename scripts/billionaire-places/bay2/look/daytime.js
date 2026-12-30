@@ -10,7 +10,7 @@ const TIMES={
  afternoon:{sun:[66,258],glow:[66,258],light:'#ffc48a',power:4.5,open:1.0,fill:.95,fillSky:'#c9cfe6',fillGround:'#a98558',low:lin('#e6c4a2',.92),mid:[.115,.235,.53],top:[.045,.115,.36],
   warm:[.85,.42,.13],disc:[1,.72,.38],cloud:[[.50,.48,.58],[1.75,1.28,.86],[1.25,1.0,.80]],earth:.72,ground:[.93,.80,.66],bounce:[.74,.60,.46],air:[1.05,.88,.72],night:.16,stars:0},
  dusk:{sun:[62,262],glow:[95.5,262],light:'#d79a94',power:.62,open:1.5,fill:.85,fillSky:'#8f9cd0',fillGround:'#5c5060',low:[.215,.195,.30],mid:[.062,.105,.27],top:[.022,.042,.135],
-  warm:[.95,.34,.12],disc:[.5,.2,.08],cloud:[[.075,.085,.155],[.46,.23,.235],[.30,.20,.25]],earth:.12,ground:[.155,.175,.30],bounce:[.13,.135,.21],air:[.26,.25,.36],night:1,stars:1}};
+  warm:[.95,.34,.12],disc:[.5,.2,.08],cloud:[[.075,.085,.155],[.46,.23,.235],[.30,.20,.25]],earth:.12,ground:[.155,.175,.30],bounce:[.24,.23,.33],air:[.26,.25,.36],night:1,stars:1}};
 export const ORDER=[['midday','Midday'],['afternoon','Afternoon'],['dusk','Dusk']];
 const v3=()=>({value:new T.Vector3()});
 export const DU={night:{value:0},low:v3(),mid:v3(),top:v3(),warm:v3(),disc:v3(),cA:v3(),cB:v3(),cC:v3(),glow:v3(),earth:{value:1},stars:{value:0},bounce:v3(),air:v3(),dim:{value:1}};
