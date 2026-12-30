@@ -76,6 +76,12 @@ window.detailGasStation = (T, root, room) => {
         float gloss=1.-.74*(1.-min(polish.x,polish.y))*
           (1.-smoothstep(.055,.23,max(span.x,span.y)));
         ao+=.19*(1.-gloss)*(1.-ao);
+        // Spill from the glass cases falls off into the cross aisle.
+        float cool=exp(-1.85*abs(pos.z+7.57))*(1.-smoothstep(8.35,8.67,abs(pos.x+1.)));
+        light+=vec3(.06,.085,.105)*cool;
+        glow+=.078*cool;
+        vec2 tileId=floor(tile);
+        gloss*=.91+.09*fract(dot(tileId,vec2(.75488,.56984)));
         light*=gloss;
         glow*=gloss;
         float alpha=ao+(1.-ao)*glow;
@@ -151,6 +157,13 @@ window.detailGasStation = (T, root, room) => {
               vec2 seal = vec2(.46,1.11)-abs(gasPoint.xy);
               float rim = 1.-smoothstep(.0,.065,min(seal.x,seal.y));
               float frost = rim*(1.-smoothstep(2.,7.,length(vViewPosition)));
+              // Condensate follows the cold perimeter. Fade below one pixel.
+              vec2 bead=gasPoint.xy*vec2(190.,142.);
+              vec2 cell=floor(bead);
+              float grain=fract(dot(cell,vec2(.75488,.56984)));
+              vec2 q=fract(bead)-.5+vec2(grain-.5,fract(grain*19.)-.5)*.45;
+              float drop=(1.-smoothstep(.085,.22,length(q)))*step(.59,grain);
+              frost*=.72+drop*2.1*(1.-smoothstep(.3,1.,length(fwidth(bead))));
               outgoingLight += vec3(.032,.048,.055)*frost;
               diffuseColor.a = .115+.29*edge+.07*frost;
             #elif defined(GAS_STOCK)
@@ -162,6 +175,14 @@ window.detailGasStation = (T, root, room) => {
               float foil = max(0.,-gasFinish);
               float bottle = max(0.,gasFinish);
               float glint = foil*edge*edge*.12 + bottle*.065*smoothstep(.12,.76,edge);
+              // Darken contact under each row and the upper recess beneath the next shelf.
+              if(!chilled && gasPoint.y>.19 && gasPoint.y<1.62){
+                float lift=mod(gasPoint.y-.204,.36);
+                float visibility=.74+.26*smoothstep(0.,.047,lift);
+                visibility*=1.-.19*smoothstep(.242,.345,lift);
+                outgoingLight*=visibility;
+                fill*=visibility;
+              }
               outgoingLight += diffuseColor.rgb * fill + sheen*(.044+.105*edge+glint);
               if (chilled) {
                 float row = fract((gasPoint.y-.206)/.303);
@@ -470,6 +491,9 @@ function stationExterior(T, world, grade) {
     for(let j=1;j<8;j++) box(1122.67,j*.407,z,.024,.016,1.99,0x858179);
     box(1122.68,.104,z,.05,.18,2,graphite);
   }
+  // Folded drip cap and door reveals on the existing forecourt ice cabinet.
+  box(1123.757,1.824,-756.4,.108,.027,2.015,steel);
+  box(1123.762,1.232,-756.4,.012,.922,.017,graphite);
   for(let j=0;j<6;j++) box(1123.755,.77+j*.021,-756.4,.024,.011,1.91,graphite);
   for(const z of [-756.87,-755.93]) {
     box(1123.79,1.24,z+.3,.06,.215,.025,graphite);
