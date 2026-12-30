@@ -71,10 +71,29 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  // sand: wind ripples, grains and scuffs up close, dark and shiny where the water has just been
  const SAND=`float sH(vec2 w,float f){vec2 k=w+vec2(texture2D(nz,w/7.).r,texture2D(nz,w/7.+.4).g)*.9;float r=sin(k.x*24.+k.y*9.)*.5+.5;return (r*r*.012*(.35+texture2D(nz,w/11.).r)+texture2D(nz,w*.9).r*.030+texture2D(nz,w*3.7).g*.006)*f;}
  vec3 sG(vec2 w,float f){float e=.012,h=sH(w,f);return vec3(h-sH(w+vec2(e,0.),f),0.,h-sH(w+vec2(0.,e),f))/e;}
- float wetAt(vec3 g){return 1.-smoothstep(.16,.42,g.y+.10*texture2D(nz,g.xz/3.).r+.03*sin(g.x*.9+g.z*.7));}
+ // Bank gravel: real stones and coarse sand, modelled in Blender and baked (scripts/bay-shore/gravel.py). Two turned copies trade
+ // places so it never lines up into a pattern. h: metres above the water. near: 1 at your feet, 0 far off. n: lean of the surface
+ uniform sampler2D shoreC,shoreN,shoreS,shoreT;
+ vec3 gravel(vec2 w,float h,float wet,float near,inout vec2 n){
+  float low=1.-smoothstep(.1,2.4,h),big=texture2D(nz,w/37.).r,d=texture2D(nz,w/9.+.2).g,e=texture2D(nz,w/3.1+.3).b;
+  vec2 q=vec2(w.y*.8+w.x*.6,w.y*.6-w.x*.8);float swap=smoothstep(.42,.58,texture2D(nz,w/5.3+.6).r);
+  vec3 a=mix(texture2D(shoreC,w/1.6).rgb,texture2D(shoreC,q/2.1+.37).rgb,swap);
+  vec4 b=texture2D(shoreN,w/1.6),c=texture2D(shoreN,q/2.1+.37);vec2 lb=(b.rg-.5)/.42,lc=(c.rg-.5)/.42;lc=vec2(lc.x*.6-lc.y*.8,lc.x*.8+lc.y*.6);
+  float tall=mix(b.b,c.b,swap);vec2 la=mix(lb,lc,swap);
+  vec3 s=texture2D(shoreS,w/.55).rgb;vec2 ls=(texture2D(shoreT,w/.55).rg-.5)/.42;
+  // stony stretches and sandy ones, stonier toward the water. The biggest stones still stand out of the sand
+  // but the two swimming beaches are sand
+  float swim=max((1.-smoothstep(30.,44.,abs(w.x-421.)))*(1.-smoothstep(18.,30.,abs(w.y+394.))),(1.-smoothstep(172.,186.,abs(w.x+388.)))*(1.-smoothstep(58.,70.,abs(w.y+125.))));
+  float stony=smoothstep(.30,.62,d*.62+big*.25+.24*low)*(1.-.94*swim),k=max(stony,smoothstep(.34,.46,tall)*(1.-swim));
+  vec3 g=mix(s*vec3(1.02,.98,.92),a,k)*vec3(1.42,1.27,1.16)*(.76+.34*big+.26*e);
+  n=mix(ls*.55,la,k)*near;
+  g*=mix(vec3(1.),vec3(.50,.47,.43),wet);
+  // a thin line of green growth where the water usually stands
+  return mix(g,g*vec3(.78,.95,.58),smoothstep(.45,.8,e+.2*d)*(1.-smoothstep(.12,.42,h))*.7);}
+ float wetAt(vec3 g){return 1.-smoothstep(.17,.62,g.y+.30*(texture2D(nz,g.xz/3.).r-.3)+.05*sin(g.x*.9+g.z*.7));}
 `;
- const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const [nz,maps]=await Promise.all([get('noise'),sandMaps()]);
- m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
+ const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const [nz,maps,...shore]=await Promise.all([get('noise'),sandMaps(),get('shore-gravel_c',1),get('shore-gravel_n'),get('shore-sand_c',1),get('shore-sand_n')]);
+ m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};['shoreC','shoreN','shoreS','shoreT'].forEach((k,i)=>s.uniforms[k]={value:shore[i]});s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
    if(maps){
      const [sandC,sandN,sandR]=maps;
      Object.assign(s.uniforms,{sandC:{value:sandC},sandN:{value:sandN},sandR:{value:sandR}});
@@ -97,21 +116,24 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
          beach*=1.-.14*tideMark*reach;
          vec3 submerged=vec3(.139,.128,.094)*clamp(grain*5.,.4,1.7);
          beach=mix(beach,submerged,reach*smoothstep(-.4,.32,drift)*.62);
+         vec2 pebble=vec2(0.);
+         if(reach<.99){float gNear=1.-smoothstep(14.,60.,length(vViewPosition));beach=mix(gravel(vGw.xz,vGw.y-ry-.08,beachWet,gNear,pebble),beach,reach);pebble*=1.-reach;}
          diffuseColor.rgb=mix(diffuseColor.rgb,beach,sandMask);`)
        .replace('#include <roughnessmap_fragment>',`
          float beachR=texture2D(sandR,beachUV).r;
-         float roughnessFactor=mix(roughness,mix(clamp(beachR,.54,.98),.26,beachWet),sandMask);`)
+         float roughnessFactor=mix(roughness,mix(clamp(beachR,.54,.98),mix(.66,.26,reach),beachWet),sandMask);`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
          vec2 relief=texture2D(sandN,beachUV).xy*2.-1.;
          relief+=grainNear*.16*(texture2D(sandN,beachUV*6.7).yx*2.-1.);
-         normal=normalize(normal+mat3(viewMatrix)*vec3(relief.x,0.,-relief.y)*sandMask*(1.18-.43*beachWet));`);
+         normal=normalize(normal+mat3(viewMatrix)*vec3(relief.x,0.,-relief.y)*sandMask*mix(.55-.35*beachWet,1.18-.43*beachWet,reach)+mat3(viewMatrix)*vec3(pebble.x,0.,pebble.y)*sandMask*(.85-.35*beachWet));`);
      return;
    }
    s.fragmentShader=wash+'varying vec3 vGw;uniform sampler2D nz;uniform float ry;\n'+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  float sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition)),sW=wetAt(vGw-vec3(0.,ry,0.));
  sW=mix(sW,smoothstep(-1.85,-.4,vGw.z+378.16-beachReach(vGw.x)),beachMask(vGw.xz));
- diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);diffuseColor.rgb*=mix(vec3(1.),vec3(.50,.47,.43),sW);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.28,sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*1.2);`)};m.customProgramCacheKey=()=>maps?'sand03-club':'sand-club';m.needsUpdate=true};
+ diffuseColor.rgb*=(.86+.28*texture2D(nz,vGw.xz/9.).r)*mix(1.,.82+.36*texture2D(nz,vGw.xz*5.3).b,sF);
+ vec2 pebble=vec2(0.);float shoreK=beachMask(vGw.xz);diffuseColor.rgb=mix(gravel(vGw.xz,vGw.y-ry-.08,sW,(1.-shoreK)*(1.-smoothstep(10.,40.,distance(vGw,cameraPosition))),pebble),diffuseColor.rgb*mix(vec3(1.),vec3(.50,.47,.43),sW),shoreK);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,mix(.66,.28,shoreK),sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*mix(.5,1.2,shoreK)+(viewMatrix*vec4(pebble.x,0.,pebble.y,0.)).xyz*(.85-.35*sW));`)};m.customProgramCacheKey=()=>maps?'sand03-gravel':'sand-gravel';m.needsUpdate=true};
  // leaves: lit as one soft crown, not a pile of cards
  const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
    s.vertexShader='varying float bayCrown; uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -176,6 +198,7 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  }`,side:T.BackSide,depthWrite:false,fog:false}));
  // Sample the same cloud cube for distant water reflections.
  world.root.traverse(o=>{if(o.material?.userData?.riverSky)o.material.userData.riverSky.value=cube.texture});
+ Promise.all([get('shore-gravel_c',1),get('shore-sand_c',1),get('noise')]).then(([c,b,n])=>world.root.traverse(o=>{const q=o.material?.userData?.shore;if(q){q.c.value=c;q.s.value=b;q.n.value=n;q.on.value=1}}));
  dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
  const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}})));let envT=null;
  // everything that follows from the time of day and is not read straight from the shared values: the light, the sky picture and its reflections, lamps
