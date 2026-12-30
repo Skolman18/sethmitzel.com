@@ -24,7 +24,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-022](.tasks/T-022.md) | Fit the 2005 Honda Pilot to the existing fleet | advanced |  |
 
 ## Ready
 

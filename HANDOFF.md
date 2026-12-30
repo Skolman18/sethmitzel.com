@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-022 Fit the 2005 Honda Pilot to the existing fleet
+
+- Status: **active** · level: advanced · owner: codex · branch: `task/T-022`
+- Files: `scripts/bay-vehicles/pilot.js`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-30T19:33Z · codex · active**
+
+Claimed.
 
 ## Next actionable task
 
