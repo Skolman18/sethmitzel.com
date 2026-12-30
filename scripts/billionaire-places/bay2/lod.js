@@ -3,7 +3,7 @@ import * as T from 'three';
 // around. A copy shares the corners of the original and only lists fewer triangles. It knows how far its surface strays from the
 // original (err, in metres), so it is used once that is smaller than a dot on the screen.
 let W=null,id=0;const wait=new Map();
-export const away=(job,arg,give)=>new Promise((ok,no)=>{if(!W){W=new Worker('work.js?v=102');W.onmessage=({data:{id,r,e}})=>{const q=wait.get(id);wait.delete(id);if(q)e?q[1](e):q[0](r)};W.onerror=e=>{for(const q of wait.values())q[1](e.message);wait.clear()}}wait.set(++id,[ok,no]);W.postMessage({id,job,arg},give||[])});
+export const away=(job,arg,give)=>new Promise((ok,no)=>{if(!W){W=new Worker('work.js?v=103');W.onmessage=({data:{id,r,e}})=>{const q=wait.get(id);wait.delete(id);if(q)e?q[1](e):q[0](r)};W.onerror=e=>{for(const q of wait.values())q[1](e.message);wait.clear()}}wait.set(++id,[ok,no]);W.postMessage({id,job,arg},give||[])});
 export const tris=g=>(g.index?g.index.count:g.attributes.position.count)/3;
 const known=new WeakMap(),jobs=[];let busy=0;
 const flat=(a,n=a.itemSize)=>{const N=a.count,o=new Float32Array(N*n);for(let i=0;i<N;i++)for(let j=0;j<n;j++)o[i*n+j]=a.getComponent(i,j);return o};

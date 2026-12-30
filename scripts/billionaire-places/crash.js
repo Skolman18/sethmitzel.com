@@ -1,3 +1,4 @@
+import {wheelAngle} from '../bay-vehicles/dynamics.mjs';
 import * as T from 'three';
 import {under,carMat,cabOf,fitCabs} from './bay2/look/models.js';
 import {someone} from './bay2/look/people.js';
@@ -116,7 +117,7 @@ export function makeCrash({root,GG,at,solid}){
  const mirror=(v,p,vel)=>{if(v.off.has(p))return;drop(v,p,vel);const M=v.k.mir;spray(world(v,(p===1?-1:1)*M[0],M[1],M[2]),vel,14,'#dfe9ee')};
  // pose the drawn car: tilt from the ground, lean from the turn, and whatever a flat tire does
  const swing2=(v,q,o)=>{const a=q.a;q.a0??=a;swing(v,q,cl(q.a0+(o.yr||0)*q.s*.25+.16*Math.sin(v.roll*.35+q.p)*Math.min(1,o.sp/8),.03,1.7));};
- const pose=(v,o)=>{v.g.position.set(o.x,o.y,o.z);let rx=0,rz=0;if(v.flats)for(const w of v.W)if(w.flat){const k=w.off?3.2:1;rx+=(w.front?-.012:.012)*k;rz+=w.s*-.02*k}v.g.rotation.set(o.tilt||0,o.yaw,o.bank||0,'YXZ');v.tip.rotation.set(rx,0,(o.lean||0)+rz);v.tip.position.y=-.02*v.flats;for(const i in v.pan){const q=v.pan[i];if(q.free&&o.sp>.4)swing2(v,q,o)}if(o.mv!=null)v.roll-=o.mv/v.k.r;for(const w of v.W){w.a.position.y=w.y;w.a.rotation.set(0,(w.front?o.st||0:0)+w.bend*.6*w.s,w.bend*w.s+(w.flat?w.s*.05:0));w.a.scale.x=v.k.r/.405*(w.flat?1.16:1);w.r.rotation.x=v.roll}};
+ const pose=(v,o)=>{v.g.position.set(o.x,o.y,o.z);let rx=0,rz=0;if(v.flats)for(const w of v.W)if(w.flat){const k=w.off?3.2:1;rx+=(w.front?-.012:.012)*k;rz+=w.s*-.02*k}v.g.rotation.set(o.tilt||0,o.yaw,o.bank||0,'YXZ');v.tip.rotation.set(rx+(o.pitch||0),0,(o.lean||0)+rz);v.tip.position.y=-.02*v.flats;for(const i in v.pan){const q=v.pan[i];if(q.free&&o.sp>.4)swing2(v,q,o)}if(o.mv!=null)v.roll-=o.mv/v.k.r;for(const w of v.W){w.a.position.y=w.y;w.a.rotation.set(0,(w.front?wheelAngle(v.k,o.st||0,w.s):0)+w.bend*.6*w.s,w.bend*w.s+(w.flat?w.s*.05:0));w.a.scale.x=v.k.r/.405*(w.flat?1.16:1);w.r.rotation.x=v.roll}};
  // --- pieces, crumbs and steam, each frame. Returns true while something is still moving
  let tx=0;const live=new Set(),tick=(dt,eye)=>{let mv=false;tx+=dt;if(tx>.09){tx=0;for(const v of live)if(v.dirty){v.dirty=0;v.t.needsUpdate=true}}
   for(const b of bits){if(b.t>9)continue;mv=true;b.t+=dt;const o=b.o,p=o.position;b.v.y-=9.8*dt;p.addScaledVector(b.v,dt);Qn.setFromEuler(new T.Euler(b.w.x*dt,b.w.y*dt,b.w.z*dt));o.quaternion.premultiply(Qn);const g=(at(p.x,p.z,p.y)??p.y-1)+.06+b.h;if(solid(p.x,p.z)){b.v.x*=-.3;b.v.z*=-.3;p.addScaledVector(b.v,dt*2)}if(p.y<g){p.y=g;if(b.v.y<-1.1)b.v.y*=-.28;else b.v.y=0;b.v.x*=1-Math.min(1,3.2*dt);b.v.z*=1-Math.min(1,3.2*dt);b.w.multiplyScalar(1-Math.min(1,5*dt));

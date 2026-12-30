@@ -1,3 +1,4 @@
+import {springs,suspension,wheelbase} from '../bay-vehicles/dynamics.mjs';
 import {LOT,liftAll} from './bay2/look/models.js';
 import {KINDS} from './crash.js';
 // Cars that drive around by themselves. They keep to the right-hand lane, slow for corners, stop for whatever is in front of them, and turn from street to street.
@@ -35,9 +36,11 @@ export function makeTraffic({N,root,at,wake,X9,bin,unbin,blocked}){
    const A=where(c,c.u),B=where(c,c.u+5+c.v*.55),C=where(c,c.u+10+c.v*1.1),h1=Math.atan2(B[0]-A[0],B[1]-A[1]),h2=Math.atan2(C[0]-B[0],C[1]-B[1]),turn=Math.abs(Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1)));let want=Math.min(c.want,turn>.12?Math.max(4.2,3.4/turn**.75):99);
    if((fr+e.x|0)%3===0||c.stop===undefined){c.stop=99;const n=Math.ceil((4+c.v*1.25)/2);for(let i=0;i<n;i++){const D=k.l+.7+i*2,q=where(c,c.u+D),h=blocked(q[0],q[1],1.25,e);if(h||you&&Math.hypot(q[0]-you.x,q[1]-you.z)<1.9){c.stop=D-k.l;c.who=h;break}}}
    if(c.shy>0)c.shy-=dt;else if(c.stop<99)want=Math.min(want,Math.max(0,(c.stop-2.2)*.9));if(e.halt)want=0;
-   c.v+=Math.max(-9*dt,Math.min(2.6*dt,want-c.v));if(c.v<.05)c.v=0;c.wait=c.v<.3&&!e.halt?c.wait+dt:0;if(c.wait>5&&c.who&&c.who.tr){c.shy=1.6;c.wait=0} // two that met nose to nose sort it out
+   const prevSpeed=c.v;c.v+=Math.max(-9*dt,Math.min(2.6*dt,want-c.v));if(c.v<.05)c.v=0;c.wait=c.v<.3&&!e.halt?c.wait+dt:0;if(c.wait>5&&c.who&&c.who.tr){c.shy=1.6;c.wait=0} // two that met nose to nose sort it out
    if(c.wait>14&&Math.hypot(e.x-eye.x,e.z-eye.z)>70){rest(e);continue}
    c.u+=c.v*dt;while(c.i<c.S.length-1&&c.S[c.i]<c.u)c.i++;const f=where(c,c.u+1.5),b=where(c,c.u-1.4),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,yaw=Math.atan2(-(f[0]-b[0]),-(f[1]-b[1]));let w=Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw));e.w=dt?w/dt:0;if(Math.abs(e.w)>3)e.w=0;unbin(e);e.x=x;e.z=z;e.yaw=yaw;bin(e);e.vx=-Math.sin(yaw)*c.v;e.vz=-Math.cos(yaw)*c.v;
    const y=at(x,z,e.y);if(y!=null)e.y+=(y+.07-e.y)*Math.min(1,dt*9);if(fr%4===0){const F=at(f[0],f[1],e.y),G=at(b[0],b[1],e.y);if(F!=null&&G!=null)c.tilt=Math.atan2(F-G,2.9)}e.tilt+=((c.tilt||0)-e.tilt)*Math.min(1,dt*5);
-   const r=Math.hypot(x-eye.x,z-eye.z);X9.lite(e.v,r>75);e.v.U.brake.value=want<c.v-.6?1.4:0;e.v.U.drv.value=1;X9.pose(e.v,{x:e.x,y:e.y,z:e.z,yaw,st:Math.max(-.5,Math.min(.5,c.v>.5?e.w*3.1/c.v:0)),mv:c.v*dt,tilt:e.tilt,sp:c.v})}};
+   const sprung=c.spring??=springs();
+   suspension(sprung,k,(c.v-prevSpeed)/Math.max(dt,.001),c.v*e.w,dt);
+   const r=Math.hypot(x-eye.x,z-eye.z);X9.lite(e.v,r>75);e.v.U.brake.value=want<c.v-.6?1.4:0;e.v.U.drv.value=1;X9.pose(e.v,{x:e.x,y:e.y,z:e.z,yaw,st:Math.max(-.5,Math.min(.5,c.v>.5?Math.atan(e.w*wheelbase(k)/c.v):0)),mv:c.v*dt,tilt:e.tilt,pitch:sprung.pitch,lean:sprung.roll,sp:c.v})}};
  return{step,free,out,pool,L}}

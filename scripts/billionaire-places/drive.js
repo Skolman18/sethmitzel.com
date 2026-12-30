@@ -1,3 +1,4 @@
+import {springs,suspension,wheelbase} from '../bay-vehicles/dynamics.mjs';
 import * as T from 'three';
 import {onModels,carM,LOT,lift} from './bay2/look/models.js';
 import {makeCrash,meet,KINDS} from './crash.js';
@@ -5,7 +6,7 @@ import {makeTraffic} from './traffic.js';
 // Driving for walk mode. Any car on the map can be taken, it goes anywhere there is ground, and it stays where you leave it. The camera (in walk.js) rides above and behind. Damage and the look of a car are in crash.js.
 //   W.roads = {lines:[[points,half width]], discs:[[x,z,r]], rects:[[ox,oz,cos,sin,u0,u1,v0,v1]]}
 //   W.nocar(x,z,y) -> true where a car may not go (docks, water, inside a store)
-const EDGE=.3,TOP=47,ROUGH=26,BACK=7,BASE=3.24,CORNER=8.5,G9=9.8; // TOP: 105 mph on the street (the quick kinds go faster). ROUGH: top speed off the pavement. CORNER: holding a turn eases the car down to this
+const EDGE=.3,TOP=47,ROUGH=26,BACK=7,CORNER=8.5,G9=9.8; // TOP: 105 mph on the street (the quick kinds go faster). ROUGH: top speed off the pavement. CORNER: holding a turn eases the car down to this
 export function makeDrive(W,root,look){
  const N=W.roads,p=new T.Vector3(),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));let yaw=0,v=0,st=0,gy=0,has=false,held=0,gone=0,X9=null,moved=0; // X9: the crash system, once the models are in
  let sx=0,sz=0,sw=0; // sideways push and spin left over from a hit
@@ -30,7 +31,7 @@ export function makeDrive(W,root,look){
  const G=(x,z,y)=>{const h=W.at(x,z,y);return h===undefined?look(x,z,y):h},high=(x,z,y)=>G(x,z,y)??y;
  // a car gets its own body the first time it is driven or hit
  const wake=e=>{if(e.v)return e.v;all();if(!e.own){lift(root,e.x,e.z)}e.v=X9.make(e.n,e.col);Object.assign(e,{vx:0,vz:0,w:0,tilt:0,bank:0});root.add(e.v.g);X9.pose(e.v,e);return e.v};
- const go=(x,y,z,a)=>{p.set(x,y,z);gy=y;yaw=a;v=st=held=sx=sz=sw=0;me.tilt=me.bank=me.lean=0;has=true;gone=0;ox=x;oz=z;grace=true;me.v.g.visible=true};
+ const go=(x,y,z,a)=>{p.set(x,y,z);gy=y;yaw=a;v=st=held=sx=sz=sw=0;me.tilt=me.bank=me.lean=0;me.spring=springs();street0=true;has=true;gone=0;ox=x;oz=z;grace=true;me.v.g.visible=true};
  const leave=()=>{if(!has)return;Object.assign(me,{x:p.x,y:p.y+.07,z:p.z,yaw,vx:sx-Math.sin(yaw)*v,vz:sz-Math.cos(yaw)*v,w:sw});if(Math.hypot(me.vx,me.vz)>.3)roll.add(me);bin(me);has=false;v=0;me.v.U.brake.value=0;me.v.U.drv.value=0;window.SHADE&&SHADE()};
  const take=e=>{if(!X9)return false;leave();all();TF&&TF.free(e);e.halt=0;if(e.b)unbin(e);roll.delete(e);wake(e);me=e;D=e.k;const h=W.at(e.x,e.z,e.y);go(e.x,h??e.y-.07,e.z,e.yaw);me.tilt=e.tilt||0;draw(0);window.SHADE&&SHADE();return true};
  // put the car in the right-hand lane of the nearest street, facing the way you were looking
@@ -38,7 +39,7 @@ export function makeDrive(W,root,look){
  const wrecked=F=>{const o=F.W.filter(w=>w.off).length,f=F.W.filter(w=>w.flat&&!w.off).length;if(F.dmg<1&&o<2&&o+f<3)return false;if(o>2)return true;const R=Math.random;if(F.life===undefined)F.life=R()<.26+.14*clamp(F.dmg-1,0,1.4)?0:250+R()*1500;else if(F.life>0&&(F.dmg>F.at+.35||o>F.lost))F.life=R()<.38?0:F.life*(.3+R()*.5);else return F.life<=0;F.at=F.dmg;F.lost=o;return F.life<=0};
  const place=(x,z,a)=>{if(!X9)return false;if(!has){if(own.v&&(own.v.dmg>.3||own.v.flats))own=fresh();take(own)} /* a beat-up one stays where it is and you get another */let b=null;for(const[P]of N.lines){const q=seg(P,x,z);if(!b||q[4]<b[4])b=q}let t=Math.atan2(-b[2],-b[3]);if(Math.cos(t-a)<0)t+=Math.PI;const l=Math.hypot(b[2],b[3])||1;let X=b[0],Z=b[1];gy=W.flat;
   for(const s of[0,8,-8,16,-16,24,-24,32]){const u=b[0]-Math.sin(t)*s+Math.cos(t)*1.9,w=b[1]-Math.cos(t)*s-Math.sin(t)*1.9;if(street(u,w)&&!touch(u,w,t,1)){X=u;Z=w;break}}go(X,high(X,Z,W.flat),Z,t);draw(0)};
- const draw=mv=>{me.v.U.drv.value=has?1:0;const q=street0?0:Math.min(1,Math.abs(v)/12)*.012,f=me.v.flats?Math.min(1,Math.abs(v)/6)*.012:0;gone+=Math.abs(mv);X9.pose(me.v,{x:p.x,y:p.y+.07,z:p.z,yaw,st,mv,tilt:me.tilt+Math.sin(gone*1.9)*q+Math.sin(gone*2.6)*f,bank:me.bank+Math.sin(gone*1.3+1)*q,lean:me.lean,sp:Math.abs(v),yr:v*Math.tan(st)/BASE+sw})};let side=1,back=0,jam=0,street0=true,tk=0;const lev=[0,0,0,0];
+ const draw=mv=>{me.v.U.drv.value=has?1:0;const q=street0?0:Math.min(1,Math.abs(v)/12)*.012,f=me.v.flats?Math.min(1,Math.abs(v)/6)*.012:0;gone+=Math.abs(mv);X9.pose(me.v,{x:p.x,y:p.y+.07,z:p.z,yaw,st,mv,tilt:me.tilt+Math.sin(gone*1.9)*q+Math.sin(gone*2.6)*f,bank:me.bank+Math.sin(gone*1.3+1)*q,pitch:me.spring?.pitch,lean:me.lean,sp:Math.abs(v),yr:v*Math.tan(st)/wheelbase(D)+sw})};let side=1,back=0,jam=0,street0=true,tk=0;const lev=[0,0,0,0];
  const free=(x,z,a,n)=>{const w=W.at(x,z,gy),h=w===undefined?look(x,z,gy):w;if(h===null){if(!grace||G(p.x,p.z,gy)!==null)return false}else if(h-gy>(w===undefined||W.at(p.x,p.z,gy)===undefined?1.3:.6)||gy-h>1.7)return false;const s=Math.sin(a)*D.l,c=Math.cos(a)*D.l;if(W.nocar&&(W.nocar(x,z,h??gy)||W.nocar(x-s,z-c,h??gy)||W.nocar(x+s,z+c,h??gy))&&!(grace&&W.nocar(p.x,p.z,gy)))return false;return touch(x,z,a)<=n};
  // --- cars hitting cars. Each one is a rigid box with its real weight; the hit is worked out where they touch
  const roll=new Set(),pairs=new Map(),I=k=>k.m*(k.l*k.l+k.w*k.w)/2.6,loc=(o,x,z)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw),X=x-o.x,Z=z-o.z;return[X*c-Z*s,X*s+Z*c]},dir=(o,x,z)=>{const c=Math.cos(o.yaw),s=Math.sin(o.yaw);return[x*c-z*s,0,x*s+z*c]};
@@ -57,7 +58,7 @@ export function makeDrive(W,root,look){
  const crowd=(o,f)=>{const L=[];around(o.x,o.z,6.4,e=>{if(e!==o&&!(e===me&&has))L.push(e);return false});for(const e of L)f(e)};
  // the car you drive, as a box with a speed
  const mine={get k(){return D},get col(){return me.col},get v(){return me.v},get n(){return me.n}};
- const clash=()=>{const f=[-Math.sin(yaw),-Math.cos(yaw)];Object.assign(mine,{x:p.x,y:p.y,z:p.z,yaw,vx:f[0]*v+sx,vz:f[1]*v+sz,w:sw+v*Math.tan(st)/BASE*.5,px:0,pz:0});const w0=mine.w;let any=false;crowd(mine,e=>{if(e.v===undefined){e.vx=e.vz=e.w=0}if(Math.abs(e.y-p.y)<2&&bang(mine,e))any=true});if(!any)return;
+ const clash=()=>{const f=[-Math.sin(yaw),-Math.cos(yaw)];Object.assign(mine,{x:p.x,y:p.y,z:p.z,yaw,vx:f[0]*v+sx,vz:f[1]*v+sz,w:sw+v*Math.tan(st)/wheelbase(D)*.5,px:0,pz:0});const w0=mine.w;let any=false;crowd(mine,e=>{if(e.v===undefined){e.vx=e.vz=e.w=0}if(Math.abs(e.y-p.y)<2&&bang(mine,e))any=true});if(!any)return;
   v=mine.vx*f[0]+mine.vz*f[1];sx=mine.vx-f[0]*v;sz=mine.vz-f[1]*v;sw+=clamp(mine.w-w0,-4,4);if((mine.px||mine.pz)&&touch(p.x+mine.px,p.z+mine.pz,yaw)<=touch(p.x,p.z,yaw)){p.x+=mine.px;p.z+=mine.pz}};
  // cars that were knocked away: they slide, spin and stop the way tires grip, and hit whatever is in the way
  const coast=(o,dt)=>{const s=Math.sin(o.yaw),c=Math.cos(o.yaw);let f=-(o.vx*s+o.vz*c),l=o.vx*c-o.vz*s;const sp=Math.hypot(f,l),dr=(.5*Math.abs(f)+.72*Math.abs(l))/(sp||1)*G9*dt,k=sp>dr?1-dr/sp:0;o.vx*=k;o.vz*=k;const dw=4.2*dt;o.w=Math.abs(o.w)>dw?o.w-Math.sign(o.w)*dw:0;const x=o.x+o.vx*dt,z=o.z+o.vz*dt,a=o.yaw+o.w*dt,y=G(x,z,o.y),H=[];
@@ -74,16 +75,17 @@ export function makeDrive(W,root,look){
   step(dt,gas,turn){
    // blocked while you hold a turn: the car does its own three-point turn, backing up a little with the wheel the other way, then going on
    if(!gas||!turn||wrecked(me.v))back=jam=0;else if(back>0){back-=dt;gas=-gas;turn=back>.75?0:-turn}else if((jam=Math.abs(v)<.5?jam+dt:0)>.2){back=1.6;jam=0}
-   const F=me.v,x0=p.x,z0=p.z,rev=gas<0&&v<.3,brk=gas*v<0&&Math.abs(v)>.3,on=street(p.x,p.z),off=F.W.filter(w=>w.off).length,flat=F.W.filter(w=>w.flat&&!w.off).length,dead=wrecked(F),hurt=clamp(F.dmg,0,1),top=Math.min((on?Math.max(TOP,D.top||0):ROUGH)*(1-.62*hurt),off>1?5:off?8:flat>1?11:flat?19:99);if(F.life>0)F.life-=Math.abs(v)*dt;if(dead)gas=0;else if(hurt>.6&&Math.sin(moved*2.9)+Math.sin(moved*6.7)>1.25)gas=Math.min(0,gas); // a badly hurt engine cuts out, then quitsstreet0=!!on;
+   const prevSpeed=v,F=me.v,x0=p.x,z0=p.z,rev=gas<0&&v<.3,brk=gas*v<0&&Math.abs(v)>.3,on=street(p.x,p.z),off=F.W.filter(w=>w.off).length,flat=F.W.filter(w=>w.flat&&!w.off).length,dead=wrecked(F),hurt=clamp(F.dmg,0,1),top=Math.min((on?Math.max(TOP,D.top||0):ROUGH)*(1-.62*hurt),off>1?5:off?8:flat>1?11:flat?19:99);if(F.life>0)F.life-=Math.abs(v)*dt;if(dead)gas=0;else if(hurt>.6&&Math.sin(moved*2.9)+Math.sin(moved*6.7)>1.25)gas=Math.min(0,gas); // a badly hurt engine cuts out, then quits
+   street0=!!on;
    held=turn?held+dt:0;const slow=held>.2&&v>CORNER; // holding a turn slows you for the corner by itself
    if(brk)v-=Math.sign(v)*Math.min(Math.abs(v),20*dt);else if(slow)v-=Math.min(v-CORNER,(9+v*.35)*dt);else if(gas&&v<top)v+=gas*(rev?back>0?8:5:11*(D.acc||1)*(1-.7*hurt)*(1-Math.max(0,v)/(top*1.06)))*dt;else v-=Math.sign(v)*Math.min(Math.abs(v),(1.6+Math.abs(v)*.16)*dt);if(v>top)v-=Math.min(v-top,9*dt);v=clamp(v,-BACK,Math.max(TOP,D.top||0));if(dead)v-=Math.sign(v)*Math.min(Math.abs(v),(3+off*3)*dt);F.U.brake.value=brk||slow&&v>CORNER+3?1.4:0;
-   const lim=Math.min(.74,Math.atan(14*BASE/Math.max(1,v*v)));st+=(turn*lim*(1-.42*hurt)-st)*Math.min(1,dt*(turn?9:12)*(1-.55*hurt));
+   const lim=Math.min(.74,Math.atan(14*wheelbase(D)/Math.max(1,v*v)));st+=(turn*lim*(1-.42*hurt)-st)*-Math.expm1(-dt*(turn?9:12)*(1-.55*hurt));
    // bent steering drifts to one side and shakes; the worse the damage, the more you fight it
    if(hurt>.08&&Math.abs(v)>1)yaw+=(F.pull*.22*Math.min(1,Math.abs(v)/14)+Math.sin(gone*.9)*hurt*hurt*.10)*Math.sign(v)*dt;
    // with your hands off the wheel the car follows a bend in the street, and straightens up after a corner
    if(!turn&&on&&on!==true&&v>2&&hurt<.5){const q=street(p.x-Math.sin(yaw)*v*.45,p.z-Math.cos(yaw)*v*.45),r=q&&q!==true?q:on;let w=Math.atan2(-r[2],-r[3]);if(Math.cos(w-yaw)<0)w+=Math.PI;w=Math.atan2(Math.sin(w-yaw),Math.cos(w-yaw));if(Math.abs(w)<.5)yaw+=w*Math.min(1,dt*3)}
    if(F.flats)for(const w of F.W)if(w.flat&&w.front)yaw-=w.s*Math.min(16,v)*.022*dt; // a flat front tire pulls that way
-   const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.35)),h=dt/n,v0=Math.abs(v);let hit=touch(p.x,p.z,yaw),scr=0;for(let i=0;i<n&&v;i++){const a=yaw+v*Math.tan(st)/BASE*h,l=v*h;let ok=false;
+   const n=Math.max(1,Math.ceil(Math.abs(v)*dt/.35)),h=dt/n,v0=Math.abs(v);let hit=touch(p.x,p.z,yaw),scr=0;for(let i=0;i<n&&v;i++){const a=yaw+v*Math.tan(st)/wheelbase(D)*h,l=v*h;let ok=false;
      // up against something: slide along it at the smallest angle that is clear. At speed only a glancing hit slides; the rest is a crash
      for(const o of v0>5?[0,.07,.15,.28]:[0,.07,.15,.28,.45,.7,1]){for(const g of o?turn?[o*Math.sign(turn*v)]:[o*side,-o*side]:[0]){const t=a+g,x=p.x-Math.sin(t)*l,z=p.z-Math.cos(t)*l;if(!free(x,z,t,hit))continue;const y=G(x,z,gy);p.x=x;p.z=z;yaw=t;if(y!==null)gy=y;hit=Math.min(hit,touch(x,z,t));if(g){scr=Math.max(scr,Math.abs(g));side=Math.sign(g)}ok=true;break}if(ok)break}
      if(!ok||scr){const H=[],s=v0*(ok?Math.sin(scr)*.8:1);touch(p.x-Math.sin(a)*Math.sign(l)*(Math.abs(l)+.12),p.z-Math.cos(a)*Math.sign(l)*(Math.abs(l)+.12),a,0,H);if(H.length){Object.assign(me,{vx:-Math.sin(yaw)*v*.3,vz:-Math.cos(yaw)*v*.3});if(s>1.6&&!(F.wt>moved-.3)){F.wt=moved;wall(me,H,s)}else if(ok&&v0>1.5){const q=H[0];rub(me,[q[0],q[1]],v0,null,.66)}if(ok&&v0>3)for(const q of H)if(Math.abs(q[0])>.8&&Math.abs(q[1]-D.mir[2])<1)X9.mirror(F,q[0]<0?1:2,new T.Vector3(me.vx,0,me.vz))}}
@@ -94,5 +96,7 @@ export function makeDrive(W,root,look){
    clash();
    // nose against a wall: turning swings the car around, easing off the wall as it needs to, so there is no need to back up
    if(Math.abs(v)<.6&&gas&&turn){const g=Math.sign(gas),a=yaw+turn*g*1.5*dt;for(const b of[0,.03,.08,.16]){const x=p.x+Math.sin(a)*b*g,z=p.z+Math.cos(a)*b*g;if(!free(x,z,a,Math.max(0,hit-(b?1:0))))continue;p.x=x;p.z=z;yaw=a;const y=G(x,z,gy);if(y!==null)gy=y;break}}
-   tk++;const s=Math.sin(yaw),c=Math.cos(yaw),[f,b,L,R]=[[-s*1.6,-c*1.6],[s*1.6,c*1.6],[-c*.8,s*.8],[c*.8,-s*.8]].map(([X,Z],i)=>{const g=W.at(p.x+X,p.z+Z,gy);if(g!==undefined)return(lev[i]=(g??gy)-gy)+gy;if(tk%4===i)lev[i]=(look(p.x+X,p.z+Z,gy)??gy)-gy;return gy+lev[i]}),k=x=>clamp(x,-.5,.5);me.tilt+=(k(Math.atan2(f-b,3.2))-me.tilt)*Math.min(1,dt*7);me.bank+=(k(Math.atan2(R-L,1.6))-me.bank)*Math.min(1,dt*7);me.lean+=(clamp(-v*v*Math.tan(st)/BASE*.006,-.045,.045)-me.lean)*Math.min(1,dt*6);
+   tk++;const s=Math.sin(yaw),c=Math.cos(yaw),[f,b,L,R]=[[s*D.f,c*D.f],[s*D.b,c*D.b],[-c*D.x,s*D.x],[c*D.x,-s*D.x]].map(([X,Z],i)=>{const g=W.at(p.x+X,p.z+Z,gy);if(g!==undefined)return(lev[i]=(g??gy)-gy)+gy;if(tk%4===i)lev[i]=(look(p.x+X,p.z+Z,gy)??gy)-gy;return gy+lev[i]}),k=x=>clamp(x,-.5,.5);me.tilt+=(k(Math.atan2(f-b,wheelbase(D)))-me.tilt)*Math.min(1,dt*7);me.bank+=(k(Math.atan2(R-L,2*D.x))-me.bank)*Math.min(1,dt*7);const sprung=me.spring??=springs();
+   suspension(sprung,D,(v-prevSpeed)/Math.max(dt,.001),v*v*Math.tan(st)/wheelbase(D),dt);
+   me.lean=sprung.roll;
    const mv=Math.hypot(p.x-x0,p.z-z0)*Math.sign(v||1);draw(mv);return Math.abs(mv)}}}
