@@ -1,19 +1,11 @@
 HC: VACANT
-OC: Zack Patterson
+OC: Hunter Rittimann
 DC: Freddie Aughtry-Lindsay
-ST: Eric Raisbeck
-Damien Adams | Defensive Tackles
-Jack Bicknell | Offensive Line
-Dovonte Edwards | Safeties
-Gary McGraw | Cornerbacks
-Issac Mooring | Edges
-Antonio Williams | Running Backs
-Keyan Williams | Wide Receivers
-Mike Reed | Chief of Staff
-Blair Vaughan | Head Football Strength & Conditioning
+ST: Josh Robinson
+Hunter Rittimann | Quarterbacks
+Josh Robinson | Tight Ends
+Kyle Vagher | Head Football Strength & Conditioning
 Andrew Hacker | Strength & Conditioning
-Knox Kadum | Offensive Analyst - QBs
-Kashian Scrivens | Defensive Analyst
-Matt Bergin | Offensive GA
-RJ Bendert | Defensive GA
-Luke Ferdinand | Offensive GA
+Mike Reed | General Manager /Football
+Kayla Zimkin | Recruiting Coordinator /Football
+Noah Gutierrez | On-Campus Recruiting Coordinator /Football

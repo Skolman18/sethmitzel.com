@@ -1,5 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 13 coaches without a Wikipedia career to look up
-  Boise State Broncos: 49 bio links, 1/7 careers found
-  New Mexico State Aggies: 28 bio links, 5/6 careers found
-Merged 1599 careers from team bios / Grokipedia into coaching-history.json (3035 of 5021 coaches now have a career on file)
+Merged 1580 careers from team bios / Grokipedia into coaching-history.json (3010 of 4991 coaches now have a career on file)
