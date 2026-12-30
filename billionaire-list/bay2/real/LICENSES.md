@@ -3,6 +3,7 @@
 | Asset | Where it came from | License | Redistribution on a public site |
 |---|---|---|---|
 | Asphalt surface, cracks and oil marks (road-stone.webp, road-wear.webp) | Original, made from numbers by `scripts/bay-roads/textures.py` | Owner's own work | Yes |
+| River gravel and coarse sand on the banks (shore-gravel_c, shore-gravel_n, shore-sand_c, shore-sand_n .webp) | Original, modelled in Blender by `scripts/bay-shore/gravel.py` | Owner's own work | Yes |
 | Club bank chip geometry (bank-stone.json) | Original procedural Blender 5.3.1 mesh, welded LOD1 export | Owner's own work | Yes |
 | Sand 03, 2K color, OpenGL normal and roughness maps (sand03-*.webp) | [Charlotte Baglioni, Poly Haven](https://polyhaven.com/a/sand_03) | CC0 | Yes |
 | Rendered lettering for store signs | [Lobster](https://github.com/google/fonts/tree/main/ofl/lobster) and [Arvo](https://github.com/google/fonts/tree/main/ofl/arvo) | SIL OFL 1.1 | Artwork only |
