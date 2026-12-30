@@ -2,6 +2,7 @@ import {lods} from '../lod.js';
 import * as T from 'three';
 import {light} from './roomlight.js';
 import {steady} from '../../pics.js';
+import {LITE} from '../../lite.js';
 // until someone's picture is there (or if it never comes): plain skin, shirt, trousers, hair, shoes and eyes instead of black
 let STAND=null;const standIn=c=>{if(!STAND){const mk=f=>{const c=document.createElement('canvas');c.width=c.height=64;f(c.getContext('2d'));return c};STAND=[mk(x=>{for(const[a,b,w,h,s]of[[0,0,32,32,'#c39a80'],[32,0,32,25,'rgba(208,206,202,.66)'],[32,25,32,7,'#2b3444'],[0,32,32,32,'#211b18'],[32,32,16,16,'#4a4d52'],[48,32,16,16,'#d9d4cc'],[48,48,16,16,'rgba(16,16,16,.3)']]){x.fillStyle=s;x.fillRect(a,b,w,h)}}),mk(x=>{x.fillStyle='rgb(128,128,255)';x.fillRect(0,0,64,64)})]}return STAND[c?0:1]};
 // The people of the bay. Bodies, clothes and pictures come from people.py, their motion from clips.py (real captured motion).
@@ -38,13 +39,23 @@ const TOP=`mat4 PM=modelMatrix;
 const FRAG=`#define CLEAN
 varying vec2 vP;varying float vIn;
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
+// hk: how much of the strand treatment (none for the long blonde hair, whose picture is too soft for it), and the smoothing on strong graphics
+uniform vec2 hk;const vec3 LUM=vec3(.3,.59,.11);
+vec2 rise(sampler2D m,vec2 p,vec2 s,vec2 a,vec2 b){return vec2(dot(textureGrad(m,p-vec2(s.x,0.),a,b).rgb-textureGrad(m,p+vec2(s.x,0.),a,b).rgb,LUM),dot(textureGrad(m,p-vec2(0.,s.y),a,b).rgb-textureGrad(m,p+vec2(0.,s.y),a,b).rgb,LUM));}
 `;
+// Hair pictures hold real strands. Their light and dark lines are used as height, so the sun breaks up along the strands
+// instead of sitting on the head as one smooth patch. The wide shiny bands painted into the pictures are toned down.
+const STRANDS=`
+  vec2 HX=dFdx(vP),HY=dFdy(vP);float HL=1.;
+  if(Hair&&hk.x>0.){HL=max(.004,dot(textureGrad(map,vP,HX*6.+vec2(.006,0.),HY*6.+vec2(0.,.006)).rgb,LUM));
+   float line=clamp(dot(diffuseColor.rgb,LUM)/HL,.35,1.9),wide=max(.004,dot(textureGrad(map,vP,vec2(.11,0.),vec2(0.,.11)).rgb,LUM));
+   diffuseColor.rgb*=clamp(mix(1.,wide/HL,.75),.58,1.12)*mix(.86,1.08,smoothstep(.6,1.4,line));}`;
 let blinkIndex=0;
 export function material(w,o={}){
  const blinkSeed=o.blink?(++blinkIndex*.618033989)%1:0;
  const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.actor?{ACTOR:1}:{}),...(o.shade?{SHADE:1}:{}),...(o.blink?{BLINK:1}:{})};
  const c=[...(w.n==='p1'?(o.role?DO[o.role]:SIP):DO[o.role||0])].map(n=>{const q=D.C[n];return new T.Vector3(q[1],q[2],q[3])});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hk:{value:new T.Vector2(w.n==='p3'?0:1,phone()||LITE.on?0:1)},bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
   let v=s.vertexShader;
   v=(o.still?'uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;\n':BONE)+v.replace('#include <beginnormal_vertex>',o.still?TOP+'\n#include <beginnormal_vertex>':TOP+`
  #ifdef ACTOR
@@ -80,11 +91,16 @@ export function material(w,o={}){
   // Fade fine grain before it becomes smaller than one pixel.
   vec2 fiberUV=vP*(Suit?1500.:900.);
   float detail=1.-smoothstep(.8,3.,length(fwidth(fiberUV)));
-  float PN=mix(.5,pn(fiberUV),detail);if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`)
+  float PN=mix(.5,pn(fiberUV),detail);if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`+STRANDS)
   .replace('#include <normal_fragment_maps>',o.still?'':`{vec3 e=vec3(0.,0.,1.);if(Suit){e=texture2D(normalMap,vec2(vP.x*2.-1.,vP.y*2.)).xyz*2.-1.;e.xy*=1.25;}
    float k=Suit?.10:Skin?.05:0.;if(k>0.){float q=PN;e.xy+=vec2(dFdx(q),dFdy(q))*k;}
+   if(Hair&&hk.x>0.){vec2 st=max(1./vec2(textureSize(map,0)),(abs(HX)+abs(HY))*.75);
+    vec2 g=rise(map,vP,st,HX,HY);
+    // up close, average along the strand: real strands agree with their neighbors, picture noise does not
+    float gl=length(g);if(hk.y>0.&&gl>.0005&&abs(HX.x)+abs(HX.y)<.004){vec2 al=vec2(-g.y,g.x)/gl*st*3.;g=(g+rise(map,vP+al,st,HX,HY)+rise(map,vP-al,st,HX,HY)+rise(map,vP+al*2.,st,HX,HY)+rise(map,vP-al*2.,st,HX,HY))*.2;}
+    e.xy+=clamp(g/HL*.75,-.5,.5);}
    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vP),s1=dFdy(vP);vec3 q1p=cross(q1,normal),q0p=cross(normal,q0),TT=q1p*s0.x+q0p*s1.x,BB=q1p*s0.y+q0p*s1.y;float dt=max(dot(TT,TT),dot(BB,BB)),sc=dt==0.?0.:inversesqrt(dt);normal=normalize(TT*e.x*sc+BB*e.y*sc+normal*e.z);}`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?.43:Eye?.12:Shoe?.61:.86+.12*(PN-.5);')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?mix(.43,.55,hk.x):Eye?.12:Shoe?.61:.86+.12*(PN-.5);')
   .replace('#include <emissivemap_fragment>',`{float f=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
    if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*(.02+.055*f*f);
    if(Suit)totalEmissiveRadiance+=sqrt(max(diffuseColor.rgb,vec3(0.)))*.045*f*f*f;}`)};
