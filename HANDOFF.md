@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-020 Missouri river depth, foam, underwater light and sand continuity
+
+- Status: **active** · level: advanced · owner: codex · branch: `task/T-020`
+- Files: `scripts/bay-marine/surface.js`, `scripts/bay-marine/wash.js`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-30T19:21Z · codex · active**
+
+Claimed.
 
 ## Next actionable task
 

@@ -22,7 +22,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-020](.tasks/T-020.md) | Missouri river depth, foam, underwater light and sand continuity | advanced |  |
 
 ## Ready
 
