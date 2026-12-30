@@ -1,16 +1,17 @@
 import * as T from 'three';
 import {fetchPic} from '../../pics.js';
 import {LITE,GFX} from '../../lite.js';
+import {DU} from './daytime.js';
 // One block, the harbor plaza around Beer & Fish, at film quality: sunlight that has bounced off the ground and walls (traced by block.c,
 // stored in real/block.webp), reflections of what is really around you, sun glowing through the umbrellas, and wear and dirt.
 // It is written into the page's one surface program, so everything standing there gets it: buildings, cars, people, guns. Outside the block it does nothing.
 export const BOX={x0:929,x1:1029,z0:-772,z1:-644,y0:5.5,ground:5.2,NX:100,NY:12,NZ:128,sy:.8,max:1.6};
 const blank3=()=>{const t=new T.Data3DTexture(new Uint8Array([120,120,130,255]),1,1,1);t.needsUpdate=true;return t},blank2=()=>{const t=new T.DataTexture(new Uint8Array([128,128,0,255]),1,1);t.needsUpdate=true;return t},blankC=()=>{const c=document.createElement('canvas');c.width=c.height=1;const t=new T.CubeTexture([c,c,c,c,c,c]);t.needsUpdate=true;return t};
-export const BU={bA:{value:blank3()},bB:{value:blank3()},bN:{value:blank2()},bE:{value:blankC()},bZ:{value:0},bY:{value:0},bR:{value:0}};
+export const BU={bA:{value:blank3()},bB:{value:blank3()},bN:{value:blank2()},bE:{value:blankC()},bZ:{value:0},bY:{value:0},bR:{value:0},bK:DU.bounce};
 const f=n=>'('+n.toFixed(2)+')',GL=`
-uniform mediump sampler3D bA,bB;uniform sampler2D bN;uniform samplerCube bE;uniform float bZ,bY,bR;varying vec3 vBw;float bW=0.;vec3 bP=vec3(0.),bGn=vec3(0.,1.,0.);
+uniform mediump sampler3D bA,bB;uniform sampler2D bN;uniform samplerCube bE;uniform float bZ,bY,bR;uniform vec3 bK;varying vec3 vBw;float bW=0.;vec3 bP=vec3(0.),bGn=vec3(0.,1.,0.);
 float blkW(vec3 p){vec2 a=min(p.xz-vec2(${f(BOX.x0+1)},${f(BOX.z0+1)}),vec2(${f(BOX.x1-1)},${f(BOX.z1-1)})-p.xz);return smoothstep(0.,13.,min(a.x,a.y))*(1.-smoothstep(14.,20.,p.y));}
-vec3 blkE(vec3 p,vec3 n){vec3 u=vec3((p.x-${f(BOX.x0)})/${f(BOX.NX)},(p.z-${f(BOX.z0)})/${f(BOX.NZ)},((p.y-${f(BOX.y0)})/${f(BOX.sy)}+.5)/${f(BOX.NY)});vec3 a=texture(bA,u).rgb;a*=a*${f(BOX.max)};return a*max(.12,1.+dot(texture(bB,u).rgb*4.-2.,n));}
+vec3 blkE(vec3 p,vec3 n){vec3 u=vec3((p.x-${f(BOX.x0)})/${f(BOX.NX)},(p.z-${f(BOX.z0)})/${f(BOX.NZ)},((p.y-${f(BOX.y0)})/${f(BOX.sy)}+.5)/${f(BOX.NY)});vec3 a=texture(bA,u).rgb;a*=a*${f(BOX.max)}*bK;return a*max(.12,1.+dot(texture(bB,u).rgb*4.-2.,n));}
 float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 `,COLOR=`
  #ifdef RL

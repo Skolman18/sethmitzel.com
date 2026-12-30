@@ -1,3 +1,4 @@
+import {LAMPS} from './look/daytime.js';
 import bankStone from './bank-stone.json';
 import {surface,bankMap,rockContact} from '../../bay-marine/surface.js';
 import {bayview,corner} from './bayview.js';
@@ -182,7 +183,7 @@ export function build(renderer){reseed(57);
   // people on the beaches
   K.rv=[];for(let i=2;i<B.length;i++)if(C[i]>.8)for(let k=0;k<(small?1:2);k++){const u=15*C[i]+rr(-7,24),x=B[i].x+N[i].x*u,z=B[i].y+N[i].y*u;K.rv.push([x,info(x,z)[0],z,u-15*C[i]])}}
  {const g=boulder(),m=new T.InstancedMesh(g,std('#ffffff',{roughness:1,flatShading:true,name:'rock'}),RK.length),_rk=RKM=m,_lo=Object.assign(m.userData,{lo:boulder(1),cell:60,far:340}),d=new T.Object3D(),c=new T.Color(),C=['#a39c8f','#8c867b','#b8b0a1','#77736b','#9a8f80'];RK.forEach((q,i)=>{const e=q[3]||rr(.35,.85);d.position.set(q[0],q[1]-(q[2]>-675&&q[2]<-656&&Math.abs(q[0]-1047)<1+e*1.65?3:0),q[2]);d.rotation.set(rnd()*6,rnd()*6,rnd()*6);d.scale.set(e*rr(.9,1.4),e*rr(.6,.9),e);d.updateMatrix();m.setMatrixAt(i,d.matrix);m.setColorAt(i,c.set(C[rnd()*5|0]))});m.castShadow=m.receiveShadow=true;K.root.add(m)}
- const FL=[...LOTS.filter(l=>l[3]),...L.town.filter(l=>l[3]).flatMap(l=>[-12.4,0,12.4].map(u=>{const p=pos(l,u,0);return[p[0],p[1],l[2],1,1,l[5],0,0,0,0]}))];const PADS=new Set(),SKP=[],SKH=[],DM=dockMods(K),HD=new T.Group();K.root.add(HD);HD.position.y=Y;for(let q=0;q<3;q++){const L=FL.filter((l,i)=>(isCove(l)?0:i%3)===q),row=l=>{const p=pos(l,0,-l[8]);return[p[0],0,p[1],l[2]]},mod=DM.home(q,.61-Y);// Match the furniture and rotation in docks.js, including instanced home docks.
+ const FL=[...LOTS.filter(l=>l[3]),...L.town.filter(l=>l[3]).flatMap(l=>[-12.4,0,12.4].map(u=>{const p=pos(l,u,0);return[p[0],p[1],l[2],1,1,l[5],0,0,0,0]}))];FL.forEach((l,i)=>{for(const u of i%2?[-4,3]:[1])LAMPS.push({p:[...pos(l,u,8)].toSpliced(1,0,Y+1.6+i%3),kind:'home'})});const PADS=new Set(),SKP=[],SKH=[],DM=dockMods(K),HD=new T.Group();K.root.add(HD);HD.position.y=Y;for(let q=0;q<3;q++){const L=FL.filter((l,i)=>(isCove(l)?0:i%3)===q),row=l=>{const p=pos(l,0,-l[8]);return[p[0],0,p[1],l[2]]},mod=DM.home(q,.61-Y);// Match the furniture and rotation in docks.js, including instanced home docks.
   if(q!==2)for(const l of L)for(const side of [-1,1]){
    const [x,z]=pos(l,q?3.1+side*.36:side*.75-2.4,(q?-22.15:-18.7)-l[8]);
    K.seats.push({x,z,y:.61,h:q?.455:.33,yaw:l[2]+(q?0:side*.3),kind:q?'dock bench':'dock chair'});

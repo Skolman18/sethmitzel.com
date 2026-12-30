@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {GFX,setGfx} from '../lite.js';
+import {DAY,ORDER as TIMES,setDay} from './look/daytime.js';
 // What is on the screen while you walk, drive and sail. One small menu button, and a short line of text beside
 // whatever you can use: a key and what it does. The buttons the game already had stay in the page, unseen, and do the work,
 // so every old shortcut still works.
@@ -20,11 +21,11 @@ const CSS=`
 .walking #wbar #tools #wpace{order:9;background:none;border-top:1px solid #fff2;border-radius:0;margin-top:4px;padding:6px 0 0}
 .walking #wbar #tools #wpace button{color:#fff!important;background:none;border:0;box-shadow:none;width:auto;flex:1;font-size:13px;min-height:36px}
 .walking #wbar #tools #wpace button[aria-pressed=true]{background:#fff!important;color:#101a28!important;border-radius:6px}
-#hudgfx{border-top:1px solid #fff2;margin-top:4px;padding:9px 10px 4px;color:#fff;font-size:15px;font-weight:550}
-#hudgfx>div{display:flex;gap:2px;margin:7px -4px 0;background:#ffffff1c;border-radius:9px;padding:3px}
-.walking #wbar #hudgfx button{all:unset;box-sizing:border-box;flex:1;text-align:center;font-size:13px;font-weight:600;color:#fff;min-height:34px;line-height:34px;border-radius:7px;cursor:pointer}
-.walking #wbar #hudgfx button:hover{background:#ffffff24!important;color:#fff!important}.walking #wbar #hudgfx button:focus-visible{outline:2px solid #fff}
-.walking #wbar #hudgfx button[aria-pressed=true]{background:#fff!important;color:#101a28!important}
+#hudgfx,#hudday{border-top:1px solid #fff2;margin-top:4px;padding:9px 10px 4px;color:#fff;font-size:15px;font-weight:550}
+#hudgfx>div,#hudday>div{display:flex;gap:2px;margin:7px -4px 0;background:#ffffff1c;border-radius:9px;padding:3px}
+.walking #wbar :is(#hudgfx,#hudday) button{all:unset;box-sizing:border-box;flex:1;text-align:center;font-size:13px;font-weight:600;color:#fff;min-height:34px;line-height:34px;border-radius:7px;cursor:pointer}
+.walking #wbar :is(#hudgfx,#hudday) button:hover{background:#ffffff24!important;color:#fff!important}.walking #wbar :is(#hudgfx,#hudday) button:focus-visible{outline:2px solid #fff}
+.walking #wbar :is(#hudgfx,#hudday) button[aria-pressed=true]{background:#fff!important;color:#101a28!important}
 #hudfps{position:fixed;left:64px;top:calc(22px + env(safe-area-inset-top));z-index:14;color:#fff;font:600 14px/1.4 "Instrument Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000d,0 0 10px #0009;pointer-events:none;white-space:pre}
 body:not(.walking) #hudfps{display:none}@media(max-width:760px){#hudfps{left:16px;top:calc(62px + env(safe-area-inset-top))}}
 #wmapb.wui{opacity:.94;box-shadow:0 2px 10px #0005;border-radius:8px}
@@ -111,10 +112,13 @@ export function setupHud(){
  const cap=document.createElement('span'),row=document.createElement('div');cap.id='hudgfxn';gfxRow.append(cap,row);
  for(const[l,t]of[['auto','Auto'],['high','High'],['medium','Medium'],['low','Low']]){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.gfx=l;b.onclick=()=>setGfx(l);row.append(b)}
  const showGfx=()=>{const now=GFX.auto?'auto':GFX.level;for(const b of row.children)b.setAttribute('aria-pressed',b.dataset.gfx===now);cap.textContent='Graphics'+(GFX.auto?': '+GFX.level[0].toUpperCase()+GFX.level.slice(1):'')};GFX.change.push(showGfx);showGfx();
+ const dayRow=document.createElement('div'),days=document.createElement('div');dayRow.id='hudday';dayRow.setAttribute('role','group');dayRow.setAttribute('aria-label','Time of day');dayRow.append('Time of day',days);
+ for(const[l,t]of TIMES){const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.day=l;b.onclick=()=>setDay(l);days.append(b)}
+ const showDay=()=>{for(const b of days.children)b.setAttribute('aria-pressed',b.dataset.day===DAY.at)};DAY.change.push(showDay);showDay();
  // frames a second, averaged over the last second, and the slowest one in it
  const fps=document.createElement('div');fps.id='hudfps';fps.hidden=true;fps.setAttribute('aria-hidden','true');body.append(fps);
  const fpsBtn=item('hud-fps','Show frame rate','',()=>{fps.hidden=!fps.hidden;fpsBtn.textContent=fps.hidden?'Show frame rate':'Hide frame rate';if(!fps.hidden){let n=0,t0=performance.now(),last=t0,worst=0;fps.textContent='…';requestAnimationFrame(function f(t){if(fps.hidden)return;worst=Math.max(worst,t-last);last=t;n++;if(t-t0>=1000){fps.textContent=Math.round(n*1000/(t-t0))+' fps  ·  slowest '+Math.round(worst)+' ms  ·  '+GFX.level;n=0;t0=t;worst=0}requestAnimationFrame(f)})}});
- tools.append(go,item('hud-map','Map','M',()=>WLK.bigMap(true)),$('wstash'),$('wpack'),$('wcar'),$('wboat'),$('wview'),$('wauto'),$('wkeyb'),$('wx'),gfxRow,fpsBtn,$('wpace'));
+ tools.append(go,item('hud-map','Map','M',()=>WLK.bigMap(true)),$('wstash'),$('wpack'),$('wcar'),$('wboat'),$('wview'),$('wauto'),$('wkeyb'),$('wx'),dayRow,gfxRow,fpsBtn,$('wpace'));
  $('wkeyb').textContent='All keys';$('wx').textContent='Fly over the bay';delete $('wx').dataset.key;$('wx').removeAttribute('aria-label');
  const menu=document.createElement('button');menu.id='hudmenu';menu.setAttribute('aria-label','Menu');menu.setAttribute('aria-controls','tools');menu.title='Menu (Esc)';
  menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
@@ -122,7 +126,7 @@ export function setupHud(){
  const isOpen=()=>!tools.classList.contains('closed')||!places.hidden,shut=()=>{tools.classList.add('closed');places.hidden=true;menu.setAttribute('aria-expanded','false')};
  const open=()=>{shut();tools.classList.remove('closed');menu.setAttribute('aria-expanded','true')};
  menu.onclick=()=>isOpen()?shut():open();shut();
- for(const q of[tools,places])q.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==go&&!b.closest('#wpace')&&!b.closest('#hudgfx'))shut()});
+ for(const q of[tools,places])q.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b!==go&&!b.closest('#wpace')&&!b.closest('#hudgfx,#hudday'))shut()});
  document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&!places.contains(e.target))shut()},true);
  // --- the prompts
  const at=document.createElement('div'),low=document.createElement('div'),said=document.createElement('div');at.id='act';low.id='acts';said.id='said';said.setAttribute('role','status');body.append(at,low,said);
