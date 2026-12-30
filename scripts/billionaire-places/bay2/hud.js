@@ -14,6 +14,7 @@ const CSS=`
 .walking #wbar #tools:not(.closed){width:min(268px,calc(100vw - 28px))}
 .walking #wbar #tools>button,.walking #wspots button{background:none!important;border:0;box-shadow:none;border-radius:6px;color:#fff!important;font-size:15px;font-weight:550;padding:9px 10px;min-height:42px;text-align:left}
 .walking #wbar #tools>button:hover,.walking #wspots button:hover,.walking #wspots button:focus-visible{background:#ffffff1f!important;color:#fff!important}
+.walking #wbar #tools #wstash::after{margin-left:auto}.atcar:not(.driving) #wbar #tools #wcar{display:none!important}
 .walking #wbar #tools>button::after{border:0;background:#fff3;border-radius:4px;opacity:1}
 .walking #wbar #tools #wpace{order:9;background:none;border-top:1px solid #fff2;border-radius:0;margin-top:4px;padding:6px 0 0}
 .walking #wbar #tools #wpace button{color:#fff!important;background:none;border:0;box-shadow:none;width:auto;flex:1;font-size:13px;min-height:36px}
@@ -21,11 +22,11 @@ const CSS=`
 #wmapb.wui{opacity:.94;box-shadow:0 2px 10px #0005;border-radius:8px}
 #wmapb,#wmap{width:138px}#wmap{height:138px}
 #wlabel{background:#0b1420b0!important;border:0!important;font-weight:550}
-.driving #wbar #wmph{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));background:none!important;border:0!important;box-shadow:none!important;padding:0;min-width:0;font-size:30px!important;font-weight:700;color:#fff;text-shadow:0 1px 3px #000c,0 0 14px #0007}
-.driving #wbar #wcond:not([hidden]){position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));background:none;padding:0;min-height:0;font-size:15px;color:#ffb4a8;text-shadow:0 1px 3px #000c}
+.driving #wbar #wmph{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));background:none!important;border:0!important;box-shadow:none!important;padding:0;min-width:0;font-size:30px!important;font-weight:700;color:#fff;text-shadow:0 1px 3px #000c,0 0 14px #0007}
+.driving #wbar #wcond:not([hidden]){position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));background:none;padding:0;min-height:0;font-size:15px;color:#ffb4a8;text-shadow:0 1px 3px #000c}
 #wtip.wui,#wfsay,#wfish #wkit,#wfish #wlog{background:none!important;color:#fff!important;padding:0;font-weight:600;text-shadow:0 1px 3px #000d,0 0 12px #0009}
-#wfsay{top:auto!important;bottom:calc(178px + env(safe-area-inset-bottom));font-size:16px}
-#wfish{bottom:calc(64px + env(safe-area-inset-bottom))!important;gap:6px}
+#wfsay{position:static!important;margin:0 auto!important;font-size:16px}
+#wfish{bottom:calc(46px + env(safe-area-inset-bottom))!important;gap:6px}
 .act,#wfbtn button{all:unset;box-sizing:border-box;display:inline-flex!important;align-items:center;gap:9px;color:#fff!important;background:none!important;font:600 17px/1.2 "Instrument Sans",system-ui,sans-serif!important;text-shadow:0 1px 3px #000d,0 0 12px #0009;cursor:pointer;white-space:nowrap;touch-action:manipulation}
 #wfbtn{gap:8px 22px!important}
 .act[hidden]{display:none!important}
@@ -36,14 +37,14 @@ const CSS=`
 #act{position:fixed;left:0;top:0;z-index:14;display:flex;flex-direction:column;align-items:flex-start;gap:7px;will-change:transform}
 #act.low{align-items:center}
 #act:empty,body:not(.walking) #act,.scoped #act,.shooting #act,body:has(dialog[open]) #act,body:has(#wbig:not([hidden])) #act{display:none}
-#acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:14;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px)}
+#acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));z-index:14;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px)}
 body:not(.walking) #acts,.scoped #acts,.shooting #acts,body:has(dialog[open]) #acts,body:has(#wbig:not([hidden])) #acts{display:none}
 #acts:not(:empty)~#wtip,body:has(#acts:not(:empty)) #wtip{display:none}
-#said{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));z-index:14;color:#fff;font:600 15px/1.3 "Instrument Sans",system-ui,sans-serif;text-shadow:0 1px 3px #000d,0 0 12px #0009;pointer-events:none;transition:opacity .25s;text-align:center;max-width:calc(100vw - 40px)}
+#said{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:14;color:#fff;font:600 15px/1.3 "Instrument Sans",system-ui,sans-serif;text-shadow:0 1px 3px #000d,0 0 12px #0009;pointer-events:none;transition:opacity .25s;text-align:center;max-width:calc(100vw - 40px)}
 #said:empty,body:not(.walking) #said{display:none}
 /* lists of things to buy or order: folded away until you ask for them */
 .walking #bay-store,.walking #wdeli,.walking #waiter,.walking #bank-panel{left:max(16px,env(safe-area-inset-left))!important;background:#0b1420d9!important;backdrop-filter:blur(10px);border:0!important;border-radius:10px!important;box-shadow:0 8px 30px #0005!important;color:#fff!important;padding:12px!important;width:min(290px,calc(100vw - 32px))!important}
-.walking #bay-store,.walking #wdeli{bottom:calc(24px + env(safe-area-inset-bottom))!important}
+.walking #bay-store,.walking #wdeli{bottom:calc(46px + env(safe-area-inset-bottom))!important}
 .walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button{background:#ffffff14!important;color:#fff!important;border-radius:6px!important;font-weight:600!important}
 .walking :is(#bay-store,#wdeli,#waiter,#bank-panel) button:hover{background:#ffffff2e!important}
 .walking :is(#bay-store .primary,#wdeli .go,#wdeli [aria-pressed=true]){background:#fff6e4!important;color:#17202c!important}
