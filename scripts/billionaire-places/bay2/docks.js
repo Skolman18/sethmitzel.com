@@ -1,4 +1,5 @@
 import {weatherDeck,splicePlates,servicePanel} from './club-dock.js';
+import {afloat,fixed,moored} from '../../bay-marine/sea.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -16,7 +17,8 @@ export function dockKit(K){
  const M=(n,c,o)=>{if(!mats[n]){mats[n]=std(c,o);mats[n].name=n}};
  M('dkcream','#fff',{...boards([40,30,74],2.2),bumpScale:2.2,roughness:.78});M('dkgray','#fff',{...boards([36,11,63],3.4),bumpScale:2.2,roughness:.82});
  M('dkgrate','#fff',{map:grate(0),bumpMap:grate(1),bumpScale:1.6,roughness:.5,metalness:.45});M('dkalu','#c6cbcd',{roughness:.38,metalness:.72});M('dkgalv','#a7adaf',{roughness:.5,metalness:.62});M('dkfloat','#15171a',{roughness:.55});M('dkskirt','#c9bfa6',{roughness:.7});M('dkskirt2','#8f8a7f',{roughness:.75});M('dkrub','#e9e6dc',{roughness:.6});M('dkcanvas','#22386e',{roughness:.88,side:2});M('dkcap','#eceae4',{roughness:.55});M('dkconc','#bdb8ab',{roughness:.95});M('dkblack','#1b1d20',{roughness:.7});
- weatherDeck(mats.dkgray);
+ M('dkpipe','#a7adaf',{roughness:.5,metalness:.62});M('dkpcap','#eceae4',{roughness:.55});
+ weatherDeck(mats.dkgray);for(const n of['dkcream','dkgray','dkgrate'])afloat(mats[n]);
  const at=(g,x,y,z,ry=0)=>{if(ry)g.rotateY(ry);return g.translate(x,y,z)},B=(w,h,d)=>new T.BoxGeometry(w,h,d),tube=(a,b,r=.02,n=7)=>{const p=new T.Vector3(...a),q=new T.Vector3(...b),d=q.clone().sub(p),g=new T.CylinderGeometry(r,r,d.length(),n,1);return g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())).translate(...p.add(q).multiplyScalar(.5).toArray())},path=(P,r=.022,seg=28,n=7,cl=false)=>new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p)),cl,'centripetal'),seg,r,n,cl);
  // a deck section centered on x,z with its top at y. Boards run across the short way
  const deck=(put,x,y,z,w,d,{m='dkcream',sk='dkskirt',water=-1e9,seam=1.52,floats=true}={})=>{const long=d>=w,g=new T.PlaneGeometry(w,d).rotateX(-Math.PI/2),U=g.attributes.uv,P=g.attributes.position;for(let i=0;i<U.count;i++){const a=P.getX(i)+x,b=P.getZ(i)+z;long?U.setXY(i,a/1.12,b/1.12):U.setXY(i,b/1.12,a/1.12)}put(m,at(g,x,y,z));
@@ -26,7 +28,7 @@ export function dockKit(K){
   // ribbed float tubs, half under water
   if(floats){const W2=(long?w:d)-.16,m2=Math.max(1,Math.round(L/1.25));for(let i=0;i<m2;i++){const o=-L/2+(i+.5)*L/m2,l=L/m2-.2;put('dkfloat',long?at(B(W2,.46,l),x,y-.38,z+o):at(B(l,.46,W2),x+o,y-.38,z));for(let j=-1;j<=1;j++)for(const s of[-1,1])put('dkfloat',long?at(B(.03,.4,.07),x+s*(W2/2+.012),y-.38,z+o+j*l*.3):at(B(.07,.4,.03),x+o+j*l*.3,y-.38,z+s*(W2/2+.012)))}}};
  // a galvanized pipe that the dock slides up and down on, held to the deck edge (toward dx,dz) by a two-ring bracket
- const pipe=(put,x,z,y,top,bot,dx=0,dz=0,r=.045)=>{put('dkgalv',at(new T.CylinderGeometry(r,r,top-bot,10),x,(top+bot)/2,z));put('dkcap',at(new T.CylinderGeometry(r+.012,r+.012,.09,10),x,top+.02,z));put('dkcap',at(new T.ConeGeometry(r+.012,.05,10),x,top+.09,z));for(const o of[.09,-.13]){put('dkalu',at(new T.TorusGeometry(r+.03,.017,6,14).rotateX(Math.PI/2),x,y+o,z));if(dx||dz)put('dkalu',at(B(dx?.16:.07,.05,dz?.16:.07),x+dx*.1,y+o,z+dz*.1))}if(dx||dz)put('dkalu',at(B(dx?.02:.2,.3,dz?.02:.2),x+dx*.17,y-.03,z+dz*.17))};
+ const pipe=(put,x,z,y,top,bot,dx=0,dz=0,r=.045)=>{put('dkpipe',at(new T.CylinderGeometry(r,r,top-bot,10),x,(top+bot)/2,z));put('dkpcap',at(new T.CylinderGeometry(r+.012,r+.012,.09,10),x,top+.02,z));put('dkpcap',at(new T.ConeGeometry(r+.012,.05,10),x,top+.09,z));for(const o of[.09,-.13]){put('dkalu',at(new T.TorusGeometry(r+.03,.017,6,14).rotateX(Math.PI/2),x,y+o,z));if(dx||dz)put('dkalu',at(B(dx?.16:.07,.05,dz?.16:.07),x+dx*.1,y+o,z+dz*.1))}if(dx||dz)put('dkalu',at(B(dx?.02:.2,.3,dz?.02:.2),x+dx*.17,y-.03,z+dz*.17))};
  const cleat=(put,x,y,z,ry=0)=>{const P=[at(B(.05,.012,.16),0,.006,0),at(new T.CylinderGeometry(.013,.018,.05,7),0,.035,-.035),at(new T.CylinderGeometry(.013,.018,.05,7),0,.035,.035),new T.CapsuleGeometry(.014,.22,3,7).rotateX(Math.PI/2).translate(0,.066,0)];P.forEach(g=>put('dkgalv',at(g,x,y,z,ry)))};
  const rope=(put,a,b,sag=.18)=>{const m=[(a[0]+b[0])/2,Math.min(a[1],b[1])-sag,(a[2]+b[2])/2];put('dkcap',path([a,m,b],.013,14,5))};
  const ladder=(put,x,y,z,ry=0)=>{const g=[];for(const s of[-.21,.21])g.push(path([[s,-1.05,.09],[s,.05,.09],[s,.72,.07],[s,.86,-.06],[s,.74,-.22],[s,.02,-.24]],.019,26,7));for(let i=0;i<4;i++)g.push(at(B(.42,.03,.085),0,-.95+i*.27,.09));g.forEach(q=>put('dkalu',at(q,x,y,z,ry)))};
@@ -92,10 +94,11 @@ boatM.onBeforeCompile=s=>{
  `).replace('#include <metalnessmap_fragment>','float metalnessFactor=.78*alloy;')
  .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-.94*max(matte,alloy);');
 };
+moored(boatM);
 // Repeated dock sections. Up close each one is drawn in full; far away a plain copy stands in, and the deck tops stay
 export function dockMods(K){
- const D=dockKit(K),{at,B}=D,TEX=/^dk(cream|gray|grate)$/,PAL={dkalu:'#c3c8ca',dkgalv:'#a3a9ab',dkfloat:'#17191c',dkskirt:'#c6bb9f',dkskirt2:'#8c877c',dkrub:'#e4e0d5',dkcanvas:'#22386e',dkcap:'#e9e7e0',dkconc:'#b9b4a7',dkblack:'#1c1e21',bulb:'#fff3cf'},vc=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22,side:2,envMapIntensity:1.1}),C=new Map();
- const make=(key,build,lo)=>{if(C.has(key))return C.get(key);const S={},hi=[],l=[];build((m,g)=>{g=g.index?g.toNonIndexed():g;if(TEX.test(m))(S[m]=S[m]||[]).push(g);else hi.push(tint(g,PAL[m]||'#999'))});lo((c,x,y,z,w,h,d)=>l.push(bx(c,x,y,z,w,h,d)));for(const k in S)S[k]=mergeGeometries(S[k]);const o={S,hi:mergeGeometries(hi),lo:mergeGeometries(l)};C.set(key,o);return o};
+ const D=dockKit(K),{at,B}=D,TEX=/^dk(cream|gray|grate)$/,PAL={dkalu:'#c3c8ca',dkgalv:'#a3a9ab',dkpipe:'#a3a9ab',dkpcap:'#e9e7e0',dkfloat:'#17191c',dkskirt:'#c6bb9f',dkskirt2:'#8c877c',dkrub:'#e4e0d5',dkcanvas:'#22386e',dkcap:'#e9e7e0',dkconc:'#b9b4a7',dkblack:'#1c1e21',bulb:'#fff3cf'},vc=afloat(new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.22,side:2,envMapIntensity:1.1})),C=new Map();
+ const make=(key,build,lo)=>{if(C.has(key))return C.get(key);const S={},hi=[],l=[];build((m,g)=>{g=g.index?g.toNonIndexed():g;if(TEX.test(m))(S[m]=S[m]||[]).push(g);else hi.push(/^dkp(ipe|cap)$/.test(m)?fixed(tint(g,PAL[m])):tint(g,PAL[m]||'#999'))});lo((c,x,y,z,w,h,d)=>l.push(bx(c,x,y,z,w,h,d)));for(const k in S)S[k]=mergeGeometries(S[k]);const o={S,hi:mergeGeometries(hi),lo:mergeGeometries(l)};C.set(key,o);return o};
  // L: rows of x, y, z, turn, stretch along z. keep: leave whole, so the realistic homes view can hide single ones
  const lay=(o,L,par,keep)=>{if(!L.length)return[];const d=new T.Object3D(),out=[],one=(g,m,u,sh)=>{const q=new T.InstancedMesh(g,m,L.length);L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(0,a[3]||0,0);d.scale.set(a[5]||1,1,a[4]||1);d.updateMatrix();q.setMatrixAt(i,d.matrix)});q.castShadow=sh;q.receiveShadow=true;Object.assign(q.userData,keep?{keep:1,col:o.lo}:u);q.computeBoundingSphere();par.add(q);out.push(q)};one(o.hi,vc,{lo:o.lo,dyn:34,cell:320,far:900,air:9e9},true);for(const m in o.S)one(o.S[m],K.mats[m],{cell:360,far:900,air:m==='dkgrate'?900:4000,flat:1},m!=='dkgrate');return out};
  const LG='#a7a294',LC='#cdc2a6',DK='#17191c',AL='#c3c8ca',GV='#a3a9ab';

@@ -1,4 +1,5 @@
 import {wash} from './wash.js';
+import {seaAt,seaUniforms} from './sea.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
@@ -46,10 +47,10 @@ export function surface(m,bank){
  const sky=m.userData.riverSky={value:null};
  m.metalness=0;
  m.onBeforeCompile=shader=>{
-   shader.uniforms.riverSky=sky;
+   shader.uniforms.riverSky=sky;seaUniforms(shader);
    shader.uniforms.bankMap={value:bank};
    shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=wash+'uniform samplerCube riverSky; uniform sampler2D bankMap; varying vec2 bayXZ;\n'+shader.fragmentShader
+   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap; varying vec2 bayXZ;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
      vec2 bankData=texture2D(bankMap,uvBank).rg;
@@ -69,6 +70,11 @@ export function surface(m,bank){
      vec2 chop=texture2D(normalMap,mat2(.8,.6,-.6,.8)*bayXZ/9.3-flow.yx*1.36).xy*2.-1.;
      float nearWater=1.-smoothstep(28.,175.,length(vViewPosition));
      vec2 slope=(ripple+chop*.56*nearWater)*normalScale*(1.-.28*shelf);
+     // Waves from boats, docks and footsteps lean the surface the light comes back from.
+     vec4 sea=seaAt(bayXZ);
+     slope-=sea.xy*2.6;
+     // the side of a wave that faces the sun is brighter, and its far side darker
+     diffuseColor.rgb*=clamp(1.-dot(sea.xy,vec2(.09,.99))*5.5+sea.z*1.6,.45,1.9);
      normal=normalize(tbn*vec3(slope,1.));
      // Club beach only. The layout polygon edge is inland of the visible
      // waterline. Use the sloped mesh rings here instead of the coarse bank map.
@@ -103,6 +109,23 @@ export function surface(m,bank){
      }
      float rockWash=smoothstep(.22,.82,bankData.g)*smoothstep(.53,.79,breakUp+.2*chop.y);
      foam=max(foam,.62*rockWash)*nearWater;
+     foam=max(foam,.62*smoothstep(.1,.26,length(sea.xy))*smoothstep(.38,.66,breakUp+.15*chop.x));
+     // Near the shore you see down to the bottom: wet sand with stones in it, shifted by the slant of the view and bent by the waves,
+     // and lost in the green a couple of metres down. Looking along the surface it still mirrors the sky.
+     float thin=(1.-club)*exp(-.62*depthM)*(1.-smoothstep(1.5,3.1,depthM));
+     if(thin>.01){
+       float look=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+       vec3 down=-normalize(vViewPosition)*mat3(viewMatrix);
+       vec2 bed=bayXZ+down.xz/max(.38,-down.y)*depthM*.7+slope*(.12+.5*min(1.,depthM));
+       float fine=1.-smoothstep(14.,70.,length(vViewPosition));
+       float drift=texture2D(normalMap,bed*.11).x,grit=mix(.5,texture2D(normalMap,bed*1.7).y,fine);
+       float stone=smoothstep(.57,.69,texture2D(normalMap,bed*.83+.37).x)*fine;
+       vec3 sand=vec3(.31,.235,.155)*(.5+.55*drift+.55*grit);
+       sand=mix(sand,vec3(.17,.166,.155)*(.45+1.1*grit),stone*.75);
+       // light gathered by the ripples, moving over the bottom
+       float net=1.-abs(ripple.x+chop.y);sand*=1.+.34*pow(clamp(net,0.,1.),7.)*fine;
+       diffuseColor.rgb=mix(diffuseColor.rgb,sand*exp(-vec3(.62,.3,.42)*depthM),thin*smoothstep(.02,.27,look));
+     }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.67,.59),foam*.78);
      diffuseColor.a=mix(diffuseColor.a,1.,foam*.78);
      roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);
@@ -122,5 +145,5 @@ export function surface(m,bank){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-109';
+ m.customProgramCacheKey=()=>'river-115';
 }
