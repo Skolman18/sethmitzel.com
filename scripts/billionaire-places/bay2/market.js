@@ -1,8 +1,10 @@
+import {fixtures} from "../../bay-shop/fixtures.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {coldRoom} from "./coldroom.js";
 import {beers} from "./beer.js";
 import {createBag} from "./provisions.js";
 import {
+  foodInfo,
   loadPackages,
   packageModel,
   trim,
@@ -265,6 +267,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
   for (let col = -1; col <= 1; col++)
     for (let row = -1; row <= 1; row++)
       put(74, -11.3 + row * 0.178, 1, -3.3 + col * 0.204, Math.PI / 2);
+  const displays=fixtures(G,put);
   const aisleNames = [
     "SNACKS",
     "CANDY",
@@ -300,13 +303,10 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
       for (const side of [-1, 1])
         for (let k = 0; k < n; k++) {
           const at = z - len / 2 + ((k + 0.5) * len) / n;
-          put(
-            ids[(row + Math.floor(k / 4)) % 4],
-            x + side * (d - 0.054),
-            h,
-            at,
-            (side * Math.PI) / 2,
-          );
+          const id=ids[(row+Math.floor(k/4))%4],info=foodInfo(id);
+          if(info.h<.11 || (info.h>.14 && (group===3||group===4||row>=2))){
+            displays.lane(id,x,h,at,side,d,info,info.h>.14);
+          }else put(id,x+side*(d-.054),h,at,side*Math.PI/2);
           if (k % 4 === 1)
             tags.push([ids[(row + Math.floor(k / 4)) % 4], x + side * (d + 0.004), h - 0.022, at, (side * Math.PI) / 2]);
         }
@@ -315,6 +315,7 @@ export function stockMarket(G, r, box, block, sign, addGeometry,deliverWorms) {
           put(ids[row], x + 0.187 * k, 0.185 + row * 0.32, -0.113);
     }
   }
+  displays.finish();
   box("#202630", -1, 0, -8.45, 17, 2.52, 0.24);
   block(-1, -8.13, 17, 0.99);
   const glass = new T.MeshPhysicalMaterial({

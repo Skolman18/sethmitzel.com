@@ -22,6 +22,7 @@ window.detailGasStation = (T, root, room) => {
   }
   for (const [x,z,len,side,level] of room.racks)
     if (side === 1 && level === 0) shade(x,z,.66,len);
+  shade(-8.65,2.78,1.54,3.5);
   shade(9.4,1.2,.75,7.4);
   for (const z of [-2.8,5.2]) shade(11.4,z,3.6,.75);
   shade(-12.95,3.2,.8,7.4);
@@ -57,7 +58,7 @@ window.detailGasStation = (T, root, room) => {
         float dx=p.x-clamp(floor(p.x/4.+.5),-3.,3.)*4.;
         float dz=min(min(abs(p.y+6.),abs(p.y+1.)),min(abs(p.y-4.),abs(p.y-7.4)));
         float d=length(vec2(dx,dz));
-        float glow=.19*exp(-9.*d*d)+.05*exp(-.72*d*d);
+        float glow=.32*exp(-10.*d*d)+.074*exp(-.72*d*d);
         vec3 light=vec3(1.,.95,.85)*glow;
         if(strength>0.){
           vec2 uvP=vec2(.5+atan(ray.x,-ray.z+0.000001)/6.2831853,.5+asin(clamp(ray.y,0.,1.))/3.14159265);
@@ -74,6 +75,7 @@ window.detailGasStation = (T, root, room) => {
         vec2 polish=smoothstep(vec2(0.),vec2(.006,.012)+span*.5,joint);
         float gloss=1.-.74*(1.-min(polish.x,polish.y))*
           (1.-smoothstep(.055,.23,max(span.x,span.y)));
+        ao+=.19*(1.-gloss)*(1.-ao);
         light*=gloss;
         glow*=gloss;
         float alpha=ao+(1.-ao)*glow;
