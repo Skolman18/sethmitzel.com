@@ -44,7 +44,11 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced |  |
+| [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced |  |
+| [T-046](.tasks/T-046.md) | Sibley Bay — solid boulder riprap around the harbor | advanced | 8cdc08f073f7 · 2026-12-31T09:42Z · file check passed (18 files), sibley bay build passed |
 
 ## Ready
 
