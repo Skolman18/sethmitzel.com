@@ -1,4 +1,5 @@
 import { BoxGeometry, Vector3 } from "three";
+import { DEN, VIEW } from "../../bay-boathouse/layout.mjs";
 const rise = 5.4,
   steps = 30,
   run = 10;
@@ -31,7 +32,7 @@ export function barSolid(x, z, y) {
   if (u >= 17.99 && u <= 21.55 && v >= -3.3 && v < 10) {
     if (v >= 0) return u < 18.45 || u > 20.92;
     if (y > 8) return v < -2.68 || u > 20.92;
-    return true;
+    return; // the gambling room is underneath, inside.js knows its walls
   }
   if (y > 8 && Math.abs(u) < 18.6 && Math.abs(v) < 9.6) {
     if (u > 17.6 && v < -0.25 && v > -2.65) return false;
@@ -152,10 +153,35 @@ export function boathouse(K, X) {
   sign("THE BOATHOUSE", 14, 1.65, 0, 7.61, -9.02, Math.PI);
   sign("THE BOATHOUSE", 11, 0.96, 0, 5.01, 9.29);
   sign("UPPER DECK   →", 4, 0.59, 14, 4.43, 9.13);
+  // The gambling room: one storey against the south end, in the same siding, with a long window toward the bay.
+  {
+    const x0 = DEN.u - DEN.W / 2, x1 = DEN.u + DEN.W / 2, z0 = DEN.v - DEN.hd, H = DEN.shell,
+      g0 = DEN.u + VIEW.a0, g1 = DEN.u + VIEW.a1,
+      side = (u, y, v, w, h, d) => {
+        if (y < 1) K.box("stone", X + u, y, v - 23, w, Math.min(1, y + h) - y, d + 0.04, 0, 3);
+        const lo = Math.max(1, y);
+        if (y + h > 1) K.box("white", X + u, lo, v - 23, w, y + h - lo, d, 0, 3);
+      },
+      end = (u, w) => {
+        K.box("stone", X + u, 0, DEN.v - 23, w + 0.04, 1, DEN.hd * 2, 0, 3);
+        K.box("white", X + u, 1, DEN.v - 23, w, H - 1, DEN.hd * 2, 0, 3);
+      };
+    side((x0 + x1) / 2, 0, z0 + 0.14, x1 - x0, H, 0.26);
+    end(x1 - 0.13, 0.26);
+    side((x0 + g0) / 2, 0, -0.14, g0 - x0, H, 0.26);
+    side((g1 + x1) / 2, 0, -0.14, x1 - g1, H, 0.26);
+    side((g0 + g1) / 2, 0, -0.14, g1 - g0, VIEW.y0, 0.26);
+    side((g0 + g1) / 2, VIEW.y1, -0.14, g1 - g0, H - VIEW.y1, 0.26);
+    for (const m of ["pfden", "pnden"]) b(m, (g0 + g1) / 2, VIEW.y0, -0.12, g1 - g0, VIEW.y1 - VIEW.y0, 0.04);
+    for (let i = 0; i <= 4; i++) b("dark", g0 + ((g1 - g0) * i) / 4, VIEW.y0, -0.1, 0.1, VIEW.y1 - VIEW.y0, 0.2);
+    for (const y of [VIEW.y0 - 0.06, VIEW.y1]) b("dark", (g0 + g1) / 2, y, -0.05, g1 - g0 + 0.2, 0.1, 0.3);
+    b("navy", (x0 + x1) / 2 + 0.2, H, DEN.v - 0.1, DEN.W + 0.3, 0.3, DEN.hd * 2 + 0.44);
+    sign("THE BACK ROOM", 4.6, 0.56, (g0 + g1) / 2, 3.86, 0.02);
+  }
   // Stair and recessed landing, with continuous stepped handrails.
   b("wood", 19.6, 5.13, -1.5, 3.2, 0.27, 3);
   for (const u of [18.22, 21.1])
-    for (const v of [-2.9, -0.1]) b("dark", u, 0, v, 0.12, 5.4, 0.12);
+    for (const v of [-2.9, -0.1]) b("dark", u, DEN.shell + 0.2, v, 0.12, 5.2 - DEN.shell, 0.12);
   for (const h of [0.4, 1.02]) {
     b("dark",17.86,rise+h,-3.64,.065,.075,1.45);
     b("dark", 19.6, rise + h, -2.94, 3.2, 0.075, 0.075);
