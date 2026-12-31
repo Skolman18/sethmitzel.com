@@ -102,7 +102,8 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     // Battens follow the side wing; keep the glass and casing unobstructed.
     if(!flat) {
       const batten=style%2?0x886448:0xd3cabb;
-      for(let i=-6;i<=6;i++){
+      // style 2 has a stone gable: no battens over stone
+      if(style!==2) for(let i=-6;i<=6;i++){
         const x=-7+i*.58;
         if(Math.abs(i)>=3) box(x,3.49,31.72,.058,5.91,.063,batten);
         else box(x,4.94,31.72,.058,2.84,.063,batten);
