@@ -61,7 +61,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-061](.tasks/T-061.md) | Sibley Bay: blackjack is played on the table with real cards | advanced |  |
 
 ## Ready
 
