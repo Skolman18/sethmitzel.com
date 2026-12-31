@@ -56,13 +56,14 @@ export function makeActor(n='p0',shirt='#33465e'){
    for(const[q,r]of[[A,F.pitch],[G,F.toe]]){a.setFromAxisAngle(Y,F.yaw).multiply(b.setFromAxisAngle(X,r));if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);if(F.k>.995)Q[q].copy(a);else Q[q].slerp(a,F.k)}}};
  // In deep water: lay the whole body over (swim.mjs says how far), then take hands and feet to where the stroke has them
  const RQ=new T.Quaternion(),tw=new T.Quaternion(),one=new T.Quaternion();
- const swimming=()=>{const w=S.swim,o=w&&w.w>.01&&w.pose;if(!o)return;RQ.setFromAxisAngle(X,o.lean).multiply(tw.setFromAxisAngle(Y,o.roll));a.copy(one).slerp(RQ,w.w);const lay=a.clone();
+ const loose=()=>S.swim?.w>.01?S.swim:S.leap?.w>.01?S.leap:null; // in the water, or in the air
+ const swimming=()=>{const w=loose(),o=w&&w.pose;if(!o)return;RQ.setFromAxisAngle(X,o.lean).multiply(tw.setFromAxisAngle(Y,o.roll));a.copy(one).slerp(RQ,w.w);const lay=a.clone();
   for(let q=0;q<N;q++){Q[q].premultiply(lay)}
   // the head stays up and looks ahead, and turns less than the chest
   b.setFromAxisAngle(X,o.head*w.w).multiply(tw.setFromAxisAngle(Y,o.turn*w.w));c.set(1,0,0).applyQuaternion(lay);tw.setFromAxisAngle(c,o.head*w.w);d.set(0,1,0).applyQuaternion(lay);b.setFromAxisAngle(d,o.turn*w.w);
   for(const[n,k]of[['Neck1',.45],['Head',1]])if(ix[n]!==undefined)Q[ix[n]].premultiply(e4.copy(one).slerp(b,k)).premultiply(e4.copy(one).slerp(tw,k));
   S.hip.y+=(o.hipY-S.hip.y)*w.w;S.hip.z+=(o.hipZ-S.hip.z)*w.w;S.fix=0;S.was=null},e4=new T.Quaternion();
- const afloat=()=>{const w=S.swim,o=w.pose;if(!o)return;const k=w.w;RQ.setFromAxisAngle(X,o.lean).multiply(tw.setFromAxisAngle(Y,o.roll));
+ const afloat=()=>{const w=loose(),o=w.pose;if(!o)return;const k=w.w;RQ.setFromAxisAngle(X,o.lean).multiply(tw.setFromAxisAngle(Y,o.roll));
   for(const[s,n]of[['L','Left'],['R','Right']]){const r=w['arm'+s]=w['arm'+s]||{p:new T.Vector3(),pole:new T.Vector3()},x=s==='L'?1:-1;r.w=k*(1-S.reach[s].w);r.p.set(...o.hands[s]).applyQuaternion(RQ).add(P[ix[n+'Arm']]);r.pole.set(x*.9,-.55+.75*w.prone,-.5-.35*w.prone).applyQuaternion(RQ);
    const F=feet[s],A=P[ix[n+'Foot']];F.k=k;F.down=false;F.go=F.go||new T.Vector3();c.set(...o.feet[s].at).applyQuaternion(RQ).add(P[ix[n+'UpLeg']]);F.go.lerpVectors(A,c,k);F.pitch=F.toe=o.lean*k+o.feet[s].pitch;F.yaw=x*.12}
   S.knee=(S.knee||new T.Vector3()).set(0,0,.35).applyQuaternion(RQ);legs()};
@@ -86,7 +87,7 @@ export function makeActor(n='p0',shirt='#33465e'){
   if(S.twist)for(let q=0;q<N;q++){const n=B[q][0],k=/Hips|Leg|Foot|Toe|Head/.test(n)?0:n==='LowerBack'?.35:/^(Spine|Neck1)$/.test(n)?.7:1;if(k)Q[q].premultiply(a.setFromAxisAngle(Y,S.twist*k))}
   // going down: knees and hips give way, arms fly up, the head drops
   if(S.limp){const f=S.limp;for(let q=0;q<N;q++){const n=B[q][0],s=/^Left/.test(n)?1:-1,g=/UpLeg/.test(n)?-.55:/Leg|Foot|Toe/.test(n)?.75:0;if(g)Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),g*f*(s>0?1:.7)));else if(/Arm|Hand|Finger/.test(n))Q[q].premultiply(a.setFromAxisAngle(d.set(0,0,1),s*f*(/ForeArm|Hand|Finger/.test(n)?1.25:.9)));else if(n==='Head')Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),.35*f))}}
-  for(const q of['R','L']){const r=S.reach[q];r.w+=(r.to-r.w)*Math.min(1,dt*(r.k||9))}swimming();fk();if(S.swim?.w>.01)afloat();else{S.knee=null;if(dt>0)(S.plant?planted:footing)(dt,v)}fk();arm('Right',S.reach.R);arm('Left',S.reach.L);if(S.swim?.w>.01){arm('Right',S.swim.armR);arm('Left',S.swim.armL)}fk();
+  for(const q of['R','L']){const r=S.reach[q];r.w+=(r.to-r.w)*Math.min(1,dt*(r.k||9))}const lo=loose();swimming();fk();if(lo)afloat();else{S.knee=null;if(dt>0)(S.plant?planted:footing)(dt,v)}fk();arm('Right',S.reach.R);arm('Left',S.reach.L);if(lo){arm('Right',lo.armR);arm('Left',lo.armL)}fk();
   for(let q=0;q<N;q++){M.makeRotationFromQuaternion(Q[q]);c.copy(J[q]).applyMatrix4(M);M.setPosition(P[q].x-c.x,P[q].y-c.y,P[q].z-c.z).premultiply(TURN);const m=M.elements,z=q*12;for(let r=0;r<3;r++)for(let w=0;w<4;w++)out[z+r*4+w]=m[w*4+r]}
   // bare: seen through his own eyes, so there is no head in the way
   if(S.bare)for(const n of['Head','Neck1']){const z=ix[n]*12,o=ix.Spine1;out.fill(0,z,z+12);out[z+3]=-P[o].x;out[z+7]=P[o].y-.1;out[z+11]=-P[o].z}tex.needsUpdate=true;

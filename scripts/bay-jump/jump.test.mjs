@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {G,UP,flight,makeLeap,limbs,land} from './jump.mjs';
+test('a jump is as high as it should be at any frame rate',()=>{for(const f of[15,30,60,144]){const a={vx:0,vz:0,vy:UP};let y=0,top=0,t=0;while(y>=0&&t<3){y+=flight(a,1/f,0,0);top=Math.max(top,y);t+=1/f}assert.ok(Math.abs(top-UP*UP/2/G)<.02,`${f}: ${top}`);assert.ok(Math.abs(t-2*UP/G)<.08,`${f}: ${t}`)}});
+test('the body eases in and out of a jump and comes back to rest',()=>{const s=makeLeap();let last=null,vy=UP;for(let i=0;i<120;i++){const up=i<52;if(i===52)land(s,vy);if(up)vy-=G/60;limbs(s,1/60,up,vy);if(last!=null)assert.ok(Math.abs(s.pose.hipY-last)<.09);last=s.pose.hipY}assert.equal(s.w,0)});
