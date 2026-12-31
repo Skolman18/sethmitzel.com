@@ -184,7 +184,7 @@ export function setupHud(){
    if(up(waiter))asked='waiter';
    if(performance.now()-rode<6000||Math.abs(W.ride.v||0)<1)A.push(['E',this_(text(b)),()=>b.click()]);return A}was=false;
   if(up($('use-item'))){A.push(['R',text($('use-item')),()=>$('use-item').click()],['X','Put away',()=>$('stow-item').click()])}
-  if(body.classList.contains('seated')){A.push(['E','Stand up',()=>sit.click()]);const m=$('table-menu');if(up(m)&&!up($('use-item')))A.push(['R',text(m),()=>m.click()]);return A}
+  if(body.classList.contains('seated')){A.push(['E',$('bay-game-panel')&&!$('bay-game-panel').hidden?'Leave':'Stand up',()=>sit.click()]);const m=$('table-menu');if(up(m)&&!up($('use-item')))A.push(['R',text(m),()=>m.click()]);return A}
   if(up(store)&&asked!=='store'){if(spot?.first||/CHECKOUT/.test(text(store)))A.push(['Tab',spot?.first?'See all':'Counter',()=>asked='store'])}
   return A};
  const draw=(box,L)=>box.replaceChildren(...L.map(a=>{const b=document.createElement('button'),k=document.createElement('kbd'),s=document.createElement('span');b.className='act';k.textContent=a[0];s.textContent=a[1];b.append(k,s);if(a[3]){const i=document.createElement('i');i.textContent=a[3];b.append(i)}b.onclick=()=>{fire(a[0]);$('c')?.focus({preventScroll:true})};return b}));

@@ -37,7 +37,8 @@ try{
  reduced=true;const still=arm.quaternion.clone();staff.tick(1);assert(still.equals(arm.quaternion));
  const panel=makeGamingPanel(),ui=document.body.children.at(-1);
  const all=e=>[e,...e.children.flatMap(all)];const click=label=>{const b=all(ui).find(c=>c.tag==='button'&&c.textContent===label);assert(b,label);if(!b.disabled)b.onclick()};
- panel.open(room,r.seats[0].game);assert(!ui.hidden);click('Deal');assert(ui.children.some(c=>c.className==='hand'&&c.children[0].textContent.startsWith('Dealer ')));if(all(ui).some(c=>c.textContent==='Stand'))click('Stand');panel.close();assert(ui.hidden);
+ // No card pictures here, so the hand is played without them; cards.test.mjs covers the cards themselves
+ panel.open(room,r.seats[0].game);assert(!ui.hidden);click('Deal');assert(all(ui).some(c=>c.textContent==='Hit'||c.textContent==='Deal'));if(all(ui).some(c=>c.textContent==='Stand'))click('Stand');assert(all(ui).some(c=>c.textContent==='Deal'));panel.close();assert(ui.hidden);
  panel.open(room,r.seats[slot].game);click('Spin');assert(ui.children.some(c=>c.className==='said'&&/match|win/i.test(c.textContent)));reduced=false;click('Spin');assert(ui.children.some(c=>c.textContent==='Spinning…'));for(let i=0;i<20;i++)room.tick(.1);assert(ui.children.some(c=>c.className==='said'&&/match|win/i.test(c.textContent)));panel.close();assert(ui.hidden);
  assert.equal(hall.children.filter(o=>o.name==='Boathouse bartender').length,1);
  console.log('Actual gaming room + bartender: 5 models loaded, eight game seats, ten obstacles; blackjack and slots UI actions passed; animation stopped for Reduce Motion.');
