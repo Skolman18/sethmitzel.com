@@ -30,7 +30,7 @@
 | [T-028](.tasks/T-028.md) | Sibley Bay planted walk, moving water and floating docks | advanced |  |
 | [T-029](.tasks/T-029.md) | Sibley Bay time of day, late afternoon and dusk | advanced |  |
 | [T-030](.tasks/T-030.md) | Sibley Bay natural gravel shoreline | intermediate |  |
-| [T-031](.tasks/T-031.md) | Sibley Bay home view stopped drawing | basic |  |
+| [T-031](.tasks/T-031.md) | Sibley Bay home view stopped drawing | routine |  |
 | [T-032](.tasks/T-032.md) | Sibley Bay Lakewood shoreline and grass | advanced |  |
 | [T-033](.tasks/T-033.md) | Sibley Bay prompts sit on the exact thing they act on | advanced | 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed |
 | [T-034](.tasks/T-034.md) | Sibley Bay prompts favor the nearest thing ahead | intermediate | ce0a41cff2de · 2026-12-31T04:13Z · file check passed (4 files), sibley bay build passed |
@@ -52,8 +52,8 @@
 | [T-051](.tasks/T-051.md) | Sibley Bay — photorealism pilot at the harbor plaza | advanced | 76b3d55e5ce5 · 2026-12-31T18:14Z · file check passed (15 files), sibley bay build passed |
 | [T-052](.tasks/T-052.md) | Sibley Bay gun mode hits and Honey Badger game model | advanced | f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed |
 | [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
-| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | f7eb9b7ba89b · 2026-12-31T19:18Z · file check passed (10 files), sibley bay build passed |
 | [T-055](.tasks/T-055.md) | Sibley Bay: water, field and streets matched to Seth's reference pictures | advanced | 12ec7c7bd3e5 · 2026-12-31T18:46Z · file check passed (14 files), sibley bay build passed |
+| [T-057](.tasks/T-057.md) | Sibley Bay Boathouse practice gaming room and photo-referenced dealer | advanced | 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed |
 
 ## In progress
 
