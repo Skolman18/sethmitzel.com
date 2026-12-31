@@ -34,6 +34,21 @@ Nothing.
 - Tests: 38 unit tests (8 new for planted feet), build, play check at 390 wide, two walkers followed through a turn, none vanish or double.
 - For Codex: this is v126. T-038 is v125 and unreleased, so it needs v127 or higher after a sync. This work was first called T-038 on my side and never pushed under that name.
 
+### T-038 Blender On the Run interior, fountains and accessible rear hallway
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-038`
+- Files: `scripts/bay-shop/station.js`, `scripts/bay-shop/station.json`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/interiors.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/packaging.js`, `scripts/billionaire-places/bay2/hand.js`, `scripts/bay-shop/service.js`
+- Checks: f32f2ccd23a4 · 2026-12-31T07:14Z · file check passed (14 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T07:15Z · codex · complete**
+
+- Done: v127 includes the completed station, working fountain and paid consumable drinks, animated doors with obstruction checks, and material and lighting changes. Merged gait v126. Verified 38 unit tests, all door transitions, checkout and drinking, menu and free water, route and build.
+- Still open: No known release blockers. Browser phone viewport, no hardware FPS measurement.
+- Test results: f32f2ccd23a4 · 2026-12-31T07:14Z · file check passed (14 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/interiors.js, scripts/bay-shop/service.js, scripts/bay-shop/station.js, scripts/bay-shop/station.json, scripts/billionaire-places/bay2/hand.js, scripts/billionaire-places/bay2/hud.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/market.js, scripts/billionaire-places/bay2/packaging.js, scripts/billionaire-places/bay2/scene.js
+- Next step: Publish PR 146 as requested and check public v127.
+
 ### T-037 Sibley Bay old cottonwoods everywhere they grow
 
 - Status: **complete** · level: advanced · owner: claude · branch: `task/T-037`
@@ -48,16 +63,3 @@ Nothing.
 - Download: about 850 KB of new pictures.
 - Tests: 30 unit tests, build, 5 home views, full play check at 390 wide in software-rendered Chromium. High, Medium, Low and back without reloading, and midday and dusk.
 - Kept out: the reference photos are private and are not in the repo or the game.
-
-### T-035 Sibley Bay close the bank gap by the west footbridge
-
-- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-035`
-- Files: `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: 99d35efbb89d · 2026-12-31T04:27Z · file check passed (4 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30 · claude · complete**
-
-- Cause: the lawn's edge and the water's edge run so close together there that both bank builders skipped the same 15 m.
-- Done: the same rock face and stones fill that stretch. It has its own random numbers, so nothing placed later moves. No height was changed.
-- Tests (software-rendered Chromium): seen from the water, above, the lawn and the path; 0 holes along the whole shoreline; 513 of 513 homes clear from lawn to dock; walking limits there the same as before; 5 home views; 28 unit tests; build check.

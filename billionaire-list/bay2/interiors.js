@@ -389,24 +389,6 @@ window.stockRooms = (() => {
     }
     if (shop) {
       window.detailGasStation?.(T, root, room);
-      // Coffee grinders, stacked takeaway cups and syrup bottles.
-      for (const z of [4, 4.9, 5.8]) {
-        round("#40281c", -13, 1.76, z, 0.176, 0.207);
-        round(black, -13, 1.967, z, 0.19, 0.031);
-        for (let j = 0; j < 6; j++)
-          add(
-            "cup",
-            white,
-            -12.7,
-            0.973 + j * 0.022,
-            z + 0.27,
-            0.09,
-            0.13,
-            0.09,
-          );
-      }
-      for (let j = 0; j < 5; j++)
-        bottle(-12.72, 0.973, 2.66 + j * 0.16, 0.277, "#7b3313", j);
     }
     if (fish)
       for (const x of [-19.5, -5.5])

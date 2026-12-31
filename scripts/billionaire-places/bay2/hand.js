@@ -1,3 +1,4 @@
+import {taps,liquid} from '../../bay-shop/service.js';
 import { sandwich } from "./sandwich.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
@@ -376,6 +377,14 @@ export function handView() {
       r.domElement.hidden = false;
       info = foodInfo(unit.id);pouch=null;
       const { h, w, d } = info;
+      if(info.fountain){
+        const j=(-40-unit.id)%10;
+        mesh(g,new T.CylinderGeometry(.052,.036,.16,36),taps[j].bg,0,.08,0);
+        mesh(g,new T.CylinderGeometry(.053,.053,.007,36),0xfdfbf0,0,.16,0);
+        mesh(g,new T.CylinderGeometry(.05,.05,.008,36),unit.open?liquid[j]:0xf5f4e8,0,.166,0);
+        if(unit.open&&unit.id<=-50)for(const x of [-.018,.018])mesh(g,new T.BoxGeometry(.023,.018,.023),0xcde5ed,x,.17,.002);
+        grip(g,w,d,h);scale=1.23;return
+      }
       if(info.coffee){
         mesh(g,new T.CylinderGeometry(.048,.033,.135,48),0x252424,0,.0675,0)
         mark(g,'latte',0,.075,.046,.052)

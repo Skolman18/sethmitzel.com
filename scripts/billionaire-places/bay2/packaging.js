@@ -513,6 +513,7 @@ export function trimShape(kind, fine = false) {
     .scale(1, 1, kind === "tab" ? 1.6 : 1);
 }
 export function foodInfo(id) {
+ if(id<=-40&&id>=-59)return {coffee:true,fountain:true,drink:true,w:.1,h:.16,d:.1,portions:5};
  if(id<=-26&&id>=-29)return {coffee:true,drink:true,w:.09,h:.14,d:.09,portions:4};
  if(id<=-22)return {ice:true,w:.086,h:.12,d:.086,portions:4};
  if(id<=-20)return {pizza:true,w:.37,h:.048,d:.37,portions:8};

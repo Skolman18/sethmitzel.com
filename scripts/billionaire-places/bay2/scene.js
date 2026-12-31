@@ -305,7 +305,7 @@ export function build(renderer){reseed(57);
  // rooms you can walk into (inside.js). Their windows are a dark mirror from far away and clear glass up close
  const ROOMS=[],room=r=>{r.far=mats['pf'+r.id]=Object.assign(mats.glass.clone(),{name:'glass'});r.near=mats['pn'+r.id]=new T.MeshStandardMaterial({color:'#a9c3cf',transparent:true,opacity:.2,roughness:.04,metalness:.3,depthWrite:false,visible:false});r.near.userData.clear=true;ROOMS.push(r);return r};
  // hollow building: B places a box in the building's own frame (u along the front, v toward the front door)
- const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else{for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else if(s<0&&r.id==='latte'){
+ const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else if(f>0||r.id!=='gas'){for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else if(s<0&&r.id==='latte'){
   B(lo,-8.85,0,0,.3,1,17.7,3);
   for(const [a,b] of [[-8.85,-3.5],[-.5,8.85]])B(hi,-8.84,1,(a+b)/2,.26,H-1,b-a,3);
   B(hi,-8.84,2.72,-2,.26,H-2.72,3,3);
@@ -392,7 +392,13 @@ export function build(renderer){reseed(57);
  // 3-foot stone seawall between the harbor lot and the homes and walking path, open at every driveway
  site('sw',()=>{const w=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),q=x0===x1,x=(x0+x1)/2,z=(z0+z1)/2;box('swall',x,-.4,z,q?.46:L,1.2,q?L:.46,0,2.4);box('conc',x,.8,z,q?.66:L+.1,.11,q?L+.1:.66)},p=(x,z)=>{box('swall',x,-.4,z,.8,1.42,.8,0,2.4);box('conc',x,1.02,z,1,.13,1)},X=1202.1,S=-318.4;w(1120.6,S,X,S);for(const[a,b]of SEAWALL){w(X,a,X,b);p(X,b);if(a!==S)p(X,a);const n=Math.floor(Math.abs(b-a)/34);for(let i=1;i<n;i++)p(X,a+(b-a)*i/n)}p(X,S);p(1120.6,S);p(1148,S);p(1175,S)});
  site('oldDining',()=>{const r=room({id:'old10',x:1412,z:-2417.1,ry:0,W:34,H:5.15,theme:'tap',name:'OLD 10 BAR & GRILL',wall:'#29252a',floor:'walnut',wl:2,wt:3.5});shell(r,(m,u,y,v,w,h,d,t)=>box(m,1412+u,y,-2417.1+v,w,h,d,0,t),'stone','dkbrick',5.2)});
- site('gas',()=>{const x=1113,z=-750;shell(room({id:'gas',x,z,ry:Math.PI/2,W:28,H:4.5,theme:'market',wt:3.3,wall:'#e9e5da'}),(m,u,y,v,w,h,d,t)=>box(m,x+v,y,z-u,d,h,w,0,t),'stone','white',4.6);stores.market();pumps(K.G,K.cv);
+ site('gas',()=>{const x=1113,z=-750;shell(room({id:'gas',x,z,ry:Math.PI/2,W:28,H:4.5,theme:'market',wt:3.3,wall:'#e9e5da'}),(m,u,y,v,w,h,d,t)=>box(m,x+v,y,z-u,d,h,w,0,t),'stone','white',4.6);stores.market();
+  // Permanent rear envelope, visible from the road when the room is culled.
+  box('stone',x-12.5,0,z+5,7.14,.1,17.35,0,3);
+  box('white',x-12.5,3.23,z+5,7.24,.13,17.54,0,3);
+  for(const side of [-1,1])box('stone',x-12.49,.1,z+5+side*8.63,7.03,3.13,.065,0,3);
+  box('stone',x-16,.1,z+5,.08,3.13,17.33,0,3);
+  pumps(K.G,K.cv);
   car(1153.4,z-1,0);car(1166.6,z+2,Math.PI);car(1173.4,z,0);for(let i=0;i<9;i++)if(rnd()<.6&&Math.abs(i-4)>1)car(1127.2,-761.1+i*2.75,Math.PI/2);
   man(1123.5,-748);man(1152,-746);
   carryShops(K,room,shell);
