@@ -161,7 +161,7 @@ export function bayview(K){
  }
  // Garage, twin overhead panel doors, porch and side steps
  const roof=(x,z,y,w,d,r,rot=0)=>{
- K.gable([x,z],rot,y,w,d,r,'dark',.32,'sage')
+ K.gable([x,z],rot,y,w,d,r,'slate',.32,'sage')
  for(const e of [-1,1])for(const side of [-1,1]){
  const g=new T.BoxGeometry(Math.hypot(w/2+.32,r*(1+.64/w))+.1,.16,.1)
  g.rotateZ(-side*Math.atan2(r,w/2)).translate(side*(w/4+.16),r/2-.32*r/w,e*(d/2+.34)).rotateY(rot).translate(x,y,z)

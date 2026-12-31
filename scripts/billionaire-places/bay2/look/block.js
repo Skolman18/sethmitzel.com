@@ -26,18 +26,16 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
   bGn=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix));
  #endif
   float up=abs(bGn.y),h=bP.y-${f(BOX.ground)},nr=1.-smoothstep(16.,60.,length(vViewPosition));vec3 c=diffuseColor.rgb;
-  if(up>.8&&h<.45&&bGn.y>0.){vec2 w=bP.xz;float a=texture2D(bN,w/31.).r,b=texture2D(bN,w/6.3+.17).g,d=texture2D(bN,w/1.9+.6).r,st=smoothstep(.50,.74,a*.6+b*.5),k=texture2D(bN,w/8.5+.4).b;
-   c*=mix(1.,.76,st)*(.90+.20*d)*(1.-.15*k*k*nr);c=mix(c,c*vec3(1.03,.99,.92),smoothstep(.4,.7,b)*.45);
-   // drink spills, gum and scuffs, and a dark line in the joint along the walls
-   vec2 id=floor(w/1.7),q=fract(w/1.7)-.5-(vec2(bh(id),bh(id+7.))-.5)*.7;float r=.025+.10*bh(id+3.)*bh(id+5.),s=smoothstep(r,r*.72,length(q*vec2(1.,.8+.5*bh(id+9.)))+.05*(d-.5))*step(.62,bh(id+1.));c*=1.-.34*s*nr;
+  // well kept: no spills, gum, cracks or grime, only the soft shade where the walk meets a wall
+  if(up>.8&&h<.45&&bGn.y>0.){
    float oc=clamp(dot(blkE(bP+vec3(0.,.45,0.),vec3(0.,1.,0.)),vec3(.33))/.40,0.,1.);c*=mix(.72,1.,smoothstep(.25,.9,oc));}
   else if(up<.75){float along=dot(bP,normalize(vec3(-bGn.z,0.,bGn.x)+vec3(1e-4,0.,0.))),a=texture2D(bN,vec2(along,bP.y)/5.7).r,sp=exp(-max(h,0.)*2.6)*smoothstep(.15,.7,a+.25),run=smoothstep(.52,.86,texture2D(bN,vec2(along/1.3,bP.y/21.)).g+.12*a)*smoothstep(.3,2.5,h);
-   c=mix(c,vec3(.30,.255,.195)*(.5+dot(c,vec3(.6))),sp*.55);
+   c=mix(c,vec3(.30,.255,.195)*(.5+dot(c,vec3(.6))),sp*.10);
    #ifndef CLOTH
-   c*=1.-.13*run;
+   c*=1.-.025*run;
    #endif
-   c*=.90+.20*a;{float dk=1.-smoothstep(.0,.07,dot(c,vec3(.33)));c*=1.+2.1*dk;c+=vec3(.0075,.0065,.0055)*a*dk;}}
-  else if(bGn.y>0.)c=mix(c,vec3(.42,.38,.31),.10*smoothstep(.35,.7,texture2D(bN,bP.xz/2.3).r));
+   c*=.97+.06*a;{float dk=1.-smoothstep(.0,.07,dot(c,vec3(.33)));c*=1.+2.1*dk;c+=vec3(.0075,.0065,.0055)*a*dk;}}
+  else if(bGn.y>0.)c=mix(c,vec3(.42,.38,.31),.03*smoothstep(.35,.7,texture2D(bN,bP.xz/2.3).r));
   diffuseColor.rgb=mix(diffuseColor.rgb,c,bW);}
  #endif`,ROUGH=`
  #ifndef CLEAN
