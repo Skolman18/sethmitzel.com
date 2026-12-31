@@ -52,7 +52,7 @@
 | [T-051](.tasks/T-051.md) | Sibley Bay — photorealism pilot at the harbor plaza | advanced | 76b3d55e5ce5 · 2026-12-31T18:14Z · file check passed (15 files), sibley bay build passed |
 | [T-052](.tasks/T-052.md) | Sibley Bay gun mode hits and Honey Badger game model | advanced | f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed |
 | [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
-| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed |
+| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | f6233af470c1 · 2026-12-31T18:27Z · file check passed (10 files), sibley bay build passed |
 
 ## In progress
 
