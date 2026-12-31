@@ -24,7 +24,7 @@ export const LINES={
  kelly:[3.8,[[746,-1449],[746,-1200],[743,-1170],[733,-1120],[722,-1061]]],
  court:[3.8,[[746,-1201],[856,-1202]]],
  sheehan:[3.8,[[1209,-1076],[1120,-1077],[1060,-1075],[1000,-1070],[955,-1063],[910,-1058.5],[860,-1058],[722,-1061],[660,-1061],[596,-1063]]],
- ave48:[4.6,[[1209,-866],[44,-866]]]};
+ ave48:[4.6,[[1209,-866],[-135,-866]]]};
 export const TURN=[[856,-1202,8.6],[499,-1281,8.6],[597,-1063,7.5]];
 const CITY=['nina','west','leighton','stacy'],RURAL=['glenwood','ashlee','daniel','lane','kelly','court','sheehan'];
 const inP=(x,z,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>z)!==(P[j][1]>z)&&x<(P[j][0]-P[i][0])*(z-P[i][1])/(P[j][1]-P[i][1])+P[i][0])r=!r;return r};
@@ -33,7 +33,7 @@ const near=(P,x,z)=>{let m=1e18,b;for(let i=1;i<P.length;i++){const a=P[i-1],c=P
 const climb=(x,y)=>x>=1184?MY+.07:x>1154?y+(MY+.07-y)*(x-1154)/30:y;export const roadY=(n,x,z)=>n==='ave48'?climb(x,AY):RURAL.includes(n)?climb(x,level(Math.min(x,1165),z)+.02):MY+.05;
 const strip48=(x,z)=>x>40&&x<1185.4&&z>=-884&&z<-856;
 // height of the ground here, or undefined outside these areas
-export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<40||x>1186||z<-2484||z>-840)return;if(z<-1689&&inP(x,z,MEADOW))return MY;
+export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<-136||x>1186||z<-2484||z>-840||x<40&&z<-884)return;if(z<-1689&&inP(x,z,MEADOW))return MY;
  // the streets themselves. The ground beside them is the survey's (bay-northwest)
  const s=z>-884;if(!s&&!inP(x,z,WILDW))return;let h;for(const n of z>-900?['ave48']:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(q[2]<w+.7)h=Math.max(h??-9,roadY(n,q[0],q[1])+.02);else if(s&&x>1092&&q[2]<w+6)h=roadY(n,q[0],q[1])-Math.max(0,q[2]-w-.8)*.5}for(const t of TURN)if(Math.hypot(x-t[0],z-t[1])<t[2])h=Math.max(h??-9,level(t[0],t[1])+.08);return h};
 // the closest of these streets, for the ground to meet: metres to its middle, height, half its width, and the spot

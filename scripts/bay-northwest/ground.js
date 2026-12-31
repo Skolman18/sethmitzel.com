@@ -6,9 +6,10 @@ import {sink} from '../bay-junction/crossing.js';
 import L from '../billionaire-places/bay2/layout.json';
 export const {b:HOMES,d:DRIVES,pond:POOL}=S;
 // up to the verge of Washington, which begins at 1185
-export const REG=S.reg.map(([x,z])=>[x===1184?1185.8:x,z]);
-const {x0,z0,s,nx,nz}=S,smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t)),mix=(a,b,t)=>a+(b-a)*t;
-const raw=(()=>{const b=atob(S.g),o=new Int16Array(nx*nz),at=i=>b.charCodeAt(i);for(let i=0,k=0,p=0;i<o.length;i++){const d=at(k++);if(d===128){p=(at(k)|at(k+1)<<8)<<16>>16;k+=2}else p+=d>127?d-256:d;o[i]=p}return o})();
+export const REG=S.reg.map(([x,z])=>[x===1184?1185.8:x===44?-133:x,z]);
+// 60 columns more to the west, where 48th goes on past the survey: they repeat its first column
+const W=60,{z0,s,nz}=S,x0=S.x0-W*S.s,nx=S.nx+W,smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t)),mix=(a,b,t)=>a+(b-a)*t;
+const raw=(()=>{const b=atob(S.g),n=S.nx,o=new Int16Array(n*nz),at=i=>b.charCodeAt(i);for(let i=0,k=0,p=0;i<o.length;i++){const d=at(k++);if(d===128){p=(at(k)|at(k+1)<<8)<<16>>16;k+=2}else p+=d>127?d-256:d;o[i]=p}const q=new Int16Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)q[j*nx+i]=o[j*n+Math.max(0,i-W)];return q})();
 const inP=(x,z,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
 // the bay's own raised ground, south of the ditch, and its two streets that cross it. How far off, less than 0 inside
 const SITE=L.site,EDGE=SITE.map((a,i)=>[a,SITE[(i+1)%SITE.length]]).filter(([a,b])=>Math.min(a[1],b[1])<-815);
@@ -58,4 +59,4 @@ export const skip=(x,z)=>inP(x,z,POOL)||z>-862;
 // open water, so that nobody walks on it
 export const wet=(x,z)=>x<430&&z<-1570&&inP(x,z,POOL);
 // where each bay street crosses the ditch there is a pipe under it: [x, z, how it lies]
-export const PIPES=(()=>{const o=[];let was=false;for(let x=46;x<1090;x++){const i=inP(x,-850,SITE);if(i!==was)o.push([x,-850,i?-1:1]);was=i}return o})();
+export const PIPES=(()=>{const o=[];let was=false;for(let x=-130;x<1090;x++){const i=inP(x,-850,SITE);if(i!==was)o.push([x,-850,i?-1:1]);was=i}return o})();
