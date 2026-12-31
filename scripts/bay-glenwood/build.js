@@ -5,6 +5,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as E from './ground.js';
 import * as NW from '../bay-northwest/ground.js';
 import * as SB from '../bay-southbay/ground.js';
+import * as NB from '../bay-north/ground.js';
+import {buildStreet} from '../bay-north/street.js';
+import {buildTown} from '../bay-north/town.js';
 import {buildShore} from '../bay-southbay/shore.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
@@ -15,6 +18,7 @@ const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x
 const ONE=[1,1,1],SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
 export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
 export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
+export const buildNorth=o=>{buildStreet(o);buildTown(o);return buildArea({...NB,id:3},o)};
 export const buildSouthbay=o=>{buildShore(o);return buildArea({...SB,id:2},o)};
 function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone},{std,M,tint,house,block,roads,small}){
  const mesh=(g,m,par)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;par.add(o);return o},geo=(v,u,ix,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};

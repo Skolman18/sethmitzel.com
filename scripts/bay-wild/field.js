@@ -2,8 +2,9 @@
 import * as E from '../bay-glenwood/ground.js';
 import * as NW from '../bay-northwest/ground.js';
 import * as SB from '../bay-southbay/ground.js';
+import * as NB from '../bay-north/ground.js';
 import {sink} from '../bay-junction/crossing.js';
-const DRY=[()=>0,()=>0,()=>0],ROAD=[()=>null,()=>null,()=>null],AREA=[NW,E,SB],which=(x,z)=>x>=1204?1:NW.inside(x,z)?0:SB.inside(x,z)?2:0;
+const DRY=[()=>0,()=>0,()=>0,()=>0],ROAD=[()=>null,()=>null,()=>null,()=>null],AREA=[NW,E,SB,NB],which=(x,z)=>NB.inside(x,z)?3:x>=1204?1:NW.inside(x,z)?0:SB.inside(x,z)?2:0;
 export const setField=(i,d,r)=>{DRY[i]=d;ROAD[i]=r};
 export const tri=(x,z)=>AREA[which(x,z)].tri(x,z);
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));

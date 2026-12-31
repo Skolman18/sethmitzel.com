@@ -9,6 +9,7 @@ import {buildBlocks,onBlock,blockSolid} from './blocks.js';
 import {buildMeadows} from './meadows.js';
 import {drawn as nwDrawn} from '../../bay-northwest/ground.js';
 import {buildAround} from './around.js';
+import {buildCircle,APRON} from '../../bay-north/circle.js';
 // The real walk along Washington Street: a narrow worn asphalt path set back from the road, old cottonwoods in full leaf, summer grass, a rail fence, spruces and power lines
 // traced from the aerial, south to north: [x, z]
 const W=[[1204.8,-784],[1203.4,-845],[1198,-888],[1197.8,-917],[1199.2,-953],[1198.8,-1030],[1198.6,-1111],[1198.6,-1205],[1198.2,-1330],[1198.6,-1371],[1200.4,-1459],[1199,-1530],[1199.3,-1563],[1198.8,-1607],[1195.8,-1632],[1194.2,-1660],[1194.3,-1766],[1198.8,-1781],[1199.3,-1797],[1195.2,-1815],[1194,-1835],[1194.1,-2121],[1200.6,-2138],[1200.4,-2155],[1195,-2168],[1194.1,-2182],[1194.1,-2436]];
@@ -49,12 +50,12 @@ export function buildTrail(K,root){
  {const g=[];for(let z=-606;z>RN+4;z-=12)if(!noX(z))for(const o of[-1,1]){const p=new T.PlaneGeometry(.12,3);p.rotateX(-Math.PI/2);p.translate(roadX(z)+o*(roadW(z)-.3)/2,roadY(z)+.015,z);g.push(p)}mesh(mergeGeometries(g),wh)}
  // the roundabout at Burleigh, where the four lanes start: two circling lanes, a concrete apron and a planted island
  {const[x,z,r1,r0,y]=RB,ring=(m,a,b,h,t0=0,t1=6.2832,n=72)=>{const g=new T.RingGeometry(a,b,n,1,t0,t1-t0).rotateX(-Math.PI/2),u=g.attributes.uv,q=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,(q.getX(i)+x)/5,(q.getZ(i)+z)/5);g.translate(x,h,z);return mesh(g,m)},cn=std('#c9c5b9',{roughness:1,side:2,name:'conc'});
-  ring(M.road,r0+1.6,r1,y+.03);ring(cn,r0,r0+1.6,y+.09);ring(cn,r0-.35,r0,y+.2);ring(M.green,0,r0-.35,y+.19);
-  for(let i=0;i<30;i++)ring(wh,17.6,17.74,y+.045,i*.2094,i*.2094+.1,4);ring(ye,r0+1.75,r0+1.88,y+.045);
+  ring(M.road,r0+APRON,r1,y+.03);buildCircle({std,cv,G});
+  for(let i=0;i<30;i++)ring(wh,18.6,18.74,y+.045,i*.2094,i*.2094+.1,4);ring(ye,r0+APRON+.4,r0+APRON+.53,y+.045);
   // curb between the four streets. Angles run from east through north
   for(const[a,b]of[[.24,1.33],[1.81,2.9],[3.38,4.36],[5.06,6.04]]){ring(cn,r1,r1+.7,y+.05,a,b,18);ring(wh,r1-.35,r1-.23,y+.045,a,b,18)}
-  const st=std('#a79c88',{roughness:1,name:'ledge'});for(let i=0;i<9;i++){const a=i*.7+.2,q=rr(1.2,2.6);mesh(new T.DodecahedronGeometry(rr(.45,.85),0).scale(1.3,.7,1).rotateY(a).translate(x+Math.cos(a)*q,y+.45,z+Math.sin(a)*q),st,G,1)}
-  const pl=[];for(let i=0;i<34;i++){const a=i*2.4,q=3.4+Math.sqrt(i/34)*5.2;pl.push([x+Math.cos(a)*q,y+.15,z+Math.sin(a)*q,R()*6,rr(.4,.75)])}plant('shrub',pl,G);plant('ash',[[x,y+.1,z,1,1.15]],G)}
+  const st=std('#a79c88',{roughness:1,name:'ledge'});for(let i=0;i<9;i++){const a=i*.7+.2,q=rr(1.2,2.6);rr(.45,.85)}
+  const pl=[];for(let i=0;i<34;i++){const a=i*2.4,q=3.4+Math.sqrt(i/34)*5.2;pl.push([x+Math.cos(a)*q,y+.15,z+Math.sin(a)*q,R()*6,rr(.4,.75)])}}
  // side streets cross the path and drop off the far edge
  for(const[z,w,e,h]of SIDE)for(const[on,d]of[[w,-1],[e,1]])if(on&&z!==-866){const far=d<0?(z<-1560?1182:westX(z)-1):(z<-1664?1224:eastX(z)),x0=roadX(z)+d*(roadW(z)-.2),g=new T.PlaneGeometry(Math.abs(far-x0),h*2);g.rotateX(-Math.PI/2);g.translate((far+x0)/2,Y+.07,z);const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5,p.getZ(i)/5);mesh(g,M.road);if(d>0&&z< -1664)continue;const L=30,dy=2.2,l=Math.hypot(L,dy),r=new T.PlaneGeometry(l,h*2);r.rotateX(-Math.PI/2);r.rotateZ(-d*Math.atan2(dy,L));r.translate(far+d*L/2,Y+.07-dy/2,z);mesh(r,M.road)}
  const inst=(g,m,L,p=G,sh=1)=>{if(!L.length)return;const o=new T.InstancedMesh(g,m,L.length),d=new T.Object3D();L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(a[5]||0,a[3]||0,a[6]||0);d.scale.setScalar(a[4]||1);d.updateMatrix();o.setMatrixAt(i,d.matrix);if(a[7])o.setColorAt(i,new T.Color(a[7]))});o.castShadow=!!sh;o.receiveShadow=true;if(g.userData.lo)Object.assign(o.userData,{lo:g.userData.lo,cell:120,hi:30,air:9e9,far:640});p.add(o);o.computeBoundingSphere()};

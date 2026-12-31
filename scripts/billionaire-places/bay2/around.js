@@ -9,17 +9,20 @@ import D from './around.json';
 import * as EA from '../../bay-glenwood/ground.js';
 import * as NW from '../../bay-northwest/ground.js';
 import * as SB from '../../bay-southbay/ground.js';
-import {buildGlenwood,buildNorthwest,buildSouthbay} from '../../bay-glenwood/build.js';
+import * as NB from '../../bay-north/ground.js';
+import NR from '../../bay-north/roads.json';
+import {buildGlenwood,buildNorthwest,buildSouthbay,buildNorth} from '../../bay-glenwood/build.js';
 import {strewn} from '../../bay-wild/leaves.js';
 import {RB,roadX,roadW,roadY as washY} from './road.js';
 // Everything else around Sibley Bay and Paradise Valley. Building outlines come from Microsoft's open building footprints (ODbL), street lines from
 // the U.S. Census Bureau and ground heights from the U.S. Geological Survey. House styles and colors are guesses. The ground between is Google's own model.
-// the three surveyed areas: east of Washington, west of it, and the lake neighborhood beyond
-const REAL=[...EA.HOMES,...NW.HOMES,...SB.HOMES],side=(x,z)=>x>=1204?EA:NW.inside(x,z)||!SB.inside(x,z)?NW:SB,tri=(x,z)=>side(x,z).tri(x,z),heightAt=(x,z)=>side(x,z).heightAt(x,z),surveyedLot=(x,z)=>side(x,z).inside(x,z);
+// the surveyed areas: east of Washington, west of it, the lake neighborhood beyond, and Washington north of the roundabout
+const REAL=[...EA.HOMES,...NW.HOMES,...SB.HOMES,...NB.HOMES],side=(x,z)=>NB.inside(x,z)?NB:x>=1204?EA:NW.inside(x,z)||!SB.inside(x,z)?NW:SB,tri=(x,z)=>side(x,z).tri(x,z),heightAt=(x,z)=>side(x,z).heightAt(x,z),surveyedLot=(x,z)=>side(x,z).inside(x,z);
 // a country street the Census lines left out
 D.r.push({n:'',p:[[-139,-1262,35],[-139,-1156,35],[-140,-1000,35],[-140,-866,37]]});
 // and the pieces missing from one loop
 for(const p of[[[460,-1952,66],[482,-1975,66],[505,-1999,66],[526,-2021,66]],[[504,-2058,61],[514,-2058,62]],[[421,-1964,62],[422,-1969,62]]])D.r.push({n:'Poseidon Loop',p});
+for(const[n,p]of NR)D.r.push({n,p});D.r.find(r=>r.n==='S Washington St').p.unshift([1219.5,-3484,49],[1218.6,-3400,49],[1218,-3277,50],[1218,-3225,49]);
 const ART=new Set(['W Burleigh Ave','E Burleigh Ave','48th Ave S','48th Ave SW','S 12th St','S Washington St']);
 const near=(P,x,z)=>{let m=1e18,b;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),X=a[0]+dx*t,Z=a[1]+dz*t,d=(X-x)**2+(Z-z)**2;if(d<m){m=d;b=[X,Z,a[2]+(c[2]-a[2])*t]}}b.push(Math.sqrt(m));return b};
 // streets, with a point every few metres and heights eased into the streets that were already built
@@ -27,10 +30,10 @@ export const ROADS=D.r.map(r=>{if(r.n==='S Washington St')r.p=r.p.filter(p=>p[1]
  // smooth out bumps in the survey
  for(let q=0;q<3;q++)for(let i=1;i<P.length-1;i++)P[i][2]=(P[i-1][2]+2*P[i][2]+P[i+1][2])/4;
  // where the ground is surveyed the street lies on it
- if(!ART.has(r.n)){for(const p of P)if(SB.base(p[0],p[1])!==undefined&&!NW.inside(p[0],p[1]))p[2]=SB.level(p[0],p[1])+.05;for(let q=0;q<2;q++)for(let i=1;i<P.length-1;i++)P[i][2]=(P[i-1][2]+2*P[i][2]+P[i+1][2])/4}
+ const main=r.n==='S Washington St';if(main||!ART.has(r.n)){for(const p of P)if(NB.base(p[0],p[1])!==undefined)p[2]=NB.level(p[0],p[1])+.05;else if(!main&&SB.base(p[0],p[1])!==undefined&&!NW.inside(p[0],p[1]))p[2]=SB.level(p[0],p[1])+.05;for(let q=0;q<2;q++)for(let i=1;i<P.length-1;i++)P[i][2]=(P[i-1][2]+2*P[i][2]+P[i+1][2])/4}
  for(const p of P){let m=45,h=0;for(const n in LINES){const q=near(LINES[n][1].map(a=>[a[0],a[1],0]),p[0],p[1]);if(q[3]<m){m=q[3];h=roadY(n,q[0],q[1])}}if(m<45)p[2]=h+(p[2]-h)*Math.max(0,m-6)/39;if(p[0]>1186&&p[0]<1280&&p[1]>-2440)p[2]=5.17+(p[2]-5.17)*Math.min(1,Math.max(0,(p[0]-1238)/40));const s=southHeight(p[0],p[1]);if(s!=null)p[2]=Math.max(p[2],s+.07)}
  if(r.n==='48th Ave S')tieEast(P);
- const zs=P.reduce((a,p)=>a+p[1],0)/P.length,xs=P.reduce((a,p)=>a+p[0],0)/P.length,art=ART.has(r.n),town=!art&&(zs<-2480||(zs<-1690&&xs<800));return{n:r.n,P,art,town,w:art?4.6:town?5:3.8}});
+ const zs=P.reduce((a,p)=>a+p[1],0)/P.length,xs=P.reduce((a,p)=>a+p[0],0)/P.length,art=ART.has(r.n),town=!art&&(zs<-2480||(zs<-1690&&xs<800));return{n:r.n,P,art,town,city:main,w:art?4.6:town?5:3.8}});
 // Streets that share a survey node must meet at the same elevation, including
 // the shoulders. Ease the approach over the last few metres of each leg.
 const links=new Map()
@@ -56,13 +59,13 @@ for(const r of ROADS){
 // (C0 keeps the outlines the survey replaced, only so that the dice further on fall as they always have)
 const S=48,C=new Map(),C0=new Map(),key=(a,b)=>a*4096+b;let book=C;const push=(x0,x1,z0,z1,o)=>{for(let a=Math.floor(x0/S);a<=Math.floor(x1/S);a++)for(let b=Math.floor(z0/S);b<=Math.floor(z1/S);b++){const k=key(a,b);book.has(k)?book.get(k).push(o):book.set(k,[o])}},cell=(x,z)=>C.get(key(Math.floor(x/S),Math.floor(z/S)))||[];
 const YARD=r=>r.town?46:r.art?22:52,lane=(a,b,w,k,r)=>{const e=k===0?YARD(r)+2:w+8;push(Math.min(a[0],b[0])-e,Math.max(a[0],b[0])+e,Math.min(a[1],b[1])-e,Math.max(a[1],b[1])+e,{k,a,b,w,r})};
-for(const r of ROADS)for(let i=1;i<r.P.length;i++)lane(r.P[i-1],r.P[i],r.w,0,r);
+for(const r of ROADS)for(let i=1;i<r.P.length;i++)lane(r.P[i-1],r.P[i],r.city?NB.half((r.P[i-1][1]+r.P[i][1])/2):r.w,0,r);
 const nearestRoad=(x,z)=>{let m=150,o=null;for(const r of ROADS){const q=near(r.P,x,z);if(q[3]<m){m=q[3];o={x:q[0],z:q[1],h:q[2],d:q[3],r}}}for(const n in LINES){const q=near(LINES[n][1].map(a=>[a[0],a[1],0]),x,z);if(q[3]<m){m=q[3];o={x:q[0],z:q[1],h:roadY(n,q[0],q[1]),d:q[3],r:{w:LINES[n][0],town:LINES[n][0]>5}}}}return o};
 const along=(o,x,z)=>{const{a,b}=o,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return[Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z),a[2]+(b[2]-a[2])*t]};
 const built=(x,z)=>southHeight(x,z)!=null||(x>1186&&x<1240&&z>-2440)||(x>1226&&x<2412&&z>-2463&&z<-1240);
 // front yards along the town streets, level with the street and eased together at corners
 // the closest street: metres to its middle, height there, half its width, and the spot
-const street=(x,z)=>{let m=1e9,b=null;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<m){m=q[0];const{a,b:e}=o,dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));b=[m,q[1],o.w,a[0]+dx*t,a[1]+dz*t]}}return b};
+const street=(x,z)=>{let m=1e9,b=null;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<m){m=q[0];const{a,b:e}=o,dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));b=[m,q[1],o.w,a[0]+dx*t,a[1]+dz*t,o.r.city]}}return b};
 const yard=(x,z)=>surveyedLot(x,z)?tri(x,z):yard0(x,z);
 const yard0=(x,z)=>{let s=0,h=0;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<YARD(o.r)){const w=1/(q[0]*q[0]+3)**2;s+=w;h+=w*q[1]}}if(!s||built(x,z))return;
  if(x>1240&&x<1266&&z>-861.4)return Math.min(h/s,Math.max(2.8,5.14-.039*(z+861.4)));
@@ -70,7 +73,7 @@ const yard0=(x,z)=>{let s=0,h=0;for(const o of cell(x,z))if(o.k===0){const q=alo
  if(x>1255&&x<1316&&z>-861.4&&z<-840){const t=(v,a,b)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};return h/s+(3.09-h/s)*t(z,-860,-849.5)*t(x,1255,1264)}
  return h/s};
 EA.shape(street,yard0);
-const west=(x,z)=>{const a=street(x,z),b=westLane(x,z);return a&&a[0]-a[2]<b[0]-b[2]?a:b};NW.shape(west,(x,z)=>SB.base(x,z)??yard0(x,z));SB.shape(west,NW.tri,flatAt,MEADOW);
+const west=(x,z)=>{const a=street(x,z),b=westLane(x,z);return a&&a[0]-a[2]<b[0]-b[2]?a:b};NW.shape(west,(x,z)=>SB.base(x,z)??yard0(x,z));SB.shape(west,NW.tri,flatAt,MEADOW);NB.shape(street,yard0);
 const hash=(x,z)=>{let h=(Math.round(x)*374761393+Math.round(z)*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 // each outline becomes a home, a shed, a shop or a larger building, turned so the front faces its street
 const ALL=D.b.map(([x,z,w,d,deg,area,h10])=>{const a=deg*Math.PI/180,q=nearestRoad(x,z),h=yard(x,z)??h10/10,f=[[Math.cos(a),Math.sin(a),d,w],[-Math.cos(a),-Math.sin(a),d,w],[-Math.sin(a),Math.cos(a),w,d],[Math.sin(a),-Math.cos(a),w,d]];let b=f[2],m=-9;if(q)for(const g of f){const s=g[0]*(q.x-x)+g[1]*(q.z-z)+(area<90||area>430?0:0);if(s>m){m=s;b=g}}
@@ -100,11 +103,11 @@ const inside=(o,x,z,p)=>{const X=x-o.b.x,Z=z-o.b.z;return Math.abs(X*o.c-Z*o.s)<
 export const height=(x,z)=>{const k=SB.deck(x,z);if(k)return k;const q=Math.hypot(x-RB[0],z-RB[1]);if(q<RB[2])return RB[4]+(q<RB[3]?.2:.03);if(z<-2340&&z>-2456&&Math.abs(x-roadX(z))<roadW(z)+.4)return washY(z);let m=1e9,h;for(const o of cell(x,z))if(o.k!==1){const q=along(o,x,z),e=q[0]-(o.k?3:o.w+(o.r.town?4:.8));if(e<=0){const s=q[0]+(o.k?9:0);if(s<m){m=s;h=q[1]+(o.k?.04:.05)}}}return h??(surveyedLot(x,z)?heightAt(x,z):yard(x,z))};
 const NEAR=[[5,0],[-5,0],[0,5],[0,-5],[0,9],[0,-9]];
 // how low to press Google's ground so it stays under the new streets, driveways and homes
-export const field=(x,z)=>{if(NW.drawn(x,z)){let y=NW.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,NW.tri(x+a,z+b));return y-(z>-884?1.1:.5)} // under the lowest ground close by, so the photo never bridges a ditch
+export const field=(x,z)=>{if(NB.drawn(x,z)&&NB.drawn(x-14,z)&&NB.drawn(x+14,z)&&NB.drawn(x,z-14)&&NB.drawn(x,z+14))return -5;if(NB.inside(x,z))return NB.tri(x,z)-.6;if(NW.drawn(x,z)){let y=NW.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,NW.tri(x+a,z+b));return y-(z>-884?1.1:.5)} // under the lowest ground close by, so the photo never bridges a ditch
  if(SB.drawn(x,z)){if(SB.drawn(x-14,z)&&SB.drawn(x+14,z)&&SB.drawn(x,z-14)&&SB.drawn(x,z+14))return -5;let y=SB.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,SB.tri(x+a*1.4,z+b*1.4));return y-.6}
  if(Math.hypot(x-RB[0],z-RB[1])<RB[2]+3)return RB[4]-.4;if(z<-2340&&z>-2456&&Math.abs(x-roadX(z))<roadW(z)+1.6)return washY(z)-.35;let r=null,m=1e9,p=null,d=null;for(const o of cell(x,z)){if(o.k===1){if(inside(o,x,z,2.4))p=o.b.h-.3}else{const q=along(o,x,z);if(!o.k){if(q[0]<o.w+(o.r.town?4.8:1.8)&&q[0]<m){m=q[0];r=q[1]-.3}}else if(q[0]<4)d=q[1]-.25}}return r??p??d??(y=>y==null?null:y-.4)(yard(x,z))};
-export const solid=(x,z)=>{for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,.35))return true;return false};
-export const roofAt=(x,z)=>{for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,2))return o.b.h+(o.b.k==='shed'?5:11);return 0};
+export const solid=(x,z)=>{if(NB.solid(x,z))return true;for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,.35))return true;return false};
+export const roofAt=(x,z)=>{const t=NB.roofAt(x,z);if(t)return t;for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,2))return o.b.h+(o.b.k==='shed'?5:11);return 0};
 export const nameAt=(x,z)=>{let m=16,n='';for(const o of cell(x,z))if(!o.k){const q=along(o,x,z)[0];if(q<m){m=q;n=o.r.n}}return n&&n.replace(/ Dr$/,' Drive').replace(/ Ln$/,' Lane').replace(/^48th Ave S$/,'48th Avenue South').replace(/ SW$/,' Southwest').replace(/ Loop$/,' Loop').replace(/ St$/,' Street').replace(/ Ave$/,' Avenue').replace(/ Rd$/,' Road').replace(/ Ci?r$/,' Circle').replace(/ Pl$/,' Place').replace(/^W /,'West ').replace(/^E /,'East ').replace(/^S /,'South ')};
 export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G}){
  const asph=std('#fff',{map:M.tan.map,roughness:1,side:2,name:'asph'}),conc=std('#cbc7bb',{roughness:1,side:2,name:'walk'}),curb=std('#bdb8ab',{roughness:1,side:2,name:'curbside'}),wht=std('#e2dfd2',{roughness:1,side:2,name:'paint'}),yel=std('#c9973a',{roughness:1,side:2,name:'paint'});
@@ -113,7 +116,7 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
  const rib=(g,P,a,b,y,skip,yb=y,full=P,start=0)=>{let ok=false,D0=0;P.forEach((p,i)=>{if(i)D0+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);if(skip&&skip[i]){ok=false;return}const s=full[Math.max(0,start+i-1)],e=full[Math.min(full.length-1,start+i+1)],l=Math.hypot(e[0]-s[0],e[1]-s[1])||1,nx=-(e[1]-s[1])/l,nz=(e[0]-s[0])/l,k=g.v.length/3;for(const[o,h]of[[a,y],[b,yb]]){const x=p[0]+nx*o,z=p[1]+nz*o;g.v.push(x,p[2]+h,z);g.u.push(o,D0)}if(ok)g.i.push(k-2,k-1,k,k,k-1,k+1);ok=true})};
  // split into blocks. On foot only the blocks around you are drawn, and only the closest cast shadows
  const A=420,GR=new Map(),block=(x,z)=>{const a=Math.floor(x/A),b=Math.floor(z/A),k=a+','+b;let g=GR.get(k);if(!g){g=new T.Group();g.userData={x:(a+.5)*A,z:(b+.5)*A,near:new T.Group(),mid:new T.Group()};g.add(g.userData.near,g.userData.mid);G.add(g);GR.set(k,g)}return g},Z=new Map(),zone=(x,z,n)=>{const g=block(x,z);if(!Z.has(g))Z.set(g,{});const q=Z.get(g);return q[n]=q[n]||geo()};
- for(const r of ROADS)for(let s=0;s<r.P.length-1;s+=40){const P=r.P.slice(s,s+41),[x,z]=P[0],sk=P.map(crossing(r)),strip=(g,p,a,b,y,skip,yb)=>rib(g,p,a,b,y,skip,yb,r.P,s);strip(zone(x,z,r.town?'asph':'road'),P,-r.w,r.w,.05);
+ for(const r of ROADS)if(!r.city)for(let s=0;s<r.P.length-1;s+=40){const P=r.P.slice(s,s+41),[x,z]=P[0],sk=P.map(crossing(r)),strip=(g,p,a,b,y,skip,yb)=>rib(g,p,a,b,y,skip,yb,r.P,s);strip(zone(x,z,r.town?'asph':'road'),P,-r.w,r.w,.05);
   if(r.town)for(const q of[-1,1]){for(const[a,b,u,v]of[[r.w-.42,r.w,.056,.052],[r.w,r.w+.05,.052,.18],[r.w+.05,r.w+.19,.18,.185],[r.w+.19,r.w+.6,.185,.06]])strip(zone(x,z,'curb'),P,q*a,q*b,u,sk,v);strip(zone(x,z,'conc'),P,q*(r.w+2.2),q*(r.w+3.7),.07,sk)}else for(const q of[-1,1])strip(zone(x,z,'dry'),P,q*r.w,q*(r.w+.9),.02,sk);
   if(r.art){for(const q of[-1,1])strip(zone(x,z,'wht'),P,q*(r.w-1.05),q*(r.w-.92),.08,sk);for(let i=0;i<P.length-1;i+=2)if(!sk[i]&&!sk[i+1]){const a=P[i],b=P[i+1],m=[a[0]+(b[0]-a[0])*.5,a[1]+(b[1]-a[1])*.5,a[2]+(b[2]-a[2])*.5];rib(zone(x,z,'yel'),[a,m],-.07,.07,.08)}}}
  for(const b of B)if(b.dr){const a=b.dr[0],c=b.dr[1],n=Math.max(1,Math.ceil(Math.hypot(a[0]-c[0],a[1]-c[1])/8)),P=[];for(let i=0;i<=n;i++)P.push([0,1,2].map(k=>a[k]+(c[k]-a[k])*i/n));rib(zone(b.x,b.z,'conc'),P,-2.9,2.9,.05)}
@@ -138,7 +141,7 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
  for(const b of B)if(b.dr&&b.e>.45){const a=b.dr[0],c=b.dr[1],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<9)continue;const t=5/l;small3(b.x,b.z).CR.push([a[0]+(c[0]-a[0])*t,a[2]+(c[2]-a[2])*t+.06,a[1]+(c[1]-a[1])*t,Math.atan2(c[0]-a[0],c[1]-a[1])+(b.e>.6?0:Math.PI),1,0,0,PT[b.e*71%7|0]])}
  const post=mergeGeometries([new T.CylinderGeometry(.07,.12,4.2,6).translate(0,2.1,0),new T.CylinderGeometry(.2,.1,.2,6).translate(0,4.25,0)]),lamp=mergeGeometries([new T.CylinderGeometry(.24,.17,.5,6).translate(0,4.6,0),new T.ConeGeometry(.24,.3,6).translate(0,5,0)]),dk=std('#2a2d31',{roughness:.7}),lt=std('#e9e6da',{roughness:.5});
  for(const[g,{T3,LP,CR}]of BY){const n=g.userData.near;plant('ash',T3.flat().map(a=>[a[0],a[1],a[2],a[3],a[4]*1.8]),n);inst(post,dk,LP,n,0);inst(lamp,lt,LP,n,0);cars(CR,n)}
- K.info.glenwood=buildGlenwood({std,M,tint:K.tint,house,block,roads:street,small});K.info.northwest=buildNorthwest({std,M,tint:K.tint,house,block,roads:west,small});K.info.southbay=buildSouthbay({std,M,tint:K.tint,house,block,roads:west,small});
+ K.info.glenwood=buildGlenwood({std,M,tint:K.tint,house,block,roads:street,small});K.info.northwest=buildNorthwest({std,M,tint:K.tint,house,block,roads:west,small});K.info.north=buildNorth({std,cv:K.cv,M,tint:K.tint,house,block,roads:street,small,P:ROADS.find(r=>r.city).P});K.info.southbay=buildSouthbay({std,M,tint:K.tint,house,block,roads:west,small});
  if(!small){const pick=A=>A.TREES.filter(t=>!t[3]&&t[2]>4&&A.inside(t[0],t[1])).map(t=>[t[0],t[1]]),L=pick(EA);for(const{T3}of BY.values())for(const a of T3.flat())L.push([a[0],a[2]]);strewn(L,street,block);strewn(pick(NW),(x,z)=>x<1150?west(x,z):null,block);strewn(pick(SB),west,block)}
  const cast=(g,v)=>{if(g.userData.cast===v)return;g.userData.cast=v;g.traverse(o=>{if(o.isMesh){if(o.userData.c===undefined)o.userData.c=o.castShadow;o.castShadow=v&&o.userData.c}})};
  // p: where you are on foot, or null from the air
