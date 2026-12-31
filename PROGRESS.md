@@ -37,7 +37,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-036](.tasks/T-036.md) | Sibley Bay cottonwood trial beside one waterfront home | advanced |  |
 
 ## Ready
 

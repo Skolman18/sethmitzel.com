@@ -6,7 +6,17 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-036 Sibley Bay cottonwood trial beside one waterfront home
+
+- Status: **paused** · level: advanced · owner: claude · branch: `task/T-036`
+- Files: `scripts/billionaire-places/bay2/look/plants.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `docs/trials/**`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-31T19:26Z · codex · paused (Seth-authorized lock coordination)**
+
+- Keep the entire two-tree draft and PR #143 intact. Narrow the broad live-folder reservation to the actual changed files (including its cache-version manifest and generated bundle). No code, images or existing commits changed; not approved for release.
+- On resuming, sync/rebuild against current main and check status before changing files.
 
 ## Next actionable task
 
