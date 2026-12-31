@@ -3,7 +3,6 @@ import * as T from 'three';
 import {onModels,carM,BOATS} from './bay2/look/models.js';
 import {boatGeo,boatM} from './bay2/docks.js';
 import {dropAt} from './bay2/split.js';
-import {someone} from './bay2/look/people.js';
 // The boat for walk mode. It floats anywhere there is open water; docks, posts, moored boats and rocks stop it.
 //   W.water = {wet:(x,z)=>bool, y: water level, bounds:[x0,x1,z0,z1]}
 // half width, half length, how fast, how nimble, where the driver stands (or sits) and what to call it
@@ -11,7 +10,7 @@ const KIND={boat:{w:1.25,l:3.4,top:1,turn:1,at:[.5,.27,.12],say:'runabout'},pont
 let TOP=47;const C=1; // metres per grid square
 export function makeBoat(W,root){
  const N=W.water,[X0,X1,Z0,Z1]=N.bounds,w=Math.ceil((X1-X0)/C),h=Math.ceil((Z1-Z0)/C),p=new T.Vector3();let boat=null,tip=null;
- const rig=(k,geo,mat,s=1)=>{const g=new T.Group(),t=new T.Group(),m=new T.Mesh(geo,mat),K=KIND[k];g.add(t);t.add(m);m.scale.setScalar(s);m.position.y=k==='boat'?0:k==='ski'?-.3:-.05;m.castShadow=m.receiveShadow=true;g.userData.move=1;g.visible=false;root.add(g);const d=someone('p4','#8f2f2b',K.sit?'idle3':'till').o;d.position.set(K.at[0]*s,K.at[1]*s+m.position.y,K.at[2]*s);t.add(d);return{kind:k,g,t,m,d,s,w:K.w*s,l:K.l*s}};
+ const rig=(k,geo,mat,s=1)=>{const g=new T.Group(),t=new T.Group(),m=new T.Mesh(geo,mat),K=KIND[k];g.add(t);t.add(m);m.scale.setScalar(s);m.position.y=k==='boat'?0:k==='ski'?-.3:-.05;m.castShadow=m.receiveShadow=true;g.userData.move=1;g.visible=false;root.add(g);const d=new T.Group();/* where whoever drives stands. walk.js puts him there */d.position.set(K.at[0]*s,K.at[1]*s+m.position.y,K.at[2]*s);t.add(d);return{kind:k,g,t,m,d,s,w:K.w*s,l:K.l*s}};
  const tinted=(M,col)=>{const g=M.boat.clone(),i=g.attributes.id,c=new Float32Array(g.attributes.color.array),k=new T.Color(col);for(let j=0;j<i.count;j++)if(i.getX(j)<.5)c.set([k.r,k.g,k.b],j*3);g.setAttribute('color',new T.BufferAttribute(c,3));return g};
  let own=null,me=null;const use=e=>{me=e;boat=e.g;tip=e.t;TOP=47*KIND[e.kind].top;boat.visible=e.d.visible=true};use(own=rig('boat',new T.BufferGeometry(),carM));boat.visible=false;
  let G=null,yaw=0,v=0,st=0,vx=0,vz=0,lift=0,roll=0,pit=0,t=0,has=false;
