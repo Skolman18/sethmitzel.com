@@ -1,3 +1,4 @@
+import {surveyed} from '../../bay-junction/crossing.js';
 import {cars} from './look/models.js';
 import {plant} from './look/plants.js';
 import * as T from 'three';
@@ -103,7 +104,7 @@ export function buildMeadows({K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush,sm
  wall(VINYL,1.7,'#efeeea');wall(RAIL,1.15,'#7a4a2e',1);
  // trees: young ones on the boulevards, tall cottonwoods and brush in the woods, spruces in the yards
  const T3=[[],[],[]],clear=(x,z,p)=>!solid(x,z)&&!HOMES.some(h=>Math.abs(h[0]-x)<p+9&&Math.abs(h[1]-z)<p+9)&&!BARNS.some(b=>Math.abs(b[0]-x)<b[2]/2+p&&Math.abs(b[1]-z)<b[3]/2+p)&&!Object.values(LINES).some(l=>near(l[1],x,z)[2]<l[0]+p),TC=['#ffffff','#d8f0c0','#c8e6b0','#fff0c0','#ffe2a0'];
- const add=(x,z,s)=>{const h=height(x,z);if(h==null)return;T3[R()*3|0].push([x,h-.06,z,R()*6.3,s,0,0,TC[R()*5|0]]);trunk(x,z,Math.max(.12,(.5*s)**2))};
+ const add=(x,z,s)=>{const h=height(x,z);if(h==null)return;const k=R()*3|0,a=R()*6.3,c=TC[R()*5|0];if(surveyed(x,z))return;T3[k].push([x,h-.06,z,a,s,0,0,c]);trunk(x,z,Math.max(.12,(.5*s)**2))};
  for(const h of place)if(h.z<-1690&&h.t!==4){const w=LINES[h.n][0]+1.4,s=Math.sin(h.ry),c=Math.cos(h.ry),u=(h.t===2?1:-1)*rr(5,8),q=h.d-w,x=h.x+u*c+q*s,z=h.z-u*s+q*c;if(!across(h.n,3)([x,z]))add(x,z,rr(.36,.5))}
  const woods=(x0,x1,z0,z1,n)=>{for(let i=0;i<n*(small?.5:1.5);i++){const x=rr(x0,x1),z=rr(z0,z1);if(clear(x,z,5.5))add(x,z,rr(.7,1.35))}};
  woods(860,1178,-1052,-892,120);woods(705,1178,-1195,-1085,95);woods(765,985,-1355,-1215,38);woods(905,1000,-1530,-1410,34);woods(1118,1178,-1520,-1465,20);woods(1020,1130,-1685,-1595,24);woods(705,835,-1650,-1560,20);woods(1112,1178,-1350,-1265,14);woods(935,1005,-2440,-2340,9);
