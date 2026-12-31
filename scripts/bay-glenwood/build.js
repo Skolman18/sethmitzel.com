@@ -4,6 +4,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,crop,sand,lift as liftOf} from './ground.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
+import {POSTS} from '../bay-jump/posts.js';
 import {setField,brush} from '../bay-wild/field.js';
 import {cars} from '../billionaire-places/bay2/look/models.js';
 const SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
@@ -63,7 +64,7 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
  /* trees where the survey found them */
  const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||x<1239||z>-862&&sand(x,z)>.5&&h<5||x>POND[0]&&x<POND[1]&&z>POND[2]&&z<POND[3]&&tri(x,z)<POND[4]+.05||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+(green&&z>-862?3.2:1.8)||offWay(x,z)<(green&&z>-862?2.2:.7))return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
  // brush in the wild parts of the pasture
- if(!small)for(const[x,z,a,k]of brush(1242,2390,-1720,-190)){if(TREES.some(t=>Math.abs(t[0]-x)<1.6&&Math.abs(t[1]-z)<1.6))continue;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});(TR.get(b).shrub??=[]).push([x,tri(x,z)-.1,z,a,k])}
+ if(!small)for(const[x,z,a,k]of brush(1242,2390,-1720,-190)){if(TREES.some(t=>Math.abs(t[0]-x)<1.6&&Math.abs(t[1]-z)<1.6))continue;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});(TR.get(b).shrub??=[]).push([x,tri(x,z)-.1,z,a,k]);POSTS.push({par:b.userData.near,x,y:tri(x,z)-.1,z,r:.62*k,h:1.2*k})}
  let n=0;for(const[b,L]of TR)for(const k in L){n+=L[k].length;plant(k,L[k],b.userData.near)}
  const park=(x,z,a,c)=>[x,tri(x,z)+.11,z,a,1,0,0,c],by=new Map();for(const a of[park(1301.5,-1022,.15,'#1f2327'),park(1319.5,-1042,3.1,'#e9e9e6'),park(1302.5,-953,.1,'#7d8388'),park(1338,-919.5,1.2,'#c9c4b6'),park(1427,-981,1.55,'#7f1d22'),park(1669,-1057,.8,'#22406b'),park(1678,-930,2.9,'#8d9398'),park(1441,-1346,.7,'#1f2327')]){const b=block(a[0],a[2]);by.has(b)?by.get(b).push(a):by.set(b,[a])}for(const[b,L]of by)cars(L,b.userData.near);
  return{trees:n,homes:HOMES.length}}
