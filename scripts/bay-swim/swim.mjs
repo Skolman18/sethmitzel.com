@@ -1,7 +1,7 @@
 // A person in deep water: how he floats, how he moves, and where his hands, feet and spine are.
 // Metres and seconds. y is the height of his feet if he were standing up straight. The pose is given in his own space:
 // x is his left, y up from his feet, z ahead of him.
-export const TALL=1.75, FLOAT=1.5, STAND=1.3;          // height that displaces water, how deep his feet hang when he floats, and where he can stand
+export const TALL=1.75, FLOAT=1.43, STAND=1.3;          // height that displaces water, how deep his feet hang when he floats, and where he can stand
 const TAU=Math.PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}, damp=(r,dt)=>1-Math.exp(-r*dt), mix=(a,b,t)=>a+(b-a)*t;
 
 export const makeSwim=()=>({vx:0,vz:0,vy:0,w:0,prone:0,ph:0,tread:0,deep:false,air:0,roll:0,power:0,pokes:[],drops:[],hit:0});
@@ -32,7 +32,7 @@ export function body(s,dt,speed,deep){
  const P=s.prone,calm=1-P,t=s.tread*TAU,c=s.ph*TAU;
  const lean=mix(.16+.05*Math.sin(t*2),1.30,P);                         // from upright to flat on the water
  const roll=P*.42*Math.sin(c-.5);s.roll=roll;
- const o=s.pose={lean,roll,hipY:mix(.93,1.33,P)+.012*calm*Math.sin(t*2),hipZ:mix(-.04,-.34,P),head:mix(-.10,-.82,P),turn:-roll*.75,hands:{},feet:{},pole:null};
+ const o=s.pose={lean,roll,hipY:mix(.93,1.31,P)+.012*calm*Math.sin(t*2),hipZ:mix(-.04,-.34,P),head:mix(-.10,-1.0,P),turn:-roll*.75,hands:{},feet:{},pole:null};
  for(const[k,x,off]of[['L',1,0],['R',-1,.5]]){
   const h=arm((s.ph+off)%1),a=t+off*TAU,w=[x*(.37+.13*Math.sin(a*1)),-.30+.05*Math.cos(2*a),.30+.07*Math.cos(a)];
   o.hands[k]=[mix(w[0],h[0]*x,P),mix(w[1],h[1],P),mix(w[2],h[2],P)];
