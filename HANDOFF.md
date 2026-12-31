@@ -9,8 +9,8 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 ### T-061 Sibley Bay: blackjack is played on the table with real cards
 
 - Status: **active** · level: advanced · owner: claude · branch: `task/T-061`
-- Files: `scripts/bay-boathouse/den.js`, `scripts/bay-boathouse/felt.js`, `scripts/bay-boathouse/cards.js`, `scripts/bay-boathouse/panel.js`, `scripts/bay-boathouse/cards/**`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`
-- Checks: not run on this work yet
+- Files: `scripts/bay-boathouse/den.js`, `scripts/bay-boathouse/felt.js`, `scripts/bay-boathouse/cards.js`, `scripts/bay-boathouse/panel.js`, `scripts/bay-boathouse/cards/**`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`, `scripts/bay-boathouse/denlight.js`, `scripts/bay-boathouse/tests/**`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/real/boathouse/deck.webp`, `billionaire-list/bay2/real/LICENSES.md`
+- Checks: 6c2b2f0a2003 · 2026-12-31T21:13Z · file check passed (16 files), sibley bay build passed
 - Review: none
 
 **Last entry: 2026-12-31T20:53Z · claude · active**
