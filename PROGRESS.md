@@ -50,12 +50,11 @@
 | [T-049](.tasks/T-049.md) | Sibley Bay — the farm pond and the ground east of the fence | advanced | d4a3cf6fa636 · 2026-12-31T16:09Z · file check passed (11 files), sibley bay build passed |
 | [T-052](.tasks/T-052.md) | Sibley Bay gun mode hits and Honey Badger game model | advanced | f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed |
 | [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
+| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed |
+None.
 
 ## Ready
 

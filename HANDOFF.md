@@ -6,16 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-054 Sibley Bay: still days, windy days and wakes you can ride back over
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-054`
-- Files: `scripts/bay-marine/**`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
-- Checks: 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-31T17:58Z · claude · active**
-
-Claimed.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
@@ -26,6 +17,21 @@ Claimed.
 Nothing.
 
 ## Recently completed
+
+### T-054 Sibley Bay: still days, windy days and wakes you can ride back over
+
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-054`
+- Files: `scripts/bay-marine/**`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
+- Checks: 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T18:23Z · claude · complete**
+
+- Done: Wind comes and goes: still water, then a breeze, each a minute or two. Fast boats throw a wake kept on a 187 m square that runs outward for 10+ seconds; hulls and moored boats rise and fall on it. Low keeps flat water. The files line grew to boat.js and index.html, which T-011 also claims; T-011 has no code and needs sync.
+- Still open: Real frame rate on the Mac and ThinkPad not measured. Shopping, fishing, cars and Reduce Motion not re-tested.
+- Test results: 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/sea.js, scripts/bay-marine/surface.js, scripts/bay-marine/swell.mjs, scripts/bay-marine/swell.test.mjs, scripts/bay-marine/wake.mjs, scripts/bay-marine/wake.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/boat.js
+- Next step: Seth looks at it, then push live.
 
 ### T-053 Sibley Bay: water that really rises and falls
 
@@ -57,18 +63,3 @@ Nothing.
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/badger.glb, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/gun/GAME.md, scripts/billionaire-places/gun/blender/badger.py, scripts/billionaire-places/gun/fx.js, scripts/billionaire-places/gun/hit.mjs, scripts/billionaire-places/gun/hit.test.mjs, scripts/billionaire-places/gun/hold.js, scripts/billionaire-places/gun/panic.js, scripts/billionaire-places/gun/sound.js, scripts/billionaire-places/shoot.js
 - Next step: Publish as requested and check live game.
 Claimed by codex.
-
-### T-040 48th and South Washington junction and roadside trees
-
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-040`
-- Files: `scripts/bay-junction/**`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/trail.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/real/LICENSES.md`, `scripts/billionaire-places/bay2/meadows.js`, `scripts/billionaire-places/traffic.js`
-- Checks: 4c1e71f2483e · 2026-12-31T14:08Z · file check passed (13 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-31T14:08Z · codex · complete**
-
-- Done: Merged v134 into v135. Rebuilt 48th across four-lane Washington, added stop controls and 89 lidar-derived trees. All 45 automated tests and four isolated drives passed.
-- Still open: Canopy peaks estimate tree positions. The widened road requires some offsets.
-- Test results: 4c1e71f2483e · 2026-12-31T14:08Z · file check passed (13 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, scripts/bay-junction/crossing.js, scripts/bay-junction/model.json, scripts/billionaire-places/bay2/around.js, scripts/billionaire-places/bay2/cfg.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/meadows.js, scripts/billionaire-places/bay2/trail.js, scripts/billionaire-places/traffic.js
-- Next step: Publish and verify the public build.
