@@ -6,7 +6,23 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-044 Sibley Bay — jumping
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-044`
+- Files: `scripts/bay-jump/**`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-044.md`
+- Checks: not run on this work yet
+- Review: none
+
+No log entry yet.
+
+### T-045 Sibley Bay — your own character drives the boat
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-045`
+- Files: `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-045.md`
+- Checks: 740b7090efec · 2026-12-31T09:41Z · file check passed (11 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
 
 ## Next actionable task
 

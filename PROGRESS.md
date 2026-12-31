@@ -44,7 +44,10 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced |  |
+| [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced | 740b7090efec · 2026-12-31T09:41Z · file check passed (11 files), sibley bay build passed |
 
 ## Ready
 
