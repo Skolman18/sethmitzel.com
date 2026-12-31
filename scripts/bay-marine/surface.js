@@ -1,6 +1,6 @@
 import {wash} from './wash.js';
 import {DU} from '../billionaire-places/bay2/look/daytime.js';
-import {seaAt,seaUniforms} from './sea.js';
+import {seaAt,seaUniforms,liftGLSL,river} from './sea.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
@@ -53,21 +53,38 @@ const BOTTOM=`vec3 bottom(vec2 w){
   vec3 g=mix(s*vec3(2.02,1.82,1.66)*(.80+.24*big+.12*e),a*vec3(1.35,1.24,1.15),.8*smoothstep(.62,.86,d*.62+big*.25+.2*e))*vec3(.46,.42,.37);
   return mix(g,g*vec3(.78,.95,.58),smoothstep(.55,.9,e+.2*d)*.35);}
 `;
-export function surface(m,bank){
+// of: this is the moving sheet around the player, and shares everything with the water it stands in for
+export function surface(m,bank,of){
+ if(of)m.defines={...m.defines,SHEET:1};
+ else if(!river.m){river.m=m;m.defines={...m.defines,BAY:1};river.twin=()=>{const keep=m.userData;m.userData={};const t=m.clone();m.userData=keep;delete t.defines.BAY;surface(t,bank,m);return t}}
  m.normalScale.set(.22,.22);
  m.envMapIntensity=.92;
  m.side=T.DoubleSide;
  m.forceSinglePass=true;
- const sky=m.userData.riverSky={value:null};
+ const sky=m.userData.riverSky=of?of.userData.riverSky:{value:null};
  // the bank's own gravel, handed over by look.js once it has loaded, so the bottom carries on from the shore stone for stone
- const shore=m.userData.shore={c:{value:null},s:{value:null},n:{value:null},on:{value:0}};
+ const patchAt=m.userData.patchAt={value:new T.Vector2()};
+ const shore=m.userData.shore=of?of.userData.shore:{c:{value:null},s:{value:null},n:{value:null},on:{value:0}};
  m.metalness=0;
  m.onBeforeCompile=shader=>{
    shader.uniforms.riverSky=sky;shader.uniforms.dimK=DU.dim;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
-   shader.uniforms.bankMap={value:bank};
-   shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=seaAt+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
+   shader.uniforms.bankMap={value:bank};shader.uniforms.patchAt=patchAt;
+   shader.vertexShader='varying vec2 bayXZ;uniform vec2 patchAt;\n#ifdef SHEET\n'+seaAt+liftGLSL+'#endif\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ bayXZ=position.xz;
+ #ifdef SHEET
+  bayXZ+=patchAt;vNormalMapUv=(normalMapTransform*vec3(bayXZ/26.,1.)).xy;transformed.y+=liftOf(bayXZ);
+ #endif`);
+   shader.fragmentShader=seaAt+liftGLSL+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
+     #if defined(SHEET)||defined(BAY)
+      {float here=liftNear(bayXZ);if(here>0.)here*=liftFree(bayXZ).r;
+      #ifdef SHEET
+       if(here<.02)discard;
+      #else
+       if(here>.03)discard;
+      #endif
+      }
+     #endif
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
      vec3 bankData=texture2D(bankMap,uvBank).rgb;
      float shelf=bankData.r;
@@ -96,6 +113,8 @@ export function surface(m,bank){
      // Waves from boats, docks and footsteps lean the surface the light comes back from.
      vec4 sea=seaAt(bayXZ);
      slope-=sea.xy*2.6;
+     // and so do the wind waves, everywhere there is room for them
+     if(liftAt.z>.5){float room=(1.-smoothstep(.2,.7,shelf))*(1.-smoothstep(70.,260.,length(vViewPosition)));if(room>0.)slope-=swell(bayXZ,liftAt.w).yz*2.6*room;}
      // Small rings running out from a swimmer, broken up by the ripples already there
      float stir=0.;vec2 swimTo=bayXZ-swimAt.xy;float swimD=length(swimTo);
      if(swimAt.z>.003&&swimD<7.){
@@ -142,6 +161,11 @@ export function surface(m,bank){
      foam=max(foam,.62*rockWash)*nearWater;
      if(stir>.01){float fizz=texture2D(normalMap,bayXZ*2.7-flow*3.1).y;foam=max(foam,.42*stir*smoothstep(.52,.80,.6*breakUp+.4*fizz+.15*chop.y));}
      foam=max(foam,.62*smoothstep(.1,.26,length(sea.xy))*smoothstep(.38,.66,breakUp+.15*chop.x));
+     // White water behind a boat: solid where it was just churned, then holes open in it until only threads are left
+     float froth=0.;
+     {float k=liftNear(bayXZ);if(k>0.){float b=k*texture2D(liftMap,(bayXZ-seaBox.xy)*seaBox.z/144.).b;
+      if(b>.01){float lace=texture2D(normalMap,bayXZ*.23+flow.yx*.6).x,fizz=texture2D(normalMap,bayXZ*.61-flow*.9).y,n=clamp(.5+(lace-.5)*1.5+(fizz-.5)*1.1+(breakUp-.5)*.35,0.,1.);
+       froth=smoothstep(1.-b,1.5-b,n)*smoothstep(0.,.22,b);foam=max(foam,froth);}}}
      // Near the shore you see down to the bottom: wet sand with stones in it, shifted by the slant of the view and bent by the waves,
      // and lost in the green a couple of metres down. Looking along the surface it still mirrors the sky.
      float thin=(1.-club)*(1.-home)*exp(-.62*depthM)*(1.-smoothstep(1.5,3.1,depthM));
@@ -171,7 +195,7 @@ export function surface(m,bank){
        vec3 through=exp(-vec3(4.4,3.0,4.9)*lapped/slant);
        diffuseColor.rgb=mix(diffuseColor.rgb,murkC*(1.-through)+floorC*through,home);
      }
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.67,.59),foam*.78);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.63,.67,.59),vec3(.80,.84,.82),froth),foam*mix(.78,.92,froth));
      diffuseColor.a=mix(diffuseColor.a,1.,foam*.78);
      roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);roughnessFactor=mix(roughnessFactor,.7,bare);normal=normalize(mix(normal,tbn*vec3(0.,0.,1.),bare));
     `)
@@ -190,5 +214,5 @@ export function surface(m,bank){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-132';
+ m.customProgramCacheKey=()=>'river-133';
 }
