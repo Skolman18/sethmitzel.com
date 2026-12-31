@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {fetchPic} from '../../pics.js';
 import {LITE,GFX} from '../../lite.js';
-import {DU,DAY,LAMPS} from './daytime.js';
+import {DU,LAMPS} from './daytime.js';
 import {makeBeds} from '../../../bay-pilot/beds.js';
 import {bakeNight} from '../../../bay-pilot/night.js';
-import {LAMPN,SKY,setRich} from '../../../bay-pilot/light.js';
+import {LAMPN} from '../../../bay-pilot/light.js';
 // One block, the harbor plaza around Beer & Fish, at film quality: sunlight that has bounced off the ground and walls (traced by block.c,
 // stored in real/block.webp), reflections of what is really around you, sun glowing through the umbrellas, and wear and dirt.
 // It is written into the page's one surface program, so everything standing there gets it: buildings, cars, people, guns. Outside the block it does nothing.
@@ -108,8 +108,6 @@ export function makeBlock({r,sc,world}){let beds=null,LP=null,dayLight=null,nigh
  // what is around you, drawn onto a small box a side at a time, so paint and glass reflect the real place. Two boxes take turns
  const mirror=eye=>{if(!GFX.mirror||innerWidth<760)return;if(face<0){if(pos.distanceTo(eye)<7||w<.02)return;pos.copy(eye);face=0;if(!cam){for(let j=0;j<2;j++)RT.push(new T.WebGLCubeRenderTarget(160,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter}));cam=new T.CubeCamera(.4,420,RT[0]);for(const c of cam.children)c.layers.enable(1)}cam.position.copy(eye);cam.updateMatrixWorld(true);cam.coordinateSystem??=(cam.coordinateSystem=r.coordinateSystem,cam.updateCoordinateSystem(),r.coordinateSystem)}
   const t=RT[i],f0=sc.fog.near,f1=sc.fog.far,a=r.shadowMap.autoUpdate,b=r.shadowMap.needsUpdate,s=t.texture.generateMipmaps,was=r.getRenderTarget();t.texture.generateMipmaps=face===5&&s;r.shadowMap.autoUpdate=r.shadowMap.needsUpdate=false;hide(true);r.setRenderTarget(t,face);r.clear();r.render(sc,cam.children[face]);r.setRenderTarget(was);hide(false);t.texture.generateMipmaps=s;r.shadowMap.autoUpdate=a;r.shadowMap.needsUpdate=b;sc.fog.near=f0;sc.fog.far=f1;if(++face===6){face=-1;BU.bE.value=t.texture;BU.bR.value=1;i^=1}},hide=v=>{const A=window.WLK&&WLK.hero&&WLK.hero.A;if(A){if(v){hide.v=A.o.visible;A.o.visible=false}else A.o.visible=hide.v}};
- // the sky over the plaza is a richer one late in the day. Away from here it is the one it always was
- const rich=()=>setRich(DAY.at,{low:DU.low.value.toArray(),mid:DU.mid.value.toArray(),top:DU.top.value.toArray(),warm:DU.warm.value.toArray()});DAY.change.push(rich);rich();
  // the lamps that reach the plaza, nearest first
  const lampsNear=()=>{world.root.updateMatrixWorld(true);const inv=world.root.matrixWorld.clone().invert(),L=[];for(const l of LAMPS){if(l.kind!=='street')continue;const p=new T.Vector3().fromArray(l.p);if(l.o)p.applyMatrix4(l.o.matrixWorld).applyMatrix4(inv);const d=near(p);if(d<16)L.push([d+Math.hypot(p.x-979,p.z+690)*.01,p.toArray()])}return L.sort((a,b)=>a[0]-b[0]).slice(0,LAMPN).map(q=>q[1])};
  // day or night: the same small box of light, with other light in it. Night is worked out the first time it is needed
@@ -118,5 +116,5 @@ export function makeBlock({r,sc,world}){let beds=null,LP=null,dayLight=null,nigh
  const plant=eye=>{if(!beds){if(!ok||GFX.q<=0||near(eye)>60)return;const pic=n=>fetchPic('real/tex/'+n+'.webp').then(im=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return t}),m=new T.MeshStandardMaterial({color:'#8d7a68',roughness:1,name:'bedmulch'});pic('cotfloor_c').then(t=>{t.colorSpace=T.SRGBColorSpace;m.map=t;m.needsUpdate=true}).catch(()=>{});pic('cotfloor_n').then(t=>{m.normalMap=t;m.needsUpdate=true}).catch(()=>{});beds=makeBeds({root:world.root,mulch:m,time:bt,still:bs})}
   beds.G.visible=GFX.q>0&&near(eye)<90;if(!beds.G.visible)return;beds.count(GFX.q>.5?1:.5);bt.value=performance.now()/1000%3600;bs.value=calm.matches?0:1};
  // how much of the look applies where you are: 0 away from the block or high above it
- return{get w(){return w},frame(eye,foot){const want=ok?Math.max(0,1-near(eye)/16)*(foot?1:0):0;w+=(want-w)*.06;if(Math.abs(want-w)<.002)w=want;BU.bY.value=world.root.position.y;BU.bZ.value=ok?Math.max(0,Math.min(1,(95-eye.y)/40)):0;light();SKY.bzK.value=GFX.q>0?w:0;plant(eye);if(foot&&near(eye)<16)litter();BU.bQ.value=foot&&litterReady?GFX.q:0;if(foot)mirror(eye)},
+ return{get w(){return w},frame(eye,foot){const want=ok?Math.max(0,1-near(eye)/16)*(foot?1:0):0;w+=(want-w)*.06;if(Math.abs(want-w)<.002)w=want;BU.bY.value=world.root.position.y;BU.bZ.value=ok?Math.max(0,Math.min(1,(95-eye.y)/40)):0;light();plant(eye);if(foot&&near(eye)<16)litter();BU.bQ.value=foot&&litterReady?GFX.q:0;if(foot)mirror(eye)},
   cloth(m){if(!m.isMeshStandardMaterial)return;m.defines??={};for(const [match,define] of [[CLOTH,'CLOTH'],[PAVE_DETAIL,'PAVE_DETAIL']])if(match.test(m.name)&&!(define in m.defines)){m.defines[define]='';m.needsUpdate=true}},set now(v){w=v}}}
