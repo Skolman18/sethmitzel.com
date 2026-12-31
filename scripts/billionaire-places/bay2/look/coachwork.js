@@ -11,7 +11,7 @@ const profiles = {
   silver: [3.744, 0.97],
   colorado: [3.337, 0.88],
   malibu: [2.83, 0.99],
-  honda: [2.891, 0.98],
+  honda: [2.700, 1.0026],
   tesla: [2.96, 0.96],
   lambo: [2.62, 1.01],
   kia: [2.815, 0.93],

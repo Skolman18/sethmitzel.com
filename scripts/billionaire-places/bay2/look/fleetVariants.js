@@ -13,7 +13,7 @@ const specs = [
   ["silver", "Chevrolet Silverado", "hd", 96, 5.89, 2.06, 1.92],
   ["colorado", "Chevrolet Colorado", "hd", 48, 5.41, 1.9, 1.8],
   ["malibu", "Chevrolet Malibu", "compact", 68, 4.93, 1.85, 1.46],
-  ["honda", "Honda Pilot", "cross", 65, 5.08, 1.99, 1.8],
+  ["honda", "2005 Honda Pilot", "cross", 65, 4.7752, 1.9634, 1.821],
   ["tesla", "Tesla Model S Plaid", "ev", 22, 5.02, 1.99, 1.43],
   ["lambo", "Lamborghini Huracán", "exotic", 3, 4.52, 1.93, 1.17],
   ["kia", "Kia Sorento", "cross", 60, 4.81, 1.9, 1.7],
@@ -56,11 +56,16 @@ export function configure(kinds) {
       stretch: [x, y, z],
     };
     anchor(n, kinds[n]);
+    if(n==="honda") Object.assign(kinds[n], {
+      x:.843, r:.3677, m:2010, dr:[-.89,.17,1.23,2.285],
+      mir:[1.055,1.23,-.82], hood:[-2.295,-1.02,1.108], lamp:[.818,.955]
+    });
   }
 }
 // Keep the crash system's original panel IDs on each new trim piece.
 export function customize(g, kinds) {
   for (const [n, , base] of specs) {
+    if(n==="honda" && g.rig_honda && g.wheel_honda)continue;
     const k = kinds[n],
       [x, y, z] = k.stretch,
       L = k.l,

@@ -21,6 +21,7 @@
 | [T-019](.tasks/T-019.md) | Integrate club waterfront pilot with Sand 03 and existing store | advanced | 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed |
 | [T-020](.tasks/T-020.md) | Missouri river depth, foam, underwater light and sand continuity | advanced | d26ebf52a2fb · 2026-12-30T19:27Z · file check passed (8 files), sibley bay build passed |
 | [T-021](.tasks/T-021.md) | On the Run cabinet and shelf finishes | intermediate | 7e63b57ca53b · 2026-12-30T19:30Z · file check passed (7 files), sibley bay build passed |
+| [T-022](.tasks/T-022.md) | Fit the 2005 Honda Pilot to the existing fleet | advanced | 64f00ac6a491 · 2026-12-31T06:49Z · file check passed (10 files), sibley bay build passed |
 | [T-023](.tasks/T-023.md) | Sibley Bay hair strands | intermediate |  |
 | [T-024](.tasks/T-024.md) | Sibley Bay simple on-screen prompts | advanced |  |
 | [T-025](.tasks/T-025.md) | Sibley Bay ground gaps and buried ramps | advanced |  |
