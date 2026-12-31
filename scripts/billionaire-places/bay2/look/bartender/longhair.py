@@ -14,12 +14,15 @@ def zone(p):
     x,y,z=p.T;zf=ear[2]-z
     # high forehead; the line falls down the temple to just in front of the ear, goes round it and across the nape
     tem=np.clip((np.abs(x)-.38)/.35,0,1);low=np.interp(zf,[-.75,-.42,-.18,-.02,.12,.42,.62,.85,1.6],[fore[1]+.02,fore[1]-.10,fore[1]-.45,ear[1]+.22,ear[1]+.34,ear[1]+.32,ear[1]+.0,ear[1]-.35,ear[1]-.42]);return y>low
-S0=S0[zone(S0)];keep=[];tr=cKDTree(S0);dead=np.zeros(len(S0),bool)
+S0=S0[zone(S0)];_sh=S0.copy();_sh[:,1]-=.13;_shz=S0.copy();_shz[:,2]+=.10;_shz[:,1]-=.05;edge_=(~zone(_sh)|~zone(_shz))&(S0[:,2]>ear[2]+.02);Se=S0[edge_];ke=[];te=cKDTree(Se);de=np.zeros(len(Se),bool)
+for i in range(len(Se)):
+    if not de[i]:ke.append(i);de[te.query_ball_point(Se[i],.040)]=True
+Se=Se[ke];S0=S0[~edge_];keep=[];tr=cKDTree(S0);dead=np.zeros(len(S0),bool)
 for i in range(len(S0)):
     if not dead[i]:keep.append(i);dead[tr.query_ball_point(S0[i],.070)]=True
-pt=S0[keep];M_=len(pt)
+fine=np.r_[np.zeros(len(keep),bool),np.ones(len(Se),bool)];pt=np.r_[S0[keep],Se];M_=len(pt);print('fine',fine.sum())
 part=.40-.30*np.clip((LM[10,2]-pt[:,2])/1.3,0,1);side=np.where(pt[:,0]>part,1.,-1.);bk=np.clip((crown[2]+.05-pt[:,2])/.45,0,1)
-_,n0=scalp(pt);d=np.c_[side*(1-.75*bk),-.15-.6*bk,-.42*(1-bk)-.25*bk]+rng.normal(0,.10,(M_,3));lay=rng.random(M_)
+_,n0=scalp(pt);d=np.c_[side*(1-.75*bk),-.15-.6*bk,-.42*(1-bk)-.25*bk]+rng.normal(0,.10,(M_,3));lay=np.where(fine,rng.random(M_)*.45,rng.random(M_))
 d-=(d*n0).sum(1)[:,None]*n0;d/=np.linalg.norm(d,axis=1,keepdims=True);cur=pt.copy();path=[cur];ST=.12;neckz=jn('Neck1')[2]*.5+jn('Head')[2]*.5;tipy=chin[1]-.52+rng.normal(0,.17,M_)+.10*(1-lay);ph_=rng.uniform(0,6.28,M_);cl_=np.floor((np.arctan2(pt[:,0],pt[:,2])+np.pi)*3.2)*1.7;tuck=np.ones(M_,bool);run=np.zeros(M_);rest=np.zeros(M_)
 for it in range(70):
     live=(cur[:,1]>tipy)&(tuck|(rest<.12+.2*lay));q_,n_=touchy(cur,tuck);sd=((cur-q_)*n_).sum(1);onh=(cur[:,1]>ear[1]+.25);g_=np.clip(.10+.35*np.clip(.75-n_[:,1],0,1),0,.42)
@@ -41,6 +44,9 @@ for i in range(M_):
     sm=path[:,i].copy()
     for _ in range(2):sm[1:-1]=(sm[:-2]+2*sm[1:-1]+sm[2:])/4
     for c_ in range(3):pp[:,i,c_]=np.interp(np.linspace(0,a[-1],SEG+1),a+np.arange(len(a))*1e-9,sm[:,c_])
+_f=np.linspace(0,1,SEG+1)[:,None];_dn=np.clip((ear[1]+.35-pp[...,1])/1.3,0,1)**1.2;_g=np.round(np.arctan2(pp[-1,:,0],pp[-1,:,2])*4.2);_gr=np.random.default_rng(8);_ph=_gr.uniform(0,6.28,40)[(_g+20).astype(int)]+_gr.normal(0,.35,M_);_am=_gr.uniform(.6,1.25,40)[(_g+20).astype(int)]*_gr.uniform(.8,1.2,M_)
+_dp=ear[1]-pp[...,1];_o=pp.copy();_o[...,1]=0;_o[...,2]-=neckz;_o/=np.linalg.norm(_o,axis=2,keepdims=True)+1e-9;_t=np.stack([_o[...,2],np.zeros_like(_dp),-_o[...,0]],-1);_w=_dn*_am
+pp=pp+_t*(.115*_w*np.sin(_dp*5.6+_ph))[...,None]+_o*(.075*_w*np.maximum(np.cos(_dp*5.0+_ph*1.3),-.3)+.05*_dn)[...,None]
 def strips(pp,nm,wd,cols,wgt,taper,name,SEG,root=.22):
     M_=pp.shape[1];tn=np.gradient(pp,axis=0);tn/=np.linalg.norm(tn,axis=2,keepdims=True)+1e-9;sdv=np.cross(tn,nm);sdv/=np.linalg.norm(sdv,axis=2,keepdims=True)+1e-9
     f=np.linspace(0,1,SEG+1);tw=rng.normal(0,.30,M_)[None,:,None]*(.3+f)[:,None,None];sdv=sdv*np.cos(tw)+nm*np.sin(tw);P2=np.zeros((M_,SEG+1,2,3));N2=P2.copy();U2=np.zeros((M_,SEG+1,2,2))
@@ -52,4 +58,4 @@ for _ in range(2):nm[1:-1]=(nm[:-2]+2*nm[1:-1]+nm[2:])/4
 nm/=np.linalg.norm(nm,axis=2,keepdims=True)
 def wh(P):
     t=np.clip((chin[1]+.15-P[:,1])/.8,0,1)[:,None]*.55;return one('Head',len(P))*(1-t)+one('Spine1',len(P))*t
-cols=np.where(lay<.42,rng.integers(0,3,M_),rng.integers(3,6,M_));strips(pp,nm,rng.uniform(.15,.25,M_),cols,wh,.35,'hair',SEG)
+cols=np.where(lay<.42,rng.integers(0,3,M_),rng.integers(3,6,M_));strips(pp,nm,np.where(fine,rng.uniform(.06,.11,M_),rng.uniform(.15,.25,M_)),cols,wh,.35,'hair',SEG)

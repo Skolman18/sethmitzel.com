@@ -46,7 +46,7 @@ pm=pos[mu];dj,ij_=cKDTree(jj).query(pm);wd=np.interp(side_[ij_],[0,.45,.75,1],[.
 st=cv2.GaussianBlur(rngb.normal(0,1,(S,S)).astype(np.float32),(0,0),3.2,sigmaY=.8);st/=st.std();bm=cv2.GaussianBlur(bm,(0,0),5);bm=np.clip(bm*(1+.22*st),0,1)*(1-.75*np.clip(wu*1.2,0,1))
 beard=np.array([42,57,82],np.float32);out=out*(1-bm[...,None]*.88)+beard*(1+.22*st[...,None])*bm[...,None]*.88;np.save('bm.npy',bm)
 # scalp under the hair
-hx=LM[10].copy();hx[1]+=.155*(LM[10,1]-LM[152,1]);scalp=np.clip((pos[...,1]-(hx[1]-.02))/.12,0,1)*mu;side=np.clip(((LM[127,2]-.05)-pos[...,2])/.12,0,1)*np.clip((pos[...,1]-(LM[127,1]-.02))/.15,0,1);nape=np.clip((LM[10,2]-1.35-pos[...,2])/.2,0,1)*np.clip((pos[...,1]-(LM[2,1]-.05))/.15,0,1)
+hx=LM[10].copy();hx[1]+=.155*(LM[10,1]-LM[152,1]);scalp=np.clip((pos[...,1]-(hx[1]-.03))/.15,0,1)*mu;side=np.clip(((LM[127,2]-.05)-pos[...,2])/.12,0,1)*np.clip((pos[...,1]-(LM[127,1]-.02))/.15,0,1);nape=np.clip((LM[10,2]-1.35-pos[...,2])/.2,0,1)*np.clip((pos[...,1]-(LM[2,1]-.05))/.15,0,1)
 ear=np.abs(pos[...,0])>np.abs(LM[[127,356],0]).mean()+.09;sc_=np.clip(np.maximum(scalp,np.maximum(side,nape)),0,1)*(~ear)*head;sc_=(cv2.GaussianBlur(sc_.astype(np.float32),(0,0),6)/np.maximum(cv2.GaussianBlur((mu*1.).astype(np.float32),(0,0),6),.05)).clip(0,1)[...,None];rng=np.random.default_rng(1);nn_=cv2.GaussianBlur(rng.normal(0,1,(S,S)).astype(np.float32),(0,0),1)
 out=out*(1-sc_*.93)+np.array([36,45,57])*(1+.25*nn_[...,None])*sc_*.93
 # the line between the lips is shade, not wet pink

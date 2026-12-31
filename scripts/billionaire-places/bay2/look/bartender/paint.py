@@ -34,7 +34,7 @@ for c in range(8):
         x=rng.uniform(.05,.95);cl=.12+.76*(np.round((x-.1)/.8*3+rng.normal(0,.30))/3);ln=(rng.uniform(.70,1.0)-.10*abs(x-.5)) if c<6 else (rng.uniform(.5,1.0)-.22*abs(x-.5));order.append((rng.random(),x,cl,ln))
     order.sort()
     for d,x,cl,ln in order:
-        t=np.linspace(0,1,26);px=x+(cl-x)*t**1.6*.75+.012*np.sin(t*6+x*20);y=.0+t*ln;p=np.c_[(c+px)*cw,y*S*SS];v=.62+.36*d+rng.normal(0,.07)
+        t=np.linspace(0,1,26);px=x+(cl-x)*t**1.6*.75+.012*np.sin(t*6+x*20);y0_=rng.uniform(0,.05)*(x>.0);y=y0_+t*(ln-y0_);p=np.c_[(c+px)*cw,y*S*SS];v=.62+.36*d+rng.normal(0,.07)
         for i in range(25):
             th=max(1,int(round(((4.2 if c<6 else 9)*(1-t[i]**2.4)+1.1))));a=tuple(np.int32(p[i]*16));b=tuple(np.int32(p[i+1]*16));cv2.line(Ha,a,b,255,th,cv2.LINE_AA,4);cv2.line(Hh,a,b,float(v*(.72+.45*t[i])),max(1,th-1),cv2.LINE_AA,4)
 Hh=cv2.resize(Hh,(S,S),interpolation=cv2.INTER_AREA);Ha=cv2.resize(Ha,(S,S),interpolation=cv2.INTER_AREA);hc=np.zeros((S,S,3),np.float32);
