@@ -63,3 +63,6 @@ Canopy locations and heights were estimated from USGS 3DEP lidar (ND Phase 11 C2
 Ground, buildings, trees and lanes were measured from USGS 3DEP lidar (ND Phase 11 C24, tile 14tls620780, public domain). Roof colors and evergreens were read by eye from the ND GIS Hub 2020 Bismarck-Mandan aerial. No imagery and no raw point cloud is bundled. Checked against USGS point elevations, Microsoft US Building Footprints (ODbL) and ND GIS Hub road lines. Details in `scripts/bay-glenwood/README.md`.
 
 Leaf litter on the harbor plaza (`tex/leaf-litter.webp`) — original, made in Blender by `scripts/bay-pilot/build_leaf_litter.py` (Codex, Dec 2026). The planted beds are drawn in code by `scripts/bay-pilot/beds.js`. No outside material.
+
+### Boathouse gaming room (T-057)
+Original Blender table, cabinet and stool, built for this project; procedural felt textures and original card/reel art. Dealer is a custom model using Seth's supplied multi-view reference photographs (derived projected textures only). No external assets, marks, paid tools, or raw reference sheets included. Practice chips have no value.

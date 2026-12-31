@@ -8,14 +8,18 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ### T-057 Sibley Bay Boathouse practice gaming room and photo-referenced dealer
 
-- Status: **active** · level: advanced · owner: codex · branch: `task/T-057`
+- Status: **paused** · level: advanced · owner: codex · branch: `task/T-057`
 - Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`, `billionaire-list/bay2/real/boathouse/**`, `billionaire-list/bay2/real/LICENSES.md`
 - Checks: not run on this work yet
 - Review: none
 
-**Last entry: 2026-12-31T19:28Z · codex · active**
+**Last entry: 2026-12-31T19:34Z · codex · paused**
 
-Claimed.
+- Done: Created photo-projected Blender dealer from supplied views, detailed blackjack table, three original slot cabinets and stools. Integrated gaming seats, collision footprints, independent memory-only practice chips, dealing animation and game panels. 18 unit/placement tests passed; Three.js parsed all four GLBs and played dealer clips; official bundler compiled.
+- Still open: No publish: Claude T-056 actively owns shared index/build manifest; paused cottonwood and draft boat-wake changes also remain untouched. Full paired-index bump, gate, desktop/mobile/Reduce Motion walkthrough and measured FPS pending. Dealer photo-projected and articulated, not exact 3D scan.
+- Test results: not run
+- Files changed: billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/boathouse/blackjack-dealer.glb, billionaire-list/bay2/real/boathouse/blackjack-table.glb, billionaire-list/bay2/real/boathouse/gaming-stool.glb, billionaire-list/bay2/real/boathouse/slot-cabinet.glb, scripts/bay-boathouse/batch.mjs, scripts/bay-boathouse/games.mjs, scripts/bay-boathouse/layout.mjs, scripts/bay-boathouse/panel.js, scripts/bay-boathouse/rng.mjs, scripts/bay-boathouse/room.js, scripts/bay-boathouse/tests/asset-load.mjs, scripts/bay-boathouse/tests/games.test.mjs, scripts/bay-boathouse/tests/layout.test.mjs, scripts/bay-boathouse/wallet.mjs, scripts/billionaire-places/bay2/hud.js, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/seating.js
+- Next step: Once shared files are free, run sync against fresh main, claim paired indexes/build outputs, rebuild and bump cache version, gate and run actual browser regression including all base gameplay. Publish only after checks pass.
 
 ## Next actionable task
 

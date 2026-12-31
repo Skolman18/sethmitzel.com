@@ -1,0 +1,18 @@
+import {Blackjack,Slots,newWallet} from './games.mjs';
+// Memory-only, independent of the existing player cash; no cashout, purchase or persistent balance.
+export function makeGamingPanel(){
+ const wallet=newWallet(),bj=new Blackjack(wallet),slots=[0,1,2].map(id=>new Slots(wallet,{id:String(id+1)}));
+ let station,room,notice='',bet=20;
+ const panel=document.createElement('section');panel.id='bay-game-panel';panel.hidden=true;panel.setAttribute('aria-label','Boathouse practice games');document.body.append(panel);
+ const css=document.createElement('style');css.textContent='#bay-game-panel{position:fixed;bottom:18px;left:16px;z-index:8;max-height:56vh;overflow:auto;width:min(320px,calc(100vw - 32px));box-sizing:border-box;padding:16px;border-radius:14px;background:#12252af5;color:#f4ecda;border:1px solid #9b9369;font:500 14px/1.45 system-ui;box-shadow:0 12px 35px #0007}#bay-game-panel h2{font:600 22px Georgia;margin:0 0 5px}#bay-game-panel p{margin:7px 0}#bay-game-panel small{color:#d7d3c4}#bay-game-panel button,#bay-game-panel select{border:1px solid #a8996b;border-radius:7px;padding:8px 11px;margin:3px;background:#30494c;color:#fff;font:inherit;cursor:pointer}#bay-game-panel button:disabled,#bay-game-panel select:disabled{opacity:.45;cursor:default}#bay-game-panel .cards{letter-spacing:.08em;font-size:18px;color:#f8df9f}';document.head.append(css);
+ function render(){if(!station)return;panel.hidden=false;panel.replaceChildren();const node=(tag,content)=>{const n=document.createElement(tag);n.textContent=content;panel.append(n);return n};const button=(label,fn,enable=true)=>{const b=node('button',label);b.disabled=!enable;b.onclick=fn;return b};
+ const blackjack=station.kind==='blackjack',v=bj.view();node('h2',blackjack?'Blackjack':'River Reels · '+(station.index+1));node('small','Practice chips only · no monetary value');node('p',wallet.balance.toLocaleString()+' chips');
+ const sel=node('select','');sel.setAttribute('aria-label','Practice chip wager');for(const n of [10,20,50,100]){const o=document.createElement('option');o.value=n;o.textContent=n+' chips';sel.append(o)}sel.value=bet;sel.disabled=blackjack&&!bj.canStart;sel.onchange=()=>{bet=Number(sel.value);render()};
+ if(blackjack){const s=c=>c?c.rank+c.suit:'▧';if(v.dealer.length){node('p','Dealer · '+v.dealerTotal+(v.phase==='player'?' + ?':'')+'  '+v.dealer.map(s).join(' ')).className='cards';v.hands.forEach((h,i)=>node('p',(v.hands.length>1?'Hand '+(i+1):'Your hand')+' · '+h.total+'  '+h.cards.map(s).join(' ')).className='cards')}
+  const act=(action)=>{if(action==='deal'){if(!bj.start(bet))return}else if(!bj[action]())return;room.showCards(bj.view(),bj.takeEvents());notice=bj.last?bj.last.results.map(r=>r.status).join(' / ')+' · '+(bj.last.net>=0?'+':'')+bj.last.net+' chips':'';render()};
+  for(const [a,label] of [['deal','Deal'],['hit','Hit'],['stand','Stand'],['double','Double'],['split','Split']])button(label,()=>act(a),bj.actions[a]&&(a!=='deal'||wallet.canAfford(bet)));
+ }else{const slot=slots[station.index];if(slot.result)node('p',slot.result.reels.join(' · '));button('Spin',()=>{const result=slot.spin(bet);if(!result)return;room.setReels(station.index,result.reels);notice=(result.net>0?'Match':result.net===0?'Wager returned':'No match')+' · '+result.net+' chips';render()},wallet.canAfford(bet))}
+ if(notice)node('p',notice);if(wallet.canRefill()&&(!blackjack||bj.canStart))button('Refill practice chips',()=>{wallet.refill();render()});node('small','Use the existing Stand up control to leave.');
+ }
+ return {open(g,s){room=g;station=s;notice='';render()},close(){if(station?.kind==='blackjack'){while(bj.phase==='player')bj.stand();room?.clear();bj.takeEvents()}station=room=null;panel.hidden=true}};
+}
