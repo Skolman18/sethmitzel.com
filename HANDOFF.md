@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-033 Sibley Bay prompts sit on the exact thing they act on
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-033`
-- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: 0e28286fc742 · 2026-12-31T03:33Z · file check passed (7 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
@@ -24,6 +17,20 @@ No log entry yet.
 Nothing.
 
 ## Recently completed
+
+### T-033 Sibley Bay prompts sit on the exact thing they act on
+
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-033`
+- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30 · claude · complete**
+
+- Done: hud.js now builds one entry for each object in reach, picks the one he faces, and acts on that object after checking it is still the one he faces. Seats, tills, counters, the pole rack, a dropped pole and the backpack have their own places. Prompts fade, or cut with Reduce Motion.
+- Kept: key letters, key look, prices, Tab lists, Esc, touch, and E still turns when nothing is in view.
+- Tests (software-rendered Chromium): two cars side by side, two boats side by side, a moving boat, wall between, back turned, quick turn, shelf, till, deli, cafe counter beside a seat, seat, pole, bait, backpack, open menu; full play check at 800 and 390 wide; 38 home views; 28 unit tests; build check. No errors.
+- Still open: The bank teller panel still opens by itself as before.
 
 ### T-032 Sibley Bay Lakewood shoreline and grass
 
@@ -50,16 +57,3 @@ Nothing.
 
 - Done: pool.js still used a name removed in v114, which stopped the drawing loop when flying. The river strip was upside down and glowed at dusk.
 - Tests: All 38 places flown to with the frame counter checked, desktop, and the last five at phone width. Undefined names scanned for in all bay code. 28 unit tests, build check.
-
-### T-030 Sibley Bay natural gravel shoreline
-
-- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-030`
-- Files: `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/bay-marine/surface.js`, `scripts/bay-shore/**`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: not run on this work yet
-- Review: none
-
-**Last entry: 2026-12-30 · claude · review**
-
-- Done: Gravel and coarse sand modelled in Blender and baked (scripts/bay-shore/gravel.py). True depth at home banks, uneven waterline, the same gravel carried on under the water, damp band, no glitter, greener water. Swimming beaches stay sand.
-- Tests: 28 unit tests, build check, pictures of the bank, beaches and rock, phone width too, full play check at both widths, in software-rendered Chromium.
-- Next: Seth said push live on December 30, 2026. T-029 (time of day) is paused on its own branch and will need this merged into it and a higher version number.

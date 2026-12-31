@@ -31,12 +31,11 @@
 | [T-030](.tasks/T-030.md) | Sibley Bay natural gravel shoreline | intermediate |  |
 | [T-031](.tasks/T-031.md) | Sibley Bay home view stopped drawing | basic |  |
 | [T-032](.tasks/T-032.md) | Sibley Bay Lakewood shoreline and grass | advanced |  |
+| [T-033](.tasks/T-033.md) | Sibley Bay prompts sit on the exact thing they act on | advanced | 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-033](.tasks/T-033.md) | Sibley Bay prompts sit on the exact thing they act on | advanced | 0e28286fc742 · 2026-12-31T03:33Z · file check passed (7 files), sibley bay build passed |
+None.
 
 ## Ready
 
