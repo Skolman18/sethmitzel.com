@@ -52,7 +52,7 @@
 | [T-051](.tasks/T-051.md) | Sibley Bay — photorealism pilot at the harbor plaza | advanced | 76b3d55e5ce5 · 2026-12-31T18:14Z · file check passed (15 files), sibley bay build passed |
 | [T-052](.tasks/T-052.md) | Sibley Bay gun mode hits and Honey Badger game model | advanced | f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed |
 | [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
-| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | cf0fc8e01b50 · 2026-12-31T20:09Z · file check passed (10 files), sibley bay build passed |
+| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | cf0fc8e01b50 · 2026-12-31T20:10Z · file check passed (10 files), sibley bay build passed |
 | [T-055](.tasks/T-055.md) | Sibley Bay: water, field and streets matched to Seth's reference pictures | advanced | 12ec7c7bd3e5 · 2026-12-31T18:46Z · file check passed (14 files), sibley bay build passed |
 | [T-057](.tasks/T-057.md) | Sibley Bay Boathouse practice gaming room and photo-referenced dealer | advanced | 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed |
 
