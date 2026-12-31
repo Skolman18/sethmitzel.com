@@ -18,6 +18,19 @@ Nothing.
 
 ## Recently completed
 
+### T-035 Sibley Bay close the bank gap by the west footbridge
+
+- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-035`
+- Files: `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 99d35efbb89d · 2026-12-31T04:27Z · file check passed (4 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30 · claude · complete**
+
+- Cause: the lawn's edge and the water's edge run so close together there that both bank builders skipped the same 15 m.
+- Done: the same rock face and stones fill that stretch. It has its own random numbers, so nothing placed later moves. No height was changed.
+- Tests (software-rendered Chromium): seen from the water, above, the lawn and the path; 0 holes along the whole shoreline; 513 of 513 homes clear from lawn to dock; walking limits there the same as before; 5 home views; 28 unit tests; build check.
+
 ### T-034 Sibley Bay prompts favor the nearest thing ahead
 
 - Status: **complete** · level: intermediate · owner: claude · branch: `task/T-034`
@@ -43,17 +56,3 @@ Nothing.
 - Kept: key letters, key look, prices, Tab lists, Esc, touch, and E still turns when nothing is in view.
 - Tests (software-rendered Chromium): two cars side by side, two boats side by side, a moving boat, wall between, back turned, quick turn, shelf, till, deli, cafe counter beside a seat, seat, pole, bait, backpack, open menu; full play check at 800 and 390 wide; 38 home views; 28 unit tests; build check. No errors.
 - Still open: The bank teller panel still opens by itself as before.
-
-### T-032 Sibley Bay Lakewood shoreline and grass
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-032`
-- Files: `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/docks.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/bay-marine/surface.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: not run on this work yet
-- Review: none
-
-**Last entry: 2026-12-30 · claude · complete**
-
-- Done: The spec's curve, edging (16 cm wide, 4.5 cm proud, joints every 85 cm), 2.7 m openings with ends that dip, wet band, wash line pebbles, slow shelving bed. Gangways now start part of the way down the sand. Grass near your feet is single bent blades, each with its own height, width, color and light.
-- Differs from the spec: Lawns here are 5.0 m above the water, not 2.4, because the site was set above the flood level. The beach is 17.2 m wide instead of 12.2 and its steepest part is about 24 degrees instead of 17.2. Matching both needs the whole neighborhood lowered 2.6 m, which is Seth's call.
-- Tests: Path from lawn to dock checked at all 513 waterfront homes, 28 unit tests, build check, full play check at desktop and phone width, view from above, in software-rendered Chromium. No errors.
-- Still open: Frame rate on real hardware.
