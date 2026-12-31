@@ -18,6 +18,18 @@ Nothing.
 
 ## Recently completed
 
+### T-034 Sibley Bay prompts favor the nearest thing ahead
+
+- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-034`
+- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: ce0a41cff2de · 2026-12-31T04:13Z · file check passed (4 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-30 · claude · complete**
+
+- Done: Left and right count in full when choosing what he faces, up and down count a quarter.
+- Tests: The prompt checks from T-033 plus a row of stools, at 960 and 390 wide, in software-rendered Chromium. 28 unit tests, build check.
+
 ### T-033 Sibley Bay prompts sit on the exact thing they act on
 
 - Status: **complete** · level: advanced · owner: claude · branch: `task/T-033`
@@ -45,15 +57,3 @@ Nothing.
 - Differs from the spec: Lawns here are 5.0 m above the water, not 2.4, because the site was set above the flood level. The beach is 17.2 m wide instead of 12.2 and its steepest part is about 24 degrees instead of 17.2. Matching both needs the whole neighborhood lowered 2.6 m, which is Seth's call.
 - Tests: Path from lawn to dock checked at all 513 waterfront homes, 28 unit tests, build check, full play check at desktop and phone width, view from above, in software-rendered Chromium. No errors.
 - Still open: Frame rate on real hardware.
-
-### T-031 Sibley Bay home view stopped drawing
-
-- Status: **complete** · level: basic · owner: claude · branch: `task/T-031`
-- Files: `scripts/billionaire-places/bay2/pool.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/bay-marine/surface.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: not run on this work yet
-- Review: none
-
-**Last entry: 2026-12-30 · claude · complete**
-
-- Done: pool.js still used a name removed in v114, which stopped the drawing loop when flying. The river strip was upside down and glowed at dusk.
-- Tests: All 38 places flown to with the frame counter checked, desktop, and the last five at phone width. Undefined names scanned for in all bay code. 28 unit tests, build check.
