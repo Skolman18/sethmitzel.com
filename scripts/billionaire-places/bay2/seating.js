@@ -1,3 +1,4 @@
+import {makeGamingPanel} from '../../bay-boathouse/panel.js';
 import { beers } from "./beer.js";
 import { makeActor } from "./look/actor.js";
 import { stash, addFood } from "../stash.js";
@@ -48,6 +49,8 @@ const menus = {
 const money = (n) => "$" + (n / 100).toFixed(2);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow }) {
+  const gaming = makeGamingPanel();
+  const gameReady = s => !s.game || s.room?.gaming?.ready;
   const seats = [];
   for (const room of W.rooms)
     for (const s of room.seats || []) seats.push({ ...s, room, inside: true });
@@ -309,6 +312,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       panel.hidden = true;
       return;
     }
+    gaming.close();
     p.copy(previous);
     p.gy = p.y;
     look(seat.yaw, -0.04);
@@ -328,6 +332,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       let best = Infinity;
       for (const s of seats) {
         if (
+          !gameReady(s) ||
           Math.abs(s.x - p.x) > 4.6 ||
           Math.abs(s.z - p.z) > 4.6 ||
           Math.abs(s.y - p.y) > 0.75 ||
@@ -347,7 +352,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       }
     }
     sit.hidden = !near;
-    if (near && sit.textContent !== "Sit down") sit.textContent = "Sit down";
+    if (near) sit.textContent = near.game ? (near.game.kind === "blackjack" ? "Play blackjack" : "Play slots") : "Sit down";
   }
   // Every free seat in reach, for the line of text beside it (hud.js picks the one he faces).
   function within() {
@@ -355,6 +360,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     const room = roomAt(p.x, p.z, p.y);
     return seats.filter(
       (s) =>
+        gameReady(s) &&
         Math.abs(s.x - p.x) < 4.6 &&
         Math.abs(s.z - p.z) < 4.6 &&
         Math.abs(s.y - p.y) < 0.75 &&
@@ -364,7 +370,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
   }
   sit.onclick = () => {
     if (seat) return stand();
-    if (!near || busy() || distance(near, p) > 4.6) return;
+    if (!near || !gameReady(near) || busy() || distance(near, p) > 4.6) return;
     counter = null;
     panel.hidden = true;
     seat = near;
@@ -374,7 +380,8 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     document.body.classList.add("seated");
     sit.textContent = "Stand up";
     look(seat.yaw, -0.12);
-    if (seat.room && menus[seat.room.theme]) call();
+    if (seat.game) {phase=null;gaming.open(seat.room.gaming,seat.game)}
+    else if (seat.room && menus[seat.room.theme]) call();
   };
   function tick(dt, yaw, pitch) {
     // Staff can open it from inside as well.
@@ -458,6 +465,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
       let best = Infinity;
       for (const s of seats) {
         if (
+          !gameReady(s) ||
           Math.abs(s.y - p.y) > 0.65 ||
           distance(s, p) > 4.6 ||
           (s.inside ? s.room : null) !== room
