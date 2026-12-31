@@ -57,7 +57,7 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  float cj=(1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(14.,46.,distance(vGw,cameraPosition)));if(cj>.01){vec2 j=abs(fract(w/2.4)-.5)*2.4;float l=1.-smoothstep(.006,.016,min(1.2-j.x,1.2-j.y));vec2 id=floor(w/2.4);q*=1.-cj*(.34*l+.07*(fract(sin(dot(id,vec2(12.98,78.2)))*43758.5)-.5));}
  ${terrainFinish}
  if(sM*sandReady>.01 && c.r>c.g+.025 && c.g>c.b){
-   vec3 sand=texture2D(sandC,w*.5).rgb*(.89+.22*b);
+   vec3 sand=texture2D(sandC,w*.5).rgb*vec3(3.68,3.51,3.64)*(.89+.22*b);
    q=mix(q,sand,sM);
    bayRough=mix(bayRough,clamp(texture2D(sandR,w*.5).r,.54,.98),sM);
  }else sM=0.;
@@ -80,17 +80,20 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
   vec3 a=mix(texture2D(shoreC,w/1.6).rgb,texture2D(shoreC,q/2.1+.37).rgb,swap);
   vec4 b=texture2D(shoreN,w/1.6),c=texture2D(shoreN,q/2.1+.37);vec2 lb=(b.rg-.5)/.42,lc=(c.rg-.5)/.42;lc=vec2(lc.x*.6-lc.y*.8,lc.x*.8+lc.y*.6);
   float tall=mix(b.b,c.b,swap);vec2 la=mix(lb,lc,swap);
-  vec3 s=texture2D(shoreS,w/.55).rgb;vec2 ls=(texture2D(shoreT,w/.55).rg-.5)/.42;
+  vec3 s=mix(texture2D(shoreS,w/.55).rgb,texture2D(shoreS,q/.83+.21).rgb,swap);vec2 ls=(texture2D(shoreT,w/.55).rg-.5)/.42;
   // stony stretches and sandy ones, stonier toward the water. The biggest stones still stand out of the sand
   // but the two swimming beaches are sand
   float swim=max((1.-smoothstep(30.,44.,abs(w.x-421.)))*(1.-smoothstep(18.,30.,abs(w.y+394.))),(1.-smoothstep(172.,186.,abs(w.x+388.)))*(1.-smoothstep(58.,70.,abs(w.y+125.))));
-  float stony=smoothstep(.30,.62,d*.62+big*.25+.24*low)*(1.-.94*swim),k=max(stony,smoothstep(.34,.46,tall)*(1.-swim));
-  vec3 g=mix(s*vec3(1.02,.98,.92),a,k)*vec3(1.42,1.27,1.16)*(.76+.34*big+.26*e);
-  n=mix(ls*.55,la,k)*near;
-  g*=mix(vec3(1.),vec3(.50,.47,.43),wet);
+  // Home beaches are sand (SHORELINE_SPEC.md): pebbles gather in a loose band where the waves reach, and only a rare stone lies higher up
+  float wash=smoothstep(.03,.12,h)*(1.-smoothstep(.22,.62,h)),drift=smoothstep(.40,.66,d*.6+e*.5),stony=0.,k=smoothstep(mix(.62,.27,wash*drift),mix(.72,.36,wash*drift),tall)*(1.-swim)*max(wash,step(.55,d)*(1.-smoothstep(.6,2.2,h)));
+  // long low ripples left by the wind, running along the shore
+  float rp=sin(w.x*5.1+w.y*3.7+7.*d+3.*texture2D(nz,w/2.3).r);
+  vec3 g=mix(s*vec3(2.02,1.82,1.66)*(.80+.24*big+.12*e+.022*rp*(1.-wet)),a*vec3(1.35,1.24,1.15),k);
+  n=mix(ls*.5+vec2(.5,.36)*cos(w.x*5.1+w.y*3.7+7.*d)*.06*(1.-wet),la,k)*near;
+  g*=mix(vec3(1.),vec3(.46,.42,.37),wet);
   // a thin line of green growth where the water usually stands
-  return mix(g,g*vec3(.78,.95,.58),smoothstep(.45,.8,e+.2*d)*(1.-smoothstep(.12,.42,h))*.7);}
- float wetAt(vec3 g){return 1.-smoothstep(.17,.62,g.y+.30*(texture2D(nz,g.xz/3.).r-.3)+.05*sin(g.x*.9+g.z*.7));}
+  return mix(g,g*vec3(.78,.95,.58),smoothstep(.55,.9,e+.2*d)*(1.-smoothstep(.06,.2,h))*.35);}
+ float wetAt(vec3 g){return 1.-smoothstep(.17,.36,g.y+.10*(texture2D(nz,g.xz/3.).r-.4)+.02*sin(g.x*.9+g.z*.7));}
 `;
  const sandy=async m=>{if(m.userData.sk)return;m.userData.sk=1;const [nz,maps,...shore]=await Promise.all([get('noise'),sandMaps(),get('shore-gravel_c',1),get('shore-gravel_n'),get('shore-sand_c',1),get('shore-sand_n')]);
  m.onBeforeCompile=s=>{s.uniforms.nz={value:nz};['shoreC','shoreN','shoreS','shoreT'].forEach((k,i)=>s.uniforms[k]={value:shore[i]});s.uniforms.ry={get value(){return world.root.position.y}};s.vertexShader='varying vec3 vGw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGw=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -121,7 +124,7 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
          diffuseColor.rgb=mix(diffuseColor.rgb,beach,sandMask);`)
        .replace('#include <roughnessmap_fragment>',`
          float beachR=texture2D(sandR,beachUV).r;
-         float roughnessFactor=mix(roughness,mix(clamp(beachR,.54,.98),mix(.66,.26,reach),beachWet),sandMask);`)
+         float roughnessFactor=mix(roughness,mix(clamp(beachR,.54,.98),mix(.5,.26,reach),beachWet),sandMask);`)
        .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
          vec2 relief=texture2D(sandN,beachUV).xy*2.-1.;
          relief+=grainNear*.16*(texture2D(sandN,beachUV*6.7).yx*2.-1.);
@@ -278,9 +281,32 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  // a drift of dry and deep green tufts, darker down in the roots, bright where the sun comes through the tips
  float dr=sin(c0.x*.31+sin(c0.y*.23)*2.)*sin(c0.y*.27+1.3)*.5+.5;vec3 tn=mix(vec3(.90,1.03,.82),vec3(1.16,1.04,.80),clamp(hs.x*.75+dr*.45-.1,0.,1.));vB=k*tn*mix(${flat?'1.02,1.44':'.80,1.95'},tp)*(.86+.3*hs.y);vB=mix(vB,k*1.16,${flat?`smoothstep(${((r1+r2)/2).toFixed(1)},${r3.toFixed(1)},dc)`:'0.'});`);s.fragmentShader='varying vec3 vB;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vB;')};m.customProgramCacheKey=()=>'blade'+D;
    for(const q of PT.values()){const h=new T.InstancedBufferGeometry();h.setAttribute('position',P);h.setAttribute('gid',new T.InstancedBufferAttribute(new Float32Array(q.l),2));h.instanceCount=q.l.length/2;h.boundingSphere=new T.Sphere(new T.Vector3(),PS*D*.75+1.2);const o=new T.Mesh(h,m);o.userData.q=q;o.userData.D=D;blades.add(o)}};
-  layer({N:172,D:.088,B:6,PS:58,w0:.0045,w1:.0085,h0:.05,h1:.105,r0:-1,r1:-.5,r2:5,r3:7.4,sp:1.6});
-  layer({N:226,D:.21,B:7,PS:46,w0:.010,w1:.019,h0:.065,h1:.12,r0:4.6,r1:7,r2:15,r3:23.5,sp:1.5,flat:1});
-  blades.at=(x,y,z)=>{for(const o of blades.children){const D=o.userData.D;o.geometry.boundingSphere.center.set(Math.floor(x/D)*D+o.userData.q.x,y,Math.floor(z/D)*D+o.userData.q.z)}}}
+  // Around your feet every blade is its own: where it stands, how tall and wide it is, which way it bends, its green, and the light on it.
+  // position: x is the side of the blade (narrowing to the tip), y how far up it, z its number in the patch
+  const strands=({N,D,B,PS,seed,r2,r3,hi})=>{const v=[],T5=[0,.36,.7,1],W5=[1,.92,.62,0];for(let b=0;b<B;b++)for(let i=0;i<3;i++){const a=T5[i],c=T5[i+1],p=W5[i],q=W5[i+1];v.push(-p,a,b,p,a,b,q,c,b);if(q)v.push(-p,a,b,q,c,b,-q,c,b)}
+   const P=new T.Float32BufferAttribute(v,3),PT=new Map();for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=i-N/2+.5,z=j-N/2+.5,q=Math.hypot(x,z)*D;if(q>r3+D)continue;const a=Math.floor(i/PS),b=Math.floor(j/PS),k=a*99+b;if(!PT.has(k))PT.set(k,{x:((a+.5)*PS-N/2)*D,z:((b+.5)*PS-N/2)*D,l:[]});PT.get(k).l.push(x,z)}
+   const m=new T.MeshBasicMaterial({side:2});m.onBeforeCompile=s=>{Object.assign(s.uniforms,UN,{sunK:{value:sun},nightK:DU.night});s.vertexShader=`attribute vec2 gid;uniform sampler2D gm,gd;uniform vec3 o,sunK;uniform vec2 ct;uniform float time,nightK;varying vec3 vB;varying float vSide;
+vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}\n`+s.vertexShader.replace('#include <begin_vertex>',`
+ vec2 cell=floor(ct/${D.toFixed(3)})+gid;vec3 r1=h3(vec3(cell,position.z*7.+${seed.toFixed(1)})),r2=h3(vec3(cell.yx+3.7,position.z*13.+${(seed+5).toFixed(1)}));
+ vec2 c0=(cell+.5)*${D.toFixed(3)},b0=c0+(r1.xy-.5)*${(D*1.7).toFixed(3)};float dc=length(c0-ct),fd=1.-smoothstep(${r2.toFixed(1)},${r3.toFixed(1)},dc),t=position.y;
+ vec2 uc=vec2((c0.x-o.x)/${GS}.+.5,.5-(c0.y-o.z)/${GS}.);vec3 k=textureLod(gm,uc,2.).rgb,k0=textureLod(gm,uc,0.).rgb;float dd=textureLod(gd,uc,0.).x;float ok=step(k.r*.94,k.g)*step(k.b*1.8,k.g)*step(k0.b*1.5,k0.g)*step(k0.r*.90,k0.g)*step(dd,.999)*step(.0001,k.g)*step(.02,fd);for(int i=0;i<4;i++){vec2 e=i<2?vec2(float(i)*2.-1.,0.):vec2(0.,float(i)*2.-5.);ok*=step((textureLod(gd,uc+e*.0065,0.).x-dd)*8.95,.32);}
+ // growth: patches of longer and shorter lawn, most blades near the mown height, a few that missed the mower
+ float lush=sin(b0.x*.9+sin(b0.y*.7)*2.)*sin(b0.y*.8+1.1)*.5+.5,hh=(mix(.040,.074,r1.z*.7+lush*.3)+.030*step(.93,r2.x))*fd*ok,an=r2.x*39.5,bend=.18+.75*r2.y*r2.y;
+ vec2 f=vec2(cos(an),sin(an)),n=vec2(-f.y,f.x);float gust=sin(time*1.7+b0.x*.8+b0.y*.5)+.5*sin(time*3.1+b0.y*2.3+r1.x*3.);
+ float w=mix(.0014,.0027,r2.z)*(1.+dc*.33);vec2 q=b0+f*bend*hh*t*t+vec2(.012,.009)*gust*t*t*hh*9.+n*position.x*w;
+ float yg=o.y-.05-dd*8.95;vec3 transformed=ok<.5?vec3(0.,-99.,0.):vec3(q.x,yg+hh*t*(1.-.30*bend*t)-.004,q.y);
+ // light: a blade is brightest when its flat side meets the sun, glows when the sun is behind it, and stands in its neighbours' shade at the root
+ vec3 N0=normalize(vec3(f.x*(-1.+t*.6),.35+bend*t,f.y*(-1.+t*.6)));float day=1.-nightK,face=abs(dot(N0,sunK)),glow=pow(max(dot(normalize(transformed-cameraPosition),sunK),0.),3.);
+ vec3 hue=mix(vec3(.70,.99,.66),vec3(1.00,1.03,.60),r1.y*.65+lush*.2);hue=mix(hue,vec3(1.75,1.26,.80),step(.968,r2.y)*.7);
+ vB=k*hue*mix(.34,1.46,pow(t,.8))*(.72+.62*face*day+.25*nightK)*(1.+.9*glow*t*day)*(.84+.32*r1.x)*1.12;vB=mix(vB,k*1.10,smoothstep(${(r2*.6).toFixed(1)},${r3.toFixed(1)},dc)*.7);vSide=position.x/max(1.-t*.7,.3);`);
+ s.fragmentShader='varying vec3 vB;varying float vSide;\n'+s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb=vB*(1.+.16*vSide)*(1.-.20*(1.-smoothstep(.0,.22,abs(vSide))));')};m.customProgramCacheKey=()=>'strand'+seed;
+   for(const q of PT.values()){const h=new T.InstancedBufferGeometry();h.setAttribute('position',P);h.setAttribute('gid',new T.InstancedBufferAttribute(new Float32Array(q.l),2));h.instanceCount=q.l.length/2;h.boundingSphere=new T.Sphere(new T.Vector3(),PS*D*.75+1.2);const o=new T.Mesh(h,m);o.userData.q=q;o.userData.D=D;o.userData.hi=hi;blades.add(o)}};
+  strands({N:180,D:.074,B:3,PS:45,seed:1,r2:4.6,r3:6.6});
+  // on High twice as many, and as many again right around you
+  strands({N:180,D:.074,B:3,PS:45,seed:9,r2:4.6,r3:6.6,hi:1});
+  strands({N:150,D:.066,B:7,PS:50,seed:20,r2:3,r3:4.9,hi:1});
+  layer({N:226,D:.21,B:8,PS:46,w0:.006,w1:.012,h0:.05,h1:.095,r0:3.4,r1:6.2,r2:15,r3:23.5,sp:1.5,flat:1});
+  blades.at=(x,y,z)=>{for(const o of blades.children){const D=o.userData.D;o.visible=!o.userData.hi||L.q>.9;o.geometry.boundingSphere.center.set(Math.floor(x/D)*D+o.userData.q.x,y,Math.floor(z/D)*D+o.userData.q.z)}}}
  const map=p=>{gp=p.clone();const ry=world.root.position.y,y=p.y+1.05+ry;L.my=ry;gc.position.set(p.x,y,p.z);gc.lookAt(p.x,y-1,p.z);gc.updateMatrixWorld();const f=sc.fog,f0=f.near,f1=f.far,b=land.visible,a=r.shadowMap.autoUpdate;f.near=1e7;f.far=2e7;land.visible=dome.visible=blades.visible=false;r.shadowMap.autoUpdate=false;const c0=r.getClearColor(new T.Color()),a0=r.getClearAlpha();r.setClearColor(0,0);r.setRenderTarget(GM);r.clear();r.render(sc,gc);r.setRenderTarget(null);r.setClearColor(c0,a0);f.near=f0;f.far=f1;land.visible=b;dome.visible=blades.visible=true;r.shadowMap.autoUpdate=a;if(L.go)L.go.set(p.x,y,p.z);blades.position.y=0};
  // walker's position, or null when flying. fast is true in a moving truck
  // Mobile skips the depth compositor. Use scene fog for the submerged pass.
