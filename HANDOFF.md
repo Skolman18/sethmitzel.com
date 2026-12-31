@@ -6,32 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-044 Sibley Bay — jumping
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-044`
-- Files: `scripts/bay-jump/**`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-044.md`
-- Checks: not run on this work yet
-- Review: none
-
-No log entry yet.
-
-### T-045 Sibley Bay — your own character drives the boat
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-045`
-- Files: `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-045.md`
-- Checks: not run on this work yet
-- Review: none
-
-No log entry yet.
-
-### T-046 Sibley Bay — solid boulder riprap around the harbor
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-046`
-- Files: `scripts/bay-shore/boulders.py`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/boulders.json`, `scripts/billionaire-places/bay2/bank-stone.json`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/riprap.js`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/real/boulders_c.webp`, `billionaire-list/bay2/real/boulders_n.webp`, `billionaire-list/bay2/real/LICENSES.md`, `.tasks/T-046.md`
-- Checks: 8cdc08f073f7 · 2026-12-31T09:42Z · file check passed (18 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
