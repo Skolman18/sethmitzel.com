@@ -7,6 +7,7 @@ import MEAN from './means.json';
 import {LITE,GFX,stepDown} from '../../lite.js';
 import {fetchPic} from '../../pics.js';
 import {makeBlock} from './block.js';
+import {SKY,skyHead,skyBody} from '../../../bay-pilot/light.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
@@ -218,8 +219,8 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  }`,side:T.BackSide,depthWrite:false,fog:false};
  // the clouds are worked out onto the six sides of a box, one side now and then, and the picture only looks them up
  const CB=phone?512:1024,cube=new T.WebGLCubeRenderTarget(CB,{type:T.HalfFloatType,generateMipmaps:false,minFilter:T.LinearFilter}),cc=new T.CubeCamera(.1,100,cube),cs=new T.Scene();cs.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{BAKE:1}})));cc.update(r,cs);let cf=0,cn=0;const clouds=()=>{if(++cn%50)return;cf=(cf+1)%5;const f=[0,1,2,4,5][cf],t=r.getRenderTarget();r.setRenderTarget(cube,f);r.render(cs,cc.children[f]);r.setRenderTarget(t)};
- const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{sk:{value:cube.texture},belowSurface:{value:false}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;uniform samplerCube sk;uniform bool belowSurface;
- void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);
+ const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{...SKY,bzG:DU.glow,sk:{value:cube.texture},belowSurface:{value:false}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;${skyHead}uniform vec3 bzG;uniform samplerCube sk;uniform bool belowSurface;
+ void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);${skyBody}
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
   if(belowSurface)gl_FragColor=vec4(.278,.388,.337,1.);
