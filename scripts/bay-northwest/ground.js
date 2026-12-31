@@ -4,7 +4,9 @@
 import S from './survey.json';
 import {sink} from '../bay-junction/crossing.js';
 import L from '../billionaire-places/bay2/layout.json';
-export const {b:HOMES,d:DRIVES,reg:REG,pond:POOL}=S;
+export const {b:HOMES,d:DRIVES,pond:POOL}=S;
+// up to the verge of Washington, which begins at 1185
+export const REG=S.reg.map(([x,z])=>[x===1184?1185.8:x,z]);
 const {x0,z0,s,nx,nz}=S,smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t)),mix=(a,b,t)=>a+(b-a)*t;
 const raw=(()=>{const b=atob(S.g),o=new Int16Array(nx*nz),at=i=>b.charCodeAt(i);for(let i=0,k=0,p=0;i<o.length;i++){const d=at(k++);if(d===128){p=(at(k)|at(k+1)<<8)<<16>>16;k+=2}else p+=d>127?d-256:d;o[i]=p}return o})();
 const inP=(x,z,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
@@ -33,7 +35,7 @@ export function shape(road,lot){
   if(z<-884&&x<830){const d=rim(x,z);if(d<14){const y=lot(x,z);if(y!=null)h=mix(y-.09,h,smooth(d/14))}}
   if(inP(x,z,POOL))h=Math.min(h,LEVEL-1.3);
   // the ditch along the bay climbs to the bay's own lawns
-  if(z>-862){const d=bay(x,z);h=d<=0?Math.min(h,lawn(z)-.4):mix(lawn(z)-.4,h,smooth(d/8.5))}
+  if(z>-862){const d=bay(x,z);h=d<=0?Math.min(h,lawn(z)-.4):mix(lawn(z)-.16,h,smooth((d-1.2)/8.3))}
   const c=by(x,z);if(c)h=mix(c[0]+.44,h,smooth((c[1]-1.5)/10));
   const q=road(x,z);if(q)h=mix(q[1]-.09,h,smooth((q[0]-q[2]-1)/4.2));
   G[k]=h}}

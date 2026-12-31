@@ -68,7 +68,9 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
    s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,cT,nz,sandC,sandN,sandR;uniform float sandReady;uniform vec3 gM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+roadSurface+PV.head+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {bayRough=roughness;vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
  float harbor=0.;${PV.body}
- float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
+ // two sizes of the grass picture turned against each other, evened out from afar, so it never shows as squares
+ vec2 wr=mat2(.8,.6,-.6,.8)*w;float wide=smoothstep(.04,.34,max(length(dFdx(w)),length(dFdy(w))));
+ float a=.40*texture2D(nz,w/61.3).r+.34*texture2D(nz,wr/149.+.2).r+.26*texture2D(nz,wr/383.+.6).g,b=mix(texture2D(nz,w/9.+.31).g,.5,wide);vec3 G=mix(texture2D(gT,w/3.).rgb,texture2D(gT,wr/7.3+.27).rgb,smoothstep(.40,.60,.6*texture2D(nz,w/23.7).r+.4*texture2D(nz,wr/9.3+.4).g)),q=c;G=mix(G,gM,wide*.85);
  q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);vec4 pave=vec4(0.,0.,0.,.95);if(as>.01){pave=roadSkin(w,c*vec3(1.42,1.34,1.2),distance(vGw,cameraPosition));q=mix(q,pave.rgb,as);}{vec3 fine=texture2D(cT,w/3.).rgb/mix(cM,textureLod(cT,w/3.,5.).rgb,.88);q=mix(q,c*fine*(.965+.07*b),(1.-gr)*(1.-as));}
  sM=(1.-gr)*(1.-as)*smoothstep(.30,.42,sat)*smoothstep(.3,.42,mx);sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition));if(sM>.01)q=mix(q,c*(.84+.32*b)*mix(1.,.80+.40*texture2D(nz,w*5.3).b,sF),sM);
  // the harbor is one pour: three-metre squares laid out from the water's edge, the same on both sides of the corner
