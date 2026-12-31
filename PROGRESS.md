@@ -61,6 +61,7 @@
 | [T-061](.tasks/T-061.md) | Sibley Bay: blackjack is played on the table with real cards | advanced | 6c2b2f0a2003 · 2026-12-31T21:13Z · file check passed (16 files), sibley bay build passed |
 | [T-062](.tasks/T-062.md) | Sibley Bay: the lake neighborhood, the low basin and South Meadows as the land lies | advanced | 0bff6bb2b8ea · 2026-12-31T21:28Z · file check passed (21 files), sibley bay build passed |
 | [T-063](.tasks/T-063.md) | Sibley Bay: no repeating dots in the grass from the air | intermediate | 8f48dead2ca1 · 2026-12-31T21:35Z · file check passed (4 files), sibley bay build passed |
+| [T-064](.tasks/T-064.md) | Sibley Bay: South Washington north of the roundabout, from Seth's drive | advanced | b7551c1967d1 · 2026-12-31T22:27Z · file check passed (27 files), sibley bay build passed |
 
 ## In progress
 

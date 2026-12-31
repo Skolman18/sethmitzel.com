@@ -5,6 +5,9 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as E from './ground.js';
 import * as NW from '../bay-northwest/ground.js';
 import * as SB from '../bay-southbay/ground.js';
+import * as NB from '../bay-north/ground.js';
+import {buildStreet} from '../bay-north/street.js';
+import {buildTown} from '../bay-north/town.js';
 import {buildShore} from '../bay-southbay/shore.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
@@ -15,15 +18,16 @@ const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x
 const ONE=[1,1,1],SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
 export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
 export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
+export const buildNorth=o=>{buildStreet(o);buildTown(o);return buildArea({...NB,id:3},o)};
 export const buildSouthbay=o=>{buildShore(o);return buildArea({...SB,id:2},o)};
-function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone},{std,M,tint,house,block,roads,small}){
+function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone,tame},{std,M,tint,house,block,roads,small}){
  const mesh=(g,m,par)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;par.add(o);return o},geo=(v,u,ix,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};
  /* ground */
  const{x0,z0,s,nx,nz,G}=grid(),IN=new Uint8Array((nx-1)*(nz-1)),N=nx-1;for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)IN[j*N+i]=drawn(x0+(i+.5)*s,z0+(j+.5)*s)?1:0;
  // litter under the trees
  const shade=new Float32Array(nx*nz);for(const[x,z,h]of TREES){const r=3+h*.32,a=(x-x0)/s,b=(z-z0)/s,q=Math.ceil(r/s);for(let j=Math.max(0,Math.floor(b)-q);j<=Math.min(nz-1,b+q+1);j++)for(let i=Math.max(0,Math.floor(a)-q);i<=Math.min(nx-1,a+q+1);i++)shade[j*nx+i]+=Math.max(0,1-Math.hypot(i-a,j-b)*s/r)*.62}
  // mown and green by the homes and streets, drier toward the open pasture, and never one even color
- const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=cloud(x,z,74),f=cloud(x+900,z,13),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)}
+ const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=cloud(x,z,74),f=cloud(x+900,z,13),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)*(1-(tame?tame(x,z):0))}
  setField(id,(x,z)=>dry[Math.min(nz-1,Math.max(0,Math.round((z-z0)/s)))*nx+Math.min(nx-1,Math.max(0,Math.round((x-x0)/s)))],roads);
  const A=140,cells=new Map();for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)if(IN[j*N+i]){const k=Math.floor((x0+i*s)/A)+','+Math.floor((z0+j*s)/A);cells.has(k)?cells.get(k).push([i,j]):cells.set(k,[[i,j]])}
  const lawn=std('#fff',{map:M.green.map,roughness:1,side:2,vertexColors:true,name:'grass'});
@@ -50,14 +54,14 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
  const out=new Map(),lot=(x,z)=>{const b=block(x,z);if(!out.has(b))out.set(b,[[],[],[]]);return out.get(b)};
  const paint=(g,hex)=>{const c=new T.Color(hex),a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*c.r,a.getY(i)*c.g,a.getZ(i)*c.b);return g};
  const hit=(P,me,x,z)=>P.some((q,i)=>{if(i===me)return false;const c=Math.cos(q[4]*rad),n=Math.sin(q[4]*rad),X=x-q[0],Z=z-q[1];return Math.abs(X*c+Z*n)<q[2]/2-.3&&Math.abs(-X*n+Z*c)<q[3]/2-.3});
- HOMES.forEach(({y,c:roofC,p:P},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
+ HOMES.forEach(({y,c:roofC,p:P,w:own},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
   // turn a part so that one of its four sides is the front. k quarter turns
   const face=(q,k)=>{const a=q[4]*rad+k*Math.PI/2,odd=k%2;return{a,w:(odd?q[3]:q[2])-.9,d:(odd?q[2]:q[3])-.9,fx:-Math.sin(a),fz:Math.cos(a),ax:odd?q[5]:1-q[5]}};
   const front=(i,k)=>{const f=face(P[i],k);return{...f,i,k,x:P[i][0]+f.fx*f.d/2,z:P[i][1]+f.fz*f.d/2}};
   // the garage is where the driveway ends
   let gar=null,best=2.4;P.forEach((q,i)=>{if(area[i]<40)return;for(let k=0;k<4;k++){const f=front(i,k);if(f.w<5||hit(P,i,f.x+f.fx,f.z+f.fz))continue;const o=offWay(f.x+f.fx*2,f.z+f.fz*2)+Math.max(0,offWay(f.x+f.fx*6,f.z+f.fz*6))*.4;if(o<best){best=o;gar=f}}});
   const r=roads(P[main][0],P[main][1]);let door=null,m=-9;for(let k=0;k<4;k++){const f=front(main,k);if(hit(P,main,f.x+f.fx,f.z+f.fz))continue;const l=r?Math.hypot(r[3]-f.x,r[4]-f.z)||1:1,v=(r?((r[3]-f.x)*f.fx+(r[4]-f.z)*f.fz)/l:0)+(gar&&gar.i===main&&gar.k===k?.3:0);if(v>m){m=v;door=f}}
-  const S=SID[(hi*7+3)%SID.length];
+  const S=own||SID[(hi*7+3)%SID.length];
   P.forEach((q,i)=>{const f=gar&&gar.i===i?gar:door&&door.i===i?door:front(i,0),[,,,,,,hip,e,pitch]=q,h=Math.max(2.35,e+pitch*.45),span=f.ax?f.d:f.w,rise=Math.max(.12,pitch*span/2),W=f.w,Dp=f.d,o={win:[],gar:[],door:[]},taken=[];
    const cos=Math.cos(f.a),sin=Math.sin(f.a),world=(x,z)=>[q[0]+x*cos-z*sin,q[1]+x*sin+z*cos];
    if(gar&&gar.i===i){const n=W>11.6&&!shed?2:1,w=n===1&&W<5.9?W-1.2:4.9,mid=door&&door.i===i&&door.k===f.k&&n===1&&W>8.4?W/2-w/2-.8:0;for(let g=0;g<n;g++){const x=n===1?mid:(g-.5)*5.5;o.gar.push([x,Dp/2+.06,w]);taken.push([0,x,w/2+.6])}}
@@ -72,7 +76,7 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(v.slice(0,v.length/3).map((_,i)=>i));g.computeVertexNormals();const c=tint(g,'#fff');c.deleteAttribute('uv');g3[1]=mergeGeometries([g3[1],c].filter(Boolean));
     const f1=tint(new T.BoxGeometry(a*2,.2,b*2).translate(0,y1-.1,0),'#f1f0ea');f1.deleteAttribute('uv');f1.setAttribute('mt',new T.BufferAttribute(new Float32Array(f1.attributes.position.count),1));g3[2]=mergeGeometries([g3[2],f1].filter(Boolean))}
    const X=new T.Matrix4().makeRotationY(-f.a).setPosition(q[0],y+.08,q[1]),B=lot(q[0],q[1]);g3.forEach((g,k)=>{if(!g)return;g.applyMatrix4(X);B[k].push(paint(g,k===0?S:k===1?roofC:'#ffffff'))})})});
- const vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n}),MT=[vc('siding'),vc('shingle'),vc('detail')];for(const[b,L]of out)L.forEach((g,k)=>{if(!g.length)return;const o=mesh(mergeGeometries(g),MT[k],k===2?b.userData.mid:b);o.castShadow=true});
+ const vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n}),MT=[vc('siding'),vc('shingle'),vc('detail')];for(const[b,L]of out)L.forEach((g,k)=>{if(!g.length)return;if(k===2){const by=new Map();for(const q of g){if(!q.boundingBox)q.computeBoundingBox();const c=q.boundingBox.min,n=Math.floor(c.x/120)+','+Math.floor(c.z/120);by.has(n)?by.get(n).push(q):by.set(n,[q])}for(const l of by.values())mesh(mergeGeometries(l),MT[2],b.userData.mid)}else mesh(mergeGeometries(g),MT[k],b).castShadow=true});
  /* trees where the survey found them */
  const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||skip(x,z,h)||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+(green&&z>-862?3.2:1.8)||offWay(x,z)<(green&&z>-862?2.2:.7))return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
  // brush in the wild parts of the pasture

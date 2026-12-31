@@ -24,7 +24,9 @@ const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.Sha
 export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  const L={},BK=makeBlock({r,sc,world}),base='real/tex/',A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
  const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=fetchPic(base+n+'.webp').then(im=>{const t=new T.Texture(im);t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
- const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);const WG=makeWild({root:world.root,time,still:wind});
+ const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);const WG=makeWild({root:world.root,time,still:wind,
+  // last word before anything grows: is this spot paved, or is something standing on it
+  bare:(x,z,y)=>{const k=world.walk;if(!k)return false;const h=k.at(x,z,y+.3);return h!=null&&h-y>.03&&h-y<.6||k.solid(x,z,y)}});
  // map a texture at true size on any flat-sided shape, however it is turned or stretched
  const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>
  {${uv?'vM=uv;':`vec3 q=vec3(1.);
@@ -367,7 +369,7 @@ vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
   if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(++low>1)stepDown()}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
-  clouds();BK.frame(cam.position,!!foot);WG.frame(foot,L.fast?0:GFX.q);late.value=DAY.at==='dusk'?1:DAY.at==='afternoon'?.45:0;
+  clouds();BK.frame(cam.position,!!foot);WG.frame(foot,GFX.q,L.fast);late.value=DAY.at==='dusk'?1:DAY.at==='afternoon'?.45:0;
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
   if(L.q>0&&(foot||cam.position.y<350)){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor('#fff',1);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}

@@ -20,10 +20,12 @@ export const base=(x,z)=>box(x,z)&&inP(x,z,WIDE)?bil(raw,x,z):undefined;
 export const level=(x,z)=>{let t=0;for(const[a,b]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])t+=bil(raw,x+a,z+b);return t/5};
 // round ends of the dead-end streets: x, z, radius, height
 export const TURNS=[[-171,-1939,13],[29,-1936,13],[229,-1935,13],[116,-1738,13],[535,-2251,13],[250,-1521,12],[547,-2059,12],[424,-1941,13]];
-let G=null;
+let G=null,TOWN=null,FLAT=null;
+// 0 to 1: how much a spot belongs to South Meadows: its streets, yards, lots and park. Nothing grows wild there but in the low field
+export const tame=(x,z)=>!TOWN||z>-1680||x<770?0:Math.max(FLAT(x,z),inP(x,z,TOWN)||off(x,z,TOWN)<6?smooth((tri(x,z)-3.9)/.6):0);
 // road: closest street, as in the other areas, and a 4th how much level ground it has beside it. nwTri: the ground next door.
 // flat(x,z): 0 to 1, how much a spot belongs to the streets and homes of South Meadows, which stand .75 m higher in the game than they do
-export function shape(road,nwTri,flat,MEADOW){
+export function shape(road,nwTri,flat,MEADOW){FLAT=flat;TOWN=MEADOW;
  for(const t of TURNS)t[3]=road(t[0],t[1])[1];
  G=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s,k=j*nx+i;if(!inP(x,z,WIDE)&&off(x,z,WIDE)>8)continue;let h=raw[k];
   if(x>770&&z<-1680){const m=inP(x,z,MEADOW)?0:off(x,z,MEADOW);if(m<25){h+=.75*(1-smooth(m/25))*(m?smooth((-1738-z)/20):1);h=mix(m?h:Math.min(5.05,h),5.05,flat(x,z))}}

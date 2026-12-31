@@ -1,7 +1,8 @@
 import {inside as eastLot} from '../../bay-glenwood/ground.js';
 import {drawn as westLot} from '../../bay-northwest/ground.js';
 import {drawn as lakeLot} from '../../bay-southbay/ground.js';
-const surveyedLot=(x,z)=>eastLot(x,z)||westLot(x,z)||lakeLot(x,z);
+const surveyedLot=(x,z)=>eastLot(x,z)||westLot(x,z)||lakeLot(x,z)||northLot(x,z);
+import {drawn as northLot} from '../../bay-north/ground.js';
 import {sink} from '../../bay-junction/crossing.js';
 import {onBlock} from './blocks.js';
 import {field} from './meadows.js';
