@@ -66,7 +66,7 @@ export function surface(m,bank){
    shader.uniforms.riverSky=sky;shader.uniforms.dimK=DU.dim;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
    shader.uniforms.bankMap={value:bank};
    shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
+   shader.fragmentShader=seaAt+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
      vec3 bankData=texture2D(bankMap,uvBank).rgb;
@@ -96,6 +96,14 @@ export function surface(m,bank){
      // Waves from boats, docks and footsteps lean the surface the light comes back from.
      vec4 sea=seaAt(bayXZ);
      slope-=sea.xy*2.6;
+     // Small rings running out from a swimmer, broken up by the ripples already there
+     float stir=0.;vec2 swimTo=bayXZ-swimAt.xy;float swimD=length(swimTo);
+     if(swimAt.z>.003&&swimD<7.){
+       float fray=1.6*ripple.x+1.2*chop.y,fade=swimAt.z*exp(-swimD*.62)*smoothstep(.12,.5,swimD),
+         ring=cos(swimD*9.-swimAt.w*7.+fray)+.6*cos(swimD*16.5-swimAt.w*10.7+fray*2.1+atan(swimTo.y,swimTo.x)*3.);
+       slope+=swimTo/max(swimD,.05)*ring*fade*.30;stir=swimAt.z*(1.-smoothstep(.30,.95+.35*chop.x,swimD));
+       diffuseColor.rgb*=1.+ring*fade*.16;
+     }
      // the side of a wave that faces the sun is brighter, and its far side darker
      diffuseColor.rgb*=clamp(1.-dot(sea.xy,vec2(.09,.99))*5.5+sea.z*1.6,.45,1.9);
      normal=normalize(tbn*vec3(slope,1.));
@@ -132,6 +140,7 @@ export function surface(m,bank){
      }
      float rockWash=smoothstep(.22,.82,bankData.g)*smoothstep(.53,.79,breakUp+.2*chop.y);
      foam=max(foam,.62*rockWash)*nearWater;
+     foam=max(foam,.55*stir*smoothstep(.50,.72,breakUp+.2*chop.y));
      foam=max(foam,.62*smoothstep(.1,.26,length(sea.xy))*smoothstep(.38,.66,breakUp+.15*chop.x));
      // Near the shore you see down to the bottom: wet sand with stones in it, shifted by the slant of the view and bent by the waves,
      // and lost in the green a couple of metres down. Looking along the surface it still mirrors the sky.
@@ -181,5 +190,5 @@ export function surface(m,bank){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-119';
+ m.customProgramCacheKey=()=>'river-131';
 }

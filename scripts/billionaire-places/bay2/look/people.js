@@ -26,6 +26,10 @@ uniform vec3 flat3;
 #ifdef SOLO
 uniform vec4 solo;
 #endif
+#ifdef ACTOR
+// wetA: height of the water, how far up he is soaked, how soaked, how much his clothes float. wetV: which way the water pushes them
+uniform vec4 wetA;uniform vec3 wetV;varying float vWet;
+#endif
 mat4 bone(float b,float r){int x=int(b+.5)*3,y=int(r+.5);vec4 a=texelFetch(bt,ivec2(x,y),0),c=texelFetch(bt,ivec2(x+1,y),0),d=texelFetch(bt,ivec2(x+2,y),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
 mat4 pose(float r){return bone(bi.x,r)*bw.x+bone(bi.y,r)*bw.y+bone(bi.z,r)*bw.z+bone(bi.w,r)*bw.w;}
 mat4 clipAt(vec3 c,float t){float f=mod(t*c.z,c.y),a=floor(f),b=mod(a+1.,c.y);return pose(c.x+a)*(1.-f+a)+pose(c.x+b)*(f-a);}
@@ -38,6 +42,9 @@ const TOP=`mat4 PM=modelMatrix;
 // what each part of the picture is made of
 const FRAG=`#define CLEAN
 varying vec2 vP;varying float vIn;
+#ifdef ACTOR
+varying float vWet;
+#endif
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 // hk: how much of the strand treatment (none for the long blonde hair, whose picture is too soft for it), and the smoothing on strong graphics
 uniform vec2 hk;const vec3 LUM=vec3(.3,.59,.11);
@@ -55,7 +62,7 @@ export function material(w,o={}){
  const blinkSeed=o.blink?(++blinkIndex*.618033989)%1:0;
  const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.actor?{ACTOR:1}:{}),...(o.shade?{SHADE:1}:{}),...(o.blink?{BLINK:1}:{})};
  const c=[...(w.n==='p1'?(o.role?DO[o.role]:SIP):DO[o.role||0])].map(n=>{const q=D.C[n];return new T.Vector3(q[1],q[2],q[3])});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hk:{value:new T.Vector2(w.n==='p3'?0:1,phone()||LITE.on?0:1)},bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hk:{value:new T.Vector2(w.n==='p3'?0:1,phone()||LITE.on?0:1)},bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{},o.actor?{wetA:o.wet?.a||{value:new T.Vector4()},wetV:o.wet?.v||{value:new T.Vector3()}}:{});
   let v=s.vertexShader;
   v=(o.still?'uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;\n':BONE)+v.replace('#include <beginnormal_vertex>',o.still?TOP+'\n#include <beginnormal_vertex>':TOP+`
  #ifdef ACTOR
@@ -73,6 +80,16 @@ export function material(w,o={}){
   transformed+=bl*smoothstep(0.,.055,pulse)*(1.-smoothstep(.066,.165,pulse));
  #endif
   transformed=(SK*vec4(transformed,1.)).xyz;
+ #ifdef ACTOR
+  vWet=wetA.z*(1.-smoothstep(wetA.y-.05,wetA.y+.05,position.y+.02*sin(position.x*40.+position.z*31.)));
+  // under water, cloth lifts off him and trails: cuffs, hem and hood the most
+  if(wetA.w>.001&&uv.x>=.5&&uv.y<.5){
+   float sunk=wetA.w*(1.-smoothstep(wetA.x-.08,wetA.x+.08,(PM*vec4(transformed,1.)).y));
+   float loose=.3+.7*max(1.-smoothstep(.10,.42,position.y),max(1.-smoothstep(.0,.15,abs(position.y-.94)),smoothstep(1.28,1.44,position.y)*step(position.z,-.04)));
+   float wave=sin(position.y*17.+position.x*9.-pt*4.1)+.6*sin(position.y*31.-position.z*13.+pt*6.3);
+   transformed+=sunk*loose*(normalize(mat3(SK)*normal)*(.011+.0085*wave)-wetV*.02);
+  }
+ #endif
  #ifdef SHADE
   {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.045;}
  #endif
@@ -91,7 +108,10 @@ export function material(w,o={}){
   // Fade fine grain before it becomes smaller than one pixel.
   vec2 fiberUV=vP*(Suit?1500.:900.);
   float detail=1.-smoothstep(.8,3.,length(fwidth(fiberUV)));
-  float PN=mix(.5,pn(fiberUV),detail);if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`+STRANDS)
+  float PN=mix(.5,pn(fiberUV),detail);if(Skin)diffuseColor.rgb*=.95+.1*PN;else if(Suit)diffuseColor.rgb*=.93+.14*PN;`+STRANDS+`
+ #ifdef ACTOR
+  diffuseColor.rgb*=1.-vWet*(Suit?.50:Hair?.36:Shoe?.42:.05);
+ #endif`)
   .replace('#include <normal_fragment_maps>',o.still?'':`{vec3 e=vec3(0.,0.,1.);if(Suit){e=texture2D(normalMap,vec2(vP.x*2.-1.,vP.y*2.)).xyz*2.-1.;e.xy*=1.25;}
    float k=Suit?.10:Skin?.05:0.;if(k>0.){float q=PN;e.xy+=vec2(dFdx(q),dFdy(q))*k;}
    if(Hair&&hk.x>0.){vec2 st=max(1./vec2(textureSize(map,0)),(abs(HX)+abs(HY))*.75);
@@ -100,7 +120,7 @@ export function material(w,o={}){
     float gl=length(g);if(hk.y>0.&&gl>.0005&&abs(HX.x)+abs(HX.y)<.004){vec2 al=vec2(-g.y,g.x)/gl*st*3.;g=(g+rise(map,vP+al,st,HX,HY)+rise(map,vP-al,st,HX,HY)+rise(map,vP+al*2.,st,HX,HY)+rise(map,vP-al*2.,st,HX,HY))*.2;}
     e.xy+=clamp(g/HL*.75,-.5,.5);}
    vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vP),s1=dFdy(vP);vec3 q1p=cross(q1,normal),q0p=cross(normal,q0),TT=q1p*s0.x+q0p*s1.x,BB=q1p*s0.y+q0p*s1.y;float dt=max(dot(TT,TT),dot(BB,BB)),sc=dt==0.?0.:inversesqrt(dt);normal=normalize(TT*e.x*sc+BB*e.y*sc+normal*e.z);}`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?mix(.43,.55,hk.x):Eye?.12:Shoe?.61:.86+.12*(PN-.5);')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?mix(.43,.55,hk.x):Eye?.12:Shoe?.61:.86+.12*(PN-.5);\n#ifdef ACTOR\n roughnessFactor=mix(roughnessFactor,Suit?.40:Skin?.27:.30,vWet);\n#endif')
   .replace('#include <emissivemap_fragment>',`{float f=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
    if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*(.02+.055*f*f);
    if(Suit)totalEmissiveRadiance+=sqrt(max(diffuseColor.rgb,vec3(0.)))*.045*f*f*f;}`)};
