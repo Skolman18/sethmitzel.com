@@ -157,6 +157,8 @@ export function boathouse(K, X) {
   {
     const x0 = DEN.u - DEN.W / 2, x1 = DEN.u + DEN.W / 2, z0 = DEN.v - DEN.hd, H = DEN.shell,
       g0 = DEN.u + VIEW.a0, g1 = DEN.u + VIEW.a1,
+      // the floor inside is 10 cm above the plaza
+      y0 = VIEW.y0 + 0.1, y1 = VIEW.y1 + 0.12,
       side = (u, y, v, w, h, d) => {
         if (y < 1) K.box("stone", X + u, y, v - 23, w, Math.min(1, y + h) - y, d + 0.04, 0, 3);
         const lo = Math.max(1, y);
@@ -170,11 +172,11 @@ export function boathouse(K, X) {
     end(x1 - 0.13, 0.26);
     side((x0 + g0) / 2, 0, -0.14, g0 - x0, H, 0.26);
     side((g1 + x1) / 2, 0, -0.14, x1 - g1, H, 0.26);
-    side((g0 + g1) / 2, 0, -0.14, g1 - g0, VIEW.y0, 0.26);
-    side((g0 + g1) / 2, VIEW.y1, -0.14, g1 - g0, H - VIEW.y1, 0.26);
-    for (const m of ["pfden", "pnden"]) b(m, (g0 + g1) / 2, VIEW.y0, -0.12, g1 - g0, VIEW.y1 - VIEW.y0, 0.04);
-    for (let i = 0; i <= 4; i++) b("dark", g0 + ((g1 - g0) * i) / 4, VIEW.y0, -0.1, 0.1, VIEW.y1 - VIEW.y0, 0.2);
-    for (const y of [VIEW.y0 - 0.06, VIEW.y1]) b("dark", (g0 + g1) / 2, y, -0.05, g1 - g0 + 0.2, 0.1, 0.3);
+    side((g0 + g1) / 2, 0, -0.14, g1 - g0, y0, 0.26);
+    side((g0 + g1) / 2, y1, -0.14, g1 - g0, H - y1, 0.26);
+    for (const m of ["pfden", "pnden"]) b(m, (g0 + g1) / 2, y0, -0.12, g1 - g0, y1 - y0, 0.04);
+    for (let i = 0; i <= 4; i++) b("dark", g0 + ((g1 - g0) * i) / 4, y0, -0.1, 0.1, y1 - y0, 0.2);
+    for (const y of [y0 - 0.06, y1]) b("dark", (g0 + g1) / 2, y, -0.05, g1 - g0 + 0.2, 0.1, 0.3);
     b("navy", (x0 + x1) / 2 + 0.2, H, DEN.v - 0.1, DEN.W + 0.3, 0.3, DEN.hd * 2 + 0.44);
     sign("THE BACK ROOM", 4.6, 0.56, (g0 + g1) / 2, 3.86, 0.02);
   }

@@ -191,7 +191,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
   if(r.id==='gas')for(const [u,,v] of ppl)block(u,v,.4,.32);r.folk=ppl;const staff=r.theme==='boat'?bartenderAt(r.W):null;people(staff?ppl.filter(([u,,v])=>Math.abs(u-staff.u)>.001||Math.abs(v-staff.v)>.001):ppl,G,1);
   out.push({r,G,S,doors,co,si,W,shop:F.shop&&[r.x+F.shop[0]*co+F.shop[1]*si,r.z-F.shop[0]*si+F.shop[1]*co],deli:F.deli&&[r.x+F.deli[0]*co+F.deli[1]*si,r.z-F.deli[0]*si+F.deli[1]*co]})}
  // The gambling room behind the Boathouse. A room of its own with its own light, so it comes after the ones lit from the stored picture
- {const h=out.find(q=>q.r.theme==='boat');if(h){const{r:b,co,si}=h,G=new T.Group(),S=[],r={id:'den',theme:'den',name:'The Back Room',x:b.x+DEN.u*co+DEN.v*si,z:b.z-DEN.u*si+DEN.v*co,ry:b.ry,W:DEN.W,hd:DEN.hd,H:DEN.H,seats:[],folk:[],door:DEN_DOOR.c,end:-1,far:b.denFar,near:b.denNear};
+ {const h=out.find(q=>q.r.theme==='boat');if(h){const{r:b,co,si}=h,G=new T.Group(),S=[],r={id:'den',theme:'den',name:'The Back Room',x:b.x+DEN.u*co+DEN.v*si,z:b.z-DEN.u*si+DEN.v*co,ry:b.ry,W:DEN.W,hd:DEN.hd,H:DEN.H,seats:[],folk:[],door:DEN_DOOR.c,end:-1,tall:[-2.25,5.65,-3.25,2.25],far:b.denFar,near:b.denNear};
   b.door=DEN_DOOR.v;b.end=1;G.position.set(r.x,Y+.1,r.z);G.rotation.y=r.ry;G.visible=false;G.name='room:den';root.add(G);
   r.gaming=buildGamingRoom({r,G,seat:(u,v,tu,tv,h=.49,kind='chair')=>r.seats.push({x:r.x+u*co+v*si,y:Y+.1,z:r.z-u*si+v*co,h,kind,yaw:r.ry+Math.atan2(u-tu,v-tv)}),block:(u,v,w,d)=>S.push([u-w/2-.22,u+w/2+.22,v-d/2-.22,v+d/2+.22])});
   out.push({r,G,S,doors:[],co,si,W:r.W})}}

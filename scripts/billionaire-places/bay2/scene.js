@@ -320,7 +320,7 @@ export function build(renderer){reseed(57);
  // hollow building: B places a box in the building's own frame (u along the front, v toward the front door)
  const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else if(f>0||r.id!=='gas'){for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else if(s===1&&r.theme==='boat'){
   // open to the gambling room
-  const u=r.W/2-.15,{v,half,h}=DEN_DOOR;for(const[a,b]of[[-8.85,v-half],[v+half,8.85]]){B(lo,u,0,(a+b)/2,.3,1,b-a,3);B(hi,u-.01,1,(a+b)/2,.26,H-1,b-a,3)}B(hi,u-.01,h,v,.26,H-h,2*half,3);
+  const u=r.W/2-.15,{v,half}=DEN_DOOR,h=DEN_DOOR.h+.14;for(const[a,b]of[[-8.85,v-half],[v+half,8.85]]){B(lo,u,0,(a+b)/2,.3,1,b-a,3);B(hi,u-.01,1,(a+b)/2,.26,H-1,b-a,3)}B(hi,u-.01,h,v,.26,H-h,2*half,3);
  }else if(s<0&&r.id==='latte'){
   B(lo,-8.85,0,0,.3,1,17.7,3);
   for(const [a,b] of [[-8.85,-3.5],[-.5,8.85]])B(hi,-8.84,1,(a+b)/2,.26,H-1,b-a,3);

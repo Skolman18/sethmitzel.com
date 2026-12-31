@@ -1,7 +1,7 @@
 import {Blackjack,Slots,newWallet} from './games.mjs';
 import {CABINETS} from './layout.mjs';
 // Memory-only, independent of the existing player cash; no cashout, purchase or persistent balance.
-const CSS=`#bay-game-panel{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border-radius:6px;background:#0c0c0ee8;color:#f4ecda;border:1px solid #a57f3f;font:500 14px/1.4 system-ui;max-height:56vh;overflow:auto}
+const CSS=`#bay-game-panel{position:fixed;left:18px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border-radius:6px;background:#0c0c0ef5;color:#f4ecda;border:1px solid #a57f3f;font:500 14px/1.4 system-ui;max-height:56vh;overflow:auto}
 #bay-game-panel[hidden]{display:none}
 #bay-game-panel header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #bay-game-panel h2{font:600 19px Georgia,serif;margin:0;color:#f6c878}
@@ -38,7 +38,7 @@ export function makeGamingPanel(){
   if(blackjack){
    const act=a=>{if(a==='deal'){if(!bj.start(bet))return}else if(!bj[a]())return;room.showCards(bj.view(),bj.takeEvents(),station.spot);const l=bj.phase==='settled'&&bj.last;notice=l?l.results.map(r=>r.status).join(' / ')+' · '+(l.net>0?'+':'')+l.net+' chips':'';render()};
    if(bj.canStart)button('Deal',()=>act('deal'),wallet.canAfford(bet),true);
-   else for(const[a,label]of[['hit','Hit'],['stand','Stand'],['double','Double'],['split','Split']])button(label,()=>act(a),bj.actions[a],a==='hit');
+   else for(const[a,label]of[['hit','Hit'],['stand','Stand'],['double','Double'],['split','Split']])if(a!=='split'||bj.actions.split)button(label,()=>act(a),bj.actions[a],a==='hit');
   }else button('Spin',()=>{if(turning)return;const at=station,result=slot.spin(bet);if(!result)return;turning=true;render();room.spin(at.index,result.reels,()=>{turning=false;notice=result.net>0?'You win! +'+result.net+' chips':result.net===0?'Two match. Bet returned.':'No match. '+result.net+' chips';render()})},!turning&&wallet.canAfford(bet),true);
   if(wallet.canRefill()&&(!blackjack||bj.canStart)&&!turning)button('Refill chips',()=>{wallet.refill();notice='';render()},true);
   node('small','Practice chips only, no money value.');

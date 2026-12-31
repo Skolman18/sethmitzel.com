@@ -44,7 +44,8 @@ export function buildGamingRoom({r,G,seat,block}){
  }
  return{get ready(){return ready},load(){return loading??=Promise.all(['blackjack-table','slot-cabinet','gaming-stool','blackjack-dealer'].map(fetchModel)).then(([table,cab,stool,dealer])=>{
    const models=[table,cab,stool].map(m=>batch(m.scene,T,mergeGeometries));place(models[0],TABLE.a,TABLE.c,TABLE.ry);const person=place(dealer.scene,DEALER.a,DEALER.c,DEALER.ry);mixer=new T.AnimationMixer(person);actions=dealer.animations.map(a=>mixer.clipAction(a));for(const s of SEATS)place(models[2],s.a,s.c,s.ry);
-   CABINETS.forEach(({a,c,ry})=>{place(models[1],a,c,ry);const map=canvas(384,278,(x,w,h)=>reelPaint(x,w,h,['fish','anchor','wave']));screens.push(map);const m=plane(.60,.43,map);m.rotation.y=ry;m.position.set(a,1.48,c+.332);group.add(m)});ready=true
+   const marquee=canvas(512,110,(x,w,h)=>{x.fillStyle='#5a1218';x.fillRect(0,0,w,h);x.strokeStyle='#e9b45c';x.lineWidth=6;x.strokeRect(8,8,w-16,h-16);x.font='700 58px Georgia,serif';x.textAlign='center';x.fillStyle='#ffdf9e';x.fillText('RIVER REELS',w/2,h*.69)});
+   CABINETS.forEach(({a,c,ry})=>{place(models[1],a,c,ry);const map=canvas(384,278,(x,w,h)=>reelPaint(x,w,h,['fish','anchor','wave']));screens.push(map);const m=plane(.60,.43,map);m.rotation.y=ry;m.position.set(a,1.48,c+.332);group.add(m);const top=plane(.725,.155,marquee);top.position.set(a,1.936,c+.301);group.add(top)});ready=true
   }).catch(e=>{console.warn('Boathouse gaming assets:',e);loading=null})},
   tick(dt){den.tick();if(!ready)return;mixer?.update(dt);elapsed+=dt;
    for(const[i,s]of spins){s.t+=dt;if(s.t>=SPIN[2]){spins.delete(i);setReels(i,s.reels);s.done()}else if(s.t>=s.next){s.next=s.t+.07;setReels(i,s.reels.map((q,j)=>s.t>=SPIN[j]?q:SYMBOLS[Math.random()*SYMBOLS.length|0]))}}
