@@ -127,15 +127,21 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
       a+=u*u*i;b+=v*v*i;c+=w*w*i;d+=u*v*i;e+=v*w*i;f+=u*w*i;r=Math.max(r,l);
     }
     r=Math.sqrt(r)*.76;
+    let gain=0;
     const x=data[k+12],y=data[k+13],z=data[k+14];
     for(let i=Math.ceil((x-r)/step);i*step<=x+r;i++) for(let j=Math.ceil((z-r)/step);j*step<=z+r;j++){
       const n=spots.get((i+32768)*65536+j+32768);
       if(n===undefined||done[n]) continue;
       const X=i*step-x,Z=j*step-z,B=d*X+e*Z,C=a*X*X+c*Z*Z+2*f*X*Z-.578,D=B*B-b*C;
-      if(D>0&&y+(Math.sqrt(D)-B)/b>SY[n]+.02) done[n]=1;
+      if(D>0&&y+(Math.sqrt(D)-B)/b>SY[n]+.02){done[n]=1;gain++}
     }
+    return gain;
   }
-  for(let i=0;i<indexed;i++) cover(i*16);
+  // Largest first. A stone buried among its neighbors, over ground they already hide, is left out
+  const span=i=>Math.hypot(data[i],data[i+1],data[i+2])+Math.hypot(data[i+4],data[i+5],data[i+6])+Math.hypot(data[i+8],data[i+9],data[i+10])+data[i+13]*.05;
+  const kept=Array.from({length:indexed},(_,i)=>i*16).map(i=>[span(i),i]).sort((a,b)=>b[0]-a[0]).filter(q=>cover(q[1])>1).map(q=>q[1]).sort((a,b)=>a-b);
+  kept.forEach((k,i)=>data.copyWithin(i*16,k,k+16));
+  indexed=kept.length;
   // Fill in: stones the size of the others first, then smaller ones where those had to move aside for a walk or a deck
   let seed=40961;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

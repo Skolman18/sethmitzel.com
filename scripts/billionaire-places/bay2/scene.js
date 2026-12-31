@@ -438,7 +438,7 @@ export function build(renderer){reseed(57);
    for(const j of near.get(key(Math.floor(x/C),Math.floor(z/C)))||[]){const d=D[j],X=x-d.x,Z=z-d.z,a=X*d.c-Z*d.s,b=X*d.s+Z*d.c,A=Math.max(d.a0,Math.min(d.a1,a)),B=Math.max(d.b0,Math.min(d.b1,b)),g=r+.22;if((a-A)**2+(b-B)**2>g*g)continue;let h=1e9;for(const q of[-r,0,r])for(const w of[-r,0,r])h=Math.min(h,d.h(Math.max(d.a0,Math.min(d.a1,a+q)),Math.max(d.b0,Math.min(d.b1,b+w))));const top=h-(h<1?.95:soft?.16:.42);if(y+ry>top){y=top-ry;ch=1;sunk++}}
    {const X=x-fA[0],Z=z-fA[1],t=X*fu[0]+Z*fu[1],o=Math.abs(-X*fu[1]+Z*fu[0]);if(t>-3&&t<fl+3&&o<1.7+r&&y+ry>Y-.25&&!(t>8&&t<fl-8)){y=Y-.25-ry;ch=1;sunk++}}
    if(ch){e[12]=x;e[13]=y;e[14]=z;m.setMatrixAt(i,M)}}if(!from)K.info.rocks=[m.count,moved,sunk]}})();tidy();
- const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y,tidy,boulders);
+ const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y,tidy,boulders);K.info.riprap=RKM.userData.contact;
  rockContact(bank,RKM);
  const lane=(P,w,x,z)=>{let b=null,m=w;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<m){m=d;b=a[2]+(c[2]-a[2])*t}}return b};
  const NBR=[];const near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const d=(WATER[i].x-x)**2+(WATER[i].y-z)**2;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
