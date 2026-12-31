@@ -1,7 +1,7 @@
 // South Washington from the stoplight at Santa Fe down to the roundabout at Burleigh: ground, driveways and what is solid.
 // survey.json is made by make.py. x east, z south, metres; heights are NAVD88 less 494.52. Same shape as bay-southbay/ground.js.
 import S from './survey.json';
-import {RB,roadX,roadW} from '../billionaire-places/bay2/road.js';
+import {RB,roadX,roadW,roadY} from '../billionaire-places/bay2/road.js';
 export const {b:HOMES,d:DRIVES}=S;
 const {x0,z0,s,nx,nz}=S,smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t)),mix=(a,b,t)=>a+(b-a)*t;
 export const EDGE=[1040,1428,-3480,-2474],LIGHT=[1218,-3277];
@@ -10,7 +10,7 @@ const box=(x,z,m=0)=>x>EDGE[0]-m&&x<EDGE[1]+m&&z>EDGE[2]-m&&z<EDGE[3]+m;
 export const inside=(x,z)=>box(x,z)&&Math.hypot(x-RB[0],z-RB[1])>RB[2]+.4;
 export const drawn=(x,z)=>box(x,z)&&Math.hypot(x-RB[0],z-RB[1])>RB[2]-4;
 // the two grass corners south of the circle, which no other ground reached
-export const corner=(x,z)=>{if(!(z>-2474&&z<-2430&&x>1183&&x<1246)||Math.abs(x-roadX(z))<roadW(z)-.2)return;const r=Math.hypot(x-RB[0],z-RB[1]);if(r>RB[2]-.6)return mix(5.4,5.03,smooth((r-24)/9))};
+export const corner=(x,z)=>{if(!(z>-2474&&z<-2430&&x>1183&&x<1268))return;const e=Math.abs(x-roadX(z))-roadW(z);if(e<-.2)return;const r=Math.hypot(x-RB[0],z-RB[1]);if(r>RB[2]-.6)return mix(roadY(z)+.03,mix(5.4,5.03,smooth((r-24)/9)),smooth((e-1)/5))};
 // trees stay out of the lanes of the circle
 export const inLane=(x,z)=>{const r=Math.hypot(x-RB[0],z-RB[1]);return r>RB[3]&&r<RB[2]+1.2};
 const bil=(A,x,z)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/s)),v=Math.min(nz-1.001,Math.max(0,(z-z0)/s)),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=j*nx+i;return(A[q]*(1-a)+A[q+1]*a)*(1-b)+(A[q+nx]*(1-a)+A[q+nx+1]*a)*b};
