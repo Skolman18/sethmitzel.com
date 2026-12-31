@@ -6,11 +6,7 @@ import * as E from './ground.js';
 import * as NW from '../bay-northwest/ground.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
-<<<<<<< HEAD
 import {setField,brush,hash} from '../bay-wild/field.js';
-=======
-import {setField,brush} from '../bay-wild/field.js';
->>>>>>> origin/main
 import {cars} from '../billionaire-places/bay2/look/models.js';
 // soft uneven patches with no beat to them: three sizes of smoothed chance
 const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x-i),b=e(z-j);return(hash(i,j,9)*(1-a)+hash(i+1,j,9)*a)*(1-b)+(hash(i,j+1,9)*(1-a)+hash(i+1,j+1,9)*a)*b},cloud=(x,z,s)=>Math.min(1,Math.max(0,.5+1.5*(.55*patch(x/s,z/s)+.3*patch((x*.8+z*.6)/s*2.1,(z*.8-x*.6)/s*2.1)+.15*patch((x*.6-z*.8)/s*4.3,(z*.6+x*.8)/s*4.3)-.5)));
@@ -77,11 +73,7 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
  /* trees where the survey found them */
  const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||skip(x,z,h)||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+(green&&z>-862?3.2:1.8)||offWay(x,z)<(green&&z>-862?2.2:.7))return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
  // brush in the wild parts of the pasture
-<<<<<<< HEAD
  if(!small)for(const[x,z,a,k]of brush(...BOX)){if(TREES.some(t=>Math.abs(t[0]-x)<1.6&&Math.abs(t[1]-z)<1.6))continue;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});(TR.get(b).shrub??=[]).push([x,tri(x,z)-.1,z,a,k]);POSTS.push({par:b.userData.near,x,y:tri(x,z)-.1,z,r:.62*k,h:1.2*k})}
-=======
- if(!small)for(const[x,z,a,k]of brush(1242,2390,-1720,-190)){if(TREES.some(t=>Math.abs(t[0]-x)<1.6&&Math.abs(t[1]-z)<1.6))continue;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});(TR.get(b).shrub??=[]).push([x,tri(x,z)-.1,z,a,k]);POSTS.push({par:b.userData.near,x,y:tri(x,z)-.1,z,r:.62*k,h:1.2*k})}
->>>>>>> origin/main
  let n=0;for(const[b,L]of TR)for(const k in L){n+=L[k].length;plant(k,L[k],b.userData.near)}
  const park=(x,z,a,c)=>[x,tri(x,z)+.11,z,a,1,0,0,c],by=new Map();for(const a of PARK.map(q=>park(...q))){const b=block(a[0],a[2]);by.has(b)?by.get(b).push(a):by.set(b,[a])}for(const[b,L]of by)cars(L,b.userData.near);
  return{trees:n,homes:HOMES.length}}
