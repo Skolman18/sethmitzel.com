@@ -270,8 +270,8 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     // Low-contrast cut stripes stop short of the pavement on both sides.
     for(const [x,z,w,h] of [[-10.5,32.98,14.4,3.98],[-12,18,1,12],[9.4,12,3.3,4]]) {
       c.save();c.beginPath();c.rect(x,z,w,h);c.clip();
-      for(let i=0;i<18;i++) {
-        c.fillStyle=i%2?'rgba(40,58,18,.035)':'rgba(202,208,111,.03)';
+      for(let i=1;i<18;i+=2) {
+        c.fillStyle='rgba(30,46,12,.05)';
         c.fillRect(x+i*1.04,z,1.04,h);
       }
       c.restore();
