@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {lightAll} from '../billionaire-places/bay2/look/roomlight.js';
-import {TABLE,CABINETS,DEALER,SEATS,BLOCKS} from './layout.mjs';
+import {TABLE,CABINETS,DEALER,SEATS,BLOCKS,bartenderAt} from './layout.mjs';
 import {batch} from './batch.mjs';
 const glyph={anchor:'⚓',fish:'◆',star:'★',buoy:'●',wave:'≈',boat:'▲'};
 const canvas=(w,h,paint)=>{const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map};
@@ -13,7 +13,7 @@ export function buildGamingRoom({r,G,seat,block}){
  const group=new T.Group();group.name='Boathouse practice gaming';G.add(group);
  for(const s of SEATS){seat(s.u,s.v,s.tu,s.tv,.62,'stool');r.seats.at(-1).game={kind:s.kind,index:s.index}}
  for(const b of BLOCKS)block(...b);
- let loading,ready=false,mixer,actions=[],screens=[],cards=[],pending=[],elapsed=0;
+ let loading,barLoading,ready=false,mixer,barMixer,barActions=[],actions=[],screens=[],cards=[],pending=[],elapsed=0;
  const motion=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const loader=new GLTFLoader(),load=name=>loader.loadAsync(new URL('real/boathouse/'+name+'.glb',location.href).href);
  function place(o,u,v,ry=0){const c=o.clone(true);c.position.set(u,0,v);c.rotation.y=ry;c.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});lightAll(c);group.add(c);return c}
@@ -26,8 +26,9 @@ export function buildGamingRoom({r,G,seat,block}){
   targets.forEach(({c,u,v},i)=>{const m=plane(.071,.099,cardMap(c));m.rotation.x=-Math.PI/2;m.position.set(animate?TABLE.u+.65:u,1.012,animate?TABLE.v-.28:v);group.add(m);cards.push(m);if(animate)pending.push({m,u,v,start:i*.13})});elapsed=0;
   if(animate)for(const a of actions){a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.play()}
  }
- return {get ready(){return ready},load(){if(loading)return loading;loading=Promise.all(['blackjack-table','slot-cabinet','gaming-stool','blackjack-dealer'].map(load)).then(([table,cab,stool,dealer])=>{
+ function loadBartender(){if(barLoading)return barLoading;barLoading=load('bartender').then(asset=>{const {u,v}=bartenderAt(r.W);const actor=place(asset.scene,u,v);actor.name='Boathouse bartender';barMixer=new T.AnimationMixer(actor);barActions=asset.animations.map(c=>barMixer.clipAction(c));for(const a of barActions)a.play();if(!motion())barMixer.setTime(0);return actor}).catch(e=>{console.warn('Boathouse bartender:',e)}) ;return barLoading}
+ return {get ready(){return ready},load(){loadBartender();if(loading)return loading;loading=Promise.all(['blackjack-table','slot-cabinet','gaming-stool','blackjack-dealer'].map(load)).then(([table,cab,stool,dealer])=>{
    const models=[table,cab,stool].map(m=>batch(m.scene,T,mergeGeometries));place(models[0],TABLE.u,TABLE.v);const person=place(dealer.scene,DEALER.u,DEALER.v);mixer=new T.AnimationMixer(person);actions=dealer.animations.map(a=>mixer.clipAction(a));for(const s of SEATS)place(models[2],s.u,s.v,s.ry);
    CABINETS.forEach(({u,v},i)=>{place(models[1],u,v,-Math.PI/2);const map=canvas(384,278,(x,w,h)=>reelPaint(x,w,h,['fish','anchor','wave']));screens.push(map);const mesh=plane(.60,.43,map);mesh.rotation.y=-Math.PI/2;mesh.position.set(u-.332,1.48,v);group.add(mesh)});ready=true
-  }).catch(e=>{console.warn('Boathouse gaming assets:',e);loading=null});return loading},tick(dt){if(!ready)return;mixer?.update(dt);elapsed+=dt;pending=pending.filter(p=>{const k=Math.min(1,Math.max(0,(elapsed-p.start)/.28));p.m.position.set(T.MathUtils.lerp(TABLE.u+.65,p.u,k),1.012+Math.sin(k*Math.PI)*.04,T.MathUtils.lerp(TABLE.v-.28,p.v,k));return k<1})},showCards,setReels,clear}
+  }).catch(e=>{console.warn('Boathouse gaming assets:',e);loading=null});return loading},tick(dt){if(motion())barMixer?.update(dt);if(!ready)return;mixer?.update(dt);elapsed+=dt;pending=pending.filter(p=>{const k=Math.min(1,Math.max(0,(elapsed-p.start)/.28));p.m.position.set(T.MathUtils.lerp(TABLE.u+.65,p.u,k),1.012+Math.sin(k*Math.PI)*.04,T.MathUtils.lerp(TABLE.v-.28,p.v,k));return k<1})},showCards,setReels,clear}
 }

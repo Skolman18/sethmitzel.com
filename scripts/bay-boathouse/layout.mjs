@@ -11,3 +11,6 @@ export const BLOCKS=Object.freeze([
  [DEALER.u,DEALER.v,.67,.44],
  ...CABINETS.map(({u,v})=>[u-.14,v,.85,.83])
 ]);
+
+// Reuse the existing first behind-counter staff location.
+export const bartenderAt=W=>({u:-W/2+.9+(W/2-3.2)/2-1.5,v:-6});
