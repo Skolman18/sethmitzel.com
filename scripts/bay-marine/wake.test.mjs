@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {makeWake,makeWind,heave,M} from './wake.mjs';
+const hull=(x,z,yaw,v)=>({x,z,yaw,v,w:1.25,l:3.4});
+const crest=(s,x,z0=-30,z1=30)=>{let a=0,b=0;for(let z=z0;z<z1;z+=1)for(let X=x-6;X<=x+6;X+=.5){const h=s.at(s.h,X,z);a=Math.max(a,h);b=Math.min(b,h)}return[a,b]};
+const straight=v=>{const s=makeWake(()=>true,()=>false);s.center(0,0);for(let t=0,z=45;z>-60;t++){z-=v/60;s.step(1/60,hull(0,z,0,v))}return s};
+test('a fast boat throws a real wave that is still there ten seconds later',()=>{const s=straight(25),now=[];for(let k=1;k<=10;k++){for(let i=0;i<60;i++)s.step(1/60);now.push(crest(s,3.4*k+4,-15,15))}if(process.env.SHOW)console.log(now.map(q=>q.map(v=>v.toFixed(2)).join('/')).join(' '));assert.ok(now[2][0]>.13&&now[2][0]<.6);assert.ok(now[7][0]>.08)});
+test('slow boats hardly make one, faster means bigger',()=>{const a=straight(4).busy,b=straight(10).busy,c=straight(25).busy;assert.ok(a<b*.5&&b<c)});
+test('it settles, stays finite, and land stays dry',()=>{const s=makeWake(x=>x<20,()=>false);s.center(0,0);for(let i=0;i<900;i++){const a=i/60;s.center(Math.cos(a)*5,0);s.step(i%5?1/60:.1,hull(-10+20*Math.cos(a),20*Math.sin(a),-a,28))}assert.ok(s.h.every(Number.isFinite)&&s.busy<1.6,`${s.busy}`);for(let k=0;k<M*M;k++)if(!s.open[k])assert.equal(s.h[k],0);for(let i=0;i<60*90;i++)s.step(1/60);assert.ok(s.busy<.04,`${s.busy}`)});
+test('wind comes and goes',()=>{let r=7;const w=makeWind(()=>(r=r*16807%2147483647)/2147483647);let still=0,blow=0;for(let i=0;i<3600;i++){const v=w.step(1);assert.ok(v>=0&&v<=1);if(v<.02)still++;if(v>.4)blow++}assert.ok(still>900&&blow>900,`${still} ${blow}`)});
+test('a hull climbs a wave and comes down again',()=>{const s={y:0,v:0};let top=0;for(let i=0;i<240;i++){const t=i/60;heave(s,.3*Math.exp(-(((t-1)/.12)**2)),1/60);top=Math.max(top,s.y)}assert.ok(top>.18&&top<.7,`${top}`);assert.ok(Math.abs(s.y)<.01)});
