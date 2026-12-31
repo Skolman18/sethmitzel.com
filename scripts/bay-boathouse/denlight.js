@@ -5,7 +5,7 @@ import {DEN,VIEW,TABLE,CABINETS,BLOCKS} from './layout.mjs';
 // screens, the strip along the ceiling and the open sky through the long window. The picture-based light of the other rooms
 // (roomlight.js) stops at the Boathouse wall.
 const L=[],lamp=(x,y,z,r,g,b,cone)=>L.push([new T.Vector4(x,y,z,cone),new T.Vector3(r,g,b)]);
-for(const o of[-.62,.62])lamp(TABLE.a+o,2.42,TABLE.c-.1,3.3,2.35,1.35,.3);
+for(const o of[-.62,.62])lamp(TABLE.a+o,2.42,TABLE.c-.1,1.12,1.04,.9,.3);
 for(const{a,c}of CABINETS)lamp(a,DEN.H-.2,c+1.25,3.5,2.3,1.25,.72);
 for(const{a,c}of CABINETS)lamp(a,1.5,c+.75,.10,.17,.2,-2);
 lamp(5.3,DEN.H-.2,2.6,2.6,1.7,.95,.72);lamp(-5.2,DEN.H-.2,-1.6,3.4,2.2,1.2,.6);
@@ -21,7 +21,7 @@ vec3 denE(vec3 p,vec3 n){vec3 e=vec3(.15,.125,.11);
  return e;}
 vec3 denR(vec3 p,vec3 r,float ro){vec3 c=vec3(0.);float s=.04+ro*1.5;
  if(r.z>.02){vec3 h=p+r*((${f(D+.1)}-p.z)/r.z);vec2 a=smoothstep(vec2(${f(VIEW.a0)},${f(VIEW.y0)})-s,vec2(${f(VIEW.a0)},${f(VIEW.y0)})+s,h.xy)*(1.-smoothstep(vec2(${f(VIEW.a1)},${f(VIEW.y1)})-s,vec2(${f(VIEW.a1)},${f(VIEW.y1)})+s,h.xy));c+=denDay()*mix(1.25,.7,smoothstep(1.2,3.3,h.y))*a.x*a.y;}
- float k=mix(900.,6.,sqrt(clamp(ro,0.,1.)));for(int i=0;i<${L.length};i++){vec3 l=normalize(dP[i].xyz-p);c+=dC[i]*pow(max(0.,dot(l,r)),k)*mix(1.6,.12,sqrt(ro));}
+ float k=mix(900.,6.,sqrt(clamp(ro,0.,1.)));for(int i=0;i<${L.length};i++){vec3 l=normalize(dP[i].xyz-p);c+=dC[i]*pow(max(0.,dot(l,r)),k)*mix(1.6,.12,sqrt(ro))*(1.-.8*ro);}
  vec3 m=(sign(r)*vec3(${f(W)},0.,${f(D)})-p)/r;float t=min(m.x,m.z),y=p.y+r.y*t;c+=vec3(1.6,.78,.27)*exp(-pow((y-${f(H-.27)})/(.06+ro*.8),2.))*mix(.9,.25,ro);
  return c;}
 `;

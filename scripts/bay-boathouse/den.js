@@ -3,6 +3,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {chamfer} from '../billionaire-places/bay2/look/goods.js';
 import {DEN,DOOR,VIEW,TABLE,CABINETS,LOUNGE} from './layout.mjs';
 import {denLight,U} from './denlight.js';
+import {table} from './cards.js';
 // The gambling room's own shell and furniture: black ribbed walls, a dark polished floor, a lit strip along the ceiling, brass, and a long
 // window toward the bay. a runs along the waterfront, c toward the water, y=0 is the floor.
 const paint=(w,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
@@ -44,5 +45,6 @@ export function buildDen({G,seat}){
  neon('The Back Room',4.6,1.15,W-.13,2.45,0,-Math.PI/2,'#ff9a35','italic 400 #px Georgia,serif');
  neon('RIVER REELS',3.4,.62,1.7,3.05,-D+.13,0,'#4fd0d8','700 #px Georgia,serif');
  for(const k in B){const L=B[k].map(g=>{for(const q in g.attributes)if(!/^(position|normal|uv)$/.test(q))g.deleteAttribute(q);return g}),o=new T.Mesh(mergeGeometries(L),M[k]);o.receiveShadow=!/glow|lamp/.test(k);G.add(o)}
- return{tick(){U.dInv.value.copy(G.matrixWorld).invert()}};
+ table.attach(G);
+ return{tick(){U.dInv.value.copy(G.matrixWorld).invert();table.tick()}};
 }

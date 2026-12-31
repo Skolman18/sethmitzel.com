@@ -1,47 +1,56 @@
 import {Blackjack,Slots,newWallet} from './games.mjs';
 import {CABINETS} from './layout.mjs';
+import {table} from './cards.js';
+// The buttons under the game. The game itself is on the table and on the reels, so this is one slim row at the bottom.
 // Memory-only, independent of the existing player cash; no cashout, purchase or persistent balance.
-const CSS=`#bay-game-panel{position:fixed;left:18px;bottom:calc(38px + env(safe-area-inset-bottom));z-index:15;width:min(340px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;border-radius:6px;background:#0c0c0ef5;color:#f4ecda;border:1px solid #a57f3f;font:500 14px/1.4 system-ui;max-height:56vh;overflow:auto}
+const CSS=`#bay-game-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(36px + env(safe-area-inset-bottom));z-index:15;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);box-sizing:border-box;padding:8px 10px 8px 16px;border-radius:8px;background:#0c0c0ee6;color:#f4ecda;font:600 15px/1.2 system-ui}
 #bay-game-panel[hidden]{display:none}
-#bay-game-panel header{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-#bay-game-panel h2{font:600 19px Georgia,serif;margin:0;color:#f6c878}
-#bay-game-panel p{margin:8px 0 0}
-#bay-game-panel small{display:block;margin-top:9px;color:#b9b0a0;font-size:12px}
-#bay-game-panel .hand{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
-#bay-game-panel .hand b{width:92px;font-weight:500;color:#d9cfbc}
-#bay-game-panel .hand.on b{color:#f6c878}
-#bay-game-panel .hand i{font:700 16px/30px Georgia,serif;min-width:30px;text-align:center;border-radius:3px;background:#f8f4e9;color:#15232a}
-#bay-game-panel .hand i.red{color:#a92132}
-#bay-game-panel .hand i.back{background:#2a4354;color:#d5c093}
-#bay-game-panel .said{font-weight:700;color:#f6c878;min-height:20px}
-#bay-game-panel .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-#bay-game-panel button,#bay-game-panel select{min-height:38px;border:1px solid #6e5a38;border-radius:4px;padding:0 13px;background:#1d1c1e;color:#fff;font:600 14px system-ui;cursor:pointer}
-#bay-game-panel button:not(:disabled):hover{background:#33291a}
-#bay-game-panel button.main:not(:disabled){background:#c8933f;border-color:#c8933f;color:#140d04}
-#bay-game-panel button:focus-visible,#bay-game-panel select:focus-visible{outline:2px solid #fff;outline-offset:1px}
-#bay-game-panel button:disabled,#bay-game-panel select:disabled{opacity:.35;cursor:default}
-@media(max-width:760px){#bay-game-panel{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;padding:11px 13px}#bay-game-panel button,#bay-game-panel select{min-height:44px;flex:1 1 auto;padding:0 10px}body:has(#bay-game-panel:not([hidden])) #acts{bottom:auto;top:calc(76px + env(safe-area-inset-top))}}`;
+#bay-game-panel .bank{margin-right:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#bay-game-panel .bank small{display:block;font-weight:500;font-size:12px;color:#b9b0a0}
+#bay-game-panel .said{min-width:150px;color:#f6c878}
+#bay-game-panel button{min-height:42px;border:0;border-radius:6px;padding:0 14px;background:#2b2a2d;color:#fff;font:inherit;cursor:pointer;white-space:nowrap}
+#bay-game-panel button:not(:disabled):hover{background:#43392a}
+#bay-game-panel button.main{background:#d09a43;color:#140d04}
+#bay-game-panel button.main:not(:disabled):hover{background:#e3b05b}
+#bay-game-panel button.chip{width:46px;height:46px;padding:0;border-radius:50%;border:5px dashed #f2ead8;background:var(--c);font-size:14px}
+#bay-game-panel button.chip:not(:disabled):hover{background:var(--c)}
+#bay-game-panel button.chip[aria-pressed=true]{outline:3px solid #f6c878;outline-offset:2px}
+#bay-game-panel button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#bay-game-panel button:disabled{opacity:.38;cursor:default}
+#bay-game-panel kbd{font:inherit;font-weight:500;opacity:.62;margin-left:8px}
+body:has(#bay-game-panel:not([hidden])) #acts{left:auto;right:24px;transform:none;bottom:calc(46px + env(safe-area-inset-bottom))}
+body:has(#bay-game-panel:not([hidden])) #wmapb{visibility:hidden}
+#bay-table{position:fixed;inset:0;z-index:5;pointer-events:none}
+#bay-table span{position:absolute;transform:translate(-50%,-50%);padding:4px 11px;border-radius:5px;background:#08130eeb;color:#fff;font:700 17px/1.25 system-ui;white-space:pre;font-variant-numeric:tabular-nums}
+#bay-table span[hidden]{display:none}
+#bay-table .on{background:#f6c878;color:#1a1206}#bay-table .won{background:#f6c878;color:#1a1206;font-size:21px}#bay-table .lost{background:#5c1420;font-size:19px}#bay-table .even{font-size:19px}
+@media not all and (hover:hover) and (pointer:fine){#bay-game-panel kbd{display:none}}
+@media(max-width:1000px){body:has(#bay-game-panel:not([hidden])) #acts{right:auto;left:62px;bottom:auto;top:calc(12px + env(safe-area-inset-top))}}
+@media(max-width:760px){#bay-game-panel{left:10px;right:10px;transform:none;flex-wrap:wrap;justify-content:center;padding:10px;bottom:calc(10px + env(safe-area-inset-bottom))}#bay-game-panel .bank{flex:1 0 100%;margin:0;text-align:center}#bay-game-panel .bank small{display:inline;margin-left:6px}#bay-game-panel .said{flex:1 0 100%;text-align:center}#bay-game-panel button:not(.chip){flex:1 1 auto;min-height:48px}#bay-game-panel button:disabled:not(.chip){display:none}}`;
+const BETS=[[10,'#1d4c9e'],[20,'#1d4c9e'],[50,'#b3202c'],[100,'#17181b']];
 export function makeGamingPanel(){
  const wallet=newWallet(),bj=new Blackjack(wallet),slots=CABINETS.map((_,id)=>new Slots(wallet,{id:String(id+1)}));
- let station,room,notice='',bet=20,turning=false;
+ let station,room,notice='',bet=20,turning=false,keys={},bank=wallet.balance;
  const panel=document.createElement('section');panel.id='bay-game-panel';panel.hidden=true;panel.setAttribute('aria-label','Boathouse practice games');document.body.append(panel);
  const css=document.createElement('style');css.textContent=CSS;document.head.append(css);
  function render(){
-  if(!station)return;panel.hidden=false;panel.replaceChildren();
+  if(!station)return;panel.hidden=false;panel.replaceChildren();keys={};
   const node=(tag,content,to=panel)=>{const n=document.createElement(tag);n.textContent=content;to.append(n);return n};
-  const blackjack=station.kind==='blackjack',v=bj.view(),head=node('header','');node('h2',blackjack?'Blackjack':'River Reels '+(station.index+1),head);node('span',wallet.balance.toLocaleString()+' chips',head);
-  if(blackjack&&v.dealer.length){const hand=(name,cards,on)=>{const p=node('p','');p.className=on?'hand on':'hand';node('b',name,p);for(const c of cards){const i=node('i',c?c.rank+c.suit:'?',p);i.className=c?(/[♥♦]/.test(c.suit)?'red':''):'back'}};
-   hand('Dealer '+v.dealerTotal,v.dealer,false);v.hands.forEach((h,i)=>hand((v.hands.length>1?'Hand '+(i+1):'You')+' '+h.total,h.cards,v.phase==='player'&&v.active===i))}
-  const slot=slots[station.index],said=node('p',turning?'Spinning…':notice||(blackjack?(bj.canStart?'Place your bet.':'Your move.'):'Match two to get your bet back, three to win.'));said.className='said';said.setAttribute('role','status');
-  const row=node('div','');row.className='row';const button=(label,fn,enable,main)=>{const b=node('button',label,row);b.type='button';b.disabled=!enable;if(main)b.className='main';b.onclick=fn};
-  const sel=node('select','',row);sel.setAttribute('aria-label','Bet');for(const n of[10,20,50,100]){const o=document.createElement('option');o.value=n;o.textContent='Bet '+n;sel.append(o)}sel.value=bet;sel.disabled=turning||blackjack&&!bj.canStart;sel.onchange=()=>{bet=Number(sel.value);render()};
+  const blackjack=station.kind==='blackjack',busy=turning||table.busy;
+  // the balance waits for the cards and the reels, so it does not give the result away
+  if(!busy)bank=wallet.balance;
+  const b=node('div',bank.toLocaleString());b.className='bank';node('small','practice chips',b);
+  const button=(label,key,fn,enable,main)=>{const n=node('button',label);n.type='button';n.disabled=!enable;if(main)n.className='main';if(key)node('kbd',key==='space'?'Space':key.toUpperCase(),n);n.onclick=fn;if(enable&&key)keys[key]=fn};
+  const wager=()=>{for(const[n,c]of BETS){const k=node('button',String(n));k.type='button';k.className='chip';k.setAttribute('style','--c:'+c);k.setAttribute('aria-label','Bet '+n);k.setAttribute('aria-pressed',String(n===bet));k.disabled=busy||!wallet.canAfford(n);k.onclick=()=>{bet=n;if(blackjack)table.bet(n);render()}}};
   if(blackjack){
-   const act=a=>{if(a==='deal'){if(!bj.start(bet))return}else if(!bj[a]())return;room.showCards(bj.view(),bj.takeEvents(),station.spot);const l=bj.phase==='settled'&&bj.last;notice=l?l.results.map(r=>r.status).join(' / ')+' · '+(l.net>0?'+':'')+l.net+' chips':'';render()};
-   if(bj.canStart)button('Deal',()=>act('deal'),wallet.canAfford(bet),true);
-   else for(const[a,label]of[['hit','Hit'],['stand','Stand'],['double','Double'],['split','Split']])if(a!=='split'||bj.actions.split)button(label,()=>act(a),bj.actions[a],a==='hit');
-  }else button('Spin',()=>{if(turning)return;const at=station,result=slot.spin(bet);if(!result)return;turning=true;render();room.spin(at.index,result.reels,()=>{turning=false;notice=result.net>0?'You win! +'+result.net+' chips':result.net===0?'Two match. Bet returned.':'No match. '+result.net+' chips';render()})},!turning&&wallet.canAfford(bet),true);
-  if(wallet.canRefill()&&(!blackjack||bj.canStart)&&!turning)button('Refill chips',()=>{wallet.refill();notice='';render()},true);
-  node('small','Practice chips only, no money value.');
+   const act=a=>{if(table.busy)return;if(a==='deal'){if(!bj.start(bet))return}else if(!bj[a]())return;const e=bj.takeEvents();room.showCards({dealer:[],hands:[]},e);table.sync(bj.view(),render);render()};
+   if(bj.canStart&&!busy){wager();button('Deal','space',()=>act('deal'),wallet.canAfford(bet),true)}
+   else for(const[a,label,key]of[['hit','Hit','h'],['stand','Stand','s'],['double','Double','d'],['split','Split','p']])if(a!=='split'||bj.actions.split)button(label,key,()=>act(a),!busy&&bj.actions[a],a==='hit');
+  }else{const said=node('div',turning?'Spinning…':notice||'Match two or three');said.className='said';said.setAttribute('role','status');wager();
+   button('Spin','space',()=>{if(turning)return;const at=station,result=slots[at.index].spin(bet);if(!result)return;turning=true;render();room.spin(at.index,result.reels,()=>{turning=false;notice=result.net>0?'You win +'+result.net:result.net===0?'Two match, bet back':'No match −'+-result.net;render()})},!busy&&wallet.canAfford(bet),true)}
+  if(wallet.canRefill()&&(!blackjack||bj.canStart)&&!busy)button('Refill','',()=>{wallet.refill();notice='';render()},true);
  }
- return{open(g,s){room=g;station=s;notice='';render()},close(){if(station?.kind==='blackjack'){while(bj.phase==='player')bj.stand();room?.clear();bj.takeEvents()}station=room=null;panel.hidden=true}};
+ // H, S, D and P play the hand and Space deals or spins. Taken before the walking keys see them
+ window.addEventListener?.('keydown',e=>{if(!station||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key===' '?'space':e.key.toLowerCase();if(!/^(space|h|s|d|p)$/.test(k))return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)keys[k]?.()},true);
+ return{open(g,s){room=g;station=s;notice='';if(s.kind==='blackjack'){table.enter(s.spot);table.bet(bet)}render()},close(){if(station?.kind==='blackjack'){while(bj.phase==='player')bj.stand();room?.clear();bj.takeEvents();table.leave()}station=room=null;panel.hidden=true}};
 }
