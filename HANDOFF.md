@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-058 Sibley Bay: the real country northwest of 48th and Washington, with its ditches
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-058`
-- Files: `scripts/bay-northwest/**`, `scripts/bay-glenwood/build.js`, `scripts/bay-wild/**`, `scripts/bay-street/**`, `scripts/billionaire-places/bay2/meadows.js`, `scripts/billionaire-places/bay2/trail.js`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/split.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/look/block.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-056.md`, `.tasks/T-058.md`
-- Checks: 3ca8c9fa9dbe · 2026-12-31T20:22Z · file check passed (19 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
