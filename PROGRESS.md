@@ -48,8 +48,8 @@
 | [T-047](.tasks/T-047.md) | Sibley Bay — solid cars, trees and people, clean ramps and sky | advanced | fff92b1a835e · 2026-12-31T14:25Z · file check passed (12 files), sibley bay build passed |
 | [T-048](.tasks/T-048.md) | Sibley Bay — the real block northeast of 48th and South Washington | advanced | 6d97a1553d2e · 2026-12-31T15:41Z · file check passed (17 files), sibley bay build passed |
 | [T-049](.tasks/T-049.md) | Sibley Bay — the farm pond and the ground east of the fence | advanced | d4a3cf6fa636 · 2026-12-31T16:09Z · file check passed (11 files), sibley bay build passed |
-| [T-051](.tasks/T-051.md) | Sibley Bay — photorealism pilot at the harbor plaza | advanced | 250363f45d66 · 2026-12-31T18:00Z · file check passed (15 files), sibley bay build passed |
 | [T-052](.tasks/T-052.md) | Sibley Bay gun mode hits and Honey Badger game model | advanced | f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed |
+| [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
 
 ## In progress
 
