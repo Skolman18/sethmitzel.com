@@ -46,6 +46,7 @@
 | [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced | e0a30c312162 · 2026-12-31T13:56Z · file check passed (6 files), sibley bay build passed |
 | [T-046](.tasks/T-046.md) | Sibley Bay — solid boulder riprap around the harbor | advanced | 8cdc08f073f7 · 2026-12-31T13:56Z · file check passed (11 files), sibley bay build passed |
 | [T-047](.tasks/T-047.md) | Sibley Bay — solid cars, trees and people, clean ramps and sky | advanced | fff92b1a835e · 2026-12-31T14:25Z · file check passed (12 files), sibley bay build passed |
+| [T-048](.tasks/T-048.md) | Sibley Bay — the real block northeast of 48th and South Washington | advanced | 6d97a1553d2e · 2026-12-31T15:41Z · file check passed (17 files), sibley bay build passed |
 
 ## In progress
 

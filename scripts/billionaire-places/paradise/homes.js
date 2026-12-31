@@ -34,7 +34,7 @@ export function homeTypes({tint}){
   // a rock bed with an edging along the front
   (o.bed||[]).forEach(([x,z,w])=>{bx('#fff',x,-.05,z,w,.13,1.3,2);bx('#8d877b',x,-.05,z+.68,w+.1,.17,.08,4);for(let i=0;i<4;i++){const q=.16+.07*Math.sin(i*7+x);put(D,new T.IcosahedronGeometry(q,1).scale(1.2,.75,1).translate(x-w/2+w*(i+.5)/4+.2*Math.sin(i*5),.12,z+.3*Math.sin(i*3+x)),'#a59c8c',4)}});
   if(o.ac){const[x,z]=o.ac;bx('#a9a9a2',x,-.05,z,.95,.12,.95,4);bx('#bdbcb4',x,.07,z,.78,.74,.78,3);for(let i=0;i<6;i++)bx('#8f8f88',x,.15+i*.1,z,.8,.03,.8,3);bx('#77797a',x+.0,1.35,z+1.6,.34,.5,.16,3)}
-  return[W,R,D].map(L=>mergeGeometries(L.map(g=>{g.deleteAttribute('uv');return g})))};
+  return[W,R,D].map(L=>L.length?mergeGeometries(L.map(g=>{g.deleteAttribute('uv');return g})):null)};
  const porch=(x,z,w,d,st,c=1)=>({bx:[['#c6c1b5',x,-.6,z,w,.72,d,4],[TR,x,2.62,z,w+.3,.24,d+.25]],post:[[x-w/2+.2,z+d/2-.2,2.64,st],...(c?[[x+w/2-.2,z+d/2-.2,2.64,st]]:[])]});
  const types=[
   // ranch with a front garage
@@ -51,4 +51,4 @@ export function homeTypes({tint}){
    stone:[[-4.4,-.4,3.6,.42,1.9,.16],[-2.9,-.4,3.6,.42,1.9,.16],[2.9,-.4,3.6,.42,1.9,.16],[4.4,-.4,3.6,.42,1.9,.16],[0,-.4,3.6,.36,1.9,.16]],
    bx:[...[-3.65,3.65].flatMap(x=>[['#3a3632',x,.1,3.565,1.12,2.45,.06],['#463530',x,.14,3.6,.92,2.05,.06],[WN,x,1.45,3.62,.5,.5,.05,1],['#c6c1b5',x,-.2,4.1,1.3,.32,1,4],[DK,x-.56,1.75,3.72,.12,.26,.12,3]])],spout:[[-7.24,1.86,5.6],[7.24,1.86,5.6],[-7.28,3.58,2.7],[7.28,3.58,2.7]],vent:[[-4,6.8,-3.6],[3.4,6.8,-3.6]],ac:[-3.4,-7.4]})];
  const SID=['#c9c2b2','#9aa3a8','#7f8a92','#b8a98d','#d9d5ca','#7f8a78','#626d76','#a08e72','#565a5f','#5d6873'],ROOF=['#615c58','#53585e','#6b645c','#5c6066','#55504b'];
- return{types,SID,ROOF}}
+ return{types,SID,ROOF,house}}
