@@ -1,7 +1,6 @@
 // Tall grass in the pasture, drawn only around you: full clumps close by, lighter ones farther out. It parts for nothing and stops nobody.
 import * as T from 'three';
-import {wild,hash,drift} from './field.js';
-import {tri} from '../bay-glenwood/ground.js';
+import {wild,hash,drift,tri} from './field.js';
 const smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
 // one clump of prairie grass: green at the root, straw toward the tip, some blades with a thin seed head.
 // n blades, tall, wide, lean, reach of the roots, steps along a blade, how many carry seed
@@ -28,5 +27,5 @@ export function makeWild({root,time,still}){let s=71;const R=()=>(s=(s*16807)%21
    const f=Math.min(1,(r1-dd)/(r1*.35))*(q.r0?Math.min(1,(dd-q.r0)/3+.2):1),M=q.o[s].instanceMatrix.array,K=q.o[s].instanceColor.array,m=n[s]*16,l=n[s]++*3,C=Math.cos(c[3])*c[4],S=Math.sin(c[3])*c[4];
    M[m]=C;M[m+2]=-S;M[m+5]=c[5]*f;M[m+8]=S;M[m+10]=C;M[m+12]=c[0];M[m+13]=c[1];M[m+14]=c[2];M[m+15]=1;K[l]=c[6];K[l+1]=c[7];K[l+2]=c[8]}
   q.o.forEach((o,s)=>{o.count=n[s];for(const[A,w]of[[o.instanceMatrix,16],[o.instanceColor,3]]){A.clearUpdateRanges();A.addUpdateRange(0,n[s]*w);A.needsUpdate=true}})};
- return{G,rings,frame(p,v){G.visible=!!p&&v>0&&p.x>1235&&p.x<2390&&p.z>-1725&&p.z<-180;if(!G.visible)return;if(v!==level){level=v;for(const q of rings)q.at=null}
+ return{G,rings,frame(p,v){G.visible=!!p&&v>0&&p.x>30&&p.x<2390&&p.z>-1790&&p.z<-180;if(!G.visible)return;if(v!==level){level=v;for(const q of rings)q.at=null}
   for(const[k,q]of rings.entries())if(q.todo||!q.at||Math.hypot(q.at.x-p.x,q.at.z-p.z)>q.step){q.at={x:p.x,z:p.z};lay(q,k,q.at,1500);break}}}}
