@@ -8,8 +8,19 @@ def roof(p):
     if np.hypot(q[0]-p['x'],q[1]-p['z'])<14:return q[2]
     return ROOF[int(np.argmin([np.hypot(o['x']-p['x'],o['z']-p['z'])+.3*abs(o['w']-p['w']) for o in OLD]))]
 B=[]
+import base64
+from scipy.ndimage import map_coordinates
+Gd=np.frombuffer(base64.b64decode(d['g']),'<i2').reshape(d['nz'],d['nx'])/100
+def under(b):
+    q=[]
+    for p in b['parts']:
+        r=np.radians(p['a']);u,v=np.meshgrid(np.linspace(-.5,.5,9)*p['w'],np.linspace(-.5,.5,9)*p['d']);x=p['x']+u*np.cos(r)-v*np.sin(r);z=p['z']+u*np.sin(r)+v*np.cos(r);q+=list(map_coordinates(Gd,[(z.ravel()-d['z0'])/3,(x.ravel()-d['x0'])/3],order=1))
+    return min(q),max(q)
 for b in d['b']:
     P=[]
+    # a home set into a slope: floor by the uphill side, roof left where it was measured
+    lo,hi=under(b);up=min(max(0,hi-.3-b['y']),min(p['e'] for p in b['parts'])-2.3)
+    if up>.05:b['y']=round(b['y']+up,2);[p.__setitem__('e',round(p['e']-up,2))for p in b['parts']]
     for p in b['parts']:P.append([p['x'],p['z'],p['w'],p['d'],p['a'],p['ax'],p['hip'],p['e'],p['p']])
     c=roof(b['parts'][0])
     if b['x']>1390 and b['x']<1400:c='#4d5054' # newer than the aerial: roof color not known

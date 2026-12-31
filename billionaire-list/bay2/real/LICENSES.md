@@ -58,3 +58,6 @@ Cottonwood bark, leaf spray and forest floor (`cotbark_*`, `cotfloor_*`, and the
 
 ### 48th Avenue and South Washington Street
 Canopy locations and heights were estimated from USGS 3DEP lidar (ND Phase 11 C24, tile 14tls620780). City of Bismarck GIS 2023 mosaic and supplied street views were used as visual references. Locations are adjusted for the widened game roadway, paths and buildings. No source imagery or raw point cloud is bundled.
+
+### The block northeast of 48th and South Washington
+Ground, buildings, trees and lanes were measured from USGS 3DEP lidar (ND Phase 11 C24, tile 14tls620780, public domain). Roof colors and evergreens were read by eye from the ND GIS Hub 2020 Bismarck-Mandan aerial. No imagery and no raw point cloud is bundled. Checked against USGS point elevations, Microsoft US Building Footprints (ODbL) and ND GIS Hub road lines. Details in `scripts/bay-glenwood/README.md`.
