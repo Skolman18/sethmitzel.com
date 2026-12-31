@@ -18,47 +18,42 @@ Nothing.
 
 ## Recently completed
 
-### T-021 On the Run cabinet and shelf finishes
+### T-033 Sibley Bay prompts sit on the exact thing they act on
 
-- Status: **complete** · level: intermediate · owner: codex · branch: `task/T-021`
-- Files: `scripts/bay-shop/casework.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/gas.js`
-- Checks: 7e63b57ca53b · 2026-12-30T19:30Z · file check passed (7 files), sibley bay build passed
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-033`
+- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed
 - Review: none
 
-**Last entry: 2026-12-30T19:32Z · codex · complete**
+**Last entry: 2026-12-30 · claude · complete**
 
-- Done: Refined store cooler trim, condensation, floor lighting and case shadows. Verified 99 stock records, 23 tests, checkout, vehicle, boat and fishing at both widths.
-- Still open: T-011 needs sync.
-- Test results: 7e63b57ca53b · 2026-12-30T19:30Z · file check passed (7 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/gas.js, billionaire-list/bay2/index.html, scripts/bay-shop/casework.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/market.js
-- Next step: Verify public render.
+- Done: hud.js now builds one entry for each object in reach, picks the one he faces, and acts on that object after checking it is still the one he faces. Seats, tills, counters, the pole rack, a dropped pole and the backpack have their own places. Prompts fade, or cut with Reduce Motion.
+- Kept: key letters, key look, prices, Tab lists, Esc, touch, and E still turns when nothing is in view.
+- Tests (software-rendered Chromium): two cars side by side, two boats side by side, a moving boat, wall between, back turned, quick turn, shelf, till, deli, cafe counter beside a seat, seat, pole, bait, backpack, open menu; full play check at 800 and 390 wide; 38 home views; 28 unit tests; build check. No errors.
+- Still open: The bank teller panel still opens by itself as before.
 
-### T-020 Missouri river depth, foam, underwater light and sand continuity
+### T-032 Sibley Bay Lakewood shoreline and grass
 
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-020`
-- Files: `scripts/bay-marine/surface.js`, `scripts/bay-marine/wash.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/walk.js`
-- Checks: d26ebf52a2fb · 2026-12-30T19:27Z · file check passed (8 files), sibley bay build passed
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-032`
+- Files: `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/docks.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/bay-marine/surface.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: not run on this work yet
 - Review: none
 
-**Last entry: 2026-12-30T19:28Z · codex · complete**
+**Last entry: 2026-12-30 · claude · complete**
 
-- Done: Fixed near-plane sand clipping. Added Missouri depth color, cloud reflections, rock and sand foam, underwater attenuation. Both widths passed gameplay, collision, grid and visual checks, 23 tests passed.
-- Still open: Phone viewport only. T-011 needs sync.
-- Test results: d26ebf52a2fb · 2026-12-30T19:27Z · file check passed (8 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/surface.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/scene.js, scripts/billionaire-places/walk.js
-- Next step: Verify v109 on Pages.
+- Done: The spec's curve, edging (16 cm wide, 4.5 cm proud, joints every 85 cm), 2.7 m openings with ends that dip, wet band, wash line pebbles, slow shelving bed. Gangways now start part of the way down the sand. Grass near your feet is single bent blades, each with its own height, width, color and light.
+- Differs from the spec: Lawns here are 5.0 m above the water, not 2.4, because the site was set above the flood level. The beach is 17.2 m wide instead of 12.2 and its steepest part is about 24 degrees instead of 17.2. Matching both needs the whole neighborhood lowered 2.6 m, which is Seth's call.
+- Tests: Path from lawn to dock checked at all 513 waterfront homes, 28 unit tests, build check, full play check at desktop and phone width, view from above, in software-rendered Chromium. No errors.
+- Still open: Frame rate on real hardware.
 
-### T-019 Integrate club waterfront pilot with Sand 03 and existing store
+### T-031 Sibley Bay home view stopped drawing
 
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-019`
-- Files: `scripts/bay-marine/surface.js`, `scripts/bay-marine/wash.js`, `scripts/billionaire-places/bay2/club-dock.js`, `scripts/billionaire-places/bay2/bank-stone.json`, `scripts/billionaire-places/bay2/docks.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/scene.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/riprap.js`, `billionaire-list/bay2/real/LICENSES.md`
-- Checks: 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed
+- Status: **complete** · level: basic · owner: claude · branch: `task/T-031`
+- Files: `scripts/billionaire-places/bay2/pool.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/bay-marine/surface.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: not run on this work yet
 - Review: none
 
-**Last entry: 2026-12-30T19:13Z · codex · complete**
+**Last entry: 2026-12-30 · claude · complete**
 
-- Done: Integrated club beach, shallows, Blender rock fill and dock details with Sand 03. Tested both widths and 23 unit tests.
-- Still open: No physical phone test. T-011 needs sync.
-- Test results: 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/riprap.js, scripts/bay-marine/surface.js, scripts/bay-marine/wash.js, scripts/billionaire-places/bay2/bank-stone.json, scripts/billionaire-places/bay2/club-dock.js, scripts/billionaire-places/bay2/docks.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/look/look.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/scene.js
-- Next step: Verify live v108.
+- Done: pool.js still used a name removed in v114, which stopped the drawing loop when flying. The river strip was upside down and glowed at dusk.
+- Tests: All 38 places flown to with the frame counter checked, desktop, and the last five at phone width. Undefined names scanned for in all bay code. 28 unit tests, build check.

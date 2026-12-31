@@ -349,6 +349,19 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     sit.hidden = !near;
     if (near && sit.textContent !== "Sit down") sit.textContent = "Sit down";
   }
+  // Every free seat in reach, for the line of text beside it (hud.js picks the one he faces).
+  function within() {
+    if (seat || busy()) return [];
+    const room = roomAt(p.x, p.z, p.y);
+    return seats.filter(
+      (s) =>
+        Math.abs(s.x - p.x) < 4.6 &&
+        Math.abs(s.z - p.z) < 4.6 &&
+        Math.abs(s.y - p.y) < 0.75 &&
+        (s.inside ? s.room : null) === room &&
+        distance(s, p) < 4.6,
+    );
+  }
   sit.onclick = () => {
     if (seat) return stand();
     if (!near || busy() || distance(near, p) > 4.6) return;
@@ -477,6 +490,19 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     tick,
     stand,
     seats,
+    within,
+    // sit on exactly this one
+    take(s) {
+      if (seat || !within().includes(s)) return;
+      near = s;
+      sit.click();
+    },
+    // the places along the counter where he is served
+    get counter() {
+      return counter && !panel.hidden
+        ? [-2.4, 0, 2.4].map((u) => ({ x: counter.x + u, y: counter.y ?? p.y, z: counter.z - 1.6 }))
+        : null;
+    },
     get active() {
       return !!seat;
     },

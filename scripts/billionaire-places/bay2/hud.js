@@ -43,8 +43,11 @@ body:not(.walking) #hudfps{display:none}@media(max-width:760px){#hudfps{left:16p
 #wfbtn button::after{display:none!important}
 .act i{font-style:normal;font-weight:500;opacity:.86}
 .act:hover span,#wfbtn button:hover{text-decoration:underline;text-underline-offset:4px}
-#act{position:fixed;left:0;top:0;z-index:14;display:flex;flex-direction:column;align-items:flex-start;gap:7px;will-change:transform}
-#act.low{align-items:center}
+#act{position:fixed;left:0;top:0;z-index:14;display:flex;will-change:transform,opacity;transition:opacity .14s}
+#act.off{opacity:0;pointer-events:none}
+#act .act{font-size:15px!important;gap:7px;text-shadow:0 1px 2px #000c,0 0 6px #0008}
+#wfbtn [data-a=pole],#wfbtn [data-a=take],body:not(.atbait) #wfbtn :is([data-a=worm],[data-a=min]){display:none!important}
+@media(prefers-reduced-motion:reduce){#act{transition:none}}
 #act:empty,body:not(.walking) #act,.scoped #act,.shooting #act,body:has(dialog[open]) #act,body:has(#wbig:not([hidden])) #act{display:none}
 #acts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(46px + env(safe-area-inset-bottom));z-index:14;display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 32px)}
 body:not(.walking) #acts,.scoped #acts,.shooting #acts,body:has(dialog[open]) #acts,body:has(#wbig:not([hidden])) #acts{display:none}
@@ -130,31 +133,55 @@ export function setupHud(){
  document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target)&&!places.contains(e.target))shut()},true);
  // --- the prompts
  const at=document.createElement('div'),low=document.createElement('div'),said=document.createElement('div');at.id='act';low.id='acts';said.id='said';said.setAttribute('role','status');body.append(at,low,said);
- const v=new T.Vector3(),rc=new T.Raycaster(),mid=new T.Vector2(0,.05);
- let list=[],spot=null,sig='',asked='',lookAt='',msg='',msgT=0,rode=0,was=false;
+ const v=new T.Vector3(),eye=new T.Vector3(),dir=new T.Vector3(),rc=new T.Raycaster(),mid=new T.Vector2(0,.05);
+ let list=[],spot=null,sig='',asked='',lookAt='',msg='',msgT=0,rode=0,was=false,fade=0;
  const real=()=>[...document.querySelectorAll('dialog')].every(d=>!d.open)&&$('wbig').hidden;
  const text=e=>e.textContent.replace(/\s+/g,' ').trim(),this_=s=>s.replace(/^Get in this /,'Drive ').replace(/^Get out and walk$/,'Get out');
- // everything within reach right now, nearest need first: [key, words, what it does, small print, where it is]
+ // --- things in the world. Each is one exact object: which it is, its key (and older shortcut), the words, where it is now, and what it does to that object
+ const lift=()=>window.WORLD?.root.position.y||0;
+ const inView=(x,y,z)=>{v.set(x,y+lift(),z).project(window.CAM);return v.z<1&&Math.abs(v.x)<.94&&v.y<.9&&v.y>-.92};
+ // solid all the way through something thicker than a post, between him and the thing (stop: how much of the end belongs to the thing itself)
+ const walled=(x,z,y,stop)=>{const p=WLK.pos,d=Math.hypot(x-p.x,z-p.z),S=window.WORLD.walk.solid;let run=0;for(let t=.25;t<d-stop;t+=.12){run=S(p.x+(x-p.x)*t/d,p.z+(z-p.z)*t/d,y)?run+1:0;if(run>1)return true}return false};
+ const things=W=>{const A=[],p=W.pos,ry=lift(),store=$('bay-store'),room=W.hero?.room(p.x,p.z);
+  const add=(id,key,alt,words,at,run,o={})=>A.push({id,key,alt,words,at,run,...o});
+  if(up(store)){const pay=[...store.querySelectorAll('.primary')].find(b=>/^Pay /.test(text(b)));
+   if(pay)store.till().forEach((q,i)=>add('till'+i,'E','',text(pay),()=>[q.x,q.y-ry,q.z],()=>[...store.querySelectorAll('.primary')].find(b=>/^Pay /.test(text(b)))?.click()));
+   else{const q=store.pick?.((rc.setFromCamera(mid,window.CAM),rc.ray));if(q&&q.off<.2)add(q.unit,'E','','Pick up '+q.name,()=>[q.at.x,q.at.y-ry,q.at.z],q.take,{small:q.price,first:1})}}
+  if(up($('wdeli'))&&room){const[x,z]=W.hero.world(room.r,room.r.deliU+.1,-4.1);add('deli','E','','Order a sub',()=>[x,p.y+1.45,z],()=>{asked='deli'})}
+  if(up($('waiter')))(W.seating?.counter||[]).forEach((q,i)=>add('counter'+i,'E','','Order',()=>[q.x,p.y+1.4,q.z],()=>{asked='waiter'}));
+  for(const s of W.seating?.within()||[])add(s,'E','J','Sit down',()=>{const y=s.y+(s.h||.45)+.3;return[s.x,inView(s.x,y,s.z)?y:y+.32,s.z]},()=>W.seating.take(s),{stop:.7});
+  // the letters are the ones they always were: C, B and G when something else is in reach too, otherwise E. Either works
+  const held=up($('use-item')),keys=c=>A.length||held?[c,'E']:['E',c],kc=keys('C');
+  if(W.car)for(const e of W.car.list){if(Math.abs(e.x-p.x)>5.5||Math.abs(e.z-p.z)>5.5||Math.hypot(e.x-p.x,e.z-p.z)>5.5||Math.abs((e.y??p.y)-p.y)>2.5)continue;
+   // beside the driver's door; if only the rest of the car is in view, on the car
+   add(e,...kc,'Drive '+W.car.say(e),()=>{const y=(e.y??p.y)+1.05,[x,z]=W.car.side(e,-e.k.w,e.k.dr[0]+.5);return inView(x,y,z)?[x,y,z]:[e.x,y,e.z]},()=>W.car.ok?W.enter(e):W.car.when(()=>W.enter(e)),{mid:()=>[e.x,(e.y??p.y)+1,e.z],stop:1.5})}
+  const kb=keys('B');
+  if(W.boat)for(const e of W.boat.list){if(e.rig&&W.boat.has&&e.rig===W.boat.rig)continue;const K=W.boat.size(e),X=p.x-e.x,Z=p.z-e.z;if(Math.hypot(X,Z)-K.l*.55>6||Math.abs((e.y||0)-p.y)>3)continue;
+   // where he would step aboard: the point of the hull nearest to him
+   add(e,...kb,'Drive '+W.boat.say(e),()=>{const c=Math.cos(e.yaw),s=Math.sin(e.yaw),x=W.pos.x-e.x,z=W.pos.z-e.z,a=Math.max(-K.w*.35,Math.min(K.w*.35,x*c-z*s)),b=Math.max(-K.l*.35,Math.min(K.l*.35,x*s+z*c));const q=[e.x+c*a+s*b,(e.y||0)+.95,e.z-s*a+c*b];return inView(...q)?q:[e.x,(e.y||0)+1.2,e.z]},()=>W.board(e),{stop:1.6})}
+  const b=W.hero?.away;if(b&&W.hero.packNear&&!$('wpack').hidden)add('pack',...keys('G'),'Pick up backpack',()=>[b.x,b.y+.35,b.z],()=>$('wpack').click());
+  const F=W.fish,has=a=>document.querySelector('#wfbtn [data-a='+a+']');
+  if(has('pole')&&room){const[x,z]=W.hero.world(room.r,-9.2,-6.8);add('poles','P','','Pick up a pole',()=>[x,p.y+1.3,z],()=>F.act('pole'))}
+  if(has('take')&&F.down){const[x,z]=F.down;add('pole','O','','Pick up your pole',()=>[x,p.y+.2,z],()=>F.act('take'))}
+  // worms and minnows are sold at the bait counter: their keys show while he faces it
+  let bait=false;if((has('worm')||has('min'))&&room){const[x,z]=W.hero.world(room.r,-11.2,-4.2);bait=inView(x,p.y+1.5,z)}body.classList.toggle('atbait',bait);
+  return A};
+ // the one he is facing: in view, nothing solid between, nearest the middle of the screen. The one already shown keeps a small lead, so two close together do not flicker
+ const choose=()=>{const W=window.WLK;if(!W?.on||W.acting||W.driving||W.hero?.scene||asked||isOpen()||!real()||body.classList.contains('seated')||body.classList.contains('shooting')||body.classList.contains('scoped'))return null;
+  const c=window.CAM,L=[];eye.copy(c.position);c.getWorldDirection(dir);
+  for(const t of things(W)){const a=t.at();if(!inView(...a))continue;const m=t.mid?t.mid():a,x=m[0]-eye.x,y=m[1]+lift()-eye.y,z=m[2]-eye.z,d=Math.hypot(x,y,z)||1,off=Math.acos(Math.max(-1,Math.min(1,(x*dir.x+y*dir.y+z*dir.z)/d)));
+   L.push([(t.first?-1:off*2+Math.hypot(m[0]-W.pos.x,m[2]-W.pos.z)*.2)-(spot&&spot.id===t.id?.15:0),t,m])}
+  L.sort((a,b)=>a[0]-b[0]);for(const[,t,m]of L)if(!t.stop||!walled(m[0],m[2],W.pos.y,t.stop))return t;return null};
+ // what is not about a thing in the world, along the bottom: [key, words, run]
  const reach=()=>{const W=window.WLK,A=[];if(!W||!W.on||W.acting||body.classList.contains('shooting'))return A;
-  const store=$('bay-store'),deli=$('wdeli'),waiter=$('waiter'),sit=$('sit'),seated=body.classList.contains('seated');
+  const store=$('bay-store'),waiter=$('waiter'),sit=$('sit');
   if(W.driving){const b=W.ride===W.boat?$('wboat'):$('wcar');if(!was)rode=performance.now();was=true;
    if(up(waiter))asked='waiter';
    if(performance.now()-rode<6000||Math.abs(W.ride.v||0)<1)A.push(['E',this_(text(b)),()=>b.click()]);return A}was=false;
   if(up($('use-item'))){A.push(['R',text($('use-item')),()=>$('use-item').click()],['X','Put away',()=>$('stow-item').click()])}
-  if(seated){A.push(['E','Stand up',()=>sit.click()]);const m=$('table-menu');if(up(m)&&!up($('use-item')))A.push(['R',text(m),()=>m.click()]);return A}
-  if(up(deli)&&asked!=='deli')A.push(['E','Order a sub',()=>asked='deli']);
-  if(up(waiter)&&asked!=='waiter')A.push(['E','Order',()=>asked='waiter']);
-  if(up(store)&&asked!=='store'){const pay=[...store.querySelectorAll('.primary')].find(b=>/^Pay /.test(text(b)));
-   if(pay)A.push(['E',text(pay),()=>pay.click()]);
-   const q=!pay&&store.pick?.((rc.setFromCamera(mid,window.CAM),rc.ray));
-   if(q)A.push(['E','Pick up '+q.name,q.take,q.price,q.at]);
-   if(q||/CHECKOUT/.test(text(store)))A.push(['Tab',q?'See all':'Counter',()=>asked='store'])}
-  if(up(sit))A.push(['E','Sit down',()=>sit.click()]);
-  if(body.classList.contains('atcar')){const e=W.car.near(W.pos.x,W.pos.z,5.5,W.yaw);if(e)A.push([A.length?'C':'E','Drive '+W.car.say(e),()=>$('wcar').click(),'',v.clone().set(e.x,(e.y??W.pos.y)+1.05,e.z)])}
-  if(W.boat){const e=W.boat.near(W.pos.x,W.pos.z,6);if(e)A.push([A.length?'B':'E','Drive '+W.boat.say(e),()=>$('wboat').click(),'',e.x===undefined?null:v.clone().set(e.x,1.5,e.z)])}
-  const k=$('wpack');if(k.classList.contains('hot')&&up(k))A.push([A.length?'G':'E','Pick up backpack',()=>k.click()]);
-  // one E at a time
-  let e=0;return A.filter(a=>a[0]!=='E'||!e++).slice(0,3)};
+  if(body.classList.contains('seated')){A.push(['E','Stand up',()=>sit.click()]);const m=$('table-menu');if(up(m)&&!up($('use-item')))A.push(['R',text(m),()=>m.click()]);return A}
+  if(up(store)&&asked!=='store'){if(spot?.first||/CHECKOUT/.test(text(store)))A.push(['Tab',spot?.first?'See all':'Counter',()=>asked='store'])}
+  return A};
  const draw=(box,L)=>box.replaceChildren(...L.map(a=>{const b=document.createElement('button'),k=document.createElement('kbd'),s=document.createElement('span');b.className='act';k.textContent=a[0];s.textContent=a[1];b.append(k,s);if(a[3]){const i=document.createElement('i');i.textContent=a[3];b.append(i)}b.onclick=()=>{fire(a[0]);$('c')?.focus({preventScroll:true})};return b}));
  const look=()=>{const store=$('bay-store'),t=up(store)?store.firstChild?.textContent||'':'';
   // a list closes by itself when you walk away from it
@@ -164,18 +191,23 @@ export function setupHud(){
   // what the store has to say, and the basket, as plain text
   const note=up(store)?store.querySelector('[role=status]'):null,m=note?text(note):'';if(m!==msg){msg=m;msgT=performance.now()}
   const basket=up(store)?[...store.querySelectorAll('button')].map(text).find(s=>/^Basket \([1-9]/.test(s)):'',line=msg&&performance.now()-msgT<2600?msg:basket||'';if(said.textContent!==line)said.textContent=line;
-  list=reach();const n=JSON.stringify(list.map(a=>[a[0],a[1],a[3],!!a[4]]));spot=list.find(a=>a[4])||null;
-  if(n!==sig){sig=n;draw(at,spot?[spot]:[]);draw(low,list.filter(a=>a!==spot))}};
+  show(choose());list=reach();const n=JSON.stringify(list.map(a=>[a[0],a[1],a[3]]));if(n!==sig){sig=n;draw(low,list)}};
+ // put this thing's line up, or take the last one down
+ let shown='';const show=t=>{const had=spot;spot=t;if(!t&&!had&&shown==='')return;clearTimeout(fade);if(!t){if(at.classList.contains('off')&&!at.childElementCount)return;at.classList.add('off');shown='';fade=setTimeout(()=>at.replaceChildren(),160);return}
+  const n=JSON.stringify([t.key,t.words,t.small]);if(n!==shown){shown=n;draw(at,[[t.key,t.words,null,t.small]])}follow()};
  setInterval(()=>{if(body.classList.contains('walking'))look()},110);
- // the line stays beside the thing itself
- const follow=()=>{requestAnimationFrame(follow);if(!spot||!body.classList.contains('walking'))return;const c=window.CAM;v.copy(spot[4]);v.y+=window.WORLD?.root.position.y||0;v.project(c);const w=at.offsetWidth,h=at.offsetHeight,on=v.z<1;
-  const x=on?(v.x+1)/2*innerWidth-w/2:innerWidth/2-w/2,y=on?(1-v.y)/2*innerHeight-h/2:innerHeight*.62;
-  at.style.transform='translate('+Math.round(Math.max(16,Math.min(innerWidth-w-16,x)))+'px,'+Math.round(Math.max(70,Math.min(innerHeight-150,y)))+'px)'};follow();
- const fire=key=>{const a=list.find(a=>a[0]===key);if(!a)return false;a[2]();setTimeout(look,30);return true};
+ // the line stays beside the thing itself, and goes the moment the thing leaves the screen: it is never held at an edge
+ const follow=()=>{if(!spot||!body.classList.contains('walking'))return;const a=spot.at();if(!inView(...a)||isOpen())return at.classList.add('off');
+  const w=at.offsetWidth,h=at.offsetHeight,X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight,x=X+12+w<innerWidth-8?X+12:Math.max(8,X-12-w);
+  at.style.transform='translate('+Math.round(x)+'px,'+Math.round(Y-h/2)+'px)';at.classList.remove('off')};
+ (function every(){requestAnimationFrame(every);follow()})();
+ // act on exactly what the line names. If he has turned since it was drawn, nothing happens except that the line catches up
+ const fire=key=>{if(spot&&(key===spot.key||key===spot.alt)){const old=spot,now=choose();if(!now){show(null);return key!=='E'}if(now.id!==old.id){show(now);return true}now.run();setTimeout(look,30);return true}
+  const a=list.find(a=>a[0]===key);if(!a)return false;a[2]();setTimeout(look,30);return true};
  // E uses what is in front of you. With nothing in reach it still turns, as before
  addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||!body.classList.contains('walking')||!real())return;const stop=()=>{e.preventDefault();e.stopImmediatePropagation()};
   if(e.key==='Escape'&&!body.classList.contains('shooting')){stop();if(asked&&!body.classList.contains('driving')){asked='';look()}else isOpen()?shut():open();return}
   if(e.repeat)return;const k=e.key==='Tab'?'Tab':(e.key||'').toUpperCase();
   if(k==='TAB'||k==='Tab'){if(asked==='store'){stop();asked='';look();return}}
-  if(k==='E'||k==='Tab'||k==='R'&&list.some(a=>a[0]==='R'&&a[1]!==text($('use-item'))))if(!(isOpen()&&k==='Tab')&&fire(k))stop()},true);
+  if(k==='E'||k==='Tab'||spot&&(k===spot.key||k===spot.alt)||k==='R'&&list.some(a=>a[0]==='R'&&a[1]!==text($('use-item'))))if(!(isOpen()&&k==='Tab')&&fire(k))stop()},true);
 }

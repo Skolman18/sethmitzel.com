@@ -896,7 +896,9 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     if (!pick) return null;
     const [i, unit] = pick,
       at = new T.Vector3(unit.x, unit.y + height(i) * 0.5, unit.z).applyMatrix4(G.matrixWorld);
-    return { name: name(i), price: money(items[i][3]), at, take: () => add(i, unit) };
+    return { name: name(i), price: money(items[i][3]), at, unit, off: least, take: () => add(i, unit) };
   };
+  // The two tills on the checkout counter, for the line of text beside them.
+  panel.till = () => [-0.6, 3].map((v) => new T.Vector3(9.2, 1.42, v).applyMatrix4(G.matrixWorld));
   return { update, tap,bag:provisions };
 }
