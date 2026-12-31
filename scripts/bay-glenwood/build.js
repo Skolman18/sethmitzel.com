@@ -4,6 +4,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {inside,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,crop,sand,lift as liftOf} from './ground.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
+import {setField,brush} from '../bay-wild/field.js';
 import {cars} from '../billionaire-places/bay2/look/models.js';
 const SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
 export function buildGlenwood({std,M,tint,house,block,roads,small}){
@@ -14,6 +15,7 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
  const shade=new Float32Array(nx*nz);for(const[x,z,h]of TREES){const r=3+h*.32,a=(x-x0)/s,b=(z-z0)/s,q=Math.ceil(r/s);for(let j=Math.max(0,Math.floor(b)-q);j<=Math.min(nz-1,b+q+1);j++)for(let i=Math.max(0,Math.floor(a)-q);i<=Math.min(nx-1,a+q+1);i++)shade[j*nx+i]+=Math.max(0,1-Math.hypot(i-a,j-b)*s/r)*.62}
  // mown and green by the homes and streets, drier toward the open pasture, and never one even color
  const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=.5+.5*Math.sin(x*.043+1.7*Math.sin(z*.031))*Math.cos(z*.052+1.3*Math.sin(x*.027)),f=.5+.5*Math.sin(x*.31+2*Math.sin(z*.17))*Math.sin(z*.27+x*.11),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)}
+ setField((x,z)=>dry[Math.min(nz-1,Math.max(0,Math.round((z-z0)/s)))*nx+Math.min(nx-1,Math.max(0,Math.round((x-x0)/s)))],roads);
  const A=140,cells=new Map();for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)if(IN[j*N+i]){const k=Math.floor((x0+i*s)/A)+','+Math.floor((z0+j*s)/A);cells.has(k)?cells.get(k).push([i,j]):cells.set(k,[[i,j]])}
  const lawn=std('#fff',{map:M.green.map,roughness:1,side:2,vertexColors:true,name:'grass'});
  for(const L of cells.values()){const v=[],u=[],c=[],nn=[],ix=[],at=new Map(),id=(i,j)=>{const k=j*nx+i;if(!at.has(k)){at.set(k,v.length/3);v.push(x0+i*s,G[k],z0+j*s);u.push((x0+i*s)/5,(z0+j*s)/5);const g=(a,b)=>G[Math.min(nz-1,Math.max(0,b))*nx+Math.min(nx-1,Math.max(0,a))],n=new T.Vector3(g(i-1,j)-g(i+1,j),2*s,g(i,j-1)-g(i,j+1)).normalize();nn.push(n.x,n.y,n.z);const t=Math.min(1,shade[k]),d=dry[k];const X=x0+i*s,Z=z0+j*s,f=Z>-690?sand(X,Z):X>2060&&Z<-862?crop(X,Z):0,w=1+.09*Math.sin(Z*.52)+.05*Math.sin(Z*.13+X*.01),p=(a,b)=>a+(b*w-a)*f;c.push(p((1-.20*t)*(1+.26*d),2.5),p((1-.30*t)*(1-.05*d),1.3),p((1-.40*t)*(1-.20*d),2.7))}return at.get(k)};
@@ -60,6 +62,8 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
  const vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n}),MT=[vc('siding'),vc('shingle'),vc('detail')];for(const[b,L]of out)L.forEach((g,k)=>{if(!g.length)return;const o=mesh(mergeGeometries(g),MT[k],k===2?b.userData.mid:b);o.castShadow=true});
  /* trees where the survey found them */
  const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||x<1239||z>-862&&sand(x,z)>.5&&h<5||x>POND[0]&&x<POND[1]&&z>POND[2]&&z<POND[3]&&tri(x,z)<POND[4]+.05||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+(green&&z>-862?3.2:1.8)||offWay(x,z)<(green&&z>-862?2.2:.7))return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
+ // brush in the wild parts of the pasture
+ if(!small)for(const[x,z,a,k]of brush(1242,2390,-1720,-190)){if(TREES.some(t=>Math.abs(t[0]-x)<1.6&&Math.abs(t[1]-z)<1.6))continue;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});(TR.get(b).shrub??=[]).push([x,tri(x,z)-.1,z,a,k])}
  let n=0;for(const[b,L]of TR)for(const k in L){n+=L[k].length;plant(k,L[k],b.userData.near)}
  const park=(x,z,a,c)=>[x,tri(x,z)+.11,z,a,1,0,0,c],by=new Map();for(const a of[park(1301.5,-1022,.15,'#1f2327'),park(1319.5,-1042,3.1,'#e9e9e6'),park(1302.5,-953,.1,'#7d8388'),park(1338,-919.5,1.2,'#c9c4b6'),park(1427,-981,1.55,'#7f1d22'),park(1669,-1057,.8,'#22406b'),park(1678,-930,2.9,'#8d9398'),park(1441,-1346,.7,'#1f2327')]){const b=block(a[0],a[2]);by.has(b)?by.get(b).push(a):by.set(b,[a])}for(const[b,L]of by)cars(L,b.userData.near);
  return{trees:n,homes:HOMES.length}}

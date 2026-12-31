@@ -7,7 +7,7 @@ import MEAN from './means.json';
 import {LITE,GFX,stepDown} from '../../lite.js';
 import {fetchPic} from '../../pics.js';
 import {makeBlock} from './block.js';
-import {SKY,skyHead,skyBody} from '../../../bay-pilot/light.js';
+import {makeWild} from '../../../bay-wild/grass.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
@@ -21,7 +21,7 @@ const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.Sha
 export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  const L={},BK=makeBlock({r,sc,world}),base='real/tex/',A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
  const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=fetchPic(base+n+'.webp').then(im=>{const t=new T.Texture(im);t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
- const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);
+ const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);const WG=makeWild({root:world.root,time,still:wind});
  // map a texture at true size on any flat-sided shape, however it is turned or stretched
  const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>
  {${uv?'vM=uv;':`vec3 q=vec3(1.);
@@ -219,14 +219,17 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  }`,side:T.BackSide,depthWrite:false,fog:false};
  // the clouds are worked out onto the six sides of a box, one side now and then, and the picture only looks them up
  const CB=phone?512:1024,cube=new T.WebGLCubeRenderTarget(CB,{type:T.HalfFloatType,generateMipmaps:false,minFilter:T.LinearFilter}),cc=new T.CubeCamera(.1,100,cube),cs=new T.Scene();cs.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{BAKE:1}})));cc.update(r,cs);let cf=0,cn=0;const clouds=()=>{if(++cn%50)return;cf=(cf+1)%5;const f=[0,1,2,4,5][cf],t=r.getRenderTarget();r.setRenderTarget(cube,f);r.render(cs,cc.children[f]);r.setRenderTarget(t)};
- const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{...SKY,bzG:DU.glow,sk:{value:cube.texture},belowSurface:{value:false}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;${skyHead}uniform vec3 bzG;uniform samplerCube sk;uniform bool belowSurface;
- void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);${skyBody}
+ const dome=new T.Mesh(new T.SphereGeometry(1,24,16),new T.ShaderMaterial({uniforms:{sk:{value:cube.texture},belowSurface:{value:false}},vertexShader:SK.vertexShader,fragmentShader:`varying vec3 d;uniform samplerCube sk;uniform bool belowSurface;
+ void main(){gl_FragColor=vec4(textureCube(sk,d).rgb,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
   if(belowSurface)gl_FragColor=vec4(.278,.388,.337,1.);
  }`,side:T.BackSide,depthWrite:false,fog:false}));
  // Sample the same cloud cube for distant water reflections.
- world.root.traverse(o=>{if(o.material?.userData?.riverSky)o.material.userData.riverSky.value=cube.texture});
+ // late in the day the water takes on more of the sky, and its true color. Added over the river's own program, which is kept as it is
+ const late={value:0},seen=new Set();world.root.traverse(o=>{const m=o.material;if(!m?.userData?.riverSky)return;m.userData.riverSky.value=cube.texture;if(seen.has(m))return;seen.add(m);const own=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=(s,g)=>{own.call(m,s,g);s.uniforms.lateK=late;const put=(a,b)=>{if(!s.fragmentShader.includes(a))throw new Error('river '+a);s.fragmentShader=s.fragmentShader.replace(a,b)};s.fragmentShader='uniform float lateK;\n'+s.fragmentShader;
+   put('.rgb*vec3(.86,1.,.88)','.rgb*mix(vec3(.86,1.,.88),vec3(1.12,1.,.98),lateK)');put('clouds,skyWeight*','clouds,min(.86,skyWeight*(1.+1.55*lateK)+.10*lateK)*')};m.customProgramCacheKey=()=>key+'-late'});
  Promise.all([get('shore-gravel_c',1),get('shore-sand_c',1),get('noise')]).then(([c,b,n])=>world.root.traverse(o=>{const q=o.material?.userData?.shore;if(q){q.c.value=c;q.s.value=b;q.n.value=n;q.on.value=1}}));
  dome.scale.setScalar(1);dome.frustumCulled=false;dome.renderOrder=-10;sky.visible=false;sc.add(dome);
  const es=new T.Scene();es.add(new T.Mesh(new T.SphereGeometry(50,48,32),new T.ShaderMaterial({...SK,uniforms:{...SK.uniforms},defines:{ENV:1}})));let envT=null;
@@ -359,7 +362,7 @@ vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
   // keep it smooth: if the graphics chip is behind, give up a little sharpness, and take it back when there is room again.
   // Slow frames that are not the chip's fault (loading, a busy processor, a hidden page) are not counted
   if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(++low>1)stepDown()}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
-  clouds();BK.frame(cam.position,!!foot);
+  clouds();BK.frame(cam.position,!!foot);WG.frame(foot,L.fast?0:GFX.q);late.value=DAY.at==='dusk'?1:DAY.at==='afternoon'?.45:0;
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
   if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
   if(L.q>0&&(foot||cam.position.y<350)){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor('#fff',1);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}

@@ -8,6 +8,8 @@ import {height as southHeight,LINES,roadY} from './meadows.js';
 import D from './around.json';
 import {inside as surveyedLot,shape,tri,heightAt,HOMES as REAL} from '../../bay-glenwood/ground.js';
 import {buildGlenwood} from '../../bay-glenwood/build.js';
+import {TREES as SURVEYED,inside as surveyIn} from '../../bay-glenwood/ground.js';
+import {strewn} from '../../bay-wild/leaves.js';
 import {RB,roadX,roadW,roadY as washY} from './road.js';
 // Everything else around Sibley Bay and Paradise Valley. Building outlines come from Microsoft's open building footprints (ODbL), street lines from
 // the U.S. Census Bureau and ground heights from the U.S. Geological Survey. House styles and colors are guesses. The ground between is Google's own model.
@@ -124,6 +126,7 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
  const post=mergeGeometries([new T.CylinderGeometry(.07,.12,4.2,6).translate(0,2.1,0),new T.CylinderGeometry(.2,.1,.2,6).translate(0,4.25,0)]),lamp=mergeGeometries([new T.CylinderGeometry(.24,.17,.5,6).translate(0,4.6,0),new T.ConeGeometry(.24,.3,6).translate(0,5,0)]),dk=std('#2a2d31',{roughness:.7}),lt=std('#e9e6da',{roughness:.5});
  for(const[g,{T3,LP,CR}]of BY){const n=g.userData.near;plant('ash',T3.flat().map(a=>[a[0],a[1],a[2],a[3],a[4]*1.8]),n);inst(post,dk,LP,n,0);inst(lamp,lt,LP,n,0);cars(CR,n)}
  K.info.glenwood=buildGlenwood({std,M,tint:K.tint,house,block,roads:street,small});
+ if(!small){const L=SURVEYED.filter(t=>!t[3]&&t[2]>4&&surveyIn(t[0],t[1])).map(t=>[t[0],t[1]]);for(const{T3}of BY.values())for(const a of T3.flat())L.push([a[0],a[2]]);strewn(L,street,block)}
  const cast=(g,v)=>{if(g.userData.cast===v)return;g.userData.cast=v;g.traverse(o=>{if(o.isMesh){if(o.userData.c===undefined)o.userData.c=o.castShadow;o.castShadow=v&&o.userData.c}})};
  // p: where you are on foot, or null from the air
  const show=p=>{for(const g of GR.values()){const u=g.userData,d=p?Math.hypot(Math.max(0,Math.abs(u.x-p.x)-A/2),Math.max(0,Math.abs(u.z-p.z)-A/2)):0;g.visible=!p||d<(small?520:900);u.near.visible=p?d<(small?150:330):true;u.mid.visible=!p||d<300;cast(g,!!p&&d<130)}};show(null);return show}
