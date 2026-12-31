@@ -23,8 +23,8 @@ export function makeActor(n='p0',shirt='#33465e'){
  const fk=()=>{P[0].copy(S.hip);for(let q=1;q<N;q++){const p=B[q][1];P[q].copy(J[q]).sub(J[p]).applyQuaternion(Q[p]).add(P[p]);if(S.push&&q===ix.LeftArm)P[q].z+=.12*S.push;if(S.bare&&(q===ix.LeftArm||q===ix.RightArm)){P[q].y-=S.push>.5?.20:.40;P[q].x*=1.12;const r=S.reach[q===ix.LeftArm?'L':'R'],L=c.copy(r.p).sub(P[q]).length();if(r.w>.5&&L>.49)P[q].addScaledVector(c,1-.49/L)}}};
  const arm=(s,r)=>{if(r.w<.01)return;const A=ix[s+'Arm'],F=ix[s+'ForeArm'],H=ix[s+'Hand'],G=ix[s+'FingerBase'],x=s==='Left'?1:-1;c.copy(r.p).sub(P[A]);const l1=J[F].distanceTo(J[A]),l2=J[H].distanceTo(J[F]),D=Math.min(Math.max(c.length(),.12),(l1+l2)*.985);u.copy(c).normalize();d.set(x*.45,-1,-.3);d.addScaledVector(u,-d.dot(u)).normalize();const co=Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D)));e.copy(u).multiplyScalar(l1*co).addScaledVector(d,l1*Math.sqrt(1-co*co));
   const set=(q,v0,v1)=>{a.setFromUnitVectors(v0.normalize(),v1.normalize());if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);Q[q].slerp(a,r.w)};set(A,J[F].clone().sub(J[A]),e.clone());set(F,J[H].clone().sub(J[F]),u.clone().multiplyScalar(D).sub(e));if(r.rot){for(const q of[H,G]){a.copy(r.rot);if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);Q[q].slerp(a,r.w)}return}const pt=r.dir||u;const h=J[G].clone().sub(J[H]);set(H,h.clone(),new T.Vector3(pt.x-x*.15,pt.y,pt.z));set(G,h,new T.Vector3(pt.x-x*.15,pt.y,pt.z))};
- // The captured walk decides where a foot swings. Once it lands the plant holds it still, and the knee and hip give to reach it
- const X=new T.Vector3(1,0,0),footing=(dt,v)=>{const at={x:o.position.x,z:o.position.z,yaw:o.rotation.y},going=v>.04,moving=!S.limp&&S.sit<.01,L0=feet.L,R0=feet.R;let drop=0;
+ // People strolling past at an easy pace. The captured walk decides where a foot swings. Once it lands the plant holds it still, and the knee and hip give to reach it
+ const X=new T.Vector3(1,0,0),planted=(dt,v)=>{const at={x:o.position.x,z:o.position.z,yaw:o.rotation.y},going=v>.04,moving=!S.limp&&S.sit<.01,L0=feet.L,R0=feet.R;let drop=0;
   // moved somewhere else in one frame, or back on his feet: both feet are simply under him
   const was=S.was,jump=was&&Math.hypot(at.x-was.x,at.z-was.z)>Math.max(.4,v*dt*2.5+.15);
   let spin=was&&dt?Math.atan2(Math.sin(at.yaw-was.yaw),Math.cos(at.yaw-was.yaw))/dt:0;if(Math.abs(spin)>14)spin=0;S.spin=(S.spin||0)+(spin-(S.spin||0))*Math.min(1,dt*12);S.was=at;
@@ -38,7 +38,19 @@ export function makeActor(n='p0',shirt='#33465e'){
   for(const F of[L0,R0]){F.hold=hold;F.soft=S.soft;F.lead=lead}
   const full=S.walkLength+(S.runLength-S.walkLength)*S.running,len=going?full:.05;
   for(const[k,s]of[['L','Left'],['R','Right']]){const F=feet[k],A=P[ix[s+'Foot']],H=P[ix[s+'UpLeg']],l=J[ix[s+'Leg']].distanceTo(J[ix[s+'UpLeg']])+J[ix[s+'Foot']].distanceTo(J[ix[s+'Leg']]);F.step(S.ph,[A.x,A.y,A.z],at,len,S.walkLength*.6,moving,dt);if(!F.k)continue;const t=F.go=F.go||new T.Vector3();t.set(...F.target);if(F.k<1)t.lerpVectors(A,t,F.k>.995?1:F.k);const R=l*.997,flat=Math.hypot(t.x-H.x,t.z-H.z);if(flat<R)drop=Math.max(drop,H.y-t.y-Math.sqrt(R*R-flat*flat))}
-  S.drop=drop=Math.max(drop,(S.drop||0)*Math.exp(-dt*(4+4*v)));if(drop>.0005){S.hip.y-=Math.min(.12,drop);fk()}
+  S.drop=drop=Math.max(drop,(S.drop||0)*Math.exp(-dt*(4+4*v)));if(drop>.0005){S.hip.y-=Math.min(.12,drop);fk()}legs()};
+ // On the move he is the captured person and nothing else: that is what makes it read as a human walk. The feet are only held while he
+ // stands, so they do not swim under him as he breathes, looks around or reaches. Holding on fades out in the first step and back in after the last
+ const footing=(dt,v)=>{const at={x:o.position.x,z:o.position.z,yaw:o.rotation.y},still=v<=.04&&S.v<.35&&!S.limp&&S.sit<.01,L0=feet.L,R0=feet.R,was=S.was;let drop=0;
+  const jump=!was||Math.hypot(at.x-was.x,at.z-was.z)>Math.max(.4,v*dt*2.5+.15);S.was=at;S.fix=S.fix||0;if(jump)S.fix=0;
+  // turned too far on the spot: let go, let the legs come around, and hold again
+  if(S.fix<.03&&still)for(const F of[L0,R0])F.put(at);const on=still&&L0.good(at)&&R0.good(at);
+  S.fix+=((on?1:0)-S.fix)*Math.min(1,dt*(still?8:26));if(S.fix<.004&&!on)S.fix=0;S.held=on;
+  for(const[k,s]of[['L','Left'],['R','Right']]){const F=feet[k],A=P[ix[s+'Foot']],H=P[ix[s+'UpLeg']],l=J[ix[s+'Leg']].distanceTo(J[ix[s+'UpLeg']])+J[ix[s+'Foot']].distanceTo(J[ix[s+'Leg']]);F.k=S.fix;if(!S.fix)continue;F.hold=true;F.soft=.22;F.lead=0;F.step(.57,[A.x,A.y,A.z],at,.05,S.walkLength*.6,true,0);F.k=S.fix;
+   const t=F.go=F.go||new T.Vector3();t.set(...F.target);if(F.k<1)t.lerpVectors(A,t,F.k>.995?1:F.k);const R=l*.997,flat=Math.hypot(t.x-H.x,t.z-H.z);if(flat<R)drop=Math.max(drop,H.y-t.y-Math.sqrt(R*R-flat*flat))}
+  S.drop=drop=Math.max(drop,(S.drop||0)*Math.exp(-dt*9));if(drop>.0005){S.hip.y-=Math.min(.12,drop);fk()}legs()};
+ // bend the knees so that each held foot is where it should be
+ const legs=()=>{
   for(const[k,s]of[['L','Left'],['R','Right']]){const F=feet[k];if(!F.k)continue;const U=ix[s+'UpLeg'],K=ix[s+'Leg'],A=ix[s+'Foot'],G=ix[s+'ToeBase'],l1=J[K].distanceTo(J[U]),l2=J[A].distanceTo(J[K]);c.copy(F.go).sub(P[U]);const D=Math.min(c.length(),(l1+l2)*.9995);u.copy(c).normalize();d.copy(P[K]).sub(P[U]);d.z+=.04;d.addScaledVector(u,-d.dot(u)).normalize();const co=Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D)));e.copy(u).multiplyScalar(l1*co).addScaledVector(d,l1*Math.sqrt(1-co*co));
    const aim=(q,v0,v1)=>Q[q].premultiply(a.setFromUnitVectors(v0.normalize(),v1.normalize()));aim(U,P[K].clone().sub(P[U]),e.clone());aim(K,J[A].clone().sub(J[K]).applyQuaternion(Q[K]),u.clone().multiplyScalar(D).sub(e));
    for(const[q,r]of[[A,F.pitch],[G,F.toe]]){a.setFromAxisAngle(Y,F.yaw).multiply(b.setFromAxisAngle(X,r));if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);if(F.k>.995)Q[q].copy(a);else Q[q].slerp(a,F.k)}}};
@@ -48,7 +60,10 @@ export function makeActor(n='p0',shirt='#33465e'){
   const sm=material({...w,bones:tex},{actor:1,shade:S.sun={value:new T.Vector3(.4,.6,.3)},rs:S.rs={value:new T.Vector2(1,1)}}),sh=new T.InstancedMesh(w.g[1],sm,1);sh.setMatrixAt(0,new T.Matrix4());sh.frustumCulled=false;sh.renderOrder=2;sh.userData.keep=sh.userData.move=1;S.shade=sh;sh.onBeforeRender=r=>{const t=r.getRenderTarget();t?S.rs.value.set(t.width,t.height):r.getDrawingBufferSize(S.rs.value)};
   const[g,f]=foot(),p=new T.Mesh(g,f);p.position.y=.014;p.renderOrder=1;S.pool=p;o.add(i,sh,p);S.ready=true;S.step&&S.step(0,0)});
  // v: how fast he is going in metres a second
- S.step=(dt,v)=>{if(!S.ready)return;S.t+=dt;advanceBody(S,dt,v,S.walkLength,S.runLength);
+ S.step=(dt,v)=>{if(!S.ready)return;S.t+=dt;
+  // setting off: begin where the legs pass each other, as they stand, and step out from there
+  if(!S.plant&&v>.04&&S.v<.08)S.ph=.8;
+  advanceBody(S,dt,v,S.walkLength,S.runLength);
   const rn=S.running,mv=S.moving;S.hip.set(0,0,0);for(const q of Q)q.set(0,0,0,0);
   const si=S.sit;let first=1;const go=(nm,t,w)=>{if(w>.001){add(clips[nm],t,w,first);first=0}};go('idle0',S.t,(1-mv)*(1-si));go('walk',S.ph*clips.walk[2]/clips.walk[3],mv*(1-rn)*(1-si));go('run',(S.ph+runOffset)*clips.run[2]/clips.run[3],mv*rn*(1-si));go('idle3',S.t,si);for(const q of Q)q.normalize();
   // Subtle start/brake weight shift. Scripted reaches and seated poses take priority.
@@ -59,7 +74,7 @@ export function makeActor(n='p0',shirt='#33465e'){
   if(S.twist)for(let q=0;q<N;q++){const n=B[q][0],k=/Hips|Leg|Foot|Toe|Head/.test(n)?0:n==='LowerBack'?.35:/^(Spine|Neck1)$/.test(n)?.7:1;if(k)Q[q].premultiply(a.setFromAxisAngle(Y,S.twist*k))}
   // going down: knees and hips give way, arms fly up, the head drops
   if(S.limp){const f=S.limp;for(let q=0;q<N;q++){const n=B[q][0],s=/^Left/.test(n)?1:-1,g=/UpLeg/.test(n)?-.55:/Leg|Foot|Toe/.test(n)?.75:0;if(g)Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),g*f*(s>0?1:.7)));else if(/Arm|Hand|Finger/.test(n))Q[q].premultiply(a.setFromAxisAngle(d.set(0,0,1),s*f*(/ForeArm|Hand|Finger/.test(n)?1.25:.9)));else if(n==='Head')Q[q].premultiply(a.setFromAxisAngle(d.set(1,0,0),.35*f))}}
-  for(const q of['R','L']){const r=S.reach[q];r.w+=(r.to-r.w)*Math.min(1,dt*(r.k||9))}fk();if(dt>0)footing(dt,v);fk();arm('Right',S.reach.R);arm('Left',S.reach.L);fk();
+  for(const q of['R','L']){const r=S.reach[q];r.w+=(r.to-r.w)*Math.min(1,dt*(r.k||9))}fk();if(dt>0)(S.plant?planted:footing)(dt,v);fk();arm('Right',S.reach.R);arm('Left',S.reach.L);fk();
   for(let q=0;q<N;q++){M.makeRotationFromQuaternion(Q[q]);c.copy(J[q]).applyMatrix4(M);M.setPosition(P[q].x-c.x,P[q].y-c.y,P[q].z-c.z).premultiply(TURN);const m=M.elements,z=q*12;for(let r=0;r<3;r++)for(let w=0;w<4;w++)out[z+r*4+w]=m[w*4+r]}
   // bare: seen through his own eyes, so there is no head in the way
   if(S.bare)for(const n of['Head','Neck1']){const z=ix[n]*12,o=ix.Spine1;out.fill(0,z,z+12);out[z+3]=-P[o].x;out[z+7]=P[o].y-.1;out[z+11]=-P[o].z}tex.needsUpdate=true;

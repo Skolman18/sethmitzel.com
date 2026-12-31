@@ -45,7 +45,7 @@ export const strollers=(root,W)=>{const L=P0.map(([k,a,b,c],i)=>{const s=someone
    // Close by, he gets a body worked out joint by joint, like the one you play, so each foot stays where it was put down.
    // It takes over in the same place, turn and point of the stride, a little nearer than it lets go
    const near=GFX.level!=='low'&&body.visible&&!w?.driving&&far<(p.up?26:22)&&(p.up||NEAR<4);
-   if(near&&!p.A){p.A=makeActor(p.kind,p.shirt);root.add(p.A.o)}
+   if(near&&!p.A){p.A=makeActor(p.kind,p.shirt);p.A.plant=true;root.add(p.A.o)}
    const A=p.A,use=near&&A.ready;
    if(use!==!!p.up){p.up=use;NEAR+=use?1:-1;if(use){A.v=travel/dt;if(A.v>.3){A.ph=(u.U.ph.value/tau)%1;A.was={x:body.position.x,z:body.position.z,yaw:body.rotation.y};A.stood=true;for(const k in A.feet)A.feet[k].lift()}else A.was=null}}
    if(A){A.o.visible=use;if(use){body.visible=false;if(A.shade)A.shade.visible=false;A.o.position.copy(body.position);A.o.rotation.y=body.rotation.y;const ph=u.U.ph.value/tau;A.step(dt,travel/dt);if(travel/dt>.3)u.U.ph.value=tau*A.ph;else u.U.ph.value=tau*ph}}

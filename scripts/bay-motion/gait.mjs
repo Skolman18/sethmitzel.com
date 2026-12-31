@@ -14,7 +14,8 @@ export const runOffset = 6/20 - 12/24;
 export function advanceBody(state,dt,speed,walk,run) {
   const old=state.v;
   state.v+=(speed-old)*damp(speed>old ? 10 : 15,dt);
-  state.running=smooth((state.v-1.95)/1.65);
+  // his everyday pace in the game (2.3 m/s) is a brisk walk, not a walk with some of a run mixed into it
+  state.running=smooth((state.v-2.4)/1.5);
   state.moving=smooth(state.v/.76);
   const length=walk+(run-walk)*state.running;
   // Measure travel rather than filtered velocity. Never keep stepping at a wall.
