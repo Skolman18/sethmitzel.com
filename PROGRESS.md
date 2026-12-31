@@ -62,7 +62,7 @@
 
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
-| [T-059](.tasks/T-059.md) | Sibley Bay: a separate gambling room behind the Boathouse | advanced | 091f311ccd49 · 2026-12-31T20:37Z · file check passed (16 files), sibley bay build passed |
+| [T-059](.tasks/T-059.md) | Sibley Bay: a separate gambling room behind the Boathouse | advanced | 091f311ccd49 · 2026-12-31T20:43Z · file check passed (16 files), sibley bay build passed |
 
 ## Ready
 
