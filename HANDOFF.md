@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-040 48th and South Washington junction and roadside trees
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-040`
+- Files: `scripts/bay-junction/**`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/trail.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/real/LICENSES.md`, `scripts/billionaire-places/bay2/meadows.js`, `scripts/billionaire-places/traffic.js`
+- Checks: 4c1e71f2483e · 2026-12-31T14:08Z · file check passed (13 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T14:08Z · codex · complete**
+
+- Done: Merged v134 into v135. Rebuilt 48th across four-lane Washington, added stop controls and 89 lidar-derived trees. All 45 automated tests and four isolated drives passed.
+- Still open: Canopy peaks estimate tree positions. The widened road requires some offsets.
+- Test results: 4c1e71f2483e · 2026-12-31T14:08Z · file check passed (13 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, scripts/bay-junction/crossing.js, scripts/bay-junction/model.json, scripts/billionaire-places/bay2/around.js, scripts/billionaire-places/bay2/cfg.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/main.js, scripts/billionaire-places/bay2/meadows.js, scripts/billionaire-places/bay2/trail.js, scripts/billionaire-places/traffic.js
+- Next step: Publish and verify the public build.
+
 ### T-039 Sibley Bay feet that stay where they are put
 
 - Status: **complete** · level: advanced · owner: claude · branch: `task/T-039`
@@ -48,18 +63,3 @@ Nothing.
 - Test results: f32f2ccd23a4 · 2026-12-31T07:14Z · file check passed (14 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/interiors.js, scripts/bay-shop/service.js, scripts/bay-shop/station.js, scripts/bay-shop/station.json, scripts/billionaire-places/bay2/hand.js, scripts/billionaire-places/bay2/hud.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/market.js, scripts/billionaire-places/bay2/packaging.js, scripts/billionaire-places/bay2/scene.js
 - Next step: Publish PR 146 as requested and check public v127.
-
-### T-037 Sibley Bay old cottonwoods everywhere they grow
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-037`
-- Files: `scripts/bay-trees/**`, `scripts/billionaire-places/bay2/look/plants.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/trail.js`, `scripts/billionaire-places/bay2/split.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: 13e2188ec8b2 · 2026-12-31T06:45Z · file check passed (19 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-31 · claude · complete**
-
-- Done: scripts/bay-trees grows four cottonwoods (low V, tall upright, leaning, three stems) and all four older sets of cottonwoods now use them, at the same places and heights. Close to a walker there is a second layer: raised bark, twigs, and on wild ground bare dirt with leaves, sticks and tufts. Trees on mown lawns keep their lawn. T-036 was the trial and is replaced by this.
-- Speed on a MacBook M3 Max, High, 1024 by 768, full frames timed directly, 95th percentile in ms, four runs each: yard 13.6 to 13.9, Washington Street 12.7 to 13.4, harbor 15.0 to 15.5, west bank 13.4 to 14.0. The slowest single frame is longer: 16 to 63 before, 30 to 80 after.
-- Download: about 850 KB of new pictures.
-- Tests: 30 unit tests, build, 5 home views, full play check at 390 wide in software-rendered Chromium. High, Medium, Low and back without reloading, and midday and dusk.
-- Kept out: the reference photos are private and are not in the repo or the game.

@@ -1,3 +1,4 @@
+import {buildCrossing,surveyed} from '../../bay-junction/crossing.js';
 import {roadX,roadW,roadY,SW,RN,RB} from './road.js';
 import {plant,leafM} from './look/plants.js';
 import {plantCotton} from '../../bay-trees/cottonwood.js';
@@ -15,7 +16,7 @@ export const tx=z=>{if(z>=S0)return W[0][0];for(let i=1;i<W.length;i++)if(z>=W[i
 export const TRAIL=[];for(let z=S0;z>N0;z-=3)TRAIL.push([tx(z),z,5.1]);TRAIL.push([1194.1,N0,5.1]);
 export {roadX} from './road.js';
 // side streets and driveways that cross the path or meet the road: [z, west side, east side, half width]
-export const SIDE=[[-869,1,1,4.4],[-943.6,1,0,2.3],[-1006,1,0,1.8],[-1076,1,0,3.6],[-1363,1,1,3.7],[-1537,0,1,4.6],[-1648,1,0,4.8],[-1788.8,1,1,5.4],[-2146,1,0,6.4],[-2289.1,0,1,5.4]];
+export const SIDE=[[-866,1,1,4.6],[-943.6,1,0,2.3],[-1006,1,0,1.8],[-1076,1,0,3.6],[-1363,1,1,3.7],[-1537,0,1,4.6],[-1648,1,0,4.8],[-1788.8,1,1,5.4],[-2146,1,0,6.4],[-2289.1,0,1,5.4]];
 const gap=(z,x,m=3)=>SIDE.some(s=>Math.abs(z-s[0])<s[3]+m&&(x<1211?s[1]:s[2]));
 export const FX=1189.4,eastX=z=>z>-1664?1236:1224,westX=z=>z<-2158?1156:z<-1560?1183:1185;
 const fenced=z=>z<-1290&&z>-1582&&!gap(z,1190,2);
@@ -43,7 +44,7 @@ export function buildTrail(K,root){
  strip(M.green,re,z=>re(z)+2.4+wob(z,2,.4),Y+.03,Y+.02,A,N0,2);strip(M.green,c(1221.4),z=>1222.8+wob(z,5,.5),Y+.01,Y+.01,A,-1664,2);
  for(const[m,a,b]of[[M.path,S0,NA],[M.tan,NA,N0]])strip(m,z=>tx(z)-1.35+wob(z,4,.05),z=>tx(z)+1.35+wob(z,7,.05),Y+.06,Y+.06,a,b,2);
  tilt(strip(M.road,z=>roadX(z)-roadW(z)+wob(z,1,.04),z=>roadX(z)+roadW(z)+wob(z,6,.04),0,0,SW,RN,3));
- const wh=std('#e2dfd2',{roughness:.95,side:2,name:'paint'}),ye=std('#c9973a',{roughness:.95,side:2,name:'paint'}),noX=z=>SIDE.some(q=>Math.abs(z-q[0])<q[3]+1);for(const o of[-1,1])tilt(strip(wh,z=>roadX(z)+o*(roadW(z)-.4)-.06,z=>roadX(z)+o*(roadW(z)-.4)+.06,0,0,SW,RN,4,noX),.015);for(const o of[-.17,.17])tilt(strip(ye,z=>roadX(z)+o-.06,z=>roadX(z)+o+.06,0,0,SW,RN,4,noX),.015);
+ const wh=std('#e2dfd2',{roughness:.95,side:2,name:'paint'}),ye=std('#c9973a',{roughness:.95,side:2,name:'paint'}),noX=z=>SIDE.some(q=>Math.abs(z-q[0])<q[3]+1);for(const o of[-1,1])tilt(strip(wh,z=>roadX(z)+o*(roadW(z)-.4)-.06,z=>roadX(z)+o*(roadW(z)-.4)+.06,0,0,SW,RN,1,z=>noX(z)||Math.abs(z+866)<14),.015);for(const o of[-.17,.17])tilt(strip(ye,z=>roadX(z)+o-.06,z=>roadX(z)+o+.06,0,0,SW,RN,1,noX),.015);
  {const g=[];for(let z=-606;z>RN+4;z-=12)if(!noX(z))for(const o of[-1,1]){const p=new T.PlaneGeometry(.12,3);p.rotateX(-Math.PI/2);p.translate(roadX(z)+o*(roadW(z)-.3)/2,roadY(z)+.015,z);g.push(p)}mesh(mergeGeometries(g),wh)}
  // the roundabout at Burleigh, where the four lanes start: two circling lanes, a concrete apron and a planted island
  {const[x,z,r1,r0,y]=RB,ring=(m,a,b,h,t0=0,t1=6.2832,n=72)=>{const g=new T.RingGeometry(a,b,n,1,t0,t1-t0).rotateX(-Math.PI/2),u=g.attributes.uv,q=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,(q.getX(i)+x)/5,(q.getZ(i)+z)/5);g.translate(x,h,z);return mesh(g,m)},cn=std('#c9c5b9',{roughness:1,side:2,name:'conc'});
@@ -54,7 +55,7 @@ export function buildTrail(K,root){
   const st=std('#a79c88',{roughness:1,name:'ledge'});for(let i=0;i<9;i++){const a=i*.7+.2,q=rr(1.2,2.6);mesh(new T.DodecahedronGeometry(rr(.45,.85),0).scale(1.3,.7,1).rotateY(a).translate(x+Math.cos(a)*q,y+.45,z+Math.sin(a)*q),st,G,1)}
   const pl=[];for(let i=0;i<34;i++){const a=i*2.4,q=3.4+Math.sqrt(i/34)*5.2;pl.push([x+Math.cos(a)*q,y+.15,z+Math.sin(a)*q,R()*6,rr(.4,.75)])}plant('shrub',pl,G);plant('ash',[[x,y+.1,z,1,1.15]],G)}
  // side streets cross the path and drop off the far edge
- for(const[z,w,e,h]of SIDE)for(const[on,d]of[[w,-1],[e,1]])if(on){const far=d<0?(z<-1560?1182:westX(z)-1):(z<-1664?1224:eastX(z)),x0=roadX(z)+d*(roadW(z)-.2),g=new T.PlaneGeometry(Math.abs(far-x0),h*2);g.rotateX(-Math.PI/2);g.translate((far+x0)/2,Y+.07,z);const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5,p.getZ(i)/5);mesh(g,M.road);if(d>0&&z< -1664)continue;const L=30,dy=2.2,l=Math.hypot(L,dy),r=new T.PlaneGeometry(l,h*2);r.rotateX(-Math.PI/2);r.rotateZ(-d*Math.atan2(dy,L));r.translate(far+d*L/2,Y+.07-dy/2,z);mesh(r,M.road)}
+ for(const[z,w,e,h]of SIDE)for(const[on,d]of[[w,-1],[e,1]])if(on&&z!==-866){const far=d<0?(z<-1560?1182:westX(z)-1):(z<-1664?1224:eastX(z)),x0=roadX(z)+d*(roadW(z)-.2),g=new T.PlaneGeometry(Math.abs(far-x0),h*2);g.rotateX(-Math.PI/2);g.translate((far+x0)/2,Y+.07,z);const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/5,p.getZ(i)/5);mesh(g,M.road);if(d>0&&z< -1664)continue;const L=30,dy=2.2,l=Math.hypot(L,dy),r=new T.PlaneGeometry(l,h*2);r.rotateX(-Math.PI/2);r.rotateZ(-d*Math.atan2(dy,L));r.translate(far+d*L/2,Y+.07-dy/2,z);mesh(r,M.road)}
  const inst=(g,m,L,p=G,sh=1)=>{if(!L.length)return;const o=new T.InstancedMesh(g,m,L.length),d=new T.Object3D();L.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.set(a[5]||0,a[3]||0,a[6]||0);d.scale.setScalar(a[4]||1);d.updateMatrix();o.setMatrixAt(i,d.matrix);if(a[7])o.setColorAt(i,new T.Color(a[7]))});o.castShadow=!!sh;o.receiveShadow=true;if(g.userData.lo)Object.assign(o.userData,{lo:g.userData.lo,cell:120,hi:30,air:9e9,far:640});p.add(o);o.computeBoundingSphere()};
  // cottonwoods: big grey leaning trunks, bare lower limbs and full green summer leaves
  const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),limb=(a,b,r0,r1,n)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r1,r0,d.length(),n,1,true);{const U=g.attributes.uv,q=Math.max(.55,Math.round(5.7*r0)*1.1);for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*q,U.getY(i)*d.length());}g.applyMatrix4(new T.Matrix4().compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(UP,d.normalize()),V(1,1,1)));return g};
@@ -62,7 +63,7 @@ export function buildTrail(K,root){
  const nm=(n,m)=>(m.name=n,m),leaf=cv(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#5d5446';x.lineWidth=2;for(let i=0;i<9;i++){const a=i*.7+R();x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.cos(a)*105,128+Math.sin(a)*105);x.stroke()}for(let i=0;i<150;i++){const a=R()*7,r=Math.sqrt(R())*112;x.fillStyle=['#8c9440','#a59a3e','#75853a','#b99a35','#66782f','#9aa04c'][R()*6|0];x.beginPath();x.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,rr(4,7.5),rr(3,5),a,0,7);x.fill()}});
  // (these numbers were once drawn for the old trees: they are still drawn, so that everything after them stays in its place)
  for(const k of[0,1,2])for(let i=oldDraws(k,small);i--;)R();
- const spots=[[],[],[]],put=(x,z,sc)=>{const k=R()*3|0;spots[k].push([x,Y-.05,z,R()*6.3,sc]);trunks.push([x,z,sc])};
+ const spots=[[],[],[]],put=(x,z,sc)=>{const k=R()*3|0,a=R()*6.3;if(surveyed(x,z))return;spots[k].push([x,Y-.05,z,a,sc]);trunks.push([x,z,sc])};
  const f=small?1.6:1,row=(z0,z1,a,b,lo,hi,s0,s1,side)=>{for(let z=z0;z>z1;z-=rr(lo,hi)*f)if(!gap(z,side,2.5)){const u=a(z),v=b(z);if(v>u)put(rr(u,v),z,rr(s0,s1))}};
  row(-1292,-1585,c(FX+.8),z=>tx(z)-2.2,9,17,.85,1.3,1190);row(-1292,-1556,z=>tx(z)+2.3,z=>rw(z)-3,14,30,.8,1.25,1190); // big ones along the fence
  row(-886,-1288,c(1186),z=>tx(z)-3.6,4,8,.7,1.25,1190);row(-890,-1288,z=>tx(z)+3,z=>rw(z)-3.6,45,90,.6,.9,1190); // the woods
@@ -99,7 +100,8 @@ export function buildTrail(K,root){
   // young trees and low shrubs along the balconies
   const T1=[];for(let z=-2425;z<-2234;z+=9.4)if(Math.abs(z+2342)>5)T1.push([1183.6+rr(-.4,.4),Y,z,R()*6,rr(.26,.36),0,0,['#ffd0a0','#ffffff','#e0a890','#d8f0c0'][R()*4|0]]);plant('ash',T1.map(a=>[a[0],a[1],a[2],a[3],a[4]*2.2]),G)}
  // concrete at the crossings, a walk line across each side street
- {const g=[],l=[],yb=[],P=(x,z,w,d,y)=>new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z);for(const[z,w,,h]of SIDE)if(w&&h>3){for(const d of[-1,1]){const q=z+d*(h+1.7);g.push(P(tx(q),q,2.9,3.4,Y+.075));if(h>5)yb.push(P(tx(z+d*(h+.4)),z+d*(h+.4),2.5,.6,Y+.09))}if(h>5)for(const d of[-1.5,1.5])l.push(P(tx(z)+d,z,.14,h*1.9,Y+.095))}mesh(mergeGeometries(g),std('#c6c2b6',{roughness:1}));mesh(mergeGeometries(l),wh);mesh(mergeGeometries(yb),ye)}
+ {const g=[],l=[],yb=[],P=(x,z,w,d,y)=>new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z);for(const[z,w,,h]of SIDE)if(w&&h>3&&z!==-866){for(const d of[-1,1]){const q=z+d*(h+1.7);g.push(P(tx(q),q,2.9,3.4,Y+.075));if(h>5)yb.push(P(tx(z+d*(h+.4)),z+d*(h+.4),2.5,.6,Y+.09))}if(h>5)for(const d of[-1.5,1.5])l.push(P(tx(z)+d,z,.14,h*1.9,Y+.095))}mesh(mergeGeometries(g),std('#c6c2b6',{roughness:1}));mesh(mergeGeometries(l),wh);mesh(mergeGeometries(yb),ye)}
+ buildCrossing(G,M,wh,ye,std);
  buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,spruce,brush:brushG,G});
  // signs
  {const post=[],sg=(x,z,ry,y,w,h,draw,W=256,HH=128)=>{const t=cv(W,HH,draw),o=mesh(new T.PlaneGeometry(w,h),std('#fff',{map:t,alphaTest:.5,roughness:.7}),G,1);o.position.set(x,Y+y,z);o.rotation.y=ry;const bk=h<.4?mesh(new T.PlaneGeometry(w,h).rotateY(Math.PI),o.material,o):mesh(w===h?new T.CircleGeometry(w*.49,8,.3927).rotateY(Math.PI):new T.PlaneGeometry(w,h).rotateY(Math.PI),std('#9ba0a3',{roughness:.6,metalness:.3}),o);bk.position.z=-.012;if(!post.some(p=>p[0]===x&&p[1]===z))post.push([x,z,y+h/2])},txt=(bg,fg,L,f=54)=>(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${f}px Arial`;L.forEach((s,i)=>x.fillText(s,w/2,h*(i+.5)/L.length+3))},stop=(x,w)=>{x.clearRect(0,0,w,w);for(const[r,c]of[[.5,'#f4f3ee'],[.46,'#b3262d']]){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++)x.lineTo(w/2+Math.cos(i*.7854+.3927)*w*r,w/2+Math.sin(i*.7854+.3927)*w*r);x.fill()}x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)};
