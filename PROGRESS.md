@@ -61,7 +61,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-062](.tasks/T-062.md) | Sibley Bay: the lake neighborhood, the low basin and South Meadows as the land lies | advanced | 6d3c33d06a81 · 2026-12-31T21:06Z · file check passed (12 files), sibley bay build passed |
 
 ## Ready
 
