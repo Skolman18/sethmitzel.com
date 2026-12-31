@@ -1,4 +1,6 @@
-import {inside as surveyedLot} from '../../bay-glenwood/ground.js';
+import {inside as eastLot} from '../../bay-glenwood/ground.js';
+import {drawn as westLot} from '../../bay-northwest/ground.js';
+const surveyedLot=(x,z)=>eastLot(x,z)||westLot(x,z);
 import {sink} from '../../bay-junction/crossing.js';
 import {onBlock} from './blocks.js';
 import {field} from './meadows.js';
