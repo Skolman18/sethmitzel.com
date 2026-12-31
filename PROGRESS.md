@@ -41,7 +41,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-040](.tasks/T-040.md) | 48th and South Washington junction and roadside trees | advanced |  |
 
 ## Ready
 

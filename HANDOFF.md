@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-040 48th and South Washington junction and roadside trees
+
+- Status: **active** · level: advanced · owner: codex · branch: `task/T-040`
+- Files: `scripts/bay-junction/**`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-31T07:25Z · codex · active**
+
+Claimed.
 
 ## Next actionable task
 
