@@ -169,7 +169,9 @@ export function setupHud(){
  // the one he is facing: in view, nothing solid between, nearest the middle of the screen. The one already shown keeps a small lead, so two close together do not flicker
  const choose=()=>{const W=window.WLK;if(!W?.on||W.acting||W.driving||W.hero?.scene||asked||isOpen()||!real()||body.classList.contains('seated')||body.classList.contains('shooting')||body.classList.contains('scoped'))return null;
   const c=window.CAM,L=[];eye.copy(c.position);c.getWorldDirection(dir);
-  for(const t of things(W)){const a=t.at();if(!inView(...a))continue;const m=t.mid?t.mid():a,x=m[0]-eye.x,y=m[1]+lift()-eye.y,z=m[2]-eye.z,d=Math.hypot(x,y,z)||1,off=Math.acos(Math.max(-1,Math.min(1,(x*dir.x+y*dir.y+z*dir.z)/d)));
+  for(const t of things(W)){const a=t.at();if(!inView(...a))continue;const m=t.mid?t.mid():a,x=m[0]-eye.x,y=m[1]+lift()-eye.y,z=m[2]-eye.z,
+    // left and right count in full, up and down less: a stool at his feet is as much in front of him as one across the room
+    h=Math.hypot(x,z)||1,H=Math.hypot(dir.x,dir.z)||1e-6,off=Math.acos(Math.max(-1,Math.min(1,(x*dir.x+z*dir.z)/h/H)))+.25*Math.abs(Math.atan2(y,h)-Math.atan2(dir.y,H));
    L.push([(t.first?-1:off*2+Math.hypot(m[0]-W.pos.x,m[2]-W.pos.z)*.2)-(spot&&spot.id===t.id?.15:0),t,m])}
   L.sort((a,b)=>a[0]-b[0]);for(const[,t,m]of L)if(!t.stop||!walled(m[0],m[2],W.pos.y,t.stop))return t;return null};
  // what is not about a thing in the world, along the bottom: [key, words, run]
