@@ -54,13 +54,12 @@
 | [T-053](.tasks/T-053.md) | Sibley Bay: water that really rises and falls | advanced | 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed |
 | [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | cf0fc8e01b50 · 2026-12-31T20:10Z · file check passed (10 files), sibley bay build passed |
 | [T-055](.tasks/T-055.md) | Sibley Bay: water, field and streets matched to Seth's reference pictures | advanced | 12ec7c7bd3e5 · 2026-12-31T18:46Z · file check passed (14 files), sibley bay build passed |
+| [T-056](.tasks/T-056.md) | Sibley Bay: tree shade, worn curbs, a brick walk and solid brush | advanced | 57eb48d762e1 · 2026-12-31T20:12Z · file check passed (11 files), sibley bay build passed |
 | [T-057](.tasks/T-057.md) | Sibley Bay Boathouse practice gaming room and photo-referenced dealer | advanced | 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-056](.tasks/T-056.md) | Sibley Bay: tree shade, worn curbs, a brick walk and solid brush | advanced | 57eb48d762e1 · 2026-12-31T20:10Z · file check passed (11 files), sibley bay build passed |
+None.
 
 ## Ready
 

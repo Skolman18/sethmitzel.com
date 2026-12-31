@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-056 Sibley Bay: tree shade, worn curbs, a brick walk and solid brush
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-056`
-- Files: `scripts/bay-street/**`, `scripts/bay-wild/**`, `scripts/bay-glenwood/build.js`, `scripts/billionaire-places/bay2/split.js`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/look/block.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `.tasks/T-056.md`
-- Checks: 57eb48d762e1 · 2026-12-31T20:10Z · file check passed (11 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
