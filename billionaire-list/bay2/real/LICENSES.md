@@ -67,4 +67,4 @@ Leaf litter on the harbor plaza (`tex/leaf-litter.webp`) — original, made in B
 ### Boathouse gaming room (T-057)
 Original Blender table, cabinet and stool, built for this project; procedural felt textures and original card/reel art. Dealer is a custom model using Seth's supplied multi-view reference photographs (derived projected textures only). No external assets, marks, paid tools, or raw reference sheets included. Practice chips have no value.
 
-Custom Boathouse bartender footwear, clothing, face and hair: original Blender model using Seth’s supplied four-view references; projected textures only, no source photo sheets. Real-world hoodie emblem omitted. No paid assets.
+Boathouse bartender (`people/bartender.*`): body, eyes, lashes, trousers and shoes from the CC0 MakeHuman assets above, shaped to Seth’s supplied four-view references; face texture projected from them; hoodie and hair original. Motion is the same captured set as everyone else. Source photo sheets not included, hoodie emblem omitted. No paid assets.

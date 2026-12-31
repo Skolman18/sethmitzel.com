@@ -16,9 +16,9 @@ const motion=()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const loader=new GLTFLoader(),fetchModel=name=>loader.loadAsync(new URL('real/boathouse/'+name+'.glb',location.href).href);
 const shadows=o=>o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}});
 // The man behind the Boathouse counter. He stays in the dining room.
-export function buildBartender({r,G}){
- let loading,mixer;
- return{load(){return loading??=fetchModel('bartender').then(asset=>{const{u,v}=bartenderAt(r.W),o=asset.scene;o.position.set(u,0,v);shadows(o);lightAll(o);o.name='Boathouse bartender';G.add(o);mixer=new T.AnimationMixer(o);for(const c of asset.animations)mixer.clipAction(c).play();if(!motion())mixer.setTime(0)}).catch(e=>{console.warn('Boathouse bartender:',e);loading=null})},tick(dt){if(motion())mixer?.update(dt)}}
+export function buildBartender({r,G,make}){
+ let loading,man;
+ return{load(){return loading??=make().then(o=>{const{u,v}=bartenderAt(r.W);o.position.set(u,0,v);o.rotation.y=Math.PI;G.add(o);o.userData.step(0);man=o}).catch(e=>{console.warn('Boathouse bartender:',e);loading=null})},tick(dt,eye){man?.userData.step(motion()?dt:0,eye)}}
 }
 const CARD=1.4,SPIN=[.75,1.05,1.4];
 export function buildGamingRoom({r,G,seat,block}){
