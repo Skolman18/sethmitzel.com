@@ -7,12 +7,14 @@ import MEAN from './means.json';
 import {LITE,GFX,stepDown} from '../../lite.js';
 import {fetchPic} from '../../pics.js';
 import {makeBlock} from './block.js';
+import {wornCurb} from '../../../bay-street/curb.js';
+import {noSquares} from '../../../bay-wild/lawn.js';
 import {makeWild} from '../../../bay-wild/grass.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
  asph:['asph',1.7,{col:'#a39a87',n:.3,r:.95,mac:.4,ck:.3,soft:.4}],road:['asph',1.9,{col:'#78746a',soft:.6,n:.4,r:.95,mac:.55,ck:.62}],path:['asph',1.7,{col:'#807b72',soft:.5,n:.35,r:.95,mac:.5,ck:.35}],lot:['asph',1.7,{col:'#757069',soft:.45,n:.35,r:.95,mac:.5,ck:.3}],
- paint:['asph',1.7,{soft:.55,n:.3,r:.8,mac:.5,ck:.4}],walk:['walk',3,{col:'#b3ad9c',n:.7,r:.92,mac:.12,uv:1}],curb:['conc',3,{col:'#bab4a6',n:.6,r:.92,mac:.12}],drive:['walk',3,{col:'#b2ac9c',n:.6,r:.9,mac:.12,uv:1}],pour:['conc',3,{n:.6,r:.92,uv:1}],slab:['conc',3,{col:'#c4beb1',n:.6,r:.92,mac:.1}],
+ paint:['asph',1.7,{soft:.55,n:.3,r:.8,mac:.5,ck:.4}],walk:['walk',3,{col:'#b3ad9c',n:.7,r:.92,mac:.12,uv:1}],curb:['conc',3,{col:'#bab4a6',n:.6,r:.92,mac:.12}],curbside:['conc',3,{col:'#bab4a6',n:.6,r:.92,mac:.12}],drive:['walk',3,{col:'#b2ac9c',n:.6,r:.9,mac:.12,uv:1}],pour:['conc',3,{n:.6,r:.92,uv:1}],slab:['conc',3,{col:'#c4beb1',n:.6,r:.92,mac:.1}],
  siding:['siding',2,{n:.9,r:.62}],shingle:['shingle',2.4,{n:.9,r:.95}],bark:['bark',1.1,{col:'own',n:1.1,r:1,uv:1}],barn:['siding',2.6,{n:.8,r:.7}],log:['cedar',2.6,{n:1.2,r:.85}],rail:['cedar',1.8,{n:.8,r:.95}],cotbark:['cotbark',1.6,{col:'own',n:1.15,r:1,uv:1}],rock:['conc',2.2,{n:1.3,r:.95,mac:.8}],ledge:['stone',1.6,{col:'own',n:1.2,r:.95}],
  // the shared kit's own materials
  red:['brick',2,{col:'own',n:1,r:.9}],dkbrick:['brick',2,{col:'#5b3d36',n:1,r:.9}],tan:['brick',2,{col:'#a58b70',n:1,r:.9}],cream:['brick',2,{col:'#cbbda4',n:1,r:.9}],stone:['stone',1.8,{col:'#aba08d',n:1.1,r:.95}],swall:['stone',2,{col:'#94866f',n:1.1,r:.95}],
@@ -39,12 +41,12 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
   vNormalMapUv=vM/tile;
  #endif
  }`);
- const skin=async m=>{const d=S[m.userData.skin||m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz,rS]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise'),get('road-stone')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|pour|paint)$/.test(m.name),k=new T.Vector3(...(MEAN[n]||[1,1,1]).map(v=>own?1:1/v));
+ const skin=async m=>{const d=S[m.userData.skin||m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz,rS]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise'),get('road-stone')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|curbside|drive|slab|pour|paint)$/.test(m.name),k=new T.Vector3(...(MEAN[n]||[1,1,1]).map(v=>own?1:1/v));
   m.map=c;m.normalMap=nm;if(m.userData.relief){const h=await get(n+'_h');h.repeat.setScalar(1/tile);m.displacementMap=h}m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{roadS:{value:rS},tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+NZ+'uniform vec3 tK,mc;').replace('#include <map_fragment>',`#include <map_fragment>
- {vec3 k=sampledDiffuseColor.rgb*tK;diffuseColor.rgb*=mix(vec3(1.),k,mc.z)/max(sampledDiffuseColor.rgb,vec3(.0001));}if(mc.x>0.){float a=texture2D(nz,vM/47.).r,b=texture2D(nz,vM/9.+.31).g;diffuseColor.rgb*=mix(1.,(.62+.76*a)*(.78+.44*b),mc.x);if(mc.y>0.){float k=texture2D(nz,vM/12.).b;diffuseColor.rgb*=1.-mc.y*k;}}`);if(m.name==='siding')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
- diffuseColor.rgb*=mix(1.75,1.,smoothstep(.03,.5,dot(diffuseColor.rgb,vec3(.3,.6,.1))));`);finishSkin(s,m.name);if(m.name==='pour'){s.vertexShader=pourVertex(s.vertexShader);s.fragmentShader=pourJoints(s.fragmentShader)}if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
-  m.customProgramCacheKey=()=>'sk'+(o.uv?1:0)+(up?1:0)+(m.name==='siding'?1:m.name==='pour'?2:0);m.needsUpdate=true};
+ {vec3 k=sampledDiffuseColor.rgb*tK;diffuseColor.rgb*=mix(vec3(1.),k,mc.z)/max(sampledDiffuseColor.rgb,vec3(.0001));}if(mc.x>0.){float a=texture2D(nz,vM/47.).r,b=texture2D(nz,vM/9.+.31).g;diffuseColor.rgb*=mix(1.,(.62+.76*a)*(.78+.44*b),mc.x);if(mc.y>0.){float k=texture2D(nz,vM/12.).b;diffuseColor.rgb*=1.-mc.y*k;}}`);if(/^(grass|dry|bank)$/.test(m.name))noSquares(s);if(m.name==='siding')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ diffuseColor.rgb*=mix(1.75,1.,smoothstep(.03,.5,dot(diffuseColor.rgb,vec3(.3,.6,.1))));`);finishSkin(s,m.name);if(m.name==='curbside')wornCurb(s);if(m.name==='pour'){s.vertexShader=pourVertex(s.vertexShader);s.fragmentShader=pourJoints(s.fragmentShader)}if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
+  m.customProgramCacheKey=()=>'sk'+(o.uv?1:0)+(up?1:0)+(m.name==='siding'?1:m.name==='pour'?2:m.name==='curbside'?3:/^(grass|dry|bank)$/.test(m.name)?4:0);m.needsUpdate=true};
  // Pavement with straight sides, given as true rectangles so its edges stay sharp however close you stand.
  // kinds: 0 concrete, 1 asphalt, 2 concrete let into the asphalt, 3 lawn (with a painted path through it)
  const paved=R=>{if(!R)return{uniforms:{},head:'',body:''};const by=k=>R.filter(r=>r[4]===k),n=[0,1,2,3].map(k=>by(k).length),L=[0,1,2,3].flatMap(by).map(r=>new T.Vector4(...r)),at=k=>n.slice(0,k).reduce((a,b)=>a+b,0),
@@ -66,7 +68,9 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
    s.fragmentShader='varying vec3 vGw;uniform sampler2D gT,cT,nz,sandC,sandN,sandR;uniform float sandReady;uniform vec3 gM,cM;float sM=0.,sF=0.,bayHeight=0.,bayRough=1.;\n'+roadSurface+PV.head+SAND+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {bayRough=roughness;vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sat=(mx-mn)/max(mx,.001),gr=smoothstep(.0,.025,c.g-c.r)*smoothstep(.25,.4,sat),as=(1.-gr)*(1.-smoothstep(.14,.24,sat))*(1.-smoothstep(.2,.3,mx));vec2 w=vGw.xz;
  float harbor=0.;${PV.body}
- float a=texture2D(nz,w/47.).r,b=texture2D(nz,w/9.+.31).g;vec3 G=texture2D(gT,w/3.).rgb,q=c;
+ // two sizes of the grass picture turned against each other, evened out from afar, so it never shows as squares
+ vec2 wr=mat2(.8,.6,-.6,.8)*w;float wide=smoothstep(.04,.34,max(length(dFdx(w)),length(dFdy(w))));
+ float a=.40*texture2D(nz,w/61.3).r+.34*texture2D(nz,wr/149.+.2).r+.26*texture2D(nz,wr/383.+.6).g,b=mix(texture2D(nz,w/9.+.31).g,.5,wide);vec3 G=mix(texture2D(gT,w/3.).rgb,texture2D(gT,wr/7.3+.27).rgb,smoothstep(.40,.60,.6*texture2D(nz,w/23.7).r+.4*texture2D(nz,wr/9.3+.4).g)),q=c;G=mix(G,gM,wide*.85);
  q=mix(q,mix(c*G/gM,G,.55)*(.82+.36*a)*(.9+.2*b),gr);vec4 pave=vec4(0.,0.,0.,.95);if(as>.01){pave=roadSkin(w,c*vec3(1.42,1.34,1.2),distance(vGw,cameraPosition));q=mix(q,pave.rgb,as);}{vec3 fine=texture2D(cT,w/3.).rgb/mix(cM,textureLod(cT,w/3.,5.).rgb,.88);q=mix(q,c*fine*(.965+.07*b),(1.-gr)*(1.-as));}
  sM=(1.-gr)*(1.-as)*smoothstep(.30,.42,sat)*smoothstep(.3,.42,mx);sF=1.-smoothstep(10.,55.,distance(vGw,cameraPosition));if(sM>.01)q=mix(q,c*(.84+.32*b)*mix(1.,.80+.40*texture2D(nz,w*5.3).b,sF),sM);
  // the harbor is one pour: three-metre squares laid out from the water's edge, the same on both sides of the corner
