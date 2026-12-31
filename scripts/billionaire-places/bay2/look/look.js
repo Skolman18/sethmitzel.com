@@ -24,7 +24,9 @@ const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.Sha
 export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  const L={},BK=makeBlock({r,sc,world}),base='real/tex/',A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
  const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=fetchPic(base+n+'.webp').then(im=>{const t=new T.Texture(im);t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
- const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);const WG=makeWild({root:world.root,time,still:wind});
+ const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);const WG=makeWild({root:world.root,time,still:wind,
+  // last word before anything grows: is this spot paved, or is something standing on it
+  bare:(x,z,y)=>{const k=world.walk;if(!k)return false;const h=k.at(x,z,y+.3);return h!=null&&h-y>.03&&h-y<.6||k.solid(x,z,y)}});
  // map a texture at true size on any flat-sided shape, however it is turned or stretched
  const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>
  {${uv?'vM=uv;':`vec3 q=vec3(1.);
