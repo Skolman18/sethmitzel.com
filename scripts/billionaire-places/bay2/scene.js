@@ -10,6 +10,7 @@ import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
+import {DOOR as DEN_DOOR} from '../../bay-boathouse/layout.mjs';
 import {height,solid as southSolid,roofAt} from './meadows.js';
 import {height as outHeight,solid as outSolid,roofAt as outRoof} from './around.js';
 import L from './layout.json';
@@ -317,14 +318,17 @@ export function build(renderer){reseed(57);
  // rooms you can walk into (inside.js). Their windows are a dark mirror from far away and clear glass up close
  const ROOMS=[],room=r=>{r.far=mats['pf'+r.id]=Object.assign(mats.glass.clone(),{name:'glass'});r.near=mats['pn'+r.id]=new T.MeshStandardMaterial({color:'#a9c3cf',transparent:true,opacity:.2,roughness:.04,metalness:.3,depthWrite:false,visible:false});r.near.userData.clear=true;ROOMS.push(r);return r};
  // hollow building: B places a box in the building's own frame (u along the front, v toward the front door)
- const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else if(f>0||r.id!=='gas'){for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else if(s<0&&r.id==='latte'){
+ const shell=(r,B,lo,hi,H)=>{const wall=(a,b,y0,y1,v)=>{if(y0<1)B(lo,(a+b)/2,y0,v,b-a,Math.min(1,y1)-y0,.3,3);if(y1>1)B(hi,(a+b)/2,Math.max(1,y0),v,b-a,y1-Math.max(1,y0),.26,3)};for(const f of[1,-1])for(const h of[holes(r,f>0)]){cut(r.W,H,h,(a,b,y0,y1)=>wall(a,b,y0,y1,f*8.85));for(const[a,b,y0,y1]of h)if(y0>0){const n=Math.max(1,Math.round((b-a)/2.2));for(const m of['pf','pn'])B(m+r.id,(a+b)/2,y0,f*8.85,b-a,y1-y0,.05);for(let i=0;i<=n;i++)B('dark',a+(b-a)*i/n,y0,f*8.85,.09,y1-y0,.16);for(const y of[y0,y1-.1,y0+(y1-y0)*.7])B('dark',(a+b)/2,y,f*8.85,b-a,.1,.16)}else if(f>0||r.id!=='gas'){for(const s of[-1,1])B('dark',s*1.34,0,f*8.85,.12,2.7,.36);B('dark',0,2.6,f*8.85,2.8,.12,.36)}}for(const s of[-1,1])if(s===1&&r.theme==='subs')window.cornerWindow(B,r,H);else if(s===1&&r.theme==='boat'){
+  // open to the gambling room
+  const u=r.W/2-.15,{v,half}=DEN_DOOR,h=DEN_DOOR.h+.14;for(const[a,b]of[[-8.85,v-half],[v+half,8.85]]){B(lo,u,0,(a+b)/2,.3,1,b-a,3);B(hi,u-.01,1,(a+b)/2,.26,H-1,b-a,3)}B(hi,u-.01,h,v,.26,H-h,2*half,3);
+ }else if(s<0&&r.id==='latte'){
   B(lo,-8.85,0,0,.3,1,17.7,3);
   for(const [a,b] of [[-8.85,-3.5],[-.5,8.85]])B(hi,-8.84,1,(a+b)/2,.26,H-1,b-a,3);
   B(hi,-8.84,2.72,-2,.26,H-2.72,3,3);
  }else{B(lo,s*(r.W/2-.15),0,0,.3,1,17.7,3);B(hi,s*(r.W/2-.16),1,0,.26,H-1,17.7,3)}};
  const THEME={'NORTH HARBOR GRILL':{theme:'grill',wall:'#cbbfa9'},'BEER & FISH COMPANY':{theme:'fish',wall:'#eeeae2',floor:'slate'},'JERSEY MIKE’S':{theme:'subs',wall:'#f2efe7',floor:'floorW'},'THE BOATHOUSE':{theme:'boat',wall:'#c9c3ad'},'SMOKE AND ANCHOR':{theme:'smoke',wall:'#a5937c'},'SUNSET DOCK BAR':{theme:'sunset',wall:'#dcc7a0'},'RED ROBIN':{theme:'robin',wall:'#eac897',floor:'slate'}};
  const place=(st,name,X)=>{const W=[44,38,36,46][st],D=18,c=-23,zf=c+D/2,B=(m,x,y,z,w,h,d,t)=>box(m,X+x,y,z,w,h,d,0,t);
-  const e=X<-120||ROOMS.length>2,r=room({id:'r'+ROOMS.length,x:e?1142:979+X,z:e?-480+X:-695,ry:e?-Math.PI/2:0,W,H:st===3?7.48:4.95,name,back:true,wl:st===2?9.3:2,wt:st===2?3.4:st===3?6.2:4.4,...THEME[name]});shell(r,(m,u,y,v,w,h,d,t)=>B(m,u,y,c+v,w,h,d,t),'stone',['dkbrick','wood','white','fishBrick'][st],st===3?7.5:5);
+  const e=X<-120||ROOMS.length>2,r=room({id:'r'+ROOMS.length,x:e?1142:979+X,z:e?-480+X:-695,ry:e?-Math.PI/2:0,W,H:st===3?7.48:4.95,name,back:true,wl:st===2?9.3:2,wt:st===2?3.4:st===3?6.2:4.4,...THEME[name]});if(r.theme==='boat'){r.denFar=mats.pfden=Object.assign(mats.glass.clone(),{name:'glass'});r.denNear=mats.pnden=r.near.clone();r.denNear.userData.clear=true}shell(r,(m,u,y,v,w,h,d,t)=>B(m,u,y,c+v,w,h,d,t),'stone',['dkbrick','wood','white','fishBrick'][st],st===3?7.5:5);
   if(st===0){B('conc',0,5,c,W+1.4,.4,D+1.4);B('wood',-W/4,5.4,c+1,W/2-2,.12,D-3,2.4);for(const q of[-1,1])B('glassL',-W/4,5.5,c+1+q*(D/2-1.6),W/2-2,1,.06);B('dkbrick',W/4,5.4,c,W/2-1,3.6,D-2,3);wall(X+W/4,5.7,zf-1,W/2-5,2.8,'z',2.4,'lit');B('dark',W/4,9,c,W/2+.6,.35,D-.6);for(let i=0;i<8;i++)umb(X-W/2+4+(i%4)*5,c-3+(i/4|0)*6,i%2?'rust':'white',5.5);crowd(22,X-W/2+3,X-2,c-5,c+6,5.5)}
   if(r.theme==='robin'){
    B('dark',0,7.46,c,W+.42,.4,18.4);
@@ -353,7 +357,7 @@ export function build(renderer){reseed(57);
   for(const x of ramps)GW.push([x,.05,.1,0]);
   for(const x of piers){const z0=zw+1.3,len=n*p+1.4;run(x,z0,x,z0+len);for(let i=0;i<=n;i++){const z=z0+1+i*p;for(const o of[-1,1]){FG.push([x+o*5.6,yt,z,o>0?0:Math.PI]);if(i<n){side==='n'?guest++:paid++;if(rnd()<.8){const u=rnd(),f=rnd()<.25?Math.PI:0,e=rr(1,1.05);if(u<.1)for(const k of[-1,1]){const X=x+o*3.08,Z=z+p/2+k*1.2;SP.push([X,yw+.05,Z,o*Math.PI/2]);SK[(SP.length*3)%5].push([X-o*.05,yw+.215,Z,o*Math.PI/2]);SKH.push([id,X,Z])}else BL[K.pickBoat((u-.1)/.9)].push([x+o*6.1,-Y+.03,z+p/2,o*Math.PI/2+f,e])}}}}TE.push([x,yt,z0+len+1.4,0])}DM.lay(DM.walk(2.5),WK,K.G);DM.lay(DM.finger(),FG,K.G);DM.lay(DM.tee(),TE,K.G);DM.lay(DM.post(),PT,K.G);DM.lay(DM.ramp(1.4,14.5,4.47),GW,K.G);DM.lay(DM.pad(),SP,K.G);SK.forEach((l,i)=>moor('ski',i,l,K.G));
   for(const x of huts){box('white',x,0,-14,5.4,3,4.6);gable([x,-14],0,3,5.4,4.6,1.8,'navy',.6,'white');wall(x,1,-11.7,3.4,1.5,'z',1.6);board('BOAT SLIPS',4.6,.7,x,3.35,-11,0,'#1c2f63');man(x,-10.4)}
-  for(let x=L0+8;x<L1;x+=17)lamp(side==='n'&&x===78?x+7:x,-1.6);for(let x=L0+6;x<L1-4;x+=11){TR.push([side==='n'&&Math.abs(x)<23?Math.sign(x||1)*(26+Math.abs(x)*.32):side==='n'&&x>60&&x<96?(x<78?58:100):x,-.1,-35.4,rnd()*6,rr(.8,1.1),1]);if(!P.some(a=>Math.abs(a[2]-x)<30)&&!huts.some(a=>Math.abs(a-x)<6))TR.push([x,-.1,-22,rnd()*6,rr(.8,1.2),1])}inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TR,{roughness:1});
+  for(let x=L0+8;x<L1;x+=17)lamp(side==='n'&&x===78?x+7:x,-1.6);for(let x=L0+6;x<L1-4;x+=11){TR.push([side==='n'&&Math.abs(x)<23?Math.sign(x||1)*(26+Math.abs(x)*.32):side==='n'&&x>60&&x<96?(x<78?58:100):x,-.1,-35.4,rnd()*6,rr(.8,1.1),1]);if(!P.some(a=>Math.abs(a[2]-x)<30)&&!huts.some(a=>Math.abs(a-x)<6)){const t=[x,-.1,-22,rnd()*6,rr(.8,1.2),1];if(side!=='e'||x!==-104)TR.push(t)}}inst(crown(['#5b6f33','#6a7d3e','#4d612c'],4,.95),TR,{roughness:1});
   crowd(small?30:80,L0+4,L1-4,-8.4,-1,0);kinds.forEach((t,i)=>inst(t,BL[i],{roughness:.35}));PK[side].forEach(a=>car(...a))});
  strip7('grill','n',-118,122,[[0,'NORTH HARBOR GRILL',-78],[3,'BEER & FISH COMPANY',0],[2,'JERSEY MIKE’S',78]],-94,110,[-82,-49,-16,17,50,83],4,[-70,0,68],[-39,39]);
  strip7('bar','e',-176,158,[[2,'THE BOATHOUSE',-134],[0,'SMOKE AND ANCHOR',-52],[1,'SUNSET DOCK BAR',26],[3,'RED ROBIN',104]],-128,146,[-99,-66,-33,0,33,66,99,132],20,[-93,-13,65,139],[-13,65]);
