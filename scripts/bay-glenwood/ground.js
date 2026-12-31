@@ -1,4 +1,4 @@
-// The block northeast of 48th and South Washington, out over the farm to its east lane: ground, driveways and what is solid, from the survey.
+// The block northeast of 48th and South Washington, out over the farm and the field east of it: ground, driveways and what is solid, from the survey.
 // survey.json is made by extract.py. Same frame as the bay: x east, z south, metres; heights are NAVD88 less 494.52, which is where
 // the streets already built here sit.
 import S from './survey.json';
@@ -39,5 +39,9 @@ export const lift=y=>y.w>7?.085:.05;
 export const heightAt=(x,z)=>{let h=0;for(const y of BIN.get(key(x,z))||[]){const l=lift(y);if(l>h)for(const p of y.P)if(Math.hypot(p[0]-x,p[1]-z)<y.w/2){h=l;break}}return tri(x,z)+h};
 // trees: x, z, height, and whether it stays green all year
 export const TREES=[];for(let i=0;i<S.t.length;i+=3)TREES.push([S.t[i]/10+1200,S.t[i+1]/10-1700,Math.abs(S.t[i+2])/10,S.t[i+2]<0]);
-// the fence along the east lane, where the modeled ground ends
-export const FENCE=[[2011.85,-1257],[2011.85,-866]];
+// the fence at the far side of the field, where the survey ends
+export const FENCE=[[2284.4,-1262],[2284.4,-866]];
+// the farm pond: left, right, back, front and how high the water stands. Its bed is the measured ground, under half a metre down
+export const POND=[1896,1956,-1312,-1277,1.5];
+// 0 to 1: how much a spot belongs to the plowed field east of the second lane. The hay lot in its corner is left green
+export const crop=(x,z)=>{const e=Math.min(x-(z<-1165?2100:2070+(-890-z)*.115),z+1248,-893-z),h=Math.max(2099-x,x-2154,z+1119);return smooth(e/7)*smooth(h/7+.5)};
