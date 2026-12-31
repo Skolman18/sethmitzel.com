@@ -6,7 +6,6 @@ import {cafe} from './coffee.js';
 import {branch} from './bank.js';
 import {boathouse} from './boathouse.js';
 import * as T from 'three';
-import boulders from './boulders.json';
 import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
