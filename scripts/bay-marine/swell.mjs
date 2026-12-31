@@ -1,6 +1,6 @@
 // Small wind waves on open water: heights in metres, one list for the picture and for whatever floats, so a boat sits on the very
 // wave you see. Each: direction (radians), length, height either side of level, speed-up of its phase.
-export const SWELL=[[.55,11.3,.021,.4],[1.35,7.1,.015,2.1],[-.35,4.6,.0095,4.4],[2.15,3.05,.0055,1.2]];
+export const SWELL=[[.55,11.3,.034,.4],[1.35,7.1,.024,2.1],[-.35,4.6,.014,4.4],[2.15,3.05,.007,1.2]];
 const K=SWELL.map(([a,l,h,p])=>{const k=2*Math.PI/l;return{x:Math.cos(a)*k,z:Math.sin(a)*k,h,w:Math.sqrt(9.81*k),p}});
 export const TOP=SWELL.reduce((s,w)=>s+w[2],0);
 // height, slope across, slope along
@@ -16,8 +16,3 @@ export const churn=(foam,n,cell,ox,oz,b,dt)=>{const f=Math.exp(-dt/FADE);let any
   const stern=bump(u/1.15)*bump((q-1)/.3),along=q>-.45&&q<1.1?bump((u-1-.28*(q+.45))/(.22+.25*(q+.45)))*Math.min(1,(q+.45)*2.5)*.8:0,m=go*Math.max(stern,along);if(m>foam[j*n+i]){foam[j*n+i]=m;any=true}}return any};
 // the same foam after the square of cells has moved by di,dj
 export const slide=(a,n,di,dj)=>{const b=a.slice();for(let j=0;j<n;j++)for(let i=0;i<n;i++){const p=i+di,q=j+dj;a[j*n+i]=p>=0&&q>=0&&p<n&&q<n?b[q*n+p]:0}};
-// How freely the water moves, cell by cell: 0 at land, 1 out in the open. solid: which cells hold it still. reach: metres to full height
-export const openWater=(n,cell,solid,near,reach,out)=>{const D=out;for(let k=0;k<n*n;k++)D[k]=solid(k)?0:99;const S=Math.SQRT2;
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;if(i)D[k]=Math.min(D[k],D[k-1]+1);if(j){D[k]=Math.min(D[k],D[k-n]+1);if(i)D[k]=Math.min(D[k],D[k-n-1]+S);if(i<n-1)D[k]=Math.min(D[k],D[k-n+1]+S)}}
- for(let j=n-1;j>=0;j--)for(let i=n-1;i>=0;i--){const k=j*n+i;if(i<n-1)D[k]=Math.min(D[k],D[k+1]+1);if(j<n-1){D[k]=Math.min(D[k],D[k+n]+1);if(i<n-1)D[k]=Math.min(D[k],D[k+n+1]+S);if(i)D[k]=Math.min(D[k],D[k+n-1]+S)}}
- for(let k=0;k<n*n;k++){const u=Math.max(0,Math.min(1,(D[k]*cell-near)/(reach-near)));D[k]=u*u*(3-2*u)}return D};

@@ -1,6 +1,6 @@
 import {wash} from './wash.js';
 import {DU} from '../billionaire-places/bay2/look/daytime.js';
-import {seaAt,seaUniforms,liftGLSL,river} from './sea.js';
+import {seaAt,seaUniforms,liftGLSL,wakeGLSL,river} from './sea.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
@@ -69,15 +69,21 @@ export function surface(m,bank,of){
  m.onBeforeCompile=shader=>{
    shader.uniforms.riverSky=sky;shader.uniforms.dimK=DU.dim;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
    shader.uniforms.bankMap={value:bank};shader.uniforms.patchAt=patchAt;
-   shader.vertexShader='varying vec2 bayXZ;uniform vec2 patchAt;\n#ifdef SHEET\n'+seaAt+liftGLSL+'#endif\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   shader.vertexShader='varying vec2 bayXZ;uniform vec2 patchAt;\n#ifdef SHEET\n'+seaAt+wakeGLSL+liftGLSL+'#endif\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  bayXZ=position.xz;
  #ifdef SHEET
   bayXZ+=patchAt;vNormalMapUv=(normalMapTransform*vec3(bayXZ/26.,1.)).xy;transformed.y+=liftOf(bayXZ);
+ #endif`).replace('#include <project_vertex>',`#include <project_vertex>
+ #ifdef SHEET
+  // The aerial photo lies a hand under the water. Where a trough is deeper than that, keep its place on the screen but give it the
+  // distance of the flat water, so the photo never shows through
+  {float low=(modelMatrix*vec4(position,1.)).y-.08,at=(modelMatrix*vec4(transformed,1.)).y;
+   if(at<low&&cameraPosition.y>low+.05){float f=(cameraPosition.y-low)/(cameraPosition.y-at);gl_Position=projectionMatrix*vec4(mvPosition.xyz*f,1.);}}
  #endif`);
-   shader.fragmentShader=seaAt+liftGLSL+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
+   shader.fragmentShader=seaAt+wakeGLSL+liftGLSL+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      #if defined(SHEET)||defined(BAY)
-      {float here=liftNear(bayXZ);if(here>0.)here*=liftFree(bayXZ).r;
+      {float here=liftNear(bayXZ);if(here>0.)here*=liftFree(wakeAt(bayXZ).w).x;
       #ifdef SHEET
        if(here<.02)discard;
       #else
@@ -109,12 +115,15 @@ export function surface(m,bank,of){
      vec2 ripple=texture2D(normalMap,vNormalMapUv).xy*2.-1.;
      vec2 chop=texture2D(normalMap,mat2(.8,.6,-.6,.8)*bayXZ/9.3-flow.yx*1.36).xy*2.-1.;
      float nearWater=1.-smoothstep(28.,175.,length(vViewPosition));
-     vec2 slope=(ripple+chop*.56*nearWater)*normalScale*(1.-.28*shelf);
+     vec2 slope=(ripple+chop*.56*nearWater)*normalScale*(1.-.28*shelf)*mix(.2,1.,windNow); // no wind: close to a mirror
      // Waves from boats, docks and footsteps lean the surface the light comes back from.
      vec4 sea=seaAt(bayXZ);
      slope-=sea.xy*2.6;
      // and so do the wind waves, everywhere there is room for them
-     if(liftAt.z>.5){float room=(1.-smoothstep(.2,.7,shelf))*(1.-smoothstep(70.,260.,length(vViewPosition)));if(room>0.)slope-=swell(bayXZ,liftAt.w).yz*2.6*room;}
+     vec4 wake=wakeAt(bayXZ);wake.xyz*=smoothstep(.3,2.6,wake.w);
+     slope-=wake.xy*1.5;
+     diffuseColor.rgb*=clamp(1.-dot(wake.xy,vec2(.09,.99))*1.5+wake.z*.5,.5,1.7);
+     if(liftAt.z>.5){float room=(1.-smoothstep(.2,.7,shelf))*(1.-smoothstep(70.,260.,length(vViewPosition)));if(room>0.)slope-=swell(bayXZ,liftAt.w).yz*2.6*room*windNow;}
      // Small rings running out from a swimmer, broken up by the ripples already there
      float stir=0.;vec2 swimTo=bayXZ-swimAt.xy;float swimD=length(swimTo);
      if(swimAt.z>.003&&swimD<7.){
@@ -161,9 +170,11 @@ export function surface(m,bank,of){
      foam=max(foam,.62*rockWash)*nearWater;
      if(stir>.01){float fizz=texture2D(normalMap,bayXZ*2.7-flow*3.1).y;foam=max(foam,.42*stir*smoothstep(.52,.80,.6*breakUp+.4*fizz+.15*chop.y));}
      foam=max(foam,.62*smoothstep(.1,.26,length(sea.xy))*smoothstep(.38,.66,breakUp+.15*chop.x));
+     // a steep wave curls white along its top
+     foam=max(foam,.7*smoothstep(.13,.24,length(wake.xy))*smoothstep(.02,.16,wake.z)*smoothstep(.42,.66,.6*texture2D(normalMap,bayXZ*.21-flow*.7).y+.4*texture2D(normalMap,bayXZ*.53+flow.yx).x));
      // White water behind a boat: solid where it was just churned, then holes open in it until only threads are left
      float froth=0.;
-     {float k=liftNear(bayXZ);if(k>0.){float b=k*texture2D(liftMap,(bayXZ-seaBox.xy)*seaBox.z/144.).b;
+     {float k=liftNear(bayXZ);if(k>0.){float b=liftFoam(bayXZ);
       if(b>.01){float lace=texture2D(normalMap,bayXZ*.23+flow.yx*.6).x,fizz=texture2D(normalMap,bayXZ*.61-flow*.9).y,n=clamp(.5+(lace-.5)*1.5+(fizz-.5)*1.1+(breakUp-.5)*.35,0.,1.);
        froth=smoothstep(1.-b,1.5-b,n)*smoothstep(0.,.22,b);foam=max(foam,froth);}}}
      // Near the shore you see down to the bottom: wet sand with stones in it, shifted by the slant of the view and bent by the waves,
@@ -214,5 +225,5 @@ export function surface(m,bank,of){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-133';
+ m.customProgramCacheKey=()=>'river-134';
 }
