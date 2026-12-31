@@ -116,9 +116,9 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
         else if(y>SY[n]) SY[n]=y;
       }
   }
-  // sand or pavement lying over the slope hides it already
+  // The level lip at the top runs in under the lawn and the paving, and sand hides the slope where it lies over it
   const done=new Uint8Array(SX.length);
-  for(let n=0;n<done.length;n++) if(height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
+  for(let n=0;n<done.length;n++) if(SY[n]>grade-.04||height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
   // Mark what stone k stands over, going by a body a little smaller than the stone
   function cover(k){
     let a=0,b=0,c=0,d=0,e=0,f=0,r=0;
@@ -149,7 +149,7 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   for(let i=order.length-1;i>0;i--){const j=rand()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]}
   const most=rocks.instanceMatrix.count;
   for(const [size,soft] of phone?[[.95,0],[.7,0],[.45,1]]:[[.78,0],[.62,0],[.46,0],[.34,1],[.25,1]]){
-    const from=indexed,open=order.filter(n=>!done[n]);
+    const from=indexed,was=done.slice(),open=order.filter(n=>!done[n]);
     left.push(open.length);
     for(const n of open){
       if(done[n]||indexed>=most) continue;
@@ -164,9 +164,9 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
     }
     rocks.count=indexed;
     tidy(from,soft);
-    done.fill(0);
-    for(let i=0;i<indexed;i++) cover(i*16);
-    for(let n=0;n<done.length;n++) if(!done[n]&&height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
+    // some were moved: count again what the new ones hide
+    done.set(was);
+    for(let i=from;i<indexed;i++) cover(i*16);
   }
   let bare=0;
   for(let n=0;n<done.length;n++) if(!done[n]) bare++;
