@@ -39,7 +39,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-038](.tasks/T-038.md) | Blender On the Run interior, fountains and accessible rear hallway | advanced | 40a0b0b655d7 · 2026-12-31T07:03Z · file check passed (9 files), sibley bay build passed |
 
 ## Ready
 

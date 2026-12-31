@@ -6,7 +6,20 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-038 Blender On the Run interior, fountains and accessible rear hallway
+
+- Status: **paused** · level: advanced · owner: codex · branch: `task/T-038`
+- Files: `scripts/bay-shop/station.js`, `scripts/bay-shop/station.json`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/interiors.js`
+- Checks: 40a0b0b655d7 · 2026-12-31T07:03Z · file check passed (9 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T07:04Z · codex · paused**
+
+- Done: Built v125 shop fittings, named soda fountain, short hall, supply room, office and both restrooms from Blender. Checked both viewport widths, cart payment, walking, 13 destinations and 18 obstruction probes, build and 30 unit tests.
+- Still open: Awaiting review and explicit approval for this station expansion. Fountain is visual only. No physical phone or sustained FPS test.
+- Test results: 40a0b0b655d7 · 2026-12-31T07:03Z · file check passed (9 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/interiors.js, scripts/bay-shop/station.js, scripts/bay-shop/station.json, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/scene.js
+- Next step: Review T-038 before publishing. Rebuild if the main branch changes.
 
 ## Next actionable task
 
