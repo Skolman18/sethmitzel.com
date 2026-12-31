@@ -31,7 +31,7 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
  const out=new Map(),lot=(x,z)=>{const b=block(x,z);if(!out.has(b))out.set(b,[[],[],[]]);return out.get(b)};
  const paint=(g,hex)=>{const c=new T.Color(hex),a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*c.r,a.getY(i)*c.g,a.getZ(i)*c.b);return g};
  const hit=(P,me,x,z)=>P.some((q,i)=>{if(i===me)return false;const c=Math.cos(q[4]*rad),n=Math.sin(q[4]*rad),X=x-q[0],Z=z-q[1];return Math.abs(X*c+Z*n)<q[2]/2-.3&&Math.abs(-X*n+Z*c)<q[3]/2-.3});
- HOMES.forEach(({y,c:roofC,p:P},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75;
+ HOMES.forEach(({y,c:roofC,p:P},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
   // turn a part so that one of its four sides is the front. k quarter turns
   const face=(q,k)=>{const a=q[4]*rad+k*Math.PI/2,odd=k%2;return{a,w:(odd?q[3]:q[2])-.9,d:(odd?q[2]:q[3])-.9,fx:-Math.sin(a),fz:Math.cos(a),ax:odd?q[5]:1-q[5]}};
   const front=(i,k)=>{const f=face(P[i],k);return{...f,i,k,x:P[i][0]+f.fx*f.d/2,z:P[i][1]+f.fz*f.d/2}};
@@ -43,7 +43,7 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
    const cos=Math.cos(f.a),sin=Math.sin(f.a),world=(x,z)=>[q[0]+x*cos-z*sin,q[1]+x*sin+z*cos];
    if(gar&&gar.i===i){const n=W>11.6&&!shed?2:1,w=n===1&&W<5.9?W-1.2:4.9,mid=door&&door.i===i&&door.k===f.k&&n===1&&W>8.4?W/2-w/2-.8:0;for(let g=0;g<n;g++){const x=n===1?mid:(g-.5)*5.5;o.gar.push([x,Dp/2+.06,w]);taken.push([0,x,w/2+.6])}}
    if(door&&door.i===i&&door.k===f.k){let x=0;for(const t of[0,-W*.28,W*.28,-W*.42,W*.42])if(!taken.some(a=>Math.abs(a[1]-t)<a[2]+.9)){x=t;break}if(!taken.some(a=>Math.abs(a[1]-x)<a[2]+.7)){o.door.push([x,Dp/2+.05,['#6d2a2a','#24406b','#3b4a40','#5a4632','#30343a'][hi%5]]);taken.push([0,x,1])}}
-   if(!shed&&area[i]>24)for(const[side,L]of[[0,W],[1,Dp],[2,W],[3,Dp]]){const n=Math.max(1,Math.floor((L-1)/3.5));for(let g=0;g<n;g++){const t=(g+.5-n/2)*(L-.8)/n,[x,z]=side===0?[t,Dp/2]:side===2?[t,-Dp/2]:side===1?[W/2,t]:[-W/2,t],[wx,wz]=world(x*1+(side===1?.5:side===3?-.5:0),z+(side===0?.5:side===2?-.5:0));if(hit(P,i,wx,wz))continue;const wide=n>1&&g%3===1?1.1:Math.min(2,(L-1)/n*.62);if(wide<.6)continue;
+   if(!shed&&!barn&&area[i]>24)for(const[side,L]of[[0,W],[1,Dp],[2,W],[3,Dp]]){const n=Math.max(1,Math.floor((L-1)/3.5));for(let g=0;g<n;g++){const t=(g+.5-n/2)*(L-.8)/n,[x,z]=side===0?[t,Dp/2]:side===2?[t,-Dp/2]:side===1?[W/2,t]:[-W/2,t],[wx,wz]=world(x*1+(side===1?.5:side===3?-.5:0),z+(side===0?.5:side===2?-.5:0));if(hit(P,i,wx,wz))continue;const wide=n>1&&g%3===1?1.1:Math.min(2,(L-1)/n*.62);if(wide<.6)continue;
      for(let fl=0;fl<(h>4.9?2:1);fl++){if(!fl&&side===0&&taken.some(a=>Math.abs(a[1]-t)<a[2]+wide/2+.15))continue;if(!fl&&h<2.5)continue;const Y=fl?3.65:1;side%2?o.win.push([x+Math.sign(x)*.06,Y,t,wide,1.35,1]):o.win.push([x,Y,z+Math.sign(z)*.06,wide,1.35])}}}
    if(shed&&!o.door.length&&i===main)o.door.push([0,Dp/2+.05,'#e5e2d8']);
    if(!o.door.length&&!o.win.length&&!o.gar.length)o.win.push([0,.9,-Dp/2-.06,.6,.6]);

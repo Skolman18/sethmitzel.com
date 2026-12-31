@@ -16,8 +16,8 @@ let G=null;
 export function shape(road){
  G=new Float32Array(nx*nz);
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let h=raw[j*nx+i]/100;
-  // down from Washington, which stands higher here than it does today, and up to Paradise Valley's raised lots north and east
-  h=mix(4.96,h,smooth((x-1236.5)/13));h=mix(5.1,h,smooth((z+1664)/(x<1512?14:26)));if(x>1975&&z<-1225)h=mix(5.1,h,Math.max(smooth((2004-x)/28),smooth((z+1262)/34)));
+  // down from Washington, which stands higher here than it does today, and up to Paradise Valley's raised lots north and east, a finger above them so their ragged edge is covered
+  h=mix(4.96,h,smooth((x-1236.5)/13));h=mix(5.165,h,smooth((z+1663)/(x<1512?14:26)));if(x>1975&&z<-1225)h=mix(5.165,h,Math.max(smooth((2004-x)/28),smooth((z+1262)/34)));
   // meet the finished ground around the crossing
   const u=Math.min(x,1311),v=Math.max(z,-900),u2=Math.min(x,1253),v2=Math.max(z,-958);
   const B=x>1248&&x<1316&&z>-886&&z<-860;if(B)h=mix((sink(Math.min(x,1312),-884)??2.7)+.47,h,smooth((x-1306)/9));else for(const[a,b]of[[u,v],[u2,v2]]){const d=Math.hypot(x-a,z-b),y=d<12?sink(a,b):null;if(y!=null)h=mix(y+.44,h,smooth((d-2)/9))}
