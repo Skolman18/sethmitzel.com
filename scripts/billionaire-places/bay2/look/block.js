@@ -3,6 +3,7 @@ import {fetchPic} from '../../pics.js';
 import {LITE,GFX} from '../../lite.js';
 import {DU,DAY,LAMPS} from './daytime.js';
 import {makeBeds} from '../../../bay-pilot/beds.js';
+import {bakeNight} from '../../../bay-pilot/night.js';
 import {LAMPN,SKY,setRich} from '../../../bay-pilot/light.js';
 // One block, the harbor plaza around Beer & Fish, at film quality: sunlight that has bounced off the ground and walls (traced by block.c,
 // stored in real/block.webp), reflections of what is really around you, sun glowing through the umbrellas, and wear and dirt.
@@ -10,9 +11,9 @@ import {LAMPN,SKY,setRich} from '../../../bay-pilot/light.js';
 export const BOX={x0:929,x1:1029,z0:-772,z1:-644,y0:5.5,ground:5.2,NX:100,NY:12,NZ:128,sy:.8,max:1.6};
 const blank3=()=>{const t=new T.Data3DTexture(new Uint8Array([120,120,130,255]),1,1,1);t.needsUpdate=true;return t},blank2=()=>{const t=new T.DataTexture(new Uint8Array([128,128,0,255]),1,1);t.needsUpdate=true;return t},blankC=()=>{const c=document.createElement('canvas');c.width=c.height=1;const t=new T.CubeTexture([c,c,c,c,c,c]);t.needsUpdate=true;return t};
 const transparent=()=>{const t=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1);t.needsUpdate=true;return t};
-export const BU={bL:{value:transparent()},bQ:{value:0},bA:{value:blank3()},bB:{value:blank3()},bN:{value:blank2()},bE:{value:blankC()},bZ:{value:0},bY:{value:0},bR:{value:0},bK:DU.bounce,bNt:DU.night,bGl:DU.glow,bLp:{value:[...Array(LAMPN)].map(()=>new T.Vector4(0,-999,0,0))}};
+export const BU={bL:{value:transparent()},bQ:{value:0},bA:{value:blank3()},bB:{value:blank3()},bN:{value:blank2()},bE:{value:blankC()},bZ:{value:0},bY:{value:0},bR:{value:0},bK:{value:DU.bounce.value},bNt:DU.night};
 const f=n=>'('+n.toFixed(2)+')',GL=`
-uniform mediump sampler3D bA,bB;uniform sampler2D bN,bL;uniform float bQ;uniform samplerCube bE;uniform float bZ,bY,bR;uniform vec3 bK,bGl;uniform float bNt;uniform vec4 bLp[${LAMPN}];varying vec3 vBw;float bW=0.;vec3 bP=vec3(0.),bGn=vec3(0.,1.,0.);
+uniform mediump sampler3D bA,bB;uniform sampler2D bN,bL;uniform float bQ;uniform samplerCube bE;uniform float bZ,bY,bR;uniform vec3 bK;uniform float bNt;varying vec3 vBw;float bW=0.;vec3 bP=vec3(0.),bGn=vec3(0.,1.,0.);
 float blkW(vec3 p){vec2 a=min(p.xz-vec2(${f(BOX.x0+1)},${f(BOX.z0+1)}),vec2(${f(BOX.x1-1)},${f(BOX.z1-1)})-p.xz);return smoothstep(0.,13.,min(a.x,a.y))*(1.-smoothstep(14.,20.,p.y));}
 vec3 blkE(vec3 p,vec3 n){vec3 u=vec3((p.x-${f(BOX.x0)})/${f(BOX.NX)},(p.z-${f(BOX.z0)})/${f(BOX.NZ)},((p.y-${f(BOX.y0)})/${f(BOX.sy)}+.5)/${f(BOX.NY)});vec3 a=texture(bA,u).rgb;a*=a*${f(BOX.max)}*bK;return a*max(.12,1.+dot(texture(bB,u).rgb*4.-2.,n));}
 float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
@@ -69,7 +70,7 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  #ifndef CLEAN
  if(bW>.01)roughnessFactor=clamp(roughnessFactor+bW*(texture2D(bN,(bP.xz+bP.yy*.7)/1.7).r-.5)*.34*min(1.,roughnessFactor*3.),.03,1.);
  #endif`,LIT=`
- // After sunset there is no sun left to throw a shadow. What lights the plaza is the glow in the west, the street lamps and the shop windows
+ // After sunset there is no sun left to throw a shadow. What lights the plaza is the glow in the west, the street lamps and the shop windows (night.js)
  if(bW>.01&&bNt>.5){float nt=bW*smoothstep(.5,1.,bNt);reflectedLight.directDiffuse*=1.-nt;reflectedLight.directSpecular*=1.-nt;}
  if(bW>.01){vec3 wn=normalize(inverseTransformDirection(normal,viewMatrix));vec3 E=blkE(bP+wn*.62,wn);irradiance=mix(irradiance,E*PI,bW);iblIrradiance*=1.-bW;
   float oc=clamp(dot(E,vec3(.33))/.42,.10,1.);vec3 R=reflect(inverseTransformDirection(normalize(-vViewPosition),viewMatrix),wn);
@@ -77,18 +78,7 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
    #ifdef USE_CLEARCOAT
    {vec3 cn=normalize(inverseTransformDirection(clearcoatNormal,viewMatrix)),cR=reflect(inverseTransformDirection(normalize(-vViewPosition),viewMatrix),cn);clearcoatRadiance=mix(clearcoatRadiance,min(max(textureLod(bE,cR,material.clearcoatRoughness*7.5).rgb,vec3(0.)),vec3(9.)),bW);}
    #endif
-  }else radiance*=mix(1.,oc,bW);
-  if(bNt>.5){float nt=bW*smoothstep(.5,1.,bNt);
-   vec3 gd=normalize(vec3(bGl.x,.16,bGl.z));float wr=dot(wn,gd)*.5+.5;irradiance+=nt*vec3(.80,.36,.24)*wr*wr*(.35+.65*oc)*1.25+nt*vec3(.34,.31,.50)*(.55+.45*wn.y)*(.25+.75*oc)*1.15;
-   vec3 vw=inverseTransformDirection(normalize(vViewPosition),viewMatrix),lamp=vec3(0.),shine=vec3(0.);float gl=1.-material.roughness;
-   for(int i=0;i<${LAMPN};i++){vec3 l=bLp[i].xyz-bP;float d2=dot(l,l);if(d2>420.||bLp[i].w<=0.)continue;l*=inversesqrt(d2);
-    // the head is a box open below and glazed on the sides, so little goes up
-    float a=bLp[i].w*smoothstep(-.35,.25,l.y)*(1.-smoothstep(250.,420.,d2))/(d2+2.2);lamp+=a*(max(0.,dot(wn,l))*.86+.14*max(0.,dot(wn,l)*.5+.5));
-    vec3 hv=normalize(l+vw);shine+=a*pow(max(0.,dot(wn,hv)),4.+90.*gl*gl)*gl*max(0.,dot(wn,l));}
-   irradiance+=nt*vec3(1.,.60,.28)*74.*lamp;reflectedLight.directSpecular+=nt*vec3(1.,.62,.31)*9.*shine;
-   // light from the two long glass walls of the fish house, falling off with distance from the glass
-   for(int k=0;k<2;k++){float zw=k==0?-686.1:-703.9,s=k==0?1.:-1.,dz=(bP.z-zw)*s;if(dz<.02||dz>24.)continue;vec3 q=vec3(clamp(bP.x,958.6,999.4),clamp(bP.y+1.,6.2,10.6),zw),l=q-bP;float d2=dot(l,l);l*=inversesqrt(d2+1e-4);
-    float a=smoothstep(0.,.9,dz)*(1.-smoothstep(12.,24.,dz))*max(0.,dot(wn,l)*.75+.25)*46./(d2+14.);irradiance+=nt*vec3(1.,.80,.56)*a*(k==0?1.35:.7);}}}`,THRU=`
+  }else radiance*=mix(1.,oc,bW);}`,THRU=`
  #ifdef CLOTH
  #if NUM_DIR_LIGHTS>0
  if(bW>.01&&bP.y>${f(BOX.ground+1.9)})totalEmissiveRadiance+=bW*diffuseColor.rgb*directionalLights[0].color*.3183*.55*max(0.,-dot(normal,directionalLights[0].direction));
@@ -107,9 +97,10 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
  P.uniforms.bA={value:null};const own=T.UniformsUtils.clone;T.UniformsUtils.clone=u=>{const r=own(u);if(u.bA)Object.assign(r,BU);return r}}
 export const PAVE_DETAIL=/^(asph|road|path|lot|walk|curb|drive|slab|pour|conc|conc2|dockc)$/;
 export const CLOTH=/^(canvas|navy|green|subRed|subBlue|rust)$/;
-export function makeBlock({r,sc,world}){let beds=null,lamps=false,litterStarted=false,litterReady=false,ok=false,w=0,pos=new T.Vector3(1e9,0,0),face=-1,cam=null,RT=[],i=0;const near=q=>{const dx=Math.max(BOX.x0-q.x,q.x-BOX.x1,0),dz=Math.max(BOX.z0-q.z,q.z-BOX.z1,0);return Math.hypot(dx,dz)};
- const load=async()=>{const[im,nz]=await Promise.all([fetchPic('real/block.webp?v=1'),fetchPic('real/tex/noise.webp')]),{NX,NY,NZ}=BOX,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);const d=k.getImageData(0,0,c.width,c.height).data,mk=o=>{const a=new Uint8Array(NX*NY*NZ*4);for(let y=0;y<NY;y++)for(let z=0;z<NZ;z++){const s=((o+(y>>2)*NZ+z)*c.width+(y%4)*NX)*4;a.set(d.subarray(s,s+NX*4),(y*NZ+z)*NX*4)}const t=new T.Data3DTexture(a,NX,NZ,NY);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t};
-  BU.bA.value=mk(0);BU.bB.value=mk(NZ*3);const n=new T.Texture(nz);n.wrapS=n.wrapT=T.RepeatWrapping;n.anisotropy=4;n.generateMipmaps=true;n.minFilter=T.LinearMipmapLinearFilter;n.needsUpdate=true;BU.bN.value=n;ok=true};
+const ONES=new T.Vector3(1,1,1),vol=a=>{const t=new T.Data3DTexture(a,BOX.NX,BOX.NZ,BOX.NY);t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t};
+export function makeBlock({r,sc,world}){let beds=null,LP=null,dayLight=null,nightLight=null,shown=false,litterStarted=false,litterReady=false,ok=false,w=0,pos=new T.Vector3(1e9,0,0),face=-1,cam=null,RT=[],i=0;const near=q=>{const dx=Math.max(BOX.x0-q.x,q.x-BOX.x1,0),dz=Math.max(BOX.z0-q.z,q.z-BOX.z1,0);return Math.hypot(dx,dz)};
+ const load=async()=>{const[im,nz]=await Promise.all([fetchPic('real/block.webp?v=1'),fetchPic('real/tex/noise.webp')]),{NX,NY,NZ}=BOX,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);const d=k.getImageData(0,0,c.width,c.height).data,mk=o=>{const a=new Uint8Array(NX*NY*NZ*4);for(let y=0;y<NY;y++)for(let z=0;z<NZ;z++){const s=((o+(y>>2)*NZ+z)*c.width+(y%4)*NX)*4;a.set(d.subarray(s,s+NX*4),(y*NZ+z)*NX*4)}return a};
+  const dA=mk(0),dB=mk(NZ*3);dayLight=[vol(dA),vol(dB),dA,dB];BU.bA.value=dayLight[0];BU.bB.value=dayLight[1];const n=new T.Texture(nz);n.wrapS=n.wrapT=T.RepeatWrapping;n.anisotropy=4;n.generateMipmaps=true;n.minFilter=T.LinearMipmapLinearFilter;n.needsUpdate=true;BU.bN.value=n;ok=true};
  if(!/[?&]block=0/.test(location.search))load().catch(e=>console.warn('block',e));
  const litter=()=>{if(litterStarted||!ok||GFX.q<=0)return;litterStarted=true;
   // Optional asset. A network failure must never disable the established block.
@@ -120,7 +111,9 @@ export function makeBlock({r,sc,world}){let beds=null,lamps=false,litterStarted=
  // the sky over the plaza is a richer one late in the day. Away from here it is the one it always was
  const rich=()=>setRich(DAY.at,{low:DU.low.value.toArray(),mid:DU.mid.value.toArray(),top:DU.top.value.toArray(),warm:DU.warm.value.toArray()});DAY.change.push(rich);rich();
  // the lamps that reach the plaza, nearest first
- const light=()=>{if(lamps||!LAMPS.length)return;lamps=true;world.root.updateMatrixWorld(true);const inv=world.root.matrixWorld.clone().invert(),L=[];for(const l of LAMPS){if(l.kind!=='street')continue;const p=new T.Vector3().fromArray(l.p);if(l.o)p.applyMatrix4(l.o.matrixWorld).applyMatrix4(inv);const d=near(p);if(d<16)L.push([d+Math.hypot(p.x-979,p.z+690)*.01,p])}L.sort((a,b)=>a[0]-b[0]);L.slice(0,LAMPN).forEach(([,p],i)=>BU.bLp.value[i].set(p.x,p.y,p.z,1))};
+ const lampsNear=()=>{world.root.updateMatrixWorld(true);const inv=world.root.matrixWorld.clone().invert(),L=[];for(const l of LAMPS){if(l.kind!=='street')continue;const p=new T.Vector3().fromArray(l.p);if(l.o)p.applyMatrix4(l.o.matrixWorld).applyMatrix4(inv);const d=near(p);if(d<16)L.push([d+Math.hypot(p.x-979,p.z+690)*.01,p.toArray()])}return L.sort((a,b)=>a[0]-b[0]).slice(0,LAMPN).map(q=>q[1])};
+ // day or night: the same small box of light, with other light in it. Night is worked out the first time it is needed
+ const light=()=>{const dark=DU.night.value>.5;if(!dayLight||dark===shown)return;if(dark&&!nightLight){LP??=lampsNear();const[a,b]=bakeNight({A:dayLight[2],B:dayLight[3],box:BOX,lamps:LP,bounce:DU.bounce.value.toArray(),glow:DU.glow.value.toArray()});nightLight=[vol(a),vol(b)]}shown=dark;const q=dark?nightLight:dayLight;BU.bA.value=q[0];BU.bB.value=q[1];BU.bK.value=dark?ONES:DU.bounce.value};
  const calm=matchMedia('(prefers-reduced-motion:reduce)'),bt={value:0},bs={value:0};
  const plant=eye=>{if(!beds){if(!ok||GFX.q<=0||near(eye)>60)return;const pic=n=>fetchPic('real/tex/'+n+'.webp').then(im=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return t}),m=new T.MeshStandardMaterial({color:'#8d7a68',roughness:1,name:'bedmulch'});pic('cotfloor_c').then(t=>{t.colorSpace=T.SRGBColorSpace;m.map=t;m.needsUpdate=true}).catch(()=>{});pic('cotfloor_n').then(t=>{m.normalMap=t;m.needsUpdate=true}).catch(()=>{});beds=makeBeds({root:world.root,mulch:m,time:bt,still:bs})}
   beds.G.visible=GFX.q>0&&near(eye)<90;if(!beds.G.visible)return;beds.count(GFX.q>.5?1:.5);bt.value=performance.now()/1000%3600;bs.value=calm.matches?0:1};
