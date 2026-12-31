@@ -52,3 +52,5 @@ Vehicle badges — Cadillac, Chevrolet, Ford, Honda, Kia, Lamborghini, RAM, Suba
 Chase branch signage uses vector paths from [Chase logo 2007](https://commons.wikimedia.org/wiki/File:Chase_logo_2007.svg), public domain simple logo, Chase trademark. White lettering variant for the interior. Architecture modeled from [Method Architecture branch photographs, p. 17](https://methodarchitecture.com/wp-content/uploads/2024/12/MA2024-BR-Retail-1_08.pdf#page=17). No photographs embedded.
 
 Cottonwood bark, leaf spray and forest floor (`cotbark_*`, `cotfloor_*`, and the cottonwood square of `leaf2_c`) — original, generated from numbers by `scripts/bay-trees/cotton.py`. No photographs are used or stored. The other three squares of `leaf2_c` are copied from `leaf_c`, also original.
+
+2005 Honda Pilot — pilot05.bin contains original Blender geometry reconstructed from owner-supplied vehicle reference views. No photos, original plates or dealership artwork included. Honda and Pilot remain their owners’ marks. Fictional in-game registration. Dimensions from https://hondanews.com/en-US/releases/release-a388b583bcc06bbde264c2004c34c338-2005-honda-pilot-specifications.
