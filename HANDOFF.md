@@ -21,17 +21,17 @@ Nothing.
 ### T-057 Sibley Bay Boathouse practice gaming room and photo-referenced dealer
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-057`
-- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`, `billionaire-list/bay2/real/boathouse/**`, `billionaire-list/bay2/real/LICENSES.md`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`
-- Checks: 14883979d3a1 · 2026-12-31T19:44Z · file check passed (23 files), sibley bay build passed
+- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`, `billionaire-list/bay2/real/boathouse/**`, `billionaire-list/bay2/real/LICENSES.md`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `.tasks/T-031.md`
+- Checks: 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed
 - Review: none
 
-**Last entry: 2026-12-31T19:44Z · codex · complete**
+**Last entry: 2026-12-31T19:46Z · codex · complete**
 
-- Done: Refined the bartender front hair using the original reference photographs as transparent curved hair panels. Reran all 19 tests, five model loader and animation checks, official build and file check. v145 production bundle remains identical; both index versions match.
-- Still open: No local browser executable and cloud browser cannot connect to local server; full visual walkthrough and measured FPS not performed. Photo-derived approximations, not exact 3D scans. Claude’s branches untouched; only shared version/generated artifacts will need sync.
-- Test results: 14883979d3a1 · 2026-12-31T19:44Z · file check passed (23 files), sibley bay build passed
+- Done: Corrected only the invalid legacy task level basic to routine on completed T-031; no change to Claude's code, ownership, completion status or logs. Repository-wide metadata check passes, file and bundle checks pass, 19 gameplay/placement/runtime tests and five model imports previously passed on identical game code.
+- Still open: Full visual walkthrough and measured FPS were not possible; source and game code unchanged from verified v145. Claude's unmerged branches remain intact.
+- Test results: 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/boathouse/bartender.glb, billionaire-list/bay2/real/boathouse/blackjack-dealer.glb, billionaire-list/bay2/real/boathouse/blackjack-table.glb, billionaire-list/bay2/real/boathouse/gaming-stool.glb, billionaire-list/bay2/real/boathouse/slot-cabinet.glb, scripts/bay-boathouse/batch.mjs, scripts/bay-boathouse/games.mjs, scripts/bay-boathouse/layout.mjs, scripts/bay-boathouse/panel.js, scripts/bay-boathouse/rng.mjs, scripts/bay-boathouse/room.js, scripts/bay-boathouse/tests/asset-load.mjs, scripts/bay-boathouse/tests/games.test.mjs, scripts/bay-boathouse/tests/layout.test.mjs, scripts/bay-boathouse/tests/runtime.test.mjs, scripts/bay-boathouse/wallet.mjs, scripts/billionaire-places/bay2/hud.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/seating.js
-- Next step: Publish approved Boathouse PR after gate; check live v145 asset delivery.
+- Next step: Merge after GitHub CI is green; verify release.
 
 ### T-053 Sibley Bay: water that really rises and falls
 
