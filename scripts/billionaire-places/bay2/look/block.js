@@ -4,6 +4,7 @@ import {LITE,GFX} from '../../lite.js';
 import {DU,LAMPS} from './daytime.js';
 import {makeBeds} from '../../../bay-pilot/beds.js';
 import {bakeNight} from '../../../bay-pilot/night.js';
+import {BRICK} from '../../../bay-street/brick.js';
 import {LAMPN} from '../../../bay-pilot/light.js';
 // One block, the harbor plaza around Beer & Fish, at film quality: sunlight that has bounced off the ground and walls (traced by block.c,
 // stored in real/block.webp), reflections of what is really around you, sun glowing through the umbrellas, and wear and dirt.
@@ -54,6 +55,7 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
     float keep=smoothstep(.28,.68,bh(cell+vec2(57.2,11.9))+.32*cluster);
     float age=texture2D(bN,bP.xz/3.7).r;
     c*=1.-fade*.09*smoothstep(.48,.80,age);
+    ${BRICK}
     c=mix(c,litter.rgb,fade*litter.a*keep*mix(.24,.92,cluster));
    }
    #endif
