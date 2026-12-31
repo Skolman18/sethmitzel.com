@@ -51,7 +51,7 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   // Sample the actual sloping bank triangles after dock and trail clearance.
   // Bins store only triangle offsets; discard the temporary grid after seating.
   const key=(x,z)=>x*8192+z;
-  const terrain=new Map(),slopes=[];
+  const terrain=new Map(),slopes=[],covered=new Set();
   for(const obj of root.children) {
     if(!obj.isMesh||obj.isInstancedMesh||!(obj.material===bankMaterial||
         ['bank','shore'].includes(obj.material?.name))) continue;
@@ -71,6 +71,7 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
           const cell=key(i,j);
           if(!terrain.has(cell)) terrain.set(cell,[]);
           terrain.get(cell).push(tri);
+          if(!own) covered.add(cell);
         }
     }
   }
@@ -104,21 +105,29 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   const scattered=indexed;
 
   // Every spot on the slopes, a step apart. A spot is done once a stone stands over it.
-  const step=phone?.42:.3,SX=[],SZ=[],SY=[],spots=new Map();
+  const step=phone?.42:.3,SX=[],SZ=[],SY=[],tiles=new Map();
+  // spots are found through squares of 64 by 64
+  let last=NaN,tile=null;
+  const square=(i,j)=>{const k=((i>>6)+4096)*8192+(j>>6)+4096;if(k!==last){last=k;tile=tiles.get(k)}return tile};
+  const spot=(i,j)=>{const t=square(i,j);return t?t[(i&63)*64+(j&63)]:0};
   for(const [t,u,v,w,q] of slopes){
     const x=t[0],z=t[1];
     for(let i=Math.ceil((x+Math.min(0,u,w))/step);i*step<=x+Math.max(0,u,w);i++)
       for(let j=Math.ceil((z+Math.min(0,v,q))/step);j*step<=z+Math.max(0,v,q);j++){
         const dx=i*step-x,dz=j*step-z,a=dx*t[2]+dz*t[3],b=dx*t[4]+dz*t[5];
         if(a<-.00001||b<-.00001||a+b>1.00001) continue;
-        const y=t[6]+a*t[7]+b*t[8],k=(i+32768)*65536+j+32768,n=spots.get(k);
-        if(n===undefined){spots.set(k,SX.length);SX.push(i*step);SZ.push(j*step);SY.push(y)}
+        const y=t[6]+a*t[7]+b*t[8],n=spot(i,j)-1;
+        if(n<0){
+          if(!square(i,j)) tiles.set(last,tile=new Int32Array(4096));
+          SX.push(i*step);SZ.push(j*step);SY.push(y);
+          tile[(i&63)*64+(j&63)]=SX.length;
+        }
         else if(y>SY[n]) SY[n]=y;
       }
   }
   // The level lip at the top runs in under the lawn and the paving, and sand hides the slope where it lies over it
   const done=new Uint8Array(SX.length);
-  for(let n=0;n<done.length;n++) if(SY[n]>grade-.04||height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
+  for(let n=0;n<done.length;n++) if(SY[n]>grade-.04||covered.has(key(Math.floor(SX[n]/5),Math.floor(SZ[n]/5)))&&height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
   // Mark what stone k stands over, going by a body a little smaller than the stone
   function cover(k){
     let a=0,b=0,c=0,d=0,e=0,f=0,r=0;
@@ -130,8 +139,8 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
     let gain=0;
     const x=data[k+12],y=data[k+13],z=data[k+14];
     for(let i=Math.ceil((x-r)/step);i*step<=x+r;i++) for(let j=Math.ceil((z-r)/step);j*step<=z+r;j++){
-      const n=spots.get((i+32768)*65536+j+32768);
-      if(n===undefined||done[n]) continue;
+      const n=spot(i,j)-1;
+      if(n<0||done[n]) continue;
       const X=i*step-x,Z=j*step-z,B=d*X+e*Z,C=a*X*X+c*Z*Z+2*f*X*Z-.578,D=B*B-b*C;
       if(D>0&&y+(Math.sqrt(D)-B)/b>SY[n]+.02){done[n]=1;gain++}
     }
