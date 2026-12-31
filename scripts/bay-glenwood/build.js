@@ -1,0 +1,56 @@
+// Draws the surveyed block: ground, driveways, homes with their true footprints and roof lines, trees where they stand.
+// Walls, windows, doors and siding colors are made up to suit; no one has photographed the fronts for this.
+import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {inside,grid,tri,offWay,WAYS,HOMES,TREES} from './ground.js';
+import {plant} from '../billionaire-places/bay2/look/plants.js';
+import {cars} from '../billionaire-places/bay2/look/models.js';
+const SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
+export function buildGlenwood({std,M,tint,house,block,roads,small}){
+ const mesh=(g,m,par)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;par.add(o);return o},geo=(v,u,ix,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};
+ /* ground */
+ const{x0,z0,s,nx,nz,G}=grid(),IN=new Uint8Array((nx-1)*(nz-1)),N=nx-1;for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)IN[j*N+i]=inside(x0+(i+.5)*s,z0+(j+.5)*s)?1:0;
+ // litter under the trees
+ const shade=new Float32Array(nx*nz);for(const[x,z,h]of TREES){const r=3+h*.32,a=(x-x0)/s,b=(z-z0)/s,q=Math.ceil(r/s);for(let j=Math.max(0,Math.floor(b)-q);j<=Math.min(nz-1,b+q+1);j++)for(let i=Math.max(0,Math.floor(a)-q);i<=Math.min(nx-1,a+q+1);i++)shade[j*nx+i]+=Math.max(0,1-Math.hypot(i-a,j-b)*s/r)*.62}
+ const A=140,cells=new Map();for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)if(IN[j*N+i]){const k=Math.floor((x0+i*s)/A)+','+Math.floor((z0+j*s)/A);cells.has(k)?cells.get(k).push([i,j]):cells.set(k,[[i,j]])}
+ const lawn=std('#fff',{map:M.green.map,roughness:1,side:2,vertexColors:true,name:'grass'});
+ for(const L of cells.values()){const v=[],u=[],c=[],nn=[],ix=[],at=new Map(),id=(i,j)=>{const k=j*nx+i;if(!at.has(k)){at.set(k,v.length/3);v.push(x0+i*s,G[k],z0+j*s);u.push((x0+i*s)/5,(z0+j*s)/5);const g=(a,b)=>G[Math.min(nz-1,Math.max(0,b))*nx+Math.min(nx-1,Math.max(0,a))],n=new T.Vector3(g(i-1,j)-g(i+1,j),2*s,g(i,j-1)-g(i,j+1)).normalize();nn.push(n.x,n.y,n.z);const t=Math.min(1,shade[k]);c.push(1-.20*t,1-.30*t,1-.40*t)}return at.get(k)};
+  const edge=(a,b)=>{const k=v.length/3;for(const q of[a,b]){v.push(v[q*3],v[q*3+1]-1.4,v[q*3+2]);u.push(u[q*2],u[q*2+1]);c.push(c[q*3],c[q*3+1],c[q*3+2]);nn.push(nn[q*3],nn[q*3+1],nn[q*3+2])}ix.push(a,k,b,b,k,k+1)};
+  for(const[i,j]of L){const a=id(i,j),b=id(i+1,j),d=id(i,j+1),e=id(i+1,j+1);ix.push(a,d,b,b,d,e);const o=(p,q)=>p>=0&&q>=0&&p<N&&q<nz-1&&IN[q*N+p];if(!o(i,j-1))edge(a,b);if(!o(i+1,j))edge(b,e);if(!o(i,j+1))edge(e,d);if(!o(i-1,j))edge(d,a)}
+  const g=geo(v,u,ix,c);g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));mesh(g,lawn,block(x0+L[0][0]*s,z0+L[0][1]*s))}
+ /* driveways, laid on the ground as it lies */
+ const kinds={tar:M.road,pad:std('#cbc7bb',{roughness:1,side:2,name:'walk'}),rock:M.dry};
+ for(const{kind,w,P}of WAYS){const v=[],u=[],ix=[],n=Math.max(2,Math.ceil(w/1.4)),lift=kind==='rock'?.035:kind==='pad'?.06:.05;let D=0;P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,X=-(b[1]-a[1])/l,Z=(b[0]-a[0])/l;if(i)D+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);for(let k=0;k<=n;k++){const o=(k/n-.5)*w,x=p[0]+X*o,z=p[1]+Z*o;v.push(x,tri(x,z)+lift,z);u.push(o/5,D/5);if(i&&k){const q=i*(n+1)+k;ix.push(q-n-2,q-n-1,q-1,q-1,q-n-1,q)}}});
+  const g=geo(v,u,ix);g.setAttribute('normal',new T.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));for(let i=0;i<ix.length;i+=3){const[a,b,c]=[ix[i],ix[i+1],ix[i+2]].map(q=>[v[q*3],v[q*3+2]]);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]]}g.setIndex(ix);mesh(g,kinds[kind],block(...P[P.length>>1]))}
+ /* homes */
+ const out=new Map(),lot=(x,z)=>{const b=block(x,z);if(!out.has(b))out.set(b,[[],[],[]]);return out.get(b)};
+ const paint=(g,hex)=>{const c=new T.Color(hex),a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*c.r,a.getY(i)*c.g,a.getZ(i)*c.b);return g};
+ const hit=(P,me,x,z)=>P.some((q,i)=>{if(i===me)return false;const c=Math.cos(q[4]*rad),n=Math.sin(q[4]*rad),X=x-q[0],Z=z-q[1];return Math.abs(X*c+Z*n)<q[2]/2-.3&&Math.abs(-X*n+Z*c)<q[3]/2-.3});
+ HOMES.forEach(({y,c:roofC,p:P},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75;
+  // turn a part so that one of its four sides is the front. k quarter turns
+  const face=(q,k)=>{const a=q[4]*rad+k*Math.PI/2,odd=k%2;return{a,w:(odd?q[3]:q[2])-.9,d:(odd?q[2]:q[3])-.9,fx:-Math.sin(a),fz:Math.cos(a),ax:odd?q[5]:1-q[5]}};
+  const front=(i,k)=>{const f=face(P[i],k);return{...f,i,k,x:P[i][0]+f.fx*f.d/2,z:P[i][1]+f.fz*f.d/2}};
+  // the garage is where the driveway ends
+  let gar=null,best=2.4;P.forEach((q,i)=>{if(area[i]<40)return;for(let k=0;k<4;k++){const f=front(i,k);if(f.w<5||hit(P,i,f.x+f.fx,f.z+f.fz))continue;const o=offWay(f.x+f.fx*2,f.z+f.fz*2)+Math.max(0,offWay(f.x+f.fx*6,f.z+f.fz*6))*.4;if(o<best){best=o;gar=f}}});
+  const r=roads(P[main][0],P[main][1]);let door=null,m=-9;for(let k=0;k<4;k++){const f=front(main,k);if(hit(P,main,f.x+f.fx,f.z+f.fz))continue;const l=r?Math.hypot(r[3]-f.x,r[4]-f.z)||1:1,v=(r?((r[3]-f.x)*f.fx+(r[4]-f.z)*f.fz)/l:0)+(gar&&gar.i===main&&gar.k===k?.3:0);if(v>m){m=v;door=f}}
+  const S=SID[(hi*7+3)%SID.length];
+  P.forEach((q,i)=>{const f=gar&&gar.i===i?gar:door&&door.i===i?door:front(i,0),[,,,,,,hip,e,pitch]=q,h=Math.max(2.35,e+pitch*.45),span=f.ax?f.d:f.w,rise=Math.max(.12,pitch*span/2),W=f.w,Dp=f.d,o={win:[],gar:[],door:[]},taken=[];
+   const cos=Math.cos(f.a),sin=Math.sin(f.a),world=(x,z)=>[q[0]+x*cos-z*sin,q[1]+x*sin+z*cos];
+   if(gar&&gar.i===i){const n=W>11.6&&!shed?2:1,w=n===1&&W<5.9?W-1.2:4.9,mid=door&&door.i===i&&door.k===f.k&&n===1&&W>8.4?W/2-w/2-.8:0;for(let g=0;g<n;g++){const x=n===1?mid:(g-.5)*5.5;o.gar.push([x,Dp/2+.06,w]);taken.push([0,x,w/2+.6])}}
+   if(door&&door.i===i&&door.k===f.k){let x=0;for(const t of[0,-W*.28,W*.28,-W*.42,W*.42])if(!taken.some(a=>Math.abs(a[1]-t)<a[2]+.9)){x=t;break}if(!taken.some(a=>Math.abs(a[1]-x)<a[2]+.7)){o.door.push([x,Dp/2+.05,['#6d2a2a','#24406b','#3b4a40','#5a4632','#30343a'][hi%5]]);taken.push([0,x,1])}}
+   if(!shed&&area[i]>24)for(const[side,L]of[[0,W],[1,Dp],[2,W],[3,Dp]]){const n=Math.max(1,Math.floor((L-1)/3.5));for(let g=0;g<n;g++){const t=(g+.5-n/2)*(L-.8)/n,[x,z]=side===0?[t,Dp/2]:side===2?[t,-Dp/2]:side===1?[W/2,t]:[-W/2,t],[wx,wz]=world(x*1+(side===1?.5:side===3?-.5:0),z+(side===0?.5:side===2?-.5:0));if(hit(P,i,wx,wz))continue;const wide=n>1&&g%3===1?1.1:Math.min(2,(L-1)/n*.62);if(wide<.6)continue;
+     for(let fl=0;fl<(h>4.9?2:1);fl++){if(!fl&&side===0&&taken.some(a=>Math.abs(a[1]-t)<a[2]+wide/2+.15))continue;if(!fl&&h<2.5)continue;const Y=fl?3.65:1;side%2?o.win.push([x+Math.sign(x)*.06,Y,t,wide,1.35,1]):o.win.push([x,Y,z+Math.sign(z)*.06,wide,1.35])}}}
+   if(shed&&!o.door.length&&i===main)o.door.push([0,Dp/2+.05,'#e5e2d8']);
+   if(!o.door.length&&!o.win.length&&!o.gar.length)o.win.push([0,.9,-Dp/2-.06,.6,.6]);
+   const g3=house([[0,0,W,Dp,h,rise,f.ax,0,hip?1:0]],o);
+   if(hip){// four slopes down to the eaves
+    const a=W/2+.45,b=Dp/2+.45,lo=Math.min(a,b),R=pitch*lo,y1=e+.12,y2=e+.12+R,ex=Math.max(0,a-b),ez=Math.max(0,b-a),t=[[-a,-b],[a,-b],[a,b],[-a,b]],top=[[-ex,-ez],[ex,-ez],[ex,ez],[-ex,ez]],v=[];for(let k=0;k<4;k++){const n=(k+1)%4,A=[t[k][0],y1,t[k][1]],B=[t[n][0],y1,t[n][1]],C=[top[n][0],y2,top[n][1]],D=[top[k][0],y2,top[k][1]];v.push(...B,...A,...C,...C,...A,...D)}
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals();const c=tint(g,'#fff');c.deleteAttribute('uv');g3[1]=mergeGeometries([g3[1],c].filter(Boolean));
+    const f1=tint(new T.BoxGeometry(a*2,.2,b*2).translate(0,y1-.1,0),'#f1f0ea');f1.deleteAttribute('uv');f1.setAttribute('mt',new T.BufferAttribute(new Float32Array(f1.attributes.position.count),1));g3[2]=mergeGeometries([g3[2],f1].filter(Boolean))}
+   const X=new T.Matrix4().makeRotationY(-f.a).setPosition(q[0],y+.08,q[1]),B=lot(q[0],q[1]);g3.forEach((g,k)=>{if(!g)return;g.applyMatrix4(X);B[k].push(paint(g,k===0?S:k===1?roofC:'#ffffff'))})})});
+ const vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n}),MT=[vc('siding'),vc('shingle'),vc('detail')];for(const[b,L]of out)L.forEach((g,k)=>{if(!g.length)return;const o=mesh(mergeGeometries(g),MT[k],k===2?b.userData.mid:b);o.castShadow=true});
+ /* trees where the survey found them */
+ const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||x<1239||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+1.8||offWay(x,z)<.7)return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
+ let n=0;for(const[b,L]of TR)for(const k in L){n+=L[k].length;plant(k,L[k],b.userData.near)}
+ const park=(x,z,a,c)=>[x,tri(x,z)+.11,z,a,1,0,0,c],by=new Map();for(const a of[park(1301.5,-1022,.15,'#1f2327'),park(1319.5,-1042,3.1,'#e9e9e6'),park(1302.5,-953,.1,'#7d8388'),park(1338,-919.5,1.2,'#c9c4b6'),park(1427,-981,1.55,'#7f1d22'),park(1669,-1057,.8,'#22406b'),park(1678,-930,2.9,'#8d9398'),park(1441,-1346,.7,'#1f2327')]){const b=block(a[0],a[2]);by.has(b)?by.get(b).push(a):by.set(b,[a])}for(const[b,L]of by)cars(L,b.userData.near);
+ return{trees:n,homes:HOMES.length}}
