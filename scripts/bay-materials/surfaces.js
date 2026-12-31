@@ -7,7 +7,7 @@ const families = {
   red:'masonry', dkbrick:'masonry', tan:'masonry', cream:'masonry', stone:'masonry',
   shingle:'shingle', roof:'shingle',
   road:'asphalt', lot:'asphalt', asph:'asphalt', path:'asphalt',
-  pour:'concrete', drive:'concrete', walk:'concrete', slab:'concrete', curb:'concrete',
+  pour:'concrete', drive:'concrete', walk:'concrete', slab:'concrete', curb:'concrete', conc:'concrete', conc2:'concrete', dockc:'concrete',
   grass:'grass', lawn:'grass', bank:'grass', dry:'grass', hedge:'grass'
 };
 const family = name => families[name] || '';

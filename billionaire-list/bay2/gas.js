@@ -549,7 +549,7 @@ function stationExterior(T, world, grade) {
   hardware.receiveShadow=true;
 
   // Keep the painted parking lines and site texture visible through this
-  // transparent weathering layer. Bake once, only when approached.
+  // transparent shade layer. Bake once, only when approached.
   const surface = add(new T.Mesh(new T.PlaneGeometry(102,45).rotateX(-Math.PI/2),
     new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})), "Forecourt wear");
@@ -567,32 +567,17 @@ function stationExterior(T, world, grade) {
       grad.addColorStop(0,"rgba(32,27,22,"+a+")");grad.addColorStop(1,"rgba(32,27,22,0)");
       c.fillStyle=grad;c.fillRect(-1,-1,2,2);c.restore();
     }
-    for(let i=0;i<560;i++) stain(1098+102*random(),-772+45*random(),.4+random()*3,.4+random()*3,.055);
-    for(let i=0;i<31000;i++) {
-      c.fillStyle=i%3?"rgba(29,23,17,.13)":"rgba(255,251,236,.16)";
-      c.fillRect(1098+102*random(),-772+45*random(),.045+random()*.06,.062);
-    }
-    c.fillStyle="rgba(45,41,38,.25)";
-    for(let x=1104;x<1200;x+=6) c.fillRect(x,-772,.055,45);
-    for(let z=-769;z<-727;z+=6) c.fillRect(1098,z,102,.055);
+    // Kept clean on purpose: only the soft shade under the roof, along the shop and around the pumps. No oil, grit or worn lanes.
     // Diffuse occlusion under the roof and in the recessed strip at the shop.
     for(let i=0;i<10;i++) {
       const pad=i*.29;
       c.fillStyle="rgba(40,34,30,.019)";
       c.fillRect(1146.4-pad,-755.5-pad,27.2+pad*2,11+pad*2);
     }
-    for(let i=0;i<26;i++) stain(1122.5,-763+i,1.6,1.8,.21);
+    for(let i=0;i<26;i++) stain(1122.5,-763+i,1.6,1.8,.12);
     for(const x of [1150,1160,1170]) {
-      for(let j=-4;j<=4;j++) stain(x,-750+j,2.1,1.8,.34);
-      for(const s of [-1,1]) {
-        const lane=x+s*2.86;
-        for(const offset of [-.83,.83]) {
-          for(let j=-13;j<=13;j++) stain(lane+offset+random()*.1,-750+j,.42,3.3,.047*(1-Math.abs(j)/16));
-        }
-        for(let j=0;j<26;j++) stain(lane+random()-.5,-754+random()*8,.08+random()*.36,.13+random()*.42,.1+random()*.23);
-      }
+      for(let j=-4;j<=4;j++) stain(x,-750+j,1.5,1.5,.12);
     }
-    for(let i=0;i<9;i++) stain(1127,-761.1+i*2.75,2.2,.95,.18);
     const map=new T.CanvasTexture(image);
     map.colorSpace=T.SRGBColorSpace;
     map.anisotropy=4;

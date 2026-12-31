@@ -130,6 +130,25 @@ window.bayHomes = function (T, root, lots, custom, grade) {
       for(const [x,y,z,w,d] of [[-2,10.842,24,L+1.64,.3],[-7,10.85,24,.3,17.05],[9.5,6.342,31.5,12.12,.28]]) {
         box(x,y,z,w,.075,d,cap);box(x,y+.045,z,w===.3?.16:w,.04,d<1?.15:d,cap);
       }
+      // Bargeboards on the main and garage gables, over the raw ends of the shingles.
+      const board=(x,y,z,run,slope)=>{for(const g of [-1,1]) {
+        const a=vertices.length,src=cube.attributes.position,len=run/Math.cos(slope);
+        part(cube,x,y,z,1,1,1,siding);
+        for(let i=0;i<src.count;i++) {
+          const u=(src.getZ(i)+.5)*len,h=src.getY(i)*.36;
+          vertices[a+i*3]=side*(x+src.getX(i)*.07);
+          vertices[a+i*3+1]=y-u*Math.sin(slope)+h*Math.cos(slope);
+          vertices[a+i*3+2]=z+g*(u*Math.cos(slope)+h*Math.sin(slope));
+        }
+        // the mirrored half has to keep its faces turned outward
+        if(g<0) for(let i=0;i<src.count*3;i+=9) for(let k=0;k<3;k++) {
+          [vertices[a+i+k],vertices[a+i+3+k]]=[vertices[a+i+3+k],vertices[a+i+k]];
+        }
+      }};
+      for(const g of [-1,1]) {
+        board(-2+g*(L/2+.835),10.66,24,7.3,Math.atan(4/6.5));
+        board(9.5+g*6.085,6.16,31.5,4.55,Math.atan(2.6/3.75));
+      }
       const end=L/2-1.2,from=-3.2,mid=(from+end)/2;
       for(const [z,s] of [[31.36,1],[16.64,-1]]) {
         box(mid,6.12,z,end-from,.13,.13,siding);box(mid,6.19,z+s*.05,end-from,.03,.04,silver);
@@ -156,12 +175,12 @@ window.bayHomes = function (T, root, lots, custom, grade) {
       for(let i=0;i<w*16;i++) part(cube,x+(rand()-.5)*(w-.35),.068,z+(rand()-.5)*(d-.35),.05+rand()*.07,.012,.022,[0x5b412c,0x33241a,0x6a4d35][i%3],rand()*3);
       for(let i=0;i<count;i++) {
         const a=x+w*((i+.5)/count-.5), b=z+(rand()-.5)*d*.34;
-        const size=.36+rand()*.27;
+        const size=.44+rand()*.24;
         // A dark, dense middle, hidden behind sprays that stand at every angle and lean outward, so no ball shows.
-        part(core,a,size*.60,b,size*.62,size*.60,size*.62,0x26371d,rand()*3,true);
-        for(let k=0;k<11;k++) {
+        part(core,a,size*.66,b,size*.70,size*.70,size*.70,0x2c4020,rand()*3,true);
+        for(let k=0;k<14;k++) {
           const angle=k*2.4+rand()*.5,out=k<3?0:size*(.30+.16*rand()),lean=k<3?0:.30+.35*rand();
-          const cx=a+Math.cos(angle)*out,cz=b+Math.sin(angle)*out,half=size*(k<3?.92:.60),tall=size*(k<3?1.62:1.05),y0=k<3?.03:size*(.10+.42*rand());
+          const cx=a+Math.cos(angle)*out,cz=b+Math.sin(angle)*out,half=size*(k<3?1.12:.80),tall=size*(k<3?1.75:1.25),y0=k<3?.03:size*(.10+.42*rand());
           const dx=-half*Math.sin(angle),dz=half*Math.cos(angle),lx=Math.cos(angle)*tall*lean,lz=Math.sin(angle)*tall*lean;
           for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) {
             plants.push(side*(cx+(2*u-1)*dx+v*lx),y0+v*tall*(1-lean*.3),cz+(2*u-1)*dz+v*lz);
@@ -226,13 +245,13 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     canvas.width=canvas.height=192;
     const c=canvas.getContext('2d');
     // Sprigs growing up and out from the base, small leaves along each, with gaps between them.
-    for(let i=0;i<62;i++){
+    for(let i=0;i<120;i++){
       const a=-Math.PI/2+(rand()-.5)*2.5,len=62+rand()*92,bend=(rand()-.5)*.9;
       let x=96+(rand()-.5)*58,y=190-rand()*34,t=a;
       for(let d=0;d<len;d+=4.2){
         t+=bend*4.2/len;x+=Math.cos(t)*4.2;y+=Math.sin(t)*4.2;
         if(y<5||x<5||x>187)break;
-        const up=d/len,tone=17+up*17+rand()*9;
+        const up=d/len,tone=21+up*18+rand()*9;
         for(const q of [-1,1]){
           c.fillStyle='hsl('+(80+rand()*28)+','+(33+rand()*12)+'%,'+tone+'%)';
           c.beginPath();c.ellipse(x+Math.cos(t+q*1.1)*4,y+Math.sin(t+q*1.1)*4,4.4-up*1.4,2-up*.5,t+q*1.1,0,Math.PI*2);c.fill();

@@ -16,9 +16,9 @@ vec4 roadSkin(vec2 w,vec3 tint,float far){
   float swap=smoothstep(.40,.60,mid.r);
   vec2 g=mix(s.gb-.5,vec2(-(s2.b-.5),s2.g-.5),swap);
   float k=mix(s.r,s2.r,swap)/.292;
-  float age=.62*big.r+.38*mid.g;
+  float age=big.r;
   vec3 c=tint*mix(1.,k,.9)*mix(.95,1.04,smoothstep(.25,.75,age));
-  c*=mix(vec3(1.),vec3(1.012,1.004,.99),smoothstep(.45,.8,mid.g)); // dust in the low spots
+  c*=mix(vec3(1.),vec3(1.012,1.004,.99),smoothstep(.45,.8,big.r)); // dust in the low spots
   c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.,1.005,1.01),.8); // binder is grey
   float r=clamp(.95-.10*(k-1.),.74,.99);
   bayTilt=g*2.4*(1.-smoothstep(9.,38.,far));
