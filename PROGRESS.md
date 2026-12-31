@@ -45,7 +45,7 @@
 | [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced | abccba1a415a · 2026-12-31T13:55Z · file check passed (9 files), sibley bay build passed |
 | [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced | e0a30c312162 · 2026-12-31T13:56Z · file check passed (6 files), sibley bay build passed |
 | [T-046](.tasks/T-046.md) | Sibley Bay — solid boulder riprap around the harbor | advanced | 8cdc08f073f7 · 2026-12-31T13:56Z · file check passed (11 files), sibley bay build passed |
-| [T-047](.tasks/T-047.md) | Sibley Bay — solid cars, trees and people, clean ramps and sky | advanced | c3622d767dc8 · 2026-12-31T14:25Z · file check passed (15 files), sibley bay build passed |
+| [T-047](.tasks/T-047.md) | Sibley Bay — solid cars, trees and people, clean ramps and sky | advanced | fff92b1a835e · 2026-12-31T14:25Z · file check passed (12 files), sibley bay build passed |
 
 ## In progress
 
