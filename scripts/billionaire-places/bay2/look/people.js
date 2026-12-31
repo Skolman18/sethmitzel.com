@@ -1,5 +1,6 @@
 import {lods} from '../lod.js';
 import * as T from 'three';
+import {POSTS} from '../../../bay-jump/posts.js';
 import {light} from './roomlight.js';
 import {steady} from '../../pics.js';
 import {LITE} from '../../lite.js';
@@ -149,7 +150,7 @@ const CLOTH=['#7c2f2d','#d9d6cc','#33465e','#8a7a52','#46584a','#5b5560','#1f222
 let SH=null;export const foot=()=>{if(SH)return SH;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.45,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,64,64);return SH=[new T.PlaneGeometry(.95,.72).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})]};
 // rows: x, y, z, turn, size, job. inside: lit by the room's own lamps
 export const people=(L,par,inside)=>{if(!L.length)return;onPeople(({W})=>{const S={},d=new T.Object3D(),c=new T.Color();
- L.forEach(a=>{const n='p'+pick(a,6),role=a[5]||0;(S[n+(role===1?'t':'')]??=[]).push(a);const e={par,n,role,inside:!!inside,m:null,c:new T.Color(CLOTH[pick([a[0]*3.1,0,a[2]*5.7],10)]),x:0,y:0,z:0};d.position.set(a[0],a[1],a[2]);d.rotation.set(0,(a[3]||0)+(inside?Math.PI:0),0);d.scale.setScalar(a[4]||1);d.updateMatrix();e.l=d.matrix.clone();a.e=e;all.push(e)});
+ L.forEach(a=>{const n='p'+pick(a,6),role=a[5]||0;(S[n+(role===1?'t':'')]??=[]).push(a);const e={par,n,role,inside:!!inside,m:null,c:new T.Color(CLOTH[pick([a[0]*3.1,0,a[2]*5.7],10)]),x:0,y:0,z:0};d.position.set(a[0],a[1],a[2]);d.rotation.set(0,(a[3]||0)+(inside?Math.PI:0),0);d.scale.setScalar(a[4]||1);d.updateMatrix();e.l=d.matrix.clone();a.e=e;all.push(e);if(!inside)POSTS.push({par,x:a[0],y:a[1],z:a[2],r:.2,h:1.7,off:()=>e.off})});
  for(const k in S){const w=W[k.slice(0,2)],o=new T.InstancedMesh(k[2]?w.till:w.still,inside?w.mats.stillIn:w.mats.still,S[k].length);S[k].forEach((a,i)=>{a.e.st=o;a.e.i=i;o.setMatrixAt(i,a.e.l);o.setColorAt(i,a.e.c)});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{cell:60,far:190,fwd:1});o.computeBoundingSphere();par.add(o)}
  {const[g,m]=foot(),o=new T.InstancedMesh(g,m,L.length),M=new T.Matrix4().makeTranslation(0,.014,0);L.forEach((a,i)=>o.setMatrixAt(i,new T.Matrix4().multiplyMatrices(a.e.l,M)));Object.assign(o.userData,{cell:60,far:70});o.renderOrder=1;o.computeBoundingSphere();par.add(o)}
  dirty=1;window.SHADE&&SHADE()})};

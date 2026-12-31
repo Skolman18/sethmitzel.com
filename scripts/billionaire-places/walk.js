@@ -15,6 +15,7 @@ import {makeSwim,float,glide,pace as slowed,body as stroke,STAND} from '../bay-s
 import {makeSplash} from '../bay-swim/splash.js';
 import {makeLeap,flight,limbs,land as touchdown,UP,STEP} from '../bay-jump/jump.mjs';
 import {makeTops} from '../bay-jump/tops.js';
+import {makePosts} from '../bay-jump/posts.js';
 import {makeFish} from './fish.js';
 import {makeShoot} from './shoot.js';
 // Walk mode: a person's-eye view you steer with the arrow keys. The page hands in what you can stand on:
@@ -42,7 +43,9 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
  // start walking at any spot on the map, or the closest place you can stand
  const jump=(x,z,y)=>{seating?.stand();const Y=y??W.flat;for(let d=0;d<700;d+=d<60?3:12)for(let i=0,n=d?Math.ceil(d*(d<60?.7:.3))+5:1;i<n;i++){const a=i/n*6.283,X=x+Math.cos(a)*d,Q=z+Math.sin(a)*d;let g=null;for(const h of[Y,5.15,3.6,.6])if((g=W.at(X,Q,h))!==null)break;if(g===null||W.solid(X,Q))continue;if(g===undefined)g=high(X,Q)??Y;if(on&&driving&&D===CAR){place(X,Q);return true}if(driving)drive(false);placed=performance.now();d>3?start(X,Q,x,z,g):start(X,Q,null,null,g);return true}return false};
  const step=(x,z)=>{const g=ground(x,z,p.y);if(g==null||WET&&g<WET.y-.12&&WET.wet(x,z)){if(!WET||!WET.wet(x,z)||WET.dock(x,z)||hullAt(x,z))return false;/* off a dock or a wall you have to mean it: keep walking and he steps off */if(p.y-WET.y>.45){edging=true;if(edge<.3)return false}dip=true;goal=auto=null;SW.vx=SW.vz=SW.vy=0;SW.deep=false;SW.stepped=1;p.x=x;p.z=z;p.gy=p.y;return true}p.x=x;p.z=z;p.gy=g;return true};
- const move=(dx,dz)=>{const L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/.3));for(let i=0;i<n;i++){const x=dx/n,z=dz/n;if(dip)return true;if(W.solid(p.x+x*2.2/Math.max(.01,L/n)*.25,p.z+z*2.2/Math.max(.01,L/n)*.25,p.y)||!step(p.x+x,p.z+z)){if(!(Math.abs(x)>1e-4&&!W.solid(p.x+x,p.z,p.y)&&step(p.x+x,p.z))&&!(Math.abs(z)>1e-4&&!W.solid(p.x,p.z+z,p.y)&&step(p.x,p.z+z)))return false}p.y+=(p.gy-p.y)*Math.min(1,.18*L/n*8)}return true};
+ // walls, rocks and cars. If a car has ended up against him he can still walk away from it, only not farther in
+ const shut=(x,z)=>{if(W.solid(x,z,p.y))return true;if(!CAR)return false;const d=CAR.deep(x,z,p.y);return d>0&&d>CAR.deep(p.x,p.z,p.y)+1e-4};
+ const move=(dx,dz)=>{const L=Math.hypot(dx,dz),n=Math.max(1,Math.ceil(L/.3));for(let i=0;i<n;i++){const x=dx/n,z=dz/n;if(dip)return true;if(W.solid(p.x+x*2.2/Math.max(.01,L/n)*.25,p.z+z*2.2/Math.max(.01,L/n)*.25,p.y)||shut(p.x+x,p.z+z)||!step(p.x+x,p.z+z)){if(!(Math.abs(x)>1e-4&&!shut(p.x+x,p.z)&&step(p.x+x,p.z))&&!(Math.abs(z)>1e-4&&!shut(p.x,p.z+z)&&step(p.x,p.z+z)))return false}p.y+=(p.gy-p.y)*Math.min(1,.18*L/n*8)}return true};
  const place=(x,z,tx,tz,y)=>{seating?.stand();if(WET)dry();settle();if(HERO&&HERO.scene)HERO.skip();if(driving){const ok=D.place(x,z,tx!=null?Math.atan2(-(tx-x),-(tz-z)):D.yaw);if(D===BOAT&&!ok)return;cy=D.yaw;ox=oy=0;p.copy(D.p);yaw=D.yaw;since=9;seen=null;return}const g=W.at(x,z,y??W.flat);p.set(x,g??y??W.flat,z);p.gy=p.y;if(tx!=null)yaw=Math.atan2(-(tx-x),-(tz-z));pitch=-.04;auto=goal=null;ui();since=9};
  const boatSay=()=>{const e=boatBy();return e?'Get in this '+BOAT.say(e):'Hop in a boat'};const ui=()=>{$('wauto').setAttribute('aria-pressed',!!auto);$('wauto').textContent=auto?'Stop':'Walk it for me';document.querySelectorAll('#wpace button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pace));if(CAR){document.body.classList.toggle('driving',driving);document.body.classList.toggle('boating',driving&&D===BOAT);if(!driving)unseat();sayView();carSay()}if(BOAT){$('wboat').hidden=false;$('wboat').textContent=driving?'Back to shore':boatSay()}};
  // the car: get in at the nearest street, or back in the one you left if it is close by
@@ -78,7 +81,7 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
   if(A.wet){const f=A.wet.a.value;f.set(L+world.root.position.y,soakTo,soak,dip?1:0);const s=Math.sin(HERO.face),c=Math.cos(HERO.face),l=A.wet.v.value;l.x+=((SW.vx*c-SW.vz*s)-l.x)*Math.min(1,dt*5);l.y+=(SW.vy-l.y)*Math.min(1,dt*5);l.z+=((SW.vx*s+SW.vz*c)-l.z)*Math.min(1,dt*5)}
   SEA.swimmer(p.x,p.z,dip&&p.y<L-.1?(SW.deep?.55+.45*SW.prone:Math.min(.6,.12+(SW.speed||0)*.4)):0,dt)};
  // --- jumping: up, over, and onto whatever is low enough. on: he is standing on something that is not the ground
- const LEAP=makeLeap(),TOPS=HERO?makeTops(world.root,HERO.A.o):null;let air=null,onto=false,again=0,lvx=0,lvz=0,thud=0;if(HERO)HERO.A.leap=LEAP;
+ const POST=makePosts(world.root),LEAP=makeLeap(),TOPS=HERO?makeTops(world.root,HERO.A.o):null;let air=null,onto=false,again=0,lvx=0,lvz=0,thud=0;if(HERO)HERO.A.leap=LEAP;
  // at the wheel of a boat he is himself: standing or sitting where its driver belongs, hands on the wheel, going with every lean of the hull
  const GRIP={boat:[0,.82,.31],pontoon:[.06,.78,.26],fish:[-.06,.76,.38],wake:[0,.88,.36],cruiser:[0,1.05,.36],ski:[0,.80,.50]},WQ=new T.Quaternion(),WP=new T.Vector3(),HL=new T.Vector3(),HR=new T.Vector3();
  const steersman=(dt,seen)=>{if(!HERO)return;const A=HERO.A,r=BOAT.rig,d=r?.d;if(!d||!d.visible||!seen||!A.ready){A.o.visible=false;return}
@@ -210,6 +213,8 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
    lvx=(p.x-x0)/Math.max(dt,.004);lvz=(p.z-z0)/Math.max(dt,.004);if(HERO)limbs(LEAP,dt,!!air,air?air.vy:0);if(thud>0)thud-=dt;TOPS?.ready(p.x,p.z);wetly(dt);
    // you go around the patio tables, not through them
    if(W.tables&&p.y<5.6&&!air&&!onto)for(const t of W.tables){const a=p.x-t[0],b=p.z-t[1],d=Math.hypot(a,b);if(d<.86){const n=d||1,X=t[0]+(d?a:1)/n*.86,Z=t[1]+b/n*.86;if(!W.solid(X,Z)){p.x=X;p.z=Z}}}
+   // and around trees and people
+   if(!auto&&!dip)for(let i=0;i<3;i++){const q=POST(p.x,p.z,p.y);if(!q||shut(q[0],q[1]))break;p.x=q[0];p.z=q[1]}
    const mv=Math.hypot(p.x-x0,p.z-z0),lift=SEA&&!dip&&p.y<1.1&&p.y>.3?SEA.deck(p.x,p.z):0;paceNow=mv/Math.max(dt,.001);p.y+=lift;if(W.bag?.holding)HERO?.hide();if(!(!W.bag?.holding&&HERO&&HERO.step(dt,yaw,pitch,mv,mv>1e-4?Math.atan2(-(p.x-x0),-(p.z-z0)):null,FISH,dr))){if(pace<3&&!calm.matches)bob+=mv*2.1;cam.position.set(p.x,p.y+EYE+Math.sin(bob)*.022+world.root.position.y,p.z);E.set(pitch,yaw,0);cam.quaternion.setFromEuler(E);
   // At sand inspection height a 20 cm near plane can slice through the rising shore.
   const nr=Math.abs(p.x-420)<36&&Math.abs(p.z+380)<16?.045:GAME&&GAME.arm?.12:.2;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix()}cam.updateMatrixWorld();view.position.copy(cam.position);view.quaternion.copy(cam.quaternion);view.low=0}else{view.low=1;view.position.copy(HERO.eye.position);view.quaternion.copy(HERO.eye.quaternion)}p.y-=lift;if(DELI)DELI.step(dt);
