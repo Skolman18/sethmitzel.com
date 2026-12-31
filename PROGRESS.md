@@ -47,12 +47,11 @@
 | [T-046](.tasks/T-046.md) | Sibley Bay — solid boulder riprap around the harbor | advanced | 8cdc08f073f7 · 2026-12-31T13:56Z · file check passed (11 files), sibley bay build passed |
 | [T-047](.tasks/T-047.md) | Sibley Bay — solid cars, trees and people, clean ramps and sky | advanced | fff92b1a835e · 2026-12-31T14:25Z · file check passed (12 files), sibley bay build passed |
 | [T-048](.tasks/T-048.md) | Sibley Bay — the real block northeast of 48th and South Washington | advanced | 6d97a1553d2e · 2026-12-31T15:41Z · file check passed (17 files), sibley bay build passed |
+| [T-049](.tasks/T-049.md) | Sibley Bay — the farm pond and the ground east of the fence | advanced | d4a3cf6fa636 · 2026-12-31T16:09Z · file check passed (11 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-049](.tasks/T-049.md) | Sibley Bay — the farm pond and the ground east of the fence | advanced | d4a3cf6fa636 · 2026-12-31T16:08Z · file check passed (11 files), sibley bay build passed |
+None.
 
 ## Ready
 
