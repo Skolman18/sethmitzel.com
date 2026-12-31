@@ -55,7 +55,7 @@
 
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
-| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced |  |
+| [T-054](.tasks/T-054.md) | Sibley Bay: still days, windy days and wakes you can ride back over | advanced | 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed |
 
 ## Ready
 

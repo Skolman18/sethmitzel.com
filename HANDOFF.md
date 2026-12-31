@@ -9,8 +9,8 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 ### T-054 Sibley Bay: still days, windy days and wakes you can ride back over
 
 - Status: **active** · level: advanced · owner: claude · branch: `task/T-054`
-- Files: `scripts/bay-marine/**`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
-- Checks: not run on this work yet
+- Files: `scripts/bay-marine/**`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
+- Checks: 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed
 - Review: none
 
 **Last entry: 2026-12-31T17:58Z · claude · active**
