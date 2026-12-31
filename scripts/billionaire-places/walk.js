@@ -79,7 +79,15 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
   SEA.swimmer(p.x,p.z,dip&&p.y<L-.1?(SW.deep?.55+.45*SW.prone:Math.min(.6,.12+(SW.speed||0)*.4)):0,dt)};
  // --- jumping: up, over, and onto whatever is low enough. on: he is standing on something that is not the ground
  const LEAP=makeLeap(),TOPS=HERO?makeTops(world.root,HERO.A.o):null;let air=null,onto=false,again=0,lvx=0,lvz=0,thud=0;if(HERO)HERO.A.leap=LEAP;
- const settle=()=>{air=null;onto=false;again=0;LEAP.w=LEAP.give=0};
+ // at the wheel of a boat he is himself: standing or sitting where its driver belongs, hands on the wheel, going with every lean of the hull
+ const GRIP={boat:[0,.82,.31],pontoon:[.06,.78,.26],fish:[-.06,.76,.38],wake:[0,.88,.36],cruiser:[0,1.05,.36],ski:[0,.80,.50]},WQ=new T.Quaternion(),WP=new T.Vector3(),HL=new T.Vector3(),HR=new T.Vector3();
+ const steersman=(dt,seen)=>{if(!HERO)return;const A=HERO.A,r=BOAT.rig,d=r?.d;if(!d||!d.visible||!seen||!A.ready){A.o.visible=false;return}
+  const sit=!!BOAT.size({kind:r.kind}).sit,g=GRIP[r.kind]||GRIP.boat,w=-BOAT.steer*(sit?.45:.95),R=sit?.27:.165,c=Math.cos(w)*R,s=Math.sin(w)*R,fast=Math.min(1,Math.abs(BOAT.v)/14);
+  r.g.updateMatrixWorld(true);d.getWorldPosition(WP);d.getWorldQuaternion(WQ);A.o.position.copy(WP).sub(world.root.position);A.o.quaternion.copy(WQ);A.o.visible=true;A.ride=true;A.sit+=((sit?1:0)-A.sit)*(dt?Math.min(1,dt*20):1);A.lean=(sit?.20:.05)+.07*fast;A.nod=-.05-.04*fast;
+  // the wheel is tipped back, so the high hand is also the far one
+  A.grab('L',HL.set(g[0]+c,g[1]+s*.8,g[2]+(sit?-s:s*.5)),14);A.grab('R',HR.set(g[0]-c,g[1]-s*.8,g[2]-(sit?-s:s*.5)),14);A.step(dt,0);if(A.shade)A.shade.visible=false;if(A.pool)A.pool.visible=false};
+ const ashore=()=>{if(!HERO||!HERO.A.ride)return;const A=HERO.A;A.ride=false;A.sit=A.lean=A.nod=0;A.was=null;A.grab('L',null);A.grab('R',null);A.o.visible=false};
+ const settle=()=>{ashore();air=null;onto=false;again=0;LEAP.w=LEAP.give=0};
  // the top of what is at x,z, or 'no' where he cannot be: something there is higher than he can step
  const topAt=(x,z)=>{const full=W.solid(x,z,p.y),h=TOPS.at(x,z,full?p.y+14:p.y+1.15,full?18:4);if(full&&h==null||h!=null&&h>p.y+STEP)return'no';return h};
  const under=(x,z,h)=>{let g=ground(x,z,p.y);if(g!=null&&WET&&g<WET.y-.12&&WET.wet(x,z))g=null;return h!=null&&(g==null||h>g+.05)?[h,1]:g!=null?[g,0]:null};
@@ -185,6 +193,7 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
     cam.position.set(p.x+x*c+z*s,p.y+(high?2.06:1.59)+up,p.z-x*s+z*c);
     cam.rotation.set(-.21-oy,yaw+ox,0,'YXZ');
   }
+  if(D===BOAT)steersman(dt,!helmView&&!aboard);
   const near=helmView?.065:aboard?.085:.4;if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}cam.updateMatrixWorld();}
   if(!seen||Math.hypot(seen.center.x-p.x,seen.center.z-p.z)>26){seen={center:{x:p.x,y:p.y,z:p.z},radius:120};shade(seen)}const m=Math.round(v*2.237);if(m!==mph)$('wmph').textContent=(mph=m)+' mph';if(D===CAR){const t=CAR.state(),c=$('wcond');if(c.textContent!==t){c.textContent=t;c.hidden=!t}}else $('wcond').hidden=true;if((since+=dt)>.12){since=0;drawMap();label();if(W.nearby)W.nearby(p,D===BOAT?99:Math.abs(v));if(D===BOAT&&++hopT%3===0){const n=v<9&&D.exit(14)?'Hop out here':'Back to shore';if($('wboat').textContent!==n)$('wboat').textContent=n}}};
  return{spring,get air(){return air},get onto(){return onto},get swim(){return dip?SW:null},seating,game:GAME,sea:SEA,idle(dt){if(!on&&CAR&&cam.position.y<420){const d=cam.getWorldDirection(Q),t=d.y<-.05?Math.min(260,cam.position.y/-d.y):60;CAR.tick(dt,{x:cam.position.x+d.x*t,y:5,z:cam.position.z+d.z*t},null)}},enter,board,hero:HERO,deli:DELI,set view(v){setView(v==='behind')},set quick(v){quick=v},get acting(){return!!act},fish:FISH,jump,bigMap,get on(){return on},get pos(){return p},get yaw(){return yaw},start,stop,spot,place,drive,car:CAR,boat:BOAT,get ride(){return D},get driving(){return driving},set auto(a){a?$('wauto').click():0},
