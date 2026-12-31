@@ -42,13 +42,11 @@
 | [T-042](.tasks/T-042.md) | Sibley Bay — he walks like a person again | intermediate | 326df0af6c41 · 2026-12-31T08:27Z · file check passed (6 files), sibley bay build passed |
 | [T-043](.tasks/T-043.md) | Sibley Bay — swimming | advanced | 72c2e71bee16 · 2026-12-31T08:40Z · file check passed (15 files), sibley bay build passed |
 | [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced | abccba1a415a · 2026-12-31T13:55Z · file check passed (9 files), sibley bay build passed |
+| [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced | 740b7090efec · 2026-12-31T13:56Z · file check passed (7 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced |  |
-| [T-045](.tasks/T-045.md) | Sibley Bay — your own character drives the boat | advanced | 740b7090efec · 2026-12-31T09:41Z · file check passed (11 files), sibley bay build passed |
+None.
 
 ## Ready
 
