@@ -10,7 +10,7 @@ const box=(x,z,m=0)=>x>EDGE[0]-m&&x<EDGE[1]+m&&z>EDGE[2]-m&&z<EDGE[3]+m;
 export const inside=(x,z)=>box(x,z)&&Math.hypot(x-RB[0],z-RB[1])>RB[2]+.4;
 export const drawn=(x,z)=>box(x,z)&&Math.hypot(x-RB[0],z-RB[1])>RB[2]-4;
 // the two grass corners south of the circle, which no other ground reached
-export const corner=(x,z)=>{if(!(z>-2474&&z<-2430&&x>1183&&x<1268))return;const e=Math.abs(x-roadX(z))-roadW(z);if(e<-.2)return;const r=Math.hypot(x-RB[0],z-RB[1]);if(r>RB[2]-.6)return mix(roadY(z)+.03,mix(5.4,5.03,smooth((r-24)/9)),smooth((e-1)/5))};
+export const corner=(x,z)=>{if(!(z>-2474&&z<-2430&&x>1183&&x<1268))return;const e=Math.abs(x-roadX(z))-roadW(z);if(e<-.2)return;const r=Math.hypot(x-RB[0],z-RB[1]);if(r>RB[2]-.6){const y=mix(roadY(z)+.03,mix(5.4,5.03,smooth((r-24)/9)),smooth((e-1)/5));return mix(y,Math.max(y,5.08+.25*smooth((-2452-z)/7)),smooth((x-1231)/6))}}; // up to the lip of the shops' ground
 // trees stay out of the lanes of the circle
 export const inLane=(x,z)=>{const r=Math.hypot(x-RB[0],z-RB[1]);return r>RB[3]&&r<RB[2]+1.2};
 const bil=(A,x,z)=>{const u=Math.min(nx-1.001,Math.max(0,(x-x0)/s)),v=Math.min(nz-1.001,Math.max(0,(z-z0)/s)),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=j*nx+i;return(A[q]*(1-a)+A[q+1]*a)*(1-b)+(A[q+nx]*(1-a)+A[q+nx+1]*a)*b};
