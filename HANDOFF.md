@@ -18,6 +18,22 @@ Nothing.
 
 ## Recently completed
 
+### T-052 Sibley Bay gun mode hits and Honey Badger game model
+
+- Status: **complete** · level: advanced · owner: codex · branch: `task/T-052`
+- Files: `scripts/billionaire-places/gun/**`, `scripts/billionaire-places/shoot.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/real/badger.glb`
+- Checks: f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T16:57Z · codex · complete**
+
+- Done: Fixed reversed map bounds and close-range actor hits, limited new reactions and effects to the shootout, added original Blender Honey Badger visual asset and hold-to-fire. 52 tests passed. All three guns registered on walking characters on desktop and phone, desktop reset, heist isolation and burst tests passed.
+- Still open: The model is a visual interpretation. Impact volumes approximate the animated silhouettes.
+- Test results: f17d0b3d116d · 2026-12-31T16:56Z · file check passed (14 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/badger.glb, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/gun/GAME.md, scripts/billionaire-places/gun/blender/badger.py, scripts/billionaire-places/gun/fx.js, scripts/billionaire-places/gun/hit.mjs, scripts/billionaire-places/gun/hit.test.mjs, scripts/billionaire-places/gun/hold.js, scripts/billionaire-places/gun/panic.js, scripts/billionaire-places/gun/sound.js, scripts/billionaire-places/shoot.js
+- Next step: Publish as requested and check live game.
+Claimed by codex.
+
 ### T-040 48th and South Washington junction and roadside trees
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-040`
@@ -48,18 +64,3 @@ Nothing.
 - Not done: feet do not tilt to a slope (the walks are level). Standing crowds were left as they are: they already breathe and shift their weight. Two bodies (p3, p5) dip a heel 6 to 7 mm into the ground for a moment in a stop or turn.
 - Tests: 38 unit tests (8 new for planted feet), build, play check at 390 wide, two walkers followed through a turn, none vanish or double.
 - For Codex: this is v126. T-038 is v125 and unreleased, so it needs v127 or higher after a sync. This work was first called T-038 on my side and never pushed under that name.
-
-### T-038 Blender On the Run interior, fountains and accessible rear hallway
-
-- Status: **complete** · level: advanced · owner: codex · branch: `task/T-038`
-- Files: `scripts/bay-shop/station.js`, `scripts/bay-shop/station.json`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/bay2/lod.js`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/interiors.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/packaging.js`, `scripts/billionaire-places/bay2/hand.js`, `scripts/bay-shop/service.js`
-- Checks: f32f2ccd23a4 · 2026-12-31T07:14Z · file check passed (14 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-31T07:15Z · codex · complete**
-
-- Done: v127 includes the completed station, working fountain and paid consumable drinks, animated doors with obstruction checks, and material and lighting changes. Merged gait v126. Verified 38 unit tests, all door transitions, checkout and drinking, menu and free water, route and build.
-- Still open: No known release blockers. Browser phone viewport, no hardware FPS measurement.
-- Test results: f32f2ccd23a4 · 2026-12-31T07:14Z · file check passed (14 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/interiors.js, scripts/bay-shop/service.js, scripts/bay-shop/station.js, scripts/bay-shop/station.json, scripts/billionaire-places/bay2/hand.js, scripts/billionaire-places/bay2/hud.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/lod.js, scripts/billionaire-places/bay2/market.js, scripts/billionaire-places/bay2/packaging.js, scripts/billionaire-places/bay2/scene.js
-- Next step: Publish PR 146 as requested and check public v127.

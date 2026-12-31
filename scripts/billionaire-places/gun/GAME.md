@@ -11,3 +11,6 @@ Made the way Seth asked for: plan first, one polished area, then waves. His answ
 **Stays true:** blood is a spray and a stain, no wounds. Nobody small is a target. Made-up guns, no real makes. Only around the imagined bay, because the streets north of it follow real homes. Unlimited ammo.
 
 **Next waves, when Seth says what he wants:** more guns, explosions, cars reacting, a wanted level.
+
+## v139
+Free roam shootout also offers an original exterior-only AAC Honey Badger game mesh. Key 4 selects it. Hold the mouse button or Fire for continuous fire. The other shortcuts stay the same. Person hits, panic, blood and fall effects are isolated to shootout and cleared on exit. The map stores both X limits before both Z limits.
