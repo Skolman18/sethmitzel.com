@@ -28,8 +28,8 @@ export function makeCrash({root,GG,at,solid}){
  const make=(n,col)=>{const k=KINDS[n],g=new T.Group(),tip=new T.Group(),U={paint:{value:new T.Color(col)},dm:{value:nil},gs:{value:new T.Vector4()},hole:{value:new T.Vector3(0,0,-1)},brake:{value:0},cabU:{value:new T.Vector4(...cabOf(k))},drv:{value:0}},m=carMat(U),mesh=new T.Mesh(body(n),m);mesh.castShadow=mesh.receiveShadow=true;tip.add(mesh);g.add(tip,under(k.s));g.userData.move=1;g.rotation.order='YXZ';const W=[];
   for(const z of[k.f,k.b])for(const s of[-1,1]){const a=new T.Group(),r=new T.Group(),w=new T.Mesh(wheelG(k),GG.mat);w.castShadow=true;a.position.set(s*k.x,k.r,z);a.scale.setScalar(k.r/.405);r.add(w);a.add(r);g.add(a);W.push({a,r,s,z,front:z<0,flat:0,bend:0,y:k.r})}
   return{n,k,col,g,tip,mesh,U,W,off:new Set(),pan:{},loose:new Set(),crush:0,hits:0,last:{},glass:[0,0,0,0],flats:0,dmg:0,pull:0,roll:0}};
- // far away, one light mesh stands in for the whole car
- const lite=(v,on)=>{if(!!v.far===on)return;if(on){if(!v.lo){v.lo=new T.Mesh(GG[v.n+'_f'],carMat(v.U));v.tip.add(v.lo)}}v.far=on;if(v.lo)v.lo.visible=on;v.mesh.visible=!on;if(v.cab)v.cab.visible=!on;for(const i in v.pan)v.pan[i].g.visible=!on;for(const w of v.W)w.a.visible=!on&&!w.off};
+ // far away, one light mesh stands in for the whole car. A model that has none stays as it is: without this only its shadow was left
+ const lite=(v,on)=>{if(!GG[v.n+'_f'])on=false;if(!!v.far===on)return;if(on){if(!v.lo){v.lo=new T.Mesh(GG[v.n+'_f'],carMat(v.U));v.tip.add(v.lo)}}v.far=on;if(v.lo)v.lo.visible=on;v.mesh.visible=!on;if(v.cab)v.cab.visible=!on;for(const i in v.pan)v.pan[i].g.visible=!on;for(const w of v.W)w.a.visible=!on&&!w.off};
  // the sheet of scratches, made the first time it is needed
  const sheet=v=>{if(v.x)return v.x;const c=document.createElement('canvas');c.width=c.height=S;v.x=c.getContext('2d');v.x.lineCap='round';v.t=new T.CanvasTexture(c);v.t.flipY=false;v.t.premultiplyAlpha=true;v.t.anisotropy=4;v.U.dm.value=v.t;return v.x};
  const to=(w,x,y,z)=>{const q=uv(w,x,y,z);return[q[0]*S,q[1]*S]};

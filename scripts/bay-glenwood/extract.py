@@ -3,16 +3,16 @@ from scipy.ndimage import gaussian_filter,maximum_filter,binary_closing,label,di
 from scipy.spatial import cKDTree
 from matplotlib.path import Path
 D=494.52
-REG=[(1236,-866),(1330,-862),(1713.3,-862),(1716.2,-1002),(1714,-1024),(1709.5,-1036),(1750,-1062),(1768,-1110),(1768,-1165),(1560,-1440),(1500,-1664),(1236,-1664)]
+REG=[(1236,-866),(1330,-862),(2011.6,-862),(2011.6,-1259),(2008.6,-1262),(2008.6,-1666),(1236,-1666)]
 pth=Path(REG)
-Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<1790)&(Q[:,1]>-1690)&(Q[:,1]<-845);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
+Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<2035)&(Q[:,1]>-1690)&(Q[:,1]<-845);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
 # --- ground, 1 m, then every 3 m
-X0,Z0,W,H=1215,-1690,575,845
+X0,Z0,W,H=1215,-1690,820,845
 g=Q[Q[:,3]==2];a=np.zeros((H,W));n=np.zeros((H,W));i=(g[:,0]-X0).astype(int);j=(g[:,1]-Z0).astype(int);np.add.at(a,(j,i),g[:,2]);np.add.at(n,(j,i),1)
 r=np.where(n>0,a/np.maximum(n,1),np.nan);ix=distance_transform_edt(n==0,return_distances=False,return_indices=True);G=gaussian_filter(r[tuple(ix)],.9)
 gnd=lambda x,z:map_coordinates(G,[np.asarray(z)-Z0-.5,np.asarray(x)-X0-.5],order=1,mode='nearest')
-S=3;nx=179;nz=271;xs=1236+S*np.arange(nx);zs=-1664+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
-bil=lambda x,z:map_coordinates(cm/100,[(np.asarray(z)+1664)/S,(np.asarray(x)-1236)/S],order=1)
+S=3;nx=260;nz=272;xs=1236+S*np.arange(nx);zs=-1667+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
+bil=lambda x,z:map_coordinates(cm/100,[(np.asarray(z)+1667)/S,(np.asarray(x)-1236)/S],order=1)
 inr=pth.contains_points(g[:,:2]);e=bil(g[inr,0],g[inr,1])-g[inr,2];print('grid vs every ground return: n',inr.sum(),'median',np.median(e).round(3),'rmse',np.sqrt((e**2).mean()).round(3),'95%',np.percentile(abs(e),95).round(3),'max',abs(e).max().round(2))
 # --- buildings
 b=Q[(Q[:,3]==6)&pth.contains_points(Q[:,:2],radius=3)];ok=np.zeros((H*2,W*2),bool);bi=((b[:,0]-X0)*2).astype(int);bj=((b[:,1]-Z0)*2).astype(int);ok[bj,bi]=1
@@ -137,7 +137,18 @@ for(jj,ii)in sorted(np.argwhere((M>2)&(maximum_filter(M,7)==M)).tolist(),key=lam
     y,x=np.ogrid[-rad:rad+1,-rad:rad+1];y1,y2,x1,x2=max(0,jj-rad),min(H*2,jj+rad+1),max(0,ii-rad),min(W*2,ii+rad+1);used[y1:y2,x1:x2]|=(y*y+x*x<=rad*rad)[y1-jj+rad:y2-jj+rad,x1-ii+rad:x2-ii+rad]
     tr.append((X0+ii/2+.25,Z0+jj/2+.25,hgt))
 tr=np.array(tr);print('trees',len(tr),np.percentile(tr[:,2],[5,25,50,75,95,100]))
-json.dump(dict(x0=1236,z0=-1664,s=S,nx=nx,nz=nz,g=base64.b64encode(cm.astype('<i2').tobytes()).decode(),b=blds,t=[[round(x,1),round(z,1),round(h,1)]for x,z,h in tr.tolist()],reg=REG),open('ext.json','w'))
+ROW=[(1741,-1362),(1735,-1380),(1744,-1408),(1761,-1434),(1783,-1451),(1810,-1455.5),(1842,-1448),(1877,-1436),(1932,-1416),(1982,-1397)]
+cv=v[:, :2];rows=[];tk=cKDTree(cv);L=0
+for a,c in zip(ROW,ROW[1:]):
+    l=np.hypot(c[0]-a[0],c[1]-a[1]);q=np.arange(-L%3.4,l,3.4)
+    for u in q:
+        x,z=a[0]+(c[0]-a[0])*u/l,a[1]+(c[1]-a[1])*u/l;near=tk.query_ball_point((x,z),3.2)
+        if near:
+            p=v[near];hq=p[:,2]-gnd(p[:,0],p[:,1]);b_=hq.argmax();h_=float(hq.max())
+            if 1<h_<7:rows.append((float(p[b_,0]),float(p[b_,1]),h_))
+print('row',len(rows),np.median([r[2] for r in rows]) if rows else 0)
+json.dump(rows,open('row.json','w'))
+json.dump(dict(x0=1236,z0=-1667,s=S,nx=nx,nz=nz,g=base64.b64encode(cm.astype('<i2').tobytes()).decode(),b=blds,t=[[round(x,1),round(z,1),round(h,1)]for x,z,h in tr.tolist()],reg=REG),open('ext.json','w'))
 np.save('G.npy',G)
 
 import os
