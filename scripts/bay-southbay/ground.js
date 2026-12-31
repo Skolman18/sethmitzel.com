@@ -26,7 +26,7 @@ let G=null;
 export function shape(road,nwTri,flat,MEADOW){
  for(const t of TURNS)t[3]=road(t[0],t[1])[1];
  G=new Float32Array(nx*nz);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s,k=j*nx+i;if(!inP(x,z,WIDE)&&off(x,z,WIDE)>8)continue;let h=raw[k];
-  if(x>770&&z<-1680){const m=inP(x,z,MEADOW)?0:off(x,z,MEADOW);if(m<25){h+=.75*(1-smooth(m/25))*(m?smooth((-1738-z)/20):1);if(!m)h=mix(Math.min(5.05,h),5.05,flat(x,z))}}
+  if(x>770&&z<-1680){const m=inP(x,z,MEADOW)?0:off(x,z,MEADOW);if(m<25){h+=.75*(1-smooth(m/25))*(m?smooth((-1738-z)/20):1);h=mix(m?h:Math.min(5.05,h),5.05,flat(x,z))}}
   if(x>1150)h=mix(5.03,h,Math.min(1,Math.max(0,(1184-x)/30)));
   if(h<.7&&x>-300&&x<690&&z>-2380&&z<-1445&&inP(x,z,LAKE))h=Math.min(h,Math.max(-1.7,.5-.2*off(x,z,LAKE)));
   const q=road(x,z);if(q)h=mix(q[1]-.09,h,smooth((q[0]-q[2]-1-(q[2]>4.9?3:0))/4.2));

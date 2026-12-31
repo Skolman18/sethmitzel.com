@@ -15,6 +15,6 @@ export function buildShore({std,M,block}){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(ix);g.computeVertexNormals();if(g.attributes.normal.getY(8)<0){for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];g.setIndex(ix);g.computeVertexNormals()}add(g,m,block(P[s][0],P[s][1]))}}
  // docks: a gangway off the sand, a cross piece at the end, posts into the lake bed
  {const by=new Map(),B=(w,h,d,x,Y,z)=>new T.BoxGeometry(w,h,d).translate(x,Y,z);for(const[x,z,a,l]of DOCKS){const g=[B(1.7,.09,l+3,0,DECK-.05,(l-3)/2),B(5,.09,1.9,0,DECK-.05,l-.95)];for(let q=1.5;q<l;q+=3)for(const e of[-.8,.8])g.push(B(.09,2.3,.09,e,DECK-1,q));for(const e of[-2.4,2.4])g.push(B(.11,2.7,.11,e,DECK-.7,l-.1));const o=mergeGeometries(g).rotateY(a*Math.PI/180).translate(x,0,z),b=block(x,z);by.has(b)?by.get(b).push(o):by.set(b,[o])}
-  const m=std('#cfccc2',{roughness:.8,name:'dock'});for(const[b,L]of by)add(mergeGeometries(L),m,b.userData.mid||b).castShadow=true}
+  const m=std('#aaa69b',{roughness:.8,name:'dock'});for(const[b,L]of by)add(mergeGeometries(L),m,b.userData.mid||b).castShadow=true}
  // the round ends of the dead-end streets
  for(const[x,z,r,h]of TURNS)add(new T.CircleGeometry(r,36).rotateX(-Math.PI/2).translate(x,h+.06,z),M.tan?std('#fff',{map:M.tan.map,roughness:1,side:2,name:'asph'}):M.road,block(x,z))}

@@ -68,3 +68,7 @@ Leaf litter on the harbor plaza (`tex/leaf-litter.webp`) — original, made in B
 Original Blender table, cabinet and stool, built for this project; procedural felt textures and original card/reel art. Dealer is a custom model using Seth's supplied multi-view reference photographs (derived projected textures only). No external assets, marks, paid tools, or raw reference sheets included. Practice chips have no value.
 
 Custom Boathouse bartender footwear, clothing, face and hair: original Blender model using Seth’s supplied four-view references; projected textures only, no source photo sheets. Real-world hoodie emblem omitted. No paid assets.
+
+## Lake neighborhood (scripts/bay-southbay)
+
+Building outlines: © OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. Heights: U.S. Geological Survey 3D Elevation Program, public domain.

@@ -18,6 +18,8 @@ import {RB,roadX,roadW,roadY as washY} from './road.js';
 const REAL=[...EA.HOMES,...NW.HOMES,...SB.HOMES],side=(x,z)=>x>=1204?EA:NW.inside(x,z)||!SB.inside(x,z)?NW:SB,tri=(x,z)=>side(x,z).tri(x,z),heightAt=(x,z)=>side(x,z).heightAt(x,z),surveyedLot=(x,z)=>side(x,z).inside(x,z);
 // a country street the Census lines left out
 D.r.push({n:'',p:[[-139,-1262,35],[-139,-1156,35],[-140,-1000,35],[-140,-866,37]]});
+// and the pieces missing from one loop
+for(const p of[[[460,-1952,66],[482,-1975,66],[505,-1999,66],[526,-2021,66]],[[504,-2058,61],[514,-2058,62]],[[421,-1964,62],[422,-1969,62]]])D.r.push({n:'Poseidon Loop',p});
 const ART=new Set(['W Burleigh Ave','E Burleigh Ave','48th Ave S','48th Ave SW','S 12th St','S Washington St']);
 const near=(P,x,z)=>{let m=1e18,b;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),X=a[0]+dx*t,Z=a[1]+dz*t,d=(X-x)**2+(Z-z)**2;if(d<m){m=d;b=[X,Z,a[2]+(c[2]-a[2])*t]}}b.push(Math.sqrt(m));return b};
 // streets, with a point every few metres and heights eased into the streets that were already built

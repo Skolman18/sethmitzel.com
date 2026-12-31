@@ -13,7 +13,7 @@ export const MEADOW=[[807,-2484],[1184,-2484],[1184,-1702],[1080,-1690],[1034,-1
 export const GLEN=[[700,-1690],[1134,-1690],[1134,-1589],[1185.4,-1589],[1185.4,-870],[700,-870]];
 // name: [half width, points]
 export const LINES={
- nina:[5.3,[[1209,-2146.2],[1078,-2146.5],[1050,-2141],[1022,-2127],[994,-2108],[961,-2082],[933,-2064],[904,-2055],[880,-2053],[813,-2053]]],
+ nina:[5.3,[[1209,-2146.2],[1078,-2146.5],[1050,-2141],[1022,-2127],[994,-2108],[961,-2082],[933,-2064],[904,-2055],[880,-2053],[813,-2053],[749,-2053]]],
  west:[5.3,[[875,-2468],[875,-2345],[872,-2322],[867,-2296],[862.5,-2268],[861,-2240],[861,-1985],[863,-1958],[870,-1937],[886,-1918],[912,-1899],[935,-1880],[947,-1868],[1004,-1801],[1048,-1750],[1058,-1740],[1068,-1734.5],[1079,-1736],[1108,-1754],[1138,-1776],[1158,-1787],[1172,-1789.5],[1209,-1788.5]]],
  leighton:[5.3,[[943,-2068],[952,-2024],[960,-2003],[971,-1987],[1003,-1957],[1037,-1926],[1060,-1899],[1080,-1880],[1102,-1854],[1124,-1822],[1134,-1800],[1141,-1778]]],
  stacy:[5.3,[[1022,-2127],[1031,-2119],[1041,-2099],[1047,-2070],[1057,-2047],[1079,-2025.5],[1102,-2004.5],[1124,-1979],[1135,-1961],[1138,-1946],[1133,-1932],[1118,-1918.5],[1099,-1906],[1071,-1887]]],
@@ -34,7 +34,7 @@ const near=(P,x,z)=>{let m=1e18,b;for(let i=1;i<P.length;i++){const a=P[i-1],c=P
 const climb=(x,y)=>x>=1184?MY+.07:x>1154?y+(MY+.07-y)*(x-1154)/30:y;export const roadY=(n,x,z)=>n==='ave48'?climb(x,AY):RURAL.includes(n)?climb(x,level(Math.min(x,1165),z)+.02):MY+.05;
 const strip48=(x,z)=>x>40&&x<1185.4&&z>=-884&&z<-856;
 // height of the ground here, or undefined outside these areas
-export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<-136||x>1186||z<-2484||z>-840||x<40&&z<-884)return;if(z<-1689&&inP(x,z,MEADOW))return flatAt(x,z)>.97?MY:undefined; // the rest of it lies as the land does (bay-southbay)
+export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<-136||x>1186||z<-2484||z>-840||x<40&&z<-884)return;if(x>744&&x<824&&Math.abs(z+2053)<9.4)return MY;if(z<-1689&&inP(x,z,MEADOW))return flatAt(x,z)>.97?MY:undefined; // the rest of it lies as the land does (bay-southbay)
  // the streets themselves. The ground beside them is the survey's (bay-northwest)
  const s=z>-884;if(!s&&!inP(x,z,WILDW))return;let h;for(const n of z>-900?['ave48']:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(q[2]<w+.7)h=Math.max(h??-9,roadY(n,q[0],q[1])+.02);else if(s&&x>1092&&q[2]<w+6)h=roadY(n,q[0],q[1])-Math.max(0,q[2]-w-.8)*.5}for(const t of TURN)if(Math.hypot(x-t[0],z-t[1])<t[2])h=Math.max(h??-9,level(t[0],t[1])+.08);return h};
 // the closest of these streets, for the ground to meet: metres to its middle, height, half its width, and the spot
