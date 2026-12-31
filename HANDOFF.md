@@ -21,7 +21,7 @@ Nothing.
 ### T-059 Sibley Bay: a separate gambling room behind the Boathouse
 
 - Status: **complete** · level: advanced · owner: claude · branch: `task/T-059`
-- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/boathouse.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/look/rooms.py`
+- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/boathouse.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/look/rooms.py`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`
 - Checks: 091f311ccd49 · 2026-12-31T20:43Z · file check passed (16 files), sibley bay build passed
 - Review: none
 
