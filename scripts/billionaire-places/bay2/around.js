@@ -99,7 +99,7 @@ export const height=(x,z)=>{const k=SB.deck(x,z);if(k)return k;const q=Math.hypo
 const NEAR=[[5,0],[-5,0],[0,5],[0,-5],[0,9],[0,-9]];
 // how low to press Google's ground so it stays under the new streets, driveways and homes
 export const field=(x,z)=>{if(NW.drawn(x,z)){let y=NW.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,NW.tri(x+a,z+b));return y-(z>-884?1.1:.5)} // under the lowest ground close by, so the photo never bridges a ditch
- if(SB.drawn(x,z)){let y=SB.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,SB.tri(x+a*1.4,z+b*1.4));return y-.6}
+ if(SB.drawn(x,z)){if(SB.drawn(x-14,z)&&SB.drawn(x+14,z)&&SB.drawn(x,z-14)&&SB.drawn(x,z+14))return -5;let y=SB.tri(x,z);for(const[a,b]of NEAR)y=Math.min(y,SB.tri(x+a*1.4,z+b*1.4));return y-.6}
  if(Math.hypot(x-RB[0],z-RB[1])<RB[2]+3)return RB[4]-.4;if(z<-2340&&z>-2456&&Math.abs(x-roadX(z))<roadW(z)+1.6)return washY(z)-.35;let r=null,m=1e9,p=null,d=null;for(const o of cell(x,z)){if(o.k===1){if(inside(o,x,z,2.4))p=o.b.h-.3}else{const q=along(o,x,z);if(!o.k){if(q[0]<o.w+(o.r.town?4.8:1.8)&&q[0]<m){m=q[0];r=q[1]-.3}}else if(q[0]<4)d=q[1]-.25}}return r??p??d??(y=>y==null?null:y-.4)(yard(x,z))};
 export const solid=(x,z)=>{for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,.35))return true;return false};
 export const roofAt=(x,z)=>{for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,2))return o.b.h+(o.b.k==='shed'?5:11);return 0};

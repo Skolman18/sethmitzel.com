@@ -53,3 +53,5 @@ export const sand=()=>0,crop=()=>0;
 export const skip=(x,z)=>tri(x,z)<.72;
 // open water, too deep to stand in
 export const wet=(x,z)=>x>-300&&x<690&&z>-2380&&z<-1445&&!nw(x,z)&&tri(x,z)<-.15&&inP(x,z,LAKE)&&!deck(x,z);
+// steep banks are darker, and low wet ground is greener and darker, so that a basin shows from the air too
+export const tone=(x,z,h,up)=>{const k=1-Math.min(.34,(1-up)*7),w=h>.9&&x>780&&z<-1700||x<290&&z<-2080?smooth((3.1-h)/1.3)*.9:0;return[k*(1-.34*w),k*(1-.17*w),k*(1-.26*w)]};
