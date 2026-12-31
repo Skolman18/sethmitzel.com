@@ -6,7 +6,14 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-060 Boathouse bartender rebuilt on the shared skeleton
+
+- Status: **active** · level: intermediate · owner: claude · branch: `task/T-060`
+- Files: `scripts/bay-boathouse/room.js`, `scripts/bay-boathouse/tests/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/look/people.js`, `scripts/billionaire-places/bay2/look/bartender.js`, `scripts/billionaire-places/bay2/look/bartender/**`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 0a20ca9e79b9 · 2026-12-31T20:52Z · file check passed (23 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
 
 ## Next actionable task
 

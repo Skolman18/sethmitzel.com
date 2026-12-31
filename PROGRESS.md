@@ -61,7 +61,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-060](.tasks/T-060.md) | Boathouse bartender rebuilt on the shared skeleton | intermediate | 0a20ca9e79b9 · 2026-12-31T20:52Z · file check passed (23 files), sibley bay build passed |
 
 ## Ready
 
