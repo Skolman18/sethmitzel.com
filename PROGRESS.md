@@ -59,7 +59,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-059](.tasks/T-059.md) | Sibley Bay: a separate gambling room behind the Boathouse | advanced |  |
 
 ## Ready
 

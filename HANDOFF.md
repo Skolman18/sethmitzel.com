@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-059 Sibley Bay: a separate gambling room behind the Boathouse
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-059`
+- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/boathouse.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-31T20:13Z · claude · active**
+
+Claimed.
 
 ## Next actionable task
 
