@@ -34,7 +34,9 @@ const BIN=new Map(),key=(x,z)=>Math.floor(x/16)*4096+Math.floor(z/16);
 for(const y of WAYS)for(const p of y.P)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const k=key(p[0]+a*16,p[1]+b*16);let S=BIN.get(k);if(!S)BIN.set(k,S=new Set());S.add(y)}
 // how far outside the closest driveway a spot is. Below 0: on it
 export const offWay=(x,z)=>{let m=99;for(const y of BIN.get(key(x,z))||[])for(const p of y.P)m=Math.min(m,Math.hypot(p[0]-x,p[1]-z)-y.w/2);return m};
-export const heightAt=(x,z)=>tri(x,z)+(offWay(x,z)<0?.05:0);
+// wide ones lie a little higher, so no bump in the lawn comes through
+export const lift=y=>y.w>7?.085:.05;
+export const heightAt=(x,z)=>{let h=0;for(const y of BIN.get(key(x,z))||[]){const l=lift(y);if(l>h)for(const p of y.P)if(Math.hypot(p[0]-x,p[1]-z)<y.w/2){h=l;break}}return tri(x,z)+h};
 // trees: x, z, height, and whether it stays green all year
 export const TREES=[];for(let i=0;i<S.t.length;i+=3)TREES.push([S.t[i]/10+1200,S.t[i+1]/10-1700,Math.abs(S.t[i+2])/10,S.t[i+2]<0]);
 // the fence along the east lane, where the modeled ground ends

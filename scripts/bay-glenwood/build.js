@@ -2,7 +2,7 @@
 // Walls, windows, doors and siding colors are made up to suit; no one has photographed the fronts for this.
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {inside,grid,tri,offWay,WAYS,HOMES,TREES,FENCE} from './ground.js';
+import {inside,grid,tri,offWay,WAYS,HOMES,TREES,FENCE,lift as liftOf} from './ground.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {cars} from '../billionaire-places/bay2/look/models.js';
 const SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
@@ -22,7 +22,7 @@ export function buildGlenwood({std,M,tint,house,block,roads,small}){
   const g=geo(v,u,ix,c);g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));mesh(g,lawn,block(x0+L[0][0]*s,z0+L[0][1]*s))}
  /* driveways, laid on the ground as it lies */
  const kinds={tar:M.road,pad:std('#cbc7bb',{roughness:1,side:2,name:'walk'}),rock:M.dry};
- for(const{kind,w,P}of WAYS){const v=[],u=[],ix=[],n=Math.max(2,Math.ceil(w/1.4)),lift=kind==='rock'?.035:kind==='pad'?.06:.05;let D=0;P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,X=-(b[1]-a[1])/l,Z=(b[0]-a[0])/l;if(i)D+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);for(let k=0;k<=n;k++){const o=(k/n-.5)*w,x=p[0]+X*o,z=p[1]+Z*o;v.push(x,tri(x,z)+lift,z);u.push(o/5,D/5);if(i&&k){const q=i*(n+1)+k;ix.push(q-n-2,q-n-1,q-1,q-1,q-n-1,q)}}});
+ for(const y of WAYS){const{kind,w,P}=y;const v=[],u=[],ix=[],n=Math.max(2,Math.ceil(w/.9)),lift=liftOf(y)+(kind==='rock'?-.012:kind==='pad'?.01:0);let D=0;P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,X=-(b[1]-a[1])/l,Z=(b[0]-a[0])/l;if(i)D+=Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]);for(let k=0;k<=n;k++){const o=(k/n-.5)*w,x=p[0]+X*o,z=p[1]+Z*o;v.push(x,tri(x,z)+lift,z);u.push(o/5,D/5);if(i&&k){const q=i*(n+1)+k;ix.push(q-n-2,q-n-1,q-1,q-1,q-n-1,q)}}});
   const g=geo(v,u,ix);g.setAttribute('normal',new T.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));for(let i=0;i<ix.length;i+=3){const[a,b,c]=[ix[i],ix[i+1],ix[i+2]].map(q=>[v[q*3],v[q*3+2]]);if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]]}g.setIndex(ix);mesh(g,kinds[kind],block(...P[P.length>>1]))}
  /* post and wire along the east lane: the ground stops there, so there is something to see that stops you */
  {const[[X,a],[,b]]=FENCE,by=new Map(),bit=(z,g)=>{const k=block(X,z);by.has(k)?by.get(k).push(g):by.set(k,[g])};let q=null;for(let z=a;z<=b;z+=4){const y=tri(X,z);bit(z,new T.BoxGeometry(.11,1.5,.11).translate(X,y+.5,z));if(q)for(const h of[.45,.8,1.15]){const g=new T.BoxGeometry(.025,.025,Math.hypot(4,y-q[1])),m=new T.Matrix4().makeRotationX(-Math.atan2(y-q[1],4));g.applyMatrix4(m).translate(X,(y+q[1])/2+h,z-2);bit(z,g)}q=[z,y]}
