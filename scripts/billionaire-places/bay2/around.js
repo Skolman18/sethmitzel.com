@@ -73,7 +73,7 @@ const OLD=ALL.filter(b=>{
 });
 // east of here there was no laser survey: the ground is measured, homes and trees stay as they were
 const LASER=2296;
-for(const b of OLD)b.gone=surveyedLot(b.x,b.z)&&b.x<LASER;
+for(const b of OLD)b.gone=surveyedLot(b.x,b.z)&&b.x<LASER&&!(b.x===1251&&b.z===-792);
 export const B=[...OLD.filter(b=>!b.gone),...REAL.flatMap(h=>h.p.map(q=>({x:q[0],z:q[1],h:h.y,ry:-q[4]*Math.PI/180,W:q[2]-.7,L:q[3]-.7,k:'real',e:.5,area:q[2]*q[3],t:0})))];
 for(const b of[...OLD,...B.filter(b=>b.k==='real')]){book=b.gone?C0:C;const c=Math.cos(b.ry),s=Math.sin(b.ry),r=Math.hypot(b.W,b.L)/2+4;push(b.x-r,b.x+r,b.z-r,b.z+r,{k:1,b,c,s});if(b.k==='home'&&b.q&&b.q.d<95&&b.q.d>b.q.r.w+b.L/2){const g=[3.2,3.1,-2.9,2.9][b.t]*b.W/13.6,x=b.x+g*c+(b.L/2-1)*s,z=b.z-g*s+(b.L/2-1)*c,n=near(b.q.r.P||[[b.q.x,b.q.z,b.q.h],[b.q.x+.1,b.q.z,b.q.h]],x,z),l=n[3]||1,o=b.q.r.w;b.dr=[[x,z,b.h+.02],[n[0]+(x-n[0])*o/l,n[1]+(z-n[1])*o/l,n[2]]];
  // Keep the driveway between the two crowns on the southeast lawn.

@@ -12,7 +12,7 @@ const inP=(x,z)=>{let r=false;for(let i=0,j=REG.length-1;i<REG.length;j=i++){con
 // but for the strip along 48th east of it, where a flat lawn ended two metres up in the air
 const band=(x,z)=>x>1251&&z>-883&&z<-862&&sink(x,z)!=null;
 const S48=-862;
-export const inside=(x,z)=>x>=(z>S48?1220:x0)&&x<x0+(nx-1)*s&&z>=z0&&z<z0+(nz-1)*s&&inP(x,z)&&(sink(x,z)==null||band(x,z));
+export const inside=(x,z)=>x>=(z>S48?1220:x0)&&x<x0+(nx-1)*s&&z>=z0&&z<z0+(nz-1)*s&&inP(x,z)&&(sink(x,z)==null||band(x,z)||z>-811);
 // road(x,z): [metres to the middle of the closest street, its height, half its width], handed in by around.js
 let G=null;
 // lot(x,z): the height of the lawns along the streets already here, for the strip east of the laser survey
