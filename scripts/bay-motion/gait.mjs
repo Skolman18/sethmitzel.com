@@ -26,6 +26,8 @@ export function advanceBody(state,dt,speed,walk,run) {
 
 // Approach the end of a promenade, transfer weight, pivot, then restart.
 // The center of the turn stays on the original path.
+// how long he takes to turn around at the end of a path
+export const PIVOT=1.25;
 export function advancePath(p,dt,stop) {
   if(p.turn>0){
     p.turn=Math.max(0,p.turn-dt);
@@ -41,7 +43,7 @@ export function advancePath(p,dt,stop) {
   if(step>=left && !stop){
     p.t=p.d>0?p.b:p.a;
     p.go=0;
-    p.turn=.72;
+    p.turn=PIVOT;
   }else p.t+=p.d*Math.min(left,step);
 }
 

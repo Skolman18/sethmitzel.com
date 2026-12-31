@@ -24,7 +24,19 @@ export function makeActor(n='p0',shirt='#33465e'){
  const arm=(s,r)=>{if(r.w<.01)return;const A=ix[s+'Arm'],F=ix[s+'ForeArm'],H=ix[s+'Hand'],G=ix[s+'FingerBase'],x=s==='Left'?1:-1;c.copy(r.p).sub(P[A]);const l1=J[F].distanceTo(J[A]),l2=J[H].distanceTo(J[F]),D=Math.min(Math.max(c.length(),.12),(l1+l2)*.985);u.copy(c).normalize();d.set(x*.45,-1,-.3);d.addScaledVector(u,-d.dot(u)).normalize();const co=Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D)));e.copy(u).multiplyScalar(l1*co).addScaledVector(d,l1*Math.sqrt(1-co*co));
   const set=(q,v0,v1)=>{a.setFromUnitVectors(v0.normalize(),v1.normalize());if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);Q[q].slerp(a,r.w)};set(A,J[F].clone().sub(J[A]),e.clone());set(F,J[H].clone().sub(J[F]),u.clone().multiplyScalar(D).sub(e));if(r.rot){for(const q of[H,G]){a.copy(r.rot);if(a.dot(Q[q])<0)a.set(-a.x,-a.y,-a.z,-a.w);Q[q].slerp(a,r.w)}return}const pt=r.dir||u;const h=J[G].clone().sub(J[H]);set(H,h.clone(),new T.Vector3(pt.x-x*.15,pt.y,pt.z));set(G,h,new T.Vector3(pt.x-x*.15,pt.y,pt.z))};
  // The captured walk decides where a foot swings. Once it lands the plant holds it still, and the knee and hip give to reach it
- const X=new T.Vector3(1,0,0),footing=(dt,v)=>{const at={x:o.position.x,z:o.position.z,yaw:o.rotation.y},len=S.walkLength+(S.runLength-S.walkLength)*S.running,moving=v>.04&&!S.limp&&S.sit<.01;let drop=0;
+ const X=new T.Vector3(1,0,0),footing=(dt,v)=>{const at={x:o.position.x,z:o.position.z,yaw:o.rotation.y},going=v>.04,moving=!S.limp&&S.sit<.01,L0=feet.L,R0=feet.R;let drop=0;
+  // moved somewhere else in one frame, or back on his feet: both feet are simply under him
+  const was=S.was,jump=was&&Math.hypot(at.x-was.x,at.z-was.z)>Math.max(.4,v*dt*2.5+.15);
+  let spin=was&&dt?Math.atan2(Math.sin(at.yaw-was.yaw),Math.cos(at.yaw-was.yaw))/dt:0;if(Math.abs(spin)>14)spin=0;S.spin=(S.spin||0)+(spin-(S.spin||0))*Math.min(1,dt*12);S.was=at;
+  if(moving&&(jump||!S.stood||!was)){S.ph=.57;for(const F of[L0,R0])F.put(at)}S.stood=moving;
+  // at rest the feet keep their ground. Once they are too far from where they belong, because he stopped in mid stride or turned, he takes
+  // small steps until they are under him again
+  const both=L0.down&&R0.down,ok=both&&L0.good(at)&&R0.good(at);
+  if(going||!moving)S.held=false;else if(S.held?!ok:ok)S.held=!S.held;
+  const hold=moving&&!going&&S.held;if(moving&&!going&&!hold)S.ph=(S.ph+dt*Math.min(2.1,1.45+.22*Math.abs(S.spin)))%1;
+  S.soft=(S.soft??1)+((going?Math.min(1,.35+v/.9):.22)-(S.soft??1))*Math.min(1,dt*8);const lead=going?0:Math.max(-.45,Math.min(.45,S.spin*.17));
+  for(const F of[L0,R0]){F.hold=hold;F.soft=S.soft;F.lead=lead}
+  const full=S.walkLength+(S.runLength-S.walkLength)*S.running,len=going?full:.05;
   for(const[k,s]of[['L','Left'],['R','Right']]){const F=feet[k],A=P[ix[s+'Foot']],H=P[ix[s+'UpLeg']],l=J[ix[s+'Leg']].distanceTo(J[ix[s+'UpLeg']])+J[ix[s+'Foot']].distanceTo(J[ix[s+'Leg']]);F.step(S.ph,[A.x,A.y,A.z],at,len,S.walkLength*.6,moving,dt);if(!F.k)continue;const t=F.go=F.go||new T.Vector3();t.set(...F.target);if(F.k<1)t.lerpVectors(A,t,F.k>.995?1:F.k);const R=l*.997,flat=Math.hypot(t.x-H.x,t.z-H.z);if(flat<R)drop=Math.max(drop,H.y-t.y-Math.sqrt(R*R-flat*flat))}
   S.drop=drop=Math.max(drop,(S.drop||0)*Math.exp(-dt*(4+4*v)));if(drop>.0005){S.hip.y-=Math.min(.12,drop);fk()}
   for(const[k,s]of[['L','Left'],['R','Right']]){const F=feet[k];if(!F.k)continue;const U=ix[s+'UpLeg'],K=ix[s+'Leg'],A=ix[s+'Foot'],G=ix[s+'ToeBase'],l1=J[K].distanceTo(J[U]),l2=J[A].distanceTo(J[K]);c.copy(F.go).sub(P[U]);const D=Math.min(c.length(),(l1+l2)*.9995);u.copy(c).normalize();d.copy(P[K]).sub(P[U]);d.z+=.04;d.addScaledVector(u,-d.dot(u)).normalize();const co=Math.max(-1,Math.min(1,(l1*l1+D*D-l2*l2)/(2*l1*D)));e.copy(u).multiplyScalar(l1*co).addScaledVector(d,l1*Math.sqrt(1-co*co));
