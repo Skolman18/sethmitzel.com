@@ -41,6 +41,7 @@
 | [T-041](.tasks/T-041.md) | Sibley Bay — clean harbor concrete, true-edged driveways, house and yard repairs | advanced | e59ae634bc96 · 2026-12-31T08:08Z · file check passed (12 files), sibley bay build passed |
 | [T-042](.tasks/T-042.md) | Sibley Bay — he walks like a person again | intermediate | 326df0af6c41 · 2026-12-31T08:27Z · file check passed (6 files), sibley bay build passed |
 | [T-043](.tasks/T-043.md) | Sibley Bay — swimming | advanced | 72c2e71bee16 · 2026-12-31T08:40Z · file check passed (15 files), sibley bay build passed |
+| [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced | abccba1a415a · 2026-12-31T13:55Z · file check passed (9 files), sibley bay build passed |
 
 ## In progress
 
