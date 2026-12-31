@@ -1,6 +1,7 @@
 import {roadX,roadW,roadY,SW,RN,RB} from './road.js';
 import {plant,leafM} from './look/plants.js';
 import {plantCotton} from '../../bay-trees/cottonwood.js';
+import {oldDraws} from '../../bay-trees/dice.mjs';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildBlocks,onBlock,blockSolid} from './blocks.js';
@@ -60,7 +61,7 @@ export function buildTrail(K,root){
  const bark=cv(128,256,(x,w,h)=>{x.fillStyle='#8a8174';x.fillRect(0,0,w,h);for(let i=0;i<420;i++){x.strokeStyle=['#5f574c','#a39a8b','#6e655a','#4b443b'][R()*4|0];x.lineWidth=rr(1,3.4);x.globalAlpha=.7;const u=R()*w,v=R()*h;x.beginPath();x.moveTo(u,v);x.lineTo(u+rr(-5,5),v+rr(12,44));x.stroke()}},1);bark.repeat.set(3,3);
  const nm=(n,m)=>(m.name=n,m),leaf=cv(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#5d5446';x.lineWidth=2;for(let i=0;i<9;i++){const a=i*.7+R();x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.cos(a)*105,128+Math.sin(a)*105);x.stroke()}for(let i=0;i<150;i++){const a=R()*7,r=Math.sqrt(R())*112;x.fillStyle=['#8c9440','#a59a3e','#75853a','#b99a35','#66782f','#9aa04c'][R()*6|0];x.beginPath();x.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,rr(4,7.5),rr(3,5),a,0,7);x.fill()}});
  // (these numbers were once drawn for the old trees: they are still drawn, so that everything after them stays in its place)
- {const n=(lv,k)=>lv>2?(2+k%2)*(4+n(2,k)):Math.ceil((lv>1?12:lv?10:15)*(small?.3:1))*6+(lv?3*(5+n(lv-1,k)):0);for(const k of[0,1,2])for(let i=n(3,k);i--;)R()}
+ for(const k of[0,1,2])for(let i=oldDraws(k,small);i--;)R();
  const spots=[[],[],[]],put=(x,z,sc)=>{const k=R()*3|0;spots[k].push([x,Y-.05,z,R()*6.3,sc]);trunks.push([x,z,sc])};
  const f=small?1.6:1,row=(z0,z1,a,b,lo,hi,s0,s1,side)=>{for(let z=z0;z>z1;z-=rr(lo,hi)*f)if(!gap(z,side,2.5)){const u=a(z),v=b(z);if(v>u)put(rr(u,v),z,rr(s0,s1))}};
  row(-1292,-1585,c(FX+.8),z=>tx(z)-2.2,9,17,.85,1.3,1190);row(-1292,-1556,z=>tx(z)+2.3,z=>rw(z)-3,14,30,.8,1.25,1190); // big ones along the fence
