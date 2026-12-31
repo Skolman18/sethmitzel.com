@@ -44,7 +44,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-044](.tasks/T-044.md) | Sibley Bay — jumping | advanced | abccba1a415a · 2026-12-31T09:41Z · file check passed (9 files), sibley bay build passed |
 
 ## Ready
 
