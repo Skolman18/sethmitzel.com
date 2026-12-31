@@ -56,6 +56,8 @@ shape(street);
 const yard=(x,z)=>surveyedLot(x,z)?tri(x,z):yard0(x,z);
 const yard0=(x,z)=>{let s=0,h=0;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<YARD(o.r)){const w=1/(q[0]*q[0]+3)**2;s+=w;h+=w*q[1]}}if(!s||built(x,z))return;
  if(x>1240&&x<1266&&z>-861.4)return Math.min(h/s,Math.max(2.8,5.14-.039*(z+861.4)));
+ // east of that driveway the bank runs down to the field instead of ending in the air
+ if(x>1255&&x<1316&&z>-861.4&&z<-840){const t=(v,a,b)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};return h/s+(3.09-h/s)*t(z,-860,-849.5)*t(x,1255,1264)}
  return h/s};
 const hash=(x,z)=>{let h=(Math.round(x)*374761393+Math.round(z)*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 // each outline becomes a home, a shed, a shop or a larger building, turned so the front faces its street
