@@ -2,7 +2,7 @@
 // low, mid, top: sky from the horizon up. warm: the band over the sunset
 export const LAMPN=12;
 export const RICH={
- afternoon:{low:[1.0,.60,.37],mid:[.135,.215,.53],top:[.042,.105,.39],warm:[1.30,.47,.11]},
+ afternoon:{low:[.86,.47,.25],mid:[.085,.205,.62],top:[.030,.095,.43],warm:[1.55,.46,.05]},
  dusk:{low:[.37,.195,.265],mid:[.088,.098,.305],top:[.021,.040,.150],warm:[1.42,.42,.15]}};
 // The sky is a picture kept on a box and renewed a side at a time, so the richer colors are laid over it where it is shown.
 // k: how much. The rest is what to add: at the horizon, in the middle, overhead, and in the band over the sunset

@@ -79,16 +79,16 @@ float bh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
    #endif
   }else radiance*=mix(1.,oc,bW);
   if(bNt>.5){float nt=bW*smoothstep(.5,1.,bNt);
-   vec3 gd=normalize(vec3(bGl.x,.16,bGl.z));float wr=dot(wn,gd)*.5+.5;irradiance+=nt*vec3(.80,.36,.24)*wr*wr*(.35+.65*oc)*1.15;
+   vec3 gd=normalize(vec3(bGl.x,.16,bGl.z));float wr=dot(wn,gd)*.5+.5;irradiance+=nt*vec3(.80,.36,.24)*wr*wr*(.35+.65*oc)*1.25+nt*vec3(.34,.31,.50)*(.55+.45*wn.y)*(.25+.75*oc)*1.15;
    vec3 vw=inverseTransformDirection(normalize(vViewPosition),viewMatrix),lamp=vec3(0.),shine=vec3(0.);float gl=1.-material.roughness;
    for(int i=0;i<${LAMPN};i++){vec3 l=bLp[i].xyz-bP;float d2=dot(l,l);if(d2>420.||bLp[i].w<=0.)continue;l*=inversesqrt(d2);
     // the head is a box open below and glazed on the sides, so little goes up
     float a=bLp[i].w*smoothstep(-.35,.25,l.y)*(1.-smoothstep(250.,420.,d2))/(d2+2.2);lamp+=a*(max(0.,dot(wn,l))*.86+.14*max(0.,dot(wn,l)*.5+.5));
     vec3 hv=normalize(l+vw);shine+=a*pow(max(0.,dot(wn,hv)),4.+90.*gl*gl)*gl*max(0.,dot(wn,l));}
-   irradiance+=nt*vec3(1.,.60,.28)*58.*lamp;reflectedLight.directSpecular+=nt*vec3(1.,.62,.31)*9.*shine;
+   irradiance+=nt*vec3(1.,.60,.28)*74.*lamp;reflectedLight.directSpecular+=nt*vec3(1.,.62,.31)*9.*shine;
    // light from the two long glass walls of the fish house, falling off with distance from the glass
    for(int k=0;k<2;k++){float zw=k==0?-686.1:-703.9,s=k==0?1.:-1.,dz=(bP.z-zw)*s;if(dz<.02||dz>24.)continue;vec3 q=vec3(clamp(bP.x,958.6,999.4),clamp(bP.y+1.,6.2,10.6),zw),l=q-bP;float d2=dot(l,l);l*=inversesqrt(d2+1e-4);
-    float a=smoothstep(0.,.9,dz)*(1.-smoothstep(12.,24.,dz))*max(0.,dot(wn,l)*.75+.25)*15./(d2+9.);irradiance+=nt*vec3(1.,.80,.56)*a*(k==0?1.35:.7);}}}`,THRU=`
+    float a=smoothstep(0.,.9,dz)*(1.-smoothstep(12.,24.,dz))*max(0.,dot(wn,l)*.75+.25)*46./(d2+14.);irradiance+=nt*vec3(1.,.80,.56)*a*(k==0?1.35:.7);}}}`,THRU=`
  #ifdef CLOTH
  #if NUM_DIR_LIGHTS>0
  if(bW>.01&&bP.y>${f(BOX.ground+1.9)})totalEmissiveRadiance+=bW*diffuseColor.rgb*directionalLights[0].color*.3183*.55*max(0.,-dot(normal,directionalLights[0].direction));
