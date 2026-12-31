@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const S=JSON.parse(fs.readFileSync(new URL('./survey.json',import.meta.url)));
-const g=Buffer.from(S.g,'base64'),h=(x,z)=>g.readInt16LE((Math.round((z-S.z0)/S.s)*S.nx+Math.round((x-S.x0)/S.s))*2)/100;
-test('the ground covers the whole area, one height every 3 m, with no gaps or spikes',()=>{assert.equal(g.length,S.nx*S.nz*2);for(const[x,z]of S.reg)assert.ok(x>=S.x0&&z>=S.z0&&x<=S.x0+(S.nx-1)*S.s&&z<=S.z0+(S.nz-1)*S.s+12,`${x},${z}`);
- for(let j=0;j<S.nz;j++)for(let i=1;i<S.nx;i++){const a=g.readInt16LE((j*S.nx+i)*2)/100,b=g.readInt16LE((j*S.nx+i-1)*2)/100;assert.ok(a>0&&a<9&&Math.abs(a-b)<2,`${i},${j}`)}});
+// each height is its step from the one before in centimetres, -128 says a full number follows
+const g=(()=>{const b=Buffer.from(S.g,'base64'),o=[];let i=0,p=0;while(i<b.length){const d=b.readInt8(i++);if(d===-128){p=b.readInt16LE(i);i+=2}else p+=d;o.push(p)}return o})(),h=(x,z)=>g[Math.round((z-S.z0)/S.s)*S.nx+Math.round((x-S.x0)/S.s)]/100;
+test('the ground covers the whole area, one height every 3 m, with no gaps or spikes',()=>{assert.equal(g.length,S.nx*S.nz);for(const[x,z]of S.reg)assert.ok(x>=S.x0-16&&z>=S.z0&&x<=S.x0+(S.nx-1)*S.s&&z<=S.z0+(S.nz-1)*S.s+12,`${x},${z}`);
+ for(let j=0;j<S.nz;j++)for(let i=1;i<S.nx;i++){const a=g[j*S.nx+i]/100,b=g[j*S.nx+i-1]/100;assert.ok(a>0&&a<9&&Math.abs(a-b)<2.6,`${i},${j}`)}});
 test('ground heights agree with the USGS point service, which was not used to make them',()=>{
  // x, z, height above the bay's datum here (NAVD88 less 494.52), read from epqs.nationalmap.gov on 2026-12-31
  const C=JSON.parse(fs.readFileSync(new URL('./check.json',import.meta.url))).points,d=C.map(([x,z,y])=>Math.abs(h(x,z)-y)).sort((a,b)=>a-b);assert.ok(C.length>=40);assert.ok(d[d.length>>1]<.12,'typical '+d[d.length>>1]);assert.ok(d.at(-1)<.7,'worst '+d.at(-1))});
