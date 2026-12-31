@@ -8,14 +8,15 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ### T-011 Sibley Bay: smooth car bodies, and the film look across the harbor
 
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-011`
-- Files: `scripts/billionaire-places/**`, `billionaire-list/bay2/**`
+- Status: **paused** · level: advanced · owner: claude · branch: `task/T-011`
+- Files: `scripts/billionaire-places/bay2/look/**`, `scripts/bay-vehicles/**`, `scripts/billionaire-places/cockpit.js`, `billionaire-list/bay2/real/models.bin`, `billionaire-list/bay2/real/pilot05.bin`
 - Checks: not run on this work yet
 - Review: none
 
-**Last entry: 2026-12-28T21:40Z · claude · active**
+**Last entry: 2026-12-31T19:26Z · codex · paused (Seth-authorized lock coordination)**
 
-Claimed.
+- This branch had only the task claim and progress records; no source changes. Preserve the branch and Claude as owner. Narrow the reservation to actual vehicle and harbor-graphics source areas so independent Boathouse work can be claimed.
+- On resuming, Claude must sync from main, expand the files line to any additional needed paths and check status for overlapping tasks before editing. No feature marked complete.
 
 ## Next actionable task
 
