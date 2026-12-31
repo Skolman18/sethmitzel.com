@@ -20,14 +20,14 @@ export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x
 export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
 export const buildNorth=o=>{buildStreet(o);buildTown(o);return buildArea({...NB,id:3},o)};
 export const buildSouthbay=o=>{buildShore(o);return buildArea({...SB,id:2},o)};
-function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone},{std,M,tint,house,block,roads,small}){
+function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone,tame},{std,M,tint,house,block,roads,small}){
  const mesh=(g,m,par)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;par.add(o);return o},geo=(v,u,ix,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};
  /* ground */
  const{x0,z0,s,nx,nz,G}=grid(),IN=new Uint8Array((nx-1)*(nz-1)),N=nx-1;for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)IN[j*N+i]=drawn(x0+(i+.5)*s,z0+(j+.5)*s)?1:0;
  // litter under the trees
  const shade=new Float32Array(nx*nz);for(const[x,z,h]of TREES){const r=3+h*.32,a=(x-x0)/s,b=(z-z0)/s,q=Math.ceil(r/s);for(let j=Math.max(0,Math.floor(b)-q);j<=Math.min(nz-1,b+q+1);j++)for(let i=Math.max(0,Math.floor(a)-q);i<=Math.min(nx-1,a+q+1);i++)shade[j*nx+i]+=Math.max(0,1-Math.hypot(i-a,j-b)*s/r)*.62}
  // mown and green by the homes and streets, drier toward the open pasture, and never one even color
- const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=cloud(x,z,74),f=cloud(x+900,z,13),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)}
+ const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=cloud(x,z,74),f=cloud(x+900,z,13),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)*(1-(tame?tame(x,z):0))}
  setField(id,(x,z)=>dry[Math.min(nz-1,Math.max(0,Math.round((z-z0)/s)))*nx+Math.min(nx-1,Math.max(0,Math.round((x-x0)/s)))],roads);
  const A=140,cells=new Map();for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)if(IN[j*N+i]){const k=Math.floor((x0+i*s)/A)+','+Math.floor((z0+j*s)/A);cells.has(k)?cells.get(k).push([i,j]):cells.set(k,[[i,j]])}
  const lawn=std('#fff',{map:M.green.map,roughness:1,side:2,vertexColors:true,name:'grass'});
