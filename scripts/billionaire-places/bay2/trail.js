@@ -1,5 +1,7 @@
 import {roadX,roadW,roadY,SW,RN,RB} from './road.js';
-import {plant,leafM,thin} from './look/plants.js';
+import {plant,leafM} from './look/plants.js';
+import {plantCotton} from '../../bay-trees/cottonwood.js';
+import {oldDraws} from '../../bay-trees/dice.mjs';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildBlocks,onBlock,blockSolid} from './blocks.js';
@@ -58,14 +60,17 @@ export function buildTrail(K,root){
  const V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0),limb=(a,b,r0,r1,n)=>{const d=b.clone().sub(a),g=new T.CylinderGeometry(r1,r0,d.length(),n,1,true);{const U=g.attributes.uv,q=Math.max(.55,Math.round(5.7*r0)*1.1);for(let i=0;i<U.count;i++)U.setXY(i,U.getX(i)*q,U.getY(i)*d.length());}g.applyMatrix4(new T.Matrix4().compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(UP,d.normalize()),V(1,1,1)));return g};
  const bark=cv(128,256,(x,w,h)=>{x.fillStyle='#8a8174';x.fillRect(0,0,w,h);for(let i=0;i<420;i++){x.strokeStyle=['#5f574c','#a39a8b','#6e655a','#4b443b'][R()*4|0];x.lineWidth=rr(1,3.4);x.globalAlpha=.7;const u=R()*w,v=R()*h;x.beginPath();x.moveTo(u,v);x.lineTo(u+rr(-5,5),v+rr(12,44));x.stroke()}},1);bark.repeat.set(3,3);
  const nm=(n,m)=>(m.name=n,m),leaf=cv(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#5d5446';x.lineWidth=2;for(let i=0;i<9;i++){const a=i*.7+R();x.beginPath();x.moveTo(128,128);x.lineTo(128+Math.cos(a)*105,128+Math.sin(a)*105);x.stroke()}for(let i=0;i<150;i++){const a=R()*7,r=Math.sqrt(R())*112;x.fillStyle=['#8c9440','#a59a3e','#75853a','#b99a35','#66782f','#9aa04c'][R()*6|0];x.beginPath();x.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,rr(4,7.5),rr(3,5),a,0,7);x.fill()}});
- const wood=nm('bark',std('#c9c0b0',{map:bark,roughness:1})),lm=leafM,big=[0,1,2].map(k=>{const W=[],L=[],grow=(a,d,len,r,lv)=>{const b=a.clone().addScaledVector(d,len);W.push(limb(a,b,r,r*.72,lv>2?8:lv>1?5:4));if(lv<=2)for(let i=0;i<(lv>1?12:lv?10:15)*(small?.3:1);i++){const w=rr(.8,1.25),q=new T.PlaneGeometry(w,w),U=q.attributes.uv;for(let j=0;j<4;j++)U.setXY(j,.504+U.getX(j)*.492,.504+U.getY(j)*.492);q.rotateX(R()*3);q.rotateY(R()*6);{const f=lv>1?1.5:.9;q.translate(b.x+rr(-f,f),b.y+rr(-f*1.2,f*.7),b.z+rr(-f,f))};L.push(q)}if(!lv)return;const n=lv>2?2+(k%2):3;for(let i=0;i<n;i++){const t=i*6.283/n+R()*1.4,sp=lv>2?rr(.28,.6):rr(.5,1),e=d.clone().add(V(Math.cos(t)*sp,lv>2?.35:rr(-.05,.35),Math.sin(t)*sp)).normalize();grow(b.clone().addScaledVector(d,-rr(0,len*.2)),e,len*rr(.58,.8),r*(lv>2?.62:.5),lv-1)}};grow(V(0,-.4,0),V([.12,-.2,.05][k],1,[.05,.08,-.16][k]).normalize(),[6.2,7.2,5.2][k],[.44,.5,.38][k],3);const lg=mergeGeometries(L),P=lg.attributes.position,N=lg.attributes.normal,cl=new Float32Array(P.count*3);lg.computeBoundingBox();const bc=lg.boundingBox.getCenter(new T.Vector3()),bs=lg.boundingBox.getSize(new T.Vector3());for(let i=0;i<P.count;i++){const a=new T.Vector3().fromBufferAttribute(P,i).sub(bc).divide(bs).multiplyScalar(2);cl.fill((.62+.4*Math.min(1,a.length()))*(1+.14*a.y),i*3,i*3+3);a.y+=.45;a.normalize();N.setXYZ(i,a.x,a.y,a.z)}lg.setAttribute('color',new T.BufferAttribute(cl,3));lg.userData.lo=thin(lg,6,2.2);return[mergeGeometries(W),lg]});
+ // (these numbers were once drawn for the old trees: they are still drawn, so that everything after them stays in its place)
+ for(const k of[0,1,2])for(let i=oldDraws(k,small);i--;)R();
  const spots=[[],[],[]],put=(x,z,sc)=>{const k=R()*3|0;spots[k].push([x,Y-.05,z,R()*6.3,sc]);trunks.push([x,z,sc])};
  const f=small?1.6:1,row=(z0,z1,a,b,lo,hi,s0,s1,side)=>{for(let z=z0;z>z1;z-=rr(lo,hi)*f)if(!gap(z,side,2.5)){const u=a(z),v=b(z);if(v>u)put(rr(u,v),z,rr(s0,s1))}};
  row(-1292,-1585,c(FX+.8),z=>tx(z)-2.2,9,17,.85,1.3,1190);row(-1292,-1556,z=>tx(z)+2.3,z=>rw(z)-3,14,30,.8,1.25,1190); // big ones along the fence
  row(-886,-1288,c(1186),z=>tx(z)-3.6,4,8,.7,1.25,1190);row(-890,-1288,z=>tx(z)+3,z=>rw(z)-3.6,45,90,.6,.9,1190); // the woods
  row(-888,-1530,c(1225.5),c(1235.5),4,8,.65,1.2,1230);row(-1550,-1655,c(1225),c(1235),14,30,.6,1,1230);
  row(-1560,-1640,c(1184.5),c(1188),22,40,.6,.9,1190);
- spots.forEach((L,k)=>{L.forEach(a=>a[7]=['#ffffff','#d8f0c0','#c8e6b0','#fff0c0','#e8ffd8','#ffe2a0'][R()*6|0]);inst(big[k][0],wood,L.map(a=>a.slice(0,7)));inst(big[k][1],lm,L)});
+ // bare ground around them, but not over the path, the road or the walk
+ const wild=(x,z)=>Math.max(0,Math.min(1,(Math.abs(x-tx(z))-1.45)/.5,x<roadX(z)?(rw(z)-x-.3)/.5:(x-re(z)-.3)/.5));
+ {const L=[];spots.forEach(q=>q.forEach(a=>{R();L.push([a[0],a[1],a[2],a[3],a[4]*.72])}));plantCotton(L,G,leafM,wild)}
  let brushG,SHOW;
  // brush under the trees
  {const q=[];for(let i=0;i<16;i++){const p=new T.PlaneGeometry(rr(1.1,1.8),rr(1.1,1.8)),a=R()*6.3,h=R();p.rotateX(rr(-.6,.6));p.rotateY(R()*6);p.translate(Math.cos(a)*(1.3-h*.7),.5+h*1.7,Math.sin(a)*(1.3-h*.7));q.push(p)}const g=brushG=mergeGeometries(q),L=[],cl=['#a8d088','#c8e0a0','#90b878','#e8dc98','#b0c890'];const add=(x0,x1,z0,z1,n)=>{for(let i=0;i<n/f;i++){const z=rr(z0,z1),x=rr(x0,x1);if(!gap(z,x<1211?1190:1230,2.5))L.push([x,Y-.1,z,R()*6,rr(.6,1.3),0,0,cl[R()*5|0]])}};add(1185.4,1193.8,-1286,-886,340);add(1227,1236,-1528,-886,300);add(1227,1235,-1655,-1550,10);plant('shrub',L.map(a=>[a[0],a[1],a[2],a[3],a[4]*1.25]),G)}
@@ -95,10 +100,10 @@ export function buildTrail(K,root){
   const T1=[];for(let z=-2425;z<-2234;z+=9.4)if(Math.abs(z+2342)>5)T1.push([1183.6+rr(-.4,.4),Y,z,R()*6,rr(.26,.36),0,0,['#ffd0a0','#ffffff','#e0a890','#d8f0c0'][R()*4|0]]);plant('ash',T1.map(a=>[a[0],a[1],a[2],a[3],a[4]*2.2]),G)}
  // concrete at the crossings, a walk line across each side street
  {const g=[],l=[],yb=[],P=(x,z,w,d,y)=>new T.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,y,z);for(const[z,w,,h]of SIDE)if(w&&h>3){for(const d of[-1,1]){const q=z+d*(h+1.7);g.push(P(tx(q),q,2.9,3.4,Y+.075));if(h>5)yb.push(P(tx(z+d*(h+.4)),z+d*(h+.4),2.5,.6,Y+.09))}if(h>5)for(const d of[-1.5,1.5])l.push(P(tx(z)+d,z,.14,h*1.9,Y+.095))}mesh(mergeGeometries(g),std('#c6c2b6',{roughness:1}));mesh(mergeGeometries(l),wh);mesh(mergeGeometries(yb),ye)}
- buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,wood,lm,big,spruce,brush:brushG,G});
+ buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,spruce,brush:brushG,G});
  // signs
  {const post=[],sg=(x,z,ry,y,w,h,draw,W=256,HH=128)=>{const t=cv(W,HH,draw),o=mesh(new T.PlaneGeometry(w,h),std('#fff',{map:t,alphaTest:.5,roughness:.7}),G,1);o.position.set(x,Y+y,z);o.rotation.y=ry;const bk=h<.4?mesh(new T.PlaneGeometry(w,h).rotateY(Math.PI),o.material,o):mesh(w===h?new T.CircleGeometry(w*.49,8,.3927).rotateY(Math.PI):new T.PlaneGeometry(w,h).rotateY(Math.PI),std('#9ba0a3',{roughness:.6,metalness:.3}),o);bk.position.z=-.012;if(!post.some(p=>p[0]===x&&p[1]===z))post.push([x,z,y+h/2])},txt=(bg,fg,L,f=54)=>(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${f}px Arial`;L.forEach((s,i)=>x.fillText(s,w/2,h*(i+.5)/L.length+3))},stop=(x,w)=>{x.clearRect(0,0,w,w);for(const[r,c]of[[.5,'#f4f3ee'],[.46,'#b3262d']]){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++)x.lineTo(w/2+Math.cos(i*.7854+.3927)*w*r,w/2+Math.sin(i*.7854+.3927)*w*r);x.fill()}x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)};
-  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush:brushG,small,sg,txt,stop,G});SHOW=buildAround({K:K.K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G});later.forEach(f=>f());
+  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,spruce,brush:brushG,small,sg,txt,stop,G});SHOW=buildAround({K:K.K,std,mesh,M,R,rr,small,sg,txt,inst,G});later.forEach(f=>f());
   sg(1202.6,-1796.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,1.7,.62,.6,txt('#f4f3ee','#222',['NO MOTOR','VEHICLES'],46),256,240);
   sg(1221.9,-985,0,2.1,.62,.78,txt('#f4f3ee','#222',['SPEED','LIMIT','40'],54),200,250);
   mesh(mergeGeometries(post.map(([x,z,h])=>new T.BoxGeometry(.06,h,.05).translate(x,Y+h/2,z-.04))),std('#8b8f92',{roughness:.6,metalness:.4}),G,1);

@@ -12,7 +12,7 @@ import {makeBlock} from './block.js';
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
  asph:['asph',1.7,{col:'#a39a87',n:.3,r:.95,mac:.4,ck:.3,soft:.4}],road:['asph',1.9,{col:'#78746a',soft:.6,n:.4,r:.95,mac:.55,ck:.62}],path:['asph',1.7,{col:'#807b72',soft:.5,n:.35,r:.95,mac:.5,ck:.35}],lot:['asph',1.7,{col:'#757069',soft:.45,n:.35,r:.95,mac:.5,ck:.3}],
  paint:['asph',1.7,{soft:.55,n:.3,r:.8,mac:.5,ck:.4}],walk:['walk',3,{col:'#b3ad9c',n:.7,r:.92,mac:.35,uv:1}],curb:['conc',3,{col:'#bab4a6',n:.6,r:.92,mac:.5}],drive:['walk',3,{col:'#b2ac9c',n:.6,r:.9,mac:.35,uv:1}],slab:['conc',3,{col:'#c4beb1',n:.6,r:.92,mac:.5}],
- siding:['siding',2,{n:.9,r:.62}],shingle:['shingle',2.4,{n:.9,r:.95}],bark:['bark',1.1,{col:'own',n:1.1,r:1,uv:1}],barn:['siding',2.6,{n:.8,r:.7}],log:['cedar',2.6,{n:1.2,r:.85}],rail:['cedar',1.8,{n:.8,r:.95}],rock:['conc',2.2,{n:1.3,r:.95,mac:.8}],ledge:['stone',1.6,{col:'own',n:1.2,r:.95}],
+ siding:['siding',2,{n:.9,r:.62}],shingle:['shingle',2.4,{n:.9,r:.95}],bark:['bark',1.1,{col:'own',n:1.1,r:1,uv:1}],barn:['siding',2.6,{n:.8,r:.7}],log:['cedar',2.6,{n:1.2,r:.85}],rail:['cedar',1.8,{n:.8,r:.95}],cotbark:['cotbark',1.6,{col:'own',n:1.15,r:1,uv:1}],rock:['conc',2.2,{n:1.3,r:.95,mac:.8}],ledge:['stone',1.6,{col:'own',n:1.2,r:.95}],
  // the shared kit's own materials
  red:['brick',2,{col:'own',n:1,r:.9}],dkbrick:['brick',2,{col:'#5b3d36',n:1,r:.9}],tan:['brick',2,{col:'#a58b70',n:1,r:.9}],cream:['brick',2,{col:'#cbbda4',n:1,r:.9}],stone:['stone',1.8,{col:'#aba08d',n:1.1,r:.95}],swall:['stone',2,{col:'#94866f',n:1.1,r:.95}],
  wood:['cedar',1.8,{col:'#7b5a43',n:.8,r:.7}],conc:['conc',3,{n:.6,r:.92,mac:.3}],conc2:['conc',3,{n:.6,r:.92,mac:.4}],roof:['shingle',2.4,{n:.8,r:.95,mac:.25}],lawn:['grass',3,{col:'own',n:.6,r:1,mac:1}],hedge:['grass',1.1,{col:'#4d6330',n:1.6,r:1,mac:.6}],white:['siding',3,{n:.35,r:.6}],dockc:['conc',3,{n:.6,r:.9,mac:.3}]};
@@ -20,7 +20,7 @@ const NZ=`uniform sampler2D nz;varying vec2 vM;`,lin=c=>new T.Color(c),ONE=T.Sha
 export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  const L={},BK=makeBlock({r,sc,world}),base='real/tex/',A=Math.min(phone?4:12,r.capabilities.getMaxAnisotropy()),tx={},u0={};
  const get=(n,srgb,wrap=1)=>tx[n]||(tx[n]=fetchPic(base+n+'.webp').then(im=>{const t=new T.Texture(im);t.needsUpdate=true;if(srgb)t.colorSpace=T.SRGBColorSpace;if(wrap)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=A;return t}));
- const time={value:0};
+ const time={value:0},calm=matchMedia('(prefers-reduced-motion:reduce)'),wind={value:calm.matches?0:1};calm.addEventListener?.('change',()=>wind.value=calm.matches?0:1);
  // map a texture at true size on any flat-sided shape, however it is turned or stretched
  const metres=(s,uv)=>s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vM;uniform float tile;').replace('#include <uv_vertex>',`#include <uv_vertex>
  {${uv?'vM=uv;':`vec3 q=vec3(1.);
@@ -38,8 +38,8 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
   vNormalMapUv=vM/tile;
  #endif
  }`);
- const skin=async m=>{const d=S[m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz,rS,rW]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise'),get('road-stone'),get('road-wear')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|paint)$/.test(m.name),k=new T.Vector3(...MEAN[n].map(v=>own?1:1/v));
-  m.map=c;m.normalMap=nm;m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{roadS:{value:rS},roadW:{value:rW},tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
+ const skin=async m=>{const d=S[m.userData.skin||m.name];if(!d||m.userData.sk)return;m.userData.sk=1;const[n,tile,o]=d,[c,nm,nz,rS,rW]=await Promise.all([get(n+'_c',1),get(n+'_n'),get('noise'),get('road-stone'),get('road-wear')]),own=o.col==='own',up=/^(grass|dry|bank|asph|road|path|lot|walk|curb|drive|slab|paint)$/.test(m.name),k=new T.Vector3(...(MEAN[n]||[1,1,1]).map(v=>own?1:1/v));
+  m.map=c;m.normalMap=nm;if(m.userData.relief){const h=await get(n+'_h');h.repeat.setScalar(1/tile);m.displacementMap=h}m.normalScale.setScalar(o.n||1);m.roughness=o.r??m.roughness;if(o.col)m.color.set(own?'#fff':o.col);m.flatShading=false;m.onBeforeCompile=s=>{Object.assign(s.uniforms,{roadS:{value:rS},roadW:{value:rW},tile:{value:tile},tK:{value:k},nz:{value:nz},mc:{value:new T.Vector3(o.mac||0,o.ck||0,o.soft??1)}});metres(s,o.uv);
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+NZ+'uniform vec3 tK,mc;').replace('#include <map_fragment>',`#include <map_fragment>
  {vec3 k=sampledDiffuseColor.rgb*tK;diffuseColor.rgb*=mix(vec3(1.),k,mc.z)/max(sampledDiffuseColor.rgb,vec3(.0001));}if(mc.x>0.){float a=texture2D(nz,vM/47.).r,b=texture2D(nz,vM/9.+.31).g;diffuseColor.rgb*=mix(1.,(.62+.76*a)*(.78+.44*b),mc.x);if(mc.y>0.){float k=texture2D(nz,vM/12.).b;diffuseColor.rgb*=1.-mc.y*k;}}`);if(m.name==='siding')s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  diffuseColor.rgb*=mix(1.75,1.,smoothstep(.03,.5,dot(diffuseColor.rgb,vec3(.3,.6,.1))));`);finishSkin(s,m.name);if(up)s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',ONE)};
@@ -138,15 +138,24 @@ export function makeLook({r,sc,cam,sun,dl,hemi,sky,land,world,phone}){
  vec2 pebble=vec2(0.);float shoreK=beachMask(vGw.xz);diffuseColor.rgb=mix(gravel(vGw.xz,vGw.y-ry-.08,sW,(1.-shoreK)*(1.-smoothstep(10.,40.,distance(vGw,cameraPosition))),pebble),diffuseColor.rgb*mix(vec3(1.),vec3(.50,.47,.43),sW),shoreK);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,mix(.66,.28,shoreK),sW);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  normal=normalize(normal+(viewMatrix*vec4(sG(vGw.xz,sF*(1.-sW*.8)),0.)).xyz*mix(.5,1.2,shoreK)+(viewMatrix*vec4(pebble.x,0.,pebble.y,0.)).xyz*(.85-.35*sW));`)};m.customProgramCacheKey=()=>maps?'sand03-gravel':'sand-gravel';m.needsUpdate=true};
  // leaves: lit as one soft crown, not a pile of cards
- const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.sd={value:sun};
-   s.vertexShader='varying float bayCrown; uniform float time;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ const leaf=async m=>{if(m.userData.sk)return;m.userData.sk=1;const t=await get('leaf2_c',1,0);Object.assign(m,{map:t,alphaTest:.38,side:2,roughness:1,alphaToCoverage:!phone,visible:true,envMapIntensity:.8});m.onBeforeCompile=s=>{s.uniforms.time=time;s.uniforms.wind=wind;s.uniforms.sd={value:sun};
+   s.vertexShader='varying float bayCrown; uniform float time,wind;varying float vCot;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  ${leafTone}
  #ifdef USE_INSTANCING
-  {float h=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;transformed.xz+=vec2(sin(time*1.3+h+position.y),cos(time*1.1+h+position.x*2.))*.012*max(0.,position.y);}
+  {float h=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;vCot=step(.5,uv.x)*step(.5,uv.y);
+   if(vCot<.5)transformed.xz+=vec2(sin(time*1.3+h+position.y),cos(time*1.1+h+position.x*2.))*.012*wind*max(0.,position.y);
+   // cottonwoods: a slow gust crosses the crown, and each spray trembles on its own twig. The wood stands still
+   else{float g=.5+.5*sin(time*.45+h*.35+position.x*.12),k=smoothstep(4.,15.,position.y)*wind,b=dot(floor(position.xz*1.7),vec2(1.7,2.9));vec2 e=uv*2.-1.5;
+    transformed.xz+=vec2(sin(time*1.1+h+position.y*.3),cos(time*.9+h+position.x*.4))*.05*k*(.35+g);
+    transformed.y+=(e.x*sin(time*4.3+b)+e.y*cos(time*5.1+b))*.09*k*(.25+g);}
+  }
+ #else
+  vCot=0.;
  #endif`);
-   s.fragmentShader='#define CLEAN\nvarying float bayCrown;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>',ONE).replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='#define CLEAN\nvarying float bayCrown,vCot;\n'+s.fragmentShader.replace('#include <normal_fragment_begin>',ONE).replace('#include <color_fragment>',`#include <color_fragment>
  // midsummer green: no yellow or brown left in the leaves
- diffuseColor.r=min(diffuseColor.r,diffuseColor.g*.74);diffuseColor.b=min(diffuseColor.b,diffuseColor.g*.5);
+ // except the few gold ones a cottonwood always carries
+ diffuseColor.r=min(diffuseColor.r,diffuseColor.g*mix(.74,1.35,vCot));diffuseColor.b=min(diffuseColor.b,diffuseColor.g*mix(.5,.8,vCot));
  diffuseColor.rgb*=mix(vec3(.82,.91,1.07),vec3(1.16,1.08,.92),bayCrown);`)};m.customProgramCacheKey=()=>'leaf';m.needsUpdate=true};
  const ROOM=`vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition);vec2 a=dFdx(vM),b=dFdy(vM);float dt=a.x*b.y-a.y*b.x;if(abs(dt)>1e-9){vec3 TT=normalize((X*b.y-Y*a.y)/dt),BB=normalize((Y*a.x-X*b.x)/dt),NN=cross(TT,BB),V=normalize(-vViewPosition);if(dot(NN,V)>0.)NN=-NN;vec3 rd=vec3(dot(V,TT),dot(V,BB),0.);rd.z=abs(dot(V,NN));
    vec3 S=vec3(4.2,2.7,4.+1.5*h);vec2 cell=floor(vM/S.xy);vec3 p0=vec3(fract(vM/S.xy)*S.xy,0.),tm=(max(sign(rd),0.)*S-p0)/(abs(rd)+1e-5)*sign(rd+1e-6);float tz=S.z/max(rd.z,.02),t0=min(min(abs(tm.x),abs(tm.y)),tz);vec3 H=p0+rd*t0;vec3 wall=mix(vec3(.62,.58,.52),vec3(.44,.50,.52),h),k;
@@ -171,7 +180,7 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  if(isG)totalEmissiveRadiance+=room*(1.-pow(1.-abs(dot(normal,normalize(vViewPosition))),3.))*mix(1.-smoothstep(60.,160.,length(vViewPosition)),1.,nk);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=isG?.04:isM?.35:isS?.95:abs(vT-4.)<.3?.92:roughness;').replace('#include <metalnessmap_fragment>','float metalnessFactor=isG?.55:isM?.7:0.;').replace('#include <normal_fragment_maps>',`if(isS){
  #include <normal_fragment_maps>
  }else if(isG)normal=normalize(normal+.012*vec3(sin(vM.x*3.+vO.y),sin(vM.y*2.6+vO.x),0.));`)};m.customProgramCacheKey=()=>'det';m.needsUpdate=true};
- L.dress=()=>{const J=[],seen=new Set();for(const mats of world.mats||[])for(const k in mats)if(!mats[k].name)mats[k].name=k;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(seen.has(m))continue;seen.add(m);const n=m.name;BK.cloth(m);if(n==='ground')J.push(ground(m));else if(n==='leaf')J.push(leaf(m));else if(n==='sand'||n==='shore')J.push(sandy(m));else if(n==='detail')J.push(detail(m));else if(S[n])J.push(skin(m));if(n==='glass')pane(m);if(/^glass/.test(n)){m.envMapIntensity=1.25;m.roughness=.05}}});return Promise.all(J)};
+ L.dress=()=>{const J=[],seen=new Set();for(const mats of world.mats||[])for(const k in mats)if(!mats[k].name)mats[k].name=k;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(seen.has(m))continue;seen.add(m);const n=m.name;BK.cloth(m);if(n==='ground')J.push(ground(m));else if(n==='leaf')J.push(leaf(m));else if(n==='cotfloor')J.push(Promise.all([get('cotfloor_c',1),get('cotfloor_n')]).then(([c,b])=>{m.map=c;m.normalMap=b;m.needsUpdate=true}));else if(n==='sand'||n==='shore')J.push(sandy(m));else if(n==='detail')J.push(detail(m));else if(S[n])J.push(skin(m));if(n==='glass')pane(m);if(/^glass/.test(n)){m.envMapIntensity=1.25;m.roughness=.05}}});return Promise.all(J)};
 
  /* sky */
  aimSun(sun);

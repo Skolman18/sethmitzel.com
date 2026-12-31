@@ -34,6 +34,7 @@
 | [T-033](.tasks/T-033.md) | Sibley Bay prompts sit on the exact thing they act on | advanced | 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed |
 | [T-034](.tasks/T-034.md) | Sibley Bay prompts favor the nearest thing ahead | intermediate | ce0a41cff2de · 2026-12-31T04:13Z · file check passed (4 files), sibley bay build passed |
 | [T-035](.tasks/T-035.md) | Sibley Bay close the bank gap by the west footbridge | intermediate | 99d35efbb89d · 2026-12-31T04:27Z · file check passed (4 files), sibley bay build passed |
+| [T-037](.tasks/T-037.md) | Sibley Bay old cottonwoods everywhere they grow | advanced | 13e2188ec8b2 · 2026-12-31T06:45Z · file check passed (19 files), sibley bay build passed |
 
 ## In progress
 

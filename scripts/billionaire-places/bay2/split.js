@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {LITE,ZOOM} from '../lite.js';
+import {nearTrees} from '../../bay-trees/cottonwood.js';
 import {pooler} from './pool.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // Trees, cars, rocks and leaves come in batches that cover the whole map. This cuts each big batch into squares,
@@ -47,6 +48,6 @@ export function splitter(root){
    if(fw)o.setMatrixAt=(i,M)=>{const[m,j]=fw[i];m.setMatrixAt(j,M);m.instanceMatrix.needsUpdate=true};
    o.parent.add(G);o.parent.remove(o);freeze(G)}PO.add()};
  // p: where the walker is. From the air, pass the camera's height above the ground too
- const near_=(p,up)=>{pickNear(p,up);if(!TR){TR=[];const mine=new Set(cells.map(q=>q.m));root.traverse(o=>{if(!o.isInstancedMesh||mine.has(o)||!/^(bark|leaf)$/.test(o.material.name))return;if(!o.boundingSphere)o.computeBoundingSphere();TR.push([o,o.boundingSphere.center.clone().applyMatrix4(o.matrixWorld),o.boundingSphere.radius,o.material.name==='bark'?650:4000])})}for(const[o,c,r,far]of TR)o.visible=!up||c.distanceTo(p)-r<far;const hi=up>130;for(const q of cells){if(q.lo){q.lo.castShadow=hi?q.sc&&up<420:q.c;if(hi){q.m.visible=false;q.lo.visible=up<q.top;continue}}const d=Math.hypot(Math.max(0,Math.abs(q.x-p.x)-q.S/2),Math.max(0,Math.abs(q.z-p.z)-q.S/2),up)/ZOOM.k,on=d>=q.min&&d<(up?(q.m.material.name==='bark'?500:q.air):q.r);if(q.lo){const c=d<q.hi*(up?2:1);q.m.visible=c;q.lo.visible=on&&!c}else{q.m.visible=on;if(q.sh)q.m.castShadow=d<(up?0:70)}}};
- const near=(p,up=0)=>{near_(p,up);PO.touch();const g=(up>130)+2*(up<420)+8*!up;if(g!==SG){SG=g;window.SHADE&&SHADE()}};
+ const near_=(p,up)=>{pickNear(p,up);if(!TR){TR=[];const mine=new Set(cells.map(q=>q.m));root.traverse(o=>{if(!o.isInstancedMesh||mine.has(o)||o.userData.keep||!/^(bark|leaf)$/.test(o.material.name))return;if(!o.boundingSphere)o.computeBoundingSphere();TR.push([o,o.boundingSphere.center.clone().applyMatrix4(o.matrixWorld),o.boundingSphere.radius,o.material.name==='bark'?650:4000])})}for(const[o,c,r,far]of TR)o.visible=!up||c.distanceTo(p)-r<far;const hi=up>130;for(const q of cells){if(q.lo){q.lo.castShadow=hi?q.sc&&up<420:q.c;if(hi){q.m.visible=false;q.lo.visible=up<q.top;continue}}const d=Math.hypot(Math.max(0,Math.abs(q.x-p.x)-q.S/2),Math.max(0,Math.abs(q.z-p.z)-q.S/2),up)/ZOOM.k,on=d>=q.min&&d<(up?(q.m.material.name==='bark'?500:q.air):q.r);if(q.lo){const c=d<q.hi*(up?2:1);q.m.visible=c;q.lo.visible=on&&!c}else{q.m.visible=on;if(q.sh)q.m.castShadow=d<(up?0:70)}}};
+ const near=(p,up=0)=>{near_(p,up);nearTrees(p,up);PO.touch();const g=(up>130)+2*(up<420)+8*!up;if(g!==SG){SG=g;window.SHADE&&SHADE()}};
  return{split,near,cells,frame:PO.frame,single:PO.single,get stat(){return PO.stat}}}
