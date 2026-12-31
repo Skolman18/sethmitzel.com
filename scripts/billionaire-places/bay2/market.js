@@ -1,3 +1,4 @@
+import {taps,fountainId,cupImage} from '../../bay-shop/service.js';
 import {casework} from "../../bay-shop/casework.js";
 import {fixtures} from "../../bay-shop/fixtures.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -147,6 +148,11 @@ items.push(
 for (const [brand,price,,count,kind] of beers)items.push([brand,count===1?(kind==="b"?"Single bottle":kind==="24oz"?"24 oz can":"Single can"):count+" pack","#16355f",price,"beer"]);
 const money = (n) => "$" + (n / 100).toFixed(2),
   name = (i) => items[i][0] + " " + items[i][1];
+const fountainStart=items.length;
+for(const ice of [false,true])for(const t of taps)
+ items.push([t.name,'20 oz'+(ice?' • ice':''),t.bg,t.name==='Water'?0:149,'fountain']);
+const picture=i=>i>=fountainStart?cupImage(i-fountainStart):thumbnail(i);
+
 function counter(box, sign, put) {
   // Each spring lane holds a row of 70 mm tins. The clerk hands one over per selection.
   const charcoal = "#202731",
@@ -684,7 +690,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     bag.push(...cart);
     for (const i of cart)
       if (items[i][4] !== "bait")
-        addFood({ ...provisions.item(i),name: name(i), img: () => thumbnail(i), note: "From On the Run" });
+        addFood({ ...provisions.item(i>=fountainStart?fountainId(i-fountainStart):i),name: name(i), img: () => picture(i), note: "From On the Run" });
     cart = [];
     if (worms) deliverWorms(worms);
     hands.pay?.();
@@ -692,6 +698,36 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     review = false;
     render();
   }
+  const fountain={title:"FOUNTAIN • 20 OZ"};
+  let ice=false;
+  const valve=(j)=>{
+    if(active!==fountain||busy||review)return;
+    if(taps[j].name==='ICE'){ice=!ice;message=ice?'Ice on':'Ice off';render();return}
+    const id=fountainStart+j+(ice?10:0);
+    if(total()+items[id][3]>stash.cash){message='Not enough game cash';render();return}
+    busy=true;message='Filling '+taps[j].name+'…';render();
+    G.service.fill(id-fountainStart,()=>{
+      busy=false;
+      if(active!==fountain||uNow>=-10.5||vNow<-.15||vNow>2.77){message='';render();return}
+      held.push(null);cart.push(id);message=name(id)+' added';render();
+    });
+  };
+  function selectTap(ray){
+    const r=ray.clone().applyMatrix4(G.matrixWorld.clone().invert());
+    if(r.direction.x>-.15)return null;
+    const a=(-12.54-r.origin.x)/r.direction.x;
+    if(a<0)return null;
+    const z=r.origin.z+a*r.direction.z,j=Math.round((2.38-z)/.24);
+    if(!taps[j]||Math.abs(r.origin.y+a*r.direction.y-1.586)>.65)return null;
+    const t=taps[j];
+    return {unit:t,verb:t.name==='ICE'?(ice?'Remove ':'Add '):'Fill ',name:t.name,
+      price:t.name==='ICE'?'':money(items[fountainStart+j][3]),off:0,
+      at:new T.Vector3(-12.54,1.58,t.z).applyMatrix4(G.matrixWorld),take:()=>valve(j)};
+  }
+  panel.stationDoors=()=>G.service.near(uNow,vNow).map(d=>({
+    id:d,label:(d.goal===0?'Open ':'Close ')+d.name,
+    at:new T.Vector3(T.MathUtils.clamp(uNow,d.x-.31,d.x+.31),1.54,d.z).applyMatrix4(G.matrixWorld),toggle:()=>G.service.toggle(d)
+  }));
   function render() {
     panel.replaceChildren();
     if (!active) return;
@@ -714,7 +750,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
       b.type = "button";
       b.className = cls;
       if (i !== null) {
-        b.append(thumbnail(i));
+        b.append(picture(i));
       }
       const t = document.createElement("strong");
       t.textContent = txt;
@@ -758,7 +794,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
           btn(
             cart.filter((k) => k === i).length + " × " + name(i),
             () => {
-              hideUnit(held.splice(cart.indexOf(i), 1)[0], false);
+              const unit=held.splice(cart.indexOf(i), 1)[0];if(unit)hideUnit(unit,false);
               cart.splice(cart.indexOf(i), 1);
               message = "";
               render();
@@ -786,6 +822,11 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
           render();
         });
     } else {
+      if(active===fountain)for(const [j,t] of taps.entries()){
+        const toggle=t.name==='ICE';
+        const b=btn(toggle?(ice?'Remove ice':'Add ice'):t.name,()=>valve(j),'',null,toggle?(ice?'On':'Off'):money(items[fountainStart+j][3]));
+        b.disabled=busy;
+      }
       if(active.cold)line("Walk to another rack for more choices.");
       if (active.hinge) line("Pick a drink and he will get it out.");
       if (active.ids)
@@ -809,6 +850,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
   function update(u, v, dt) {
     uNow = u;
     vNow = v;
+    G.service.update(u,v,dt);
     const inside = Math.abs(u) < 13.7 && Math.abs(v) < 8.7;
     const rack = shelves.find(
       (a) => Math.abs(u - a.x) < 1.37 && Math.abs(v - a.z) < a.len / 2 + 0.77,
@@ -820,6 +862,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
     const room=zone(u,v,dt);
     const next = !inside
       ? null
+      : u< -10.5 && u> -12.5 && v> -.15 && v<2.77 ? fountain
       : u > 6.82 && u < 9.15 && v > -2.4 && v < 4.85
         ? checkout
         : room || cooler || rack || hall;
@@ -845,6 +888,9 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
   }
   // A tap in the world uses the same local coordinate system as the doors.
   function tap(ray) {
+    if(active===fountain&&!review){
+      const pick=selectTap(ray);if(pick){pick.take();return true}
+    }
     if (loaded() !== true || !active || !active.ids || review) return false;
     const r = ray.clone().applyMatrix4(G.matrixWorld.clone().invert()),
       o = r.origin,
@@ -882,6 +928,7 @@ function shopping(G, doors, shelves, stock, loaded, deliverWorms,zone) {
   }
   // The one thing on the shelf closest to where you look, for the line of text beside it (hud.js).
   panel.pick = (ray) => {
+    if(active===fountain&&!review&&!busy)return selectTap(ray);
     if (loaded() !== true || busy || !active?.ids || active === checkout || review) return null;
     const r = ray.clone().applyMatrix4(G.matrixWorld.clone().invert());
     let pick = null,

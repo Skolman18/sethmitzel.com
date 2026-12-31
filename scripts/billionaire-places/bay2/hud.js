@@ -144,9 +144,12 @@ export function setupHud(){
  const walled=(x,z,y,stop)=>{const p=WLK.pos,d=Math.hypot(x-p.x,z-p.z),S=window.WORLD.walk.solid;let run=0;for(let t=.25;t<d-stop;t+=.12){run=S(p.x+(x-p.x)*t/d,p.z+(z-p.z)*t/d,y)?run+1:0;if(run>1)return true}return false};
  const things=W=>{const A=[],p=W.pos,ry=lift(),store=$('bay-store'),room=W.hero?.room(p.x,p.z);
   const add=(id,key,alt,words,at,run,o={})=>A.push({id,key,alt,words,at,run,...o});
+  for(const d of store?.stationDoors?.()||[]){
+   const q=d.at;add(d.id,'E','',d.label,()=>[q.x,q.y-ry,q.z],d.toggle);
+  }
   if(up(store)){const pay=[...store.querySelectorAll('.primary')].find(b=>/^Pay /.test(text(b)));
    if(pay)store.till().forEach((q,i)=>add('till'+i,'E','',text(pay),()=>[q.x,q.y-ry,q.z],()=>[...store.querySelectorAll('.primary')].find(b=>/^Pay /.test(text(b)))?.click()));
-   else{const q=store.pick?.((rc.setFromCamera(mid,window.CAM),rc.ray));if(q&&q.off<.2)add(q.unit,'E','','Pick up '+q.name,()=>[q.at.x,q.at.y-ry,q.at.z],q.take,{small:q.price,first:1})}}
+   else{const q=store.pick?.((rc.setFromCamera(mid,window.CAM),rc.ray));if(q&&q.off<.2)add(q.unit,'E','',(q.verb||'Pick up ')+q.name,()=>[q.at.x,q.at.y-ry,q.at.z],q.take,{small:q.price,first:1})}}
   if(up($('wdeli'))&&room){const[x,z]=W.hero.world(room.r,room.r.deliU+.1,-4.1);add('deli','E','','Order a sub',()=>[x,p.y+1.45,z],()=>{asked='deli'})}
   if(up($('waiter')))(W.seating?.counter||[]).forEach((q,i)=>add('counter'+i,'E','','Order',()=>[q.x,p.y+1.4,q.z],()=>{asked='waiter'}));
   for(const s of W.seating?.within()||[])add(s,'E','J','Sit down',()=>{const y=s.y+(s.h||.45)+.3;return[s.x,inView(s.x,y,s.z)?y:y+.32,s.z]},()=>W.seating.take(s),{stop:.7});

@@ -1,3 +1,4 @@
+import {fitStation} from '../../bay-shop/station.js';
 import {remodel,refresh} from '../../bay-shop/store.js';
 import {coffeeInterior} from './coffee.js';
 import {lobby} from './bank.js';
@@ -12,7 +13,7 @@ import {light,setRooms,loadRooms,hurry,snap,RU} from './look/roomlight.js';
 //   rooms: {id, x, z, ry, W, H, name, theme, back: true when there is a door at the back too}
 const D=18,DOOR=1.3,DH=2.6;
 // the open spans in the front and back walls: [u0,u1,y0,y1]
-export const holes=(r,front)=>{const h=[];if(front||r.back)h.push([-DOOR,DOOR,0,r.theme==='fish'?6.2:DH]);if(front)h.push([-r.W/2+(r.wl||2),-DOOR-.25,.6,r.wt||4.2],[DOOR+.25,r.W/2-2,.6,r.wt||4.2]);else if(r.theme==='fish')h.push([1.55,8.1,.6,6.2],[-2.28,-1.55,.6,6.2]);else if(r.theme==='subs')h.push([1.55,16,.6,3.4]);else if(r.back)h.push([r.W/4-2,r.W/2-2,.9,3.4]);return h};
+export const holes=(r,front)=>{const h=[];if(!front&&r.id==='gas')h.push([-13.16,-11.78,0,2.51]);if(front||r.back)h.push([-DOOR,DOOR,0,r.theme==='fish'?6.2:DH]);if(front)h.push([-r.W/2+(r.wl||2),-DOOR-.25,.6,r.wt||4.2],[DOOR+.25,r.W/2-2,.6,r.wt||4.2]);else if(r.theme==='fish')h.push([1.55,8.1,.6,6.2],[-2.28,-1.55,.6,6.2]);else if(r.theme==='subs')h.push([1.55,16,.6,3.4]);else if(r.back)h.push([r.W/4-2,r.W/2-2,.9,3.4]);return h};
 // cut a wall into boxes around its openings: f(u0,u1,y0,y1)
 export const cut=(W,H,hs,f)=>{const X=[-W/2,W/2,...hs.flatMap(h=>[h[0],h[1]])].sort((a,b)=>a-b);for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i];if(b-a<.01)continue;const h=hs.find(q=>q[0]<=a+.001&&q[1]>=b-.001);if(!h)f(a,b,0,H);else{if(h[2]>0)f(a,b,0,h[2]);if(h[3]<H)f(a,b,h[3],H)}}};
 import {carryInterior,carryMenus} from './carryout.js';
@@ -103,7 +104,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
     for(const y of[1.115,1.35]){box('#c9cdd0',u,y,v,.95,.008,.02,0,'sh');box('#c9cdd0',u,y,v-.24,.95,.008,.012,0,'sh');box('#c9cdd0',u,y,v+.24,.95,.008,.012,0,'sh');for(let i=0;i<24;i++)box('#c9cdd0',u-.46+i*.04,y+.006,v,.004,.004,.5,0,'sh');
      for(let i=0;i<5;i++)for(let j=0;j<2;j++){const k=pick([c,'#d9a55a','#8a4a22']),X=u-.36+i*.18,Z=v-.12+j*.24;if(u<12){const g=tint(new T.SphereGeometry(.072,16,10),k);g.scale(1,.55,1.05);g.translate(X,y+.045,Z);add('vc',g);const h=tint(new T.SphereGeometry(.06,14,8,0,6.3,0,1.2),'#f0d9a8');h.scale(1,.4,1);h.translate(X,y+.066,Z);add('vc',h)}else{const g=tint(new T.CapsuleGeometry(.036,.1,5,12),k);g.rotateX(1.57);g.rotateY(rr(-.2,.2));g.translate(X,y+.048,Z);add('vc',g);const p=box('#f3efe4',X,y+.012,Z,.1,.03,.16)}}}add('lamp',new T.BoxGeometry(.8,.02,.05).translate(u,1.608,v))}sign('HOT FOOD',11.8,1.86,5.52,1.6,.24,{bg:'#b3262d',g:.6});
    // shelves of snacks
-   const gon=(u,v,l,ry,k)=>{const g=[['#141518',0,0,.7,.16],['#1d1e22',0,.16,.08,1.42]];for(const[c,,y,w,h]of g)box(c,u,y,v,ry?l:w,h,ry?w:l);for(const s of[-1,1])for(let i=0;i<4;i++){const y=.2+i*.36,d=.34-i*.045,n=Math.floor(l/.115);box('#26282c',u+(ry?0:s*d/2),y-.02,v+(ry?s*d/2:0),ry?l:d,.02,ry?d:l);(r.racks??=[]).push([u,v,l,s,i,y,d])}block(u,v,ry?l:.75,ry?.75:l)};
+   const gon=(u,v,l)=>{for(const s of[-1,1])for(let i=0;i<4;i++)(r.racks??=[]).push([u,v,l,s,i,.2+i*.36,.34-i*.045])};
    gon(-4.6,-3.2,5.2,0);gon(-1.6,-3.2,5.2,0);gon(1.4,-3.2,5.2,0);gon(4.4,-3.2,5.2,0);gon(4.6,3.4,3,0);gon(-3.4,3.2,3,0);
    for(const[u,v]of[[-4.6,-.35],[-1.6,-.35],[1.4,-.35],[4.4,-.35]]){block(u,v,.65,.56);box('#b3262d',u,0,v,.62,.1,.36);skin('g'+(Math.abs(u|0)%3),u,.1,v,.58,1.5,.3,1.3)}
    // drinks bar: a navy wall, fountain and coffee machines
@@ -117,17 +118,16 @@ export function buildInside({K,Y,rooms,root,renderer}){
     cyl('#f7f4ea',X+.31,1.04,v,.04,.029,.1,20);cyl('#b98a5a',X+.31,1.06,v,.0385,.0335,.045,20);cyl('#3a2113',X+.31,1.128,v,.036,.036,.004,18);
     for(const q of[-.12,.12]){cyl('#d9d2c4',X,1.75,v+q,.102,.082,.25,22,'glz');cyl('#3b2414',X,1.755,v+q,.092,.076,.17,20);cyl('#17181a',X,2,v+q,.106,.106,.018,24);cyl('#17181a',X,2.018,v+q,.018,.022,.02,14)}
     for(let i=0;i<14;i++)cyl(i%2?'#f6f3ea':'#e9e5da',-12.78,.97+i*.0135,v-.36,.046,.044,.0135,18);}
-   // fountain: stainless face, lit flavor buttons, levers and nozzles over a long drip tray, ice chute in the middle
-   box('#1a1b1e',-13,.99,1.3,.6,1.03,2.2);box('#aab0b4',-12.695,1.0,1.3,.012,.55,2.16,0,'sh');box('#0f1012',-12.7,1.93,1.3,.03,.09,2.2);add('g2',new T.PlaneGeometry(2,.36).rotateY(Math.PI/2).translate(-12.683,1.76,1.3));box('#c2c8cc',-12.684,1.57,1.3,.014,.012,2.12,0,'sh');box('#17191c',-12.57,.985,1.3,.25,.05,2.1);for(let i=0;i<34;i++)box('#c4c9cc',-12.57,1.036,.33+i*.0588,.22,.005,.014,0,'sh');
-   for(let i=0;i<8;i++){const v=.5+i*.23;box('#24272b',-12.64,1.4,v,.11,.15,.15);{const g=tint(chamfer(.012,.105,.13,.004),COL[i]);g.translate(-12.581,1.485,v);add('btn',g)}cyl('#1b1c1f',-12.61,1.335,v,.02,.024,.065,14);cyl('#e8e8e4',-12.61,1.32,v,.011,.011,.02,10);{const g=tint(chamfer(.012,.11,.05,.004),'#c9cdd0');g.rotateZ(-.22);g.translate(-12.645,1.27,v);add('sh',g)}}
-   for(let k=0;k<4;k++){const c=['#f4f1e8','#c8342c','#f4f1e8','#2a57a8'][k];for(let i=0;i<20;i++)cyl(i%2?c:'#ffffff',-12.75,.97+i*.021,2.65+k*.17,.05,.047,.021,20)}
+   fitStation(G,block,sign);
+   block(-9.2,-6.95,2.6,.5);block(2.6,1.6,.3,.36);block(-4.5,7.9,1.44,.36);
+   for(const side of [-1,1])block(side*8,8.3,8.5,.45);
    man(-11.9,4.7,Math.PI/2);man(-1,-6.4,Math.PI);man(3,-1.2,2);
    // bait and tackle: minnow tanks, a worm fridge, a rack of poles and a wall of lures
    skin('oak',-13.45,0,-5.4,.14,H,6.4,2.4);sign(['BAIT AND','TACKLE'],-13.36,3.25,-5.4,2.9,1,{ry:Math.PI/2,font:'Georgia,serif',g:1});
    const bt=[-11.3,-4.4];skin('walnut',bt[0],0,bt[1],.8,.95,3.4,2.4);box(top,bt[0],.95,bt[1],.95,.05,3.6);block(bt[0],bt[1],.95,3.6);
    for(const v of[-5.35,-4.3]){box('#22262b',-11.3,1,v,.62,.05,.92);box('#3f7f93',-11.3,1.05,v,.56,.4,.86,0,'water');for(const[q,w]of[[-1,.02],[1,.02]]){box('#cfe2ea',-11.3+q*.3,1.05,v,w,.5,.9,0,'gl')}for(const q of[-1,1])box('#cfe2ea',-11.3,1.05,v+q*.45,.6,.5,.02,0,'gl');for(let i=0;i<26;i++)fish.push({G,u:-11.3,v,y:1.1+rnd()*.28,a:rnd()*6.3,r:.08+rnd()*.13,s:.5+rnd()})}sign('MINNOWS',-10.985,1.27,-4.83,1.2,.2,{ry:Math.PI/2,bg:navy,g:.5});
    sign('NIGHT CRAWLERS',-10.985,.78,-3.3,1.1,.2,{ry:Math.PI/2,bg:'#3a7a45',g:.5});
-   man(-12.35,-4.3,-Math.PI/2+Math.PI);
+   man(-10.36,-3.65,-Math.PI/2+Math.PI);
    box('#5a4029',-9.2,0,-6.95,2.6,.12,.5);box('#5a4029',-9.2,1.15,-7.12,2.6,.08,.08);for(let i=0;i<9;i++){const u=-10.3+i*.275,c=['#1f2226','#7a1f1f','#23406e','#2d5a3c'][i%4];const g=tint(new T.CylinderGeometry(.006,.014,2.25,6),c);g.translate(0,1.25,0);g.rotateX(-.1);g.translate(u,.05,-6.85);add('vc',g);cyl('#8a6a44',u,.14,-6.87,.02,.02,.36,8);cyl('#b9bec2',u,.5,-6.8,.04,.04,.05,10)}block(-9.2,-6.95,2.6,.6);sign('POLES',-9.2,1.95,-7.62,1.3,.3,{bg:navy,g:.6});
    {const t=tex(512,512,(x,w,h)=>{x.fillStyle='#6d5033';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=16)for(let j=0;j<h;j+=16){x.fillStyle='rgba(20,12,6,.5)';x.fillRect(i,j,3,3)}for(let r=0;r<6;r++)for(let i=0;i<9;i++){const u=14+i*55,v=12+r*84;x.fillStyle='#f3efe4';x.fillRect(u,v,42,70);const c=pick(COL);x.fillStyle=c;x.fillRect(u,v,42,17);x.beginPath();x.ellipse(u+21,v+42,15,6,-.3,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(u+11,v+44,2,0,7);x.fill();x.strokeStyle='#555';x.lineWidth=1.6;x.beginPath();x.arc(u+30,v+50,5,0,3);x.stroke()}}),g=new T.Mesh(new T.PlaneGeometry(2.6,1.9),glow({map:t},.45));g.position.set(-13.35,1.75,-5.4);g.rotation.y=Math.PI/2;G.add(g)}
    F.shop=[bt[0]+1.2,bt[1]];shopping=stockMarket(G,r,box,block,sign,add,n=>deliverWorms?.(n));
@@ -183,13 +183,17 @@ export function buildInside({K,Y,rooms,root,renderer}){
   if(B.brew){mat.brew=glow({map:tex(256,134,(x,w,h)=>{x.fillStyle='#10202b';x.fillRect(0,0,w,h);x.fillStyle='#e9f4f8';x.font='700 17px Arial';x.fillText('Pick your coffee',12,24);const C=['#6b3f22','#8a5a34','#c49a6c','#3b2115'],N=['House','Dark','Latte','Decaf'];for(let i=0;i<4;i++){const u=10+i*60;x.fillStyle='#1d3a4a';x.beginPath();x.roundRect(u,38,54,84,8);x.fill();x.fillStyle='#f2eee4';x.beginPath();x.moveTo(u+13,56);x.lineTo(u+41,56);x.lineTo(u+37,92);x.lineTo(u+17,92);x.fill();x.fillStyle=C[i];x.fillRect(u+14,57,26,8);x.fillStyle='#dbe8ee';x.font='600 13px Arial';x.textAlign='center';x.fillText(N[i],u+27,112);x.textAlign='left'}}),roughness:.2},1.0,1);mat.btn=glow({vertexColors:true,roughness:.3},.45,1);mat.glz=new T.MeshStandardMaterial({color:'#e6e0d2',transparent:true,opacity:.35,roughness:.08,depthWrite:false});mat.wet=glow({map:tex(128,256,(x,w,h)=>{x.fillStyle='#f2c81e';x.fillRect(0,0,w,h);x.fillStyle='#16171a';x.textAlign='center';x.font='900 23px Arial';x.fillText('CAUTION',w/2,38);x.font='900 21px Arial';x.fillText('WET',w/2,212);x.fillText('FLOOR',w/2,238);x.lineWidth=9;x.strokeStyle='#16171a';x.lineJoin='round';x.beginPath();x.moveTo(w/2,58);x.lineTo(w-18,178);x.lineTo(18,178);x.closePath();x.stroke();x.fillRect(w/2-5,98,10,42);x.fillRect(w/2-5,150,10,10)}),roughness:.5})}
   for(const m in B){const o=new T.Mesh(mergeGeometries(B[m].map(g=>{const c=mat[m];for(const k in g.attributes)if(!(k==='position'||k==='normal'||(c&&c.vertexColors?k==='color':k==='uv')))g.deleteAttribute(k);return g})),mat[m]||M[m]);o.receiveShadow=!/lamp|gl|water/.test(m);if(m==='gl'||m==='glz')o.renderOrder=6;if(m==='water')o.renderOrder=5;G.add(o)}
   G.traverse(o=>{for(const m of o.isMesh?[].concat(o.material):[])if(m.isMeshStandardMaterial&&!m.userData.room){m.userData.room=1;light(m);m.needsUpdate=true}});
-  r.folk=ppl;people(ppl,G,1);
+  if(r.id==='gas')for(const [u,,v] of ppl)block(u,v,.4,.32);r.folk=ppl;people(ppl,G,1);
   out.push({r,G,S,doors,co,si,W,shop:F.shop&&[r.x+F.shop[0]*co+F.shop[1]*si,r.z-F.shop[0]*si+F.shop[1]*co],deli:F.deli&&[r.x+F.deli[0]*co+F.deli[1]*si,r.z-F.deli[0]*si+F.deli[1]*co]})}
  // minnows
  const fg=(()=>{const b=new T.SphereGeometry(1,12,8).scale(.0075,.011,.034),q=b.attributes.position;for(let i=0;i<q.count;i++){const z=q.getZ(i),k=z<0?1-Math.min(1,-z/.034)*.55:1;q.setX(i,q.getX(i)*k);q.setY(i,q.getY(i)*k)}const t=new T.BufferGeometry();t.setAttribute('position',new T.Float32BufferAttribute([0,0,-.028,0,.013,-.047,0,.002,-.04, 0,0,-.028,0,.002,-.04,0,-.012,-.046],3));t.computeVertexNormals();b.deleteAttribute('uv');return mergeGeometries([b.toNonIndexed(),t])})(),fw={value:0},fm=new T.MeshStandardMaterial({color:'#a9b7ae',roughness:.22,metalness:.55,emissive:'#4d5a55',side:2});fm.onBeforeCompile=s=>{s.uniforms.fw=fw;s.vertexShader='uniform float fw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n float bz=.034-transformed.z;transformed.x+=sin(bz*75.-fw*17.+instanceMatrix[3].x*40.+instanceMatrix[3].y*90.)*bz*.13;')},FG=new Map();for(const f of fish){if(!FG.has(f.G)){const o=new T.InstancedMesh(fg,fm,fish.filter(q=>q.G===f.G).length);o.userData.keep=1;o.frustumCulled=false;f.G.add(o);FG.set(f.G,{o,L:[]})}FG.get(f.G).L.push(f)}
  setRooms(rooms);let asked=0,mir=null;const early=()=>{if(asked)return asked;return asked=Promise.all([loadRooms('real/',renderer).then(()=>{mir=null},e=>console.log('room light',e)),shopping?.begin?.()])};
- const loc=(q,x,z)=>{const a=x-q.r.x,b=z-q.r.z;return[a*q.co-b*q.si,a*q.si+b*q.co]},at=(x,z,m=0)=>{for(const q of out){if(Math.abs(x-q.r.x)>26||Math.abs(z-q.r.z)>26)continue;const[u,v]=loc(q,x,z);if(Math.abs(u)<q.W/2+m&&Math.abs(v)<9+m)return[q,u,v]}return null};
- const solid=(x,z)=>{const h=at(x,z,.25);if(!h)return false;const[q,u,v]=h;if(Math.abs(v)>8.45)return!(Math.abs(u)<1.12&&(v>0||q.r.back));if(Math.abs(u)>q.W/2-.55)return true;for(const s of q.S)if(u>s[0]&&u<s[1]&&v>s[2]&&v<s[3])return true;return false};
+ const loc=(q,x,z)=>{const a=x-q.r.x,b=z-q.r.z;return[a*q.co-b*q.si,a*q.si+b*q.co]},at=(x,z,m=0)=>{for(const q of out){if(Math.abs(x-q.r.x)>26||Math.abs(z-q.r.z)>26)continue;const[u,v]=loc(q,x,z);if((Math.abs(u)<q.W/2+m&&Math.abs(v)<9+m)||(q.r.id==='gas'&&u>-13.6-m&&u<3.6+m&&v< -8.45&&v> -16-m))return[q,u,v]}return null};
+ const solid=(x,z)=>{const h=at(x,z,.25);if(!h)return false;const[q,u,v]=h;if(q.r.id==='gas'&&v< -8.45){
+   if(q.G.service.solid(u,v))return true;
+   if(v> -9.28&&(u< -12.91||u> -12.03))return true;
+   if(u< -13.2||u>3.2||v< -15.56)return true;
+  }else if(Math.abs(v)>8.45)return!(Math.abs(u)<1.12&&(v>0||q.r.back));if(Math.abs(u)>q.W/2-.55)return true;for(const s of q.S)if(u>s[0]&&u<s[1]&&v>s[2]&&v<s[3])return true;return false};
  const dm=new T.Object3D();let me=null;
  let pv=null; for(const q of out)q.r.doorOpen=f=>(q.doors.find(d=>d.v*f>0)||{o:0}).o;
  return{early,get bag(){return shopping?.bag},onWormSale:fn=>{deliverWorms=fn},tapStore:ray=>shopping?.tap(ray),rooms:out.map(q=>q.r),solid,floor:(x,z)=>at(x,z)?Y+.1:null,inside:(x,z)=>at(x,z)?.[0].r||null,shop:out.find(q=>q.shop)?.shop,deli:out.find(q=>q.deli)?.deli,
