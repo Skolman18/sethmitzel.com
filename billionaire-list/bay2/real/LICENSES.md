@@ -69,5 +69,9 @@ Original Blender table, cabinet and stool, built for this project; procedural fe
 
 Custom Boathouse bartender footwear, clothing, face and hair: original Blender model using Seth’s supplied four-view references; projected textures only, no source photo sheets. Real-world hoodie emblem omitted. No paid assets.
 
+## Lake neighborhood (scripts/bay-southbay)
+
+Building outlines: © OpenStreetMap contributors, Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright. Heights: U.S. Geological Survey 3D Elevation Program, public domain.
+
 ### Blackjack cards (`boathouse/deck.webp`, T-061)
 Court figures: Adrian Kennard's playing cards, CC0 1.0 public domain, taken from the npm package `@letele/playing-cards` 0.1.0 (CC0-1.0) and recolored. Number cards, corner marks and the card back are original. Built by `scripts/bay-boathouse/cards/faces.mjs` and `sheet.py`. The printed felt and the chips are drawn in code.

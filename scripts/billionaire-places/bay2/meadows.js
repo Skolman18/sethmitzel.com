@@ -2,6 +2,7 @@ import {surveyed} from '../../bay-junction/crossing.js';
 import {cars} from './look/models.js';
 import {plant} from './look/plants.js';
 import {inside as nw,drawn as nwDrawn,level,wet as pool} from '../../bay-northwest/ground.js';
+import {tri as lakeTri,wet as lake,deck,inside as lakeIn} from '../../bay-southbay/ground.js';
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {homeTypes} from '../paradise/homes.js';
@@ -12,7 +13,7 @@ export const MEADOW=[[807,-2484],[1184,-2484],[1184,-1702],[1080,-1690],[1034,-1
 export const GLEN=[[700,-1690],[1134,-1690],[1134,-1589],[1185.4,-1589],[1185.4,-870],[700,-870]];
 // name: [half width, points]
 export const LINES={
- nina:[5.3,[[1209,-2146.2],[1078,-2146.5],[1050,-2141],[1022,-2127],[994,-2108],[961,-2082],[933,-2064],[904,-2055],[880,-2053],[813,-2053]]],
+ nina:[5.3,[[1209,-2146.2],[1078,-2146.5],[1050,-2141],[1022,-2127],[994,-2108],[961,-2082],[933,-2064],[904,-2055],[880,-2053],[813,-2053],[749,-2053]]],
  west:[5.3,[[875,-2468],[875,-2345],[872,-2322],[867,-2296],[862.5,-2268],[861,-2240],[861,-1985],[863,-1958],[870,-1937],[886,-1918],[912,-1899],[935,-1880],[947,-1868],[1004,-1801],[1048,-1750],[1058,-1740],[1068,-1734.5],[1079,-1736],[1108,-1754],[1138,-1776],[1158,-1787],[1172,-1789.5],[1209,-1788.5]]],
  leighton:[5.3,[[943,-2068],[952,-2024],[960,-2003],[971,-1987],[1003,-1957],[1037,-1926],[1060,-1899],[1080,-1880],[1102,-1854],[1124,-1822],[1134,-1800],[1141,-1778]]],
  stacy:[5.3,[[1022,-2127],[1031,-2119],[1041,-2099],[1047,-2070],[1057,-2047],[1079,-2025.5],[1102,-2004.5],[1124,-1979],[1135,-1961],[1138,-1946],[1133,-1932],[1118,-1918.5],[1099,-1906],[1071,-1887]]],
@@ -33,14 +34,16 @@ const near=(P,x,z)=>{let m=1e18,b;for(let i=1;i<P.length;i++){const a=P[i-1],c=P
 const climb=(x,y)=>x>=1184?MY+.07:x>1154?y+(MY+.07-y)*(x-1154)/30:y;export const roadY=(n,x,z)=>n==='ave48'?climb(x,AY):RURAL.includes(n)?climb(x,level(Math.min(x,1165),z)+.02):MY+.05;
 const strip48=(x,z)=>x>40&&x<1185.4&&z>=-884&&z<-856;
 // height of the ground here, or undefined outside these areas
-export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<-136||x>1186||z<-2484||z>-840||x<40&&z<-884)return;if(z<-1689&&inP(x,z,MEADOW))return MY;
+export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<-136||x>1186||z<-2484||z>-840||x<40&&z<-884)return;if(x>744&&x<824&&Math.abs(z+2053)<9.4)return MY;if(z<-1689&&inP(x,z,MEADOW))return flatAt(x,z)>.97?MY:undefined; // the rest of it lies as the land does (bay-southbay)
  // the streets themselves. The ground beside them is the survey's (bay-northwest)
  const s=z>-884;if(!s&&!inP(x,z,WILDW))return;let h;for(const n of z>-900?['ave48']:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(q[2]<w+.7)h=Math.max(h??-9,roadY(n,q[0],q[1])+.02);else if(s&&x>1092&&q[2]<w+6)h=roadY(n,q[0],q[1])-Math.max(0,q[2]-w-.8)*.5}for(const t of TURN)if(Math.hypot(x-t[0],z-t[1])<t[2])h=Math.max(h??-9,level(t[0],t[1])+.08);return h};
 // the closest of these streets, for the ground to meet: metres to its middle, height, half its width, and the spot
 export const lane=(x,z)=>{let b=null;for(const n of z>-900?['ave48',...RURAL]:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(!b||q[2]-w<b[0]-b[2])b=[q[2],roadY(n,q[0],q[1]),w,q[0],q[1]]}for(const t of TURN){const d=Math.hypot(x-t[0],z-t[1]);if(d-t[2]<b[0]-b[2])b=[Math.max(d,.01),level(t[0],t[1])+.06,t[2],t[0],t[1]]}return b};
 const WILDW=[[290,-1760],[990,-1760],[1190,-1680],[1190,-870],[290,-870]];
 // how far down to press the real ground's photo model
-export const field=(x,z)=>{if(nwDrawn(x,z))return null;if(z<-1689)return x<1181&&inP(x,z,MEADOW)?4.2:null;return null};
+export const field=(x,z)=>{if(nwDrawn(x,z))return null;return null};
+// 0 to 1: how much a spot is street, yard or lot, and so level. The basin behind the homes is 0
+export const flatAt=(x,z)=>{let f=0;const e=(d,w,k)=>{f=Math.max(f,1-(d-w)/k)};for(const n of CITY){const q=near(LINES[n][1],x,z);e(q[2],LINES[n][0]+4.6,7)}for(const h of place)if(Math.abs(h.x-x)<24&&Math.abs(h.z-z)<24)e(Math.hypot(h.x-x,h.z-z),12.5*Math.min(1.15,h.s),7);const r=(a,b,c,d)=>e(Math.hypot(Math.max(a-x,0,x-b),Math.max(c-z,0,z-d)),1,8);r(1049,1186,-2458,-2190);r(1019,1050,-2438,-2254);f=Math.min(1,Math.max(0,f));return f*f*(3-2*f)};
 /* homes: x, z, street they face, model, siding, size */
 const g1='#55585c',g2='#7b7e80',br='#5c4f43',tan='#b9ab94',sl='#4c5a6b',nv='#333d4c',gr='#55624a',rd='#7c2f2c',wh='#d9d8d2',lg='#a4a8a8';
 const col=(n,x,L)=>L.map(a=>[...a.slice(0,2),n,...a.slice(2)]);
@@ -70,7 +73,7 @@ for(const h of place0)block(h.x-Math.sin(h.ry)*.6*h.s,h.z-Math.cos(h.ry)*.6*h.s,
 const WALLS=[];for(const[x,z,w,d]of APTS)WALLS.push([x-w/2-.4,x+w/2+.4,z-d/2-.4,z+d/2+.4]);for(const z of CARPORT)WALLS.push([z<-2430?1080:1066.6,1136.4,z-6.2,z+6.2]);
 const VINYL=[[[896,-2063.5],[916,-2067],[911,-2094],[896.5,-2094]],[[1000,-2072],[994,-2090]],[[993,-2090],[1001,-2042],[1013,-2014],[1026,-2023]],[[1001,-2043],[1020,-2050]],[[896,-1990],[910,-1990],[910,-1968],[897,-1968]]],RAIL=[[[1114,-1474],[1114,-1437.5]],[[1114,-1419],[1114,-1372],[1184,-1372]],[[1116,-1475],[1184,-1498]]];
 const TRUNK={},trunk=(x,z,r)=>{const k=Math.floor(x/8)+','+Math.floor(z/8);(TRUNK[k]=TRUNK[k]||[]).push([x,z,r])};
-export const solid=(x,z)=>pool(x,z)||!nwDrawn(x,z)&&solid0(x,z);
+export const solid=(x,z)=>pool(x,z)&&!deck(x,z)||lake(x,z)||!nwDrawn(x,z)&&solid0(x,z);
 const solid0=(x,z)=>{if(x<700||x>1185.5||z<-2484||z>-856)return false;for(const s of CELL[Math.floor(x/40)+','+Math.floor(z/40)]||[]){const X=x-s[0],Z=z-s[1];if(Math.abs(X*s[2]-Z*s[3])<s[4]&&Math.abs(X*s[3]+Z*s[2])<s[5])return true}for(const w of WALLS)if(x>w[0]&&x<w[1]&&z>w[2]&&z<w[3])return true;for(const F of z<-1690?VINYL:RAIL)if(near(F,x,z)[2]<.25)return true;const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const t of TRUNK[(i+a)+','+(j+b)]||[])if((t[0]-x)**2+(t[1]-z)**2<t[2])return true;return false};
 export const roofAt=(x,z)=>{if(nwDrawn(x,z)||x<700||x>1185||z<-2484||z>-880)return 0;for(const w of WALLS)if(x>w[0]&&x<w[1]&&z>w[2]&&z<w[3])return w[1]-w[0]<30?20:9;for(const s of CELL[Math.floor(x/40)+','+Math.floor(z/40)]||[]){const X=x-s[0],Z=z-s[1];if(Math.abs(X*s[2]-Z*s[3])<s[4]&&Math.abs(X*s[3]+Z*s[2])<s[5])return z<-1690?16:14}return 0};
 export const PARKED=[[1140,-2142.4,Math.PI/2],[1118,-2142.4,Math.PI/2],[1062,-2141,1.4],[864.8,-2170,0],[871.2,-2300,.2],[857.4,-2010,0],[1056,-1892,-.85],[1118,-1838,-2.4],[1052,-2064,2.75]];
@@ -86,11 +89,10 @@ export function buildMeadows({K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush,sm
  // keep curbs, walks and driveways clear of the streets that cross them
  const across=(n,pad)=>{const O=Object.keys(LINES).filter(q=>q!==n);return p=>O.some(q=>near(LINES[q][1],p[0],p[1])[2]<LINES[q][0]+pad)};
  const conc=std2('#cbc7bb',{name:'walk'}),curb=std2('#bdb8ab',{name:'curb'}),drive=std2('#d3cfc4',{name:'drive'}),slab=std2('#cbc7bb',{name:'slab'}),asph=std2('#fff',{map:M.tan.map,name:'asph'}),yel=std2('#c9973a',{name:'paint'}),wht=std2('#e2dfd2',{name:'paint'});
- const lawn=std2('#fbf7e6',{map:M.green.map,name:'grass'});flat(MEADOW,lawn,MY-.05);
+ const lawn=std2('#fbf7e6',{map:M.green.map,name:'grass'});
  // grass banks around the edges, so nothing hangs in the air
- {const bank=(P,y,drop)=>{const v=[],uv=[],ix=[],n=P.length,A=T.ShapeUtils.area(P.map(p=>new T.Vector2(...p)))>0?1:-1;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],q=(s,e)=>{const l=Math.hypot(e[0]-s[0],e[1]-s[1]);return[(e[1]-s[1])/l*A,-(e[0]-s[0])/l*A]},u=q(a,p),w=q(p,b),x=u[0]+w[0],z=u[1]+w[1],k=6/Math.max(.5,(x*x+z*z)/2);v.push(p[0],y,p[1],p[0]+x*k/1.4,y-drop,p[1]+z*k/1.4);uv.push(p[0]/5,p[1]/5,p[0]/5+1,p[1]/5+1);const j=(i+1)%n;ix.push(i*2,i*2+1,j*2,j*2,i*2+1,j*2+1)});mesh(up(v,uv,ix),M.green)};bank(MEADOW,MY-.05,3.4);bank(rect(1135,1186,-1653.5,-1594.5),MY,2.4)}
+ {const bank=(P,y,drop)=>{const v=[],uv=[],ix=[],n=P.length,A=T.ShapeUtils.area(P.map(p=>new T.Vector2(...p)))>0?1:-1;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],q=(s,e)=>{const l=Math.hypot(e[0]-s[0],e[1]-s[1]);return[(e[1]-s[1])/l*A,-(e[0]-s[0])/l*A]},u=q(a,p),w=q(p,b),x=u[0]+w[0],z=u[1]+w[1],k=6/Math.max(.5,(x*x+z*z)/2);v.push(p[0],y,p[1],p[0]+x*k/1.4,y-drop,p[1]+z*k/1.4);uv.push(p[0]/5,p[1]/5,p[0]/5+1,p[1]/5+1);const j=(i+1)%n;ix.push(i*2,i*2+1,j*2,j*2,i*2+1,j*2+1)});mesh(up(v,uv,ix),M.green)};bank([...MEADOW.slice(2,6),[1100,-1745]],MY-.05,3.4);bank(rect(1135,1186,-1653.5,-1594.5),MY,2.4)}
  // open fields
- flat([[928,-2466],[1012,-2466],[1012,-2255],[1048,-2190],[1050,-2160],[1012,-2152],[935,-2115],[935,-2290]],M.dry,MY-.02);flat([[1086,-1745],[1184,-1778],[1184,-1702],[1080,-1692]],M.dry,MY-.02);
  for(const n of CITY){const w=LINES[n][0],x=across(n,-.4),y=across(n,1.2);rib(n,-w,w,.02,asph);for(const s of[-1,1]){for(const[p,q,u,v]of[[w-.42,w,.026,.022],[w,w+.05,.022,.15],[w+.05,w+.19,.15,.155],[w+.19,w+.55,.155,.03]])rib(n,s*p,s*q,v,curb,x,u);rib(n,s*(w+2.4),s*(w+3.9),.035,conc,y)}}
  rib('lot',-3.4,3.4,.01,slab);flat(rect(1048,1153,-2450,-2196),slab,MY+.02);
  for(const n of[...RURAL,'ave48']){const w=LINES[n][0],x=across(n,.3);for(const s of[-1,1]){rib(n,s*w,s*(w+.8),-.02,M.dry,x,.01);rib(n,s*(w+.8),s*(w+6.8),-3.02,M.green,x,-.02)}rib(n,-w,w,.02,M.road)}
@@ -113,14 +115,15 @@ export function buildMeadows({K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush,sm
  wall(VINYL,1.7,'#efeeea');
  // trees: young ones on the boulevards, tall cottonwoods and brush in the woods, spruces in the yards
  const T3=[[],[],[]],clear=(x,z,p)=>!solid0(x,z)&&!HOMES0.some(h=>Math.abs(h[0]-x)<p+9&&Math.abs(h[1]-z)<p+9)&&!BARNS.some(b=>Math.abs(b[0]-x)<b[2]/2+p&&Math.abs(b[1]-z)<b[3]/2+p)&&!Object.values(LINES).some(l=>near(l[1],x,z)[2]<l[0]+p),TC=['#ffffff','#d8f0c0','#c8e6b0','#fff0c0','#ffe2a0'];
- const old=(x,z)=>z>-1690?GY:height(x,z),add=(x,z,s)=>{const h=old(x,z);if(h==null)return;const k=R()*3|0,a=R()*6.3,c=TC[R()*5|0];if(surveyed(x,z)||z>-1690)return;T3[k].push([x,h-.06,z,a,s,0,0,c]);trunk(x,z,Math.max(.12,(.5*s)**2))};
+ const old=(x,z)=>z>-1690?GY:inP(x,z,MEADOW)?lakeIn(x,z)?lakeTri(x,z):MY:height(x,z),add=(x,z,s)=>{const h=old(x,z);if(h==null)return;const k=R()*3|0,a=R()*6.3,c=TC[R()*5|0];if(surveyed(x,z)||z>-1690)return;T3[k].push([x,h-.06,z,a,s,0,0,c]);trunk(x,z,Math.max(.12,(.5*s)**2))};
  for(const h of place)if(h.z<-1690&&h.t!==4){const w=LINES[h.n][0]+1.4,s=Math.sin(h.ry),c=Math.cos(h.ry),u=(h.t===2?1:-1)*rr(5,8),q=h.d-w,x=h.x+u*c+q*s,z=h.z-u*s+q*c;if(!across(h.n,3)([x,z]))add(x,z,rr(.36,.5))}
  const woods=(x0,x1,z0,z1,n)=>{for(let i=0;i<n*(small?.5:1.5);i++){const x=rr(x0,x1),z=rr(z0,z1);if(clear(x,z,5.5))add(x,z,rr(.7,1.35))}};
  woods(860,1178,-1052,-892,120);woods(705,1178,-1195,-1085,95);woods(765,985,-1355,-1215,38);woods(905,1000,-1530,-1410,34);woods(1118,1178,-1520,-1465,20);woods(1020,1130,-1685,-1595,24);woods(705,835,-1650,-1560,20);woods(1112,1178,-1350,-1265,14);woods(935,1005,-2440,-2340,9);
  {const Y=[];T3.forEach((L,k)=>{const B=L.filter(a=>a[4]>=.6||(Y.push(a),0));plant('cotton',B.map(a=>[a[0],a[1],a[2],a[3],a[4]*2.15]),G)});plant('ash',Y.map(a=>[a[0],a[1],a[2],a[3],a[4]*1.75]),G)}
  {const L=[],b=(x0,x1,z0,z1,n)=>{for(let i=0;i<n/(small?2:1);i++){const x=rr(x0,x1),z=rr(z0,z1);if(clear(x,z,2.5)){R();rr(.6,1.4);R()}}};b(865,1176,-1050,-895,240);b(705,1176,-1192,-1090,170);
   for(const h of place)if(h.z<-1690){const s=Math.sin(h.ry),c=Math.cos(h.ry),o=h.t===2?1:-1;for(const u of h.t===4?[0]:[6.1,5.3,4.4,3.6])L.push([h.x+o*u*h.s*c+2.95*h.s*s,MY-.05,h.z-o*u*h.s*s+2.95*h.s*c,R()*6,rr(.32,.5),0,0,['#a8d088','#b0c890','#c8a080'][R()*3|0]])}plant('shrub',L.map(a=>[a[0],a[1],a[2],a[3],a[4]*1.25]),G)}
- const line=(P,q,a,b)=>{for(const p of dense(P,q)){const h=old(...p);if(h!=null&&!solid0(...p)){spruce(p[0],p[1],a,b,h);if(p[1]<-1690)trunk(p[0],p[1],.5)}}};
+ const line=(P,q,a,b)=>{for(const p of dense(P,q)){if(p[0]===809&&Math.abs(p[1]+2053)<11)p[1]=p[1]<-2053?-2064.5:-2041.5; // Nina goes through here
+  const h=old(...p);if(h!=null&&!solid0(...p)){spruce(p[0],p[1],a,b,h);if(p[1]<-1690)trunk(p[0],p[1],.5)}}};
  line([[1005,-1462],[1055,-1417],[1094,-1415],[1094,-1382]],9,.5,.7);line([[1112,-1584],[1176,-1575],[1176,-1532]],6,.5,.7);line([[944,-1168],[944,-1085]],6,.5,.75);line([[812,-1175],[812,-1140]],6,.5,.7);line([[1126,-1382],[1126,-1406]],8,1,1.3);line([[1020,-1250],[1018,-1195]],7,1,1.4);line([[934,-1050],[934,-1012]],8,.6,.8);line([[908,-1392],[916,-1384],[926,-1376]],6,1,1.4);line([[755,-1352],[755,-1385]],9,.6,.9);line([[950,-1408],[965,-1396]],7,1,1.3);line([[809,-2465],[809,-1922]],6,.7,1);line([[963,-2412],[963,-2392]],7,.9,1.2);line([[992,-2412],[990,-2385]],7,.9,1.2);
  // the farmhouse yard, street lamps, parked cars, signs
  {const g=grp(976,MY,-2391,.04);mesh(B(0,0,0,9,3.2,24),std('#8a7a72',{roughness:1,name:'siding'}),g,1);mesh(tri(9,24,3.2,2.2),std('#8a7a72',{name:'siding'}),g,1);mesh(gab(9,24,3.2,2.2,.5),std('#6b5a58',{side:2,roughness:.95,name:'shingle'}),g,1);block(976,-2391,.04,5,12.5)}

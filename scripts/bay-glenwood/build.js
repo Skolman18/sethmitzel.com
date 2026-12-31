@@ -4,16 +4,19 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import * as E from './ground.js';
 import * as NW from '../bay-northwest/ground.js';
+import * as SB from '../bay-southbay/ground.js';
+import {buildShore} from '../bay-southbay/shore.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
 import {setField,brush,hash} from '../bay-wild/field.js';
 import {cars} from '../billionaire-places/bay2/look/models.js';
 // soft uneven patches with no beat to them: three sizes of smoothed chance
 const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x-i),b=e(z-j);return(hash(i,j,9)*(1-a)+hash(i+1,j,9)*a)*(1-b)+(hash(i,j+1,9)*(1-a)+hash(i+1,j+1,9)*a)*b},cloud=(x,z,s)=>Math.min(1,Math.max(0,.5+1.5*(.55*patch(x/s,z/s)+.3*patch((x*.8+z*.6)/s*2.1,(z*.8-x*.6)/s*2.1)+.15*patch((x*.6-z*.8)/s*4.3,(z*.6+x*.8)/s*4.3)-.5)));
-const SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
-export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
-export const buildNorthwest=o=>buildArea(NW,o);
-function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east},{std,M,tint,house,block,roads,small}){
+const ONE=[1,1,1],SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
+export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
+export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
+export const buildSouthbay=o=>{buildShore(o);return buildArea({...SB,id:2},o)};
+function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,POOL,LEVEL,PIPES,crop,sand,lift:liftOf,skip,PARK,BOX,east,id,tone},{std,M,tint,house,block,roads,small}){
  const mesh=(g,m,par)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;par.add(o);return o},geo=(v,u,ix,c)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));if(c)g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};
  /* ground */
  const{x0,z0,s,nx,nz,G}=grid(),IN=new Uint8Array((nx-1)*(nz-1)),N=nx-1;for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)IN[j*N+i]=drawn(x0+(i+.5)*s,z0+(j+.5)*s)?1:0;
@@ -21,10 +24,10 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
  const shade=new Float32Array(nx*nz);for(const[x,z,h]of TREES){const r=3+h*.32,a=(x-x0)/s,b=(z-z0)/s,q=Math.ceil(r/s);for(let j=Math.max(0,Math.floor(b)-q);j<=Math.min(nz-1,b+q+1);j++)for(let i=Math.max(0,Math.floor(a)-q);i<=Math.min(nx-1,a+q+1);i++)shade[j*nx+i]+=Math.max(0,1-Math.hypot(i-a,j-b)*s/r)*.62}
  // mown and green by the homes and streets, drier toward the open pasture, and never one even color
  const dry=new Float32Array(nx*nz),lots=HOMES.filter(h=>h.p[0][2]*h.p[0][3]>90).map(h=>h.p[0]);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i*s,z=z0+j*s;let m=1e9;for(const q of lots)m=Math.min(m,Math.hypot(q[0]-x,q[1]-z));const e=roads(x,z),w=cloud(x,z,74),f=cloud(x+900,z,13),u=Math.min(1,Math.max(0,(m-34)/60))*(e?Math.min(1,Math.max(0,(e[0]-14)/30)):1);dry[j*nx+i]=Math.min(1,u*(.62+.38*w)+.16*w+.14*f)}
- setField(east,(x,z)=>dry[Math.min(nz-1,Math.max(0,Math.round((z-z0)/s)))*nx+Math.min(nx-1,Math.max(0,Math.round((x-x0)/s)))],roads);
+ setField(id,(x,z)=>dry[Math.min(nz-1,Math.max(0,Math.round((z-z0)/s)))*nx+Math.min(nx-1,Math.max(0,Math.round((x-x0)/s)))],roads);
  const A=140,cells=new Map();for(let j=0;j<nz-1;j++)for(let i=0;i<N;i++)if(IN[j*N+i]){const k=Math.floor((x0+i*s)/A)+','+Math.floor((z0+j*s)/A);cells.has(k)?cells.get(k).push([i,j]):cells.set(k,[[i,j]])}
  const lawn=std('#fff',{map:M.green.map,roughness:1,side:2,vertexColors:true,name:'grass'});
- for(const L of cells.values()){const v=[],u=[],c=[],nn=[],ix=[],at=new Map(),id=(i,j)=>{const k=j*nx+i;if(!at.has(k)){at.set(k,v.length/3);v.push(x0+i*s,G[k],z0+j*s);u.push((x0+i*s)/5,(z0+j*s)/5);const g=(a,b)=>G[Math.min(nz-1,Math.max(0,b))*nx+Math.min(nx-1,Math.max(0,a))],n=new T.Vector3(g(i-1,j)-g(i+1,j),2*s,g(i,j-1)-g(i,j+1)).normalize();nn.push(n.x,n.y,n.z);const t=Math.min(1,shade[k]),d=dry[k];const X=x0+i*s,Z=z0+j*s,f=Z>-690?sand(X,Z):X>2060&&Z<-862?crop(X,Z):0,w=1+.09*Math.sin(Z*.52)+.05*Math.sin(Z*.13+X*.01),p=(a,b)=>a+(b*w-a)*f;c.push(p((1-.20*t)*(1+.46*d),2.5),p((1-.30*t)*(1-.02*d),1.3),p((1-.40*t)*(1-.16*d),2.7))}return at.get(k)};
+ for(const L of cells.values()){const v=[],u=[],c=[],nn=[],ix=[],at=new Map(),id=(i,j)=>{const k=j*nx+i;if(!at.has(k)){at.set(k,v.length/3);v.push(x0+i*s,G[k],z0+j*s);u.push((x0+i*s)/5,(z0+j*s)/5);const g=(a,b)=>G[Math.min(nz-1,Math.max(0,b))*nx+Math.min(nx-1,Math.max(0,a))],n=new T.Vector3(g(i-1,j)-g(i+1,j),2*s,g(i,j-1)-g(i,j+1)).normalize();nn.push(n.x,n.y,n.z);const t=Math.min(1,shade[k]),d=dry[k];const X=x0+i*s,Z=z0+j*s,f=Z>-690?sand(X,Z):X>2060&&Z<-862?crop(X,Z):0,w=1+.09*Math.sin(Z*.52)+.05*Math.sin(Z*.13+X*.01),p=(a,b)=>a+(b*w-a)*f;const[tr,tg,tb]=tone?tone(X,Z,G[k],n.y):ONE;c.push(tr*p((1-.20*t)*(1+.46*d),2.5),tg*p((1-.30*t)*(1-.02*d),1.3),tb*p((1-.40*t)*(1-.16*d),2.7))}return at.get(k)};
   const edge=(a,b)=>{const k=v.length/3;for(const q of[a,b]){v.push(v[q*3],v[q*3+1]-1.4,v[q*3+2]);u.push(u[q*2],u[q*2+1]);c.push(c[q*3],c[q*3+1],c[q*3+2]);nn.push(nn[q*3],nn[q*3+1],nn[q*3+2])}ix.push(a,k,b,b,k,k+1)};
   for(const[i,j]of L){const a=id(i,j),b=id(i+1,j),d=id(i,j+1),e=id(i+1,j+1);ix.push(a,d,b,b,d,e);const o=(p,q)=>p>=0&&q>=0&&p<N&&q<nz-1&&IN[q*N+p];if(!o(i,j-1))edge(a,b);if(!o(i+1,j))edge(b,e);if(!o(i,j+1))edge(e,d);if(!o(i-1,j))edge(d,a)}
   const g=geo(v,u,ix,c);g.setAttribute('normal',new T.Float32BufferAttribute(nn,3));mesh(g,lawn,block(x0+L[0][0]*s,z0+L[0][1]*s))}

@@ -10,6 +10,7 @@ import {makeBlock} from './block.js';
 import {wornCurb} from '../../../bay-street/curb.js';
 import {noSquares} from '../../../bay-wild/lawn.js';
 import {makeWild} from '../../../bay-wild/grass.js';
+import {cut,clip} from '../../../bay-southbay/clip.js';
 // The realistic look: true-size surfaces, a sky that lights everything, contact shadows, and grass you can see the blades of.
 // Materials are matched by name. [texture, size in metres, options]: col base color, n bump strength, r roughness, mac patchiness, ck cracks, uv the mesh already has metre UVs
 const S={grass:['grass',3,{col:'#67833c',n:.55,r:1,mac:.45}],dry:['grass',3,{col:'#94834a',n:.7,r:1,mac:1}],bank:['grass',3,{col:'#72803f',n:.6,r:1,mac:1}],
@@ -297,7 +298,7 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  const pass=(m,t)=>{Q.material=m;r.setRenderTarget(t);r.render(qs,qc)};
  // Google's ground already looks like a photo, so undo the tone curve it is about to get
  const INV=`{vec3 y=gl_FragColor.rgb;{float l=dot(y,vec3(.2126,.7152,.0722));vec3 w=y*vec3(1.42,1.08,.66);w*=l/max(dot(w,vec3(.2126,.7152,.0722)),1e-4);y=mix(y,w,wk);}y=clamp(y,0.,.985);y=mat3(0.64303825,0.05926869,0.00596190,0.31118675,0.93143649,0.06392902,0.04577546,0.00929492,0.93011838)*y;y=clamp(y,0.,.99);vec3 A=1.-.983729*y,B=.0245786-.432951*y,C=-(.000090537+.238081*y);vec3 x=(-B+sqrt(max(B*B-4.*A*C,0.)))/(2.*A);gl_FragColor.rgb=max(mat3(1.76474097,-0.14702785,-0.03633683,-0.67577768,1.16025151,-0.16243644,-0.08896329,-0.01322366,1.19877327)*x,0.)*.6/${r.toneMappingExposure.toFixed(4)};}`;
- const warm={value:0};L.tile=m=>{m.toneMapped=false;if(m.color)m.color=DAY.ground;if(!post)return;m.onBeforeCompile=s=>{s.uniforms.wk=warm;s.fragmentShader='uniform float wk;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>',INV)};m.customProgramCacheKey=()=>'tile'};
+ const warm={value:0};L.tile=m=>{m.toneMapped=false;if(m.color)m.color=DAY.ground;L.clip=clip;m.onBeforeCompile=s=>{cut(s);if(!post)return;s.uniforms.wk=warm;s.fragmentShader='uniform float wk;\n'+s.fragmentShader.replace('#include <tonemapping_fragment>',INV)};m.customProgramCacheKey=()=>'tile'+!!post};
 
  /* grass blades: a picture of the ground from straight above says where it is green, how high it is and how it is lit */
  L.go=new T.Vector3();L.gt=new T.Vector2();let GM=null,blades=null,gc=null;const GS=52,GN=512;
