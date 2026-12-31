@@ -35,7 +35,7 @@ const strip48=(x,z)=>x>40&&x<1185.4&&z>=-884&&z<-856;
 // height of the ground here, or undefined outside these areas
 export const height=(x,z)=>{if(z>-884&&z<-856&&x>1185&&x<1206)return Math.abs(z+866)<6?MY+.07:undefined;if(x<40||x>1186||z<-2484||z>-840)return;if(z<-1689&&inP(x,z,MEADOW))return MY;
  // the streets themselves. The ground beside them is the survey's (bay-northwest)
- const s=z>-884;if(!s&&!inP(x,z,WILDW))return;let h;for(const n of z>-900?['ave48']:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(q[2]<w+.7)h=Math.max(h??-9,roadY(n,q[0],q[1])+.02)}for(const t of TURN)if(Math.hypot(x-t[0],z-t[1])<t[2])h=Math.max(h??-9,level(t[0],t[1])+.08);return h};
+ const s=z>-884;if(!s&&!inP(x,z,WILDW))return;let h;for(const n of z>-900?['ave48']:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(q[2]<w+.7)h=Math.max(h??-9,roadY(n,q[0],q[1])+.02);else if(s&&x>1092&&q[2]<w+6)h=roadY(n,q[0],q[1])-Math.max(0,q[2]-w-.8)*.5}for(const t of TURN)if(Math.hypot(x-t[0],z-t[1])<t[2])h=Math.max(h??-9,level(t[0],t[1])+.08);return h};
 // the closest of these streets, for the ground to meet: metres to its middle, height, half its width, and the spot
 export const lane=(x,z)=>{let b=null;for(const n of z>-900?['ave48',...RURAL]:RURAL){const[w,P]=LINES[n],q=near(P,x,z);if(!b||q[2]-w<b[0]-b[2])b=[q[2],roadY(n,q[0],q[1]),w,q[0],q[1]]}for(const t of TURN){const d=Math.hypot(x-t[0],z-t[1]);if(d-t[2]<b[0]-b[2])b=[Math.max(d,.01),level(t[0],t[1])+.06,t[2],t[0],t[1]]}return b};
 const WILDW=[[290,-1760],[990,-1760],[1190,-1680],[1190,-870],[290,-870]];
