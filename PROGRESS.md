@@ -59,7 +59,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-058](.tasks/T-058.md) | Sibley Bay: the real country northwest of 48th and Washington, with its ditches | advanced | 3ca8c9fa9dbe · 2026-12-31T20:22Z · file check passed (19 files), sibley bay build passed |
 
 ## Ready
 
