@@ -20,7 +20,7 @@ export function bankMap(points,river,sand=[]){
  for(const width of [44,32,22,14,8,4]){
    ctx.lineWidth=width;ctx.strokeStyle='rgba(255,0,0,.24)';ctx.stroke();
  }
- // Blue: how far out from the lawn edge, on home banks only. Their sand reaches the water 13.4 m out, not at the edge itself.
+ // Blue: how far out from the lawn edge, on home banks only. Their sand reaches the water 15.2 m out, not at the edge itself.
  // sand: [points, stretch] for every run of bank
  ctx.globalCompositeOperation='lighten';ctx.lineCap='butt';
  for(const [run,k] of sand)for(let t=24;t>0;t--){ctx.beginPath();for(const p of run)ctx.lineTo(p.x,p.y);ctx.lineWidth=2*t*k;ctx.strokeStyle=`rgb(0,0,${Math.round(255*(1-(t-.5)/24))})`;ctx.stroke()}
@@ -49,9 +49,9 @@ export function rockContact(map,rocks){
 const BOTTOM=`vec3 bottom(vec2 w){
   float big=texture2D(shoreZ,w/37.).r,d=texture2D(shoreZ,w/9.+.2).g,e=texture2D(shoreZ,w/3.1+.3).b;
   vec2 q=vec2(w.y*.8+w.x*.6,w.y*.6-w.x*.8);float swap=smoothstep(.42,.58,texture2D(shoreZ,w/5.3+.6).r);
-  vec3 a=mix(texture2D(shoreC,w/1.6).rgb,texture2D(shoreC,q/2.1+.37).rgb,swap),s=texture2D(shoreS,w/.55).rgb;
-  vec3 g=mix(s*vec3(1.02,.98,.92),a,smoothstep(.30,.62,d*.62+big*.25+.24))*vec3(1.42,1.27,1.16)*(.76+.34*big+.26*e)*vec3(.50,.47,.43);
-  return mix(g,g*vec3(.78,.95,.58),smoothstep(.45,.8,e+.2*d)*.7);}
+  vec3 a=mix(texture2D(shoreC,w/1.6).rgb,texture2D(shoreC,q/2.1+.37).rgb,swap),s=mix(texture2D(shoreS,w/.55).rgb,texture2D(shoreS,q/.83+.21).rgb,swap);
+  vec3 g=mix(s*vec3(2.02,1.82,1.66)*(.80+.24*big+.12*e),a*vec3(1.35,1.24,1.15),.8*smoothstep(.62,.86,d*.62+big*.25+.2*e))*vec3(.46,.42,.37);
+  return mix(g,g*vec3(.78,.95,.58),smoothstep(.55,.9,e+.2*d)*.35);}
 `;
 export function surface(m,bank){
  m.normalScale.set(.22,.22);
@@ -75,12 +75,12 @@ export function surface(m,bank){
      float club=beachMask(bayXZ);
      float depthM=mix(4.6*pow(max(0.,1.-shelf),2.4),max(0.,bayXZ.y+378.16)*.19,club);
      // On a home bank the depth is that of the sloping bed under it.
-     float out0=(1.-bankData.b)*24.,home=(1.-club)*smoothstep(.02,.1,bankData.b),bedM=max(0.,(out0-13.25)*.235);
+     float out0=(1.-bankData.b)*24.,home=(1.-club)*smoothstep(.02,.1,bankData.b),away=max(0.,out0-15.2),bedM=.055*away+.0018*away*away+.03*pow(max(0.,away-4.),2.);
      // No bank is even: the water reaches in here and stands back there, in long bays with small ones along them.
      vec2 bend=vec2(sin(bayXZ.x*.21+1.7*sin(bayXZ.y*.13)),sin(bayXZ.y*.24+1.9*sin(bayXZ.x*.11)));
-     float edge=.115+.05*(bend.x+bend.y)+.05*sin(bayXZ.x*1.13+bayXZ.y*.92+1.4*bend.x)+.03*sin(bayXZ.x*2.9-bayXZ.y*2.3)+.02*sin(bayXZ.x*6.1+bayXZ.y*5.3+2.*bend.y);
+     float edge=.026+.012*(bend.x+bend.y)+.011*sin(bayXZ.x*1.13+bayXZ.y*.92+1.4*bend.x)+.007*sin(bayXZ.x*2.9-bayXZ.y*2.3)+.004*sin(bayXZ.x*6.1+bayXZ.y*5.3+2.*bend.y);
      bedM=max(0.,bedM-max(0.,edge));
-     depthM=mix(depthM,mix(bedM,max(bedM,depthM),smoothstep(17.,23.,out0)),home);
+     depthM=mix(depthM,mix(bedM,max(bedM,depthM),smoothstep(20.,24.,out0)),home);
      vec3 channel=vec3(.017,.053,.046);
      vec3 suspended=vec3(.066,.096,.056);
      vec3 shallows=vec3(.159,.156,.102);
@@ -152,14 +152,14 @@ export function surface(m,bank){
      // The last hand's breadth of water is clear, and its edge creeps up and down the gravel with the ripples.
      // On home banks the gravel runs on under the water: bare and wet where a wave has just drawn back, greenish brown at the knee,
      // then too green to see through.
-     float lapped=max(0.,bedM+.035*(ripple.x+chop.x)-.01),slant=clamp(dot(normal,normalize(vViewPosition)),.3,1.),bare=home*(1.-smoothstep(.0,.05,lapped));
+     float lapped=max(0.,bedM+.010*(ripple.x+chop.x)-.003),slant=clamp(dot(normal,normalize(vViewPosition)),.3,1.),bare=home*(1.-smoothstep(.0,.016,lapped));
      if(home>.01){
        vec3 dn=-normalize(vViewPosition)*mat3(viewMatrix);
        vec2 at=bayXZ+dn.xz/max(.45,-dn.y)*lapped*.7+slope*min(.5,lapped)*.55;
        vec3 floorC=mix(vec3(.12,.10,.07),bottom(at),shoreOn);
-       float net=1.-abs(ripple.x+chop.y);floorC*=1.+.4*pow(clamp(net,0.,1.),7.)*smoothstep(.04,.3,lapped);
-       vec3 murkC=mix(vec3(.092,.098,.046),diffuseColor.rgb,smoothstep(.25,1.7,bedM));
-       vec3 through=exp(-vec3(2.0,1.45,2.3)*lapped/slant);
+       float net=1.-abs(ripple.x+chop.y);floorC*=1.+.4*pow(clamp(net,0.,1.),7.)*smoothstep(.01,.12,lapped);
+       vec3 murkC=mix(vec3(.092,.098,.046),diffuseColor.rgb,smoothstep(.2,1.1,bedM));
+       vec3 through=exp(-vec3(4.4,3.0,4.9)*lapped/slant);
        diffuseColor.rgb=mix(diffuseColor.rgb,murkC*(1.-through)+floorC*through,home);
      }
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.67,.59),foam*.78);
@@ -181,5 +181,5 @@ export function surface(m,bank){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-118';
+ m.customProgramCacheKey=()=>'river-119';
 }
