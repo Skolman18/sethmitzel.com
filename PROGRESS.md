@@ -57,6 +57,7 @@
 | [T-056](.tasks/T-056.md) | Sibley Bay: tree shade, worn curbs, a brick walk and solid brush | advanced | 57eb48d762e1 · 2026-12-31T20:12Z · file check passed (11 files), sibley bay build passed |
 | [T-057](.tasks/T-057.md) | Sibley Bay Boathouse practice gaming room and photo-referenced dealer | advanced | 14883979d3a1 · 2026-12-31T19:46Z · file check passed (23 files), sibley bay build passed |
 | [T-058](.tasks/T-058.md) | Sibley Bay: the real country northwest of 48th and Washington, with its ditches | advanced | 3ca8c9fa9dbe · 2026-12-31T20:26Z · file check passed (19 files), sibley bay build passed |
+| [T-059](.tasks/T-059.md) | Sibley Bay: a separate gambling room behind the Boathouse | advanced | 091f311ccd49 · 2026-12-31T20:43Z · file check passed (16 files), sibley bay build passed |
 
 ## In progress
 

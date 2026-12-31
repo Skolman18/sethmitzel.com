@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-059 Sibley Bay: a separate gambling room behind the Boathouse
+
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-059`
+- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/hero.js`, `scripts/billionaire-places/bay2/boathouse.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/look/rooms.py`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`
+- Checks: 091f311ccd49 · 2026-12-31T20:43Z · file check passed (16 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31T20:43Z · claude · complete**
+
+- Done: Listed the page and build files on the task; no code change.
+- Still open: nothing
+- Test results: 091f311ccd49 · 2026-12-31T20:43Z · file check passed (16 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-boathouse/den.js, scripts/bay-boathouse/denlight.js, scripts/bay-boathouse/layout.mjs, scripts/bay-boathouse/panel.js, scripts/bay-boathouse/room.js, scripts/bay-boathouse/tests/layout.test.mjs, scripts/bay-boathouse/tests/runtime.test.mjs, scripts/billionaire-places/bay2/boathouse.js, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/look/rooms.py, scripts/billionaire-places/bay2/scene.js, scripts/billionaire-places/bay2/seating.js, scripts/billionaire-places/hero.js
+- Next step: Merge (Seth said push live) and check the live page
+
 ### T-057 Sibley Bay Boathouse practice gaming room and photo-referenced dealer
 
 - Status: **complete** · level: advanced · owner: codex · branch: `task/T-057`
@@ -46,19 +61,4 @@ Nothing.
 - Still open: Real frame rate not measured. Shopping, fishing, cars and Reduce Motion not re-tested.
 - Test results: f6233af470c1 · 2026-12-31T18:27Z · file check passed (10 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/sea.js, scripts/bay-marine/surface.js, scripts/bay-marine/swell.mjs, scripts/bay-marine/swell.test.mjs, scripts/bay-marine/wake.mjs, scripts/bay-marine/wake.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/boat.js
-- Next step: Seth looks at it, then push live.
-
-### T-053 Sibley Bay: water that really rises and falls
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-053`
-- Files: `scripts/bay-marine/**`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
-- Checks: 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-31T17:45Z · claude · complete**
-
-- Done: Water within 22 m of the player is a fine sheet that rises and falls with the boat and swim ripples plus a 5 cm wind swell; hulls ride it; foam lingers behind boats; more bow spray. Low graphics keeps the flat water. The files line grew to boat.js, walk.js and index.html, which T-011 also claims with folder-wide globs; T-011 has no code on its branch and needs sync.
-- Still open: Frame rate on a real Mac and ThinkPad not measured. Software-rendered checks only: boat, dock, swim, High, Medium, Low, phone width. Shopping, fishing, cars and Reduce Motion not re-tested. No planar reflections yet.
-- Test results: 3c0025096d96 · 2026-12-31T17:45Z · file check passed (9 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/sea.js, scripts/bay-marine/surface.js, scripts/bay-marine/swell.mjs, scripts/bay-marine/swell.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/boat.js, scripts/billionaire-places/walk.js
 - Next step: Seth looks at it, then push live.

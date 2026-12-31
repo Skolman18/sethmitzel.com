@@ -379,7 +379,7 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
     p.gy = p.y;
     document.body.classList.add("seated");
     sit.textContent = "Stand up";
-    look(seat.yaw, -0.12);
+    look(seat.yaw, seat.game ? (seat.game.kind === "blackjack" ? -0.2 : -0.04) : -0.12);
     if (seat.game) {phase=null;gaming.open(seat.room.gaming,seat.game)}
     else if (seat.room && menus[seat.room.theme]) call();
   };
@@ -434,6 +434,18 @@ export function makeSeating({ W, hero, root, p, cam, view, look, busy, atWindow 
         panel.hidden = true;
         phase = "away";
       }
+    }
+    // Playing: through his own eyes, leaning back just enough to see the whole table or machine.
+    if (seat.game) {
+      A.o.visible = false;
+      const cards = seat.game.kind === "blackjack", lean = cards ? 0.45 : 0.4, a = seat.yaw;
+      cam.position.set(p.x + Math.sin(a) * lean, p.y + root.position.y + (cards ? 1.62 : 1.5), p.z + Math.cos(a) * lean);
+      cam.rotation.set(pitch, yaw, 0, "YXZ");
+      cam.updateMatrixWorld();
+      view.position.copy(cam.position);
+      view.quaternion.copy(cam.quaternion);
+      view.low = 0;
+      return true;
     }
     let back = A.o.visible ? 2.1 : 0;
     while (

@@ -9,9 +9,9 @@ const EYE=1.68,ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},turn=(a,b,
 export function makeHero({W,root,cam,p,sun}){
  const A=makeActor('hero','#8f8d8c');root.add(A.o);const eye={position:new T.Vector3(),quaternion:new T.Quaternion()},E=new T.Euler(0,0,0,'YXZ'),q=new T.Vector3(),f=new T.Vector3();
  let gun=null,swing=0,behind=true,face=0,dist=3.3,pack=null,rod=null,keep=false,scene=null,held=null,lookP=new T.Vector3(),camP=new T.Vector3(),fresh=true;
- const room=(x,z)=>{for(const r of W.rooms||[]){const a=x-r.x,b=z-r.z,c=Math.cos(r.ry),s=Math.sin(r.ry),u=a*c-b*s,v=a*s+b*c;if(Math.abs(u)<r.W/2&&Math.abs(v)<9)return{r,u,v}}return null},world=(r,u,v)=>{const c=Math.cos(r.ry),s=Math.sin(r.ry);return[r.x+u*c+v*s,r.z-u*s+v*c]};
+ const room=(x,z)=>{for(const r of W.rooms||[]){const a=x-r.x,b=z-r.z,c=Math.cos(r.ry),s=Math.sin(r.ry),u=a*c-b*s,v=a*s+b*c;if(Math.abs(u)<r.W/2&&Math.abs(v)<(r.hd||9))return{r,u,v}}return null},world=(r,u,v)=>{const c=Math.cos(r.ry),s=Math.sin(r.ry);return[r.x+u*c+v*s,r.z-u*s+v*c]};
  // can the camera be at x,z when he is in room h (or outside)
- const open=(x,z,h,y=p.y+1.52)=>{const home=W.homeCamera?.(x,z,y,p.y);if(home!=null)return home;const g=room(x,z);if(g){if(!h||h.r!==g.r)return Math.abs(g.u)<1&&Math.abs(g.v)>7.6;return Math.abs(g.u)<g.r.W/2-.5&&(Math.abs(g.v)<8.45||Math.abs(g.u)<1)}return!W.solid(x,z)};
+ const open=(x,z,h,y=p.y+1.52)=>{const home=W.homeCamera?.(x,z,y,p.y);if(home!=null)return home;const g=room(x,z);if(g){if(h&&g.r.door!=null&&g.u*g.r.end>g.r.W/2-.9&&Math.abs(g.v-g.r.door)<.95)return y<p.y+2.5;if(g.r.tall&&y<p.y+g.r.tall[3]&&g.v<g.r.tall[2]&&g.u>g.r.tall[0]&&g.u<g.r.tall[1])return false;if(g.r.hd)return!!h&&h.r===g.r&&Math.abs(g.u)<g.r.W/2-.5&&Math.abs(g.v)<g.r.hd-.5;if(!h||h.r!==g.r)return Math.abs(g.u)<1&&Math.abs(g.v)>7.6;return Math.abs(g.u)<g.r.W/2-.5&&(Math.abs(g.v)<8.45||Math.abs(g.u)<1)}return!W.solid(x,z)};
  const packOn=()=>{if(!pack){pack=backpack();A.back.add(pack)}};
  // the pack set down somewhere: it stands on the ground right there, with the pole still on it, until he comes back for it
  const spot=new T.Group();spot.userData.move=1;spot.visible=false;root.add(spot);let away=null;
