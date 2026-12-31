@@ -13,7 +13,13 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 - Checks: 0a20ca9e79b9 · 2026-12-31T20:52Z · file check passed (23 files), sibley bay build passed
 - Review: none
 
-No log entry yet.
+**Last entry: 2026-12-31T20:52Z · claude · active**
+
+- Done: Bartender rebuilt on the shared skeleton, waves and hairline done, merged with v149
+- Still open: Frame rate on the Mac and ThinkPad; Seth's push live
+- Test results: 0a20ca9e79b9 · 2026-12-31T20:52Z · file check passed (23 files), sibley bay build passed
+- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, billionaire-list/bay2/real/LICENSES.md, billionaire-list/bay2/real/boathouse/bartender.glb, billionaire-list/bay2/real/people/bartender.bin, billionaire-list/bay2/real/people/bartender.webp, billionaire-list/bay2/real/people/bartender_n.webp, scripts/bay-boathouse/room.js, scripts/bay-boathouse/tests/asset-load.mjs, scripts/bay-boathouse/tests/bartender.test.mjs, scripts/bay-boathouse/tests/runtime.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/bay2/inside.js, scripts/billionaire-places/bay2/look/bartender.js, scripts/billionaire-places/bay2/look/bartender/README.md, scripts/billionaire-places/bay2/look/bartender/export.py, scripts/billionaire-places/bay2/look/bartender/fit.py, scripts/billionaire-places/bay2/look/bartender/hero.py, scripts/billionaire-places/bay2/look/bartender/lmrun.py, scripts/billionaire-places/bay2/look/bartender/longhair.py, scripts/billionaire-places/bay2/look/bartender/paint.py, scripts/billionaire-places/bay2/look/bartender/skin.py, scripts/billionaire-places/bay2/look/people.js
+- Next step: Seth looks at the pictures and says push live
 
 ## Next actionable task
 
