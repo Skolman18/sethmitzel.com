@@ -18,6 +18,21 @@ Nothing.
 
 ## Recently completed
 
+### T-037 Sibley Bay old cottonwoods everywhere they grow
+
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-037`
+- Files: `scripts/bay-trees/**`, `scripts/billionaire-places/bay2/look/plants.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/trail.js`, `scripts/billionaire-places/bay2/split.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 13e2188ec8b2 · 2026-12-31T06:45Z · file check passed (19 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31 · claude · complete**
+
+- Done: scripts/bay-trees grows four cottonwoods (low V, tall upright, leaning, three stems) and all four older sets of cottonwoods now use them, at the same places and heights. Close to a walker there is a second layer: raised bark, twigs, and on wild ground bare dirt with leaves, sticks and tufts. Trees on mown lawns keep their lawn. T-036 was the trial and is replaced by this.
+- Speed on a MacBook M3 Max, High, 1024 by 768, full frames timed directly, 95th percentile in ms, four runs each: yard 13.6 to 13.9, Washington Street 12.7 to 13.4, harbor 15.0 to 15.5, west bank 13.4 to 14.0. The slowest single frame is longer: 16 to 63 before, 30 to 80 after.
+- Download: about 850 KB of new pictures.
+- Tests: 30 unit tests, build, 5 home views, full play check at 390 wide in software-rendered Chromium. High, Medium, Low and back without reloading, and midday and dusk.
+- Kept out: the reference photos are private and are not in the repo or the game.
+
 ### T-035 Sibley Bay close the bank gap by the west footbridge
 
 - Status: **complete** · level: intermediate · owner: claude · branch: `task/T-035`
@@ -42,17 +57,3 @@ Nothing.
 
 - Done: Left and right count in full when choosing what he faces, up and down count a quarter.
 - Tests: The prompt checks from T-033 plus a row of stools, at 960 and 390 wide, in software-rendered Chromium. 28 unit tests, build check.
-
-### T-033 Sibley Bay prompts sit on the exact thing they act on
-
-- Status: **complete** · level: advanced · owner: claude · branch: `task/T-033`
-- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/market.js`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: 0e28286fc742 · 2026-12-31T03:46Z · file check passed (7 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30 · claude · complete**
-
-- Done: hud.js now builds one entry for each object in reach, picks the one he faces, and acts on that object after checking it is still the one he faces. Seats, tills, counters, the pole rack, a dropped pole and the backpack have their own places. Prompts fade, or cut with Reduce Motion.
-- Kept: key letters, key look, prices, Tab lists, Esc, touch, and E still turns when nothing is in view.
-- Tests (software-rendered Chromium): two cars side by side, two boats side by side, a moving boat, wall between, back turned, quick turn, shelf, till, deli, cafe counter beside a seat, seat, pole, bait, backpack, open menu; full play check at 800 and 390 wide; 38 home views; 28 unit tests; build check. No errors.
-- Still open: The bank teller panel still opens by itself as before.
