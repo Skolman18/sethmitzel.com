@@ -1,4 +1,5 @@
 import {wash} from './wash.js';
+import {DU} from '../billionaire-places/bay2/look/daytime.js';
 import {seaAt,seaUniforms} from './sea.js';
 import * as T from 'three';
 
@@ -62,10 +63,10 @@ export function surface(m,bank){
  const shore=m.userData.shore={c:{value:null},s:{value:null},n:{value:null},on:{value:0}};
  m.metalness=0;
  m.onBeforeCompile=shader=>{
-   shader.uniforms.riverSky=sky;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
+   shader.uniforms.riverSky=sky;shader.uniforms.dimK=DU.dim;seaUniforms(shader);Object.assign(shader.uniforms,{shoreC:shore.c,shoreS:shore.s,shoreZ:shore.n,shoreOn:shore.on});
    shader.uniforms.bankMap={value:bank};
    shader.vertexShader='varying vec2 bayXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bayXZ=position.xz;');
-   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
+   shader.fragmentShader=seaAt+wash+'uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      vec2 uvBank=(bayXZ+vec2(1300.,930.))/vec2(2600.,1800.);
      vec3 bankData=texture2D(bankMap,uvBank).rgb;
@@ -175,10 +176,10 @@ export function surface(m,bank){
      vec3 clouds=textureCube(riverSky,reflected).rgb*vec3(.86,1.,.88);
      outgoingLight=mix(outgoingLight,clouds,skyWeight*(1.-foam)*(1.-bare));
      if(!gl_FrontFacing){
-       outgoingLight=mix(vec3(.07,.125,.104),vec3(.38,.49,.39),smoothstep(.58,.9,1.-grazing));
+       outgoingLight=dimK*mix(vec3(.07,.125,.104),vec3(.38,.49,.39),smoothstep(.58,.9,1.-grazing));
        diffuseColor.a=.97;
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-117';
+ m.customProgramCacheKey=()=>'river-118';
 }

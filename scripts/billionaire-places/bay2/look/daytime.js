@@ -14,13 +14,13 @@ const TIMES={
 export const ORDER=[['midday','Midday'],['afternoon','Afternoon'],['dusk','Dusk']];
 const v3=()=>({value:new T.Vector3()});
 export const DU={night:{value:0},low:v3(),mid:v3(),top:v3(),warm:v3(),disc:v3(),cA:v3(),cB:v3(),cC:v3(),glow:v3(),earth:{value:1},stars:{value:0},bounce:v3(),air:v3(),dim:{value:1}};
-export const DAY={at:'afternoon',change:[],ground:new T.Color(1,1,1)};
+export const DAY={at:'midday',change:[],ground:new T.Color(1,1,1)};
 const aim=(v,[a,b])=>v.setFromSphericalCoords(1,T.MathUtils.degToRad(a),T.MathUtils.degToRad(b));
 export const setDay=n=>{const d=TIMES[n];if(!d)return;DAY.at=n;Object.assign(DAY,{light:d.light,power:d.power,open:d.open,fill:d.fill,fillSky:d.fillSky,fillGround:d.fillGround,sun:d.sun,dark:d.night>.5});
  const put=(u,c)=>c.isColor?u.value.set(c.r,c.g,c.b):u.value.fromArray(c);for(const k of['low','mid','top','warm','disc','bounce','air'])put(DU[k],d[k]);put(DU.cA,d.cloud[0]);put(DU.cB,d.cloud[1]);put(DU.cC,d.cloud[2]);
  aim(DU.glow.value,d.glow);DU.earth.value=d.earth;DU.stars.value=d.stars;DU.night.value=d.night;DU.dim.value=d.night>.5?.16:1;DAY.ground.fromArray(d.ground);for(const f of DAY.change)f()};
 export const aimSun=v=>aim(v,DAY.sun);
-{const q=typeof location!=='undefined'&&/[?&]day=(midday|afternoon|dusk)/.exec(location.search);setDay(q?q[1]:'afternoon');if(typeof window!=='undefined'){window.DAY=DAY;window.setDay=setDay}}
+{const q=typeof location!=='undefined'&&/[?&]day=(midday|afternoon|dusk)/.exec(location.search);setDay(q?q[1]:'midday');if(typeof window!=='undefined'){window.DAY=DAY;window.setDay=setDay}}
 
 // Lamps, dock posts and lit homes, noted down as they are built. o: what they stand in. p: where. kind: street, small, dock or home
 export const LAMPS=[];
