@@ -1,4 +1,5 @@
 import {hulls,thrust,attitude,ease} from '../bay-marine/handling.mjs';
+import {heave} from '../bay-marine/wake.mjs';
 import * as T from 'three';
 import {onModels,carM,BOATS} from './bay2/look/models.js';
 import {boatGeo,boatM} from './bay2/docks.js';
@@ -40,10 +41,11 @@ export function makeBoat(W,root){
   for(let k=0;k<3;k++)for(let i=0;i<TN;i++){const q=trail[Math.min(i,trail.length-1)]||{x:p.x,z:p.z,s,c,v:0,d:0,a:9},a=q.a,f=Math.max(0,1-a/(k?5:7)),o=(k*TN+i)*2,wd=k?.42*beam+a*.42*spread:.8*beam+a*.62*spread,of=k?(k===1?-1:1)*(beam*.82+a*2.1*spread*(.35+.65*q.v)):0,al=i>=trail.length-1?0:q.v*f*f*(k?.8:1.25)*(i<1?0:1);for(let j=0;j<2;j++){const u=of+(j?1:-1)*wd,n=o+j;wp[n*3]=q.x+q.c*u;wp[n*3+1]=N.y+(al>0&&N.sea?N.sea.water(q.x+q.c*u,q.z-q.s*u):0)+.045+.023*f*Math.sin(q.d*2.5-a*4+k);wp[n*3+2]=q.z-q.s*u;wu[n*2]=.004+j*.992;wu[n*2+1]=q.d/5-a*.07;wc[n*4]=wc[n*4+1]=wc[n*4+2]=1;wc[n*4+3]=al}}for(const a of['position','uv','color'])wg.attributes[a].needsUpdate=true;
   const S=spray.m.geometry.attributes.position;drops+=dt*Math.max(0,Math.min(520,(v-3)*30))*spread;
   for(;drops>=1;drops--){const o=spray.P[spray.i=(spray.i+1)%spray.P.length],d=Math.random()<.5?-1:1,l=me.l*(-.44+Math.random()*.53);Object.assign(o,{x:p.x+c*d*beam*.92+s*l,y:N.y+.1,z:p.z-s*d*beam*.92+c*l,a:c*d*(1.2+Math.random()*1.6)-s*v*.45,b:.9+Math.random()*v*.12,c:-s*d*(1.2+Math.random()*1.6)-c*v*.45})}spray.P.forEach((o,i)=>{o.b-=9.81*dt;o.x+=o.a*dt;o.y+=o.b*dt;o.z+=o.c*dt;if(o.y<N.y)o.y=-50;S.setXYZ(i,o.x,o.y,o.z)});S.needsUpdate=true};
- let sw=[0,0,0];const draw=dt=>{t+=dt;const q=1-Math.min(1,Math.abs(v)/9);
+ const sw=[0,0,0],up={y:0,v:0};const draw=dt=>{t+=dt;const q=1-Math.min(1,Math.abs(v)/9);
   const phase=t*1.25+p.x*.17+p.z*.095;
-  // on the waves that are really there, evened out by the weight of the hull. Without them, a gentle sway of its own
-  const L=N.sea?.lie(p.x,p.z,yaw,me.w,me.l),own=L?.25:1;for(let i=0;i<3;i++)sw[i]+=((L?L[i]:0)-sw[i])*(dt?ease(6,dt):1);
+  // on the waves that are really there: thrown up by them, brought down by its weight, with a splash if it lands hard. Without them, a gentle sway of its own
+  const L=N.sea?.lie(p.x,p.z,yaw,me.w,me.l),own=L?.12:1;for(let i=1;i<3;i++)sw[i]+=((L?Math.max(-.24,Math.min(.24,L[i]*1.25)):0)-sw[i])*(dt?ease(11,dt):1);
+  if(!dt||!L){up.y=L?L[0]:0;up.v=0}else{const n=Math.ceil(dt/.02);for(let i=0;i<n;i++){const hit=heave(up,L[0],dt/n);if(hit&&v>6)drops+=Math.min(60,hit*26)}}sw[0]=up.y;
   const bob=sw[0]+own*(.026*Math.sin(phase)+.015*Math.sin(t*2.1-p.z*.25+1))*(.6+.4*q);boat.position.set(p.x,p.y+bob+lift,p.z);boat.rotation.y=yaw;tip.rotation.set(pit+sw[1]+own*.012*Math.sin(phase+.6)*(.4+q),0,roll+sw[2]+own*.022*Math.sin(phase*.74)*(.35+q));wake.visible=spray.m.visible=boat.visible};
  onModels(M=>{own.m.geometry=tinted(M,'#14294d')});
  // ---- the boats that are already out there. Each one can be taken, and stays wherever you leave it

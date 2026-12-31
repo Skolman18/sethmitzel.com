@@ -152,7 +152,7 @@ export function setupHud(){
    else{const q=store.pick?.((rc.setFromCamera(mid,window.CAM),rc.ray));if(q&&q.off<.2)add(q.unit,'E','',(q.verb||'Pick up ')+q.name,()=>[q.at.x,q.at.y-ry,q.at.z],q.take,{small:q.price,first:1})}}
   if(up($('wdeli'))&&room){const[x,z]=W.hero.world(room.r,room.r.deliU+.1,-4.1);add('deli','E','','Order a sub',()=>[x,p.y+1.45,z],()=>{asked='deli'})}
   if(up($('waiter')))(W.seating?.counter||[]).forEach((q,i)=>add('counter'+i,'E','','Order',()=>[q.x,p.y+1.4,q.z],()=>{asked='waiter'}));
-  for(const s of W.seating?.within()||[])add(s,'E','J','Sit down',()=>{const y=s.y+(s.h||.45)+.3;return[s.x,inView(s.x,y,s.z)?y:y+.32,s.z]},()=>W.seating.take(s),{stop:.7});
+  for(const s of W.seating?.within()||[])add(s,'E','J',s.game?(s.game.kind==='blackjack'?'Play blackjack':'Play slots'):'Sit down',()=>{const y=s.y+(s.h||.45)+.3;return[s.x,inView(s.x,y,s.z)?y:y+.32,s.z]},()=>W.seating.take(s),{stop:.7});
   // the letters are the ones they always were: C, B and G when something else is in reach too, otherwise E. Either works
   const held=up($('use-item')),keys=c=>A.length||held?[c,'E']:['E',c],kc=keys('C');
   if(W.car)for(const e of W.car.list){if(Math.abs(e.x-p.x)>5.5||Math.abs(e.z-p.z)>5.5||Math.hypot(e.x-p.x,e.z-p.z)>5.5||Math.abs((e.y??p.y)-p.y)>2.5)continue;
