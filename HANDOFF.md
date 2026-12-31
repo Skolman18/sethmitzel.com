@@ -18,6 +18,22 @@ Nothing.
 
 ## Recently completed
 
+### T-039 Sibley Bay feet that stay where they are put
+
+- Status: **complete** · level: advanced · owner: claude · branch: `task/T-039`
+- Files: `scripts/bay-motion/**`, `scripts/billionaire-places/bay2/look/actor.js`, `scripts/billionaire-places/bay2/look/strollers.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
+- Checks: 8507d8df2e61 · 2026-12-31T07:13Z · file check passed (10 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2026-12-31 · claude · complete**
+
+- Done: a foot that is down keeps its ground when he stops, stands or turns, not only while he walks. Stopped in mid stride or turned too far over it, he takes small steps until his feet are under him. The people who walk the harbor and the Washington Street path get the same joint by joint body within 22 m (4 at most), and take 1.25 s to turn around, not 0.72.
+- Sole drift on the drawn shoe, planted part of the step, 7 bodies, 30 and 60 fps: heel 0.00 mm median in level walking. Ball of the foot 0.0 to 1.5 mm median, 2.0 worst. Before, a stop slid a sole up to 371 mm and a turn on the spot up to 189 mm. Now 3.4 worst, counting the roll of the toes.
+- Cost on a MacBook M3 Max: under 0.1 ms a body.
+- Not done: feet do not tilt to a slope (the walks are level). Standing crowds were left as they are: they already breathe and shift their weight. Two bodies (p3, p5) dip a heel 6 to 7 mm into the ground for a moment in a stop or turn.
+- Tests: 38 unit tests (8 new for planted feet), build, play check at 390 wide, two walkers followed through a turn, none vanish or double.
+- For Codex: this is v126. T-038 is v125 and unreleased, so it needs v127 or higher after a sync. This work was first called T-038 on my side and never pushed under that name.
+
 ### T-037 Sibley Bay old cottonwoods everywhere they grow
 
 - Status: **complete** · level: advanced · owner: claude · branch: `task/T-037`
@@ -45,15 +61,3 @@ Nothing.
 - Cause: the lawn's edge and the water's edge run so close together there that both bank builders skipped the same 15 m.
 - Done: the same rock face and stones fill that stretch. It has its own random numbers, so nothing placed later moves. No height was changed.
 - Tests (software-rendered Chromium): seen from the water, above, the lawn and the path; 0 holes along the whole shoreline; 513 of 513 homes clear from lawn to dock; walking limits there the same as before; 5 home views; 28 unit tests; build check.
-
-### T-034 Sibley Bay prompts favor the nearest thing ahead
-
-- Status: **complete** · level: intermediate · owner: claude · branch: `task/T-034`
-- Files: `scripts/billionaire-places/bay2/hud.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/**`
-- Checks: ce0a41cff2de · 2026-12-31T04:13Z · file check passed (4 files), sibley bay build passed
-- Review: none
-
-**Last entry: 2026-12-30 · claude · complete**
-
-- Done: Left and right count in full when choosing what he faces, up and down count a quarter.
-- Tests: The prompt checks from T-033 plus a row of stools, at 960 and 390 wide, in software-rendered Chromium. 28 unit tests, build check.
