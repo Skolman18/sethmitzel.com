@@ -5,7 +5,7 @@
   2025,
   2026
  ],
- "lastAttempt": "2026-12-30T18:25Z",
+ "lastAttempt": "2026-12-31T18:40Z",
  "lastSuccess": "2026-12-28T21:28Z",
  "ok": false,
  "errors": {
@@ -23,7 +23,7 @@
   "houseRolls": 745,
   "senateRolls": 999,
   "members": 558,
-  "becameLaw": 72
+  "becameLaw": 87
  },
  "quality": {
   "missingSummary": [
@@ -256,7 +256,6 @@
   "noOfficialRecord": [],
   "statusNotes": [],
   "needsPlain": [
-   "hjres72",
    "hr1520",
    "hr11373",
    "hres1696",
