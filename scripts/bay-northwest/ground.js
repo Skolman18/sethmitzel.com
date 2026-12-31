@@ -9,7 +9,7 @@ const {x0,z0,s,nx,nz}=S,smooth=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t)),mix=
 const raw=(()=>{const b=atob(S.g),o=new Int16Array(nx*nz),at=i=>b.charCodeAt(i);for(let i=0,k=0,p=0;i<o.length;i++){const d=at(k++);if(d===128){p=(at(k)|at(k+1)<<8)<<16>>16;k+=2}else p+=d>127?d-256:d;o[i]=p}return o})();
 const inP=(x,z,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])r=!r}return r};
 // the bay's own raised ground, south of the ditch, and its two streets that cross it. How far off, less than 0 inside
-const SITE=L.site.map(p=>[2.12122*p[0]-1978.4,2.12122*p[1]-1497.6]),EDGE=SITE.map((a,i)=>[a,SITE[(i+1)%SITE.length]]).filter(([a,b])=>Math.min(a[1],b[1])<-815);
+const SITE=L.site,EDGE=SITE.map((a,i)=>[a,SITE[(i+1)%SITE.length]]).filter(([a,b])=>Math.min(a[1],b[1])<-815);
 const lawn=z=>5.1-1.3*Math.min(1,Math.max(0,(-835-z)/27));
 const bay=(x,z)=>{let m=99;for(const[a,b]of EDGE){const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z))}return inP(x,z,SITE)?-m:m};
 // the gravel yard beside Washington keeps its own ground
