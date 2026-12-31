@@ -58,7 +58,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-056](.tasks/T-056.md) | Sibley Bay: tree shade, worn curbs, a brick walk and solid brush | advanced | 57eb48d762e1 · 2026-12-31T20:10Z · file check passed (11 files), sibley bay build passed |
 
 ## Ready
 
