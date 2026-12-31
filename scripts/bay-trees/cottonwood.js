@@ -78,21 +78,21 @@ const leaves=t=>{const{P,K,r,L,C,o,bare,A}=t,R=dice(o.seed*7+5),rr=(a,b)=>a+R()*
  for(const a of A)if(R()<.62)card(a.p.clone().add(V(rr(-.3,.3),rr(-.35,.2),rr(-.3,.3))),a.p.clone().sub(a.l.p).normalize().add(V(rr(-.9,.9),rr(-.3,.9),rr(-.9,.9))).normalize(),rr(.7,1.08));
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);return g};
 
-let KIT=null;export const kit=()=>KIT||(KIT=FORMS.map(o=>{const t=grow(o),ch=chains(t),F=foot(t,ch[0]),cut=Math.min(F.top,o.fork+2.6),top=Math.min(cut-.4,4.8),W=[bole(F,46,ROWS(cut,.075,.55),y=>-.045*(1-sm((y-top+1.8)/1.8)))],far=[],tw=[];
+let KIT=null;export const kit=()=>KIT||(KIT=FORMS.map(o=>{const t=grow(o),ch=chains(t),F=foot(t,ch[0]),cut=Math.min(F.top,o.fork+2.6),top=Math.min(cut-.4,4.8),W=[bole(F,40,ROWS(cut,.09,.7),y=>-.045*(1-sm((y-top+1.8)/1.8)))],far=[],tw=[];
   ch.forEach((c,k)=>{let P=c.map(i=>t.P[i]),r=c.map((i,j)=>j===0&&k?Math.min(t.r[i],t.r[c[1]]*1.18):t.r[i]);if(!k){const e=P.findIndex(p=>p.y>cut-.6);P=P.slice(e);r=r.slice(e);if(P.length<2)return}
    // the thick part belongs to the tree, the twigs to the close layer
-   let m=r.findIndex((q,i)=>i&&q<.026);if(m<0)m=P.length-1;const big=Math.max(...r.slice(0,2));if(big>=.026){const a=P.slice(0,m+1),b=r.slice(0,m+1);if(a.length>1)W.push(tube(a,b,big>.26?12:big>.13?8:big>.06?5:3));if(big>.085&&a.length>2){const s=a.filter((_,i)=>i%3===0||i===a.length-1);far.push(tube(s,s.map(q=>Math.max(.05,b[a.indexOf(q)])),3))}}else m=0;
+   let m=r.findIndex((q,i)=>i&&q<.026);if(m<0)m=P.length-1;const big=Math.max(...r.slice(0,2));if(big>=.026){const a=P.slice(0,m+1),b=r.slice(0,m+1);if(a.length>1)W.push(tube(a,b,big>.26?12:big>.13?8:big>.06?5:3));if(big>.12&&a.length>4){const e=Math.max(2,Math.ceil(a.length*.8)),s=[a[0],a[e>>1],a[e-1]];far.push(tube(s,s.map(q=>Math.max(.07,b[a.indexOf(q)])),3))}}else m=0;
    if(P.length-m>1)tw.push(tube(P.slice(m),r.slice(m),3))});
   const wood=mergeGeometries(W),leaf=leaves(t);far.push(tube([0,1.2,cut].map(y=>V(F.line(y||.001)[0],y||-.3,F.line(y||.001)[1])),[o.R*1.5,o.R*1.05,F.line(cut)[2]],5));
-  wood.userData.lo=mergeGeometries(far);leaf.userData.lo=thin(leaf,9,2.7);
-  return{wood,leaf,twigs:mergeGeometries(tw),shell:()=>bole(F,170,ROWS(top,.028,.045),y=>-.012-.12*sm((y-top+1.8)/1.8)),F}}));
+  wood.userData.lo=mergeGeometries(far);leaf.userData.lo=thin(leaf,13,3.1);
+  return{wood,leaf,twigs:mergeGeometries(tw),shell:()=>bole(F,136,ROWS(top,.032,.06),y=>-.012-.12*sm((y-top+1.8)/1.8)),F}}));
 
 // --- the materials take their names from the look: bark, and the shared sheet of leaves
 export const cotM=new T.MeshStandardMaterial({name:'bark',color:'#8b7c6b',roughness:1});cotM.userData.skin='cotbark';
 const shellM=new T.MeshStandardMaterial({name:'bark',color:'#8b7c6b',roughness:1,displacementScale:.075,displacementBias:-.012});shellM.userData.skin='cotbark';shellM.userData.relief=1;
 const TREES=[],D=new T.Object3D(),TINT=['#ffffff','#f1f7e6','#f8f6e0','#e6efd8','#fff8e4'];
 // rows: x, y, z, turn, height next to a 22 m tree, stretch. wild: how much bare ground is welcome at a place, 0 to 1 (null: a kept lawn)
-export const plantCotton=(L,par,leafM,wild=null)=>{if(!L.length)return;const c=new T.Color(),F=kit();F.forEach((g,k)=>{const l=L.filter((_,i)=>i%4===k);if(!l.length)return;for(const[q,m]of[[g.wood,cotM],[g.leaf,leafM]]){const o=new T.InstancedMesh(q,m,l.length);l.forEach((a,i)=>{D.position.set(a[0],a[1],a[2]);D.rotation.set(0,a[3]||0,0);D.scale.setScalar(a[4]);if(a[5])D.scale.y*=a[5];D.updateMatrix();o.setMatrixAt(i,D.matrix);if(m===leafM)o.setColorAt(i,c.set(TINT[(Math.abs(a[0]*7+a[2]*3)|0)%5]));else TREES.push({m:D.matrix.clone(),k,s:a[4],par,wild,x:null})});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{lo:q.userData.lo,cell:80,hi:26,air:9e9,far:560});o.computeBoundingSphere();par.add(o)}})};
+export const plantCotton=(L,par,leafM,wild=null)=>{if(!L.length)return;const c=new T.Color(),F=kit();F.forEach((g,k)=>{const l=L.filter((_,i)=>i%4===k);if(!l.length)return;for(const[q,m]of[[g.wood,cotM],[g.leaf,leafM]]){const o=new T.InstancedMesh(q,m,l.length);l.forEach((a,i)=>{D.position.set(a[0],a[1],a[2]);D.rotation.set(0,a[3]||0,0);D.scale.setScalar(a[4]);if(a[5])D.scale.y*=a[5];D.updateMatrix();o.setMatrixAt(i,D.matrix);if(m===leafM)o.setColorAt(i,c.set(TINT[(Math.abs(a[0]*7+a[2]*3)|0)%5]));else TREES.push({m:D.matrix.clone(),k,s:a[4],par,wild,x:null})});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{lo:q.userData.lo,cell:64,hi:22,air:9e9,far:560});o.computeBoundingSphere();par.add(o)}})};
 
 // --- close up
 const MAX=10,FLOORS=7;let pool=null,W=null;
@@ -105,7 +105,7 @@ const bits=(seed)=>{const R=dice(seed),rr=(a,b)=>a+R()*(b-a),p=[],c=[],ix=[],at=
  for(let i=0;i<15;i++){const[x,z]=spot(1.5,3.9),n=12+(R()*12|0);for(let j=0;j<n;j++){const a=R()*6.283,q=rr(0,.09),h=rr(.10,.30),X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q,bx=Math.cos(a)*h*rr(.2,.7),bz=Math.sin(a)*h*rr(.2,.7),w=.004;face([[X-Math.sin(a)*w,0,Z+Math.cos(a)*w],[X+Math.sin(a)*w,0,Z-Math.cos(a)*w],[X+bx*.4+Math.sin(a)*w*.7,h*.65,Z+bz*.4-Math.cos(a)*w*.7],[X+bx,h,Z+bz]],[[0,1,2],[0,2,3]],['#7f8a4a','#96935a','#6d7f3e','#b0a06a'][j%4],x,z,rr(.7,1.05))}}
  return{p:new Float32Array(p),c,ix,at:new Float32Array(at)}};
 export const closeTrees=world=>{W=world;const g=new T.Group();g.name='cotclose';g.userData.move=1;g.userData.trees=TREES;const P=pool={g,sh:[],tw:[],fl:[],key:'',ready:false,look:null};
- kit().forEach((k,i)=>{const s=new T.InstancedMesh(new T.BufferGeometry(),shellM,MAX);s.geometry.setAttribute('position',new T.Float32BufferAttribute([0,0,0],3));const w=new T.InstancedMesh(k.twigs,cotM,MAX);for(const o of[s,w]){o.count=0;o.userData.keep=1;o.receiveShadow=true;o.frustumCulled=false;g.add(o)}w.castShadow=true;P.sh.push(s);P.tw.push(w)});
+ kit().forEach((k,i)=>{const s=new T.InstancedMesh(new T.BufferGeometry(),shellM,MAX);s.geometry.setAttribute('position',new T.Float32BufferAttribute([0,0,0],3));const w=new T.InstancedMesh(k.twigs,cotM,MAX);for(const o of[s,w]){o.count=0;o.userData.keep=1;o.receiveShadow=true;o.frustumCulled=false;g.add(o)}P.sh.push(s);P.tw.push(w)});
  const fm=new T.MeshStandardMaterial({name:'cotfloor',vertexColors:true,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),bm=new T.MeshStandardMaterial({name:'cotbits',vertexColors:true,roughness:1,side:2});P.fm=fm;
  fm.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphamap_fragment>',`#include <alphamap_fragment>
   // bare ground breaks up into the grass along its edge, leaf by leaf
@@ -122,12 +122,14 @@ const drape=(S,t)=>{const at=W.walk.at,R0=5*Math.max(.55,Math.min(1.15,t.s)),n=1
  const o=S.o.geometry.attributes.position,B=S.B,s=R0/5*1.15;for(let k=0;k<o.count;k++){const X=t.x+B.at[k*2]*s,Z=t.z+B.at[k*2+1]*s,ok=t.wild(X,Z)>.5;o.setXYZ(k,t.x+B.p[k*3]*s,ok?h(X,Z)+B.p[k*3+1]*Math.max(.7,s):-50,t.z+B.p[k*3+2]*s)}o.needsUpdate=true;S.o.geometry.computeBoundingSphere()};
 const M4=new T.Matrix4(),E3=new T.Vector3();let last=null;
 // called as the walker moves (split.js). up: height above the ground for the view from the air
-export const nearTrees=(p,up)=>{const P=pool;if(!P)return;const lv=GFX.level,on=!up&&lv!=='low';if(!on){if(P.key!=='off'){P.key='off';last=null;for(const o of[...P.sh,...P.tw])o.count=0;for(const s of P.fl){s.f.visible=s.o.visible=false;s.t=null}}return}
+// one slow job at a time: the raised bark of one form, or the ground of one tree
+const later=P=>{if(!P.key||P.key==='off')return;const s=P.sh.find(o=>!o.userData.full);if(s){s.userData.full=1;s.geometry=kit()[P.sh.indexOf(s)].shell();last=null;return}const j=P.jobs?.shift();if(j&&j[0].t===j[1]){drape(...j);j[0].f.visible=true;j[0].o.visible=P.lv==='high'}};
+export const nearTrees=(p,up)=>{const P=pool;if(!P)return;if(P.ready&&!up)later(P);const lv=GFX.level,on=!up&&lv!=='low';if(!on){if(P.key!=='off'){P.key='off';last=null;for(const o of[...P.sh,...P.tw])o.count=0;for(const s of P.fl){s.f.visible=s.o.visible=false;s.t=null}}return}
  if(last&&P.lv===lv&&Math.hypot(p.x-last.x,p.z-last.z)<1.2)return;last={x:p.x,z:p.z};P.lv=lv;P.key='on';
  if(!P.ready){P.ready=true;W.root.updateMatrixWorld(true);const I=W.root.matrixWorld.clone().invert();for(const t of TREES){t.M=M4.multiplyMatrices(I,t.par.matrixWorld).clone().multiply(t.m);E3.setFromMatrixPosition(t.M);t.x=E3.x;t.y=E3.y;t.z=E3.z}}
  const reach=lv==='high'?34:22,N=[];for(const t of TREES){const dx=t.x-p.x,dz=t.z-p.z;if(Math.abs(dx)<reach&&Math.abs(dz)<reach){const d=Math.hypot(dx,dz);if(d<reach)N.push([d,t])}}N.sort((a,b)=>a[0]-b[0]);
- const cs=[0,0,0,0],ct=[0,0,0,0];N.forEach(([d,t],i)=>{if(lv==='high'&&i<6&&d<17){const s=P.sh[t.k];if(!s.userData.full){s.userData.full=1;s.geometry=kit()[t.k].shell()}s.setMatrixAt(cs[t.k]++,t.M)}if(i<(lv==='high'?MAX:4))P.tw[t.k].setMatrixAt(ct[t.k]++,t.M)});
+ const cs=[0,0,0,0],ct=[0,0,0,0];N.forEach(([d,t],i)=>{if(lv==='high'&&i<4&&d<15){const s=P.sh[t.k];if(s.userData.full)s.setMatrixAt(cs[t.k]++,t.M)}if(i<(lv==='high'?MAX:4))P.tw[t.k].setMatrixAt(ct[t.k]++,t.M)});
  P.sh.forEach((o,k)=>{o.count=cs[k];o.visible=cs[k]>0;o.instanceMatrix.needsUpdate=true});P.tw.forEach((o,k)=>{o.count=ct[k];o.visible=ct[k]>0;o.instanceMatrix.needsUpdate=true});
  // the ground stays with its tree while that tree is among the nearest
- const F=N.filter(([d,t])=>t.wild&&d<27).slice(0,lv==='high'?FLOORS:4).map(q=>q[1]),free=P.fl.filter(s=>!F.includes(s.t));for(const t of F)if(!P.fl.some(s=>s.t===t)){const s=free.pop();s.t=t;drape(s,t)}for(const s of P.fl){const v=F.includes(s.t);if(!v)s.t=null;s.f.visible=v;s.o.visible=v&&lv==='high'}
+ const F=N.filter(([d,t])=>t.wild&&d<27).slice(0,lv==='high'?FLOORS:4).map(q=>q[1]),free=P.fl.filter(s=>!F.includes(s.t));for(const t of F)if(!P.fl.some(s=>s.t===t)){const s=free.pop();s.t=t;s.f.visible=s.o.visible=false;(P.jobs||=[]).push([s,t])}for(const s of P.fl)if(!F.includes(s.t)){s.t=null;s.f.visible=s.o.visible=false}
 };
