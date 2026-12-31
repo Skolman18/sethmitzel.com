@@ -234,7 +234,7 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  const setTime=()=>{aimSun(sun);const was=r.getRenderTarget();cc.update(r,cs);const pm=new T.PMREMGenerator(r),t=pm.fromScene(es,0,.1,200);pm.dispose();sc.environment=t.texture;envT?.dispose();envT=t;r.setRenderTarget(was);
   sc.environmentIntensity=DAY.open;dl.intensity=DAY.power;dl.color.set(DAY.light);sc.fog.color.setRGB(...DU.low.value.toArray()).lerp(new T.Color(...DU.warm.value.toArray()),.12);lastWidth=null;gp=null;L.lamps();window.SHADE&&SHADE()};
  L.lamps=()=>{const n=DU.night.value;world.root.traverse(o=>{for(const m of o.material?[].concat(o.material):[]){if(/^(lit|bulb|warm)/.test(m.name)&&m.emissive){m.userData.em??=m.emissiveIntensity;m.emissiveIntensity=m.userData.em*(1+n*(m.name==='lit'?3.2:2.2))}else if(m.envMap&&!m.userData.riverSky){m.userData.ei??=m.envMapIntensity;m.envMapIntensity=m.userData.ei*(DAY.dark?.12:DAY.at==='midday'?1:.7)}}})};
- hemi.intensity=.14;sc.fog.near=300;sc.fog.far=14000;r.toneMappingExposure=.84;
+ hemi.intensity=.14;sc.fog.near=4000;sc.fog.far=30000;r.toneMappingExposure=.84;
 
  // A fixed -.0004 bias over 1550 metres separated feet from shadows by
  // up to 62 cm even when the close camera covered just 170 metres.
@@ -259,7 +259,7 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  }
  /* contact shadows and final picture */
  const post=!phone&&r.capabilities.isWebGL2,Q=new T.Mesh(new T.PlaneGeometry(2,2)),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),qs=new T.Scene();qs.add(Q);Q.frustumCulled=false;let RT=null,A1,A2,G1,G2,W=0,H=0;L.q=GFX.q;
- const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={immersion:{value:0},airK:DU.air,dimK:DU.dim,dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},ld:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
+ const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',U={immersion:{value:0},dimK:DU.dim,dT:{value:null},cT:{value:null},aT:{value:null},nf:{value:new T.Vector2()},pj:{value:new T.Vector2()},px:{value:new T.Vector2()},dir:{value:new T.Vector2()},ht:{value:0},tm:time,gz:{value:0},bT:{value:null},bk:{value:0},ld:{value:0},sv:{value:new T.Vector3()}},Z='uniform sampler2D dT;uniform vec2 nf,pj,px;float vz(vec2 u){vec2 R=vec2(textureSize(dT,0));float d=texelFetch(dT,ivec2(clamp(u,0.,.99999)*R),0).x;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 u){float z=vz(u);vec2 R=vec2(textureSize(dT,0));u=(floor(clamp(u,0.,.99999)*R)+.5)/R;return vec3((u*2.-1.)*pj*z,-z);}';
  const sm=(f,o)=>new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:'varying vec2 v;'+f,depthTest:false,depthWrite:false,...o});
  const mAO=sm(Z+`void main(){float z0=vz(v);if(z0>260.){gl_FragColor=vec4(1.);return;}vec3 p=vp(v),a=vp(v+vec2(px.x,0.))-p,b=p-vp(v-vec2(px.x,0.)),c=vp(v+vec2(0.,px.y))-p,e=p-vp(v-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
  float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.,s2=0.;float R=min(.22,.9/(z0*pj.y)),R2=min(.35,3.4/(z0*pj.y));
@@ -270,9 +270,9 @@ ${ROOM}float cu=max(c,0.)*step(.3,h),on=step(.46,fract(h*13.7));room=mix(k*.27*(
  mBR=sm(`uniform sampler2D cT;uniform vec2 dir;void main(){vec3 s=vec3(0.);for(int i=0;i<4;i++){vec3 c=min(texture2D(cT,v+dir*vec2(i<2?-1.:1.,i%2==0?-1.:1.)).rgb,vec3(12.));s+=c*smoothstep(.75,1.9,max(c.r,max(c.g,c.b)));}gl_FragColor=vec4(s*.25,1.);}`),
  mGB=sm(`uniform sampler2D bT;uniform vec2 dir;void main(){vec3 s=vec3(0.);float w=0.;for(int i=-6;i<=6;i++){float k=exp(-float(i*i)*.07);s+=texture2D(bT,v+dir*float(i)).rgb*k;w+=k;}gl_FragColor=vec4(s/w,1.);}`),
  mOut=sm(Z+`uniform sampler2D cT,aT,bT;uniform float ht,tm,gz,bk,immersion;uniform vec3 sv;
- // film: air between you and what is far off, a shoulder on the bright end, warm light and cool shade, a darker rim, fine grain
- uniform vec3 airK;uniform float dimK,ld;
- vec3 air(vec3 c){float z=vz(v),far=step(nf.y*.9,z);vec3 rd=normalize(vec3((v*2.-1.)*pj,-1.));float m=max(dot(rd,sv),0.),f=mix(.62*(1.-exp(-max(z-9.,0.)*.0052)),.02+.12*pow(m,4.),far)*gz;c=mix(c,airK*mix(vec3(.66,.72,.79),vec3(1.30,1.10,.84),pow(m,3.)*.75+.18),f);return(c+texture2D(bT,v).rgb*bk*.16)*mix(1.,.97,gz);}
+ // film: a shoulder on the bright end, warm light and cool shade, a darker rim, fine grain
+ uniform float dimK,ld;
+ /* Seth, Dec 31, 2026: no haze. Only the glow around bright things is added here */vec3 air(vec3 c){return(c+texture2D(bT,v).rgb*bk*.16)*mix(1.,.97,gz);}
  vec3 film(vec3 k){float l=dot(k,vec3(.2126,.7152,.0722));float bl=smoothstep(.02,.16,k.b-k.r);vec3 g=mix(vec3(l),k,mix(.95,1.06,bl));g=mix(g,g*g*(3.-2.*g),.34);/* late in the day color runs deeper */g=max(mix(vec3(dot(g,vec3(.2126,.7152,.0722))),g,1.+.24*ld),vec3(0.));g*=mix(vec3(.965,1.,1.035),mix(vec3(1.03,1.003,.965),vec3(1.),bl),smoothstep(.12,.72,l));vec2 q=(v-.5)*vec2(1.05,.95);g*=1.-.45*dot(q,q)*smoothstep(.12,.6,dot(q,q)*2.);g+=(fract(sin(dot(floor(gl_FragCoord.xy)+fract(tm)*61.,vec2(12.9898,78.233)))*43758.5)-.5)*.018*(1.-l*.6);return mix(k,g,gz);}
  void main(){vec2 w=v;if(ht>0.){float z=min(min(vz(v),vz(v-vec2(0.,.004))),vz(v+vec2(0.,.004))),k=smoothstep(70.,420.,z)*(1.-smoothstep(1500.,4000.,z))*ht;w+=vec2(sin(v.y*620.+tm*5.3+sin(v.x*41.+tm*1.7)*1.6),.5*sin(v.y*410.-tm*6.1+v.x*70.))*k*.00055;}vec4 c=texture2D(cT,w);float a=texture2D(aT,v).r;{float g=step(c.r*.95,c.g)*smoothstep(1.7,2.4,c.g/max(c.b,1e-4));a=mix(a,1.-(1.-a)*.4,g);}gl_FragColor=vec4(c.rgb*mix(vec3(a),vec3(1.),vec3(.06,.05,.04)),1.);if(gz>.003)gl_FragColor.rgb=air(gl_FragColor.rgb);
  // Optical path through silty water. Warm wavelengths fall off first.
