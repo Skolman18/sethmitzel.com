@@ -25,11 +25,11 @@ Nothing.
 - Checks: f6233af470c1 · 2026-12-31T18:27Z · file check passed (10 files), sibley bay build passed
 - Review: none
 
-**Last entry: 2026-12-31T18:23Z · claude · complete**
+**Last entry: 2026-12-31T18:27Z · claude · complete**
 
-- Done: Wind comes and goes: still water, then a breeze, each a minute or two. Fast boats throw a wake kept on a 187 m square that runs outward for 10+ seconds; hulls and moored boats rise and fall on it. Low keeps flat water. The files line grew to boat.js and index.html, which T-011 also claims; T-011 has no code and needs sync.
-- Still open: Real frame rate on the Mac and ThinkPad not measured. Shopping, fishing, cars and Reduce Motion not re-tested.
-- Test results: 9493ea72a2f0 · 2026-12-31T18:23Z · file check passed (10 files), sibley bay build passed
+- Done: Merged main (v141 and v142) and rebuilt as v143; calm, wind and wake crossing re-tested on the combined build.
+- Still open: Real frame rate not measured. Shopping, fishing, cars and Reduce Motion not re-tested.
+- Test results: f6233af470c1 · 2026-12-31T18:27Z · file check passed (10 files), sibley bay build passed
 - Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/index.html, scripts/bay-marine/sea.js, scripts/bay-marine/surface.js, scripts/bay-marine/swell.mjs, scripts/bay-marine/swell.test.mjs, scripts/bay-marine/wake.mjs, scripts/bay-marine/wake.test.mjs, scripts/billionaire-places/bay2/index.html, scripts/billionaire-places/boat.js
 - Next step: Seth looks at it, then push live.
 
