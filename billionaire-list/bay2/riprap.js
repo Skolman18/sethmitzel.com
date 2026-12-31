@@ -8,6 +8,13 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   bankMaterial.name='riprap bed';
   bankMaterial.color.setHex(0x23211e);
   bankMaterial.userData.sk=1;
+  // but along the top, where the light gets in, it is the gray of the stone
+  bankMaterial.customProgramCacheKey=()=>'shore-bed-5';
+  bankMaterial.onBeforeCompile=shader=>{
+    shader.vertexShader='varying float bedY;\n'+shader.vertexShader.replace('#include <project_vertex>','bedY=transformed.y;\n#include <project_vertex>');
+    shader.fragmentShader='varying float bedY;\n'+shader.fragmentShader.replace('#include <map_fragment>',
+      '#include <map_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.31,.28),smoothstep('+(grade-.45).toFixed(3)+','+(grade-.1).toFixed(3)+',bedY));');
+  };
   const material=new T.MeshStandardMaterial({color:0x8c867d,roughness:.9,metalness:0,name:'rock'});
   material.userData.sk=1; // keep the generic concrete pass off these meshes
   const loader=new T.TextureLoader();
@@ -206,20 +213,31 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
       g.computeBoundingSphere();
       return g;
     };
-    const uv=near.u.map(v=>v/8192),fu=[];
-    // the far version takes its place on the picture from the nearest corner of the near one
-    for(let i=0;i<far.p.length;i+=3){
-      let best=1e12,at=0;
-      for(let j=0;j<near.p.length;j+=3){
-        const q=(far.p[i]-near.p[j])**2+(far.p[i+1]-near.p[j+1])**2+(far.p[i+2]-near.p[j+2])**2;
-        if(q<best){best=q;at=j/3}
-      }
-      fu.push(uv[at*2],uv[at*2+1]);
+    const uv=near.u.map(v=>v/8192),fp=[],fn=[],fu=[];
+    // Each face of the far version carries on the picture from the near face it lies closest to
+    const P=i=>new T.Vector3(near.p[i*3],near.p[i*3+1],near.p[i*3+2]),Q=i=>new T.Vector3(far.p[i*3],far.p[i*3+1],far.p[i*3+2]);
+    const faces=[];
+    for(let i=0;i<near.i.length;i+=3){
+      const [a,b,c]=near.i.slice(i,i+3),A=P(a),u=P(b).sub(A),v=P(c).sub(A),up=u.clone().cross(v),area=up.length();
+      if(area>300) faces.push({a,b,c,A,u,v,up:up.normalize(),mid:A.clone().add(u.clone().add(v).divideScalar(3))});
+    }
+    for(let i=0;i<far.i.length;i+=3){
+      const ids=far.i.slice(i,i+3),q=ids.map(Q),mid=q[0].clone().add(q[1]).add(q[2]).divideScalar(3);
+      const up=q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).normalize();
+      let best=1e12,f=null;
+      for(const g of faces){const d=mid.distanceTo(g.mid)+500*(1-up.dot(g.up));if(d<best){best=d;f=g}}
+      const uu=f.u.dot(f.u),vv=f.v.dot(f.v),uv_=f.u.dot(f.v),D=uu*vv-uv_*uv_;
+      q.forEach((p,j)=>{
+        const w=p.clone().sub(f.A),m=w.dot(f.u),n=w.dot(f.v),s=(m*vv-n*uv_)/D,t=(n*uu-m*uv_)/D;
+        for(let k=0;k<2;k++) fu.push(uv[f.a*2+k]+s*(uv[f.b*2+k]-uv[f.a*2+k])+t*(uv[f.c*2+k]-uv[f.a*2+k]));
+        fp.push(p.x,p.y,p.z);
+        fn.push(...far.n.slice(ids[j]*3,ids[j]*3+3));
+      });
     }
     const n=Math.ceil((indexed-s)/shapes.length);
     if(n<1) return;
     const m=new T.InstancedMesh(make(near,uv),material,n);
-    Object.assign(m.userData,{lo:make(far,fu),cell:60,far:340,hi:phone?14:26});
+    Object.assign(m.userData,{lo:make({p:fp,n:fn,i:fp.slice(0,fp.length/3).map((_,i)=>i)},fu),cell:60,far:340,hi:phone?14:26});
     for(let j=0;j<n;j++){
       const i=j*shapes.length+s;
       m.setMatrixAt(j,M.fromArray(data,i*16));
