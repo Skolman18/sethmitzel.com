@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-053 Sibley Bay: water that really rises and falls
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-053`
+- Files: `scripts/bay-marine/**`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-31T17:26Z · claude · active**
+
+Claimed.
 
 ## Next actionable task
 
