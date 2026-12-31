@@ -7,7 +7,7 @@ const families = {
   red:'masonry', dkbrick:'masonry', tan:'masonry', cream:'masonry', stone:'masonry',
   shingle:'shingle', roof:'shingle',
   road:'asphalt', lot:'asphalt', asph:'asphalt', path:'asphalt',
-  drive:'concrete', walk:'concrete', slab:'concrete', curb:'concrete',
+  pour:'concrete', drive:'concrete', walk:'concrete', slab:'concrete', curb:'concrete',
   grass:'grass', lawn:'grass', bank:'grass', dry:'grass', hedge:'grass'
 };
 const family = name => families[name] || '';
@@ -33,23 +33,24 @@ const finishes = {
     diffuseColor.rgb *= 1.+(batch-.5)*.36*nearFinish;
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
-    vec4 pave = roadSkin(vBw.xz,bayTint(),bayOil,length(vViewPosition));
+    vec4 pave = roadSkin(vBw.xz,bayTint(),length(vViewPosition));
     diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
-  // Road paint sits on the stones. Traffic wears it off their tops first, and sealed cracks cut through it.
+  // Road paint sits on the stones, kept fresh: only the deepest gaps between them show through.
   paint: `
-    vec4 pave = roadSkin(vBw.xz,vec3(.165,.16,.15),0.,length(vViewPosition));
+    vec4 pave = roadSkin(vBw.xz,vec3(.165,.16,.15),length(vViewPosition));
     float bare = dot(pave.rgb,vec3(.333))/.16, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
-    float gone = smoothstep(.50,.72,use+.16*(bare-1.))*.85;
-    gone = max(gone,1.-smoothstep(.16,.42,bare));
-    diffuseColor.rgb = mix(bayTint()*(.80+.16*bare)*(.90+.2*use),pave.rgb,gone);
+    float gone = (1.-smoothstep(.10,.36,bare))*.6;
+    diffuseColor.rgb = mix(bayTint()*(.80+.16*bare)*(.96+.08*use),pave.rgb,gone);
     roughnessFactor = mix(.66,pave.a,gone); bayTilt *= mix(.55,1.,gone); bayPave = 1.;`,
   concrete: `
     float weather = bayWeather();
+    // Keep the fine sand and drop the cloudy blotches: they read as stains.
+    diffuseColor.rgb /= mix(vec3(1.),textureLod(map,vMapUv,5.).rgb*tK,.88*mc.z);
     // Fine grooves from the finishing broom fade before they become subpixel.
     float brush = vM.y*45.;
     float comb = sin(6.283185*brush)*(1.-smoothstep(.14,.48,fwidth(brush)));
-    diffuseColor.rgb *= 1.+.035*comb+.16*(surfaceLight-.5);
-    diffuseColor.rgb *= mix(vec3(.90,.88,.85),vec3(1.05,1.06,1.07),weather);
+    diffuseColor.rgb *= 1.+.03*comb;
+    diffuseColor.rgb *= mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),weather);
     roughnessFactor = .87+.15*(.55-surfaceLight)+.09*(weather-.5);`,
   grass: `
     float weather = bayWeather();
@@ -65,9 +66,8 @@ const branches = kinds.map((kind,i) =>
 
 export function finishSkin(shader, name) {
   shader.uniforms.bayKind={value:kinds.indexOf(family(name))+1};
-  shader.uniforms.bayOil={value:name==='lot'?1:.3};
   shader.fragmentShader=shader.fragmentShader.replace('void main() {',`
-    uniform int bayKind;uniform float bayOil;${roadSurface}
+    uniform int bayKind;${roadSurface}
     vec3 bayTint() {
       vec3 c=diffuse;
       #if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)
@@ -95,7 +95,7 @@ export const terrainFinish = `
   float paving = (1.-gr)*(1.-as)*(1.-sM)*(1.-smoothstep(.20,.30,sat));
   float bayPatch = smoothstep(.26,.74,.62*a+.38*b);
   q *= mix(vec3(1.),mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),bayPatch),gr);
-  q *= mix(vec3(1.),mix(vec3(.90,.88,.85),vec3(1.05,1.06,1.07),bayPatch),paving);
+  q *= mix(vec3(1.),mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),bayPatch),paving);
   float grain = dot(q,vec3(.21,.72,.07));
   float relief = gr*.010 + paving*.0018;
   bayHeight = grain*relief*sF;
@@ -125,3 +125,12 @@ export const leafTone = `
     bayCrown=.5;
   #endif
 `;
+
+// Joints for poured slabs (bay-roads/pours.js). vM is metres across and along the slab.
+export const pourVertex = s => s.replace('#include <common>','#include <common>\nattribute vec2 cut;varying vec2 vCut;').replace('#include <begin_vertex>','#include <begin_vertex>\n vCut=cut;');
+export const pourJoints = s => s.replace('#include <common>','#include <common>\nvarying vec2 vCut;').replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+ {vec2 cu=abs(vCut),f=fwidth(vM);float l=max(bayJoint(vM.x,cu.x,.0045,f.x),bayJoint(vM.y,cu.y,.0045,f.y)),
+   h=fract(sin(dot(floor(vM/cu)+floor(vBw.xz/40.),vec2(12.98,78.2)))*43758.5);
+  diffuseColor.rgb*=(1.-.42*l)*(1.+.035*(h-.5));
+  // where the tires go, only just darker
+  if(vCut.y<0.){float t=abs(abs(vM.x-3.)-.8);diffuseColor.rgb*=1.-.035*(1.-smoothstep(.08,.34,t));}}`);

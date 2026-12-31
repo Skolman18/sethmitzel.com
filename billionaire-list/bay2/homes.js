@@ -8,7 +8,8 @@ window.bayHomes = function (T, root, lots, custom, grade) {
   });
   const accent = new T.MeshStandardMaterial({vertexColors:true,roughness:.78});
   const cube = new T.BoxGeometry().toNonIndexed();
-  const stone = new T.IcosahedronGeometry(1,0);
+  const stone = new T.IcosahedronGeometry(1,1).toNonIndexed();
+  const core = new T.IcosahedronGeometry(1,1).toNonIndexed();
   const bud = new T.OctahedronGeometry(1,0);
   const color = new T.Color(), mat = new T.Matrix4(), obj = new T.Object3D();
   const greens = [0x364f2b,0x536829,0x537444,0x62773b,0x72853c];
@@ -17,27 +18,11 @@ window.bayHomes = function (T, root, lots, custom, grade) {
   const rand=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   const yards = yardFinish();
   const leaves = leafFinish();
-  const approaches=[];
-  lots.forEach(([x,z,angle,,side,length,endX,endZ],i)=>{
-    if(excluded.has(i)) return;
-    const co=Math.cos(angle),si=Math.sin(angle);
-    const point=d=>[x+side*9.5*co+d*si,z-side*9.5*si+d*co];
-    const bend=point(length-1);
-    if(length>40.5) approaches.push([...point((length-1+39.5)/2),angle,length-40.5]);
-    // Stop at the street edge. The last lot coordinate is the road center.
-    const dx=endX-bend[0],dz=endZ-bend[1],run=Math.hypot(dx,dz);
-    const start=Math.max(0,40.5-length), span=run-6.4-start;
-    if(span>.35) {
-      const mid=(start+span*.5)/run;
-      approaches.push([bend[0]+dx*mid,bend[1]+dz*mid,Math.atan2(dx,dz),span]);
-    }
-  });
-  approachFinish();
   types.forEach((list,id)=>{
     if (!list.length) return;
     const style=id>>1, side=id%2?1:-1, flat=style%3===0;
     const siding=style===3||style===2?charcoal:trim;
-    const vertices=[],rgb=[],plants=[],coords=[];
+    const vertices=[],rgb=[],plants=[],coords=[],lit=[];
     function part(base,x,y,z,w,h,d,tint,yaw=0,leaf=false) {
       const p=base.attributes.position;
       color.setHex(tint);
@@ -90,7 +75,8 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     box(9.5,3.346,35.345,10.55,.12,.21,siding);
     box(9.5,3.249,35.3,10.5,.038,.127,charcoal);
     box(9.5,.052,35.35,10.47,.085,.194,0x817e74);
-    for(const x of [-.9,2]) for(const base of [1.1,4]) {
+    // The openings sit at -1 and 2.6 in every house (scene.js), so the casing has to as well.
+    for(const x of [-1,2.6]) for(const base of [1.1,4]) {
       box(x,base,30.627,2.12,.12,.21,trim);
       box(x,base+1.8,30.618,2.07,.088,.144,siding);
       for(const off of [-.957,.957]) box(x+off,base+.9,30.61,.077,1.8,.121,siding);
@@ -139,6 +125,17 @@ window.bayHomes = function (T, root, lots, custom, grade) {
       }
     }
     if (!flat) {
+      // Ridge caps on all three roofs, then a gutter and downspout along the main eaves.
+      const L=20+style%3,cap=style%3===2?0x3c3f43:0x6f7170;
+      for(const [x,y,z,w,d] of [[-2,10.842,24,L+1.64,.3],[-7,10.85,24,.3,17.05],[9.5,6.342,31.5,12.12,.28]]) {
+        box(x,y,z,w,.075,d,cap);box(x,y+.045,z,w===.3?.16:w,.04,d<1?.15:d,cap);
+      }
+      const end=L/2-1.2,from=-3.2,mid=(from+end)/2;
+      for(const [z,s] of [[31.36,1],[16.64,-1]]) {
+        box(mid,6.12,z,end-from,.13,.13,siding);box(mid,6.19,z+s*.05,end-from,.03,.04,silver);
+      }
+      box(-2.86,6.03,30.97,.085,.085,.82,siding);box(-2.86,3.05,30.6,.085,6,.085,siding);box(-2.86,.09,30.74,.1,.1,.32,siding);
+      box(7.4,6.03,17.02,.085,.085,.8,siding);box(7.4,3.05,17.4,.085,6,.085,siding);box(7.4,.09,17.26,.1,.1,.32,siding);
       box(5,11.623,25,1.65,.128,1.65,0x64615b);
       box(5,11.783,25,1.03,.214,.9,charcoal);
       box(5,11.928,25,1.27,.075,1.11,0x414141);
@@ -154,27 +151,30 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     // Foundation beds remain inside the lot, clear of the garage apron,
     // lake path, pool, and doors. Mirrored lots use mirrored plantings.
     function bed(x,z,w,d,count) {
-      box(x,.022,z,w,.044,d,0x503724);
+      // Mulch heaped a little toward the middle, with loose bark over it.
+      box(x,.022,z,w,.044,d,0x3f2c1e);box(x,.05,z,w-.3,.03,d-.3,0x46311f);
+      for(let i=0;i<w*16;i++) part(cube,x+(rand()-.5)*(w-.35),.068,z+(rand()-.5)*(d-.35),.05+rand()*.07,.012,.022,[0x5b412c,0x33241a,0x6a4d35][i%3],rand()*3);
       for(let i=0;i<count;i++) {
         const a=x+w*((i+.5)/count-.5), b=z+(rand()-.5)*d*.34;
         const size=.36+rand()*.27;
-        part(stone,a,size*.64,b,size*.79,size*.91,size*.79,greens[i%5],rand()*3,true);
-        // Crossed sprays of individual leaves break up the silhouette.
-        for(const angle of [.31,1.79,2.94]) {
-          const dx=size*1.33*Math.cos(angle),dz=size*1.33*Math.sin(angle);
+        // A dark, dense middle, hidden behind sprays that stand at every angle and lean outward, so no ball shows.
+        part(core,a,size*.60,b,size*.62,size*.60,size*.62,0x26371d,rand()*3,true);
+        for(let k=0;k<11;k++) {
+          const angle=k*2.4+rand()*.5,out=k<3?0:size*(.30+.16*rand()),lean=k<3?0:.30+.35*rand();
+          const cx=a+Math.cos(angle)*out,cz=b+Math.sin(angle)*out,half=size*(k<3?.92:.60),tall=size*(k<3?1.62:1.05),y0=k<3?.03:size*(.10+.42*rand());
+          const dx=-half*Math.sin(angle),dz=half*Math.cos(angle),lx=Math.cos(angle)*tall*lean,lz=Math.sin(angle)*tall*lean;
           for(const [u,v] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]) {
-            plants.push(side*(a+(2*u-1)*dx),.024+v*size*1.94,b+(2*u-1)*dz);
+            plants.push(side*(cx+(2*u-1)*dx+v*lx),y0+v*tall*(1-lean*.3),cz+(2*u-1)*dz+v*lz);
             coords.push(u,v);
+            // light comes from above and outside the bush, not from the flat of the card
+            const nx=Math.cos(angle)*.55,nz=Math.sin(angle)*.55,ny=.45+.7*v,m=Math.hypot(nx,ny,nz);
+            lit.push(side*nx/m,ny/m,nz/m);
           }
         }
         for(let j=0;j<6;j++) {
           const px=a+(rand()-.5)*.61,pz=z+d*.33+(rand()-.5)*.125;
           part(bud,px,.115,pz,.092,.148,.095,greens[j%5],rand(),true);
           part(bud,px,.244+rand()*.038,pz,.059,.054,.058,[0xf5ebc2,0xd79b58,0xb081a6][style%3],rand());
-        }
-        for(let k=0;k<4;k++) {
-          const r=.13+rand()*.20,angle=k*1.57+rand();
-          part(stone,a+.31*Math.cos(angle),.17+rand()*.18,b+.27*Math.sin(angle),r,r*1.17,r,greens[(i+k+2)%5],angle,true);
         }
       }
       for(let i=0;i<Math.ceil(w/.32);i++)
@@ -197,21 +197,20 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     const foliage=new T.BufferGeometry();
     foliage.setAttribute('position',new T.Float32BufferAttribute(plants,3));
     foliage.setAttribute('uv',new T.Float32BufferAttribute(coords,2));
-    foliage.computeVertexNormals();
+    foliage.setAttribute('normal',new T.Float32BufferAttribute(lit,3));
     place(foliage,leaves,list,'Planting '+id,68);
-    const ground=new T.PlaneGeometry(29,29).rotateX(-Math.PI/2).translate(0,.012,25);
+    const ground=new T.PlaneGeometry(29,29).rotateX(-Math.PI/2).translate(0,.024,25);
     if(side<0) {
       const uv=ground.attributes.uv;
       for(let i=0;i<uv.count;i++) uv.setX(i,1-uv.getX(i));
     }
     place(ground,yards,list,'Lawn and apron '+id,112);
   });
-  function place(geometry,material,rows,name,far,stretch=false) {
+  function place(geometry,material,rows,name,far) {
     const mesh=new T.InstancedMesh(geometry,material,rows.length);
     mesh.name=name;
     rows.forEach(([x,z,yaw],i)=>{
       obj.rotation.y=yaw;
-      obj.scale.z=stretch?rows[i][3]:1;
       obj.position.set(x,grade,z);
       obj.updateMatrix();
       mesh.setMatrixAt(i,mat.copy(obj.matrix));
@@ -226,37 +225,22 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     const canvas=document.createElement('canvas');
     canvas.width=canvas.height=192;
     const c=canvas.getContext('2d');
-    for(let i=0;i<2300;i++){
-      const a=rand()*Math.PI*2, r=Math.sqrt(rand());
-      const x=Math.cos(a)*r, y=Math.sin(a)*r;
-      const tone=21+rand()*19-y*11;
-      c.fillStyle='hsl('+(77+rand()*33)+',39%,'+tone+'%)';
-      c.beginPath();c.ellipse(96+x*87,104+y*84,2+rand()*4,1.7+rand()*1.5,a+rand(),0,Math.PI*2);c.fill();
+    // Sprigs growing up and out from the base, small leaves along each, with gaps between them.
+    for(let i=0;i<62;i++){
+      const a=-Math.PI/2+(rand()-.5)*2.5,len=62+rand()*92,bend=(rand()-.5)*.9;
+      let x=96+(rand()-.5)*58,y=190-rand()*34,t=a;
+      for(let d=0;d<len;d+=4.2){
+        t+=bend*4.2/len;x+=Math.cos(t)*4.2;y+=Math.sin(t)*4.2;
+        if(y<5||x<5||x>187)break;
+        const up=d/len,tone=17+up*17+rand()*9;
+        for(const q of [-1,1]){
+          c.fillStyle='hsl('+(80+rand()*28)+','+(33+rand()*12)+'%,'+tone+'%)';
+          c.beginPath();c.ellipse(x+Math.cos(t+q*1.1)*4,y+Math.sin(t+q*1.1)*4,4.4-up*1.4,2-up*.5,t+q*1.1,0,Math.PI*2);c.fill();
+        }
+      }
     }
     const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
     return new T.MeshStandardMaterial({map,side:T.DoubleSide,alphaTest:.51,roughness:1});
-  }
-  function approachFinish(){
-    if(!approaches.length) return;
-    const canvas=document.createElement('canvas');
-    canvas.width=256;canvas.height=512;
-    const c=canvas.getContext('2d');
-    for(let i=0;i<7600;i++){
-      c.fillStyle=i%2?'#59493729':'#ffffff38';
-      c.fillRect(rand()*256,rand()*512,1.4,1.3);
-    }
-    c.fillStyle='#554c405e';
-    for(const y of [1,170,340]) c.fillRect(0,y,256,1.7);
-    c.fillRect(127,0,1.35,512);
-    for(const x of [66,190]) {
-      const g=c.createLinearGradient(x-17,0,x+17,0);
-      g.addColorStop(0,'#2b231800');g.addColorStop(.5,'#2b23181a');g.addColorStop(1,'#2b231800');
-      c.fillStyle=g;c.fillRect(x-17,0,34,512);
-    }
-    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-    const geo=new T.PlaneGeometry(5.85,1).rotateX(-Math.PI/2).translate(0,.01,0);
-    place(geo,new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,
-      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),approaches,'Drive finish',100,true);
   }
   function yardFinish() {
     const canvas=document.createElement('canvas');
@@ -267,12 +251,8 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     for(const [x,z,w,h] of [[-10.5,32.98,14.4,3.98],[-12,18,1,12],[9.4,12,3.3,4]]) {
       c.save();c.beginPath();c.rect(x,z,w,h);c.clip();
       for(let i=0;i<18;i++) {
-        c.fillStyle=i%2?'rgba(40,58,18,.075)':'rgba(202,208,111,.065)';
+        c.fillStyle=i%2?'rgba(40,58,18,.035)':'rgba(202,208,111,.03)';
         c.fillRect(x+i*1.04,z,1.04,h);
-      }
-      for(let i=0;i<1800;i++){
-        c.fillStyle=i%2?'#36501f32':'#bbc37440';
-        c.fillRect(x+rand()*w,z+rand()*h,.029,.065);
       }
       c.restore();
     }
@@ -285,18 +265,11 @@ window.bayHomes = function (T, root, lots, custom, grade) {
     for(let i=0;i<12;i++) shadow(-9+i,31.54,1.82,1.64,.35);
     for(const x of [-3,2,7]) shadow(x,14.1,.96,.86,.58);
     for(let i=0;i<11;i++) shadow(4.5+i,35.35,1.57,.85,.35);
-    c.fillStyle='#57504177';
-    for(const x of [7.85,11.15]) c.fillRect(x,35.54,.035,3.95);
-    c.fillRect(4.72,37.86,9.56,.034);
-    for(let i=0;i<4900;i++) {
-      c.fillStyle=i%3?'#625e4d22':'#fffef73a';
-      c.fillRect(4.72+rand()*9.5,35.55+rand()*3.92,.029,.035);
-    }
     for(const x of [6.2,9.5,12.8]) for(const s of [-1,1])
       shadow(x+.83*s,36.6,.32,2.86,.14);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
     return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,polygonOffset:true,
-      polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+      polygonOffsetFactor:-2,polygonOffsetUnits:-4});
   }
 };
