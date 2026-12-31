@@ -59,7 +59,11 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   // Bins store only triangle offsets; discard the temporary grid after seating.
   const key=(x,z)=>x*8192+z;
   const terrain=new Map(),slopes=[],covered=new Set();
-  for(const obj of root.children) {
+  // Only the squares with rock in them matter; the rest of the shore is left out
+  const wanted=new Set(),spotsOf=rocks.instanceMatrix.array;
+  for(let i=0;i<rocks.count;i++) wanted.add(key(Math.floor(spotsOf[i*16+12]/5),Math.floor(spotsOf[i*16+14]/5)));
+  const grounds=root.children.slice().sort((a,b)=>(b.material===bankMaterial)-(a.material===bankMaterial));
+  for(const obj of grounds) {
     if(!obj.isMesh||obj.isInstancedMesh||!(obj.material===bankMaterial||
         ['bank','shore'].includes(obj.material?.name))) continue;
     const p=obj.geometry.attributes.position,ix=obj.geometry.index,own=obj.material===bankMaterial;
@@ -76,6 +80,8 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
       for(let i=Math.floor((x+Math.min(0,u,w))/5);i<=endX;i++)
         for(let j=Math.floor((z+Math.min(0,v,q))/5);j<=endZ;j++){
           const cell=key(i,j);
+          if(own) wanted.add(cell);
+          else if(!wanted.has(cell)) continue;
           if(!terrain.has(cell)) terrain.set(cell,[]);
           terrain.get(cell).push(tri);
           if(!own) covered.add(cell);
@@ -134,7 +140,7 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   }
   // The level lip at the top runs in under the lawn and the paving, and sand hides the slope where it lies over it
   const done=new Uint8Array(SX.length);
-  for(let n=0;n<done.length;n++) if(SY[n]>grade-.04||covered.has(key(Math.floor(SX[n]/5),Math.floor(SZ[n]/5)))&&height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
+  for(let n=0;n<done.length;n++) if(SY[n]>grade-.04) done[n]=1;
   // Mark what stone k stands over, going by a body a little smaller than the stone
   function cover(k){
     let a=0,b=0,c=0,d=0,e=0,f=0,r=0;
@@ -158,6 +164,7 @@ window.bayRiprap = function(T, root, rocks, bankMaterial, grade, tidy, shapes) {
   const kept=Array.from({length:indexed},(_,i)=>i*16).map(i=>[span(i),i]).sort((a,b)=>b[0]-a[0]).filter(q=>cover(q[1])>1).map(q=>q[1]).sort((a,b)=>a-b);
   kept.forEach((k,i)=>data.copyWithin(i*16,k,k+16));
   indexed=kept.length;
+  for(let n=0;n<done.length;n++) if(!done[n]&&covered.has(key(Math.floor(SX[n]/5),Math.floor(SZ[n]/5)))&&height(SX[n],SZ[n])>SY[n]+.01) done[n]=1;
   // Fill in: stones the size of the others first, then smaller ones where those had to move aside for a walk or a deck
   let seed=40961;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
