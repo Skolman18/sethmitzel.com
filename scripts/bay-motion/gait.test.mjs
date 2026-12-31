@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {advanceBody,advancePath,heading,stride,runOffset} from './gait.mjs';
+import {PIVOT,advanceBody,advancePath,heading,stride,runOffset} from './gait.mjs';
 
 const file=readFileSync(new URL('../../billionaire-list/bay2/real/people/people.bin',import.meta.url));
 const {clips}=JSON.parse(file.subarray(4,4+file.readUInt32LE(0)).toString());
@@ -29,12 +29,12 @@ for(const fps of [30,60,120]){
   test('pedestrian turns in bounds and yields at '+fps+' fps',()=>{
     const p={a:0,b:10,t:9,d:1,v:1.5,go:1,turn:0};
     let pivot=0;
-    for(let i=0;i<3*fps;i++){
+    for(let i=0;i<4*fps;i++){
       advancePath(p,dt,false);
       assert.ok(p.t>=0 && p.t<=10);
       if(p.turn){pivot+=dt;assert.equal(p.t,10)}
     }
-    assert.ok(pivot>=.71 && pivot<.76 && p.d===-1 && p.t<10);
+    assert.ok(pivot>=PIVOT-.01 && pivot<PIVOT+.04 && p.d===-1 && p.t<10);
     for(let i=0;i<fps;i++)advancePath(p,dt,true);
     assert.equal(p.go,0);
     const stop=p.t;
