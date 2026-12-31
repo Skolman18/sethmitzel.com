@@ -52,13 +52,13 @@ const built=(x,z)=>southHeight(x,z)!=null||(x>1186&&x<1240&&z>-2440)||(x>1226&&x
 // front yards along the town streets, level with the street and eased together at corners
 // the closest street: metres to its middle, height there, half its width, and the spot
 const street=(x,z)=>{let m=1e9,b=null;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<m){m=q[0];const{a,b:e}=o,dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));b=[m,q[1],o.w,a[0]+dx*t,a[1]+dz*t]}}return b};
-shape(street);
 const yard=(x,z)=>surveyedLot(x,z)?tri(x,z):yard0(x,z);
 const yard0=(x,z)=>{let s=0,h=0;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<YARD(o.r)){const w=1/(q[0]*q[0]+3)**2;s+=w;h+=w*q[1]}}if(!s||built(x,z))return;
  if(x>1240&&x<1266&&z>-861.4)return Math.min(h/s,Math.max(2.8,5.14-.039*(z+861.4)));
  // east of that driveway the bank runs down to the field instead of ending in the air
  if(x>1255&&x<1316&&z>-861.4&&z<-840){const t=(v,a,b)=>{v=Math.min(1,Math.max(0,(v-a)/(b-a)));return v*v*(3-2*v)};return h/s+(3.09-h/s)*t(z,-860,-849.5)*t(x,1255,1264)}
  return h/s};
+shape(street,yard0);
 const hash=(x,z)=>{let h=(Math.round(x)*374761393+Math.round(z)*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 // each outline becomes a home, a shed, a shop or a larger building, turned so the front faces its street
 const ALL=D.b.map(([x,z,w,d,deg,area,h10])=>{const a=deg*Math.PI/180,q=nearestRoad(x,z),h=yard(x,z)??h10/10,f=[[Math.cos(a),Math.sin(a),d,w],[-Math.cos(a),-Math.sin(a),d,w],[-Math.sin(a),Math.cos(a),w,d],[Math.sin(a),-Math.cos(a),w,d]];let b=f[2],m=-9;if(q)for(const g of f){const s=g[0]*(q.x-x)+g[1]*(q.z-z)+(area<90||area>430?0:0);if(s>m){m=s;b=g}}
@@ -71,7 +71,9 @@ const OLD=ALL.filter(b=>{
  const dx=x-b.x,dz=z-b.z
  return d*d>(r.w+.55)*d+(Math.abs(dx*c-dz*s)*b.W+Math.abs(dx*s+dz*c)*b.L)/2
 });
-for(const b of OLD)b.gone=surveyedLot(b.x,b.z);
+// east of here there was no laser survey: the ground is measured, homes and trees stay as they were
+const LASER=2296;
+for(const b of OLD)b.gone=surveyedLot(b.x,b.z)&&b.x<LASER;
 export const B=[...OLD.filter(b=>!b.gone),...REAL.flatMap(h=>h.p.map(q=>({x:q[0],z:q[1],h:h.y,ry:-q[4]*Math.PI/180,W:q[2]-.7,L:q[3]-.7,k:'real',e:.5,area:q[2]*q[3],t:0})))];
 for(const b of[...OLD,...B.filter(b=>b.k==='real')]){book=b.gone?C0:C;const c=Math.cos(b.ry),s=Math.sin(b.ry),r=Math.hypot(b.W,b.L)/2+4;push(b.x-r,b.x+r,b.z-r,b.z+r,{k:1,b,c,s});if(b.k==='home'&&b.q&&b.q.d<95&&b.q.d>b.q.r.w+b.L/2){const g=[3.2,3.1,-2.9,2.9][b.t]*b.W/13.6,x=b.x+g*c+(b.L/2-1)*s,z=b.z-g*s+(b.L/2-1)*c,n=near(b.q.r.P||[[b.q.x,b.q.z,b.q.h],[b.q.x+.1,b.q.z,b.q.h]],x,z),l=n[3]||1,o=b.q.r.w;b.dr=[[x,z,b.h+.02],[n[0]+(x-n[0])*o/l,n[1]+(z-n[1])*o/l,n[2]]];
  // Keep the driveway between the two crowns on the southeast lawn.
@@ -104,7 +106,7 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
  {const lawn=std('#fbf7e6',{map:M.green.map,roughness:1,side:2,name:'grass'}),q=5,H=new Map(),at=(i,j)=>{const k=i*8192+j;if(!H.has(k)){const y=yard(i*q,j*q);H.set(k,y===undefined?null:y-.09)}return H.get(k)},seen=new Set();for(const r of ROADS)for(const p of r.P){const I=Math.round(p[0]/q),J=Math.round(p[1]/q),K=Math.ceil(YARD(r)/q);for(let i=I-K;i<=I+K;i++)for(let j=J-K;j<=J+K;j++){const k=i*8192+j;if(seen.has(k))continue;seen.add(k);if(surveyedLot((i+.5)*q,(j+.5)*q))continue;const y=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)];if(y.some(a=>a==null))continue;const g=zone(i*q,j*q,'lawn'),n=g.v.length/3;[[0,0],[1,0],[1,1],[0,1]].forEach(([a,b],c)=>{g.v.push((i+a)*q,y[c],(j+b)*q);g.u.push(i+a,j+b)});g.i.push(n,n+2,n+1,n,n+3,n+2)}}
  for(const[g,q]of Z)for(const n in q)flush(q[n],{asph,road:M.road,curb,conc,dry:M.dry,wht,yel,lawn}[n],g)}
  // trees in the yards and along the country streets, where the real ones are only lumps in the photo model
- {const n=small?.35:1,TR=new Map(),at=(x,z,k,s)=>{const g=block(x,z);if(!TR.has(g))TR.set(g,{ash:[],cotton:[],spruce:[],shrub:[]});const a=R()*6.3;if(!surveyed(x,z)&&!surveyedLot(x,z))TR.get(g)[k].push([x,yard(x,z)-.12,z,a,s])},seen=new Set();for(const r of ROADS)for(let i=0;i<r.P.length;i+=2){const p=r.P[i],w=YARD(r);for(let t=0;t<(r.art?2:r.town?3:5)*n;t++){const x=p[0]+rr(-w,w),z=p[1]+rr(-w,w),key=Math.round(x/6)*9999+Math.round(z/6);if(seen.has(key)||yard0(x,z)===undefined)continue;let d=99;const k48=(Math.floor(x/S))*4096+Math.floor(z/S);for(const o of[...cell(x,z),...C0.get(k48)||[]])if(o.k===1&&o.b.k==='real')continue;else if(o.k!==1)d=Math.min(d,along(o,x,z)[0]-o.w);else if(inside(o,x,z,3))d=0;if(d<(r.town?9:5.5))continue;seen.add(key);const q=R();r.town?at(x,z,q<.62?'ash':q<.8?'spruce':'shrub',q<.62?rr(.75,1.25):rr(.6,1.1)):at(x,z,q<.5?'cotton':q<.68?'ash':q<.85?'spruce':'shrub',q<.5?rr(1.5,2.6):rr(.8,1.4))}}for(const[g,T3]of TR)for(const k in T3)plant(k,T3[k],g.userData.near)}
+ {const n=small?.35:1,TR=new Map(),at=(x,z,k,s)=>{const g=block(x,z);if(!TR.has(g))TR.set(g,{ash:[],cotton:[],spruce:[],shrub:[]});const a=R()*6.3;if(!surveyed(x,z)&&(!surveyedLot(x,z)||x>LASER))TR.get(g)[k].push([x,yard(x,z)-.12,z,a,s])},seen=new Set();for(const r of ROADS)for(let i=0;i<r.P.length;i+=2){const p=r.P[i],w=YARD(r);for(let t=0;t<(r.art?2:r.town?3:5)*n;t++){const x=p[0]+rr(-w,w),z=p[1]+rr(-w,w),key=Math.round(x/6)*9999+Math.round(z/6);if(seen.has(key)||yard0(x,z)===undefined)continue;let d=99;const k48=(Math.floor(x/S))*4096+Math.floor(z/S);for(const o of[...cell(x,z),...C0.get(k48)||[]])if(o.k===1&&o.b.k==='real')continue;else if(o.k!==1)d=Math.min(d,along(o,x,z)[0]-o.w);else if(inside(o,x,z,3))d=0;if(d<(r.town?9:5.5))continue;seen.add(key);const q=R();r.town?at(x,z,q<.62?'ash':q<.8?'spruce':'shrub',q<.62?rr(.75,1.25):rr(.6,1.1)):at(x,z,q<.5?'cotton':q<.68?'ash':q<.85?'spruce':'shrub',q<.5?rr(1.5,2.6):rr(.8,1.4))}}for(const[g,T3]of TR)for(const k in T3)plant(k,T3[k],g.userData.near)}
  for(const b of OLD)if(b.k==='home'){const o=[-1,-1,1,-1][b.t],L=[];for(const u of[6.1,5.2,4.4,3.5])if(R()<.8){const U=o*u*b.W/13.4,V=[2.95,3.05,3.3,3.9][b.t]*b.L/11.6,s=Math.sin(b.ry),c=Math.cos(b.ry);L.push([b.x+U*c+V*s,b.h,b.z-U*s+V*c,R()*6,rr(.34,.62)])}if(b.gone)continue;const n=block(b.x,b.z).userData;(n.sh=n.sh||[]).push(...L)}for(const g of GR.values())if(g.userData.sh)plant('shrub',g.userData.sh,g.userData.near);
  // homes stretched to their real outlines
  const D3=new T.Object3D(),lay=(g,m,L,par)=>{if(!L.length)return;const o=new T.InstancedMesh(g,m,L.length);L.forEach((a,i)=>{D3.position.set(a[0],a[1],a[2]);D3.rotation.set(0,a[3],0);D3.scale.set(a[4],a[5],a[6]);D3.updateMatrix();o.setMatrixAt(i,D3.matrix);o.setColorAt(i,new T.Color(a[7]))});o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();(m.name==='detail'?par.userData.mid:par).add(o)},vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n});
