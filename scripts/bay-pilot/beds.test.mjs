@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const src=fs.readFileSync(new URL('./beds.js',import.meta.url),'utf8'),pick=n=>eval(new RegExp('const '+n+'=(\\[\\[.*?\\]\\]);').exec(src)[1]),BEDS=pick('BEDS'),TREES=pick('TREES');
+const clumps=new Function('BEDS','TREES',/export (function clumps\(\)[\s\S]*?return out\})/.exec(src)[1]+';return clumps()');
+test('every tree has a bed, every bed is inside the pilot block',()=>{for(const t of TREES)assert.ok(BEDS.some(b=>t[0]>b[0]+.4&&t[0]<b[1]-.4&&t[1]>b[2]+.4&&t[1]<b[3]-.4),String(t));for(const b of BEDS)assert.ok(b[0]>929&&b[1]<1029&&b[2]>-772&&b[3]<-644)});
+test('grass stays in its bed and off the trunks, the same every visit',()=>{const a=clumps(BEDS,TREES),b=clumps(BEDS,TREES);assert.deepEqual(a,b);const all=a.flat();assert.ok(all.length>80&&all.length<500,String(all.length));for(const[x,z]of all){assert.ok(BEDS.some(q=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3]));assert.ok(TREES.every(t=>Math.hypot(t[0]-x,t[1]-z)>=.34))}});
