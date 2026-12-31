@@ -5,11 +5,13 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RB,roadX,roadY} from '../billionaire-places/bay2/road.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
+import {slabOf} from './street.js';
 export const APRON=3.1;
 export function buildCircle({std,cv,G}){
  let s=11;const R=()=>(s=s*16807%2147483647)/2147483647,[x,z,,r0,y]=RB,add=(g,m,c=0)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!c;G.add(o);return o},uv=(g,k=2)=>{const u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/k,p.getZ(i)/k);return g},ring=(m,a,b,h)=>add(uv(new T.RingGeometry(a,b,72).rotateX(-Math.PI/2)).translate(x,h,z),m);
  const red=cv(256,256,(k,w)=>{k.fillStyle='#8a4a42';k.fillRect(0,0,w,w);for(let j=0;j<8;j++)for(let i=-1;i<5;i++){k.fillStyle=['#a45a50','#9c544b','#ab6458','#964f47'][R()*4|0];k.fillRect(i*64+(j%2)*32+1.5,j*32+1.5,61,29)}},1),rock=cv(512,512,(k,w)=>{k.fillStyle='#77736a';k.fillRect(0,0,w,w);for(let i=0;i<2600;i++){const u=R()*w,v=R()*w,r=5+R()*9;for(const a of[0,w,-w])for(const b of[0,w,-w]){k.fillStyle='rgba(38,36,32,.5)';k.beginPath();k.ellipse(u+a+1.5,v+b+2,r,r*.72,R()*3,0,7);k.fill()}k.fillStyle=['#a9a59b','#97928a','#b8b1a4','#8a8782','#a79a88','#c0bab0'][R()*6|0];const t=R()*3;for(const a of[0,w,-w])for(const b of[0,w,-w]){k.beginPath();k.ellipse(u+a,v+b,r,r*.7,t,0,7);k.fill()}}},1);
  const M={red:std('#fff',{map:red,roughness:.95,side:2}),rock:std('#fff',{map:rock,roughness:1,side:2}),cn:std('#c4c0b5',{roughness:1,side:2,name:'curbside'}),yel:std('#e6c62a',{roughness:.6}),post:std('#8b8f92',{roughness:.6,metalness:.4})};
+  add(uv(new T.RingGeometry(r0+APRON,RB[2],72).rotateX(-Math.PI/2),9.2).translate(x,y+.032,z),std('#fff',{map:slabOf(cv),roughness:.95,side:2}));
  ring(M.red,r0+.3,r0+APRON,y+.11);ring(M.cn,r0+APRON,r0+APRON+.25,y+.09);ring(M.cn,r0-.1,r0+.3,y+.24);
  // the island swells a little toward its middle
  {const g=new T.CircleGeometry(r0,40,0,6.2832);const h=q=>.22+.55*(1-(q/r0)**2),v=[],u=[],ix=[];for(let j=0;j<=6;j++)for(let i=0;i<48;i++){const q=r0*j/6,a=i*Math.PI/24;v.push(x+Math.cos(a)*q,y+h(q),z+Math.sin(a)*q);u.push(Math.cos(a)*q/3.2,Math.sin(a)*q/3.2);if(j){const n=(i+1)%48,A=(j-1)*48;ix.push(A+i,A+n,A+48+i,A+n,A+48+n,A+48+i)}}g.dispose();const k=new T.BufferGeometry();k.setAttribute('position',new T.Float32BufferAttribute(v,3));k.setAttribute('uv',new T.Float32BufferAttribute(u,2));k.setIndex(ix);k.computeVertexNormals();if(k.attributes.normal.getY(60)<0){for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]];k.setIndex(ix);k.computeVertexNormals()}add(k,M.rock);

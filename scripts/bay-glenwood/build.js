@@ -54,14 +54,14 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
  const out=new Map(),lot=(x,z)=>{const b=block(x,z);if(!out.has(b))out.set(b,[[],[],[]]);return out.get(b)};
  const paint=(g,hex)=>{const c=new T.Color(hex),a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*c.r,a.getY(i)*c.g,a.getZ(i)*c.b);return g};
  const hit=(P,me,x,z)=>P.some((q,i)=>{if(i===me)return false;const c=Math.cos(q[4]*rad),n=Math.sin(q[4]*rad),X=x-q[0],Z=z-q[1];return Math.abs(X*c+Z*n)<q[2]/2-.3&&Math.abs(-X*n+Z*c)<q[3]/2-.3});
- HOMES.forEach(({y,c:roofC,p:P},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
+ HOMES.forEach(({y,c:roofC,p:P,w:own},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
   // turn a part so that one of its four sides is the front. k quarter turns
   const face=(q,k)=>{const a=q[4]*rad+k*Math.PI/2,odd=k%2;return{a,w:(odd?q[3]:q[2])-.9,d:(odd?q[2]:q[3])-.9,fx:-Math.sin(a),fz:Math.cos(a),ax:odd?q[5]:1-q[5]}};
   const front=(i,k)=>{const f=face(P[i],k);return{...f,i,k,x:P[i][0]+f.fx*f.d/2,z:P[i][1]+f.fz*f.d/2}};
   // the garage is where the driveway ends
   let gar=null,best=2.4;P.forEach((q,i)=>{if(area[i]<40)return;for(let k=0;k<4;k++){const f=front(i,k);if(f.w<5||hit(P,i,f.x+f.fx,f.z+f.fz))continue;const o=offWay(f.x+f.fx*2,f.z+f.fz*2)+Math.max(0,offWay(f.x+f.fx*6,f.z+f.fz*6))*.4;if(o<best){best=o;gar=f}}});
   const r=roads(P[main][0],P[main][1]);let door=null,m=-9;for(let k=0;k<4;k++){const f=front(main,k);if(hit(P,main,f.x+f.fx,f.z+f.fz))continue;const l=r?Math.hypot(r[3]-f.x,r[4]-f.z)||1:1,v=(r?((r[3]-f.x)*f.fx+(r[4]-f.z)*f.fz)/l:0)+(gar&&gar.i===main&&gar.k===k?.3:0);if(v>m){m=v;door=f}}
-  const S=SID[(hi*7+3)%SID.length];
+  const S=own||SID[(hi*7+3)%SID.length];
   P.forEach((q,i)=>{const f=gar&&gar.i===i?gar:door&&door.i===i?door:front(i,0),[,,,,,,hip,e,pitch]=q,h=Math.max(2.35,e+pitch*.45),span=f.ax?f.d:f.w,rise=Math.max(.12,pitch*span/2),W=f.w,Dp=f.d,o={win:[],gar:[],door:[]},taken=[];
    const cos=Math.cos(f.a),sin=Math.sin(f.a),world=(x,z)=>[q[0]+x*cos-z*sin,q[1]+x*sin+z*cos];
    if(gar&&gar.i===i){const n=W>11.6&&!shed?2:1,w=n===1&&W<5.9?W-1.2:4.9,mid=door&&door.i===i&&door.k===f.k&&n===1&&W>8.4?W/2-w/2-.8:0;for(let g=0;g<n;g++){const x=n===1?mid:(g-.5)*5.5;o.gar.push([x,Dp/2+.06,w]);taken.push([0,x,w/2+.6])}}

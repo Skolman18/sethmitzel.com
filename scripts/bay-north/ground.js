@@ -34,7 +34,7 @@ export const offWay=(x,z)=>{let m=99;for(const y of BIN.get(key(x,z))||[])for(co
 export const lift=()=>.05;
 export const heightAt=(x,z)=>{for(const[a,b,c,e,y]of PADS)if(x>a&&x<b&&z>c&&z<e)return y+.02;let h=0;for(const y of BIN.get(key(x,z))||[])for(const p of y.P)if(Math.hypot(p[0]-x,p[1]-z)<y.w/2){h=.05;break}return tri(x,z)+h};
 export const TREES=[];for(let i=0;i<S.t.length;i+=3)TREES.push([S.t[i]/10,S.t[i+1]/10-3500,Math.abs(S.t[i+2])/10,S.t[i+2]<0]);
-export const FENCES=[],BOX=[1100,1195,-3478,-3300],sand=()=>0,crop=()=>0,skip=()=>false;
+export const FENCES=[],BOX=[1100,1195,-3478,-3300],sand=()=>0,crop=()=>0,skip=(x,z)=>PADS.some(p=>x>p[0]-2&&x<p[1]+2&&z>p[2]-2&&z<p[3]+2);
 export const PARK=DRIVES.filter((d,i)=>i%3===0&&Math.hypot(d[2].at(-1)[0]-d[2][0][0],d[2].at(-1)[1]-d[2][0][1])>8.5).map((d,i)=>{const a=d[2][0],b=d[2].at(-1),l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[a[0]+(b[0]-a[0])*4/l,a[1]+(b[1]-a[1])*4/l,Math.atan2(b[0]-a[0],b[1]-a[1]),['#e9e9e6','#1f2327','#8d9398','#7f1d22','#22406b','#c9c4b6','#4a5a45'][i%7]]});
 // what was drawn by hand (town.js): x, z, wide, deep, how tall
 export const STORE=[1262,-3213,30,18,5.2],TOWER=[1250,-3219,8,8,9.4],APTS=[[1251,-3129,20,102,13],[1296,-3170,70,20,13]],LONG=[1295.5,-3393.5,24,111,10];

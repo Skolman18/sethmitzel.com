@@ -50,8 +50,8 @@ export function buildTrail(K,root){
  {const g=[];for(let z=-606;z>RN+4;z-=12)if(!noX(z))for(const o of[-1,1]){const p=new T.PlaneGeometry(.12,3);p.rotateX(-Math.PI/2);p.translate(roadX(z)+o*(roadW(z)-.3)/2,roadY(z)+.015,z);g.push(p)}mesh(mergeGeometries(g),wh)}
  // the roundabout at Burleigh, where the four lanes start: two circling lanes, a concrete apron and a planted island
  {const[x,z,r1,r0,y]=RB,ring=(m,a,b,h,t0=0,t1=6.2832,n=72)=>{const g=new T.RingGeometry(a,b,n,1,t0,t1-t0).rotateX(-Math.PI/2),u=g.attributes.uv,q=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,(q.getX(i)+x)/5,(q.getZ(i)+z)/5);g.translate(x,h,z);return mesh(g,m)},cn=std('#c9c5b9',{roughness:1,side:2,name:'conc'});
-  ring(M.road,r0+APRON,r1,y+.03);buildCircle({std,cv,G});
-  for(let i=0;i<30;i++)ring(wh,18.6,18.74,y+.045,i*.2094,i*.2094+.1,4);ring(ye,r0+APRON+.4,r0+APRON+.53,y+.045);
+  buildCircle({std,cv,G});
+  ring(ye,r0+APRON+.4,r0+APRON+.53,y+.045);
   // curb between the four streets. Angles run from east through north
   for(const[a,b]of[[.24,1.33],[1.81,2.9],[3.38,4.36],[5.06,6.04]]){ring(cn,r1,r1+.7,y+.05,a,b,18);ring(wh,r1-.35,r1-.23,y+.045,a,b,18)}
   const st=std('#a79c88',{roughness:1,name:'ledge'});for(let i=0;i<9;i++){const a=i*.7+.2,q=rr(1.2,2.6);rr(.45,.85)}
