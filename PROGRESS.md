@@ -56,7 +56,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-057](.tasks/T-057.md) | Sibley Bay Boathouse practice gaming room and photo-referenced dealer | advanced |  |
 
 ## Ready
 

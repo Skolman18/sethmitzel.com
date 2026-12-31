@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-057 Sibley Bay Boathouse practice gaming room and photo-referenced dealer
+
+- Status: **active** · level: advanced · owner: codex · branch: `task/T-057`
+- Files: `scripts/bay-boathouse/**`, `scripts/billionaire-places/bay2/inside.js`, `scripts/billionaire-places/bay2/seating.js`, `scripts/billionaire-places/bay2/hud.js`, `billionaire-list/bay2/real/boathouse/**`, `billionaire-list/bay2/real/LICENSES.md`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2026-12-31T19:28Z · codex · active**
+
+Claimed.
 
 ## Next actionable task
 
