@@ -3,15 +3,15 @@ from scipy.ndimage import gaussian_filter,maximum_filter,binary_closing,label,di
 from scipy.spatial import cKDTree
 from matplotlib.path import Path
 D=494.52
-REG=[(1236,-866),(1330,-862),(2011.6,-862),(2011.6,-1259),(2008.6,-1262),(2008.6,-1666),(1236,-1666)]
+REG=[(1236,-866),(1330,-862),(2284,-862),(2284,-1263),(2008.6,-1263),(2008.6,-1666),(1236,-1666)]
 pth=Path(REG)
-Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<2035)&(Q[:,1]>-1690)&(Q[:,1]<-845);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
+Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<2305)&(Q[:,1]>-1690)&(Q[:,1]<-845);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
 # --- ground, 1 m, then every 3 m
-X0,Z0,W,H=1215,-1690,820,845
+X0,Z0,W,H=1215,-1690,1095,845
 g=Q[Q[:,3]==2];a=np.zeros((H,W));n=np.zeros((H,W));i=(g[:,0]-X0).astype(int);j=(g[:,1]-Z0).astype(int);np.add.at(a,(j,i),g[:,2]);np.add.at(n,(j,i),1)
 r=np.where(n>0,a/np.maximum(n,1),np.nan);ix=distance_transform_edt(n==0,return_distances=False,return_indices=True);G=gaussian_filter(r[tuple(ix)],.9)
 gnd=lambda x,z:map_coordinates(G,[np.asarray(z)-Z0-.5,np.asarray(x)-X0-.5],order=1,mode='nearest')
-S=3;nx=260;nz=272;xs=1236+S*np.arange(nx);zs=-1667+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
+S=3;nx=351;nz=272;xs=1236+S*np.arange(nx);zs=-1667+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
 bil=lambda x,z:map_coordinates(cm/100,[(np.asarray(z)+1667)/S,(np.asarray(x)-1236)/S],order=1)
 inr=pth.contains_points(g[:,:2]);e=bil(g[inr,0],g[inr,1])-g[inr,2];print('grid vs every ground return: n',inr.sum(),'median',np.median(e).round(3),'rmse',np.sqrt((e**2).mean()).round(3),'95%',np.percentile(abs(e),95).round(3),'max',abs(e).max().round(2))
 # --- buildings
