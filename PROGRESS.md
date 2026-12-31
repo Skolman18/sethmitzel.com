@@ -21,10 +21,22 @@
 | [T-019](.tasks/T-019.md) | Integrate club waterfront pilot with Sand 03 and existing store | advanced | 7cff6fad67c6 · 2026-12-30T19:10Z · file check passed (14 files), sibley bay build passed |
 | [T-020](.tasks/T-020.md) | Missouri river depth, foam, underwater light and sand continuity | advanced | d26ebf52a2fb · 2026-12-30T19:27Z · file check passed (8 files), sibley bay build passed |
 | [T-021](.tasks/T-021.md) | On the Run cabinet and shelf finishes | intermediate | 7e63b57ca53b · 2026-12-30T19:30Z · file check passed (7 files), sibley bay build passed |
+| [T-023](.tasks/T-023.md) | Sibley Bay hair strands | intermediate |  |
+| [T-024](.tasks/T-024.md) | Sibley Bay simple on-screen prompts | advanced |  |
+| [T-025](.tasks/T-025.md) | Sibley Bay ground gaps and buried ramps | advanced |  |
+| [T-026](.tasks/T-026.md) | Sibley Bay roads and pavement, clear lists and home screen | advanced |  |
+| [T-027](.tasks/T-027.md) | Sibley Bay graphics settings and frame rate | advanced |  |
+| [T-028](.tasks/T-028.md) | Sibley Bay planted walk, moving water and floating docks | advanced |  |
+| [T-029](.tasks/T-029.md) | Sibley Bay time of day, late afternoon and dusk | advanced |  |
+| [T-030](.tasks/T-030.md) | Sibley Bay natural gravel shoreline | intermediate |  |
+| [T-031](.tasks/T-031.md) | Sibley Bay home view stopped drawing | basic |  |
+| [T-032](.tasks/T-032.md) | Sibley Bay Lakewood shoreline and grass | advanced |  |
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-033](.tasks/T-033.md) | Sibley Bay prompts sit on the exact thing they act on | advanced | 0e28286fc742 · 2026-12-31T03:33Z · file check passed (7 files), sibley bay build passed |
 
 ## Ready
 
