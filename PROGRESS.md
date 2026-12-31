@@ -40,6 +40,7 @@
 | [T-039](.tasks/T-039.md) | Sibley Bay feet that stay where they are put | advanced | 8507d8df2e61 · 2026-12-31T07:13Z · file check passed (10 files), sibley bay build passed |
 | [T-041](.tasks/T-041.md) | Sibley Bay — clean harbor concrete, true-edged driveways, house and yard repairs | advanced | e59ae634bc96 · 2026-12-31T08:08Z · file check passed (12 files), sibley bay build passed |
 | [T-042](.tasks/T-042.md) | Sibley Bay — he walks like a person again | intermediate | 326df0af6c41 · 2026-12-31T08:27Z · file check passed (6 files), sibley bay build passed |
+| [T-043](.tasks/T-043.md) | Sibley Bay — swimming | advanced | 72c2e71bee16 · 2026-12-31T08:40Z · file check passed (15 files), sibley bay build passed |
 
 ## In progress
 
