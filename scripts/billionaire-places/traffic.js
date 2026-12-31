@@ -36,6 +36,24 @@ export function makeTraffic({N,root,at,wake,X9,bin,unbin,blocked}){
    const A=where(c,c.u),B=where(c,c.u+5+c.v*.55),C=where(c,c.u+10+c.v*1.1),h1=Math.atan2(B[0]-A[0],B[1]-A[1]),h2=Math.atan2(C[0]-B[0],C[1]-B[1]),turn=Math.abs(Math.atan2(Math.sin(h2-h1),Math.cos(h2-h1)));let want=Math.min(c.want,turn>.12?Math.max(4.2,3.4/turn**.75):99);
    if((fr+e.x|0)%3===0||c.stop===undefined){c.stop=99;const n=Math.ceil((4+c.v*1.25)/2);for(let i=0;i<n;i++){const D=k.l+.7+i*2,q=where(c,c.u+D),h=blocked(q[0],q[1],1.25,e);if(h||you&&Math.hypot(q[0]-you.x,q[1]-you.z)<1.9){c.stop=D-k.l;c.who=h;break}}}
    if(c.shy>0)c.shy-=dt;else if(c.stop<99)want=Math.min(want,Math.max(0,(c.stop-2.2)*.9));if(e.halt)want=0;
+   // The two 48th Avenue entrances stop before the path or edge line.
+   const j=N.stop48;
+   if(j){
+    const dx=e.x-j.x,dz=e.z-j.z;
+    if(Math.abs(dx)>49||Math.abs(dz)>12)c.cleared48=false;
+    const east=dx>0,dir=east?1:-1;
+    const remaining=(e.x-(east?j.east:j.west))*dir-k.l-.5;
+    if(!c.cleared48&&Math.abs(dz)<4.7&&remaining> -2&&remaining<31&&dir*Math.sin(e.yaw)>.75){
+     want=Math.min(want,Math.sqrt(8*Math.max(0,remaining-.12)));
+     if(remaining<.55&&c.v<.35){
+      c.wait48=(c.wait48||0)+dt;
+      const conflict=o=>Math.abs(o.x-j.x)<8.5&&Math.abs(o.z-j.z)<27;
+      if(c.wait48>.8&&![...out].some(o=>o!==e&&conflict(o))&&!(you&&conflict(you))){
+       c.cleared48=true;c.wait48=0;
+      }
+     }
+    }
+   }
    const prevSpeed=c.v;c.v+=Math.max(-9*dt,Math.min(2.6*dt,want-c.v));if(c.v<.05)c.v=0;c.wait=c.v<.3&&!e.halt?c.wait+dt:0;if(c.wait>5&&c.who&&c.who.tr){c.shy=1.6;c.wait=0} // two that met nose to nose sort it out
    if(c.wait>14&&Math.hypot(e.x-eye.x,e.z-eye.z)>70){rest(e);continue}
    c.u+=c.v*dt;while(c.i<c.S.length-1&&c.S[c.i]<c.u)c.i++;const f=where(c,c.u+1.5),b=where(c,c.u-1.4),x=(f[0]+b[0])/2,z=(f[1]+b[1])/2,yaw=Math.atan2(-(f[0]-b[0]),-(f[1]-b[1]));let w=Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw));e.w=dt?w/dt:0;if(Math.abs(e.w)>3)e.w=0;unbin(e);e.x=x;e.z=z;e.yaw=yaw;bin(e);e.vx=-Math.sin(yaw)*c.v;e.vz=-Math.cos(yaw)*c.v;

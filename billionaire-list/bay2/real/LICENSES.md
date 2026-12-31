@@ -54,3 +54,6 @@ Chase branch signage uses vector paths from [Chase logo 2007](https://commons.wi
 Cottonwood bark, leaf spray and forest floor (`cotbark_*`, `cotfloor_*`, and the cottonwood square of `leaf2_c`) — original, generated from numbers by `scripts/bay-trees/cotton.py`. No photographs are used or stored. The other three squares of `leaf2_c` are copied from `leaf_c`, also original.
 
 2005 Honda Pilot — pilot05.bin contains original Blender geometry reconstructed from owner-supplied vehicle reference views. No photos, original plates or dealership artwork included. Honda and Pilot remain their owners’ marks. Fictional in-game registration. Dimensions from https://hondanews.com/en-US/releases/release-a388b583bcc06bbde264c2004c34c338-2005-honda-pilot-specifications.
+
+### 48th Avenue and South Washington Street
+Canopy locations and heights were estimated from USGS 3DEP lidar (ND Phase 11 C24, tile 14tls620780). City of Bismarck GIS 2023 mosaic and supplied street views were used as visual references. Locations are adjusted for the widened game roadway, paths and buildings. No source imagery or raw point cloud is bundled.
