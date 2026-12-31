@@ -27,19 +27,19 @@ try{
  const result=await esbuild.build({stdin:{contents:"export {buildGamingRoom} from './scripts/bay-boathouse/room.js'; export {makeGamingPanel} from './scripts/bay-boathouse/panel.js'; export * as T from 'three';",resolveDir:root,sourcefile:'runtime-smoke.js'},bundle:true,format:'esm',platform:'node',write:false,nodePaths:[deps],logLevel:'silent'});
  const {buildGamingRoom,makeGamingPanel,T}=await import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].contents).toString('base64'));
  const G=new T.Group(),r={W:36,seats:[]},blocks=[];
- const room=buildGamingRoom({r,G,seat:(u,v,tu,tv,h,kind)=>r.seats.push({u,v,tu,tv,h,kind}),block:(...b)=>blocks.push(b)});
+ let worked=0;const makeBartender=async()=>{const o=new T.Group();o.name='Boathouse bartender';o.userData.step=dt=>{worked+=dt};return o};
+ const room=buildGamingRoom({r,G,makeBartender,seat:(u,v,tu,tv,h,kind)=>r.seats.push({u,v,tu,tv,h,kind}),block:(...b)=>blocks.push(b)});
  assert.equal(r.seats.length,4);assert.equal(blocks.length,5);assert.equal(room.ready,false);
  await room.load();
  assert.equal(room.ready,true);
  for(let i=0;i<100&&!G.getObjectByName('Boathouse bartender');i++)await new Promise(r=>setTimeout(r,25));
  const bartender=G.getObjectByName('Boathouse bartender');assert(bartender,'bartender loaded independently');
  assert(bartender.position.x<-10&&bartender.position.z===-6);
- const arm=bartender.getObjectByName('UpperArm_R'),old=arm.quaternion.clone();room.tick(.7);assert(old.angleTo(arm.quaternion)>.01);
- reduced=true;const still=arm.quaternion.clone();room.tick(1);assert(still.equals(arm.quaternion));
+ room.tick(.7);assert(worked>.6);reduced=true;const still=worked;room.tick(1);assert.equal(worked,still);
  const panel=makeGamingPanel(),ui=document.body.children.at(-1);
  const click=label=>{const b=ui.children.find(c=>c.tag==='button'&&c.textContent===label);assert(b,label);if(!b.disabled)b.onclick()};
  panel.open(room,r.seats[0].game);assert(!ui.hidden);click('Deal');assert(ui.children.some(c=>c.textContent.startsWith('Dealer · ')));click('Stand');panel.close();assert(ui.hidden);
  panel.open(room,r.seats[1].game);click('Spin');assert(ui.children.some(c=>c.textContent.includes('chips')&&c.tag==='p'));panel.close();assert(ui.hidden);
  assert.equal(G.getObjectByName('Boathouse practice gaming').children.filter(o=>o.name==='Boathouse bartender').length,1);
- console.log('Actual gaming room + bartender: 5 models loaded, four tagged seats, five obstacles; blackjack and slots UI actions passed; animation stopped for Reduce Motion.');
+ console.log('Actual gaming room + bartender: 4 models loaded, four tagged seats, five obstacles; blackjack and slots UI actions passed; animation stopped for Reduce Motion.');
 }finally{server.close()}

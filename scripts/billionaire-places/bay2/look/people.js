@@ -144,6 +144,9 @@ export const loadPeople=async(base,root)=>{const V='?v=64',hero=fetch(base+'peop
  // the one you play: his own body, face and clothes (look/hero/), on the same bones
  try{const a=await hero,n=new DataView(a).getUint32(0,true),w=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,n)));Object.assign(w,{map:pic('hero',1),nor:pic('hero_n'),g:w.L.map(r=>geo(a,4+n,r))});D.W.hero=w}catch(e){console.warn('hero',e)}
  wait.splice(0).forEach(f=>f(D))};
+// one more person with a body and clothes of their own (real/people/<n>.bin), on the same bones. Fetched when asked for
+export const extra=n=>new Promise((ok,no)=>onPeople(async D=>{try{const V='?v=1',r=await fetch('real/people/'+n+'.bin'+V);if(!r.ok)throw Error(n+' '+r.status);const a=await r.arrayBuffer(),k=new DataView(a).getUint32(0,true),w=JSON.parse(new TextDecoder().decode(new Uint8Array(a,4,k))),pic=(f,c)=>steady('real/people/'+f+'.webp'+V,standIn(c),t=>{t.flipY=false;t.anisotropy=8;if(c)t.colorSpace=T.SRGBColorSpace});
+ Object.assign(w,{bones:skeleton(w,D.H,D.q,D.hip),map:pic(n,1),nor:pic(n+'_n'),g:w.L.map(r=>geo(a,4+k,r))});ok({w,C:D.C})}catch(e){no(e)}}));
 const pick=(a,n)=>{const h=Math.abs(Math.round(a[0]*13.7)+Math.round(a[2]*7.3));return h%n};
 const CLOTH=['#7c2f2d','#d9d6cc','#33465e','#8a7a52','#46584a','#5b5560','#1f2226','#a9b3b8','#9a6a4a','#c5bda8'];
 // soft dark patch where the feet meet the floor

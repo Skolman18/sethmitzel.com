@@ -8,10 +8,10 @@ globalThis.createImageBitmap=async blob=>{const b=Buffer.from(await blob.arrayBu
 const {GLTFLoader}=await import(pathToFileURL(path.join(deps,'three/examples/jsm/loaders/GLTFLoader.js')));
 const T=await import(pathToFileURL(path.join(deps,'three/build/three.module.js'))); const {Box3,Vector3}=T;
 const {mergeGeometries}=await import(pathToFileURL(path.join(deps,'three/examples/jsm/utils/BufferGeometryUtils.js')));
-for(const file of ['blackjack-table','slot-cabinet','gaming-stool','blackjack-dealer','bartender']){
+for(const file of ['blackjack-table','slot-cabinet','gaming-stool','blackjack-dealer']){
  const b=fs.readFileSync(new URL('../../../billionaire-list/bay2/real/boathouse/'+file+'.glb',import.meta.url));
  const gltf=await new Promise((resolve,reject)=>new GLTFLoader().parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'',resolve,reject));
  let n=0;gltf.scene.traverse(x=>{if(x.isMesh)n++});let sz=new Box3().setFromObject(gltf.scene).getSize(new Vector3());assert.ok(n>0&&sz.y>0);
- if(file==='blackjack-dealer'||file==='bartender'){assert.equal(gltf.animations.length,file==='bartender'?6:3);const mixer=new T.AnimationMixer(gltf.scene);for(const c of gltf.animations){assert(c.duration>1&&c.tracks.length);mixer.clipAction(c).play()}const arm=gltf.scene.getObjectByName('UpperArm_R'),q=arm.quaternion.clone();mixer.update(.6);assert(arm.quaternion.angleTo(q)>(file==='bartender'?.01:.1));console.log(file+': animation clips play and change arm pose');continue}
+ if(file==='blackjack-dealer'){assert.equal(gltf.animations.length,3);const mixer=new T.AnimationMixer(gltf.scene);for(const c of gltf.animations){assert(c.duration>1&&c.tracks.length);mixer.clipAction(c).play()}const arm=gltf.scene.getObjectByName('UpperArm_R'),q=arm.quaternion.clone();mixer.update(.6);assert(arm.quaternion.angleTo(q)>.1);console.log(file+': animation clips play and change arm pose');continue}
  const grouped=batch(gltf.scene,T,mergeGeometries);let m=0;grouped.traverse(o=>{if(o.isMesh)m++});let after=new Box3().setFromObject(grouped).getSize(new Vector3());assert.ok(after.distanceTo(sz)<.0001);assert.ok(m<=n);console.log(file+': loaded '+n+' meshes, batched to '+m+'; bounding dimensions '+sz.toArray().map(x=>x.toFixed(2)).join(' × ')+' m (X/Y/Z).');
 }
