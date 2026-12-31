@@ -3,21 +3,24 @@ from scipy.ndimage import gaussian_filter,maximum_filter,binary_closing,label,di
 from scipy.spatial import cKDTree
 from matplotlib.path import Path
 D=494.52
-REG=[(1236,-866),(1330,-862),(2284,-862),(2284,-1263),(2008.6,-1263),(2008.6,-1666),(1236,-1666)]
+REG=[(1220.5,-862),(1220.5,-575),(1337,-578),(1444,-600),(1530,-606),(1616,-580),(1668,-540),(1738,-496),(1808,-466),(1880,-431),(1952,-388),(2024,-345),(2098,-298),(2135,-252),(2190,-224),(2255,-203),(2369.9,-203),(2369.9,-862),(2284,-862),(2284,-1263),(2008.6,-1263),(2008.6,-1666),(1236,-1666),(1236,-862)]
 pth=Path(REG)
-Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<2305)&(Q[:,1]>-1690)&(Q[:,1]<-845);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
+Q=np.load('pts.npy',mmap_mode='r');m=(Q[:,0]>1215)&(Q[:,0]<2305)&(Q[:,1]>-1690)&(Q[:,1]<-190);Q=np.array(Q[m]).astype(np.float64);Q[:,2]-=D
 # --- ground, 1 m, then every 3 m
-X0,Z0,W,H=1215,-1690,1095,845
+X0,Z0,W,H=1215,-1690,1165,1500
 g=Q[Q[:,3]==2];a=np.zeros((H,W));n=np.zeros((H,W));i=(g[:,0]-X0).astype(int);j=(g[:,1]-Z0).astype(int);np.add.at(a,(j,i),g[:,2]);np.add.at(n,(j,i),1)
 r=np.where(n>0,a/np.maximum(n,1),np.nan);ix=distance_transform_edt(n==0,return_distances=False,return_indices=True);G=gaussian_filter(r[tuple(ix)],.9)
 gnd=lambda x,z:map_coordinates(G,[np.asarray(z)-Z0-.5,np.asarray(x)-X0-.5],order=1,mode='nearest')
-S=3;nx=351;nz=272;xs=1236+S*np.arange(nx);zs=-1667+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
+S=3;nx=379;nz=490;xs=1236+S*np.arange(nx);zs=-1667+S*np.arange(nz);T=gnd(*np.meshgrid(xs,zs));E_=np.array([[float(v)/20 for v in r.split(',')]for r in open('dem.txt').read().strip().split(';')]);gx,gz=np.meshgrid(xs,zs);dem=map_coordinates(E_,[(gz+870)/10,(gx-2270)/10],order=1,mode='nearest')
+t_=np.clip((gx-2278)/10,0,1);SO=gz>-864;print('laser against the national grid where they meet',np.abs((T-dem)[SO&(gx>2270)&(gx<2282)]).mean());T=np.where(SO,T*(1-t_)+dem*t_,T);cm=np.round(T*100).astype(np.int16);print('terrain',T.min(),T.max(),zs[-1],xs[-1])
 bil=lambda x,z:map_coordinates(cm/100,[(np.asarray(z)+1667)/S,(np.asarray(x)-1236)/S],order=1)
-inr=pth.contains_points(g[:,:2]);e=bil(g[inr,0],g[inr,1])-g[inr,2];print('grid vs every ground return: n',inr.sum(),'median',np.median(e).round(3),'rmse',np.sqrt((e**2).mean()).round(3),'95%',np.percentile(abs(e),95).round(3),'max',abs(e).max().round(2))
+inr=pth.contains_points(g[:,:2])&(g[:,0]<2276)&(g[:,0]>1236);e=bil(g[inr,0],g[inr,1])-g[inr,2];print('grid vs every ground return: n',inr.sum(),'median',np.median(e).round(3),'rmse',np.sqrt((e**2).mean()).round(3),'95%',np.percentile(abs(e),95).round(3),'max',abs(e).max().round(2))
 # --- buildings
 b=Q[(Q[:,3]==6)&pth.contains_points(Q[:,:2],radius=3)];ok=np.zeros((H*2,W*2),bool);bi=((b[:,0]-X0)*2).astype(int);bj=((b[:,1]-Z0)*2).astype(int);ok[bj,bi]=1
 lab,k=label(binary_closing(ok,iterations=3,structure=np.ones((3,3))),np.ones((3,3)));bl=lab[bj,bi];blds=[]
-WINGS={(1305,-1041):[(1305.5,-1045.5,14.5,17,8),(1301.5,-1033,11.5,10,8)],
+WINGS={(1938,-568):[(1937,-578,16,24,2),(1941,-553,15,11,1)],(2226,-334):[(2219,-333,13,14,50),(2233,-339,12,12,50)],
+(2106,-428):[(2100,-425,24,11,38),(2111,-424,19,11,-53),(2121,-442,17,10,-53)],
+(1305,-1041):[(1305.5,-1045.5,14.5,17,8),(1301.5,-1033,11.5,10,8)],
 (1458,-1020):[(1448.5,-1020.5,11,26,1),(1461,-1026,20,16.5,1)],
 (1304,-974):[(1306,-979,12,18,8),(1302,-965,11.5,12,8)],
 (1444,-970):[(1441.5,-981,9,12,2),(1443,-967.5,18,16,2)],
@@ -148,17 +151,15 @@ for a,c in zip(ROW,ROW[1:]):
             if 1<h_<7:rows.append((float(p[b_,0]),float(p[b_,1]),h_))
 print('row',len(rows),np.median([r[2] for r in rows]) if rows else 0)
 json.dump(rows,open('row.json','w'))
-json.dump(dict(x0=1236,z0=-1667,s=S,nx=nx,nz=nz,g=base64.b64encode(cm.astype('<i2').tobytes()).decode(),b=blds,t=[[round(x,1),round(z,1),round(h,1)]for x,z,h in tr.tolist()],reg=REG),open('ext.json','w'))
+def pack(a):
+    # each height as its step from the one before, in centimetres; -128 says that a full number follows
+    f=a.ravel().astype(int);o=bytearray();p=0
+    for v in f:
+        k=v-p
+        if -128<k<128:o+=int(k).to_bytes(1,'little',signed=True)
+        else:o+=b'\x80'+int(v).to_bytes(2,'little',signed=True)
+        p=v
+    return base64.b64encode(bytes(o)).decode()
+json.dump(dict(x0=1236,z0=-1667,s=S,nx=nx,nz=nz,g=pack(cm),b=blds,t=[[round(x,1),round(z,1),round(h,1)]for x,z,h in tr.tolist()],reg=REG),open('ext.json','w'))
 np.save('G.npy',G)
 
-import os
-from PIL import Image,ImageDraw
-im=Image.open('int.png').convert('RGB');sx=2;im=im.crop(((1230-1190)*2,(-1500+1700)*2,(1700-1190)*2,(-860+1700)*2)).resize((1410,1920));d=ImageDraw.Draw(im);f=lambda x,z:((x-1230)*3,(z+1500)*3)
-for q in blds:
-    t=np.radians(q['a']);c,s_=np.cos(t),np.sin(t)
-    for p in q['parts']:
-        t=np.radians(p['a']);c,s_=np.cos(t),np.sin(t)
-        P=[(p['x']+u*p['w']/2*c-v*p['d']/2*s_,p['z']+u*p['w']/2*s_+v*p['d']/2*c)for u,v in((-1,-1),(1,-1),(1,1),(-1,1))];d.polygon([f(*w)for w in P],outline=(0,255,255),width=2)
-        r=[(p['x']-c*p['w']/2,p['z']-s_*p['w']/2),(p['x']+c*p['w']/2,p['z']+s_*p['w']/2)]if p['ax']==0 else[(p['x']+s_*p['d']/2,p['z']-c*p['d']/2),(p['x']-s_*p['d']/2,p['z']+c*p['d']/2)]
-        d.line([f(*w)for w in r],fill=(255,255,0),width=2)
-im.save('fit.jpg',quality=88)

@@ -3,18 +3,19 @@ OC: Jordan Dodge
 DC: Kyle Krantz & Neema Behbahani
 ST: Mac Alexander
 Neema Behbahani | Linebackers
-Ben WooChing | Defensive Tackles
-Thomas Pearson | Cornerbacks
-Adam Kleffner | Offensive Line
-Matty Ah You | Outside Linebackers
 Steve DeMeo | Quarterbacks
+Adam Kleffner | Offensive Line
 Adrian Duncan | Running Backs
 Donte Ellington | Wide Receivers
 Neal Davis | Assistant Offensive Line Coach
-Shane Nelson | Special Teams Analyst
+Ben WooChing | Defensive Tackles
+Thomas Pearson | Cornerbacks
+Matty Ah You | Outside Linebackers
 Chance Fuller | Offensive Analyst
-Peyton Searcy | Defensive Analyst
 Blake Moffett | Offensive Analyst
-Kavian Gaither | Defensive GA
+Peyton Searcy | Defensive Analyst
+Kavian Gaither | Defensive Analyst
+Shane Nelson | Special Teams Analyst
 Billy Hickman | Chief of Staff
+Michael Gragg | Director of Football Sports Performance
 Corson Swan | Assistant Director of Football Sport Performance
