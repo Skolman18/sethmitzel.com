@@ -198,7 +198,7 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
    else{if(goal){const dx=goal[0]-p.x,dz=goal[1]-p.z,d=Math.hypot(dx,dz),g=Math.max(sp,d*1.1);if(d<.6||performance.now()-goal[2]>9000)goal=null;else{const q=Math.min(d,g*dt);if(!move(dx/d*q,dz/d*q))goal=null}v=goal?1:0}
     else{const L=Math.hypot(f,s)||1,t=f||s?sp:0;v+=(t-v)*Math.min(1,dt*9);if(v>.02&&(f||s)){f/=Math.max(1,L);s/=Math.max(1,L);const a=Math.sin(yaw),b=Math.cos(yaw);edging=false;move((-a*f+b*s)*v*dt,(-b*f-a*s)*v*dt);edge=edging?edge+dt:0;if(dip){SW.vx=(-a*f+b*s)*v;SW.vz=(-b*f-a*s)*v;edge=0}}}
     if(!dip)p.y+=(p.gy-p.y)*Math.min(1,dt*(rise?4.5:8));if(rise&&Math.abs(p.gy-p.y)<.03)rise=0}
-   lvx=(p.x-x0)/Math.max(dt,.004);lvz=(p.z-z0)/Math.max(dt,.004);if(HERO)limbs(LEAP,dt,!!air,air?air.vy:0);if(thud>0)thud-=dt;wetly(dt);
+   lvx=(p.x-x0)/Math.max(dt,.004);lvz=(p.z-z0)/Math.max(dt,.004);if(HERO)limbs(LEAP,dt,!!air,air?air.vy:0);if(thud>0)thud-=dt;TOPS?.ready(p.x,p.z);wetly(dt);
    // you go around the patio tables, not through them
    if(W.tables&&p.y<5.6&&!air&&!onto)for(const t of W.tables){const a=p.x-t[0],b=p.z-t[1],d=Math.hypot(a,b);if(d<.86){const n=d||1,X=t[0]+(d?a:1)/n*.86,Z=t[1]+b/n*.86;if(!W.solid(X,Z)){p.x=X;p.z=Z}}}
    const mv=Math.hypot(p.x-x0,p.z-z0),lift=SEA&&!dip&&p.y<1.1&&p.y>.3?SEA.deck(p.x,p.z):0;paceNow=mv/Math.max(dt,.001);p.y+=lift;if(W.bag?.holding)HERO?.hide();if(!(!W.bag?.holding&&HERO&&HERO.step(dt,yaw,pitch,mv,mv>1e-4?Math.atan2(-(p.x-x0),-(p.z-z0)):null,FISH,dr))){if(pace<3&&!calm.matches)bob+=mv*2.1;cam.position.set(p.x,p.y+EYE+Math.sin(bob)*.022+world.root.position.y,p.z);E.set(pitch,yaw,0);cam.quaternion.setFromEuler(E);
