@@ -50,7 +50,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-049](.tasks/T-049.md) | Sibley Bay — the farm pond and the ground east of the fence | advanced | d4a3cf6fa636 · 2026-12-31T16:08Z · file check passed (11 files), sibley bay build passed |
 
 ## Ready
 

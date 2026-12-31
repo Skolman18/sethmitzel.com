@@ -6,7 +6,14 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-049 Sibley Bay — the farm pond and the ground east of the fence
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-049`
+- Files: `scripts/bay-glenwood/**`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/real/LICENSES.md`, `.tasks/T-049.md`
+- Checks: d4a3cf6fa636 · 2026-12-31T16:08Z · file check passed (11 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
 
 ## Next actionable task
 
