@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {POSTS} from '../bay-jump/posts.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {thin} from '../billionaire-places/bay2/look/plants.js';
 import {GFX} from '../billionaire-places/lite.js';
@@ -92,7 +93,7 @@ export const cotM=new T.MeshStandardMaterial({name:'bark',color:'#8b7c6b',roughn
 const shellM=new T.MeshStandardMaterial({name:'bark',color:'#8b7c6b',roughness:1,displacementScale:.075,displacementBias:-.012});shellM.userData.skin='cotbark';shellM.userData.relief=1;
 const TREES=[],D=new T.Object3D(),TINT=['#ffffff','#f1f7e6','#f8f6e0','#e6efd8','#fff8e4'];
 // rows: x, y, z, turn, height next to a 22 m tree, stretch. wild: how much bare ground is welcome at a place, 0 to 1 (null: a kept lawn)
-export const plantCotton=(L,par,leafM,wild=null)=>{if(!L.length)return;const c=new T.Color(),F=kit();F.forEach((g,k)=>{const l=L.filter((_,i)=>i%4===k);if(!l.length)return;for(const[q,m]of[[g.wood,cotM],[g.leaf,leafM]]){const o=new T.InstancedMesh(q,m,l.length);l.forEach((a,i)=>{D.position.set(a[0],a[1],a[2]);D.rotation.set(0,a[3]||0,0);D.scale.setScalar(a[4]);if(a[5])D.scale.y*=a[5];D.updateMatrix();o.setMatrixAt(i,D.matrix);if(m===leafM)o.setColorAt(i,c.set(TINT[(Math.abs(a[0]*7+a[2]*3)|0)%5]));else TREES.push({m:D.matrix.clone(),k,s:a[4],par,wild,x:null})});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{lo:q.userData.lo,cell:110,hi:9,air:9e9,far:560});o.computeBoundingSphere();par.add(o)}})};
+export const plantCotton=(L,par,leafM,wild=null)=>{if(!L.length)return;const c=new T.Color(),F=kit();F.forEach((g,k)=>{const l=L.filter((_,i)=>i%4===k);if(!l.length)return;for(const[q,m]of[[g.wood,cotM],[g.leaf,leafM]]){const o=new T.InstancedMesh(q,m,l.length);l.forEach((a,i)=>{D.position.set(a[0],a[1],a[2]);D.rotation.set(0,a[3]||0,0);D.scale.setScalar(a[4]);if(a[5])D.scale.y*=a[5];D.updateMatrix();o.setMatrixAt(i,D.matrix);if(m===leafM)o.setColorAt(i,c.set(TINT[(Math.abs(a[0]*7+a[2]*3)|0)%5]));else{POSTS.push({par,x:a[0],y:a[1],z:a[2],r:g.F.line(1.2)[2]*a[4],h:9*a[4]});TREES.push({m:D.matrix.clone(),k,s:a[4],par,wild,x:null})}});o.castShadow=o.receiveShadow=true;Object.assign(o.userData,{lo:q.userData.lo,cell:110,hi:9,air:9e9,far:560});o.computeBoundingSphere();par.add(o)}})};
 
 // --- close up
 const MAX=6,FLOORS=4;let pool=null,W=null;
