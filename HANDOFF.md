@@ -6,7 +6,14 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-064 Sibley Bay: South Washington north of the roundabout, from Seth's drive
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-064`
+- Files: `scripts/bay-north/**`, `scripts/bay-glenwood/build.js`, `scripts/bay-wild/**`, `scripts/bay-southbay/**`, `scripts/billionaire-places/bay2/**`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/real/LICENSES.md`, `.tasks/T-064.md`
+- Checks: b7551c1967d1 · 2026-12-31T22:21Z · file check passed (27 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
 
 ## Next actionable task
 

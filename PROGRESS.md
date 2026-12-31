@@ -64,7 +64,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-064](.tasks/T-064.md) | Sibley Bay: South Washington north of the roundabout, from Seth's drive | advanced | b7551c1967d1 · 2026-12-31T22:21Z · file check passed (27 files), sibley bay build passed |
 
 ## Ready
 
