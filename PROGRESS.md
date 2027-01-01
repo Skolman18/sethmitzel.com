@@ -69,7 +69,7 @@
 
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
-| [T-067](.tasks/T-067.md) | Sibley Bay: start much faster, with no long freeze | advanced | 28338f9e8caa · 2027-01-01T23:37Z · file check passed (19 files), sibley bay build passed |
+| [T-067](.tasks/T-067.md) | Sibley Bay: start much faster, with no long freeze | advanced | 596709c6628d · 2027-01-01T23:37Z · file check passed (19 files), sibley bay build passed |
 
 ## Ready
 
