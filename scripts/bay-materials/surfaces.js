@@ -33,12 +33,12 @@ const finishes = {
     diffuseColor.rgb *= 1.+(batch-.5)*.36*nearFinish;
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
-    vec4 pave = roadSkin(vBw.xz,bayTint(),length(vViewPosition));
+    vec4 pave = roadSkin(bayW,bayTint()*.74,length(vViewPosition));
     diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
   // Road paint sits on the stones, kept fresh: only the deepest gaps between them show through.
   paint: `
-    vec4 pave = roadSkin(vBw.xz,vec3(.165,.16,.15),length(vViewPosition));
-    float bare = dot(pave.rgb,vec3(.333))/.16, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
+    vec4 pave = roadSkin(bayW,vec3(.122,.118,.111),length(vViewPosition));
+    float bare = dot(pave.rgb,vec3(.333))/.118, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
     float gone = (1.-smoothstep(.10,.36,bare))*.6;
     diffuseColor.rgb = mix(bayTint()*(.80+.16*bare)*(.96+.08*use),pave.rgb,gone);
     roughnessFactor = mix(.66,pave.a,gone); bayTilt *= mix(.55,1.,gone); bayPave = 1.;`,
@@ -50,11 +50,14 @@ const finishes = {
     float brush = vM.y*45.;
     float comb = sin(6.283185*brush)*(1.-smoothstep(.14,.48,fwidth(brush)));
     diffuseColor.rgb *= 1.+.03*comb;
+    // weathered concrete is a middle grey, not cream
+    diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*vec3(.845,.85,.86);
     diffuseColor.rgb *= mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),weather);
     roughnessFactor = .87+.15*(.55-surfaceLight)+.09*(weather-.5);`,
   grass: `
     float weather = bayWeather();
     diffuseColor.rgb *= mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),weather);
+    { float w2=texture2D(nz,vBw.xz/71.+.4).g*.55+texture2D(nz,vBw.xz/5.3).r*.45; diffuseColor.rgb *= mix(vec3(.84,.90,.86),vec3(1.20,1.10,1.02),smoothstep(.28,.72,w2)); }
     roughnessFactor = .98-.09*surfaceLight;`
 };
 
