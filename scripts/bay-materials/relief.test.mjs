@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {existsSync} from 'node:fs';
+import {relief,reliefOf,reliefName} from './relief.js';
+test('every surface with depth has its height picture',()=>{for(const p of['brick','stone','siding','shingle','cedar','walk','grass','asph','conc']){const d=reliefOf('x',p);assert.ok(d&&d[1]>0&&d[1]<.1);assert.ok(existsSync(new URL('../../billionaire-list/bay2/real/tex/'+reliefName(d)+'.webp',import.meta.url)),p)}});
+test('paint and plain trim stay flat',()=>{for(const n of['paint','white','barn'])assert.equal(reliefOf(n,'siding'),null)});
+test('the shader gets its entry, its shade and its fade',()=>{const s={uniforms:{},fragmentShader:'void main() {\n#include <lights_fragment_end>\n#include <aomap_fragment>\n}'};relief(s,reliefOf('x','brick'),{},2,{value:1});assert.match(s.fragmentShader,/bayDive\(\);/);assert.match(s.fragmentShader,/directDiffuse\*=bayShade/);assert.match(s.fragmentShader,/indirectDiffuse\*=bayCave/);assert.equal(s.uniforms.hD.value,.014)});
