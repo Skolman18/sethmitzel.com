@@ -1,4 +1,5 @@
 import {advanceBody,runOffset,stride} from '../../../bay-motion/gait.mjs';
+import {HELLO,waveWeight} from '../../../bay-moves/moves.mjs';
 import {makePlant} from '../../../bay-motion/plant.mjs';
 import * as T from 'three';
 import {onPeople,material,foot} from './people.js';
@@ -16,7 +17,8 @@ const Y=new T.Vector3(0,1,0),HALF=new T.Quaternion(0,1,0,0);
 export function makeActor(n='p0',shirt='#33465e'){
  const o=new T.Group();o.rotation.order='YXZ';o.visible=false;o.userData.move=1;const hand=new T.Group(),back=new T.Group();o.add(hand,back);
  // reach: where a hand should be (in his own space) and how firmly. pack, rod: what he carries
- const S={o,hand,back,ready:false,ph:0,t:0,v:0,inertia:0,reach:{R:{p:new T.Vector3(),w:0,to:0},L:{p:new T.Vector3(),w:0,to:0}},lean:0,sit:0,nod:0,hip:new T.Vector3()};let B,N,J,Q,P,raw,hipRaw,clips,tex,out,ix,k0,feet;
+ const lefty=n==='p1';/* his right hand holds the coffee */
+ const S={o,hand,back,ready:false,hello:-1,ph:0,t:0,v:0,inertia:0,reach:{R:{p:new T.Vector3(),w:0,to:0},L:{p:new T.Vector3(),w:0,to:0}},lean:0,sit:0,nod:0,hip:new T.Vector3()};let B,N,J,Q,P,raw,hipRaw,clips,tex,out,ix,k0,feet;
  const a=new T.Quaternion(),b=new T.Quaternion(),c=new T.Vector3(),d=new T.Vector3(),e=new T.Vector3(),u=new T.Vector3(),M=new T.Matrix4(),TURN=new T.Matrix4().makeRotationY(Math.PI);
  const add=(cl,time,w,first)=>{const f=((time*cl[3])%cl[2]+cl[2])%cl[2],i=Math.floor(f),j=(i+1)%cl[2],t=f-i,r0=(cl[1]+i)*N*4,r1=(cl[1]+j)*N*4;for(let q=0;q<N;q++){a.set(raw[r0+q*4+1],raw[r0+q*4+2],raw[r0+q*4+3],raw[r0+q*4]).normalize();b.set(raw[r1+q*4+1],raw[r1+q*4+2],raw[r1+q*4+3],raw[r1+q*4]).normalize();if(a.dot(b)<0)b.set(-b.x,-b.y,-b.z,-b.w);const s=first?w:Q[q].x*a.x+Q[q].y*a.y+Q[q].z*a.z+Q[q].w*a.w<0?-w:w;Q[q].set(Q[q].x+(a.x*(1-t)+b.x*t)*s,Q[q].y+(a.y*(1-t)+b.y*t)*s,Q[q].z+(a.z*(1-t)+b.z*t)*s,Q[q].w+(a.w*(1-t)+b.w*t)*s)}
   const h0=(cl[1]+i)*3,h1=(cl[1]+j)*3;S.hip.x+=w*(hipRaw[h0]*(1-t)+hipRaw[h1]*t)/1e4*k0;S.hip.y+=w*(hipRaw[h0+1]*(1-t)+hipRaw[h1+1]*t)/1e4*k0;S.hip.z+=w*(hipRaw[h0+2]*(1-t)+hipRaw[h1+2]*t)/1e4*k0};
@@ -79,6 +81,10 @@ export function makeActor(n='p0',shirt='#33465e'){
   advanceBody(S,dt,v,S.walkLength,S.runLength);
   const rn=S.running,mv=S.moving;S.hip.set(0,0,0);for(const q of Q)q.set(0,0,0,0);
   const si=S.sit;let first=1;const go=(nm,t,w)=>{if(w>.001){add(clips[nm],t,w,first);first=0}};go('idle0',S.t,(1-mv)*(1-si));go('walk',S.ph*clips.walk[2]/clips.walk[3],mv*(1-rn)*(1-si));go('run',(S.ph+runOffset)*clips.run[2]/clips.run[3],mv*rn*(1-si));go('idle3',S.t,si);for(const q of Q)q.normalize();
+  // a hello: an arm does the wave while the rest of him carries on, and his head comes around to whoever it is for
+  const hi=clips.wave;if(S.hello>=0&&hi){const T0=(hi[2]-1)/hi[3];S.hello+=dt;const k=waveWeight(S.hello,T0);if(S.hello>=T0)S.hello=-1;else if(k>0&&!S.reach[lefty?'L':'R'].to){const f=Math.min(hi[2]-1.001,S.hello*hi[3]),i=Math.floor(f),r0=(hi[1]+i)*N*4,r1=r0+N*4;
+   for(const n of HELLO){const q=ix[n],to=lefty?ix[n.replace('Right','Left')]:q,g=r=>[raw[r+q*4+1],raw[r+q*4+2],raw[r+q*4+3],raw[r+q*4]];a.set(...g(r0)).normalize().slerp(b.set(...g(r1)).normalize(),f-i);if(lefty)a.set(a.x,-a.y,-a.z,a.w);if(a.dot(Q[to])<0)a.set(-a.x,-a.y,-a.z,-a.w);Q[to].slerp(a,k)}}}
+  {const to=S.hello>=0?Math.max(-1.1,Math.min(1.1,S.face||0)):0;S.look=(S.look||0)+(to-(S.look||0))*Math.min(1,dt*5);if(Math.abs(S.look)>.004){Q[ix.Neck1].premultiply(a.setFromAxisAngle(Y,S.look*.4));Q[ix.Head].premultiply(a.setFromAxisAngle(Y,S.look))}}
   // Subtle start/brake weight shift. Scripted reaches and seated poses take priority.
   const free=!S.bare&&!S.twist&&!S.limp&&!S.reach.R.to&&!S.reach.L.to&&!S.lean;
   const tilt=free?S.inertia*(1-si):0;
