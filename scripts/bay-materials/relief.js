@@ -9,7 +9,7 @@ export const reliefName=d=>d&&d[0]+'_h';
 export function relief(s,d,map,tile,on){
  Object.assign(s.uniforms,{hm:{value:map},hD:{value:d?d[1]:0},hT:{value:tile},hK:{value:d&&d[2]||0},hOn:on});
  s.fragmentShader=s.fragmentShader.replace('void main() {',`
-uniform sampler2D hm;uniform float hD,hT,hOn;uniform int hK;vec2 bayM,bayU,bayW;float bayShade=1.,bayCave=1.;
+uniform sampler2D hm;uniform float hD,hT,hOn;uniform int hK;vec2 bayM,bayU,bayW;float bayShade=1.,bayCave=1.,bayTop=0.,bayNear=0.;
 float bayHigh(vec2 p,vec2 a,vec2 b){
  if(hK==1){vec2 q=vec2(p.y,-p.x)/1.27+.37;float w=smoothstep(.40,.60,textureLod(nz,p/17.+.23,0.).r);return mix(textureGrad(hm,p/1.5,a/1.5,b/1.5).r,textureGrad(hm,q,a/1.27,b/1.27).r,w);}
  float h=textureGrad(hm,p/hT,a/hT,b/hT).r;
@@ -26,7 +26,7 @@ void bayDive(){
   float n=mix(26.,9.,vn),t=0.,g=1.-bayHigh(m,a,b),t0=0.,g0=g;
   for(int i=0;i<26;i++){if(t>=g||t>=1.)break;t0=t;g0=g;t=min(1.,t+1./n);g=1.-bayHigh(m+S*t,a,b);}
   float u=g0-t0,w=t-g;t=mix(t0,t,clamp(u/max(u+w,1e-4),0.,1.));m+=S*t;
-  float fade=1.-smoothstep(8.,24.,far);bayCave=mix(1.,mix(1.,.52,smoothstep(.12,.95,t)),fade);
+  float fade=1.-smoothstep(8.,24.,far);bayCave=mix(1.,mix(1.,.52,smoothstep(.12,.95,t)),fade);bayTop=1.-t;bayNear=fade;
 #if NUM_DIR_LIGHTS > 0
   vec3 L=directionalLights[0].direction;float ln=dot(N,L);if(ln>.02){vec2 Z=vec2(dot(L,U),dot(L,W))/max(ln,.14)*D*t;float o=0.;for(int i=1;i<7;i++){float k=float(i)/6.5;o=max(o,bayHigh(m+Z*k,a,b)-(1.-t*(1.-k)));}bayShade=1.-.85*fade*smoothstep(.02,.20,o);}
 #endif

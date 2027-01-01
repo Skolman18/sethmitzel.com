@@ -18,7 +18,12 @@ const finishes = {
   wall: `
     float streak = texture2D(nz,vM*vec2(.85,.12)).g;
     diffuseColor.rgb *= mix(vec3(.89,.88,.85),vec3(1.05,1.06,1.07),streak);
-    roughnessFactor += .12*(1.-surfaceLight) + .08*(streak-.5);`,
+    // rain streaks and dust, and laps whose lower edge has lost its paint
+    float run = smoothstep(.52,.80,texture2D(nz,vM*vec2(1.9,.045)+.3).r*.7+texture2D(nz,vM/4.1).g*.3);
+    diffuseColor.rgb = mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.70,.64),run*.55);
+    float rub = bayNear*smoothstep(.80,.97,bayTop)*smoothstep(.50,.68,texture2D(nz,vM*vec2(.6,2.3)).g);
+    diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.42,.40,.36),rub*.45);
+    roughnessFactor += .12*(1.-surfaceLight) + .08*(streak-.5) + .10*run;`,
   wood: `
     float grain = texture2D(nz,vM*vec2(.11,1.6)).r;
     diffuseColor.rgb *= mix(vec3(.83,.86,.9),vec3(1.16,1.11,1.04),grain);
@@ -26,11 +31,17 @@ const finishes = {
   masonry: `
     float worn = smoothstep(.32,.72,texture2D(nz,vM/5.7).g);
     diffuseColor.rgb *= mix(vec3(.87,.89,.9),vec3(1.1,1.06,1.02),worn);
+    // corners knocked pale, soot and lime in the low places
+    float chip = bayNear*smoothstep(.72,.96,bayTop)*smoothstep(.46,.66,texture2D(nz,vM/1.3).g);
+    diffuseColor.rgb = mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.035,chip*.6);
+    diffuseColor.rgb *= 1.-.22*smoothstep(.55,.78,texture2D(nz,vM*vec2(.9,.07)).r);
     roughnessFactor += .16*(.45-surfaceLight);`,
   shingle: `
     float course = floor(vM.y*6.);
     float batch = textureLod(nz,vec2(vM.x*.12,course*.071),2.).r;
     diffuseColor.rgb *= 1.+(batch-.5)*.36*nearFinish;
+    // granules washed off in streaks down the slope
+    diffuseColor.rgb *= 1.-.20*smoothstep(.5,.78,texture2D(nz,vM*vec2(.55,.05)+.6).r);
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
     vec4 pave = roadSkin(bayW,bayTint()*.74,length(vViewPosition));

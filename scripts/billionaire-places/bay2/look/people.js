@@ -124,6 +124,10 @@ export function material(w,o={}){
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=Skin?.51+.13*(PN-.5):Hair?mix(.43,.55,hk.x):Eye?.12:Shoe?.61:.86+.12*(PN-.5);\n#ifdef ACTOR\n roughnessFactor=mix(roughnessFactor,Suit?.40:Skin?.27:.30,vWet);\n#endif')
   .replace('#include <emissivemap_fragment>',`{float f=1.-clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
    if(Skin)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.12,.055,.035)*(.25+f*f);if(Hair)totalEmissiveRadiance+=diffuseColor.rgb*(.02+.055*f*f);
+   #if NUM_DIR_LIGHTS>0
+   // light from behind: a bright rim on hair and shoulders, and a little red where it passes through an ear or a hand
+   {float back=max(0.,-dot(normalize(vViewPosition),directionalLights[0].direction)),f4=f*f*f*f;totalEmissiveRadiance+=directionalLights[0].color*back*f4*.055*(sqrt(max(diffuseColor.rgb,vec3(0.)))+(Skin?vec3(.5,.10,.04):vec3(0.)));}
+   #endif
    if(Suit)totalEmissiveRadiance+=sqrt(max(diffuseColor.rgb,vec3(0.)))*.045*f*f*f;}`)};
  if(o.shade)Object.assign(m,{transparent:true,depthWrite:true,depthFunc:T.LessDepth,alphaTest:0,polygonOffset:true,polygonOffsetFactor:-1.5,polygonOffsetUnits:-3});
  m.customProgramCacheKey=()=>'folk'+Object.keys(m.defines).join();return o.inside?light(m):m}

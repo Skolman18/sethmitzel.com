@@ -1,18 +1,21 @@
 // The ordinary things a street is full of: mailboxes, hydrants, green utility boxes, bins by the garage, air conditioners, a hoop over the
 // drive, and bushes along the front of the house. Where they stand is typical for a street like this, not surveyed.
 import * as T from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
 const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const q=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=q.r;a[i*3+1]=q.g;a[i*3+2]=q.b}g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+// a box with its corners knocked off, for things big enough to catch the light
+const soft=(w,h,d,x,y,z,c,r=.025)=>paint(mergeVertices(new RoundedBoxGeometry(w,h,d,1,r)).translate(x,y+h/2,z),c);
 const box=(w,h,d,x,y,z,c)=>paint(new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),c),cyl=(a,b,h,x,y,z,c,n=14)=>paint(new T.CylinderGeometry(a,b,h,n).translate(x,y+h/2,z),c);
 // every one faces +z: the street, or the drive
 export const SHAPES={
  mail:()=>[box(.09,1.06,.09,0,-.1,0,'#6b5846'),box(.2,.13,.5,0,.98,.06,'#ffffff'),paint(new T.CylinderGeometry(.1,.1,.5,14,1,false,-Math.PI/2,Math.PI).rotateX(Math.PI/2).rotateZ(0).translate(0,1.11,.06),'#ffffff'),box(.012,.05,.16,.108,1.14,-.02,'#b3261e'),box(.05,.02,.012,0,1.14,.315,'#55585a')],
  hydrant:()=>[cyl(.095,.095,.3,0,-.25,0,'#8f2b1f'),cyl(.17,.17,.05,0,0,0,'#8f2b1f'),cyl(.1,.115,.5,0,.05,0,'#c23b28'),cyl(.145,.145,.04,0,.52,0,'#a83324'),paint(new T.SphereGeometry(.12,14,8,0,6.2832,0,Math.PI/2).translate(0,.56,0),'#d6d2c6'),cyl(.03,.035,.06,0,.66,0,'#a83324',5),paint(new T.CylinderGeometry(.055,.055,.34,10).rotateZ(Math.PI/2).translate(0,.4,0),'#d6d2c6'),paint(new T.CylinderGeometry(.075,.075,.18,12).rotateX(Math.PI/2).translate(0,.36,.12),'#d6d2c6')],
- power:()=>[box(1.35,.12,1.25,0,-.06,0,'#a9a69c'),box(1.1,.78,.95,0,.06,0,'#3e5a46'),box(1.16,.07,1.02,0,.82,.0,'#49684f'),box(.012,.6,.01,0,.14,.48,'#24362a'),box(.22,.16,.008,-.28,.5,.48,'#d8c84a')],
- bin:()=>[paint(new T.CylinderGeometry(.43,.36,.92,4).rotateY(Math.PI/4).scale(.98,1,1.12).translate(0,.55,0),'#ffffff'),box(.64,.05,.74,0,1.0,.01,'#dddddd'),box(.5,.035,.05,0,.96,-.4,'#bbbbbb'),paint(new T.CylinderGeometry(.13,.13,.06,12).rotateZ(Math.PI/2).translate(.27,.13,-.32),'#1a1a1a'),paint(new T.CylinderGeometry(.13,.13,.06,12).rotateZ(Math.PI/2).translate(-.27,.13,-.32),'#1a1a1a')],
- air:()=>[box(1,.07,1,0,-.03,0,'#a9a69c'),box(.82,.74,.82,0,.05,0,'#b9b7ae'),...[...Array(9)].map((_,i)=>box(.835,.02,.835,0,.11+i*.07,0,'#77756d')),cyl(.33,.33,.02,0,.785,0,'#34363a',20),cyl(.09,.09,.03,0,.795,0,'#8e8c84')],
+ power:()=>[box(1.35,.12,1.25,0,-.06,0,'#a9a69c'),soft(1.1,.78,.95,0,.06,0,'#3e5a46'),soft(1.16,.07,1.02,0,.82,.0,'#49684f'),box(.012,.6,.01,0,.14,.48,'#24362a'),box(.22,.16,.008,-.28,.5,.48,'#d8c84a')],
+ bin:()=>[paint(new T.CylinderGeometry(.43,.36,.92,4).rotateY(Math.PI/4).scale(.98,1,1.12).translate(0,.55,0),'#ffffff'),soft(.64,.05,.74,0,1.0,.01,'#dddddd'),box(.5,.035,.05,0,.96,-.4,'#bbbbbb'),paint(new T.CylinderGeometry(.13,.13,.06,12).rotateZ(Math.PI/2).translate(.27,.13,-.32),'#1a1a1a'),paint(new T.CylinderGeometry(.13,.13,.06,12).rotateZ(Math.PI/2).translate(-.27,.13,-.32),'#1a1a1a')],
+ air:()=>[box(1,.07,1,0,-.03,0,'#a9a69c'),soft(.82,.74,.82,0,.05,0,'#b9b7ae'),...[...Array(9)].map((_,i)=>box(.835,.02,.835,0,.11+i*.07,0,'#77756d')),cyl(.33,.33,.02,0,.785,0,'#34363a',20),cyl(.09,.09,.03,0,.795,0,'#8e8c84')],
  hoop:()=>[cyl(.06,.07,3.1,0,-.1,0,'#2c2f33',10),paint(new T.BoxGeometry(.06,.06,.8).rotateX(-.35).translate(0,3.02,.34),'#2c2f33'),box(1.25,.8,.035,0,2.95,.72,'#e9ecec'),box(.5,.36,.008,0,3.08,.742,'#b3392b'),box(.42,.29,.01,0,3.115,.743,'#e9ecec'),paint(new T.TorusGeometry(.225,.012,6,22).rotateX(Math.PI/2).translate(0,3.05,1.0),'#d0532b')]};
 const SIZE={mail:[.12,1.1],hydrant:[.18,.7],power:[.7,.9],bin:[.4,1],air:[.5,.8],hoop:[.1,3]};
 // homes: {x,z,f:[toward the street],front,back,lo,hi,all:[four corners of each part, where it has no beds of its own]}. streets: [points, half width]. road(x,z): metres to the nearest pavement edge.
