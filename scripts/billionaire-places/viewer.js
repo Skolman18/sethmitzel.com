@@ -77,8 +77,9 @@ await pause(1,1);if(!LK)tick();else(async()=>{
  // are already looking, and that is what stutters
  await Promise.race([Promise.all([LK.ready,world.soon]),new Promise(f=>setTimeout(f,5000))]);mark('ready to compile');await pause(1,1);
  // stand where the first picture will be taken from: on foot that is not where the camera waits until then
- if(walk&&walk.on)walk.step(.001);cam.updateMatrixWorld();world.step(0,.001);await pause(1,1);world.root.updateMatrixWorld(true);if(world.pool)world.pool.frame(cam,dl);const L=[],S=new Set();sc.traverseVisible(o=>{if(!o.isMesh||!cam.layers.test(o.layers))return;for(const m of[].concat(o.material)){const k=m.uuid+(o.isInstancedMesh?'i':'')+(o.instanceColor?'c':'')+(o.receiveShadow?'s':'');if(!S.has(k)){S.add(k);L.push(o)}}});await Promise.race([shaders(L),new Promise(f=>setTimeout(f,3e4))]);mark('programs');
- const pics=new Set();for(const o of L)for(const m of[].concat(o.material))for(const k in m){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.image&&t.image.complete!==false&&!pics.has(t)){pics.add(t);r.initTexture(t);await pause(1)}}mark('pictures');
+ if(walk&&walk.on)walk.step(.001);cam.updateMatrixWorld();world.step(0,.001);await pause(1,1);world.root.updateMatrixWorld(true);if(world.pool)world.pool.frame(cam,dl);const L=[],S=new Set();sc.traverseVisible(o=>{if(!o.isMesh||!cam.layers.test(o.layers))return;for(const m of[].concat(o.material)){const k=m.uuid+(o.isInstancedMesh?'i':'')+(o.instanceColor?'c':'')+(o.receiveShadow?'s':'');if(!S.has(k)){S.add(k);L.push(o)}}});const made=Promise.race([shaders(L),new Promise(f=>setTimeout(f,3e4))]);
+ // the pictures go over while the programs are being made
+ const pics=new Set();for(const o of L)for(const m of[].concat(o.material))for(const k in m){const t=m[k];if(t&&t.isTexture&&!t.isRenderTargetTexture&&t.image&&t.image.complete!==false&&!pics.has(t)){pics.add(t);r.initTexture(t);await pause(1)}}mark('pictures');await made;mark('programs');
  // shapes go over to the graphics chip a part at a time, drawn very small. In one go they stop the page for a second or more
  if(LK&&!phone){const V=[];sc.traverseVisible(o=>{if(o.isMesh&&cam.layers.test(o.layers))V.push(o)});const was=V.map(o=>o.layers.mask),sm=r.shadowMap.needsUpdate;r.shadowMap.needsUpdate=false;
   for(const o of V)o.layers.mask=0;let n=0;const t=r.getRenderTarget();
