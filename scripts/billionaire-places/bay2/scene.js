@@ -11,6 +11,7 @@ import {LITE} from '../lite.js';
 import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
+import {mark} from '../../bay-start/quick.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
 import {DOOR as DEN_DOOR} from '../../bay-boathouse/layout.mjs';
 import {height,solid as southSolid,roofAt} from './meadows.js';
@@ -177,7 +178,7 @@ export function build(renderer){reseed(57);
  const SANDY=[];const kindAt=p=>!here(p.x,p.y)||inR(p.x,p.y)?null:flowAt(p)?'c':wallAt(p)?'h':(p.x>-330&&p.x<-150&&p.y>89&&p.y<270)?'h':p.x<-215&&p.y>-255&&!beach(p)?(p.x<-880||p.y>125?'r':'s'):'s';runs(WATER,kindAt,(t,r)=>{if(t==='s'){SANDY.push([r,beach(r[r.length>>1])?1.102:1]);return slope(r)}if(t==='h')riprap(r);else strip(r,(x,z)=>!inP(x,z,WATER),M[t][0],-1,M[t][1]);if(ROCK[t])BED.push([K.root.children.at(-1).geometry,1])});
  // the painted ground gives way to the sand from the edging on, and a soft patch of sand runs in through each opening
  // where a home's lawn stops at the edging, the last bit of its walk runs from the patio to the edging and no farther
- for(const l of LOTS){if(!l[3])continue;const u=-l[4]*2;let v=null;for(let q=10.4;q>4&&v===null;q-=.1){const[x,z]=pos(l,u,q);for(const h of HOMEB)for(const e of h.E)if(e.on>.5&&Math.abs(e.x-x)<3&&Math.abs((e.x-x)*e.dx+(e.z-z)*e.dz)<.1){v=q+.1;break}}if(v!==null&&10.5-v>.25)POUR.rect(l,u,(v+10.6)/2,1.6,10.6-v,.021,'#cbc3b1',1.6)}
+ const EDGE=HOMEB.flatMap(h=>[...h.E]).filter(e=>e.on>.5);for(const l of LOTS){if(!l[3])continue;const u=-l[4]*2;let v=null;const EX=[pos(l,u,10.4)[0],pos(l,u,4)[0]],E3=EDGE.filter(e=>e.x>Math.min(...EX)-3.1&&e.x<Math.max(...EX)+3.1);for(let q=10.4;q>4&&v===null;q-=.1){const[x,z]=pos(l,u,q);for(const e of E3)if(Math.abs(e.x-x)<3&&Math.abs((e.x-x)*e.dx+(e.z-z)*e.dz)<.1){v=q+.1;break}}if(v!==null&&10.5-v>.25)POUR.rect(l,u,(v+10.6)/2,1.6,10.6-v,.021,'#cbc3b1',1.6)}
  K.root.add(POUR.mesh(std('#ffffff',{vertexColors:true,roughness:.92,name:'pour',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})));
  // pools: a pale tile band at the edge, deeper blue toward the middle. Same size and place as before
  {const v=[],c=[],ix=[],A=new T.Color('#8fd0d8'),D=new T.Color('#2f93b3');for(const[l,u]of POOLS){const n=v.length/3;[[4.5,1.9],[3.7,1.1]].forEach(([w,d],j)=>[[-w,-d],[w,-d],[w,d],[-w,d]].forEach(q=>{const[x,z]=pos(l,u+q[0],9.6+q[1]),e=j?D:A;v.push(x,H(z)+.030,z);c.push(e.r,e.g,e.b)}));for(let i=0;i<4;i++){const j=(i+1)%4;ix.push(n+i,n+4+i,n+j,n+j,n+4+i,n+4+j)}ix.push(n+4,n+6,n+5,n+4,n+7,n+6)}
@@ -448,7 +449,7 @@ export function build(renderer){reseed(57);
  const rockSolid=window.bayRiprap?.(T,K.root,RKM,M.r[1],Y,tidy,boulders);K.info.riprap=RKM.userData.contact;
  rockContact(bank,RKM);
  const lane=(P,w,x,z)=>{let b=null,m=w;for(let i=1;i<P.length;i++){const a=P[i-1],c=P[i],dx=c[0]-a[0],dz=c[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),d=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(d<m){m=d;b=a[2]+(c[2]-a[2])*t}}return b};
- const NBR=[];const near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const d=(WATER[i].x-x)**2+(WATER[i].y-z)**2;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
+ const NBR=[];const WXY=Float64Array.from(WATER.flatMap(p=>[p.x,p.y])),near=(x,z)=>{let m=1e9,w=0;for(let i=0;i<WATER.length;i++){const a=WXY[i*2]-x,b=WXY[i*2+1]-z,d=a*a+b*b;if(d<m){m=d;w=i}}const p=WATER[w],q=WATER[(w+1)%WATER.length],r=WATER[(w+WATER.length-1)%WATER.length];let D=1e9;for(const[a,b]of[[r,p],[p,q]]){const dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));D=Math.min(D,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return[D,p]};
  // Park shelter picnic benches in blocks.js.
  for(const table of [-1.6,1.6])for(const side of [-1,1])for(const v of [-.68,0,.68]){
   const u=table+side*.65;
@@ -482,7 +483,7 @@ export function build(renderer){reseed(57);
   if(zone(x,z)){const i=K.low(x,z);if(i[1]>.4){c(i[0]+(i[3]<.6&&i[1]<11?.22:0));return best}return null}
   if(here(x,z))return null;return own?best:undefined};
  // crisp paving laid over the painted ground, shown only while walking
- const trailNear=buildTrail({std,cv:K.cv,grain:K.grain,small,K},K.root);
+ mark('bay: before streets');const trailNear=buildTrail({std,cv:K.cv,grain:K.grain,small,K},K.root);mark('bay: streets');
  let DT=null;const detail=v=>{trailNear(v);if(!DT){DT=new T.Group();const mk=c=>std(c,{roughness:.95,side:2}),ribbon=(P,w,y,m,close)=>{const v=[],ix=[];P.forEach((q,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w/2,nz=(b[0]-a[0])/l*w/2;v.push(q[0]-nx,H(q[1])+y,q[1]-nz,q[0]+nx,H(q[1])+y,q[1]+nz);if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const n=g.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);const o=new T.Mesh(g,m);o.receiveShadow=true;DT.add(o)};
    const walkM=mk('#d8cda9'),edge=mk('#a99f88'),road=mk('#5d5f61'),curb=mk('#bdb8aa'),yel=mk('#cdaa45');for(const m of[walkM,edge,road,curb])K.grain(m);road.name='lot';curb.name='curb';walkM.name=edge.name='conc';L.loop.forEach(p=>{ribbon(p,3.7,.012,edge);ribbon(p,3.2,.02,walkM)});{const town=L.streets.filter(p=>!(p[0][1]<-855||p.at(-1)[1]<-855)),dead=[];for(const p of town)for(const e of[p[0],p.at(-1)])if(e[1]>-855&&here(...e)&&L.streets.filter(q=>q!==p&&q.some(a=>Math.hypot(a[0]-e[0],a[1]-e[1])<14)).length===0&&!L.cul.some(c=>Math.hypot(c[0]-e[0],c[1]-e[1])<14))dead.push([e[0],e[1],11]);
     const R=buildStreets({streets:town,ends:[...L.cul.map(c=>[c[0],c[1],14.35]),...dead],H,std,small,lines:DRAWN.lines,skip:(x,z)=>!here(x,z)||wet(x,z)||L.cross.some(c=>Math.hypot(c[0]-x,c[1]-z)<5.2)||(x>1090&&x<1207&&z>-785&&z<-725)||L.walk.some(P=>P.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.6))});DT.add(R.group);K.info.roads=R.counts;

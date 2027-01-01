@@ -1,6 +1,7 @@
 // The ordinary things a street is full of: mailboxes, hydrants, green utility boxes, bins by the garage, air conditioners, a hoop over the
 // drive, and bushes along the front of the house. Where they stand is typical for a street like this, not surveyed.
 import * as T from 'three';
+import {nearby} from '../bay-start/quick.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {plant} from '../billionaire-places/bay2/look/plants.js';
@@ -21,7 +22,7 @@ const SIZE={mail:[.12,1.1],hydrant:[.18,.7],power:[.7,.9],bin:[.4,1],air:[.5,.8]
 // homes: {x,z,f:[toward the street],front,back,lo,hi,all:[four corners of each part, where it has no beds of its own]}. streets: [points, half width]. road(x,z): metres to the nearest pavement edge.
 // free(x,z,r): nothing built or paved within r
 export function places({homes,streets,road,free}){
- let s=20270101;const R=()=>(s=(s*16807)%2147483647)/2147483647,O={mail:[],hydrant:[],power:[],bin:[],air:[],hoop:[]},bush=[],near=(L,x,z,d)=>L.some(a=>Math.abs(a[0]-x)<d&&Math.abs(a[1]-z)<d);
+ let s=20270101;const R=()=>(s=(s*16807)%2147483647)/2147483647,O={mail:[],hydrant:[],power:[],bin:[],air:[],hoop:[]},bush=[],by60=nearby(homes,h=>[h.x,h.z],60),lives=(x,z,r)=>by60(x,z,h=>Math.hypot(h.x-x,h.z-z)<r),near=(L,x,z,d)=>L.some(a=>Math.abs(a[0]-x)<d&&Math.abs(a[1]-z)<d);
  for(const h of homes){const[fx,fz]=h.f,nx=fz,nz=-fx,at=(u,v)=>[h.x+nx*u+fx*v,h.z+nz*u+fz*v],yaw=Math.atan2(fx,fz),e=R();
   // bushes along the walls you see from the street, in loose rows with gaps, never on a drive
   for(const P of h.all||[])for(let i=0,n=P.length;i<n;i++){const a=P[i],b=P[(i+1)%n],cx=(P[0][0]+P[2][0])/2,cz=(P[0][1]+P[2][1])/2,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<2.4)continue;let ox=dz/l,oz=-dx/l;if(((a[0]+b[0])/2-cx)*ox+((a[1]+b[1])/2-cz)*oz<0){ox=-ox;oz=-oz}
@@ -32,7 +33,7 @@ export function places({homes,streets,road,free}){
   if(e>.9)for(const u of[h.lo+1,h.hi-1]){const[x,z]=at(u,h.front+5.5);if(free(x,z,.2)&&!free(x,z,2.4)&&road(x,z)>3){O.hoop.push([x,z,yaw+(u<0?1:-1)*Math.PI/2]);break}}}
  for(const[P,w,country]of streets){let d=0,mail=R()*12,hyd=40+R()*60,pow=20+R()*50;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue;const ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;
    for(let t=0;t<l;t+=1,d+=1){const at=(q,o)=>[a[0]+ux*t-uz*q*o,a[1]+uz*t+ux*q*o],put=(n,o,r,q)=>{const[x,z]=at(q,w+o);if(!free(x,z,r)||road(x,z)<o-.35)return false;O[n].push([x,z,Math.atan2(uz*q,-ux*q)]);return true};
-    for(const q of[1,-1]){if(d>mail&&homes.some(h=>{const[x,z]=at(q,w+9);return Math.hypot(h.x-x,h.z-z)<(country?60:17)})&&!near(O.mail,...at(q,w+.95),15)&&put('mail',.95,.45,q)){mail=d+9+R()*8;break}
+    for(const q of[1,-1]){if(d>mail&&lives(...at(q,w+9),country?60:17)&&!near(O.mail,...at(q,w+.95),15)&&put('mail',.95,.45,q)){mail=d+9+R()*8;break}
      if(!country&&d>hyd&&put('hydrant',1.35,.9,q)){hyd=d+115+R()*30;break}if(d>pow&&put('power',5.2,1.3,-q)){pow=d+85+R()*50;break}}}}}
  return{O,bush}}
 const rOf=(R,a,b)=>a+R()*(b-a);

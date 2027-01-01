@@ -66,7 +66,7 @@ const along=(o,x,z)=>{const{a,b}=o,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.m
 const built=(x,z)=>southHeight(x,z)!=null||(x>1186&&x<1240&&z>-2440)||(x>1226&&x<2412&&z>-2463&&z<-1240);
 // front yards along the town streets, level with the street and eased together at corners
 // the closest street: metres to its middle, height there, half its width, and the spot
-const street=(x,z)=>{let m=1e9,b=null;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<m){m=q[0];const{a,b:e}=o,dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));b=[m,q[1],o.w,a[0]+dx*t,a[1]+dz*t,o.r.city]}}return b};
+const street=(x,z)=>{let m=1e9,b=null;let n=null,T=0;for(const o of cell(x,z))if(o.k===0){const a=o.a,e=o.b,dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),q=Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z);if(q<m){m=q;n=o;T=t}}if(n){const{a,b:e}=n;b=[m,a[2]+(e[2]-a[2])*T,n.w,a[0]+(e[0]-a[0])*T,a[1]+(e[1]-a[1])*T,n.r.city]}return b};
 const yard=(x,z)=>surveyedLot(x,z)?tri(x,z):yard0(x,z);
 const yard0=(x,z)=>{let s=0,h=0;for(const o of cell(x,z))if(o.k===0){const q=along(o,x,z);if(q[0]<YARD(o.r)){const w=1/(q[0]*q[0]+3)**2;s+=w;h+=w*q[1]}}if(!s||built(x,z))return;
  if(x>1240&&x<1266&&z>-861.4)return Math.min(h/s,Math.max(2.8,5.14-.039*(z+861.4)));
