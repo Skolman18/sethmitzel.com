@@ -11,6 +11,7 @@ import {LITE} from '../lite.js';
 import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
+import {inside} from '../../bay-start/near.mjs';
 import {mark,pause} from '../../bay-start/quick.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
 import {DOOR as DEN_DOOR} from '../../bay-boathouse/layout.mjs';
@@ -44,7 +45,7 @@ let GR;export const roof=(x,z)=>roofAt(x,z)||bayRoof(x,z)||outRoof(x,z);const ba
 export const ground=(x,z)=>{const g=at0(),s=g(x,z,0)>127,w=g(x,z,2)>127;return s?(w||g(x,z,1)>127?-9:H(z)-.5):w?-4:zone(x,z)?-5:outer(x,z)?-.7:null};
 const LN=V(L.line),toLine=(x,z)=>{let m=1e9;for(let i=1;i<LN.length;i++){const a=LN[i-1],b=LN[i],dx=b.x-a.x,dz=b.y-a.y,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.y)*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(a.x+dx*t-x,a.y+dz*t-z))}return m};
 const FB=L.fb,fbc=Math.cos(FB[2]),fbs=Math.sin(FB[2]),inFlow=(x,z,w=9)=>{const X=x-FB[0],Z=z-FB[1];return Math.abs(fbs*X+fbc*Z)<w&&Math.abs(fbc*X-fbs*Z)<34};
-const inP=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
+const inP=(x,z,P)=>{if(P.length>40)return inside(x,z,P);let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>z)!==(b.y>z)&&x<(b.x-a.x)*(z-a.y)/(b.y-a.y)+a.x)c=!c}return c};
 export const acres=L.acres,LOTS=L.lots;const isCove=l=>l[3]&&l[0]<-770&&l[1]<-345;
 // the real road north, raised above the 100-year level where it dips (heights read off the real ground)
 const HIGH=[[-833,-868,-900,-1100,-1530,-1700,-1812,-1850,-2060,-2345].map(z=>[roadX(z),z,5.1])];

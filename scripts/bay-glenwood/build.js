@@ -17,7 +17,7 @@ import {cars} from '../billionaire-places/bay2/look/models.js';
 // soft uneven patches with no beat to them: three sizes of smoothed chance
 const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x-i),b=e(z-j);return(hash(i,j,9)*(1-a)+hash(i+1,j,9)*a)*(1-b)+(hash(i,j+1,9)*(1-a)+hash(i+1,j+1,9)*a)*b},cloud=(x,z,s)=>Math.min(1,Math.max(0,.5+1.5*(.55*patch(x/s,z/s)+.3*patch((x*.8+z*.6)/s*2.1,(z*.8-x*.6)/s*2.1)+.15*patch((x*.6-z*.8)/s*4.3,(z*.6+x*.8)/s*4.3)-.5)));
 // ground that has to stay open: [x, z, half width, half depth, turn] in front of every garage and porch
-export const KEEP=[],kept=(x,z,r=0)=>KEEP.some(([X,Z,w,d,a])=>{const u=x-X,v=z-Z;return Math.abs(u)<16&&Math.abs(v)<16&&Math.abs(u*Math.cos(a)+v*Math.sin(a))<w+r&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<d+r});
+export const KEEP=[];let KN=null,Kn=-1;export const kept=(x,z,r=0)=>(Kn===KEEP.length?KN:(Kn=KEEP.length,KN=nearby(KEEP,a=>a,16)))(x,z,([X,Z,w,d,a])=>{const u=x-X,v=z-Z;return Math.abs(u)<16&&Math.abs(v)<16&&Math.abs(u*Math.cos(a)+v*Math.sin(a))<w+r&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<d+r});
 const ONE=[1,1,1],SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
 export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
 export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
