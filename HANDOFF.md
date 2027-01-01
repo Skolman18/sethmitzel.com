@@ -9,8 +9,8 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 ### T-065 Sibley Bay: real depth in the ground, roads and walls
 
 - Status: **active** · level: advanced · owner: claude · branch: `task/T-065`
-- Files: `scripts/bay-life/**`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/look/plants.js`, `scripts/bay-materials/**`, `scripts/bay-roads/**`, `scripts/bay-north/**`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/real/tex/**`, `billionaire-list/bay2/real/LICENSES.md`, `.tasks/T-065.md`
-- Checks: cda7770e8f0d · 2027-01-01T20:52Z · file check passed (26 files), sibley bay build passed
+- Files: `scripts/bay-life/**`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/look/plants.js`, `scripts/bay-materials/**`, `scripts/bay-roads/**`, `scripts/bay-north/**`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/look/people.js`, `scripts/bay-glenwood/build.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/real/tex/**`, `billionaire-list/bay2/real/LICENSES.md`, `.tasks/T-065.md`
+- Checks: 7bd5b8fcb33e · 2027-01-01T21:54Z · file check passed (28 files), sibley bay build passed
 - Review: none
 
 No log entry yet.
