@@ -1,6 +1,1 @@
-NFL: 0 coaches without a Wikipedia career to look up
-College: 5 coaches without a Wikipedia career to look up
-  New Mexico State Aggies: 30 bio links, 1/1 careers found
-  Sam Houston Bearkats: 15 bio links, 2/2 careers found
-  TCU Horned Frogs: 24 bio links, 1/2 careers found
-Merged 1585 careers from team bios / Grokipedia into coaching-history.json (3015 of 4986 coaches now have a career on file)
+Merged 1584 careers from team bios / Grokipedia into coaching-history.json (3013 of 4980 coaches now have a career on file)
