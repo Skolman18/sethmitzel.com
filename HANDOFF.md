@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-067 Sibley Bay: start much faster, with no long freeze
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-067`
-- Files: `scripts/bay-glenwood/**`, `scripts/bay-life/**`, `scripts/bay-start/**`, `scripts/billionaire-places/kit.js`, `scripts/billionaire-places/viewer.js`, `scripts/billionaire-places/paradise/homes.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/around.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
-- Checks: 596709c6628d · 2027-01-01T23:37Z · file check passed (19 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
