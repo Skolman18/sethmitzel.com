@@ -65,7 +65,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-065](.tasks/T-065.md) | Sibley Bay: real depth in the ground, roads and walls | advanced | 97e2bda61d96 · 2027-01-01T22:33Z · file check passed (28 files), sibley bay build passed |
 
 ## Ready
 
