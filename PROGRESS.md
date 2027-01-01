@@ -63,6 +63,7 @@
 | [T-063](.tasks/T-063.md) | Sibley Bay: no repeating dots in the grass from the air | intermediate | 8f48dead2ca1 · 2026-12-31T21:35Z · file check passed (4 files), sibley bay build passed |
 | [T-064](.tasks/T-064.md) | Sibley Bay: South Washington north of the roundabout, from Seth's drive | advanced | b7551c1967d1 · 2026-12-31T22:27Z · file check passed (27 files), sibley bay build passed |
 | [T-065](.tasks/T-065.md) | Sibley Bay: real depth in the ground, roads and walls | advanced | 97e2bda61d96 · 2027-01-01T22:34Z · file check passed (28 files), sibley bay build passed |
+| [T-066](.tasks/T-066.md) | Sibley Bay: people wave, look around and shift their weight | intermediate | d5da9a7eeecc · 2027-01-01T22:50Z · file check passed (15 files), sibley bay build passed |
 
 ## In progress
 
@@ -77,7 +78,6 @@ None.
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
-| [T-066](.tasks/T-066.md) | Sibley Bay: people wave, look around and shift their weight | intermediate | d5da9a7eeecc · 2027-01-01T22:46Z · file check passed (15 files), sibley bay build passed |
 
 ## Blocked
 
