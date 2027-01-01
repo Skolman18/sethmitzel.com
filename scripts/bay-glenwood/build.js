@@ -15,6 +15,8 @@ import {setField,brush,hash} from '../bay-wild/field.js';
 import {cars} from '../billionaire-places/bay2/look/models.js';
 // soft uneven patches with no beat to them: three sizes of smoothed chance
 const patch=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),e=t=>t*t*(3-2*t),a=e(x-i),b=e(z-j);return(hash(i,j,9)*(1-a)+hash(i+1,j,9)*a)*(1-b)+(hash(i,j+1,9)*(1-a)+hash(i+1,j+1,9)*a)*b},cloud=(x,z,s)=>Math.min(1,Math.max(0,.5+1.5*(.55*patch(x/s,z/s)+.3*patch((x*.8+z*.6)/s*2.1,(z*.8-x*.6)/s*2.1)+.15*patch((x*.6-z*.8)/s*4.3,(z*.6+x*.8)/s*4.3)-.5)));
+// ground that has to stay open: [x, z, half width, half depth, turn] in front of every garage and porch
+export const KEEP=[],kept=(x,z,r=0)=>KEEP.some(([X,Z,w,d,a])=>{const u=x-X,v=z-Z;return Math.abs(u)<16&&Math.abs(v)<16&&Math.abs(u*Math.cos(a)+v*Math.sin(a))<w+r&&Math.abs(v*Math.cos(a)-u*Math.sin(a))<d+r});
 const ONE=[1,1,1],SID=['#c9c2b2','#8f979b','#b8a98d','#d9d5ca','#7b7468','#a7b0b2','#6f7a80','#bcae98','#e0ddd4','#8a7c6a'],rad=Math.PI/180;
 export const buildGlenwood=o=>buildArea({...E,drawn:E.inside,east:1,id:1,skip:(x,z,h)=>x<1239||z>-862&&E.sand(x,z)>.5&&h<5||x>E.POND[0]&&x<E.POND[1]&&z>E.POND[2]&&z<E.POND[3]&&E.tri(x,z)<E.POND[4]+.05,PARK:[[1301.5,-1022,.15,'#1f2327'],[1319.5,-1042,3.1,'#e9e9e6'],[1302.5,-953,.1,'#7d8388'],[1338,-919.5,1.2,'#c9c4b6'],[1427,-981,1.55,'#7f1d22'],[1669,-1057,.8,'#22406b'],[1678,-930,2.9,'#8d9398'],[1441,-1346,.7,'#1f2327']],BOX:[1242,2390,-1720,-190]},o);
 export const buildNorthwest=o=>buildArea({...NW,POOL:null,id:0},o);
@@ -54,6 +56,7 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
  const out=new Map(),lot=(x,z)=>{const b=block(x,z);if(!out.has(b))out.set(b,[[],[],[]]);return out.get(b)};
  const paint=(g,hex)=>{const c=new T.Color(hex),a=g.attributes.color;for(let i=0;i<a.count;i++)a.setXYZ(i,a.getX(i)*c.r,a.getY(i)*c.g,a.getZ(i)*c.b);return g};
  const hit=(P,me,x,z)=>P.some((q,i)=>{if(i===me)return false;const c=Math.cos(q[4]*rad),n=Math.sin(q[4]*rad),X=x-q[0],Z=z-q[1];return Math.abs(X*c+Z*n)<q[2]/2-.3&&Math.abs(-X*n+Z*c)<q[3]/2-.3});
+ const DOORS=[],APRONS=[];
  HOMES.forEach(({y,c:roofC,p:P,w:own},hi)=>{const area=P.map(q=>q[2]*q[3]),main=area.indexOf(Math.max(...area)),tot=area.reduce((a,b)=>a+b,0),shed=tot<75,barn=P.length===1&&tot>700;
   // turn a part so that one of its four sides is the front. k quarter turns
   const face=(q,k)=>{const a=q[4]*rad+k*Math.PI/2,odd=k%2;return{a,w:(odd?q[3]:q[2])-.9,d:(odd?q[2]:q[3])-.9,fx:-Math.sin(a),fz:Math.cos(a),ax:odd?q[5]:1-q[5]}};
@@ -68,6 +71,12 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
    if(door&&door.i===i&&door.k===f.k){let x=0;for(const t of[0,-W*.28,W*.28,-W*.42,W*.42])if(!taken.some(a=>Math.abs(a[1]-t)<a[2]+.9)){x=t;break}if(!taken.some(a=>Math.abs(a[1]-x)<a[2]+.7)){o.door.push([x,Dp/2+.05,['#6d2a2a','#24406b','#3b4a40','#5a4632','#30343a'][hi%5]]);taken.push([0,x,1])}}
    if(!shed&&!barn&&area[i]>24)for(const[side,L]of[[0,W],[1,Dp],[2,W],[3,Dp]]){const n=Math.max(1,Math.floor((L-1)/3.5));for(let g=0;g<n;g++){const t=(g+.5-n/2)*(L-.8)/n,[x,z]=side===0?[t,Dp/2]:side===2?[t,-Dp/2]:side===1?[W/2,t]:[-W/2,t],[wx,wz]=world(x*1+(side===1?.5:side===3?-.5:0),z+(side===0?.5:side===2?-.5:0));if(hit(P,i,wx,wz))continue;const wide=n>1&&g%3===1?1.1:Math.min(2,(L-1)/n*.62);if(wide<.6)continue;
      for(let fl=0;fl<(h>4.9?2:1);fl++){if(!fl&&side===0&&taken.some(a=>Math.abs(a[1]-t)<a[2]+wide/2+.15))continue;if(!fl&&h<2.5)continue;const Y=fl?3.65:1;side%2?o.win.push([x+Math.sign(x)*.06,Y,t,wide,1.35,1]):o.win.push([x,Y,z+Math.sign(z)*.06,wide,1.35])}}}
+   // a small porch roof over most front doors, downspouts at the corners, vents on the roof, a walk to the drive or the street
+   if(!shed&&!barn){const e=(hi*37%19)/19;o.spout=[[-W/2-.06,Dp/2-.16,h-.1],[W/2+.06,Dp/2-.16,h-.1]];if(!hip)o.vent=[[W*.18,h+rise*.62,f.ax?-Dp*.19:0]];
+    if(o.door.length){const x=o.door[0][0];if(e<.72&&h>2.45){o.gab=[[x,2.62,Dp/2+.72,2.7,1.5,.72]];o.post=[[x-1.15,Dp/2+1.28,2.62,hi%3===0],[x+1.15,Dp/2+1.28,2.62,hi%3===0]];o.bx=[['#c6c1b5',x,-.35,Dp/2+.78,2.75,.46,1.6,4]]}DOORS.push([world(x,Dp/2+1.5),world(x,Dp/2+3.1),y])}}
+   // concrete from each garage door out and a little over where (the survey rounds off the end of a drive, which is drawn square) the surveyed driveway starts
+   let l=1.4;reach:for(let t=.3;t<14;t+=.3)for(const[x,,w]of o.gar)for(const e of[0,-.45,.45]){const[X,Z]=world(x+w*e,Dp/2+t);if(offWay(X,Z)<.05){l=t+3.1;break reach}}for(const[x,,w]of o.gar){KEEP.push([...world(x,Dp/2+Math.max(l,3)/2),w/2+.3,Math.max(l,3)/2,f.a]);APRONS.push([world(x,Dp/2-.1),world(x,Dp/2+l),o.gar.length>1?2.76:w/2+.2])}
+   if(o.door.length&&!shed)KEEP.push([...world(o.door[0][0],Dp/2+1.5),1.5,1.7,f.a]);
    if(shed&&!o.door.length&&i===main)o.door.push([0,Dp/2+.05,'#e5e2d8']);
    if(!o.door.length&&!o.win.length&&!o.gar.length)o.win.push([0,.9,-Dp/2-.06,.6,.6]);
    const g3=house([[0,0,W,Dp,h,rise,f.ax,0,hip?1:0]],o);
@@ -77,6 +86,12 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
     const f1=tint(new T.BoxGeometry(a*2,.2,b*2).translate(0,y1-.1,0),'#f1f0ea');f1.deleteAttribute('uv');f1.setAttribute('mt',new T.BufferAttribute(new Float32Array(f1.attributes.position.count),1));g3[2]=mergeGeometries([g3[2],f1].filter(Boolean))}
    const X=new T.Matrix4().makeRotationY(-f.a).setPosition(q[0],y+.08,q[1]),B=lot(q[0],q[1]);g3.forEach((g,k)=>{if(!g)return;g.applyMatrix4(X);B[k].push(paint(g,k===0?S:k===1?roofC:'#ffffff'))})})});
  const vc=n=>std('#fff',{vertexColors:true,roughness:.92,name:n}),MT=[vc('siding'),vc('shingle'),vc('detail')];for(const[b,L]of out)L.forEach((g,k)=>{if(!g.length)return;if(k===2){const by=new Map();for(const q of g){if(!q.boundingBox)q.computeBoundingBox();const c=q.boundingBox.min,n=Math.floor(c.x/120)+','+Math.floor(c.z/120);by.has(n)?by.get(n).push(q):by.set(n,[q])}for(const l of by.values())mesh(mergeGeometries(l),MT[2],b.userData.mid)}else mesh(mergeGeometries(g),MT[k],b).castShadow=true});
+ /* front walks: straight out from the step, then over to the nearest pavement */
+ {const cn=std('#cbc7bb',{roughness:1,side:2,name:'walk'}),by=new Map(),paved=(x,z)=>{const r=roads(x,z);return Math.min(offWay(x,z),r?r[0]-r[2]:99)},STRIPS=APRONS.map(([a,b,w])=>[[a,b],w]);
+  for(const[a,b]of DOORS){let c=null;for(let d=.5;d<26&&!c;d+=.5)for(let k=0;k<16;k++){const q=k*.3927,x=b[0]+Math.cos(q)*d,z=b[1]+Math.sin(q)*d;if(paved(x,z)<.1){c=[x,z];break}}if(c)STRIPS.push([[a,b,c],.6])}
+  for(const[L,hw]of STRIPS){const a=L[0],v=[],u=[],ix=[];let D=0;for(let s=0;s<L.length-1;s++){const p=L[s],q=L[s+1],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<.3)continue;const nx=-(q[1]-p[1])/l*hw,nz=(q[0]-p[0])/l*hw,m=hw>1.5?4:1,n=Math.max(1,Math.ceil(l/1.5));for(let i=0;i<=n;i++){const x=p[0]+(q[0]-p[0])*i/n,z=p[1]+(q[1]-p[1])*i/n,k=v.length/3;for(let h=0;h<=m;h++){const g=h/m*2-1,X=x+nx*g,Z=z+nz*g;v.push(X,tri(X,Z)+.045,Z);u.push(hw+g*hw,D+l*i/n)}if(i)for(let h=0;h<m;h++){const e=k+h,o=e-m-1;ix.push(o,o+1,e,e,o+1,e+1)}}D+=l}
+   if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));g.setIndex(ix);const B=block(a[0],a[1]);by.has(B)?by.get(B).push(g):by.set(B,[g])}
+  for(const[B,L]of by)mesh(mergeGeometries(L),cn,B)}
  /* trees where the survey found them */
  const TR=new Map();TREES.forEach(([x,z,h,green],i)=>{if(!inside(x,z)||skip(x,z,h)||small&&(h<6||i%3===0))return;const q=roads(x,z);if(q&&q[0]<q[2]+(green&&z>-862?3.2:1.8)||offWay(x,z)<(green&&z>-862?2.2:.7))return;const b=block(x,z);if(!TR.has(b))TR.set(b,{ash:[],cotton:[],spruce:[]});TR.get(b)[green?'spruce':h>12.5?'cotton':'ash'].push([x,tri(x,z)-.12,z,x*1.17+z,green?h/5.35:h>12.5?h/22*3.5:h/6.3])});
  // brush in the wild parts of the pasture

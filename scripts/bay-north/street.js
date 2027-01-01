@@ -7,22 +7,20 @@ import {plant} from '../billionaire-places/bay2/look/plants.js';
 import {POSTS} from '../bay-jump/posts.js';
 // streets that meet it: z, half width, west side, east side
 const CROSS=[[-3444,5,1,0],[-3277,5.6,1,1],[-3013,5,1,0],[-2746,5.4,1,1]],gapAt=(z,side,m=1)=>CROSS.some(c=>Math.abs(z-c[0])<c[1]+m&&(side<0?c[2]:c[3]));
-const SLAB=(x,w,h)=>{x.fillStyle='#b4b1a8';x.fillRect(0,0,w,h);let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<9000;i++){x.fillStyle=R()<.5?'rgba(255,255,250,.07)':'rgba(60,58,52,.08)';x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}x.fillStyle='rgba(70,68,62,.045)';for(let i=0;i<150;i++)x.fillRect(R()*w,0,1+R()*2,h);for(const u of[0,256]){x.fillStyle='rgba(62,59,53,.6)';x.fillRect(u,0,1.3,h);x.fillRect(0,u,w,1.3);x.fillStyle='rgba(235,232,222,.22)';x.fillRect(u+1.3,0,1,h)}x.strokeStyle='rgba(50,48,44,.5)';x.lineWidth=1.3;x.beginPath();x.moveTo(300,40);for(let i=0;i<9;i++)x.lineTo(300+R()*26-13+i*4,40+i*22);x.stroke()};
-// a concrete slab: 4.6 m panels, a sawn joint around each, tracks worn a little darker, a few cracks
-export const slabOf=cv=>{const t=cv(512,512,SLAB,1);t.wrapS=t.wrapT=T.RepeatWrapping;return t};
+// lanes are cut into 4.6 m panels: how far apart the sawn joints are, for the shared concrete (bay-roads/pours.js)
+export const panels=(g,w=4.6)=>{g.setAttribute('cut',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(w),2));return g};
 export function buildStreet({std,cv,block,P}){
  const Q=P.filter(p=>p[1]<-2480).sort((a,b)=>a[1]-b[1]),at=z=>{let i=1;while(i<Q.length-1&&Q[i][1]<z)i++;const a=Q[i-1],b=Q[i],t=Math.min(1,Math.max(0,(z-a[1])/((b[1]-a[1])||1)));return[a[0]+(b[0]-a[0])*t,a[2]+(b[2]-a[2])*t]};
  const Z0=-3480,Z1=-2494,CH=96,add=(g,m,b,c=0)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!c;b.add(o);return o};
- const slab=slabOf(cv);
- const M={slab:std('#fff',{map:slab,roughness:.95,side:2}),curb:std('#bdb8ab',{roughness:1,side:2,name:'curbside'}),walk:std('#cbc7bb',{roughness:1,side:2,name:'walk'}),wht:std('#e6e4da',{roughness:.9,side:2,name:'paint'}),yel:std('#cf9a35',{roughness:.9,side:2,name:'paint'})};
- const strip=(m,a,b,ya,yb,skip,z0=Z0,z1=Z1,st=4)=>{for(let c=z0;c<z1-.01;c+=CH){const v=[],u=[],ix=[];let k=0,ok=false;const end=Math.min(z1,c+CH);for(let z=c;;z=Math.min(end,z+st)){if(skip&&skip(z))ok=false;else{const[X,Y]=at(z),p=X+a(z),q=X+b(z);v.push(p,Y+ya,z,q,Y+yb,z);u.push((p-X)/9.2,z/9.2,(q-X)/9.2,z/9.2);if(ok)ix.push(k-2,k,k-1,k-1,k,k+1);k+=2;ok=true}if(z>=end)break}
-  if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));g.setIndex(ix);add(g,m,block(at(c)[0],c+CH/2))}},k=o=>()=>o;
+ const M={slab:std('#c6c2b7',{roughness:.95,side:2,name:'pour'}),curb:std('#bdb8ab',{roughness:1,side:2,name:'curbside'}),walk:std('#cbc7bb',{roughness:1,side:2,name:'walk'}),wht:std('#e6e4da',{roughness:.9,side:2,name:'paint'}),yel:std('#cf9a35',{roughness:.9,side:2,name:'paint'})};
+ const strip=(m,a,b,ya,yb,skip,z0=Z0,z1=Z1,st=4)=>{for(let c=z0;c<z1-.01;c+=CH){const v=[],u=[],ix=[];let k=0,ok=false;const end=Math.min(z1,c+CH);for(let z=c;;z=Math.min(end,z+st)){if(skip&&skip(z))ok=false;else{const[X,Y]=at(z),p=X+a(z),q=X+b(z);v.push(p,Y+ya,z,q,Y+yb,z);u.push(p-X,z,q-X,z);if(ok)ix.push(k-2,k,k-1,k-1,k,k+1);k+=2;ok=true}if(z>=end)break}
+  if(!ix.length)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('normal',new T.Float32BufferAttribute(v.map((_,i)=>i%3===1?1:0),3));g.setIndex(ix);panels(g);add(g,m,block(at(c)[0],c+CH/2))}},k=o=>()=>o;
  strip(M.slab,z=>-half(z)-.02,z=>half(z)+.02,.05,.05,null,Z0,Z1,4);
  for(const s of[-1,1]){const sk=z=>gapAt(z,s,3.4);strip(M.curb,z=>s*half(z),z=>s*(half(z)+.05),.05,.2,sk,Z0,Z1,2);strip(M.curb,z=>s*(half(z)+.05),z=>s*(half(z)+.2),.2,.205,sk,Z0,Z1,2);strip(M.curb,z=>s*(half(z)+.2),z=>s*(half(z)+.55),.205,-.02,sk,Z0,Z1,2);
   // the wide walk is on the west side
   strip(M.walk,z=>s*(half(z)+3.4),z=>s*(half(z)+(s<0?6.3:5.3)),.075,.075,z=>gapAt(z,s,.2),Z0,Z1-6,4)}
  // where the side streets come in, the concrete runs out to meet them
- for(const[z,h,w,e]of CROSS)for(const s of[-1,1])if(s<0?w:e){const[X,Y]=at(z),a=half(z),sh=new T.Shape(),L=a+9;sh.moveTo(s*a*.98,-(h+7));sh.quadraticCurveTo(s*a,-h,s*L,-h);sh.lineTo(s*L,h);sh.quadraticCurveTo(s*a,h,s*a*.98,h+7);const g=new T.ShapeGeometry(sh,8).rotateX(-Math.PI/2),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i)/9.2,(p.getZ(i)+z)/9.2);g.translate(X,Y+.06,z);add(g,M.slab,block(X,z))}
+ for(const[z,h,w,e]of CROSS)for(const s of[-1,1])if(s<0?w:e){const[X,Y]=at(z),a=half(z),sh=new T.Shape(),L=a+9;sh.moveTo(s*a*.98,-(h+7));sh.quadraticCurveTo(s*a,-h,s*L,-h);sh.lineTo(s*L,h);sh.quadraticCurveTo(s*a,h,s*a*.98,h+7);const g=new T.ShapeGeometry(sh,8).rotateX(-Math.PI/2),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++)u.setXY(i,p.getX(i),p.getZ(i)+z);panels(g);g.translate(X,Y+.06,z);add(g,M.slab,block(X,z))}
  /* paint */
  const near=(z,m)=>CROSS.some(c=>Math.abs(z-c[0])<c[1]+m),L=(m,o,w,a,b)=>strip(m,k(o-w/2),k(o+w/2),.066,.066,z=>near(z,7),a,b,2),Y2=(o,a,b)=>{L(M.yel,o-.14,.11,a,b);L(M.yel,o+.14,.11,a,b)};
  // coming to the light from the north: left, through, right, and one lane the other way

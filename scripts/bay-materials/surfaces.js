@@ -18,7 +18,12 @@ const finishes = {
   wall: `
     float streak = texture2D(nz,vM*vec2(.85,.12)).g;
     diffuseColor.rgb *= mix(vec3(.89,.88,.85),vec3(1.05,1.06,1.07),streak);
-    roughnessFactor += .12*(1.-surfaceLight) + .08*(streak-.5);`,
+    // rain streaks and dust, and laps whose lower edge has lost its paint
+    float run = smoothstep(.52,.80,texture2D(nz,vM*vec2(1.9,.045)+.3).r*.7+texture2D(nz,vM/4.1).g*.3);
+    diffuseColor.rgb = mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.72,.70,.64),run*.55);
+    float rub = bayNear*smoothstep(.80,.97,bayTop)*smoothstep(.50,.68,texture2D(nz,vM*vec2(.6,2.3)).g);
+    diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.42,.40,.36),rub*.45);
+    roughnessFactor += .12*(1.-surfaceLight) + .08*(streak-.5) + .10*run;`,
   wood: `
     float grain = texture2D(nz,vM*vec2(.11,1.6)).r;
     diffuseColor.rgb *= mix(vec3(.83,.86,.9),vec3(1.16,1.11,1.04),grain);
@@ -26,19 +31,25 @@ const finishes = {
   masonry: `
     float worn = smoothstep(.32,.72,texture2D(nz,vM/5.7).g);
     diffuseColor.rgb *= mix(vec3(.87,.89,.9),vec3(1.1,1.06,1.02),worn);
+    // corners knocked pale, soot and lime in the low places
+    float chip = bayNear*smoothstep(.72,.96,bayTop)*smoothstep(.46,.66,texture2D(nz,vM/1.3).g);
+    diffuseColor.rgb = mix(diffuseColor.rgb,diffuseColor.rgb*1.35+.035,chip*.6);
+    diffuseColor.rgb *= 1.-.22*smoothstep(.55,.78,texture2D(nz,vM*vec2(.9,.07)).r);
     roughnessFactor += .16*(.45-surfaceLight);`,
   shingle: `
     float course = floor(vM.y*6.);
     float batch = textureLod(nz,vec2(vM.x*.12,course*.071),2.).r;
     diffuseColor.rgb *= 1.+(batch-.5)*.36*nearFinish;
+    // granules washed off in streaks down the slope
+    diffuseColor.rgb *= 1.-.20*smoothstep(.5,.78,texture2D(nz,vM*vec2(.55,.05)+.6).r);
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
-    vec4 pave = roadSkin(vBw.xz,bayTint(),length(vViewPosition));
-    diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
+    vec4 pave = roadSkin(bayW,bayTint()*.74,length(vViewPosition));
+    bayWear(bayW,length(vViewPosition),pave); diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
   // Road paint sits on the stones, kept fresh: only the deepest gaps between them show through.
   paint: `
-    vec4 pave = roadSkin(vBw.xz,vec3(.165,.16,.15),length(vViewPosition));
-    float bare = dot(pave.rgb,vec3(.333))/.16, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
+    vec4 pave = roadSkin(bayW,vec3(.122,.118,.111),length(vViewPosition));
+    float bare = dot(pave.rgb,vec3(.333))/.118, use = texture2D(nz,vBw.xz/3.1).g*.6+texture2D(nz,vBw.xz/.41).r*.4;
     float gone = (1.-smoothstep(.10,.36,bare))*.6;
     diffuseColor.rgb = mix(bayTint()*(.80+.16*bare)*(.96+.08*use),pave.rgb,gone);
     roughnessFactor = mix(.66,pave.a,gone); bayTilt *= mix(.55,1.,gone); bayPave = 1.;`,
@@ -50,11 +61,15 @@ const finishes = {
     float brush = vM.y*45.;
     float comb = sin(6.283185*brush)*(1.-smoothstep(.14,.48,fwidth(brush)));
     diffuseColor.rgb *= 1.+.03*comb;
+    // weathered concrete is a middle grey, not cream
+    diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*vec3(.845,.85,.86);
     diffuseColor.rgb *= mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),weather);
+    diffuseColor.rgb *= bayAge(vBw.xz);
     roughnessFactor = .87+.15*(.55-surfaceLight)+.09*(weather-.5);`,
   grass: `
     float weather = bayWeather();
     diffuseColor.rgb *= mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),weather);
+    { float w2=texture2D(nz,vBw.xz/71.+.4).g*.55+texture2D(nz,vBw.xz/5.3).r*.45; diffuseColor.rgb *= mix(vec3(.84,.90,.86),vec3(1.20,1.10,1.02),smoothstep(.28,.72,w2)); }
     roughnessFactor = .98-.09*surfaceLight;`
 };
 
@@ -96,6 +111,7 @@ export const terrainFinish = `
   float bayPatch = smoothstep(.26,.74,.62*a+.38*b);
   q *= mix(vec3(1.),mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),bayPatch),gr);
   q *= mix(vec3(1.),mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),bayPatch),paving);
+  q *= mix(vec3(1.),vec3(.84,.845,.855)*bayAge(w),paving*(1.-harbor*.4));
   float grain = dot(q,vec3(.21,.72,.07));
   float relief = gr*.010 + paving*.0018;
   bayHeight = grain*relief*sF;
