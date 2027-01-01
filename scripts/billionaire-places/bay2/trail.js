@@ -1,3 +1,4 @@
+import {pause} from '../../bay-start/quick.js';
 import {buildCrossing,surveyed} from '../../bay-junction/crossing.js';
 import {roadX,roadW,roadY,SW,RN,RB} from './road.js';
 import {plant,leafM} from './look/plants.js';
@@ -27,7 +28,7 @@ export const trunks=[];
 export const APT=[[1158,1180,-2432,-2345.6],[1158,1180,-2338.6,-2230.4],[1089,1176,-2185,-2164.6]],GAR=[1149,1180,-2222,-2208];
 export const onVerge=(x,z)=>onBlock(x,z)||z<-880&&z>N0&&x>=westX(z)&&x<=eastX(z);
 export const blocked=(x,z)=>{if(z>-880||z<N0-9||x<1073||x>1280)return false;if(blockSolid(x,z))return true;if(Math.abs(x-FX)<.3&&fenced(z))return true;if(z<-2160)for(const b of[...APT,GAR])if(x>b[0]-.4&&x<b[1]+(b===GAR?.3:.5)&&z>b[2]-.4&&z<b[3]+.4)return true;for(const t of trunks)if(Math.abs(t[0]-x)<.8&&Math.abs(t[1]-z)<.8&&Math.hypot(t[0]-x,t[1]-z)<.65*t[2])return true;return false};
-export function buildTrail(K,root){
+export async function buildTrail(K,root){
  let s=77;const R=()=>(s=(s*16807)%2147483647)/2147483647,rr=(a,b)=>a+R()*(b-a),{std,cv,small}=K,G=new T.Group(),near=new T.Group();root.add(G);G.add(near);near.visible=false;near.userData.tog=1;
  const Y=5.1,mesh=(g,m,p=G,c=0)=>{const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=!!c;p.add(o);return o};
  const speck=(x,n,cols,a,b,w=512)=>{for(let i=0;i<n;i++){const u=R()*w,v=R()*w,r=rr(a,b);x.fillStyle=cols[R()*cols.length|0];for(const du of[0,w,-w])for(const dv of[0,w,-w])if(u+du>-9&&u+du<w+9&&v+dv>-9&&v+dv<w+9){x.beginPath();x.ellipse(u+du,v+dv,r,r*.55,R()*3,0,7);x.fill()}}};
@@ -107,7 +108,7 @@ export function buildTrail(K,root){
  buildBlocks({std,cv,mesh,inst,strip,M,Y,R,rr,spruce,brush:brushG,G});
  // signs
  {const post=[],sg=(x,z,ry,y,w,h,draw,W=256,HH=128)=>{const t=cv(W,HH,draw),o=mesh(new T.PlaneGeometry(w,h),std('#fff',{map:t,alphaTest:.5,roughness:.7}),G,1);o.position.set(x,Y+y,z);o.rotation.y=ry;const bk=h<.4?mesh(new T.PlaneGeometry(w,h).rotateY(Math.PI),o.material,o):mesh(w===h?new T.CircleGeometry(w*.49,8,.3927).rotateY(Math.PI):new T.PlaneGeometry(w,h).rotateY(Math.PI),std('#9ba0a3',{roughness:.6,metalness:.3}),o);bk.position.z=-.012;if(!post.some(p=>p[0]===x&&p[1]===z))post.push([x,z,y+h/2])},txt=(bg,fg,L,f=54)=>(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font=`700 ${f}px Arial`;L.forEach((s,i)=>x.fillText(s,w/2,h*(i+.5)/L.length+3))},stop=(x,w)=>{x.clearRect(0,0,w,w);for(const[r,c]of[[.5,'#f4f3ee'],[.46,'#b3262d']]){x.fillStyle=c;x.beginPath();for(let i=0;i<8;i++)x.lineTo(w/2+Math.cos(i*.7854+.3927)*w*r,w/2+Math.sin(i*.7854+.3927)*w*r);x.fill()}x.fillStyle='#f4f3ee';x.font='700 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',w/2,w/2+4)};
-  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,spruce,brush:brushG,small,sg,txt,stop,G});SHOW=buildAround({K:K.K,std,mesh,M,R,rr,small,sg,txt,inst,G});later.forEach(f=>f());
+  buildMeadows({K:K.K,std,inst,mesh,M,R,rr,spruce,brush:brushG,small,sg,txt,stop,G});await pause(.48);SHOW=await buildAround({K:K.K,std,mesh,M,R,rr,small,sg,txt,inst,G});later.forEach(f=>f());
   sg(1202.6,-1796.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,2.3,.62,.5,txt('#1d6b45','#fff',['BIKE','ROUTE'],56),256,200);sg(1197.2,-2135.6,Math.PI,1.7,.62,.6,txt('#f4f3ee','#222',['NO MOTOR','VEHICLES'],46),256,240);
   sg(1221.9,-985,0,2.1,.62,.78,txt('#f4f3ee','#222',['SPEED','LIMIT','40'],54),200,250);
   mesh(mergeGeometries(post.map(([x,z,h])=>new T.BoxGeometry(.06,h,.05).translate(x,Y+h/2,z-.04))),std('#8b8f92',{roughness:.6,metalness:.4}),G,1);

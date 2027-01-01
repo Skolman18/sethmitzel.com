@@ -1,5 +1,6 @@
 import {LAMPS} from './bay2/look/daytime.js';
 import * as T from 'three';
+import {crate,flat} from '../bay-start/quick.js';
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // a page can swap in its own trees, cars or people here before it builds: kind -> (list, group)
 export const swap={};
@@ -19,8 +20,8 @@ export function makeKit(renderer,sites){
  const cyl=(m,x,y,z,r1,r2,h,n=24)=>{const g=new T.CylinderGeometry(r1,r2,h,n);g.translate(x,y+h/2,z);return add(m,g)};
  // glass wall on a face: side 'x' faces east/west, 'z' faces north/south
  const wall=(x,y,z,len,h,side,bay=2.4,m='glass')=>{const q=side==='x';box(m,x,y,z,q?.14:len,h,q?len:.14);const n=Math.max(1,Math.round(len/bay));for(let i=0;i<=n;i++){const o=-len/2+i*len/n;box('dark',x+(q?0:o),y,z+(q?o:0),q?.32:.13,h,q?.13:.32)}for(const k of [0,h-.16,h*.7])box('dark',x,y+k,z,q?.32:len,.14,q?len:.32)};
- const tint=(g,col)=>{g=g.index?g.toNonIndexed():g;const k=new T.Color(col),a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3)k.toArray(a,i);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
- const bx=(col,x,y,z,w,h,d)=>{const g=new T.BoxGeometry(w,h,d);g.translate(x,y+h/2,z);return tint(g,col)};
+ const tint=(g,col)=>{g=flat(g.index?g.toNonIndexed():g,col);g.deleteAttribute('uv');return g};
+ const bx=crate;
  const inst=(parts,list,o={})=>{if(!list.length)return;if(parts.kind&&swap[parts.kind])return swap[parts.kind](list,G,parts.col,parts);const m=new T.InstancedMesh(mergeGeometries(parts),new T.MeshStandardMaterial({vertexColors:true,roughness:.5,...o}),list.length),tn=list[0][6]&&(m.material.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\n if(min(color.r,min(color.g,color.b))>.97)vColor.xyz*=instanceColor.xyz;\n#endif')}),d=new T.Object3D();list.forEach((l,i)=>{d.position.set(l[0],l[1],l[2]);d.rotation.set(0,l[3]||0,0);d.scale.setScalar(l[4]||1);if(l[5])d.scale.y*=l[5];d.updateMatrix();m.setMatrixAt(i,d.matrix);if(l[6])m.setColorAt(i,new T.Color(l[6]))});m.castShadow=m.receiveShadow=true;G.add(m)};
  const wheel=(x,z)=>{const g=new T.CylinderGeometry(.34,.34,.24,10);g.rotateZ(Math.PI/2);g.translate(x,.34,z);return tint(g,'#17191b')};
  const taper=(c,y,z,w0,d0,w1,d1,h,dz=0)=>{const g=new T.BoxGeometry(1,h,1).toNonIndexed(),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getY(i)>0;p.setXYZ(i,p.getX(i)*(u?w1:w0),p.getY(i)+h/2+y,p.getZ(i)*(u?d1:d0)+z+(u?dz:0))}g.computeVertexNormals();return tint(g,c)};

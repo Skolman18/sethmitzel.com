@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {crate} from '../../bay-start/quick.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // neighborhood house kit: front faces +z. Each type is [siding, shingles, everything else]. Sizes follow the homes on Meridian Drive and Nina Lane.
 // mt on the third mesh says what a part is made of: 0 paint, 1 glass, 2 stone, 3 metal, 4 concrete
@@ -7,7 +8,7 @@ export function homeTypes({tint}){
  const slabs=(pts,d)=>{const g=new T.ExtrudeGeometry(new T.Shape(V(pts)),{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return g};
  const house=(blocks,o)=>{const W=[],R=[],D=[];
   const put=(L,g,c,mt=0)=>{const q=tint(g,c),n=q.attributes.position.count;if(L===D)q.setAttribute('mt',new T.BufferAttribute(new Float32Array(n).fill(mt),1));L.push(q)},
-   bx=(c,x,y,z,w,h,d,mt=0,L=D)=>put(L,new T.BoxGeometry(w,h,d).translate(x,y+h/2,z),c,mt);
+   bx=(c,x,y,z,w,h,d,mt=0,L=D)=>{const q=crate(c,x,y,z,w,h,d);if(L===D)q.setAttribute('mt',new T.BufferAttribute(new Float32Array(36).fill(mt),1));L.push(q)};
   // a gable roof over w (across the slope) and d (along the ridge): thin shingles, white fascia, rake boards, soffit and gutters
   const roof=(w,d,rise,x,y,z,ax,ov=.45)=>{const k=rise/(w/2),e=w/2+ov,yo=-ov*k,t=.09,spin=g=>{if(ax)g.rotateY(Math.PI/2);return g.translate(x,y,z)};
    put(R,spin(slabs([[-e-.06,yo+.15],[0,rise+.15+.06*k],[e+.06,yo+.15],[e+.06,yo+.15+t],[0,rise+.15+t+.06*k],[-e-.06,yo+.15+t]],d+ov*2+.08)),'#fff');put(R,spin(slabs([[-.16,rise+.2-.16*k+t],[0,rise+.27+t],[.16,rise+.2-.16*k+t]],d+ov*2+.1)),'#d8d8d8');
