@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+import {HELLO,greets,joined,waveWeight} from './moves.mjs';
+const read=f=>{const b=readFileSync(new URL('../../billionaire-list/bay2/real/people/'+f,import.meta.url));return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+const b=read('people.bin'),k=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,k))),o=4+k,N=H.bones.length;
+const base={q:new Int16Array(b,o+H.q,H.n*N*4),hip:new Int16Array(b,o+H.hip,H.n*3),n:H.n,bones:N};
+test('the new moves sit behind the captured ones, which stay as they are',()=>{const e=joined(base,read('moves.bin'));assert.deepEqual(e.q.subarray(0,base.q.length),base.q);assert.deepEqual(e.clips.map(c=>c[0]),['wave','look','shift']);for(const[,s,l]of e.clips)assert.ok(s>=H.n&&s+l<=e.n);
+ for(let i=base.q.length;i<e.q.length;i+=4)assert.ok(Math.abs(Math.hypot(...e.q.subarray(i,i+4))/32767-1)<.01)});
+test('a file for other bones is refused',()=>assert.throws(()=>joined({...base,bones:N-1},read('moves.bin'))));
+test('the wave eases in and out and uses bones that exist',()=>{assert.equal(waveWeight(0,3),0);assert.equal(waveWeight(3,3),0);assert.equal(waveWeight(1.5,3),1);for(const n of HELLO)assert.ok(H.bones.some(x=>x[0]===n))});
+test('he waves at someone ahead and close, once',()=>{const a={d:5,face:.3,wait:0,turning:false};assert.ok(greets(a));assert.ok(!greets({...a,wait:20}));assert.ok(!greets({...a,face:2.8}));assert.ok(!greets({...a,d:15}));assert.ok(!greets({...a,turning:true}))});

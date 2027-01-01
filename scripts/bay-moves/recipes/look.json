@@ -1,0 +1,1 @@
+{"label":"look","seconds":9,"events":[{"kind":"look","at":0.8,"duration":2.6,"yaw":34,"pitch":-3,"roll":2},{"kind":"shift","at":3.0,"duration":4.2,"side":"left","amount":0.035},{"kind":"look","at":4.6,"duration":2.4,"yaw":-26,"pitch":6,"roll":-2}]}
