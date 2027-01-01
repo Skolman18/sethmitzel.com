@@ -12,7 +12,7 @@ import * as NW from '../../bay-northwest/ground.js';
 import * as SB from '../../bay-southbay/ground.js';
 import * as NB from '../../bay-north/ground.js';
 import NR from '../../bay-north/roads.json';
-import {buildGlenwood,buildNorthwest,buildSouthbay,buildNorth} from '../../bay-glenwood/build.js';
+import {kept,buildGlenwood,buildNorthwest,buildSouthbay,buildNorth} from '../../bay-glenwood/build.js';
 import {strewn} from '../../bay-wild/leaves.js';
 import {RB,roadX,roadW,roadY as washY} from './road.js';
 // Everything else around Sibley Bay and Paradise Valley. Building outlines come from Microsoft's open building footprints (ODbL), street lines from
@@ -153,7 +153,7 @@ export function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G})
   for(const b of B)if(b.k==='home'){const P=box4(b.x,b.z,b.W/2,b.L/2,b.ry);add(b.x,b.z,P,[P])}
   // a drive in South Meadows runs from the garage door, off the middle of the house, to the street. It is kept clear along the whole front but the far end
   const drive=(x,z)=>MEADOW_HOMES.some(h=>{if(Math.abs(h[0]-x)+Math.abs(h[1]-z)>46)return false;const q=way(h[0],h[1]),l=Math.hypot(q[1]-h[0],q[2]-h[1])||1,fx=(q[1]-h[0])/l,fz=(q[2]-h[1])/l,a=x-h[0],b=z-h[1],u=a*fz-b*fx,v=a*fx+b*fz;return v>4&&v<l&&(h[3]===4||(h[3]===2?u<1.2&&u>-9:u>-1.2&&u<9))});
-  const wet=(x,z)=>SB.wet(x,z)||NW.wet(x,z)||SB.drawn(x,z)&&SB.tri(x,z)<.7,free=(x,z,r)=>{const A=NB.inside(x,z)?NB:EA.inside(x,z)?EA:NW.inside(x,z)?NW:SB.inside(x,z)?SB:null;if(A&&A.offWay(x,z)<r||wet(x,z)||height(x,z)==null&&!inM(x,z))return false;if(z<-1680&&x>800&&x<1184&&drive(x,z))return false;for(const o of cell(x,z))if(o.k===2&&along(o,x,z)[0]<2.9+r)return false;for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(solid(x+a*.8,z+b*.8)||southSolid(x+a*.8,z+b*.8))return false;return true};
+  const wet=(x,z)=>SB.wet(x,z)||NW.wet(x,z)||SB.drawn(x,z)&&SB.tri(x,z)<.7,free=(x,z,r)=>{const A=NB.inside(x,z)?NB:EA.inside(x,z)?EA:NW.inside(x,z)?NW:SB.inside(x,z)?SB:null;if(A&&(A.offWay(x,z)<r||kept(x,z,r+.3))||wet(x,z)||height(x,z)==null&&!inM(x,z))return false;if(z<-1680&&x>800&&x<1184&&drive(x,z))return false;for(const o of cell(x,z))if(o.k===2&&along(o,x,z)[0]<2.9+r)return false;for(const[a,b]of[[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(solid(x+a*.8,z+b*.8)||southSolid(x+a*.8,z+b*.8))return false;return true};
   const S=ROADS.filter(r=>!r.city&&!r.art).map(r=>[r.P,r.w,!r.town]);for(const n of['nina','west','leighton','stacy'])S.push([LINES[n][1],LINES[n][0]]);
   K.info.life=buildLife({block,std,small,homes:H,streets:S,road:(x,z)=>way(x,z)[0],free,height:(x,z)=>inM(x,z)?5.1:height(x,z)})}
  if(!small){const pick=A=>A.TREES.filter(t=>!t[3]&&t[2]>4&&A.inside(t[0],t[1])).map(t=>[t[0],t[1]]),L=pick(EA);for(const{T3}of BY.values())for(const a of T3.flat())L.push([a[0],a[2]]);strewn(L,street,block);strewn(pick(NW),(x,z)=>x<1150?west(x,z):null,block);strewn(pick(SB),west,block)}
