@@ -99,6 +99,7 @@ export const terrainFinish = `
   float bayPatch = smoothstep(.26,.74,.62*a+.38*b);
   q *= mix(vec3(1.),mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),bayPatch),gr);
   q *= mix(vec3(1.),mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),bayPatch),paving);
+  q *= mix(vec3(1.),vec3(.84,.845,.855),paving);
   float grain = dot(q,vec3(.21,.72,.07));
   float relief = gr*.010 + paving*.0018;
   bayHeight = grain*relief*sF;
