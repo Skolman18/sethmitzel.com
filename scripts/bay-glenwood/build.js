@@ -74,8 +74,8 @@ function buildArea({inside,drawn,grid,tri,offWay,WAYS,HOMES,TREES,FENCES,POND,PO
    // a small porch roof over most front doors, downspouts at the corners, vents on the roof, a walk to the drive or the street
    if(!shed&&!barn){const e=(hi*37%19)/19;o.spout=[[-W/2-.06,Dp/2-.16,h-.1],[W/2+.06,Dp/2-.16,h-.1]];if(!hip)o.vent=[[W*.18,h+rise*.62,f.ax?-Dp*.19:0]];
     if(o.door.length){const x=o.door[0][0];if(e<.72&&h>2.45){o.gab=[[x,2.62,Dp/2+.72,2.7,1.5,.72]];o.post=[[x-1.15,Dp/2+1.28,2.62,hi%3===0],[x+1.15,Dp/2+1.28,2.62,hi%3===0]];o.bx=[['#c6c1b5',x,-.35,Dp/2+.78,2.75,.46,1.6,4]]}DOORS.push([world(x,Dp/2+1.5),world(x,Dp/2+3.1),y])}}
-   // concrete from each garage door out to where the surveyed driveway starts
-   let l=1.4;reach:for(let t=.3;t<14;t+=.3)for(const[x,,w]of o.gar)for(const e of[0,-.45,.45]){const[X,Z]=world(x+w*e,Dp/2+t);if(offWay(X,Z)<.05){l=t+.4;break reach}}for(const[x,,w]of o.gar){KEEP.push([...world(x,Dp/2+Math.max(l,3)/2),w/2+.3,Math.max(l,3)/2,f.a]);APRONS.push([world(x,Dp/2-.1),world(x,Dp/2+l),o.gar.length>1?2.76:w/2+.2])}
+   // concrete from each garage door out and a little over where (the survey rounds off the end of a drive, which is drawn square) the surveyed driveway starts
+   let l=1.4;reach:for(let t=.3;t<14;t+=.3)for(const[x,,w]of o.gar)for(const e of[0,-.45,.45]){const[X,Z]=world(x+w*e,Dp/2+t);if(offWay(X,Z)<.05){l=t+3.1;break reach}}for(const[x,,w]of o.gar){KEEP.push([...world(x,Dp/2+Math.max(l,3)/2),w/2+.3,Math.max(l,3)/2,f.a]);APRONS.push([world(x,Dp/2-.1),world(x,Dp/2+l),o.gar.length>1?2.76:w/2+.2])}
    if(o.door.length&&!shed)KEEP.push([...world(o.door[0][0],Dp/2+1.5),1.5,1.7,f.a]);
    if(shed&&!o.door.length&&i===main)o.door.push([0,Dp/2+.05,'#e5e2d8']);
    if(!o.door.length&&!o.win.length&&!o.gar.length)o.win.push([0,.9,-Dp/2-.06,.6,.6]);
