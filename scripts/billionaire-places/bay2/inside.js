@@ -1,3 +1,4 @@
+import {pause} from '../../bay-start/quick.js';
 import {buildGamingRoom,buildBartender} from '../../bay-boathouse/room.js';
 import {bartenderAt,DEN,DOOR as DEN_DOOR} from '../../bay-boathouse/layout.mjs';
 import {fitStation} from '../../bay-shop/station.js';
@@ -19,7 +20,7 @@ export const holes=(r,front)=>{const h=[];if(!front&&r.id==='gas')h.push([-13.16
 // cut a wall into boxes around its openings: f(u0,u1,y0,y1)
 export const cut=(W,H,hs,f)=>{const X=[-W/2,W/2,...hs.flatMap(h=>[h[0],h[1]])].sort((a,b)=>a-b);for(let i=1;i<X.length;i++){const a=X[i-1],b=X[i];if(b-a<.01)continue;const h=hs.find(q=>q[0]<=a+.001&&q[1]>=b-.001);if(!h)f(a,b,0,H);else{if(h[2]>0)f(a,b,0,h[2]);if(h[3]<H)f(a,b,h[3],H)}}};
 import {carryInterior,carryMenus} from './carryout.js';
-export function buildInside({K,Y,rooms,root,renderer}){
+export async function buildInside({K,Y,rooms,root,renderer}){
  const scene=()=>{let o=root;while(o.parent)o=o.parent;return o};
  const{cv,bx,tint}=K,seed={s:4242},rnd=()=>(seed.s=seed.s*16807%2147483647)/2147483647,rr=(a,b)=>a+rnd()*(b-a),pick=a=>a[rnd()*a.length|0];
  // ordinary surfaces take the light that was worked out for the room (look/roomlight.js). lit: signs and screens that shine by themselves, k says how strongly
@@ -40,7 +41,7 @@ export function buildInside({K,Y,rooms,root,renderer}){
  const M={tile:glow({map:tileT,bumpMap:tileB,bumpScale:2.65,roughnessMap:tileR,roughness:.49}),oak:glow({...plankT('#a5835c','#94734f'),roughness:.52}),walnut:glow({...plankT('#6a4e38','#5a412e'),roughness:.55}),floorW:glow({...plankT('#a98762','#987854'),roughness:.42}),cool:glow({map:coolT,roughness:.4},.75,1),brick:glow({map:tex(512,512,(x,w,h)=>{x.fillStyle='#b9b0a2';x.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let i=-1;i<8;i++){x.fillStyle=pick(['#8e4a38','#9c5541','#7d4030','#a4604a']);x.fillRect(i*64+(r%2)*32+2,r*32+2,60,28)}},1)}),slate:glow({map:tex(256,256,(x,w,h)=>{x.fillStyle='#6b6a66';x.fillRect(0,0,w,h);speck(x,w,h,120,['#7b7a75','#5c5b57'],.3);x.fillStyle='#34383b';for(let i=0;i<2;i++){x.fillRect(0,i*128,w,2);x.fillRect(i*128,0,2,h)}},1),roughness:.6},.5),check:glow({map:tex(128,128,(x)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#b3262d':'#f4efe4';x.fillRect(i*32,j*32,32,32)}},1)})};goodsT.forEach((t,i)=>M['g'+i]=glow({map:t,roughness:.5},.42));
  seed.s=1701277513; // from here on the rolls decide who and what is where, so they must not shift when a texture above changes
  let shopping,deliverWorms;const fires=[],fish=[],out=[];
- for(const r of rooms){
+ for(const r of rooms){await pause();
   const G=new T.Group();G.position.set(r.x,Y+.1,r.z);G.rotation.y=r.ry;G.visible=false;G.name='room:'+r.id;root.add(G);const W=r.W,H=r.H,B={},S=[],ppl=[],doors=[],co=Math.cos(r.ry),si=Math.sin(r.ry);
   const seat=(u,v,tu,tv,h=.49,kind='chair')=>{
    (r.seats??=[]).push({x:r.x+u*co+v*si,y:Y+.1,z:r.z-u*si+v*co,h,kind,
