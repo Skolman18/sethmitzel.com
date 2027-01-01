@@ -8,8 +8,8 @@ import {topray} from './topray.js';
 import {makeWalk} from './walk.js';
 import {LITE,judge,GFX,setupGfx} from './lite.js';
 import {DAY} from './bay2/look/daytime.js';
-import {mark} from '../bay-start/quick.js';
-export function start({HEIGHT,LAT,LON,build,views:V,tall:VT,tags:TG,shapes:SH,photo:PH,sunAt=[0,0,0],sunDir=[46,212],span=360,near=210,low=3,top,roof,look}){
+import {mark,onProgress,pause} from '../bay-start/quick.js';
+export async function start({HEIGHT,LAT,LON,build,views:V,tall:VT,tags:TG,shapes:SH,photo:PH,sunAt=[0,0,0],sunDir=[46,212],span=360,near=210,low=3,top,roof,look}){
 const $=i=>document.getElementById(i),phone=matchMedia('(max-width:760px)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const r=new T.WebGLRenderer({canvas:$('c'),antialias:!look||phone,powerPreference:'high-performance'});judge(r);setupGfx(phone);const weak=phone||LITE.on;
 // the graphics chip gave up (out of memory, or Windows restarted it): start again, once by itself
@@ -22,7 +22,7 @@ const pm=new T.PMREMGenerator(r),es=new T.Scene();es.add(sky);sc.environment=pm.
 const dl=new T.DirectionalLight('#fff3df',3.1);dl.position.copy(sun).multiplyScalar(800).add(new T.Vector3(...sunAt));dl.target.position.set(...sunAt);dl.castShadow=true;dl.shadow.mapSize.setScalar(phone?2048:GFX.shadow);if(!phone)GFX.change.push(()=>{if(dl.shadow.mapSize.x===GFX.shadow)return;dl.shadow.mapSize.setScalar(GFX.shadow);if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}SHADE()});Object.assign(dl.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:50,far:1600});dl.shadow.bias=-.0004;dl.shadow.normalBias=.35;const hemi=new T.HemisphereLight('#cfe2f5','#77705a',.7);sc.add(dl,dl.target,hemi);
 // close to a detailed area the shadows tighten around it
 let tight=null,foc=null;const shade=f=>{if(f===tight)return;tight=f;r.shadowMap.needsUpdate=true;const w=f?f.radius:span,o=f?f.center:new T.Vector3(...sunAt);Object.assign(dl.shadow.camera,{left:-w,right:w,top:w,bottom:-w});dl.shadow.camera.updateProjectionMatrix();dl.shadow.normalBias=f&&f.radius<300?.06:.35;dl.target.position.copy(o);dl.position.copy(sun).multiplyScalar(800).add(o);dl.target.updateMatrixWorld()};
-const world=build(r);sc.add(world.root);window.WORLD=world;mark('world');
+onProgress(p=>{const b=$('load');if(b)b.textContent='Building the map '+Math.round(p*100)+'%'});await pause(0,1);const world=await build(r);onProgress(null);{const b=$('load');if(b)b.textContent='Loading the real riverbank'}sc.add(world.root);window.WORLD=world;mark('world');
 // The world stands still, so its shadows are drawn once and kept. They are redrawn when you have walked on, when something is loaded, or while something close by is moving
 if(look){r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;sc.matrixAutoUpdate=false}window.SHADE=()=>r.shadowMap.needsUpdate=true;let ry0=0,sf=0;const still=()=>{if(!look)return;const y=world.root.position.y;if(y!==ry0){ry0=y;world.root.updateMatrix();SHADE()}if(++sf%(LITE.on?Math.max(6,GFX.every):GFX.every)===0&&((walk&&walk.on&&walk.driving)||world.moving&&walk&&walk.on&&world.moving(cam.position,95)))SHADE()};
 const V3=T.Vector3,FREE=!!top,land=new T.Group();sc.add(land);const LK=look?look({r,sc,cam,sun,dl,hemi,sky,land,world,phone}):null;if(LK){const turn=()=>{const f=tight;tight=0;shade(f)};DAY.change.push(turn);turn()}if(FREE)land.add(topray(top,null,()=>on));

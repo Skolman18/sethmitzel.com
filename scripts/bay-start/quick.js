@@ -29,3 +29,8 @@ export const nearby=(L,at,r)=>{const M=new Map(),k=(a,b)=>a*65536+b;for(const o 
  return(x,z,f)=>{const a=Math.floor(x/r),b=Math.floor(z/r);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=M.get(k(a+i,b+j));if(l)for(const o of l)if(f(o))return true}return false}};
 // how long each part of the start takes: performance.getEntriesByType('mark')
 export const mark=n=>{try{performance.mark('bay '+n)}catch{}};
+// The map is made in short turns. Between them the page can draw, answer and take in downloads. A turn ends at the first
+// resting place after 40 ms, so a fast computer rests less often. Order and dice stay as they were: nothing else builds meanwhile
+const CH=typeof MessageChannel==='function'?new MessageChannel():null,Qs=[];if(CH)CH.port1.onmessage=()=>Qs.shift()?.();
+let since=typeof performance==='object'?performance.now():0,show=null,far=0;export const onProgress=f=>{show=f};
+export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(!force&&now-since<40)return;show?.(far);await new Promise(f=>{if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
