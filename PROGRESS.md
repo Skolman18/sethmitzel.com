@@ -67,7 +67,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-067](.tasks/T-067.md) | Sibley Bay: start much faster, with no long freeze | advanced | 28338f9e8caa · 2027-01-01T23:37Z · file check passed (19 files), sibley bay build passed |
 
 ## Ready
 
@@ -78,7 +80,6 @@ None.
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
-| [T-067](.tasks/T-067.md) | Sibley Bay: start much faster, with no long freeze | advanced |  |
 
 ## Blocked
 
