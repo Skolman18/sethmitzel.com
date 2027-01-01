@@ -24,13 +24,12 @@ let P0=null,N0;
 export const crate=(col,x,y,z,w,h,d)=>{if(!P0){const g=new T.BoxGeometry(2,2,2).toNonIndexed();P0=g.attributes.position.array;N0=g.attributes.normal.array}
  const a=Math.fround(w/2),b=Math.fround(h/2),c=Math.fround(d/2),Y=y+h/2,p=new Float32Array(108);for(let i=0;i<108;i+=3){p[i]=P0[i]*a+x;p[i+1]=P0[i+1]*b+Y;p[i+2]=P0[i+2]*c+z}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(N0.slice(),3));return flat(g,col)};
-// Which of many spots are within r of a place, without asking all of them
-export const nearby=(L,at,r)=>{const M=new Map(),k=(a,b)=>a*65536+b;for(const o of L){const[x,z]=at(o),q=k(Math.floor(x/r),Math.floor(z/r));M.has(q)?M.get(q).push(o):M.set(q,[o])}
- return(x,z,f)=>{const a=Math.floor(x/r),b=Math.floor(z/r);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=M.get(k(a+i,b+j));if(l)for(const o of l)if(f(o))return true}return false}};
+export {nearby} from './near.mjs';
 // how long each part of the start takes: performance.getEntriesByType('mark')
 export const mark=n=>{try{performance.mark('bay '+n)}catch{}};
 // The map is made in short turns. Between them the page can draw, answer and take in downloads. A turn ends at the first
 // resting place after 40 ms, so a fast computer rests less often. Order and dice stay as they were: nothing else builds meanwhile
 const CH=typeof MessageChannel==='function'?new MessageChannel():null,Qs=[];if(CH)CH.port1.onmessage=()=>Qs.shift()?.();
+const TURNS=typeof location!=='undefined'&&/[?&]debug/.test(location.search)?window.TURNS=[]:null;
 let since=typeof performance==='object'?performance.now():0,show=null,far=0;export const onProgress=f=>{show=f};
-export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(!force&&now-since<40)return;show?.(far);await new Promise(f=>{if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
+export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(TURNS)TURNS.push([part,Math.round(now)]);if(!force&&now-since<40)return;show?.(far);await new Promise(f=>{if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
