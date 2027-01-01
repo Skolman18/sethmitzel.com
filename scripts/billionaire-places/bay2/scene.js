@@ -6,6 +6,8 @@ import {cafe} from './coffee.js';
 import {branch} from './bank.js';
 import {boathouse} from './boathouse.js';
 import * as T from 'three';
+import {plant} from './look/plants.js';
+import {LITE} from '../lite.js';
 import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
@@ -215,7 +217,8 @@ export function build(renderer){reseed(57);
    const F=mod?30.55:31.75;Wl(u-s*5,.6,F+(mod?.35:0),3,mod?5.4:2.6,1.5);for(const q of[1,4.6])for(const y of[1.1,4])B(i%5===q%5?'lit':'glass',u+s*q,y,30.52,1.9,1.8,.14);
    B(m,s*9.5,0,31.5,10.5,3.4,7.5,3);if(mod)B(rf,s*9.5,3.4,31.5,11.6,.35,8.6);else Gb(s*9.5,31.5,3.4,10.5,7.5,2.6,rg,true,m);for(const q of[-3.3,0,3.3])B(m2==='wood'?'wood':'dark',s*9.5+q,.1,35.27,2.7,2.5,.12);
    }});spread('h'+i,sets[i]);if((i>>1)%3!==1){const s=i&1?1:-1;site('u'+i,site=>{site.copies=sets[i].map(([px,pz,rot])=>({px,pz,rot,y:Y}));umb(-s*2-3-s*7.5,9.6,['white','navy','rust'][(i>>1)%3])});spread('u'+i,sets[i])}}
- site('hg',()=>{for(const q of[-1,1])for(let j=0;j<6;j++)box('hedge',q*15.4,0,13+j*5,.7,1.1,4.8)});spread('hg',LOTS.filter(l=>!l[10]));
+ site('hg',()=>{for(const q of[-1,1])for(let j=0;j<6;j++)box('hedge',q*15.4,0,13+j*5,.52,.98,4.7)});spread('hg',LOTS.filter(l=>!l[10]));
+ {const H=[];for(const l of LOTS)if(!l[10])for(const q of[-1,1])for(let j=0;j<6;j++){const c=Math.cos(l[2]),s=Math.sin(l[2]),u=q*15.4,v=13+j*5;H.push([l[0]+c*u+s*v,Y,l[1]-s*u+c*v,l[2]+(j%2?Math.PI:0),1,0,0,['#dfe8cf','#d3dfc0','#e6e8cc'][(j+(q>0?1:0))%3]])}if(!LITE.on)plant('hedge',H,K.root)}
  window.bayHomes?.(T,K.root,LOTS,PILOT,Y);
  /* river side: long back yards that run down to a rock bank. Cottonwoods stay only on the low strip that is not filled */
  {const B=V(L.bank),C=L.cove,E=SITE.filter(p=>p.y>40&&p.x>-200),nb=(P,x,z)=>{let m=1e9,k=0;for(let i=0;i<P.length;i++){const d=(P[i].x-x)**2+(P[i].y-z)**2;if(d<m){m=d;k=i}}return[Math.sqrt(m),k]},sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},N=B.map((_,i)=>{const a=B[Math.max(0,i-3)],b=B[Math.min(B.length-1,i+3)],d=new T.Vector2(b.y-a.y,a.x-b.x).normalize();return d.y>0?d.negate():d}); // inland normals

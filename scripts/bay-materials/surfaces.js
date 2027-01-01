@@ -34,7 +34,7 @@ const finishes = {
     roughnessFactor += .12*(.45-surfaceLight);`,
   asphalt: `
     vec4 pave = roadSkin(bayW,bayTint()*.74,length(vViewPosition));
-    diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
+    bayWear(bayW,length(vViewPosition),pave); diffuseColor.rgb = pave.rgb; roughnessFactor = pave.a; bayPave = 1.;`,
   // Road paint sits on the stones, kept fresh: only the deepest gaps between them show through.
   paint: `
     vec4 pave = roadSkin(bayW,vec3(.122,.118,.111),length(vViewPosition));
@@ -53,6 +53,7 @@ const finishes = {
     // weathered concrete is a middle grey, not cream
     diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.72)*vec3(.845,.85,.86);
     diffuseColor.rgb *= mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),weather);
+    diffuseColor.rgb *= bayAge(vBw.xz);
     roughnessFactor = .87+.15*(.55-surfaceLight)+.09*(weather-.5);`,
   grass: `
     float weather = bayWeather();
@@ -99,7 +100,7 @@ export const terrainFinish = `
   float bayPatch = smoothstep(.26,.74,.62*a+.38*b);
   q *= mix(vec3(1.),mix(vec3(.78,.91,1.01),vec3(1.21,1.05,.83),bayPatch),gr);
   q *= mix(vec3(1.),mix(vec3(.975,.97,.96),vec3(1.015,1.017,1.02),bayPatch),paving);
-  q *= mix(vec3(1.),vec3(.84,.845,.855),paving);
+  q *= mix(vec3(1.),vec3(.84,.845,.855)*bayAge(w),paving*(1.-harbor*.4));
   float grain = dot(q,vec3(.21,.72,.07));
   float relief = gr*.010 + paving*.0018;
   bayHeight = grain*relief*sF;
