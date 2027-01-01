@@ -12,6 +12,7 @@ button,a{font:inherit;color:inherit}:focus-visible{outline:3px solid #2c5cc5;out
 .at{position:fixed;left:0;right:0;bottom:0;background:#ffffffe0;padding:6px 14px calc(6px + env(safe-area-inset-bottom));font-size:12px;line-height:1.35;color:#343d5c;display:flex;gap:4px 14px;align-items:baseline}.at b{font:500 14px Roboto,Arial,sans-serif;color:#5e5e5e;white-space:nowrap}
 #cr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #tags button{position:fixed;left:0;top:0;border:0;background:#121e53;color:#fff;padding:7px 13px;border-radius:9px;font-size:.92rem;font-weight:600;white-space:nowrap;cursor:pointer}#tags button::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#121e53;border-bottom:0}#tags button:hover{background:#2c5cc5}
+body.building>:not(#c):not(#load){visibility:hidden!important}
 #load{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;padding:12px 20px}
 .pad{position:fixed;right:max(16px,env(safe-area-inset-right));top:50%;transform:translateY(-54%);display:flex;flex-direction:column;gap:6px}.pad button{width:46px;height:46px;border:0;border-radius:12px;background:#fff;display:grid;place-items:center;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.pad button:hover{background:#eef3fb}.pad button:active{background:#121e53;color:#fff}.pad svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #tip{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#121e53;color:#fff;border-radius:11px;padding:10px 16px;font-size:.95rem;white-space:nowrap}
@@ -85,7 +86,7 @@ body:has(#waiter:not([hidden])) #wtip{display:none}
 @media(max-width:760px){.driving #waiter:not([hidden]){bottom:calc(174px + env(safe-area-inset-bottom));max-height:40dvh}}
 #wbar #tools.closed #wcar,#wbar #tools.closed #wboat{background:#ffcb56;color:#102038}
 </style></head>
-<body data-k="AIzaSyDztKTE_V94gUH9Q5jNOcfVVh0vtEkPiiQ"><canvas id="c" tabindex="0" aria-label="3D view of Sibley Bay with homes, docks, a clubhouse and a beach. Click a spot to fly there. Drag to move, scroll or pinch to zoom, right-drag to turn. Arrow keys move, Q and E turn, R and F go up and down."></canvas>
+<body class="building" data-k="AIzaSyDztKTE_V94gUH9Q5jNOcfVVh0vtEkPiiQ"><canvas id="c" tabindex="0" aria-label="3D view of Sibley Bay with homes, docks, a clubhouse and a beach. Click a spot to fly there. Drag to move, scroll or pinch to zoom, right-drag to turn. Arrow keys move, Q and E turn, R and F go up and down."></canvas>
 <div class="top"><a href="../">Back to the list</a><h1>Sibley Bay</h1><button id="rb" aria-pressed="false">Realistic homes</button><button id="wk" aria-pressed="false">Walk around</button><button id="mg" aria-haspopup="dialog">Mini games</button><button id="hw" aria-haspopup="dialog">About the bay</button></div>
 <button id="ba" aria-pressed="false">See it today</button>
 <div id="tags"></div>
