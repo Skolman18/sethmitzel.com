@@ -1,15 +1,15 @@
 // The corner twin home in South Meadows that you can walk into, both floors and the garage. Built in Blender (blender/house.py), lit by
 // blender/bake.c, packed by blender/pack.py into real/home.bin. This file draws it; where.js says where you can stand.
 import * as T from 'three';
-import {F,SIZE,X0,Y0,Z0,CARS,yard,lens,OPEN,DOORS,inDoor,feet,at as spotAt} from './where.js';
+import {F,SIZE,X0,Y0,Z0,CARS,yard,lens,OPEN,DOORS,inDoor,inside,feet,at as spotAt} from './where.js';
 import {gates} from './gate.js';
 import {surfaces,stones,driveway,DROP} from './yard.js';
 import {onModels,carM,under,LOT} from '../billionaire-places/bay2/look/models.js';
 export * from './where.js';
 // --- drawing
-const ID={lap:24,shake:25,trimo:26,fence:26,gdoor:26,gutter:26,fascia:26,wall:1,gwall:1,navy:1,sage:1,onyx:1,under:1,ceil:14,gceil:14,carpet:2,plank:3,marble:4,mosaic:5,tile:6,plaid:7,stripe:8,shingle:9,stones:10,conc:11,walk:11,found:11,gfloor:18,pebv:19,floral:20,sofa:12,fab2:12,taupe:12,cream:12,cream2:12,tan:12,navyc:12,white2:12,maroon:12,blue:12,towel:12,towel2:12,towel3:12,towel4:12,sheet:12,coat1:12,coat2:12,coat3:12,toolb:12,fur:21,coir:21,wick:15,ash:13,shelf:13,desk:13,frame:13,walnut:13,oakw:13,ebony:13,pine:13,boul:16,cob1:16,cob2:16,peb1:16,peb2:16,peb3:16,ston1:28,ston2:28,ston3:28,ston4:28,esp:13,mirror:17,leather:22};
+const ID={lap:24,shake:25,trimo:26,fence:26,gdoor:26,gutter:26,fascia:26,soffit:26,wall:1,gwall:1,navy:1,sage:1,onyx:1,under:1,ceil:14,gceil:14,carpet:2,plank:3,marble:4,mosaic:5,tile:6,plaid:7,stripe:8,shingle:9,stones:10,conc:11,walk:11,found:11,gfloor:18,pebv:19,floral:20,sofa:12,fab2:12,taupe:12,cream:12,cream2:12,tan:12,navyc:12,white2:12,maroon:12,blue:12,towel:12,towel2:12,towel3:12,towel4:12,sheet:12,coat1:12,coat2:12,coat3:12,toolb:12,fur:21,coir:21,wick:15,ash:13,shelf:13,desk:13,frame:13,walnut:13,oakw:13,ebony:13,pine:13,boul:16,cob1:16,cob2:16,peb1:16,peb2:16,peb3:16,ston1:28,ston2:28,ston3:28,ston4:28,esp:13,mirror:17,leather:22};
 // outdoors, matched to a photograph of the front in daylight
-const RE={lap:'#676666',shaked:'#2a282a',shake:'#605f60',shingle:'#3b424f',ston1:'#474547',ston2:'#575452',ston3:'#353336',ston4:'#aba69f',trimo:'#eeede8',gdoor:'#fbfbf9',gline:'#77777a',walk:'#a09f9d',fence:'#f1f1ee'},GONE=/^(boul|cob1|cob2|peb1|peb2|peb3)$/;
+const RE={lap:'#5a5859',shaked:'#2a282a',shake:'#595556',shingle:'#3b424f',ston1:'#474547',ston2:'#575452',ston3:'#353336',ston4:'#aba69f',trimo:'#eeede8',gdoor:'#fbfbf9',gline:'#77777a',walk:'#999c9f',fence:'#f1f1ee',soffit:'#dfe0e0',black:'#2b2c2f'},GONE=/^(boul|cob1|cob2|peb1|peb2|peb3)$/;
 const NOISE=`precision highp sampler2DArray;uniform sampler2DArray uSC,uSN;uniform float uHas;uniform vec3 uEye;uniform vec4 uLs[6];float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*.0625;}
 float lineAt(float x,float w){float f=fwidth(x),d=abs(fract(x-.5)-.5);return(1.-smoothstep(w,w+max(f,.0001),d))*clamp(w*2.4/max(f,.0001),0.,1.);}
 // a scanned surface laid twice, the second one turned and shifted, mixed in patches, so it never shows as tiles. w: color and roughness. s: slope
@@ -26,7 +26,7 @@ void surf(int id,vec3 p,vec3 n,inout vec3 c,inout float ro,out float H,out vec3 
    ro=.84+.1*m;dN=vec3(s*.55,0.);}
   dN=a.y>.6?vec3(dN.y,0.,dN.x):a.x>a.z?vec3(0.,dN.y,dN.x):vec3(dN.x,dN.y,0.);dN*=clamp(1.15-px*22.,0.,1.);}
  else if(id==24||id==25){/* vinyl siding pressed with a cedar grain, chalky where the sun gets it, dusty low down */vec2 g=id==24?q.yx:q;float n1=fb(vec2(g.x*(id==24?150.:120.),g.y*5.)),n2=vn(vec2(g.x*430.,g.y*11.)),f=clamp(1.2-px*260.,0.,1.);H=(n1*.0007+n2*.0003)*f;float r=id==24?floor(p.y/.1015):floor(p.y/.152),t=hh(vec2(r,floor((p.x+p.z)/3.66+hh(vec2(r,1.)))));if(id==24){float k=fract((p.y-.0762)/.1015),L=smoothstep(.0,.05+px*6.,k)*(1.-smoothstep(.90-px*5.,1.,k));c*=mix(1.,mix(.30,1.,L),clamp(1.3-px*26.,0.,1.));c*=mix(.98,.90+.16*k,clamp(1.3-px*26.,0.,1.));}c*=.97+.06*t;c*=.96+.08*fb(vec2((p.x+p.z)*.5,p.y*.9));c=mix(c,c*1.25+.008,smoothstep(.45,.8,fb(vec2((p.x+p.z)*2.3,p.y*.35+5.)))*.12);c=mix(c,vec3(.20,.18,.15),(1.-smoothstep(.05,.55,p.y))*.30*vn(vec2((p.x+p.z)*3.,p.y*6.)));ro=.62+.12*n1;}
- else if(id==26){float d=(1.-smoothstep(-.25,.35,p.y))*smoothstep(.3,.75,fb(vec2((p.x+p.z)*3.1,p.y*5.)+2.));c=mix(c,vec3(.34,.31,.25),d*.34);c*=.965+.05*fb(vec2((p.x+p.z)*.8,p.y*.5));float st=smoothstep(.62,.85,vn(vec2((p.x+p.z)*9.,p.y*.35)));c*=1.-.07*st;ro+=.12*d+.06*vn(q*14.);H=vn(q*55.)*.00012*near;}
+ else if(id==26){float d=(1.-smoothstep(-.25,.35,p.y))*smoothstep(.3,.75,fb(vec2((p.x+p.z)*3.1,p.y*5.)+2.));c=mix(c,vec3(.34,.31,.25),d*.34);c*=.965+.05*fb(vec2((p.x+p.z)*.8,p.y*.5));float st=smoothstep(.62,.85,vn(vec2((p.x+p.z)*9.,p.y*.35)));c*=1.-.015*st;ro+=.12*d+.06*vn(q*14.);H=vn(q*55.)*.00012*near;}
  else if(id==1){float m=smoothstep(.38,.72,fb(q*150.)*1.06);H=m*.0011*clamp(1.-px*260.,0.,1.);c*=.985+.03*vn(q*.9);ro-=.06*m;}
  else if(id==14){H=smoothstep(.42,.62,fb(q*26.))*.0014*near;}
  else if(id==2){float m=vn(q*420.)*.6+vn(q*190.)*.4,w=vn(q*2.1+vn(q*5.)*1.3);c*=mix(1.,.62+.76*m,.85*near)*(.93+.13*w);H=m*.004*near;}
@@ -67,7 +67,7 @@ function light(m,body=''){m.onBeforeCompile=s=>{s.uniforms.uSky=TUNE.sky;s.unifo
    {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float d=dot(dx,r1)*faceDirection;vec2 dh=vec2(dFdx(sH),dFdy(sH));vec3 g=sign(d)*(dh.x*r1+dh.y*r2);if(abs(d)>1e-12)normal=normalize(abs(d)*normal-clamp(g,-abs(d)*.8,abs(d)*.8));normal=normalize(normal+(viewMatrix*vec4(sN,0.)).xyz);}`:'#include <normal_fragment_maps>')
    .replace('#include <emissivemap_fragment>',body?'totalEmissiveRadiance+=vC*vM.z*4.;':'#include <emissivemap_fragment>')
    // the sun only gets where the sky does, so none leaks through a wall
-   .replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight,/g,'directLight.color*=smoothstep(.012,.05,vL.x);RE_Direct( directLight,'))
+   .replace('#include <lights_fragment_begin>',(body?'/* the front stands in its own shade, as in the photograph */float shadeF=sI>=24&&sI!=27?smoothstep(.35,.75,-normalize(vNo).x):0.;\n':'')+T.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight,/g,`directLight.color*=smoothstep(.012,.05,vL.x)${body?'*(1.-shadeF)':''};RE_Direct( directLight,`))
    .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
    {vec3 up=irradiance;
    #ifdef USE_ENVMAP
@@ -75,7 +75,8 @@ function light(m,body=''){m.onBeforeCompile=s=>{s.uniforms.uSky=TUNE.sky;s.unifo
    #endif
    float open=smoothstep(.3,.75,vL.x);${body?'bool outer=sI>=24;/* siding, trim and stone stand in the open: no room light */if(outer)open=1.;':''}vec3 own=up*vL.x*uSky+uLamp*vL.y*6.*uK;
    #if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
-    own=mix(own,(irradiance+iblIrradiance)*min(1.,vL.x*1.15${body?'+(outer?.5:0.)':''})+uLamp*vL.y*6.*uK,open);radiance=mix(own*RECIPROCAL_PI,radiance,open);iblIrradiance=vec3(0.);
+    vec3 amb=irradiance+iblIrradiance;${body?'if(outer){/* light thrown back up by the drive and the yard */float day=1.;\n#if NUM_DIR_LIGHTS>0\nday=smoothstep(.5,2.2,dot(directionalLights[0].color,vec3(.3333)));\n#endif\nvec3 gr=mix(up,vec3(dot(up,vec3(.3333))),.72);amb=max(mix(amb,vec3(dot(amb,vec3(.3333))),.5),gr*mix(.6,mix(.8,1.75,day),shadeF));}':''}
+    own=mix(own,amb*min(1.,vL.x*1.15${body?'+(outer?.5:0.)':''})+uLamp*vL.y*6.*uK,open);radiance=mix(own*RECIPROCAL_PI,radiance,open);iblIrradiance=vec3(0.);
    #endif
    /* shade is not as blue as the sky that fills it */irradiance=own*mix(vec3(1.),${body?'outer?vec3(1.,1.,1.02):':''}vec3(1.10,1.,.86),smoothstep(.08,.4,vL.x));
    #ifdef LAMPS
@@ -90,15 +91,15 @@ export function buildHome({root,base='real/'}){
  const solidM=light(new T.MeshStandardMaterial({color:'#fff',side:T.DoubleSide,name:'home'}),'1'),glass=new T.MeshStandardMaterial({color:'#dfeaf0',roughness:.03,metalness:0,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide,name:'homeglass',envMapIntensity:1.3}),pane=new T.MeshStandardMaterial({color:'#2b343c',roughness:.05,metalness:.35,side:T.DoubleSide,name:'homepane'});
  // from far off the rooms are not drawn, so something dark stands behind the windows
  const far=new T.Group();for(const[a,b,c,d,e,f]of[[.9,29.4,24.8,50.2,.6,18],[.9,14.2,8.8,24.8,10.8,18],[15,29.4,16.8,24.8,10.8,18],[24.8,29.4,17,24.8,.6,9]]){const o=new T.Mesh(new T.BoxGeometry((d-c)*F,(f-e)*F,(b-a)*F),pane);o.position.set((c+d)/2*F,(e+f)/2*F,(a+b)/2*F);far.add(o)}G.add(far);
- const load=async()=>{const B=await(await fetch(base+'home.bin?v=5')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
+ const load=async()=>{const B=await(await fetch(base+'home.bin?v=6')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
   for(const k in RE)if(H.mats[k])H.mats[k][0]=RE[k];
   for(const g of H.g){if(g[0]==='out'&&GONE.test(g[1]))continue;const k=g[0]+'|'+(/^(glass|tube|glass2)$/.test(g[1])?'glass':g[1]==='pane'?'pane':'');(by[k]??=[]).push(g)}
   if(H.room)lens(new Uint8Array(B,D+H.room[0],Math.ceil(H.room[1]*H.room[2]*H.room[3]/8)),...H.room.slice(1));
   const made=[],ft=H.step/F;
   for(const k in by){await new Promise(r=>setTimeout(r,10));const L=by[k],N=L.reduce((s,g)=>s+g[2],0),I=L.reduce((s,g)=>s+g[3],0),p=new Int16Array(N*4),no=new Int8Array(N*4),l=new Uint8Array(N*2),c=new Uint8Array(N*4),m=new Uint8Array(N*4),ix=new Uint32Array(I);let a=0,b=0;
    for(const[part0,name,nv,ni,pa,na,la,ia,big]of L){const sp=new Int16Array(B,D+pa,nv*4),sn=new Int8Array(B,D+na,nv*4);for(let i=0;i<nv*4;i+=4){const o=a*4+i;p[o]=sp[i+1];p[o+1]=sp[i+2];p[o+2]=sp[i];no[o]=sn[i+1];no[o+1]=sn[i+2];no[o+2]=sn[i]}if(name==='fencel'||name==='gline')for(let i=a*4;i<(a+nv)*4;i++)p[i]+=Math.round(no[i]/50);/* drawn lines stand 3 mm proud, or they flicker */
-    if(part0==='out'&&/^(stones|black|trimo)$/.test(name))for(let i=a*4;i<(a+nv)*4;i+=4){const v=p[i]*ft,h=p[i+1]*ft,u=p[i+2]*ft;if(name==='trimo'){/* the corner boards stop on top of the stone */if(h<4&&Math.abs(v+2)<.3&&(Math.abs(u-24.3)<.3||Math.abs(u-12.15)<.3))p[i+1]=Math.round(4.2/ft)}else if(h<.1&&(name==='stones'||v<18||v>21)){p[i+1]-=Math.round(DROP/ft);/* the gravel runs in under the slab and the driveway */if(name==='stones'){if(u<32.2&&v>-1.8&&v<8){p[i]+=Math.round(.45/ft);p[i+2]-=Math.round(.45/ft)}else if(u<24.6&&v<-1.8)p[i+2]-=Math.round(.5/ft)}}}
-    l.set(new Uint8Array(B,D+la,nv*2),a*2);const s=big?new Uint32Array(B,D+ia,ni):new Uint16Array(B,D+ia,ni);for(let i=0;i<ni;i++)ix[b+i]=s[i]+a;
+    if(part0==='out'&&/^(stones|black|trimo)$/.test(name))for(let i=a*4;i<(a+nv)*4;i+=4){const v=p[i]*ft,h=p[i+1]*ft,u=p[i+2]*ft;if(name==='trimo'){/* the corner boards stop on top of the stone */if(h<4&&Math.abs(v+2)<.3&&(Math.abs(u-24.3)<.3||Math.abs(u-12.15)<.3))p[i+1]=Math.round(4.2/ft)}else if(h<.1&&(name==='stones'||v<18||v>21)){p[i+1]-=Math.round(DROP/ft);if(name==='stones'&&u<24.6&&v<-6)p[i+2]-=Math.round(.8/ft);/* the gravel runs in under the edge of the drive */}}
+    l.set(new Uint8Array(B,D+la,nv*2),a*2);if(part0==='out'&&/^(lap|shake|trimo|gutter|fascia|soffit)$/.test(name))for(let i=a*2;i<(a+nv)*2;i+=2)l[i]=Math.max(l[i],150)+(215-Math.max(l[i],150))*.72;/* long boards took their light at the ends only: evened out */const s=big?new Uint32Array(B,D+ia,ni):new Uint16Array(B,D+ia,ni);for(let i=0;i<ni;i++)ix[b+i]=s[i]+a;
     const[h,ro,em=0,me=0]=H.mats[name],q=parseInt(h.slice(1),16),C=[q>>16,q>>8&255,q&255,255],M=[ro*255,me*255,Math.min(255,em*63),ID[name]||0];for(let i=a;i<a+nv;i++){c.set(C,i*4);m.set(M,i*4)}a+=nv;b+=ni}
    if(k.startsWith('out|'))for(let i=0;i<N*4;i+=4){const u=p[i+2]*ft,v=p[i]*ft;if(u>36||v>64){const q=yard(u,v);p[i+2]=Math.round(q[0]/ft);p[i]=Math.round(q[1]/ft)}}
    if(k==='out|'||k==='in|')gate.take({k,L,p,no,l,c,m,ix,ft});
@@ -126,10 +127,10 @@ export function buildHome({root,base='real/'}){
  // it is asked for at once if you start nearby, and a while after everything else if not
  // doors open for whoever comes near, and close again
  const step=(dt,cam,who)=>{const d=Math.hypot(cam.x-X0-7,cam.z-Z0-5);if(!asked&&(t0+=dt)>(d<900?1.5:25)){asked=true;load().catch(e=>{console.log('home',e);setTimeout(()=>{asked=false},8000)})}
-  if(!ready)return;TUNE.eye.value.set((cam.x-X0)/SIZE,(cam.y-Y0)/SIZE,(cam.z-Z0)/SIZE);const show=d<130;if(P.in.visible!==show||far.visible===show){P.in.visible=garage.visible=show;far.visible=!show;window.SHADE&&SHADE()}if(d>60)return;
+  if(!ready)return;TUNE.eye.value.set((cam.x-X0)/SIZE,(cam.y-Y0)/SIZE,(cam.z-Z0)/SIZE);const show=d<130;{/* from the yard the windows give back the sky, from the rooms you look right through them */const q=inside(cam.x,cam.z);if(glass.userData.in!==q){glass.userData.in=q;glass.opacity=q?.13:.62;glass.color.set(q?'#dfeaf0':'#5d6870')}}if(P.in.visible!==show||far.visible===show){P.in.visible=garage.visible=show;far.visible=!show;window.SHADE&&SHADE()}if(d>60)return;
   {const e=TUNE.eye.value,d=q=>Math.hypot(q.x-e.x,(q.y-e.y-1)*2.2,q.z-e.z);lamps.sort((a,b)=>d(a)-d(b));const r=lamps[6]?d(lamps[6]):9;for(let i=0;i<6&&lamps[i];i++){const q=lamps[i],k=1-Math.min(1,d(q)/r)**4;TUNE.ls.value[i].set(q.x,q.y,q.z,q.w*k)}}
   const w=who||cam,[wu,wv]=feet(w.x,w.z),low=w.y<Y0+2.6*SIZE;let mv=false;
-  for(const q of doors){const go=want[q.n]||q.k>0&&low&&inDoor(q.n,wu,wv,1)?1:0,k=q.k+Math.sign(go-q.k)*Math.min(Math.abs(go-q.k),dt*1.5);if(k!==q.k){q.k=k;if(q.n in OPEN)OPEN[q.n]=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:1.48);if(k===go)window.SHADE&&SHADE()}}
+  for(const q of doors){const go=want[q.n]||q.k>0&&low&&inDoor(q.n,wu,wv,1)?1:0,k=q.k+Math.sign(go-q.k)*Math.min(Math.abs(go-q.k),dt*1.5);if(k!==q.k){q.k=k;if(q.n in OPEN)OPEN[q.n]=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:q.n==='front'?-1.48:1.48);if(k===go)window.SHADE&&SHADE()}}
   // a garage door stops for whoever, or whatever, is under it
   for(const n of['gate0','gate1']){const car=window.WLK?.car?.list?.some(e=>{const[a,b]=feet(e.x,e.z);return e.k&&a>DOORS[n][0]&&a<DOORS[n][1]&&Math.abs(b-DOORS[n][2])<e.k.l/F/SIZE+.5}),go=want[n]||OPEN[n]>0&&(low&&inDoor(n,wu,wv,1)||car)?1:0,k=OPEN[n]+Math.sign(go-OPEN[n])*Math.min(Math.abs(go-OPEN[n]),dt*.4);if(k!==OPEN[n]){OPEN[n]=k;gate.pose(n,k);if(k===go)window.SHADE&&SHADE()}}
   if(mv)G.updateMatrixWorld(true)};

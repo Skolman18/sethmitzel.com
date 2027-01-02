@@ -558,14 +558,20 @@ def yard():
         bm.faces.new(R[0][::-1]);bm.faces.new(R[-1]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);put(bm,m,.02,2);soft(l,u-.95,u+.95,v-1.05,v+1.05,3.1,3.42,.05,3,None,5,.12);pipe(l,[(u-.7,v+1.0,3.2),(u-.7,v+1.22,3.2),(u+.7,v+1.22,3.2),(u+.7,v+1.0,3.2)],.05,8)
         for x in(-.82,.82):cyl('black',v+.72,.3,u+x-.1,u+x+.1,.36,axis='x',n=24)
         block(u-.9,u+.9,v-1,v+1.2)
-    box('coir',25.8,28.5,13.7,15.7,.26,.31,.01);text('black','HELLO',27.15,14.7,.322,.72,0)
+    box('coir',25.8,28.5,13.7,15.7,.14,.19,.01);text('black','HELLO',27.15,14.7,.202,.72,0)
     # beds of river rock with black edging, and boulders
-    BED=[[(24.4,-10.5),(24.4,-1.6),(27.7,-1.6),(W+1.35,2.5),(W+1.35,5.5),(W+.4,7.7),(W+.4,20.3),(35.5,20.3),(36,14),(38.5,6),(39.5,-1),(37.5,-7),(32,-10.3)],[(W+.05,20.9),(W+.05,D1+.1),(12.05,D1+.1),(12.05,D1+3.6),(28,D1+3.9),(36.5,D1+3),(37,47),(35.2,44),(35,20.9)]]
+    BED=[[(24.1,-12.6),(24.1,-8.0),(27.2,-8.0),(W,-4.7),(W,20.3),(35.5,20.3),(36,14),(37.6,6),(38.3,-1),(37.4,-7.5),(34,-11.3),(29,-12.6)],[(W+.05,20.9),(W+.05,D1+.1),(12.05,D1+.1),(12.05,D1+3.6),(28,D1+3.9),(36.5,D1+3),(37,47),(35.2,44),(35,20.9)]]
     def bend(L):
         for _ in range(2):L=[L[0]]+[p for a,b in zip(L,L[1:]) for p in((a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25),(a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75))]+[L[-1]]
         return L
-    E0=bend(BED[0][7:]+BED[0][:1]);E1=bend(BED[1][3:7]);BED=[BED[0][1:7]+E0,BED[1][:3]+E1+BED[1][7:]]
-    for Q in(E0,E1):pipe('black',[(*p,-.03) for p in Q],.1,8)
+    E0=bend(BED[0][5:]+BED[0][:1]);E1=bend(BED[1][3:7]);BED=[BED[0][1:5]+E0,BED[1][:3]+E1+BED[1][7:]]
+    for Q in(E0,E1):
+        # a strip of black edging stood on its side: it hides where the gravel ends
+        pipe('black',[(*p,-.07) for p in Q],.045,6)
+        for a,b in zip(Q,Q[1:]):
+            d=Vector((b[0]-a[0],b[1]-a[1])).normalized();n=Vector((d.y,-d.x))*.05;c=[sum(x)/len(Q) for x in zip(*Q)]
+            if n.dot(Vector((a[0]-c[0],a[1]-c[1])))<0:n=-n
+            quad('black',(a[0]+n.x,a[1]+n.y,-.9),(b[0]+n.x,b[1]+n.y,-.9),(b[0]+n.x,b[1]+n.y,-.05),(a[0]+n.x,a[1]+n.y,-.05))
     for k,P in enumerate(BED):
         poly('stones',P,-.3,-.06)
         R=random.Random(k+3)
@@ -576,14 +582,14 @@ def yard():
             c+=1;rock('peb%d'%R.choice((1,1,2,3)),x,y,-.05,R.uniform(.07,.2),R.random()*99,.6,1)
     # cobbles across the bed where the downspout runs out, and by the big stone
     R=random.Random(44)
-    for cx,cy,w,d,n in((33.3,13.9,2.3,1.5,46),(33.9,.9,2.2,1.3,24)):
+    for cx,cy,w,d,n in((33.2,13.9,2.2,1.5,46),(32.9,-4.6,2.0,2.0,62)):
         G=[]
         for _ in range(900):
             if len(G)>=n:break
             x,y,q=cx+R.uniform(-w,w),cy+R.uniform(-d,d),R.uniform(.26,.46)
             if all((x-a)**2+(y-b)**2>((q+c)*.78)**2 for a,b,c in G):G.append((x,y,q));rock(R.choice(('boul','cob1','cob1','cob2','cob2')),x,y,-.02,q,R.random()*90,.72,2)
     pipe('gutter',[(W+.25,16.3,1.0),(W+.35,16.0,.55),(W+.9,15.2,.42),(35.2,13.7,.3)],.15,4)
-    for x,y,r,s in((34.2,-4.6,1.55,1),(33.5,D1+1.6,1.7,9),(30.4,D1+2.1,.6,10),(29,D1+2.3,.5,11),(14.5,D1+1.9,1.15,12),(34.8,D1+.2,.5,13)):rock('boul',x,y,-.1,r,s*7.7,.62,3);block(x-r*.8,x+r*.8,y-r*.7,y+r*.7) if r>1 else None
+    for x,y,r,s in((32.4,-9.0,1.45,1),(33.5,D1+1.6,1.7,9),(30.4,D1+2.1,.6,10),(29,D1+2.3,.5,11),(14.5,D1+1.9,1.15,12),(34.8,D1+.2,.5,13)):rock('boul',x,y,-.1,r,s*7.7,.62,3);block(x-r*.8,x+r*.8,y-r*.7,y+r*.7) if r>1 else None
     where.pop()
 fence=[]
 def inside(x,y,P):
