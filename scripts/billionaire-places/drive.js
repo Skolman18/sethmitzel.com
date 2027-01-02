@@ -32,7 +32,7 @@ export function makeDrive(W,root,look){
  const touch=(x,z,a,cars,list,K=D)=>{const s=Math.sin(a),c=Math.cos(a);let n=0;for(const[w,l]of RIM(K)){const X=x+c*w+s*l,Z=z-s*w+c*l;if(W.solid(X,Z)||cars&&inCar(X,Z)){n++;list&&list.push([w,l])}}return n};
  const G=(x,z,y)=>{const h=W.at(x,z,y);return h===undefined?look(x,z,y):h},high=(x,z,y)=>G(x,z,y)??y;
  // a car gets its own body the first time it is driven or hit
- const wake=e=>{if(e.v)return e.v;all();if(!e.own){lift(root,e.x,e.z)}e.v=X9.make(e.n,e.col);Object.assign(e,{vx:0,vz:0,w:0,tilt:0,bank:0});root.add(e.v.g);X9.pose(e.v,e);return e.v};
+ const wake=e=>{if(e.v)return e.v;all();if(!e.own){e.stow?e.stow():lift(root,e.x,e.z)}e.v=X9.make(e.n,e.col);Object.assign(e,{vx:0,vz:0,w:0,tilt:0,bank:0});root.add(e.v.g);X9.pose(e.v,e);return e.v};
  const go=(x,y,z,a)=>{p.set(x,y,z);gy=y;yaw=a;v=st=held=sx=sz=sw=0;me.tilt=me.bank=me.lean=0;me.spring=springs();street0=true;has=true;gone=0;ox=x;oz=z;grace=true;me.v.g.visible=true};
  const leave=()=>{if(!has)return;Object.assign(me,{x:p.x,y:p.y+.07,z:p.z,yaw,vx:sx-Math.sin(yaw)*v,vz:sz-Math.cos(yaw)*v,w:sw});if(Math.hypot(me.vx,me.vz)>.3)roll.add(me);bin(me);has=false;v=0;me.v.U.brake.value=0;me.v.U.drv.value=0;window.SHADE&&SHADE()};
  const take=e=>{if(!X9)return false;leave();all();TF&&TF.free(e);e.halt=0;if(e.b)unbin(e);roll.delete(e);wake(e);me=e;D=e.k;const h=W.at(e.x,e.z,e.y);go(e.x,h??e.y-.07,e.z,e.yaw);me.tilt=e.tilt||0;draw(0);window.SHADE&&SHADE();return true};

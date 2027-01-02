@@ -162,6 +162,7 @@ export function setupHud(){
   if(W.boat)for(const e of W.boat.list){if(e.rig&&W.boat.has&&e.rig===W.boat.rig)continue;const K=W.boat.size(e),X=p.x-e.x,Z=p.z-e.z;if(Math.hypot(X,Z)-K.l*.55>6||Math.abs((e.y||0)-p.y)>3)continue;
    // where he would step aboard: the point of the hull nearest to him
    add(e,...kb,'Drive '+W.boat.say(e),()=>{const c=Math.cos(e.yaw),s=Math.sin(e.yaw),x=W.pos.x-e.x,z=W.pos.z-e.z,a=Math.max(-K.w*.35,Math.min(K.w*.35,x*c-z*s)),b=Math.max(-K.l*.35,Math.min(K.l*.35,x*s+z*c));const q=[e.x+c*a+s*b,(e.y||0)+.95,e.z-s*a+c*b];return inView(...q)?q:[e.x,(e.y||0)+1.2,e.z]},()=>W.board(e),{stop:1.6})}
+  for(const d of window.HOUSE?.reach?.(p)||[])add(d.id,'E','',d.words,()=>d.at,d.run,{stop:1.5});
   const b=W.hero?.away;if(b&&W.hero.packNear&&!$('wpack').hidden)add('pack',...keys('G'),'Pick up backpack',()=>[b.x,b.y+.35,b.z],()=>$('wpack').click());
   const F=W.fish,has=a=>document.querySelector('#wfbtn [data-a='+a+']');
   if(has('pole')&&room){const[x,z]=W.hero.world(room.r,-9.2,-6.8);add('poles','P','','Pick up a pole',()=>[x,p.y+1.3,z],()=>F.act('pole'))}
@@ -182,7 +183,7 @@ export function setupHud(){
   const store=$('bay-store'),waiter=$('waiter'),sit=$('sit');
   if(W.driving){const b=W.ride===W.boat?$('wboat'):$('wcar');if(!was)rode=performance.now();was=true;
    if(up(waiter))asked='waiter';
-   if(performance.now()-rode<6000||Math.abs(W.ride.v||0)<1)A.push(['E',this_(text(b)),()=>b.click()]);return A}was=false;
+   if(performance.now()-rode<6000||Math.abs(W.ride.v||0)<1)A.push(['E',this_(text(b)),()=>b.click()]);const g=b===$('wcar')&&window.HOUSE?.reach?.(W.pos,13).find(d=>d.n[0]==='g');if(g)A.push(['R',g.words,g.run]);return A}was=false;
   if(up($('use-item'))){A.push(['R',text($('use-item')),()=>$('use-item').click()],['X','Put away',()=>$('stow-item').click()])}
   if(body.classList.contains('seated')){A.push(['E',$('bay-game-panel')&&!$('bay-game-panel').hidden?'Leave':'Stand up',()=>sit.click()]);const m=$('table-menu');if(up(m)&&!up($('use-item')))A.push(['R',text(m),()=>m.click()]);return A}
   if(up(store)&&asked!=='store'){if(spot?.first||/CHECKOUT/.test(text(store)))A.push(['Tab',spot?.first?'See all':'Counter',()=>asked='store'])}
@@ -205,7 +206,7 @@ export function setupHud(){
  const follow=()=>{if(!spot||!body.classList.contains('walking'))return;const a=spot.at();if(!inView(...a)||isOpen())return at.classList.add('off');
   const w=at.offsetWidth,h=at.offsetHeight,X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight,x=X+12+w<innerWidth-8?X+12:Math.max(8,X-12-w);
   at.style.transform='translate('+Math.round(x)+'px,'+Math.round(Y-h/2)+'px)';at.classList.remove('off')};
- (function every(){requestAnimationFrame(every);follow()})();
+ (function every(){requestAnimationFrame(every);follow();window.HOUSE?.mark?.(spot?.id)})();
  // act on exactly what the line names. If he has turned since it was drawn, nothing happens except that the line catches up
  const fire=key=>{if(spot&&(key===spot.key||key===spot.alt)){const old=spot,now=choose();if(!now){show(null);return key!=='E'}if(now.id!==old.id){show(now);return true}now.run();setTimeout(look,30);return true}
   const a=list.find(a=>a[0]===key);if(!a)return false;a[2]();setTimeout(look,30);return true};
