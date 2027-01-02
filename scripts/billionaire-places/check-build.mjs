@@ -34,12 +34,13 @@ const old = (file) => {
 const page = readFileSync(path.join(live, "index.html"), "utf8");
 const lod = readFileSync(path.join(src, "lod.js"), "utf8");
 
-for (const [from, to, number, where] of [
+for (const [from, to, number, where, format = "iife"] of [
   ["main.js", "bay2.js", /bay2\.js\?v=(\d+)/, ["billionaire-list/bay2/index.html", page]],
+  ["../../bay-city/city.js", "city/city.js", /city\.js\?v=(\d+)/, ["scripts/billionaire-places/bay2/main.js", readFileSync(path.join(src, "main.js"), "utf8")], "esm"],
   ["worker.js", "work.js", /work\.js\?v=(\d+)/, ["scripts/billionaire-places/bay2/lod.js", lod]],
 ]) {
   const r = await esbuild.build({
-    entryPoints: [path.join(src, from)], bundle: true, minify: true, format: "iife", write: false, logLevel: "error",
+    entryPoints: [path.join(src, from)], bundle: true, minify: true, format, write: false, logLevel: "error",
     loader: { ".json": "json" }, nodePaths: [path.join(tools, "node_modules")], outfile: path.join(live, to),
   });
   const made = Buffer.from(r.outputFiles[0].contents);
@@ -60,4 +61,4 @@ if (problems.length) {
   // A build has still been written; the check that runs before a merge is what fails.
   if (!write) process.exit(1);
 }
-console.log(write ? "✓ Built bay2.js and work.js" : "✓ Sibley Bay's live files match their source");
+console.log(write ? "✓ Built bay2.js, work.js and city.js" : "✓ Sibley Bay's live files match their source");
