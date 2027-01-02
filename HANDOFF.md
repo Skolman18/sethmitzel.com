@@ -6,7 +6,14 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-080 Sibley Bay: front yard and porch from real scans
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-080`
+- Files: `scripts/bay-home/**`, `scripts/bay-glenwood/build.js`, `scripts/billionaire-places/bay2/look/look.js`, `scripts/billionaire-places/bay2/meadows.js`, `billionaire-list/bay2/real/home/**`, `billionaire-list/bay2/real/LICENSES.md`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/index.html`
+- Checks: d6ca2e7f8e5c · 2027-01-02T12:33Z · file check passed (20 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
 
 ## Next actionable task
 

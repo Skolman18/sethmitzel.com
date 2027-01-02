@@ -79,7 +79,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-080](.tasks/T-080.md) | Sibley Bay: front yard and porch from real scans | advanced | d6ca2e7f8e5c · 2027-01-02T12:33Z · file check passed (20 files), sibley bay build passed |
 
 ## Ready
 
