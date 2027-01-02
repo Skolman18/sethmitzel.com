@@ -70,6 +70,7 @@
 | [T-070](.tasks/T-070.md) | Sibley Bay: team deathmatch with friends | advanced | bd4a934cc63b · 2027-01-02T00:59Z · file check passed (14 files), sibley bay build passed |
 | [T-071](.tasks/T-071.md) | Sibley Bay: loading screens from the game | intermediate | 2b82a6815bb3 · 2027-01-02T01:27Z · file check passed (15 files), sibley bay build passed |
 | [T-072](.tasks/T-072.md) | Sibley Bay: see the body under the water | intermediate | e325f6e2e482 · 2027-01-02T01:42Z · file check passed (9 files), sibley bay build passed |
+| [T-073](.tasks/T-073.md) | Sibley Bay: loading pictures in 4K | routine | 5d2af0feacbe · 2027-01-02T04:41Z · file check passed (17 files), sibley bay build passed |
 
 ## In progress
 
