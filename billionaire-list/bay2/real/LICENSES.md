@@ -86,3 +86,8 @@ Five pictures taken in the game itself for the loading screen, with Google's sce
 
 ### Corner twin home (`home.bin`)
 Modelled for this map in Blender by `scripts/bay-home/blender/`, lit by `bake.c` there. No outside models or pictures. Ours.
+
+### Front yard of the corner twin home (`home/`, T-080)
+Scans from Poly Haven (polyhaven.com), all CC0 1.0 public domain, made smaller and recolored by `scripts/bay-home/blender/scans.py`.
+- Models: [Namaqualand Boulder 03](https://polyhaven.com/a/namaqualand_boulder_03) (`big_*`), [Namaqualand Boulder 05](https://polyhaven.com/a/namaqualand_boulder_05) (`cob_*`), [Namaqualand Stones 01](https://polyhaven.com/a/namaqualand_stones_01) (`peb_*`)
+- Surfaces (`scan_*`, top to bottom): [Ganges River Pebbles](https://polyhaven.com/a/ganges_river_pebbles), [Brushed Concrete 03](https://polyhaven.com/a/brushed_concrete_03), [Rock Boulder Dry](https://polyhaven.com/a/rock_boulder_dry), [Clean Asphalt](https://polyhaven.com/a/clean_asphalt)

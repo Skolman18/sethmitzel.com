@@ -8,7 +8,7 @@ export function gates(){
  const take=({k,L,p,no,l,c,m,ix,ft})=>{let a=0,b=0;for(const[,name,nv,ni]of L){const door=k==='out|'&&(name==='gdoor'||name==='gline'),rib=k==='in|'&&name==='zinc';
    if(door||rib)for(let i=b;i<b+ni;i+=3){const t=[ix[i],ix[i+1],ix[i+2]],P=t.map(q=>[p[q*4+2]*ft,p[q*4]*ft,p[q*4+1]*ft]),d=D.find(d=>P.every(q=>q[0]>d.u0-.03&&q[0]<d.u1+.03&&q[1]>d.v-.1&&q[1]<d.v+.2));
      if(!d||rib&&!P.every(q=>q[1]>d.v+.1&&Math.abs((q[2]-1.54+.8)%1.6-.8)<.06))continue;
-     const V=t.map((q,j)=>[...P[j],no[q*4+2]/127,no[q*4]/127,no[q*4+1]/127,l[q*2]/255,l[q*2+1]/255,...[0,1,2,3].map(z=>c[q*4+z]/255),...[0,1,2,3].map(z=>m[q*4+z]/255)]);ix[i+1]=ix[i+2]=ix[i];
+     const V=t.map((q,j)=>[...P[j],no[q*4+2]/127,no[q*4]/127,no[q*4+1]/127,door?.72:l[q*2]/255,door?0:l[q*2+1]/255,/* the groove round each panel sits in its own shade */...[0,1,2,3].map(z=>c[q*4+z]/255*(name==='gdoor'&&z<3&&P[j][1]>d.v+.01&&P[j][1]<d.v+.06?.38:1)),...[0,1,2,3].map(z=>m[q*4+z]/255)]);ix[i+1]=ix[i+2]=ix[i];
      // tall pieces are cut up, so they can bend
      const cut=(A,B,C)=>{const E=[[A,B,C],[B,C,A],[C,A,B]].sort((x,y)=>Math.abs(y[0][2]-y[1][2])-Math.abs(x[0][2]-x[1][2]))[0];if(Math.abs(E[0][2]-E[1][2])<.5)return d.V.push(A,B,C);const M=E[0].map((x,i)=>(x+E[1][i])/2);cut(E[0],M,E[2]);cut(M,E[1],E[2])};cut(...V)}
    a+=nv;b+=ni}};
