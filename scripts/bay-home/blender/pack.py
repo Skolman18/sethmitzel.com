@@ -3,8 +3,9 @@ File: length of the header, header (json), then per piece: places (int16, steps 
 import sys,json,struct,subprocess,numpy as np
 Z=np.load(sys.argv[1]);J=json.load(open(sys.argv[1]+'.json'));C=json.load(open('../mats.json'));NM=J['mats'];parts=[k[:-2] for k in Z.files if k.endswith('_p')]
 lum=lambda h:float(np.dot([((int(h[i:i+2],16)/255+.055)/1.055)**2.4 for i in(1,3,5)],(.2126,.7152,.0722)))
-al=np.array([-1 if n in('glass','pane') else min(.86,lum(C[n][0])) for n in NM],'f4')
-P=np.concatenate([Z[p+'_p'] for p in parts]);A=np.concatenate([al[Z[p+'_m']] for p in parts])
+al=np.array([-1 if n in('glass','pane','tube','glass2') else min(.86,lum(C[n][0])) for n in NM],'f4')
+solidp=parts
+P=np.concatenate([Z[p+'_p'] for p in solidp]);A=np.concatenate([al[Z[p+'_m']] for p in solidp])
 g=12.;G=np.array([[[-40,-40,-.1],[40,-40,-.1],[40,60,-.1]],[[-40,-40,-.1],[40,60,-.1],[-40,60,-.1]]],'f4');P=np.concatenate([P,G]);A=np.concatenate([A,np.array([.25,.25],'f4')])
 L=np.array(J['lamps'],'f4');lit={}
 def light(S,rays):
@@ -18,9 +19,16 @@ for p in parts:
     Q+=[np.concatenate([c+g*.006,g],1),np.concatenate([c-g*.006,-g],1)]+[np.concatenate([q[:,i]*.72+c*.28+g*.006,g],1) for i in range(3)]
 R1=light(np.concatenate(Q),8);o=0
 for p in parts:
-    n=len(Z[p+'_p']);a=R1[o:o+5*n].reshape(5,n,3);o+=5*n;s=a[:,:,:2].sum(2)*(a[:,:,2]<.6);front=s[[0,2,3,4]].max(0);turn=(front<1e-3)&(s[1]>.004);keep=(front>=1e-3)|turn
+    n=len(Z[p+'_p']);a=R1[o:o+5*n].reshape(5,n,3);o+=5*n;s=a[:,:,:2].sum(2)*(a[:,:,2]<.6);front=s[[0,2,3,4]].max(0);turn=(front<1e-3)&(s[1]>.004)&~np.isin(Z[p+'_m'],[NM.index(x) for x in('sage','onyx','navy','shaked') if x in NM]);keep=(front>=1e-3)|turn
+    # a big triangle can peek out in just one spot, so the big dark ones are looked at all over
+    q=Z[p+'_p'];g=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);ar=np.linalg.norm(g,axis=1)/2;c=np.flatnonzero(~keep&(ar>.008))
+    if len(c):
+        g=g[c]/(ar[c][:,None]*2);g*=np.where((Z[p+'_n'][c].mean(1)*g).sum(1,keepdims=True)<0,-1,1);W_=np.array([(i/8,j/8,1-(i+j)/8) for i in range(9) for j in range(9-i)]);W_=W_*.94+.02
+        pt=np.einsum('wk,ckx->cwx',W_,q[c])+g[:,None]*.005;r=light(np.concatenate([pt.reshape(-1,3),np.repeat(g,len(W_),0)],1),4).reshape(len(c),-1,3);l_=r[:,:,:2].sum(2)*(r[:,:,2]<.6);k_=(l_>2e-3).any(1);keep[c[k_]]=True;w_=l_>2e-3
+        a[0,c,:2]=np.where(k_[:,None],(r[:,:,:2]*w_[:,:,None]).sum(1)/np.maximum(w_.sum(1),1)[:,None],a[0,c,:2]);s[0]=a[0,:,:2].sum(1);print('  peeking out',int(k_.sum()),'of',len(c))
     # floors, walls and ceilings keep one more row all round, so no sliver is missing along a baseboard
-    wide=np.isin(Z[p+'_m'],[NM.index(x) for x in('wall','ceil','carpet','plank','tile','gwall','gceil','conc','navy','walk','stones','lap') if x in NM]);_,iv=np.unique(np.round(Z[p+'_p'].reshape(-1,3)*1000).astype('i4'),axis=0,return_inverse=True);iv=iv.reshape(-1,3);on=np.zeros(iv.max()+1,bool);on[iv[keep&wide].ravel()]=True;keep=keep|(wide&on[iv].any(1))
+    wide=np.isin(Z[p+'_m'],[NM.index(x) for x in('wall','ceil','carpet','plank','tile','gwall','gceil','conc','navy','walk','stones','lap','sage','onyx','gfloor','pebv') if x in NM]);_,iv=np.unique(np.round(Z[p+'_p'].reshape(-1,3)*1000).astype('i4'),axis=0,return_inverse=True);iv=iv.reshape(-1,3);on=np.zeros(iv.max()+1,bool);on[iv[keep&wide].ravel()]=True;keep=keep|(wide&on[iv].any(1))
+    keep|=np.isin(Z[p+'_m'],[NM.index(x) for x in('sage','onyx','navy','shaked') if x in NM]) # a coat of paint stays whole
     q,nn=Z[p+'_p'].copy(),Z[p+'_n'].copy();q[turn]=q[turn][:,::-1];nn[turn]=-nn[turn][:,::-1];mid=a[0,:,:2].copy();w=s[[0,2,3,4]]>1e-3;mid=np.where(turn[:,None],a[1,:,:2],(a[[0,2,3,4]][:,:,:2]*w[:,:,None]).sum(0)/np.maximum(w.sum(0),1)[:,None])
     lit[p]=(q[keep],nn[keep],Z[p+'_m'][keep],mid[keep]);print(p,n,'kept',int(keep.sum()),'turned',int(turn.sum()),flush=True)
 def join():
@@ -35,7 +43,7 @@ def join():
             out.append([p,NM[k],np.round(u[:,:3]*.8).astype('i2'),np.clip(np.round(N*127),-127,127).astype('i1'),inv.astype('u4'),mid[t]]);S.append(np.concatenate([x+N*.009,N],1).astype('f4'))
     return out,np.concatenate(S)
 out,S=join();print(len(S),'corners to light',flush=True);O=light(S,sys.argv[2]);o=0;bad=O[:,2]>.3;bad|=O[:,:2].sum(1)<1e-4;O=O[:,:2].copy();print('inside something',int(bad.sum()))
-SM={'wall','ceil','gwall','gceil','carpet','plank','conc','navy','under','walk','tile'}
+SM={'wall','ceil','gwall','gceil','carpet','plank','conc','navy','under','walk','tile','sage','onyx','gfloor','pebv'}
 for p,n,v,N,ix,mid in out:
     c=len(v);l=O[o:o+c];b=bad[o:o+c];t=ix.reshape(-1,3);e=np.concatenate([t[:,[0,1]],t[:,[1,2]],t[:,[2,0]]]);e=np.concatenate([e,e[:,::-1]])
     # a corner that sits inside another piece takes its light from the corners beside it, or else from the middle of its triangles
@@ -43,11 +51,11 @@ for p,n,v,N,ix,mid in out:
         g=~b[e[:,1]];x=np.zeros((c,2));w=np.zeros(c);np.add.at(x,e[g,0],l[e[g,1]]);np.add.at(w,e[g,0],1);f=b&(w>0);l[f]=x[f]/w[f][:,None];b=b&~f
         if not b.any():break
     if b.any():x=np.zeros((c,2));w=np.zeros(c);np.add.at(x,t.ravel(),np.repeat(mid,3,0));np.add.at(w,t.ravel(),1);l[b]=x[b]/np.maximum(w[b],1)[:,None]
-    if n in SM or n in('curt','check','blind','sofa','shell','china'):
+    if n in SM or n in('curt','check','blind','white2','navyc','floral','tan','sheet','taupe','cream2','leather','plaid','shell','china'):
         for _ in range(2):x=l*2.;w=np.full(c,2.);np.add.at(x,e[:,0],l[e[:,1]]);np.add.at(w,e[:,0],1);l[:]=x/w[:,None]
     o+=c
 print('light',O.mean(0),O.max(0),np.percentile(O,[50,90,99],axis=0));MAX=(1.,6.)
-H={'step':.00125,'max':MAX,'mats':{n:C[n] for n in NM},'moving':J['moving'],'g':[]};B=[];at=0;o=0
+H={'step':.00125,'max':MAX,'mats':{n:C[n] for n in NM},'moving':J['moving'],'lamps':J['lamps'],'g':[]};B=[];at=0;o=0
 def put(a):
     global at
     b=a.tobytes();b+=b'\0'*(-len(b)%4);B.append(b);r=at;at+=len(b);return r

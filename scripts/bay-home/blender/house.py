@@ -4,7 +4,7 @@ from rooms import *
 house();where[:]=['in'];kitchen();dining();living();entry();baths();upstairs();garage();fittings();outside();yard()
 # the other half: the same outside, turned over, with its own front
 n=len(parts['out']);keep=parts['out'];parts['out']=[];back=solid[:];outside(False);other=parts['out'];solid[:]=back;parts['out']=keep;parts['twin']=other
-BIG={'wall','ceil','carpet','plank','navy','tile','gwall','conc','gceil','under','walk','stones','surround'}
+BIG={'wall','ceil','carpet','plank','navy','tile','gwall','conc','gceil','under','walk','stones','surround','sage','onyx','gfloor','pebv'}
 def flat(o,mirror=False):
     bm=bmesh.new();bm.from_mesh(o.data);names=[m.name for m in o.data.materials];big=any(x in BIG for x in names)
     bmesh.ops.triangulate(bm,faces=bm.faces[:])

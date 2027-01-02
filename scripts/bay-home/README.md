@@ -7,7 +7,7 @@ A home in South Meadows you can walk into: both floors, the stairs, the garage, 
 - `mats.json` color, roughness, glow and metal of each surface. `home.js` draws it. `where.js` floors, walls and camera.
 - `home.test.mjs` walks to every room from the front door.
 
-Build it again (needs Python 3.13 with `pip install bpy`, and gcc; about 17 minutes, nearly all of it light):
+Build it again (needs Python 3.13 with `pip install bpy`, and gcc; about 20 minutes, nearly all of it light):
 
     cd scripts/bay-home/blender
     gcc -O3 -march=native -fopenmp bake.c -lm -o /tmp/bake
@@ -16,3 +16,5 @@ Build it again (needs Python 3.13 with `pip install bpy`, and gcc; about 17 minu
 Then raise `home.bin?v=` in `home.js`. `look.py` makes a quick Blender picture from any spot.
 
 Rules: no house numbers, street addresses or names, and no reference photos in the repo.
+
+To save time: pack with 4 rays instead of 36 while checking (a few minutes), fix everything together, then pack once with 36. The light step (`bake.c`) needs only gcc, so it can run on any faster computer: give it `b.in`, take back `b.out`.
