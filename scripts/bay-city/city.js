@@ -166,19 +166,18 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   let state = "here", kids = null, folk = null;
   Object.defineProperty(a, "walk", { get() { folk ??= new Set(root.children.filter((c) => c !== g)); return W; } }); // everything here before the player is the bay
   const all = { traverse: (f) => { for (const k of kids) k.traverse(f); } };
-  const P = parker(all, { slice: 6e6, rest: frame, skip: () => {
+  const P = parker(all, { slice: 6e6, rest: frame, pictures: true, skip: () => {
     const S = new Set(), add = (o) => { if (!o.geometry) return; const q = o.geometry; S.add(q); for (const k in q.attributes) S.add(q.attributes[k]); if (q.index) S.add(q.index); for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture) S.add(m[k]); };
     let s = root; while (s.parent) s = s.parent; s.traverse(add); return S;
   } });
-  // Puts shapes and pictures on the graphics chip a few megabytes at a time, drawn into a picture of four dots nobody sees
+  // Puts shapes on the graphics chip a few megabytes at a time, drawn into a picture of four dots nobody sees
   const warm = async () => {
-    const rt = new T.WebGLRenderTarget(4, 4), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), L = [], tex = new Set(), seen = new Set();
+    const rt = new T.WebGLRenderTarget(4, 4), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), L = [], seen = new Set();
     cam.layers.enableAll(); sc.matrixWorldAutoUpdate = false; sc.overrideMaterial = new T.MeshBasicMaterial();
     const each = []; all.traverse((o) => each.push(o)); await frame(); let t1 = performance.now();
     for (const o of each) { if (performance.now() - t1 > 4) { await frame(); t1 = performance.now(); } consider(o); }
     function consider(o) {
       if (!o.isMesh || !o.geometry?.attributes.position) return;
-      for (const m of [].concat(o.material)) for (const k in m) if (m[k]?.isTexture && !m[k].isRenderTargetTexture && m[k].image && m[k].image.complete !== false) tex.add(m[k]);
       if (!o.visible || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || seen.has(o.geometry) && !o.isInstancedMesh) return;
       let n = o.isInstancedMesh ? o.instanceMatrix.array.byteLength : 0;
       if (!seen.has(o.geometry)) { seen.add(o.geometry); for (const k in o.geometry.attributes) n += (o.geometry.attributes[k].data ?? o.geometry.attributes[k]).array.byteLength; n += o.geometry.index?.array.byteLength ?? 0; }
@@ -194,12 +193,11 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
       B.forEach((o, k) => { [o.frustumCulled, o.children] = was[k]; }); sc.children = [];
       log.turn = Math.max(log.turn ?? 0, performance.now() - t); await frame();
     }
-    let n = 0; for (const t of tex) { renderer.initTexture(t); n += t.image.width * t.image.height * 4; if (n > 8e6) { n = 0; await frame(); } }
     rt.dispose(); sc.overrideMaterial.dispose();
   };
   let job = null, wish = true;
   const leave = async () => {
-    const t = performance.now(); state = "leaving"; WLK.boat?.grid;
+    const t = performance.now(); state = "leaving";
     kids = root.children.filter((c) => folk.has(c)); root.children = root.children.filter((c) => !folk.has(c)); stand.visible = true; window.SHADE?.();
     await frame(); const n = await P.away(); state = n ? "away" : "here"; if (!n) show();
     log.trips.push({ left: Math.round(performance.now() - t), MB: Math.round(n / 1e6) });
@@ -211,10 +209,11 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   };
   const near0 = W.nearby; W.nearby = (p, v) => state === "here" ? near0(p, v) : window.LOOK?.foot(null);
   const step0 = a.step, pool = a.pool; a.pool = Object.create(pool, { frame: { value: (c, l) => { if (state === "here") pool.frame(c, l); } } });
-  const say = $("load"); let told = false, sheet0 = null;
+  const say = $("load"); let told = false, sheet0 = null, charted = false;
   a.step = (t, dt) => {
     if (state === "here") step0(t, dt);
     const w = window.WLK, c = window.CAM; if (!w || !c) return;
+    if (!charted) { charted = true; w.boat?.grid; } // the boat's chart of the bay takes most of a second, so it's made behind the loading screen
     const on = w.on, p = on ? here() : c.position; stream(p, dt);
     if (on) {
       if (!w.driving && known(p.x, p.z) && at0(p.x, p.z, p.y) == null) {
