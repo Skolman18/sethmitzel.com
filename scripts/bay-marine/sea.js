@@ -13,7 +13,7 @@ const U={seaMap:{value:map},seaBox:{value:new T.Vector4(0,0,1/CELL,0)},
  // the big waves of wake.mjs, and how hard the wind blows
  wakeMap:{value:null},wakeBox:{value:new T.Vector4(0,0,1/STEP,0)},windNow:{value:0},
  // the swimmer's own picture, for the water to show him through (sunken.js)
- bodyMap:{value:null},bodyDep:{value:null},bodyP:{value:new T.Matrix4()},bodyNf:{value:new T.Vector2(.1,1e4)},bodyAt:{value:new T.Vector3()},bodyLit:{value:1}};
+ bodyMap:{value:null},bodyP:{value:new T.Matrix4()},bodyAt:{value:new T.Vector3()},bodyLit:{value:1}};
 export const sunken=U;
 const big=new Float32Array(M*M*4),bigMap=new T.DataTexture(big,M,M,T.RGBAFormat,T.FloatType);bigMap.minFilter=bigMap.magFilter=T.NearestFilter;bigMap.needsUpdate=true;U.wakeMap.value=bigMap;
 // foam, in blue
