@@ -8,18 +8,14 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ### T-076 Open-world Bismarck: gray mile at Southport and the river, behind ?city=1
 
-- Status: **paused** · level: advanced · owner: claude · branch: `task/T-076`
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-076`
 - Files: `scripts/bay-city/**`, `billionaire-list/bay2/city/**`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/check-build.mjs`
 - Checks: 36eabde7b23f · 2027-01-02T11:23Z · file check passed (173 files), sibley bay build passed
 - Review: none
 
-**Last entry: 2027-01-02T11:27Z · claude · paused**
+**Last entry: 2027-01-02T18:37Z · claude · active**
 
-- Done: Gray mile at Southport, the river from the footbridge, streaming, and the bay leaving and returning, all behind ?city=1. 151 game tests pass, every list of bay shapes came back identical. Mac, High: car 5.5 ms typical and 8.7 slowest 5 percent, boat 6.4 and 9.2, page memory about 1.75 GB at the bay and 0.95 GB at Southport
-- Still open: Freezes over 50 ms. Memory clean-ups stopped the picture 2 to 17 s on the way back, measured in a hidden browser pane. The live game does it too, 0.6 and 2.5 s there. Measure with the page in front. One page crash on a return while two test scripts overlapped, not seen in two clean round trips
-- Test results: 36eabde7b23f · 2027-01-02T11:23Z · file check passed (173 files), sibley bay build passed
-- Files changed: billionaire-list/bay2/bay2.js, billionaire-list/bay2/city/-10_-10.bin, billionaire-list/bay2/city/-10_-11.bin, billionaire-list/bay2/city/-10_-12.bin, billionaire-list/bay2/city/-10_-13.bin, billionaire-list/bay2/city/-10_-4.bin, billionaire-list/bay2/city/-10_-5.bin, billionaire-list/bay2/city/-10_-6.bin, billionaire-list/bay2/city/-10_-7.bin, billionaire-list/bay2/city/-10_-8.bin, billionaire-list/bay2/city/-10_-9.bin, billionaire-list/bay2/city/-11_-10.bin, billionaire-list/bay2/city/-11_-11.bin, billionaire-list/bay2/city/-11_-12.bin, billionaire-list/bay2/city/-11_-8.bin, billionaire-list/bay2/city/-11_-9.bin, billionaire-list/bay2/city/-1_-15.bin, billionaire-list/bay2/city/-1_-16.bin, billionaire-list/bay2/city/-1_-17.bin, billionaire-list/bay2/city/-1_-18.bin, billionaire-list/bay2/city/-1_-19.bin, billionaire-list/bay2/city/-1_-20.bin, billionaire-list/bay2/city/-1_-21.bin, billionaire-list/bay2/city/-1_0.bin, billionaire-list/bay2/city/-1_1.bin, billionaire-list/bay2/city/-1_2.bin, billionaire-list/bay2/city/-2_-14.bin, billionaire-list/bay2/city/-2_-15.bin, billionaire-list/bay2/city/-2_-16.bin, billionaire-list/bay2/city/-2_-17.bin, billionaire-list/bay2/city/-2_-18.bin, billionaire-list/bay2/city/-2_-19.bin, billionaire-list/bay2/city/-2_-20.bin, billionaire-list/bay2/city/-2_-21.bin, billionaire-list/bay2/city/-2_0.bin, billionaire-list/bay2/city/-2_1.bin, billionaire-list/bay2/city/-2_2.bin, billionaire-list/bay2/city/-3_-1.bin, billionaire-list/bay2/city/-3_-14.bin, billionaire-list/bay2/city/-3_-15.bin and 133 more
-- Next step: Seth drives it and decides. Then measure the return with the page visible
+Picked up from claude.
 
 ## Next actionable task
 
