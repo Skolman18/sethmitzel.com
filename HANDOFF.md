@@ -6,7 +6,20 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-076 Open-world Bismarck: gray mile at Southport and the river, behind ?city=1
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-076`
+- Files: `scripts/bay-city/**`, `billionaire-list/bay2/city/**`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/cfg.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/billionaire-places/boat.js`, `scripts/billionaire-places/check-build.mjs`
+- Checks: 36eabde7b23f · 2027-01-02T11:23Z · file check passed (173 files), sibley bay build passed
+- Review: none
+
+**Last entry: 2027-01-02T08:39Z · claude · blocked**
+
+- Done: Bay unload and return, and square loading, as tested modules in scripts/bay-city. Not wired to the game.
+- Still open: Ground, streets, shoreline, boxes, river, the ?city=1 switch, measurements
+- Test results: c33a523d3e9f · 2027-01-02T08:39Z · file check passed (4 files)
+- Files changed: scripts/bay-city/README.md, scripts/bay-city/park.mjs, scripts/bay-city/park.test.mjs, scripts/bay-city/squares.mjs
+- Next step: Needs access to the USGS, ND GIS and OpenStreetMap sites, then build the gray mile
 
 ## Next actionable task
 
@@ -14,7 +27,7 @@ Nothing is in progress on this branch.
 
 ## Waiting on someone
 
-- T-076 Open-world Bismarck: gray mile at Southport and the river, behind ?city=1: see `.tasks/T-076.md`
+Nothing.
 
 ## Recently completed
 
