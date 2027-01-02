@@ -15,9 +15,15 @@ def faucet(u,v,h,d=(0,1),r=.05,H=1.25,R=.32,m='nickel'):
     P=[(u,v,h),(u,v,h+H-R)]+[(u+d[0]*R*(1-math.cos(a)),v+d[1]*R*(1-math.cos(a)),h+H-R+R*math.sin(a)) for a in[pi*i/10 for i in range(1,11)]];P.append((P[-1][0],P[-1][1],P[-1][2]-.22));pipe(m,P,r,12);cyl(m,u,v,h,h+.06,.12,n=20)
     pipe(m,[(u+d[1]*.05,v+d[0]*.05,h+.3),(u+d[1]*.3,v+d[0]*.3,h+.42)],.025,8)
 def toilet(u,v,h,yaw):
-    M=turn(u,v,yaw,0) # tank back against v, facing +v
-    box('china',u-.72,u+.72,v+.03,v+.68,h+1.25,h+2.45,.03,M=M);box('china',u-.76,u+.76,v+.01,v+.72,h+2.45,h+2.56,.015,M=M);pipe('nickel',[(u-.55,v+.68,h+2.2),(u-.55,v+.74,h+2.2),(u-.3,v+.74,h+2.17)],.025,8,M)
-    lathe('china',u,v+1.35,[(.42,h),(.44,h+.1),(.36,h+.5),(.4,h+.85),(.6,h+1.2),(.62,h+1.3)],36,M,1,1.35);lathe('china',u,v+1.4,[(.5,h+1.3),(.66,h+1.31),(.67,h+1.37),(.6,h+1.42),(0.01,h+1.43)],36,M,1,1.3);box('china',u-.35,u+.35,v+.1,v+.9,h+.1,h+1.3,.06,M=M)
+    with smaller(.86,u,v,h):
+        M=turn(u,v,yaw,0) # tank back against v, facing +v
+        box('china',u-.72,u+.72,v+.03,v+.68,h+1.25,h+2.45,.03,M=M);box('china',u-.76,u+.76,v+.01,v+.72,h+2.45,h+2.56,.015,M=M);pipe('nickel',[(u-.55,v+.68,h+2.2),(u-.55,v+.74,h+2.2),(u-.3,v+.74,h+2.17)],.025,8,M)
+        lathe('china',u,v+1.35,[(.42,h),(.44,h+.1),(.36,h+.5),(.4,h+.85),(.6,h+1.2),(.62,h+1.3)],36,M,1,1.35);lathe('china',u,v+1.4,[(.5,h+1.3),(.66,h+1.31),(.67,h+1.37),(.6,h+1.42),(0.01,h+1.43)],36,M,1,1.3);box('china',u-.35,u+.35,v+.1,v+.9,h+.1,h+1.3,.06,M=M)
+def ring(m,u,v,r,h,w=.025,n=40):
+    """a thin circle drawn on something flat"""
+    bm=bmesh.new();R=[[bm.verts.new(((u+q*math.cos(i/n*2*pi))*F,(v+q*math.sin(i/n*2*pi))*F,h*F)) for i in range(n)] for q in(r,r+w)]
+    for i in range(n):bm.faces.new((R[0][i],R[1][i],R[1][(i+1)%n],R[0][(i+1)%n]))
+    return put(bm,m)
 def text(m,s,u,v,h,size,yaw=0,depth=.004):
     c=bpy.data.curves.new('t','FONT');c.body=s;c.size=size*F;c.extrude=depth*F;c.align_x='CENTER';c.align_y='CENTER';c.resolution_u=3;o=bpy.data.objects.new('t',c);bpy.context.scene.collection.objects.link(o)
     d=bpy.context.evaluated_depsgraph_get();me=bpy.data.meshes.new_from_object(o.evaluated_get(d));bpy.data.objects.remove(o);bm=bmesh.new();bm.from_mesh(me);bmesh.ops.transform(bm,matrix=Matrix.Translation((u*F,v*F,h*F))@Matrix.Rotation(math.radians(yaw),4,'Z'),verts=bm.verts);return put(bm,m)
@@ -50,7 +56,7 @@ def rug(u0,u1,v0,v1,h,base,line,seed=0):
                 x=u0+(u1-u0)*t/40;y=(v0 if s>0 else v1)+s*((x-u0)*1.35-i*k*1.35)
                 if v0+.07<y<v1-.07 and u0+.07<x<u1-.07:P.append((x,y))
             if len(P)>1:
-                a,b=P[0],P[-1];d=Vector((b[0]-a[0],b[1]-a[1]));d=d.normalized();q=Vector((-d.y,d.x))*c/2;quad(line,(a[0]-q.x,a[1]-q.y,h+.039),(b[0]-q.x,b[1]-q.y,h+.039),(b[0]+q.x,b[1]+q.y,h+.039),(a[0]+q.x,a[1]+q.y,h+.039))
+                a,b=P[0],P[-1];d=Vector((b[0]-a[0],b[1]-a[1]));d=d.normalized();q=Vector((-d.y,d.x))*c/2;quad(line,(a[0]-q.x,a[1]-q.y,h+.048),(b[0]-q.x,b[1]-q.y,h+.048),(b[0]+q.x,b[1]+q.y,h+.048),(a[0]+q.x,a[1]+q.y,h+.048))
 def barchair(u,v,h,yaw):
     """black bucket seat on a bent steel sled"""
     M=turn(u,v,yaw);bm=bmesh.new();n=16;G=[]
@@ -142,7 +148,7 @@ def kitchen():
     box('bsteel',10.02,12.98,f+2.37,f+2.58,h+1.25,h+2.31,.02);box('bsteel',10.02,12.98,f+2.37,f+2.58,h+.12,h+1.21,.02)
     for x in(11.36,11.64):pipe('steel',[(x,f+2.58,h+2.7),(x,f+2.72,h+2.75),(x,f+2.72,h+5.5),(x,f+2.58,h+5.55)],.035,8)
     for z in(2.15,1.05):pipe('steel',[(10.4,f+2.58,h+z),(10.4,f+2.72,h+z),(12.6,f+2.72,h+z),(12.6,f+2.58,h+z)],.035,8)
-    box('screen',10.35,11.05,f+2.575,f+2.59,h+3.6,h+4.9,.004);box('glassb',11.75,12.8,f+2.575,f+2.59,h+2.55,h+5.75,.004)
+    box('screen',10.35,11.05,f+2.57,f+2.6,h+3.6,h+4.9,.004);box('glassb',11.75,12.8,f+2.57,f+2.6,h+2.55,h+5.75,.004)
     # upper cabinets with crown. tops at 7 and a half feet
     U0,U1=h+4.5,h+7.35
     def crown(run,at,side,a,b):prof('cab',[(at+side*(-.02),U1),(at+side*.06,U1),(at+side*.22,U1+.26),(at+side*.22,U1+.33),(at+side*(-.02),U1+.33)],a,b,'x' if run=='u' else 'y')
@@ -177,20 +183,21 @@ def kitchen():
     box('bsteel',w0,w0+2.05,37.53,39.97,h+.1,h+2.95,.008);box('glassb',w0+.1,w0+2.1,37.5,40,h+2.95,h+3.03,.006);box('bsteel',w0+2.05,w0+2.15,37.55,39.95,h+.95,h+2.5,.01);box('glassb',w0+2.15,w0+2.17,37.85,39.65,h+1.15,h+2.15,.004);box('bsteel',w0+2.05,w0+2.15,37.55,39.95,h+.15,h+.88,.01);box('bsteel',w0+2.05,w0+2.2,37.55,39.95,h+2.55,h+2.95,.02)
     pipe('steel',[(w0+2.15,37.8,h+2.35),(w0+2.32,37.8,h+2.35),(w0+2.32,39.7,h+2.35),(w0+2.15,39.7,h+2.35)],.04,10)
     for y in(37.85,38.2,39.3,39.65):cyl('steel',y,h+2.75,w0+2.2,w0+2.32,.1,axis='x',n=18)
-    for a,b,r in((.65,38.1,.32),(.65,39.35,.27),(1.6,38.1,.27),(1.6,39.35,.38)):lathe('ring',w0+a,b,[(r,h+3.032),(r+.025,h+3.033)],40)
+    for a,b,r in((.65,38.1,.32),(.65,39.35,.27),(1.6,38.1,.27),(1.6,39.35,.38)):ring('ring',w0+a,b,r,h+3.046)
     # island: sink and dishwasher on the cooking side, seats on the other
-    a0,a1,b0,b1=6.0,13.4,38.0,41.2;box('cab',a0+.15,8.25,b0+.12,b0+2.15,h+.35,h+2.88);box('cab',11.05,a1-.15,b0+.12,b0+2.15,h+.35,h+2.88);box('cab',8.25,11.05,b0+.12,b0+2.15,h+.35,h+2.1);box('cab',8.25,11.05,b0+.12,b0+.25,h+2.1,h+2.88);box('cab',8.25,11.05,b0+2.02,b0+2.15,h+2.1,h+2.88);box('dark',a0+.3,a1-.3,b0+.4,b0+2.0,h,h+.35);block(a0,a1-.3,b0,b1-.7)
-    sx0,sx1,sy0,sy1=8.35,10.95,b0+.3,b0+1.95
-    for c in((a0,sx0,b0,b1),(sx1,a1,b0,b1),(sx0,sx1,b0,sy0),(sx0,sx1,sy1,b1)):box(G,*c,h+2.88,top)
-    box('sink',sx0-.06,sx1+.06,sy0-.06,sy0+.08,top,top+.03,.004);box('sink',sx0-.06,sx1+.06,sy1-.1,sy1+.06,top,top+.03,.004);box('sink',sx0-.06,sx0+.08,sy0,sy1,top,top+.03,.004);box('sink',sx1-.08,sx1+.06,sy0,sy1,top,top+.03,.004)
-    for c in((sx0,sx0+.05,sy0,sy1),(sx1-.05,sx1,sy0,sy1),(sx0,sx1,sy0,sy0+.05),(sx0,sx1,sy1-.05,sy1)):box('sink',*c,h+2.2,top)
-    box('sink',sx0,sx1,sy0,sy1,h+2.15,h+2.2);cyl('nickel',(sx0+sx1)/2,(sy0+sy1)/2,h+2.2,h+2.22,.16,n=24);faucet((sx0+sx1)/2,sy1+.12,top,(0,-1),.055,1.45,.36,'chrome')
-    for a,b,p in((8.2,9.65,'V'),(9.65,11.1,'v')):shaker('u',b0+.12,-1,a,b,h+.38,h+2.85,p)
-    box('bsteel',6.28,8.1,b0-.0,b0+.12,h+.4,h+2.85,.012);box('black',6.3,8.08,b0-.012,b0,h+2.55,h+2.83);pipe('bsteel',[(6.45,b0,h+2.42),(6.5,b0-.17,h+2.42),(7.88,b0-.17,h+2.42),(7.93,b0,h+2.42)],.05,10)
-    for z0,z1 in((2.25,2.85),(1.35,2.22),(.38,1.32)):strip('cab','u',b0+.05,b0+.12,11.14,13.2,h+z0,h+z1,.004);pipe('nickel',[(11.75,b0+.05,h+(z0+z1)/2),(11.75,b0-.09,h+(z0+z1)/2),(12.6,b0-.09,h+(z0+z1)/2),(12.6,b0+.05,h+(z0+z1)/2)],.03,4)
-    strip('trim','v',a1-.15,a1-.1,b0+.12,b0+2.15,h,h+.3,.004)
-    outlet('v',a1-.15,1,b0+1.1,h+2.2)
-    for u in(7.1,9.0,10.9,12.7):barchair(u,b1+.5,h,0)
+    with smaller(.88,9.3,39.5,h):
+        a0,a1,b0,b1=6.0,13.4,38.0,41.2;box('cab',a0+.15,8.25,b0+.12,b0+2.15,h+.35,h+2.88);box('cab',11.05,a1-.15,b0+.12,b0+2.15,h+.35,h+2.88);box('cab',8.25,11.05,b0+.12,b0+2.15,h+.35,h+2.1);box('cab',8.25,11.05,b0+.12,b0+.25,h+2.1,h+2.88);box('cab',8.25,11.05,b0+2.02,b0+2.15,h+2.1,h+2.88);box('dark',a0+.3,a1-.3,b0+.4,b0+2.0,h,h+.35);block(a0,a1-.3,b0,b1-.7)
+        sx0,sx1,sy0,sy1=8.35,10.95,b0+.3,b0+1.95
+        for c in((a0,sx0,b0,b1),(sx1,a1,b0,b1),(sx0,sx1,b0,sy0),(sx0,sx1,sy1,b1)):box(G,*c,h+2.88,top)
+        box('sink',sx0-.06,sx1+.06,sy0-.06,sy0+.08,top,top+.03,.004);box('sink',sx0-.06,sx1+.06,sy1-.1,sy1+.06,top,top+.03,.004);box('sink',sx0-.06,sx0+.08,sy0,sy1,top,top+.03,.004);box('sink',sx1-.08,sx1+.06,sy0,sy1,top,top+.03,.004)
+        for c in((sx0,sx0+.05,sy0,sy1),(sx1-.05,sx1,sy0,sy1),(sx0,sx1,sy0,sy0+.05),(sx0,sx1,sy1-.05,sy1)):box('sink',*c,h+2.2,top)
+        box('sink',sx0,sx1,sy0,sy1,h+2.15,h+2.2);cyl('nickel',(sx0+sx1)/2,(sy0+sy1)/2,h+2.2,h+2.22,.16,n=24);faucet((sx0+sx1)/2,sy1+.12,top,(0,-1),.055,1.45,.36,'chrome')
+        for a,b,p in((8.2,9.65,'V'),(9.65,11.1,'v')):shaker('u',b0+.12,-1,a,b,h+.38,h+2.85,p)
+        box('bsteel',6.28,8.1,b0-.0,b0+.12,h+.4,h+2.85,.012);box('black',6.3,8.08,b0-.012,b0,h+2.55,h+2.83);pipe('bsteel',[(6.45,b0,h+2.42),(6.5,b0-.17,h+2.42),(7.88,b0-.17,h+2.42),(7.93,b0,h+2.42)],.05,10)
+        for z0,z1 in((2.25,2.85),(1.35,2.22),(.38,1.32)):strip('cab','u',b0+.05,b0+.12,11.14,13.2,h+z0,h+z1,.004);pipe('nickel',[(11.75,b0+.05,h+(z0+z1)/2),(11.75,b0-.09,h+(z0+z1)/2),(12.6,b0-.09,h+(z0+z1)/2),(12.6,b0+.05,h+(z0+z1)/2)],.03,4)
+        strip('trim','v',a1-.15,a1-.1,b0+.12,b0+2.15,h,h+.3,.004)
+        outlet('v',a1-.15,1,b0+1.1,h+2.2)
+        for u in(7.1,9.0,10.9,12.7):barchair(u,b1+.5,h,0)
     for u in(7.9,11.5):
         cyl('chrome',u,39.6,C1-.07,C1,.2,n=28);pipe('chrome',[(u,39.6,C1),(u,39.6,h+6.5)],.012,6);cyl('chrome',u,39.6,h+6.42,h+6.5,.2,n=28)
         for a in range(3):
@@ -202,18 +209,20 @@ def kitchen():
     box('bsteel',7.2,8.5,32.5,33.4,top,top+.72,.03);box('dark',7.4,8.3,32.65,32.8,top+.715,top+.725);box('dark',7.4,8.3,33.05,33.2,top+.715,top+.725)
     # coffee maker by the range
     box('black',.55,1.35,40.6,41.35,top,top+.12,.02);box('black',.5,.85,40.6,41.35,top+.1,top+1.2,.02);box('black',.5,1.35,40.58,41.37,top+.95,top+1.3,.03);lathe('glassb',1.05,40.98,[(.24,top+.13),(.27,top+.3),(.26,top+.6),(.17,top+.72)],24);box('silver',1.35,1.365,40.75,41.2,top+1.02,top+1.2,.003)
-    lathe('soap',11.2,39.75,[(.11,top),(.11,top+.4),(.04,top+.48),(.03,top+.6)],18)
+    with smaller(.88,9.3,39.5,h):
+        lathe('soap',11.2,39.75,[(.11,top),(.11,top+.4),(.04,top+.48),(.03,top+.6)],18)
 def dining():
     h=F1;a0,a1,b0,b1=2.1,5.3,43.5,48.7;t=h+3.0
-    for i in range(5):box('walnut',a0+i*.64+.004,a0+(i+1)*.64-.004,b0+.5,b1-.5,t-.14,t,.006)
-    for y in(b0,b1-.5):box('walnut',a0,a1,y+.004,y+.496,t-.14,t,.006)
-    box('walnut',a0+.35,a1-.35,b0+.45,b1-.45,t-.5,t-.14,.006)
-    for y in(b0+1.0,b1-1.5):box('walnut',a0+.55,a0+.95,y,y+.5,h,t-.5,.01);box('walnut',a1-.95,a1-.55,y,y+.5,h,t-.5,.01);box('walnut',a0+.35,a1-.35,y-.06,y+.56,h,h+.28,.02)
-    box('walnut',a0+1.4,a1-1.4,b0+1.5,b1-1.5,h+.55,h+.85,.01);block(a0,a1,b0,b1)
-    for v,y in((44.9,0),(47.2,0)):pubchair(a1+.55,v,h,-90+y)
-    pubchair(3.6,b0-.75,h,180);pubchair(3.7,b1+.7,h,0)
-    lathe('wick',3.6,46.1,[(.38,t+.01),(.48,t+.45),(.5,t+.5),(.44,t+.5),(.36,t+.06)],26)
-    for i in range(9):rock('cone',3.6+.24*math.cos(i*2.3)*(i%3)/2,46.1+.24*math.sin(i*2.3)*(i%3)/2,t+.38,.12,i,.9,1)
+    with smaller(.84,2.7,47.0,h):
+        for i in range(5):box('walnut',a0+i*.64+.004,a0+(i+1)*.64-.004,b0+.5,b1-.5,t-.14,t,.006)
+        for y in(b0,b1-.5):box('walnut',a0,a1,y+.004,y+.496,t-.14,t,.006)
+        box('walnut',a0+.35,a1-.35,b0+.45,b1-.45,t-.5,t-.14,.006)
+        for y in(b0+1.0,b1-1.5):box('walnut',a0+.55,a0+.95,y,y+.5,h,t-.5,.01);box('walnut',a1-.95,a1-.55,y,y+.5,h,t-.5,.01);box('walnut',a0+.35,a1-.35,y-.06,y+.56,h,h+.28,.02)
+        box('walnut',a0+1.4,a1-1.4,b0+1.5,b1-1.5,h+.55,h+.85,.01);block(a0,a1,b0,b1)
+        for v,y in((44.9,0),(47.2,0)):pubchair(a1+.55,v,h,-90+y)
+        pubchair(3.6,b0-.75,h,180);pubchair(3.7,b1+.7,h,0)
+        lathe('wick',3.6,46.1,[(.38,t+.01),(.48,t+.45),(.5,t+.5),(.44,t+.5),(.36,t+.06)],26)
+        for i in range(9):rock('cone',3.6+.24*math.cos(i*2.3)*(i%3)/2,46.1+.24*math.sin(i*2.3)*(i%3)/2,t+.38,.12,i,.9,1)
     for a,b,z in((43.3,45.5,5.35),(45.9,47.9,4.95),(48.3,50.4,5.35)):
         box('shelf',.3,1.0,a,b,h+z,h+z+.13,.005)
         for y in(a+.35,b-.35):pipe('trim',[(.3,y,h+z-.42),(.33,y,h+z-.02),(.85,y,h+z-.02)],.025,6);pipe('trim',[(.32,y,h+z-.4),(.6,y,h+z-.2),(.8,y,h+z-.02)],.02,6)
@@ -231,35 +240,37 @@ def plant(u,v,h,r,n,sd=0):
 def living():
     h=F1;s=W-T;cv=43.9
     # carpet set into the plank floor, its near edge cut on a slant
-    poly('carpet',[(13.6,D1-T),(13.6,40.3),(18.2,36.9),(26.3,36.9),(26.3,37.4),(s,37.4),(s,D1-T)],h-.02,h+.045,.004)
+    poly('carpet',[(13.6,D1-T),(13.6,42.3),(17.6,39.7),(s,39.7),(s,D1-T)],h-.02,h+.045,.004)
     # the white panel, the floating shelf in three parts, and the television
     box('trim',s-.12,s,cv-3.2,cv+3.1,h+1.75,h+6.3,.006);a,b=cv-3.75,cv+3.55
     box('trim',s-1.3,s,a,b,h+2.02,h+2.1,.004);box('trim',s-1.3,s,a,b,h+1.28,h+1.36,.004);box('trim',s-.1,s,a,b,h+1.28,h+2.1)
     for y in(a,a+2.4,b-2.5,b-.08):box('trim',s-1.3,s,y,y+.08,h+1.28,h+2.1,.003)
-    block(s-1.3,s,a,b);box('black',s-.34,s-.14,cv-3.1,cv+3.1,h+2.75,h+6.25,.012);box('screen',s-.345,s-.335,cv-3.07,cv+3.07,h+2.79,h+6.21);box('black',s-.9,s-.55,cv-1.6,cv+1.6,h+2.1,h+2.3,.02);box('black',s-1.05,s-.35,cv-.7,cv+.6,h+1.37,h+1.6,.01)
+    block(s-1.3,s,a,b);box('black',s-.34,s-.14,cv-3.1,cv+3.1,h+2.75,h+6.25,.012);box('screen',s-.36,s-.335,cv-3.07,cv+3.07,h+2.79,h+6.21);box('black',s-.9,s-.55,cv-1.6,cv+1.6,h+2.1,h+2.3,.02);box('black',s-1.05,s-.35,cv-.7,cv+.6,h+1.37,h+1.6,.01)
     # taupe sectional: the long side toward the kitchen, the open end under the window, an ottoman in front
-    g='taupe'
-    def seat(u0,u1,v0,v1,back,sd):
-        a,b,c,d=u0+.02,u1-.02,v0+.02,v1-.02;soft(g,a,b,c,d,h+.3,h+1.05,.015,sd,None,5,.1)
-        if back=='u':soft(g,a+.85,b,c,d,h+1.0,h+1.68,.07,sd+1,None,6,.2);soft(g,a,a+.95,c,d,h+.35,h+2.6,.02,sd+2,None,5,.16);soft(g,a+.3,a+1.35,c+.03,d-.03,h+1.6,h+3.05,.05,sd+3,None,6,.24)
-        elif back=='v':soft(g,a,b,c,d-.85,h+1.0,h+1.68,.07,sd+1,None,6,.2);soft(g,a,b,d-.95,d,h+.35,h+2.6,.02,sd+2,None,5,.16);soft(g,a+.03,b-.03,d-1.35,d-.3,h+1.6,h+3.05,.05,sd+3,None,6,.24)
-        else:soft(g,a,b,c,d,h+1.0,h+1.68,.07,sd+1,None,7,.18)
-    for i,v in enumerate((40.9,43.2)):seat(14.0,17.3,v,v+2.3,'u',i*5)
-    seat(14.0,17.3,45.5,47.0,'u',12)
-    soft(g,14.0,17.3,47.0,50.3,h+.3,h+1.05,.015,15,None,5,.1);soft(g,14.85,17.3,47.0,49.45,h+1.0,h+1.68,.06,16,None,6,.2);soft(g,14.0,14.95,47.0,50.3,h+.35,h+2.6,.02,17,None,5,.16);soft(g,14.0,17.3,49.35,50.3,h+.35,h+2.6,.02,18,None,5,.16);soft(g,14.3,15.6,47.6,49.9,h+1.6,h+3.0,.05,19,None,6,.24)
-    seat(17.3,19.9,47.0,50.3,'v',20);seat(19.9,23.0,47.0,50.3,'',26)
-    soft(g,14.0,17.2,40.0,40.92,h+.3,h+2.2,.05,30,None,6,.2)
-    block(14.8,17.4,39.9,50.4);block(17.3,23.1,46.9,50.4)
-    for i,(u,v,y,m) in enumerate(((15.65,41.6,70,'stripe'),(15.7,46.3,95,'stripe'),(18.6,48.9,10,'stripe'),(20.9,49.0,-8,'tan'))):M=turn(u,v,y);soft(m,u-.75,u+.75,v-.24,v+.24,h+1.66,h+2.9,.02,60+i,M,6,.3)
-    soft(g,19.2,22.4,42.0,45.0,h+.28,h+1.45,.05,40,None,8,.1);soft(g,19.17,22.43,41.97,45.03,h+1.28,h+1.62,.03,41,None,8,.14);block(19.2,22.4,42,45)
-    for u in(19.45,22.15):
-        for v in(42.25,44.75):cyl('black',u,v,h+.04,h+.3,.09,n=12)
-    box('black',20.6,21.1,42.9,43.05,h+1.62,h+1.67,.01)
+    with smaller(.84,23.1,50.3,h):
+        g='taupe'
+        def seat(u0,u1,v0,v1,back,sd):
+            a,b,c,d=u0+.02,u1-.02,v0+.02,v1-.02;soft(g,a,b,c,d,h+.3,h+1.05,.015,sd,None,5,.1)
+            if back=='u':soft(g,a+.85,b,c,d,h+1.0,h+1.68,.07,sd+1,None,6,.2);soft(g,a,a+.95,c,d,h+.35,h+2.6,.02,sd+2,None,5,.16);soft(g,a+.3,a+1.35,c+.03,d-.03,h+1.6,h+3.05,.05,sd+3,None,6,.24)
+            elif back=='v':soft(g,a,b,c,d-.85,h+1.0,h+1.68,.07,sd+1,None,6,.2);soft(g,a,b,d-.95,d,h+.35,h+2.6,.02,sd+2,None,5,.16);soft(g,a+.03,b-.03,d-1.35,d-.3,h+1.6,h+3.05,.05,sd+3,None,6,.24)
+            else:soft(g,a,b,c,d,h+1.0,h+1.68,.07,sd+1,None,7,.18)
+        for i,v in enumerate((40.9,43.2)):seat(14.0,17.3,v,v+2.3,'u',i*5)
+        seat(14.0,17.3,45.5,47.0,'u',12)
+        soft(g,14.0,17.3,47.0,50.3,h+.3,h+1.05,.015,15,None,5,.1);soft(g,14.85,17.3,47.0,49.45,h+1.0,h+1.68,.06,16,None,6,.2);soft(g,14.0,14.95,47.0,50.3,h+.35,h+2.6,.02,17,None,5,.16);soft(g,14.0,17.3,49.35,50.3,h+.35,h+2.6,.02,18,None,5,.16);soft(g,14.3,15.6,47.6,49.9,h+1.6,h+3.0,.05,19,None,6,.24)
+        seat(17.3,19.9,47.0,50.3,'v',20);seat(19.9,23.0,47.0,50.3,'',26)
+        soft(g,14.0,17.2,40.0,40.92,h+.3,h+2.2,.05,30,None,6,.2)
+        block(14.8,17.4,39.9,50.4);block(17.3,23.1,46.9,50.4)
+        for i,(u,v,y,m) in enumerate(((15.65,41.6,70,'stripe'),(15.7,46.3,95,'stripe'),(18.6,48.9,10,'stripe'),(20.9,49.0,-8,'tan'))):M=turn(u,v,y);soft(m,u-.75,u+.75,v-.24,v+.24,h+1.66,h+2.9,.02,60+i,M,6,.3)
+        soft(g,19.2,22.4,42.0,45.0,h+.28,h+1.45,.05,40,None,8,.1);soft(g,19.17,22.43,41.97,45.03,h+1.28,h+1.62,.03,41,None,8,.14);block(19.2,22.4,42,45)
+        for u in(19.45,22.15):
+            for v in(42.25,44.75):cyl('black',u,v,h+.04,h+.3,.09,n=12)
+        box('black',20.6,21.1,42.9,43.05,h+1.62,h+1.67,.01)
     # round side table on hairpin legs
-    u,v=16.2,38.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
-    for a in range(4):
-        c,q=math.cos(a*1.571+.4),math.sin(a*1.571+.4)
-        for d in(-.22,.22):pipe('black',[(u+c*.55-q*d,v+q*.55+c*d,h+1.8),(u+c*.3,v+q*.3,h+.9),(u+c*.62+q*d,v+q*.62-c*d,h+.06)],.018,6)
+    with smaller(.84,17.7,40.9,h):
+        u,v=17.7,40.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
+        for a in range(4):
+            c,q=math.cos(a*1.571+.4),math.sin(a*1.571+.4)
+            for d in(-.22,.22):pipe('black',[(u+c*.55-q*d,v+q*.55+c*d,h+1.8),(u+c*.3,v+q*.3,h+.9),(u+c*.62+q*d,v+q*.62-c*d,h+.06)],.018,6)
     # crystal lights each side of the triple window
     for u in(16.0,27.9):
         y=D1-T;box('chrome',u-.14,u+.14,y-.05,y,h+5.25,h+5.75,.01);cyl('chrome',u,y-.28,h+5.3,h+5.36,.3,n=24)
@@ -280,12 +291,13 @@ def entry():
     for i,(y,m) in enumerate(((19.05,'coat1'),(20.65,'coat2'),(22.1,'coat3'))):coat(m,s-.3,y,h+5.55,i)
     rug(25.0,29.2,17.0,19.9,h,'cream','black')
     # a chair with a blue cushion under the coats
-    u,v=s-1.05,23.4;block(u-.9,u+.9,v-.85,v+.85)
-    for x in(-.8,.8):
-        for y in(-.72,.72):pipe('oakw',[(u+x*.92,v+y*.92,h+1.35),(u+x,v+y,h)],.06,8)
-    box('oakw',u-.85,u+.85,v-.78,v+.78,h+1.28,h+1.42,.02);soft('blue',u-.78,u+.72,v-.72,v+.72,h+1.4,h+1.72,.05,7,None,5)
-    for x,y in((.8,-.74),(.8,.74)):pipe('oakw',[(u+x,v+y,h+1.35),(u+x+.08,v+y,h+2.35)],.06,8)
-    box('oakw',u+.8,u+.9,v-.8,v+.8,h+1.95,h+2.4,.03)
+    with smaller(.85,s,23.4,h):
+        u,v=s-1.05,23.4;block(u-.9,u+.9,v-.85,v+.85)
+        for x in(-.8,.8):
+            for y in(-.72,.72):pipe('oakw',[(u+x*.92,v+y*.92,h+1.35),(u+x,v+y,h)],.06,8)
+        box('oakw',u-.85,u+.85,v-.78,v+.78,h+1.28,h+1.42,.02);soft('blue',u-.78,u+.72,v-.72,v+.72,h+1.4,h+1.72,.05,7,None,5)
+        for x,y in((.8,-.74),(.8,.74)):pipe('oakw',[(u+x,v+y,h+1.35),(u+x+.08,v+y,h+2.35)],.06,8)
+        box('oakw',u+.8,u+.9,v-.8,v+.8,h+1.95,h+2.4,.03)
     # the chime over the foot of the stairs
     box('bsteel',20.6,21.2,D0+.2,D0+.3,h+7.5,h+8.3,.03)
 def coat(m,u,v,h,seed):
@@ -340,7 +352,7 @@ def baths():
     for u in(18.7,22.0):basin(u,b-1.05,h+2.88,1.6,1.1);faucet(u,b-.28,h+2.98,(0,-1),.05,.62,.26)
     box('mirror',17.5,23.2,b-.03,b-.02,h+3.3,h+6.6);light_bar('u',b,-1,18.7,h+7.05,3);light_bar('u',b,-1,22.0,h+7.05,3)
     toilet(25.0,b,h,180);block(24.2,25.8,b-2.3,b)
-    tub(26.9,s,44.0,b-.0,h,True);pipe('nickel',[(26.95,43.95,h+6.7),(26.95,b,h+6.7)],.045,10);curtain('curt','v',26.95,44.3,48.9,h+.2,h+6.65,.11,13,2);soft('fur',24.6,26.6,45.6,47.9,h+.0,h+.12,.0,3,None,6,.05);towel('u',43.9,1,19.4,h+4.5,1.6,2.0);can(20.5,46,C2);can(25.5,46,C2)
+    tub(26.9,s,44.0,b-.0,h,True);pipe('nickel',[(26.95,43.95,h+6.7),(26.95,b,h+6.7)],.045,10);curtain('curt','v',26.95,44.3,48.9,h+.2,h+6.65,.11,13,2);soft('fur',24.6,26.6,45.6,47.9,h+.0,h+.12,.0,3,None,6,.05);towel('v',17.4,1,40.6,h+4.5,1.6,2.0);can(20.5,46,C2);can(25.5,46,C2)
 def basket(u,v,h):
     lathe('china',u,v,[(.36,h),(.4,h+.06),(.48,h+1.75),(.53,h+1.78),(.53,h+1.84),(.46,h+1.84),(.38,h+.1)],26)
     for j in range(6):
@@ -378,9 +390,11 @@ def upstairs():
     h=F2;level[0]=F2;s=W-T;b=D1-T
     # primary bedroom: sage behind the bed, dark upholstered bed, a plain round light in the tray, the television facing it
     paint('u',b,-1,.3,17,h,C2,'sage',[(BK1[0]-.02,BK1[1]+.02,BK1[2]-.02,BK1[3]+.02),(BK2[0]-.02,BK2[1]+.02,BK2[2]-.02,BK2[3]+.02)]);flush(8.6,44.5,C2+1.1)
-    bed(8.25,b,h,6.4,6.9,0,'ebony','white2');block(4.9,11.6,43.5,b);soft('navyc',4.85,11.65,43.35,45.3,h+.95,h+2.06,.03,77,None,8,.14);soft('tan',6.0,7.9,48.3,49.1,h+1.95,h+2.75,.12,78,None,6)
+
+    with smaller(.86,8.25,b,h):
+        bed(8.25,b,h,6.4,6.9,0,'ebony','white2');block(4.9,11.6,43.5,b);soft('navyc',4.85,11.65,43.35,45.3,h+.95,h+2.06,.03,77,None,8,.14);soft('tan',6.0,7.9,48.3,49.1,h+1.95,h+2.75,.12,78,None,6)
     for a,c in((1.3,4.1),(12.4,15.2)):box('shelf',a-.35,c+.35,b-.55,b,h+2.45,h+2.57,.006);[box('black',x-.04,x+.04,b-.45,b,h+2.2,h+2.45) for x in(a+.3,c-.3)]
-    box('black',5.2,10.9,38.42,38.62,h+4.2,h+7.35,.012);box('screen',5.24,10.86,38.62,38.625,h+4.24,h+7.31)
+    box('black',5.2,10.9,38.42,38.62,h+4.2,h+7.35,.012);box('screen',5.24,10.86,38.61,38.645,h+4.24,h+7.31)
     # its closet: two rods on the back wall, one on the side, cubes for folded things, a hatch to the attic
     C=('coat1','coat3','navyc','fab2','white2','maroon','towel2','tan','coat2','blue')
     for z in(3.3,6.7):box('trim',23.45,s-.05,37.65,38.95,h+z,h+z+.07,.003);pipe('nickel',[(23.45,38.45,h+z-.2),(s-.05,38.45,h+z-.2)],.05,10)
@@ -395,25 +409,32 @@ def upstairs():
     for i,z in enumerate((1.5,3.0,4.5,6.0)):
         for j,v in enumerate((37.95,40.05)):folded(21.95,23.1,v,v+1.5,h+z+.1,[C[(i*3+j*2+k)%10] for k in range(3+(i+j)%3)],i*10+j)
     for v in(38.0,40.1):box('wick',21.95,23.1,v,v+1.4,h+.1,h+1.1,.05)
-    block(21.8,23.3,37.6,42);block(23.3,s,37.6,39.4);block(s-1.4,s,40,43.5);can(25.5,41.6,C2);box('trim',25.0,27.0,39.6,41.0,C2-.04,C2,.01);basket(24.2,42.9,h)
+    block(21.8,23.3,37.6,42);block(23.3,s,37.6,39.4);block(s-1.4,s,40,43.5);can(25.5,41.6,C2);box('trim',25.0,27.0,39.6,41.0,C2-.04,C2,.01)
     # loft: nothing in it, the way it is
     for u,v in((4,30.5),(12,30.5),(4,36),(12,36),(19.8,29.7),(2.3,26.3),(11,26.2)):can(u,v,C2)
     for u,v in((8,33.2),(19.8,30.8),(3,22.5)):cyl('trim',u,v,C2-.13,C2,.25,.28,24)
-    a,hh=10.2,h+.55;strip('vent','u',38,37.97,a-.9,a+.9,hh-.3,hh+.3,.003);[strip('slot','u',37.97,37.968,a-.85+i*.1,a-.8+i*.1,hh-.24,hh+.24,0) for i in range(18)]
+    a,hh=10.2,h+.55;strip('vent','u',38,37.97,a-.9,a+.9,hh-.3,hh+.3,.003);[strip('slot','u',37.98,37.955,a-.85+i*.1,a-.8+i*.1,hh-.24,hh+.24,0) for i in range(18)]
     # front bedroom with the dark wall: desk in the corner by the window, a cream chair and ottoman
-    lampshade(7.3,16,C2);desk(14.55,8.45)
-    M=turn(3.1,11.2,35);u,v=3.1,11.2;g='cream2'
-    soft(g,u-1.7,u+1.7,v-1.5,v+1.5,h+.15,h+.95,.02,200,M,6,.1);soft(g,u-1.25,u+1.25,v-.75,v+1.45,h+.9,h+1.6,.09,201,M,7,.18);soft(g,u-1.7,u+1.7,v-1.6,v-.75,h+.3,h+2.5,.03,202,M,6,.16);soft(g,u-1.1,u+1.1,v-1.05,v-.45,h+1.5,h+2.9,.06,203,M,6,.26)
-    for x in(-1.72,1.22):soft(g,u+x,u+x+.5,v-1.5,v+1.45,h+.25,h+2.1,.03,204,M,6,.2)
-    block(1.0,5.3,9.1,13.2);u,v=5.0,14.2;M=turn(u,v,35);soft(g,u-1.5,u+1.5,v-1.15,v+1.15,h+.15,h+.95,.02,206,M,6,.1);soft(g,u-1.5,u+1.5,v-1.15,v+1.15,h+.9,h+1.55,.06,207,M,7,.16);block(3.4,6.6,12.8,15.7)
+
+    lampshade(7.3,16,C2)
+    with smaller(.86,14.55,8.45,h,lamps):
+        desk(14.55,8.45)
+    with smaller(.84,1.2,9.3,h):
+        M=turn(3.1,11.2,35);u,v=3.1,11.2;g='cream2'
+        soft(g,u-1.7,u+1.7,v-1.5,v+1.5,h+.15,h+.95,.02,200,M,6,.1);soft(g,u-1.25,u+1.25,v-.75,v+1.45,h+.9,h+1.6,.09,201,M,7,.18);soft(g,u-1.7,u+1.7,v-1.6,v-.75,h+.3,h+2.5,.03,202,M,6,.16);soft(g,u-1.1,u+1.1,v-1.05,v-.45,h+1.5,h+2.9,.06,203,M,6,.26)
+        for x in(-1.72,1.22):soft(g,u+x,u+x+.5,v-1.5,v+1.45,h+.25,h+2.1,.03,204,M,6,.2)
+        block(1.0,5.3,9.1,13.2);u,v=5.0,14.2;M=turn(u,v,35);soft(g,u-1.5,u+1.5,v-1.15,v+1.15,h+.15,h+.95,.02,206,M,6,.1);soft(g,u-1.5,u+1.5,v-1.15,v+1.15,h+.9,h+1.55,.06,207,M,7,.16);block(3.4,6.6,12.8,15.7)
     for a in(10.5,14.0,21):outlet('v',.34,1,a,h+1.3)
     # guest bedroom
-    lampshade(23.5,21.5,C2);u=26.1;q=27.6;box('ebony',u-2.9,u+2.9,q-.22,q-.05,h,h+3.9,.01)
-    for i in range(6):box('ebony',u-2.9,u+2.9,q-.3,q-.2,h+1.55+i*.38,h+1.55+i*.38+.33,.01)
-    bed(u,q-.15,h,5.2,6.7,0,'ebony','floral');block(u-2.8,u+2.8,20.6,q);M=turn(u-1.3,26.3,6);soft('tan',u-2.3,u-.3,25.2,26.2,h+1.95,h+2.7,.11,91,M,6)
-    u=22.35;box('ebony',u-.75,u+.75,q-1.35,q-.05,h+.25,h+2.15,.01);[box('ebony',u+x-.07,u+x+.07,q+y-.07,q+y+.07,h,h+.3) for x in(-.65,.65) for y in(-1.25,-.15)]
-    for z in(.35,1.25):strip('ebony','u',q-1.4,q-1.35,u-.7,u+.7,h+z,h+z+.82,.006);cyl('black',u,h+z+.41,q-1.5,q-1.4,.06,axis='y',n=14)
-    block(u-.75,u+.75,q-1.4,q);tlamp(u,q-.7,h+2.15)
+    lampshade(23.5,21.5,C2)
+    with smaller(.85,26.1,27.6,h):
+        u=26.1;q=27.6;box('ebony',u-2.9,u+2.9,q-.22,q-.05,h,h+3.9,.01)
+        for i in range(6):box('ebony',u-2.9,u+2.9,q-.3,q-.2,h+1.55+i*.38,h+1.55+i*.38+.33,.01)
+        bed(u,q-.15,h,5.2,6.7,0,'ebony','floral');block(u-2.8,u+2.8,20.6,q);M=turn(u-1.3,26.3,6);soft('tan',u-2.3,u-.3,25.2,26.2,h+1.95,h+2.7,.11,91,M,6)
+    with smaller(.85,22.35,27.6,h,lamps):
+        u=22.35;box('ebony',u-.75,u+.75,q-1.35,q-.05,h+.25,h+2.15,.01);[box('ebony',u+x-.07,u+x+.07,q+y-.07,q+y+.07,h,h+.3) for x in(-.65,.65) for y in(-1.25,-.15)]
+        for z in(.35,1.25):strip('ebony','u',q-1.4,q-1.35,u-.7,u+.7,h+z,h+z+.82,.006);cyl('black',u,h+z+.41,q-1.5,q-1.4,.06,axis='y',n=14)
+        block(u-.75,u+.75,q-1.4,q);tlamp(u,q-.7,h+2.15)
 def desk(s,v0):
     """the black L desk: s is the wall on its right, v0 the window wall"""
     h=F2;z=h+2.42;d=v0-16.45
@@ -440,7 +461,7 @@ def desk(s,v0):
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);put(bm,'black',0,0,True,None,40)
     box('black',cu+.3,cu+.45,cv-.12,cv+.12,z,z+1.0,.01);box('black',cu-.25,cu+.55,cv-.45,cv+.45,z,z+.05,.01)
     M=turn(s-1.3,17.5+d,-48);y=17.1+d;box('alu',s-1.85,s-.75,y,y+.8,z,z+.055,.008,M=M);box('black',s-1.78,s-.82,y+.22,y+.65,z+.055,z+.06,M=M);P=(s-1.3)*F,(y+.02)*F,(z+.05)*F
-    R=M@Matrix.Translation(P)@Matrix.Rotation(math.radians(18),4,'X')@Matrix.Translation([-q for q in P]);box('alu',s-1.85,s-.75,y,y+.03,z+.05,z+.78,.006,M=R);box('screen',s-1.8,s-.8,y+.03,y+.035,z+.09,z+.74,M=R)
+    R=M@Matrix.Translation(P)@Matrix.Rotation(math.radians(18),4,'X')@Matrix.Translation([-q for q in P]);box('alu',s-1.85,s-.75,y,y+.03,z+.05,z+.78,.006,M=R);box('screen',s-1.8,s-.8,y+.02,y+.045,z+.09,z+.74,M=R)
     box('black',s-1.85,s-1.35,19.1+d,20.5+d,z,z+.07,.015)
     for i in range(5):
         for j in range(16):box('key',s-1.8+i*.085,s-1.8+i*.085+.07,19.16+j*.08+d,19.16+j*.08+.068+d,z+.07,z+.09)
@@ -451,7 +472,7 @@ def desk(s,v0):
 def garage():
     level[0]=0
     # water heater, furnace, duct
-    lathe('tank',22.9,22.3,[(.9,.1),(.92,.14),(.92,4.9),(.8,5.05),(.01,5.1)],40);box('box1',21.99,22.02,22.0,22.7,2.6,3.9);[pipe(m,[(22.9+d,22.3,5),(22.9+d,22.3,9.3)],.045,8) for d,m in((-.35,'black'),(.35,'cop'))];box('furn',17.2,18.9,21.5,23.9,.1,4.1,.01);box('duct',17.1,19.0,21.4,24,4.1,6.0);box('duct',17.6,18.6,21.8,23.6,6,9.3);pipe('pvc',[(17.6,21.6,3.9),(17.6,21.2,4.6),(17.6,21.2,9.3)],.12,12);pipe('pvc',[(18.3,21.6,3.9),(18.3,21.2,4.3),(18.3,21.2,9.3)],.12,12);box('slot',17.4,18.7,21.48,21.5,1.0,1.9);block(17,19.1,21.3,24);block(21.9,23.9,21.3,23.3);can(18,19.5,9.3)
+    lathe('tank',22.9,22.3,[(.9,.1),(.92,.14),(.92,4.9),(.8,5.05),(.01,5.1)],40);box('box1',21.95,22.02,22.0,22.7,2.6,3.9);[pipe(m,[(22.9+d,22.3,5),(22.9+d,22.3,9.3)],.045,8) for d,m in((-.35,'black'),(.35,'cop'))];box('furn',17.2,18.9,21.5,23.9,.1,4.1,.01);box('duct',17.1,19.0,21.4,24,4.1,6.0);box('duct',17.6,18.6,21.8,23.6,6,9.3);pipe('pvc',[(17.6,21.6,3.9),(17.6,21.2,4.6),(17.6,21.2,9.3)],.12,12);pipe('pvc',[(18.3,21.6,3.9),(18.3,21.2,4.3),(18.3,21.2,9.3)],.12,12);box('slot',17.4,18.7,21.48,21.5,1.0,1.9);block(17,19.1,21.3,24);block(21.9,23.9,21.3,23.3);can(18,19.5,9.3)
     # the ceiling drops over the step into the house
     box('gwall',.3,12.0,19.6,24.0,8.0,9.3)
     # door tracks on their hangers, openers, pine framing round the doors
@@ -476,7 +497,7 @@ def garage():
     box('trim',18.0,20.2,14.0,15.6,9.24,9.3,.01);box('gceil',18.15,20.05,14.15,15.45,9.2,9.25)
     # panel and boxes on the side wall, the step, a mat
     box('meter',23.95,24.03,10.6,11.8,4.0,6.6,.01);box('meter',23.9,23.96,10.75,11.65,4.15,6.45,.006);box('plate',23.85,24.03,8.6,9.3,4.6,5.1,.02);pipe('zinc',[(23.95,11.2,6.6),(23.95,11.2,9.3)],.05,8)
-    box('conc',5.0,8.5,22.7,24.1,0,.27,.01);box('coir',5.5,7.9,20.9,22.6,0,.05,.01);text('black','HOME',6.7,21.75,.052,.75,0)
+    box('conc',5.0,8.5,22.7,24.1,0,.27,.01);box('coir',5.5,7.9,20.9,22.6,0,.05,.01);text('black','HOME',6.7,21.75,.06,.75,0)
     # tidied away: cube shelf by the step, long dark table by the utility doors, bins, ladder, work light
     box('ebony',1.0,4.2,22.9,24.0,0,.08,.005)
     for z in(1.15,2.25):box('ebony',1.0,4.2,22.9,24.0,z,z+.08,.005)
@@ -492,11 +513,11 @@ def garage():
     block(u-.35,u+.35,v-.35,v+.35)
 def fittings():
     for u,v in((15,45),(19.5,39.5),(24,39.5),(24,48.5),(19.5,48.5),(5.5,36.2),(10.5,36.2),(13.5,39.6),(2.2,46),(8.5,47),(21,34),(21,29.5),(25.5,26),(12,30)):can(u,v,C1)
-    for u,v in((3.5,39.5),(12.5,46.5)):cyl('trim',u,v,C1-.025,C1,.36,n=32);cyl('vent',u,v,C1-.03,C1-.02,.31,n=32)
-    for u,v,a in((9.5,43,1),(18,42,1),(22,36,0)):box('trim',u-.55,u+.55,v-.22,v+.22,C1-.03,C1,.004);[box('slot',u-.48,u+.48,v-.16+i*.06,v-.13+i*.06,C1-.032,C1-.03) for i in range(6)]
+    for u,v in((3.5,39.5),(12.5,46.5)):cyl('trim',u,v,C1-.025,C1,.36,n=32);cyl('vent',u,v,C1-.042,C1-.02,.31,n=32)
+    for u,v,a in((9.5,43,1),(18,42,1),(22,36,0)):box('trim',u-.55,u+.55,v-.22,v+.22,C1-.03,C1,.004);[box('slot',u-.48,u+.48,v-.16+i*.06,v-.13+i*.06,C1-.044,C1-.02) for i in range(6)]
     for run,at,s,a,z,sw in(('u',D0+.2,1,23.3,F1+3.9,1),('v',24.3,1,23.6,F1+3.9,1),('u',16.1+T,1,29.2,F1+3.9,1),('v',W-T,-1,39,F1+1.3,0),('v',W-T,-1,48.5,F1+1.3,0),('u',D1-T,-1,16.8,F1+1.3,0),('v',.3,1,49.9,F1+1.3,0),('u',D1-T,-1,11.3,F1+3.9,1),('v',.34,1,41.9,F1+3.6,0),('u',32.24,1,6,F1+3.6,0),
         ('v',17,-1,35,F2+3.9,1),('v',17,-1,34,F2+1.3,0),('u',24.1,-1,4.3,F2+3.9,1),('v',14.55,-1,12,F2+1.3,0),('v',W-T,-1,24,F2+1.3,0),('u',16.45,1,19.5,F2+1.3,0),('u',27.6,-1,22.0,F2+3.9,1),('u',D1-T,-1,11.9,F2+1.3,0),('u',38.4,1,12.9,F2+3.9,1),('v',.3,1,33,F2+1.3,0)):outlet(run,at,s,a,z,sw=sw)
-    strip('plate','u',28.3,28.37,12,12.45,F1+4.5,F1+5.0,.008);strip('screen','u',28.37,28.375,12.06,12.39,F1+4.65,F1+4.9,0)
+    strip('plate','u',28.3,28.37,12,12.45,F1+4.5,F1+5.0,.008);strip('screen','u',28.36,28.385,12.06,12.39,F1+4.65,F1+4.9,0)
     for a,b,c,d in((25.2,26.2,50.0,50.25),(3,4,37.5,37.75)):vent(a,b,c,d,F1)
     for a,b,c,d in((6.5,7.5,8.7,8.95),(22.5,23.5,16.7,16.95),(13.3,14.3,50.1,50.35),(2.2,3.2,50.1,50.35)):vent(a,b,c,d,F2)
     lamps.append((12,26,F1+8.3,0))
@@ -537,7 +558,7 @@ def yard():
         bm.faces.new(R[0][::-1]);bm.faces.new(R[-1]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);put(bm,m,.02,2);soft(l,u-.95,u+.95,v-1.05,v+1.05,3.1,3.42,.05,3,None,5,.12);pipe(l,[(u-.7,v+1.0,3.2),(u-.7,v+1.22,3.2),(u+.7,v+1.22,3.2),(u+.7,v+1.0,3.2)],.05,8)
         for x in(-.82,.82):cyl('black',v+.72,.3,u+x-.1,u+x+.1,.36,axis='x',n=24)
         block(u-.9,u+.9,v-1,v+1.2)
-    box('coir',25.8,28.5,13.7,15.7,.26,.31,.01);text('black','HELLO',27.15,14.7,.312,.72,0)
+    box('coir',25.8,28.5,13.7,15.7,.26,.31,.01);text('black','HELLO',27.15,14.7,.322,.72,0)
     # beds of river rock with black edging, and boulders
     BED=[[(24.4,-10.5),(24.4,-1.6),(27.7,-1.6),(W+1.35,2.5),(W+1.35,5.5),(W+.4,7.7),(W+.4,20.3),(35.5,20.3),(36,14),(38.5,6),(39.5,-1),(37.5,-7),(32,-10.3)],[(W+.05,20.9),(W+.05,D1+.1),(12.05,D1+.1),(12.05,D1+3.6),(28,D1+3.9),(36.5,D1+3),(37,47),(35.2,44),(35,20.9)]]
     def bend(L):

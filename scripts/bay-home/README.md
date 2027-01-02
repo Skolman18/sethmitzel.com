@@ -18,3 +18,6 @@ Then raise `home.bin?v=` in `home.js`. `look.py` makes a quick Blender picture f
 Rules: no house numbers, street addresses or names, and no reference photos in the repo.
 
 To save time: pack with 4 rays instead of 36 while checking (a few minutes), fix everything together, then pack once with 36. The light step (`bake.c`) needs only gcc, so it can run on any faster computer: give it `b.in`, take back `b.out`.
+
+Size: `SIZE` in `where.js` draws the whole house a quarter larger, because rooms feel small from behind a shoulder. Furniture is shrunk to match with `smaller(...)` in `rooms.py`.
+`sh blender/build.sh 20 out.bin` does everything in order. `space.py` measures where a body and the camera fit (`room.js` and a grid inside `home.bin`). `look_for.py` looks round from everywhere the camera can be and reports cracks, flicker and things in the air; whatever it sees is never left out of the file.

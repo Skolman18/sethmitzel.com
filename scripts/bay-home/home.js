@@ -1,7 +1,7 @@
 // The corner twin home in South Meadows that you can walk into, both floors and the garage. Built in Blender (blender/house.py), lit by
 // blender/bake.c, packed by blender/pack.py into real/home.bin. This file draws it; where.js says where you can stand.
 import * as T from 'three';
-import {F,X0,Y0,Z0,CARS} from './where.js';
+import {F,SIZE,X0,Y0,Z0,CARS,yard,lens,OPEN} from './where.js';
 import {onModels,carM,under} from '../billionaire-places/bay2/look/models.js';
 export * from './where.js';
 // --- drawing
@@ -35,14 +35,14 @@ void surf(int id,vec3 p,vec3 n,inout vec3 c,inout float ro,out float H){H=0.;vec
  else if(id==20){vec2 g=q*11.,i=floor(g);float d=9.,t=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=i+vec2(x,y),k=vec2(hh(o),hh(o+37.)),e=o+k-g;float an=atan(e.y,e.x),w=length(e)*(1.+.45*cos(an*5.+k.x*6.));if(w<d){d=w;t=hh(o+11.);}}c=mix(c,t>.6?vec3(.33,.36,.28):t>.3?vec3(.50,.45,.42):vec3(.40,.43,.44),(1.-smoothstep(.13,.22,d))*.55);H=vn(q*260.)*.0009*near+vn(q*8.)*.004;}
  else if(id==21){float m=vn(q*vec2(380.,300.));c*=mix(1.,.5+m,near)*(.8+.4*vn(q*24.));H=m*.003*near;}
  else if(id==22){float m=vn(q*210.);c*=.9+.2*vn(q*9.);H=m*.0004*near;ro+=.12*m;}
- else if(id==17){/* the bathroom it hangs in, seen in the glass */vec3 lo,hi,f=p/.3048;if(f.x<32.){lo=vec3(24.4,.5,.3);hi=vec3(31.8,9.5,4.9);}else if(f.x<38.){lo=vec3(28.,10.6,22.2);hi=vec3(37.2,18.6,29.75);}else{lo=vec3(43.9,10.6,17.4);hi=vec3(50.55,18.6,29.75);}vec3 R=reflect(normalize(f-uEye/.3048),n),t3=max((lo-f)/R,(hi-f)/R);float t=min(t3.x,min(t3.y,t3.z));vec3 h=f+R*max(t,0.),e=min(h-lo,hi-h),s=f.x<32.?(R.x<0.&&t==t3.x?vec3(.02):vec3(.20,.24,.165)):vec3(.64,.61,.55);if(t==t3.y)s=R.y>0.?vec3(.78,.76,.72):vec3(.33,.31,.28);else{float w=t==t3.x?h.z-lo.z:h.x-lo.x;if(w>1.6&&w<4.2&&h.y-lo.y<6.9){s=vec3(.8,.79,.76)*(w<1.85||w>3.95||h.y-lo.y>6.65?1.:.86);}else if(h.y-lo.y<.36)s=vec3(.8,.79,.76);}float k=clamp(min(max(e.x,.0)+(t==t3.x?9.:0.),min(e.y+(t==t3.y?9.:0.),e.z+(t==t3.z?9.:0.)))*.7,0.,1.);c=s*(.55+.45*k)*.8;ro=.9;}
+ else if(id==17){/* the bathroom it hangs in, seen in the glass */vec3 lo,hi,f=p/.3048;if(f.y<10.){lo=vec3(24.4,.5,.3);hi=vec3(31.8,9.5,4.9);}else if(f.x<38.){lo=vec3(28.,10.6,22.2);hi=vec3(37.2,18.6,29.75);}else{lo=vec3(43.9,10.6,17.4);hi=vec3(50.55,18.6,29.75);}vec3 R=reflect(normalize(f-uEye/.3048),n),t3=max((lo-f)/R,(hi-f)/R);float t=min(t3.x,min(t3.y,t3.z));vec3 h=f+R*max(t,0.),e=min(h-lo,hi-h),s=f.y<10.?(R.x<0.&&t==t3.x?vec3(.02):vec3(.20,.24,.165)):vec3(.64,.61,.55);if(t==t3.y)s=R.y>0.?vec3(.78,.76,.72):vec3(.33,.31,.28);else{float w=t==t3.x?h.z-lo.z:h.x-lo.x;if(w>1.6&&w<4.2&&h.y-lo.y<6.9){s=vec3(.8,.79,.76)*(w<1.85||w>3.95||h.y-lo.y>6.65?1.:.86);}else if(h.y-lo.y<.36)s=vec3(.8,.79,.76);}float k=clamp(min(max(e.x,.0)+(t==t3.x?9.:0.),min(e.y+(t==t3.y?9.:0.),e.z+(t==t3.z?9.:0.)))*.7,0.,1.);c=s*(.55+.45*k)*.8;ro=.9;}
  else if(id==16){float m=fb(p.xz*9.+p.y*13.),s=fb(q*60.);c*=(.66+.7*m)*mix(1.,.72+.6*s,near);c=mix(c,c*vec3(1.1,.95,.86),vn(p.xy*3.+p.z));H=(m*.01+s*.002)*clamp(1.-px*60.,0.,1.);}
 }`;
 const SMALL=typeof innerWidth!=='undefined'&&innerWidth<760;
 export const TUNE={sky:{value:5},lamp:{value:new T.Color(1,.90,.78)},k:{value:1.5},eye:{value:new T.Vector3()},ls:{value:[...Array(6)].map(()=>new T.Vector4(0,-99,0,0))}};
 function light(m,body=''){m.onBeforeCompile=s=>{s.uniforms.uSky=TUNE.sky;s.uniforms.uLamp=TUNE.lamp;s.uniforms.uK=TUNE.k;s.uniforms.uEye=TUNE.eye;s.uniforms.uLs=TUNE.ls;
-  s.vertexShader='attribute vec4 aL,aC,aM;varying vec2 vL;varying vec3 vC,vP,vNo;flat varying vec4 vM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aL.xy*aL.xy;vC=aC.rgb*aC.rgb*(aC.rgb*.305306011+.682171111)+.012522878*aC.rgb;vM=aM;vP=position*.00125;vNo=normal;');
-  s.fragmentShader='varying vec2 vL;varying vec3 vC,vP,vNo;flat varying vec4 vM;uniform float uSky,uK;uniform vec3 uLamp;\n'+NOISE+'\n'+s.fragmentShader.replace('#include <color_fragment>',body?`#include <color_fragment>
+  s.vertexShader='attribute vec4 aL,aC,aM;centroid varying vec2 vL;centroid varying vec3 vC,vP,vNo;flat varying vec4 vM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=aL.xy*aL.xy;vC=aC.rgb*aC.rgb*(aC.rgb*.305306011+.682171111)+.012522878*aC.rgb;vM=aM;vP=position*.00125;vNo=normal;');
+  s.fragmentShader='centroid varying vec2 vL;centroid varying vec3 vC,vP,vNo;flat varying vec4 vM;uniform float uSky,uK;uniform vec3 uLamp;\n'+NOISE+'\n'+s.fragmentShader.replace('#include <color_fragment>',body?`#include <color_fragment>
    float sR=vM.x,sH;vec3 sC=vC;int sI=int(vM.w*255.+.5);surf(sI,vP,normalize(vNo),sC,sR,sH);diffuseColor.rgb=sC;`:'#include <color_fragment>')
    .replace('#include <roughnessmap_fragment>',body?'float roughnessFactor=clamp(sR,.04,1.);':'#include <roughnessmap_fragment>').replace('#include <metalnessmap_fragment>',body?'float metalnessFactor=sI==17?0.:vM.y;':'#include <metalnessmap_fragment>')
    .replace('#include <normal_fragment_maps>',body?`#include <normal_fragment_maps>
@@ -68,16 +68,18 @@ function light(m,body=''){m.onBeforeCompile=s=>{s.uniforms.uSky=TUNE.sky;s.unifo
    #endif
    }`)};if(body&&!SMALL)m.defines={...m.defines,LAMPS:1};m.customProgramCacheKey=()=>'home2'+(body?1:0);return m}
 export function buildHome({root,base='real/'}){
- const G=new T.Group();G.name='home';G.userData.keep=1;G.position.set(X0,Y0,Z0);root.add(G);const P={},doors=[];let ready=false;
+ const G=new T.Group();G.name='home';G.userData.keep=1;G.position.set(X0,Y0,Z0);G.scale.setScalar(SIZE);root.add(G);const P={},doors=[];let ready=false;
  const solidM=light(new T.MeshStandardMaterial({color:'#fff',side:T.DoubleSide,name:'home'}),'1'),glass=new T.MeshStandardMaterial({color:'#dfeaf0',roughness:.03,metalness:0,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide,name:'homeglass',envMapIntensity:1.3}),pane=new T.MeshStandardMaterial({color:'#2b343c',roughness:.05,metalness:.35,side:T.DoubleSide,name:'homepane'});
  // from far off the rooms are not drawn, so something dark stands behind the windows
  const far=new T.Group();for(const[a,b,c,d,e,f]of[[.9,29.4,24.8,50.2,.6,18],[.9,14.2,8.8,24.8,10.8,18],[15,29.4,16.8,24.8,10.8,18],[24.8,29.4,17,24.8,.6,9]]){const o=new T.Mesh(new T.BoxGeometry((d-c)*F,(f-e)*F,(b-a)*F),pane);o.position.set((c+d)/2*F,(e+f)/2*F,(a+b)/2*F);far.add(o)}G.add(far);
- const load=async()=>{const B=await(await fetch(base+'home.bin?v=3')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
+ const load=async()=>{const B=await(await fetch(base+'home.bin?v=4')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
   for(const g of H.g){const k=g[0]+'|'+(/^(glass|tube|glass2)$/.test(g[1])?'glass':g[1]==='pane'?'pane':'');(by[k]??=[]).push(g)}
-  const made=[];
+  if(H.room)lens(new Uint8Array(B,D+H.room[0],Math.ceil(H.room[1]*H.room[2]*H.room[3]/8)),...H.room.slice(1));
+  const made=[],ft=H.step/F;
   for(const k in by){await new Promise(r=>setTimeout(r,10));const L=by[k],N=L.reduce((s,g)=>s+g[2],0),I=L.reduce((s,g)=>s+g[3],0),p=new Int16Array(N*4),no=new Int8Array(N*4),l=new Uint8Array(N*2),c=new Uint8Array(N*4),m=new Uint8Array(N*4),ix=new Uint32Array(I);let a=0,b=0;
-   for(const[,name,nv,ni,pa,na,la,ia,big]of L){const sp=new Int16Array(B,D+pa,nv*4),sn=new Int8Array(B,D+na,nv*4);for(let i=0;i<nv*4;i+=4){const o=a*4+i;p[o]=sp[i+1];p[o+1]=sp[i+2];p[o+2]=sp[i];no[o]=sn[i+1];no[o+1]=sn[i+2];no[o+2]=sn[i]}l.set(new Uint8Array(B,D+la,nv*2),a*2);const s=big?new Uint32Array(B,D+ia,ni):new Uint16Array(B,D+ia,ni);for(let i=0;i<ni;i++)ix[b+i]=s[i]+a;
+   for(const[,name,nv,ni,pa,na,la,ia,big]of L){const sp=new Int16Array(B,D+pa,nv*4),sn=new Int8Array(B,D+na,nv*4);for(let i=0;i<nv*4;i+=4){const o=a*4+i;p[o]=sp[i+1];p[o+1]=sp[i+2];p[o+2]=sp[i];no[o]=sn[i+1];no[o+1]=sn[i+2];no[o+2]=sn[i]}if(name==='fencel'||name==='gline')for(let i=a*4;i<(a+nv)*4;i++)p[i]+=Math.round(no[i]/50);/* drawn lines stand 3 mm proud, or they flicker */l.set(new Uint8Array(B,D+la,nv*2),a*2);const s=big?new Uint32Array(B,D+ia,ni):new Uint16Array(B,D+ia,ni);for(let i=0;i<ni;i++)ix[b+i]=s[i]+a;
     const[h,ro,em=0,me=0]=H.mats[name],q=parseInt(h.slice(1),16),C=[q>>16,q>>8&255,q&255,255],M=[ro*255,me*255,Math.min(255,em*63),ID[name]||0];for(let i=a;i<a+nv;i++){c.set(C,i*4);m.set(M,i*4)}a+=nv;b+=ni}
+   if(k.startsWith('out|'))for(let i=0;i<N*4;i+=4){const u=p[i+2]*ft,v=p[i]*ft;if(u>36||v>64){const q=yard(u,v);p[i+2]=Math.round(q[0]/ft);p[i]=Math.round(q[1]/ft)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,4));g.setAttribute('normal',new T.BufferAttribute(no,4,true));g.setIndex(new T.BufferAttribute(ix,1));const[part,kind]=k.split('|');
    if(!kind){g.setAttribute('aL',new T.BufferAttribute(l,2,true));g.setAttribute('aC',new T.BufferAttribute(c,4,true));g.setAttribute('aM',new T.BufferAttribute(m,4,true))}
    const o=new T.Mesh(g,kind==='glass'?glass:kind==='pane'?pane:solidM);o.scale.setScalar(H.step);o.userData.keep=1;o.castShadow=kind!=='glass';o.receiveShadow=!kind;if(kind==='glass')o.renderOrder=3;
@@ -89,13 +91,13 @@ export function buildHome({root,base='real/'}){
    #ifdef USE_CLEARCOAT
    clearcoatRadiance=radiance;
    #endif
-  }`)};m.customProgramCacheKey=()=>'homecar';for(const[kind,paint,u,v,l]of CARS){if(!M[kind])continue;const o=new T.InstancedMesh(M[kind],m,1),a=new T.Matrix4().makeRotationY(-Math.PI/2).setPosition(v*F,.01,u*F);o.setMatrixAt(0,a);o.setColorAt(0,new T.Color(paint));o.userData.keep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;const s=under(l);s.userData.keep=1;s.position.set(v*F,.02,u*F);s.rotation.y=Math.PI/2;garage.add(o,s)}garage.updateMatrixWorld(true)});
+  }`)};m.customProgramCacheKey=()=>'homecar';for(const[kind,paint,u,v,l]of CARS){if(!M[kind])continue;const o=new T.InstancedMesh(M[kind],m,1),a=new T.Matrix4().makeRotationY(-Math.PI/2).scale(new T.Vector3().setScalar(1/SIZE)).setPosition(v*F,.01,u*F);o.setMatrixAt(0,a);o.setColorAt(0,new T.Color(paint));o.userData.keep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;const s=under(l);s.userData.keep=1;s.scale.multiplyScalar(1/SIZE);s.position.set(v*F,.02,u*F);s.rotation.y=Math.PI/2;garage.add(o,s)}garage.updateMatrixWorld(true)});
  let asked=false,t0=0,lamps=[];
  // it is asked for at once if you start nearby, and a while after everything else if not
  // doors open for whoever comes near, and close again
  const step=(dt,cam,who)=>{const d=Math.hypot(cam.x-X0-7,cam.z-Z0-5);if(!asked&&(t0+=dt)>(d<900?1.5:25)){asked=true;load().catch(e=>{console.log('home',e);setTimeout(()=>{asked=false},8000)})}
-  if(!ready)return;TUNE.eye.value.set(cam.x-X0,cam.y-Y0,cam.z-Z0);const show=d<130;if(P.in.visible!==show||far.visible===show){P.in.visible=garage.visible=show;far.visible=!show;window.SHADE&&SHADE()}if(d>60)return;
+  if(!ready)return;TUNE.eye.value.set((cam.x-X0)/SIZE,(cam.y-Y0)/SIZE,(cam.z-Z0)/SIZE);const show=d<130;if(P.in.visible!==show||far.visible===show){P.in.visible=garage.visible=show;far.visible=!show;window.SHADE&&SHADE()}if(d>60)return;
   {const e=TUNE.eye.value,d=q=>Math.hypot(q.x-e.x,(q.y-e.y-1)*2.2,q.z-e.z);lamps.sort((a,b)=>d(a)-d(b));const r=lamps[6]?d(lamps[6]):9;for(let i=0;i<6&&lamps[i];i++){const q=lamps[i],k=1-Math.min(1,d(q)/r)**4;TUNE.ls.value[i].set(q.x,q.y,q.z,q.w*k)}}
-  let mv=false;for(const q of doors){const w=who||cam,near=Math.hypot((w.z-Z0)/F-q.at[0],(w.x-X0)/F-q.at[1])<(q.n==='pantry'?3.1:6.2)&&w.y<Y0+2.6,k=q.k+Math.sign((near?1:0)-q.k)*Math.min(Math.abs((near?1:0)-q.k),dt*1.5);if(k!==q.k){q.k=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:1.48)}}
+  let mv=false;for(const q of doors){const w=who||cam,near=Math.hypot((w.z-Z0)/F/SIZE-q.at[0],(w.x-X0)/F/SIZE-q.at[1])<(q.n==='pantry'?3.1:6.2)&&w.y<Y0+2.6*SIZE,k=q.k+Math.sign((near?1:0)-q.k)*Math.min(Math.abs((near?1:0)-q.k),dt*1.5);if(k!==q.k){q.k=k;if(q.n in OPEN)OPEN[q.n]=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:1.48)}}
   if(mv)G.updateMatrixWorld(true)};
  return{tune:TUNE,step,group:G,get ready(){return ready}}}

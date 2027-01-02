@@ -73,6 +73,7 @@
 | [T-073](.tasks/T-073.md) | Sibley Bay: loading pictures in 4K | routine | 5d2af0feacbe · 2027-01-02T04:41Z · file check passed (17 files), sibley bay build passed |
 | [T-074](.tasks/T-074.md) | Sibley Bay: a corner home you can walk into | advanced | 62027cd91643 · 2027-01-02T04:42Z · file check passed (22 files), sibley bay build passed |
 | [T-075](.tasks/T-075.md) | Sibley Bay: the corner home, refurnished and in finer detail | advanced | ec628d546314 · 2027-01-02T07:37Z · file check passed (17 files), sibley bay build passed |
+| [T-077](.tasks/T-077.md) | Sibley Bay: the corner home at a size that feels right, and no more seeing through walls | advanced | 8c2cb6c232c3 · 2027-01-02T09:59Z · file check passed (22 files), sibley bay build passed |
 
 ## In progress
 
