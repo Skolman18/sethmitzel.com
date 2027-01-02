@@ -20,7 +20,7 @@ static int hit(V p,V d,float far,int any,float*t,V*nn){float ix_[3]={1/(fabsf(d.
  return best;}
 static float rnd(unsigned*s){*s^=*s<<13;*s^=*s>>17;*s^=*s<<5;return(*s>>8)*(1.f/16777216.f);}
 static V cosdir(V n,float a,float b){V t=nz(cr(fabsf(n.z)<.9f?(V){0,0,1}:(V){1,0,0},n)),u=cr(n,t);float r=sqrtf(a),f=6.2831853f*b,z=sqrtf(1-a),x=r*cosf(f),y=r*sinf(f);return(V){t.x*x+u.x*y+n.x*z,t.y*x+u.y*y+n.y*z,t.z*x+u.z*y+n.z*z};}
-static float lamp(V p,V n,int i){float*l=L+i*4;V d=sub((V){l[0],l[1],l[2]},p);float r2=dt(d,d);float r=sqrtf(r2);V u={d.x/r,d.y/r,d.z/r};float c=dt(n,u);if(c<=0||r>11)return 0;float pw=l[3];if(pw<0){pw=-pw*fminf(1.f,fmaxf(0.f,(u.z-.12f)*2.2f));if(pw<=0)return 0;}float t;V q;if(hit(p,u,r-.02f,1,&t,&q)>=0)return 0;return pw*c/(r2+.06f);}
+static float lamp(V p,V n,int i){float*l=L+i*4;V d=sub((V){l[0],l[1],l[2]},p);float r2=dt(d,d);float r=sqrtf(r2);V u={d.x/r,d.y/r,d.z/r};float c=dt(n,u);if(c<=0||r>11||fabsf(l[3])*c<.006f*r2)return 0;float pw=l[3];if(pw<0){pw=-pw*fminf(1.f,fmaxf(0.f,(u.z-.12f)*2.2f));if(pw<=0)return 0;}float t;V q;if(hit(p,u,r-.02f,1,&t,&q)>=0)return 0;return pw*c/(r2+.06f);}
 static float all(V p,V n){float s=0;for(int i=0;i<nl;i++)s+=lamp(p,n,i);return s;}
 static float one(V p,V n,unsigned*s){float w[128],t=0;for(int i=0;i<nl;i++){float*l=L+i*4;V d=sub((V){l[0],l[1],l[2]},p);w[i]=dt(d,n)>0?fabsf(l[3])/(dt(d,d)+.3f):0;t+=w[i];}if(t<=0)return 0;float r=rnd(s)*t;int i=0;for(;i<nl-1;i++){r-=w[i];if(r<0)break;}return w[i]>0?lamp(p,n,i)*t/w[i]:0;}
 int main(int c,char**v){FILE*f=fopen(v[1],"rb");int h[3];fread(h,4,3,f);nt=h[0];ns=h[1];nl=h[2];T_=malloc(nt*36L);A=malloc(nt*4L);S=malloc(ns*24L);L=malloc(nl*16L+16);fread(T_,36,nt,f);fread(A,4,nt,f);fread(S,24,ns,f);fread(L,16,nl,f);fclose(f);

@@ -19,7 +19,7 @@ def rows(run,f,side,a0,a1,h0,h1,holes=(),rng=None,m='lap',step=.333,out=.05):
         z+=step
     return put(bm,m)
 def shakes(run,f,side,h0,h1,holes,rng,seed=1):
-    R=random.Random(seed);bm=bmesh.new();z=h0;k=0
+    R=random.Random(seed);bm=bmesh.new();z=h0;k=0;bk=[]
     while z<h1-.02:
         t=min(h1,z+.5);l,r=rng((z+t)/2);a=l-R.random()*.4
         while a<r:
@@ -30,13 +30,14 @@ def shakes(run,f,side,h0,h1,holes,rng,seed=1):
                 if p<c[0]-.05:e=c[0]
                 elif e>c[1]+.05:p=c[1]
                 else:continue
-            o=.062+R.uniform(0,.016);V=[bm.verts.new(Vector(P3(run,x,f+side*d,h))*F) for x,d,h in((p,o,z),(e,o,z),(e,.02,t),(p,.02,t),(p,0,z),(e,0,z),(e,0,t),(p,0,t))]
+            bk.append((p-.02,e+.02,z,t));o=.062+R.uniform(0,.016);V=[bm.verts.new(Vector(P3(run,x,f+side*d,h))*F) for x,d,h in((p,o,z),(e,o,z),(e,.02,t),(p,.02,t),(p,0,z),(e,0,z),(e,0,t),(p,0,t))]
             for i in((0,1,2,3),(0,4,5,1),(0,3,7,4),(1,5,6,2)):bm.faces.new([V[j] for j in i])
         z+=.5
     c=Vector(P3(run,(rng(h0)[0]+rng(h0)[1])/2,f-side*3,(h0+h1)/2))*F;bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
     for q in bm.faces:
         n=q.normal;d=(n.y if run=='u' else n.x)*side
         if d<-1e-3 or(abs(d)<.3 and abs(n.z)>.8 and n.z>0):q.normal_flip()
+    for p,e,z,t in bk:face('shaked',run,side,f+side*.006,p,e,z,t) # dark behind the gaps, so nothing shows through
     return put(bm,'shake')
 def sheet(P,t=.5,top='shingle',under='soffit',edge='fascia'):
     """a piece of roof from its top corners (u,v,h)"""
@@ -89,8 +90,8 @@ T=.55;t=.4
 def house():
     ew=lambda run,at,a0,a1,h0,h1,side,holes=(),m='wall':wall(run,at-side*T/2,a0,a1,h0,h1,T,*((m,'wrap') if side>0 else ('wrap',m)),holes,end='wrap')
     # floors and ceilings
-    box('plank',0,W,D0,D1,F1-.1,F1);box('plank',24.3,W,16.1,D0,F1-.1,F1);box('conc',0,24.3,-2,D0,-.3,0);box('conc',0,12.15,-2,0,-.3,-.02)
-    box('found',0,W,16.1,D1,-.6,F1-.1)
+    box('plank',0,W,D0,D1,F1-.1,F1);box('plank',24.3,W,16.1,D0,F1-.1,F1);box('gfloor',0,24.3,-2,D0,-.3,0);box('conc',0,12.15,-2,0,-.3,-.02)
+    box('found',0,W,D0,D1,-.6,F1-.1);box('found',24.3,W,16.1,D0,-.6,F1-.1)
     # stairwell: 4.5 to 17.7 across, 24.5 to 28
     S0,S1,SV0,SV1=4.5,17.7,24.5,28.1
     for a,b,c,d in((0,S0,D0,SV1),(S1,W,D0,SV1),(0,W,SV1,D1)):
@@ -110,11 +111,12 @@ def house():
     ew('u',0,0,12.15,-.1,9.4,-1,[(1.55,10.55,0,8)],'gwall');ew('u',-2,12.15,24.3,-.1,9.4,-1,[(13.7,22.7,0,8)],'gwall');wall('v',12.15,-2,0,-.1,9.4,.5,'wrap','gwall')
     ew('v',24.3,-2,16.1,-.1,9.4,1,[SIDE],'gwall');wall('v',24.3-T/2,16.1,D0,0,C1,T,'gwall','wall')
     GD=(5.4,8,F1,F1+6.6);wall('u',D0,.3,24.3,0,C1,t,'gwall','wall',[GD])
-    wall('v',12.1,16.1,D0,0,9.3,t,'gwall','gwall');UT=(17,20,0,6.75);wall('u',16.1,12.1,24.05,0,9.3,t,'gwall','gwall',[UT])
+    wall('v',12.1,16.1,D0,0,9.3,t,'gwall','gwall');UT=(14.6,20.2,0,6.75);wall('u',16.1,12.1,24.05,0,9.3,t,'gwall','gwall',[UT])
     # inside walls, first floor: half bath, the hall's kitchen side, closet by the living room, pantry
     HB=(28.7,31.3,F1,F1+6.75);wall('v',5.1,D0,31.9,F1,C1,t,'wall','wall',[HB])
     wall('u',32,.3,17.6,F1,C1,t,'wall','wall')
-    wall('u',28.1,8.9,17.5,F1,C1,t,'wall','wall');wall('v',8.9,D0,28.1,F1,6.6,t,'wall','under')
+    UC=(24.95,27.65,F1,F1+5.9)
+    wall('u',28.1,8.9,17.5,F1,C1,t,'wall','wall');wall('v',8.9,D0,28.1,F1,6.6,t,'wall','under',[UC])
     CL=(31.1,36.1,F1,F1+6.75);wall('v',26.4,30,37.2,F1,C1,t,'wall','wall',[CL]);wall('u',30,26.4,W-.5,F1,C1,t,'wall','wall');wall('u',37.2,26.2,W-.5,F1,C1,t,'wall','wall')
     PN=(13.7,16.5,F1,F1+6.75);wall('u',35.2,13.1,17.6,F1,C1,t,'wall','wall',[PN]);wall('v',13.1,32,35.2,F1,C1,t,'wall','wall');wall('v',17.4,32,35.4,F1,C1,t,'wall','wall')
     # outside walls, second floor
@@ -163,16 +165,17 @@ def house():
         ('v',17.4,1,37.6,50.5,[(44.6,47.2,F2,9)]),('u',43.9,1,21.4,W-T,[WC]),('u',43.5,-1,21.8,W-T,[WC]),('v',W-T,-1,37.6,43.5,[]),('u',37.6,1,21.8,W-T,[]),('v',21.8,1,37.6,43.5,[]),
         ('v',22.2,1,28,37.2,[BH]),('v',17.4,1,31.8,37.2,[]),('u',37.2,-1,17.4,21.8,[]),('v',21.8,-1,31.8,37.2,[]),('u',31.8,1,17.4,21.8,[LA]))):B(a[0],a[1],a[2],a[3],a[4],F2,a[5])
     # door openings: lining and flat casing on both sides
-    for run,at,h,th in(('u',16.1+T/2,FRONT,T),('v',5.1,HB,t),('v',26.4,CL,t),('u',35.2,PN,t),('u',D0,GD,t),('u',24.3,BA,t),('v',12.2,CA,t),('u',27.8,BB,t),('v',18.1,CB,t),('v',22,BH,t),('u',31.6,LA,t),('v',17.2,(44.6,47.2,F2,F2+6.75),t),('u',38.2,PB,t),('u',43.7,WC,t),('u',16.1,UT,t),('v',24.3-T/2,SIDE,T)):
+    for run,at,h,th in(('u',16.1+T/2,FRONT,T),('v',5.1,HB,t),('v',26.4,CL,t),('u',35.2,PN,t),('v',8.9,UC,t),('u',D0,GD,t),('u',24.3,BA,t),('v',12.2,CA,t),('u',27.8,BB,t),('v',18.1,CB,t),('v',22,BH,t),('u',31.6,LA,t),('v',17.2,(44.6,47.2,F2,F2+6.75),t),('u',38.2,PB,t),('u',43.7,WC,t),('u',16.1,UT,t),('v',24.3-T/2,SIDE,T)):
         jamb(run,at,th,h)
         for s in(-1,1):casing(run,at+s*th/2,s,h)
     # doors. Most stand open, the way you would walk through
-    door(5.0,28.75,2.5,F1,182);door(7.93,24.3,2.47,F1,96);door(17.05,16.0,2.9,0,-100);door(.98,24.2,2.6,F2,-92);door(21.35,27.7,2.6,F2,-88);door(22.1,31.0-.06,2.5,F2,8);door(18.3,31.7,2.55,F2,95);door(17.1,47.15,2.5,F2,186-90+84);door(13.7,38.3,2.6,F2,92);door(25.55,43.6,2.5,F2,-96)
-    door(13.76,35.2,2.68,F1,0)
+    door(5.0,28.75,2.5,F1,182);door(7.93,24.3,2.47,F1,96);door(14.68,16.1,2.68,0,0,panels=2,metal='black');door(20.12,16.1,2.68,0,180,panels=2,metal='black');block(14.5,20.3,16.0,16.2,0,8);door(.98,24.2,2.6,F2,-92);door(21.35,27.7,2.6,F2,-88);door(22.1,31.0-.06,2.5,F2,8);door(18.3,31.7,2.55,F2,95);door(17.1,47.15,2.5,F2,186-90+84);door(13.7,38.3,2.6,F2,92);door(25.55,43.6,2.5,F2,-96)
+    where.append('door-pantry');door(13.76,35.2,2.68,F1,0);where.pop();moving['pantry']=[round(13.76*F,4),round(35.2*F,4)]
+    door(8.9,25.0,2.6,F1,90,hh=5.8)
     for a,y in((31.16,90),(36.04,-90)):door(26.4,a,2.42,F1,y)
     for a,y in((17.66,90),(22.84,-90)):door(12.2,a,2.57,F2,y)
     for a,y in((17.76,90),(22.54,-90)):door(18.1,a,2.37,F2,y)
-    block(26.3,26.5,31,36.2,F1,C1);block(13.6,16.6,35.1,35.3,F1,C1);block(12.1,12.3,17.5,23,F2,C2);block(18,18.2,17.6,22.7,F2,C2)
+    block(26.3,26.5,31,36.2,F1,C1);block(8.8,9.0,24.9,27.7,F1,6.5);block(12.1,12.3,17.5,23,F2,C2);block(18,18.2,17.6,22.7,F2,C2)
     # the ones that swing open by themselves when somebody comes near
     for n,a in(('front',(FRONT[0]+.07,16.1+.3,2.96,F1,0,1,'door',6)),('side',(24.3-T/2,SIDE[0]+.06,2.88,.1,90,1,'door',6))):
         where.append('door-'+n);door(*a,metal='black' if n=='front' else 'nickel');moving[n]=[round(a[0]*F,4),round(a[1]*F,4)]
@@ -180,8 +183,8 @@ def house():
         where.pop()
     box('nickel',FRONT[0],FRONT[1],16.0,16.75,F1-.02,F1+.05,.004)
     # windows
-    for run,at,h,o,n,b in(('u',15.9+T/2,UP_S,-1,2,.95),('u',7.9+T/2,UP_N,-1,2,.95),('u',D1-T/2,BK1,1,1,.9),('u',D1-T/2,BK2,1,1,.9),('u',D1-T/2,BK3,1,1,None),('u',D1-T/2,TRI,1,3,.6),('v',W-T/2,TRANS,1,1,None)):
-        window(run,at,T,h,o,n,b);casing(run,at-o*T/2,-o,h,True);owin(run,at+o*T/2,o,h)
+    for run,at,h,o,n,b in(('u',15.9+T/2,UP_S,-1,2,.95),('u',7.9+T/2,UP_N,-1,2,.95),('u',D1-T/2,BK1,1,1,.9),('u',D1-T/2,BK2,1,1,.9),('u',D1-T/2,BK3,1,1,None),('u',D1-T/2,TRI,1,3,.97),('v',W-T/2,TRANS,1,1,None)):
+        window(run,at,T,h,o,n,b,tilt=66 if h is TRI else 24);casing(run,at-o*T/2,-o,h,True);owin(run,at+o*T/2,o,h)
     # patio door: one side fixed, one side slides
     a,b,c,d=SLD;at=D1-T/2;jamb('u',at,T,SLD);casing('u',D1-T,-1,SLD);owin('u',D1,1,(a,b,c+.31,d))
     for k,(p,q,f) in enumerate(((a,(a+b)/2+.12,at+.1),((a+b)/2-.12,b,at-.08))):
@@ -193,6 +196,14 @@ def house():
     box('blind',a-.3,b+.3,D1-T-.34,D1-T-.02,d+.16,d+.5,.008)
     for i in range(14):
         x=b+.15-i*.11;M=turn(x,D1-T-.17,72);box('blind',x-.14,x+.14,D1-T-.175,D1-T-.165,c+.05,d+.18,M=M)
+    for z in(1.3,2.7,4.1,5.5,6.9):box('trim',13.35,17.2,32.2,33.55,F1+z,F1+z+.07,.003);box('trim',13.35,14.1,33.55,34.7,F1+z,F1+z+.07,.003)
+    R=random.Random(21);J=('book1','book2','book3','bin2','yellow','china','box1','red','bin3','wick')
+    for z in(1.37,2.77,4.17,5.57,6.97):
+        x=13.6
+        while x<16.9:
+            w=R.uniform(.22,.5);k=R.uniform(.35,.95);m=R.choice(J)
+            (lathe(m,x+w/2,32.9,[(w*.45,F1+z),(w*.47,F1+z+.02),(w*.47,F1+z+k*.8),(w*.3,F1+z+k*.86),(w*.3,F1+z+k)],14) if R.random()<.55 else box(m,x,x+w*.95,32.55,33.3,F1+z,F1+z+k,.01));x+=w+.06
+    box('ebony',14.9,16.3,32.5,33.5,F1,F1+.9,.05)
     # which floor you are over, and the flat sides
 def outside(mine=True):
     """siding, roofs and trim of one half"""
@@ -247,8 +258,10 @@ def outside(mine=True):
     # porch: post, slab, ceiling light, house light
     box('trimo',W-1.1,W,8.2,9.3,.3,8.7,.01);box('trimo',W-1.2,W+.1,8.1,9.4,.3,1.3,.012);box('trimo',W-1.2,W+.1,8.1,9.4,8.3,8.75,.012);box('trimo',24.3,W,8.3,8.7,8.3,8.9);box('trimo',W-.5,W,8.3,16,8.3,8.9);block(W-1.1,W,8.2,9.3)
     poly('walk',[(24.35,-1.5),(27.6,-1.5),(W+1.2,2.6),(W+1.2,5.4),(W+.3,7.6),(W+.3,16.1),(24.35,16.1)],-.2,.26,.01)
+    box('soffit',24.35,W,7.7,16.05,8.78,8.86);[box('slot',a,a+.012,7.7,16.05,8.775,8.781) for a in (24.9,25.5,26.1,26.7,27.3,27.9,28.5,29.1,29.7)]
+    quad('lap',(W-.2,8.4,8.85),(W-.2,16,8.85),(W-.2,16,g(8.5)-.45),(W-.2,8.4,g(.9)-.45))
     cyl('trimo',27.3,12.3,8.55,8.7,.33,.33,20);cyl('bulb',27.3,12.3,8.47,8.55,.27,.3,20)
-    box('mat',25.8,28.5,13.9,15.9,.26,.3,.005)
+    lamps.append((27.3,12.3,8.2,1.6))
     for u,v in((12.15,-2.35),) if mine else ():box('black',u-.18,u+.18,v,v+.3,6,6.9,.01)
     for a in(6.3,9.9):cyl('vent',a+6,38,main(38)-.1,main(38)+1.1,.16,.16,12)
     for a in(4,11,19,26):box('vent',a,a+1.2,35.2,36.3,main(36.3)+.02,main(35.2)+.34,.02)

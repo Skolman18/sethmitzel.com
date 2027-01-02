@@ -97,6 +97,9 @@ def wall(run,at,a0,a1,h0,h1,t,A,B,holes=(),hit=True,end=None):
         for p,q in H:piece(x0,x1,z,p);z=q
         piece(x0,x1,z,h1)
 def P3(run,a,d,h):return(a,d,h) if run=='u' else(d,a,h)
+def face(m,run,side,d,a0,a1,h0,h1):
+    """one flat piece that looks to the given side"""
+    P=[P3(run,a0,d,h0),P3(run,a1,d,h0),P3(run,a1,d,h1),P3(run,a0,d,h1)];n=(Vector(P[1])-Vector(P[0])).cross(Vector(P[2])-Vector(P[0]));return quad(m,*(P if n[1 if run=='u' else 0]*side>0 else P[::-1]))
 def strip(m,run,d0,d1,a0,a1,h0,h1,b=.003):
     return box(m,a0,a1,d0,d1,h0,h1,b) if run=='u' else box(m,d0,d1,a0,a1,h0,h1,b)
 def base(run,at,side,a0,a1,h,holes=()):
@@ -117,7 +120,7 @@ def jamb(run,at,t,hole,bottom=False):
 def door(u,v,w,h0,yaw,flip=1,m='door',panels=5,knob=True,hh=6.67,metal='nickel'):
     """a leaf hung at u,v. yaw 0 lies along +u. Five flat panels one over the other, like every door upstairs, or six for the front"""
     t=.115;M=turn(u,v,yaw);box(m,u,u+w,v-t/2,v+t/2,h0+.03,h0+hh,.003,M=M)
-    L=[(.42,w-.42,.55+i*1.19,.55+i*1.19+.93) for i in range(5)] if panels==5 else [(a,b,c,d) for a,b in((.38,w/2-.14),(w/2+.14,w-.38)) for c,d in((.55,2.3),(2.75,4.85),(5.25,6.2))]
+    L=[(.42,w-.42,.55+i*1.19,.55+i*1.19+.93) for i in range(5)] if panels==5 else [(a,b,c,d) for a,b in((.38,w/2-.14),(w/2+.14,w-.38)) for c,d in((.55,2.3),(2.75,4.85),(5.25,6.2))] if panels!=2 else [(.4,w-.4,.6,2.5),(.4,w-.4,2.95,6.15)]
     for a,b,c,d in L:
         for s in(-1,1):
             f=v+s*t/2
@@ -138,7 +141,7 @@ def door(u,v,w,h0,yaw,flip=1,m='door',panels=5,knob=True,hh=6.67,metal='nickel')
 def outlet(run,at,side,a,h=1.3,m='plate',sw=0):
     strip(m,run,at,at+side*.02,a-.115,a+.115,h-.19,h+.19,.004)
     for q in((-.085,.085) if not sw else(0,)):strip('slot' if not sw else 'plate',run,at+side*.02,at+side*(.024 if not sw else .05),a-(.05 if not sw else .05),a+.05,h+q-(.05 if not sw else .1),h+q+(.05 if not sw else .1),0)
-def window(run,at,t,hole,out,n=1,blind=None,inside='trim',mull=True,slide=True):
+def window(run,at,t,hole,out,n=1,blind=None,inside='trim',mull=True,tilt=24):
     """a white vinyl window in an open hole. out: which way is outdoors. blind: how far down, 0 to 1"""
     a,b,c,d=hole;jamb(run,at,t,hole,True);f=at+out*(t/2-.16)
     fr=.13
@@ -153,7 +156,7 @@ def window(run,at,t,hole,out,n=1,blind=None,inside='trim',mull=True,slide=True):
         y=at-out*(t/2-.10);strip('blind',run,y-.11,y+.11,a+.05,b-.05,d-.24,d-.03,.004);z=d-.3;end=d-.3-(d-c-.45)*blind
         while z>end:
             bm=cube((a+.08)*F,(b-.08)*F,(y-.083)*F,(y+.083)*F,(z-.006)*F,(z+.006)*F) if run=='u' else cube((y-.083)*F,(y+.083)*F,(a+.08)*F,(b-.08)*F,(z-.006)*F,(z+.006)*F)
-            ce=Vector(P3(run,(a+b)/2,y,z))*F;put(bm,'blind',M=Matrix.Translation(ce)@Matrix.Rotation(math.radians(24)*(out if run=='u' else -out),4,'X' if run=='u' else 'Y')@Matrix.Translation(-ce));z-=.145
+            ce=Vector(P3(run,(a+b)/2,y,z))*F;put(bm,'blind',M=Matrix.Translation(ce)@Matrix.Rotation(math.radians(tilt)*(out if run=='u' else -out),4,'X' if run=='u' else 'Y')@Matrix.Translation(-ce));z-=.145
         strip('blind',run,y-.085,y+.085,a+.08,b-.08,z+.02,z+.1,.004)
         for x in(a+.45,b-.45):
             for q in(-.08,.08):pipe('blind',[P3(run,x,y+q,z),P3(run,x,y+q,d-.2)],.006,4)

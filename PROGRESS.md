@@ -72,6 +72,7 @@
 | [T-072](.tasks/T-072.md) | Sibley Bay: see the body under the water | intermediate | e325f6e2e482 · 2027-01-02T01:42Z · file check passed (9 files), sibley bay build passed |
 | [T-073](.tasks/T-073.md) | Sibley Bay: loading pictures in 4K | routine | 5d2af0feacbe · 2027-01-02T04:41Z · file check passed (17 files), sibley bay build passed |
 | [T-074](.tasks/T-074.md) | Sibley Bay: a corner home you can walk into | advanced | 62027cd91643 · 2027-01-02T04:42Z · file check passed (22 files), sibley bay build passed |
+| [T-075](.tasks/T-075.md) | Sibley Bay: the corner home, refurnished and in finer detail | advanced | ec628d546314 · 2027-01-02T07:37Z · file check passed (17 files), sibley bay build passed |
 
 ## In progress
 
