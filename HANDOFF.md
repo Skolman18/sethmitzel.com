@@ -10,7 +10,7 @@ Nothing is in progress on this branch.
 
 ## Next actionable task
 
-**T-002 Decide what to do with the four open pull requests** (intermediate). Read `.tasks/T-002.md`, then `node scripts/agent/agent.mjs claim T-002 --as <you>`.
+**T-073 Sibley Bay: loading pictures in 4K** (routine). Read `.tasks/T-073.md`, then `node scripts/agent/agent.mjs claim T-073 --as <you>`.
 
 ## Waiting on someone
 
