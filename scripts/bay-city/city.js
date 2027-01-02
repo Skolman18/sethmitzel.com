@@ -15,7 +15,12 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   const log0 = {}, g = new T.Group(); g.name = "city"; g.userData.move = 1; root.add(g);
 
   // ---- what is there
-  const sq = (x, z) => data.get(Math.floor(x / SIZE) + "," + Math.floor(z / SIZE)), known = (x, z) => is.has(Math.floor(x / SIZE) + "," + Math.floor(z / SIZE));
+  // The moving water asks this tens of thousands of times as you go, so it's plain numbers only: nothing is made that has to be
+  // cleaned up later. Text keys here stopped the picture for seconds at a time
+  const I0 = Math.min(...X.squares.map((q) => q[0])), J0 = Math.min(...X.squares.map((q) => q[1])), NI = Math.max(...X.squares.map((q) => q[0])) - I0 + 1, NJ = Math.max(...X.squares.map((q) => q[1])) - J0 + 1, there = new Uint8Array(NI * NJ), held0 = new Array(NI * NJ).fill(null);
+  for (const [i, j] of X.squares) there[(j - J0) * NI + i - I0] = 1;
+  const spot = (x, z) => { const i = Math.floor(x / SIZE) - I0, j = Math.floor(z / SIZE) - J0; return i < 0 || j < 0 || i >= NI || j >= NJ ? -1 : j * NI + i; };
+  const sq = (x, z) => { const k = spot(x, z); return k < 0 ? null : held0[k]; }, known = (x, z) => { const k = spot(x, z); return k >= 0 && there[k] === 1; };
   const h = (x, z) => { const q = sq(x, z); return q ? heightIn(q.H, x - q.i * SIZE, z - q.j * SIZE) : null; };
   const deck = (x, z) => {
     for (const d of X.decks) {
@@ -136,21 +141,22 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
 
   // ---- fetching squares
   const log = window.CITY = { ribbon: log0.ribbon, trips: [], squares: 0, slowest: 0, get bay() { return state; }, get loaded() { return [...have.values()].filter((v) => v.o).length; }, lev, h, flood };
-  const get = (i, j) => { const k = key(i, j); if (!asked.has(k)) asked.set(k, read(`${i}_${j}.bin`).then((b) => { const d = unpack(b); d.i = i; d.j = j; data.set(k, d); return d; }).catch(() => { setTimeout(() => asked.delete(k), 2000); return null; })); return asked.get(k); };
+  const get = (i, j) => { const k = key(i, j); if (!asked.has(k)) asked.set(k, read(`${i}_${j}.bin`).then((b) => { const d = unpack(b); d.i = i; d.j = j; data.set(k, d); held0[(j - J0) * NI + i - I0] = d; return d; }).catch(() => { setTimeout(() => asked.delete(k), 2000); return null; })); return asked.get(k); };
   // the squares at the bay's mouth are always held, because the boat reads the water there once, when it's first used
   const held = X.squares.filter(([i, j]) => i * SIZE >= -1280 && j * SIZE >= -256);
   await Promise.all(held.map((q) => get(q[0], q[1])));
   const kept = new Set(held.map((q) => key(q[0], q[1])));
-  let px = 0, pz = 0, vx = 0, vz = 0, dirty = true, tick = 0;
+  let px = 0, pz = 0, vx = 0, vz = 0, dirty = true, tick = 0, busy = false;
   const stream = (p, dt) => {
     if (dt > 0) { const q = Math.min(1, dt * 3); vx += ((p.x - px) / dt - vx) * q; vz += ((p.z - pz) / dt - vz) * q; if (Math.hypot(vx, vz) > 90) vx = vz = 0; }
     px = p.x; pz = p.z;
-    if (tick++ % 2) return;
+    if (tick++ % 6 && !busy) return; // ten looks a second, or one a frame while squares are still going in
+    busy = false;
     const shown = new Map([...have].filter(([, v]) => v.o).map(([k, v]) => [k, v.now])), L = plan({ x: p.x, z: p.z, vx, vz, have: shown, exists: (i, j) => is.has(key(i, j)) });
     for (const q of L.get.slice(0, 10)) get(q.i, q.j);
     const n = L.get.find((q) => data.has(key(q.i, q.j))); // one new square a turn
-    if (n) { const k = key(n.i, n.j), t = performance.now(), o = fine(data.get(k), n.want === "near"); clear(k); g.add(o); o.updateMatrixWorld(true); have.set(k, { o, now: n.want }); log.squares++; log.slowest = Math.max(log.slowest, performance.now() - t); dirty = true; window.SHADE?.(); }
-    else for (const k of L.drop.slice(0, 2)) { clear(k); have.delete(k); if (!kept.has(k)) { data.delete(k); asked.delete(k); } dirty = true; }
+    if (n) { const k = key(n.i, n.j), t = performance.now(), o = fine(data.get(k), n.want === "near"); clear(k); g.add(o); o.updateMatrixWorld(true); have.set(k, { o, now: n.want }); log.squares++; log.slowest = Math.max(log.slowest, performance.now() - t); dirty = busy = true; window.SHADE?.(); }
+    else for (const k of L.drop.slice(0, 2)) { clear(k); have.delete(k); if (!kept.has(k)) { const d = data.get(k); if (d) held0[(d.j - J0) * NI + d.i - I0] = null; data.delete(k); asked.delete(k); } dirty = true; }
     if (dirty && !n) { dirty = false; farther(); }
   };
   farther();
