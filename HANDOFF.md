@@ -6,32 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-068 Sibley Bay: no stops while driving
-
-- Status: **active** · level: intermediate · owner: claude · branch: `task/T-068`
-- Files: `scripts/billionaire-places/viewer.js`, `scripts/billionaire-places/crash.js`, `scripts/billionaire-places/bay2/look/block.js`, `scripts/billionaire-places/bay2/look/people.js`, `scripts/billionaire-places/bay2/index.html`, `scripts/bay-start/**`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
-- Checks: 1e932bb365b1 · 2027-01-02T00:28Z · file check passed (7 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
-
-### T-069 Sibley Bay: rails and docks that hold you
-
-- Status: **active** · level: intermediate · owner: claude · branch: `task/T-069`
-- Files: `scripts/bay-jump/**`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
-- Checks: not run on this work yet
-- Review: none
-
-No log entry yet.
-
-### T-070 Sibley Bay: team deathmatch with friends
-
-- Status: **active** · level: advanced · owner: claude · branch: `task/T-070`
-- Files: `scripts/bay-match/**`, `scripts/billionaire-places/shoot.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/gun/fx.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
-- Checks: bd4a934cc63b · 2027-01-02T00:55Z · file check passed (22 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
