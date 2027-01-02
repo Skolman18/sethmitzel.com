@@ -31,5 +31,6 @@ export const mark=n=>{try{performance.mark('bay '+n)}catch{}};
 // resting place after 40 ms, so a fast computer rests less often. Order and dice stay as they were: nothing else builds meanwhile
 const CH=typeof MessageChannel==='function'?new MessageChannel():null,Qs=[];if(CH)CH.port1.onmessage=()=>Qs.shift()?.();
 const TURNS=typeof location!=='undefined'&&/[?&]debug/.test(location.search)?window.TURNS=[]:null;
+let turn=40;export const gentle=()=>{turn=8}; // once you can look around, each turn is short enough not to be seen
 let since=typeof performance==='object'?performance.now():0,show=null,far=0;export const onProgress=f=>{show=f};
-export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(TURNS)TURNS.push([part,Math.round(now)]);if(!force&&now-since<40)return;show?.(far);await new Promise(f=>{if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
+export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(TURNS)TURNS.push([part,Math.round(now)]);if(!force&&now-since<turn)return;show?.(far);await new Promise(f=>{if(turn<40)return requestAnimationFrame(()=>setTimeout(f,0));if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};

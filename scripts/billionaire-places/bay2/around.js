@@ -111,6 +111,7 @@ export const field=(x,z)=>{if(NB.drawn(x,z)&&NB.drawn(x-14,z)&&NB.drawn(x+14,z)&
 export const solid=(x,z)=>{if(NB.solid(x,z))return true;for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,.35))return true;return false};
 export const roofAt=(x,z)=>{const t=NB.roofAt(x,z);if(t)return t;for(const o of cell(x,z))if(o.k===1&&inside(o,x,z,2))return o.b.h+(o.b.k==='shed'?5:11);return 0};
 export const nameAt=(x,z)=>{let m=16,n='';for(const o of cell(x,z))if(!o.k){const q=along(o,x,z)[0];if(q<m){m=q;n=o.r.n}}return n&&n.replace(/ Dr$/,' Drive').replace(/ Ln$/,' Lane').replace(/^48th Ave S$/,'48th Avenue South').replace(/ SW$/,' Southwest').replace(/ Loop$/,' Loop').replace(/ St$/,' Street').replace(/ Ave$/,' Avenue').replace(/ Rd$/,' Road').replace(/ Ci?r$/,' Circle').replace(/ Pl$/,' Place').replace(/^W /,'West ').replace(/^E /,'East ').replace(/^S /,'South ')};
+export const LATER=[];
 export async function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,inst,G}){
  const asph=std('#fff',{map:M.tan.map,roughness:1,side:2,name:'asph'}),conc=std('#cbc7bb',{roughness:1,side:2,name:'walk'}),curb=std('#bdb8ab',{roughness:1,side:2,name:'curbside'}),wht=std('#e2dfd2',{roughness:1,side:2,name:'paint'}),yel=std('#c9973a',{roughness:1,side:2,name:'paint'});
  const geo=()=>({v:[],u:[],i:[]}),flush=(g,m,par)=>{if(!g.i.length)return;const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(g.v,3));q.setAttribute('uv',new T.Float32BufferAttribute(g.u,2));q.setAttribute('normal',new T.Float32BufferAttribute(g.v.map((_,i)=>i%3===1?1:0),3));q.setIndex(g.i);mesh(q,m,par)};
@@ -143,6 +144,8 @@ export async function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,in
  await pause(.5);for(const b of B)if(b.dr&&b.e>.45){const a=b.dr[0],c=b.dr[1],l=Math.hypot(c[0]-a[0],c[1]-a[1]);if(l<9)continue;const t=5/l;small3(b.x,b.z).CR.push([a[0]+(c[0]-a[0])*t,a[2]+(c[2]-a[2])*t+.06,a[1]+(c[1]-a[1])*t,Math.atan2(c[0]-a[0],c[1]-a[1])+(b.e>.6?0:Math.PI),1,0,0,PT[b.e*71%7|0]])}
  const post=mergeGeometries([new T.CylinderGeometry(.07,.12,4.2,6).translate(0,2.1,0),new T.CylinderGeometry(.2,.1,.2,6).translate(0,4.25,0)]),lamp=mergeGeometries([new T.CylinderGeometry(.24,.17,.5,6).translate(0,4.6,0),new T.ConeGeometry(.24,.3,6).translate(0,5,0)]),dk=std('#2a2d31',{roughness:.7}),lt=std('#e9e6da',{roughness:.5});
  await pause(.5);for(const[g,{T3,LP,CR}]of BY){const n=g.userData.near;plant('ash',T3.flat().map(a=>[a[0],a[1],a[2],a[3],a[4]*1.8]),n);inst(post,dk,LP,n,0);inst(lamp,lt,LP,n,0);cars(CR,n)}
+ // The neighborhoods farther out, and what stands along the streets. None of it is near the bay, so it's made once the first picture is up
+ LATER.push(async()=>{
  await pause(.5);K.info.glenwood=await buildGlenwood({std,M,tint:K.tint,house,block,roads:street,small});K.info.northwest=await buildNorthwest({std,M,tint:K.tint,house,block,roads:west,small});K.info.north=await buildNorth({std,cv:K.cv,M,tint:K.tint,house,block,roads:street,small,P:ROADS.find(r=>r.city).P});K.info.southbay=await buildSouthbay({std,M,tint:K.tint,house,block,roads:west,small});
  /* what stands along the streets and by the homes */
  await pause(.5);{const inM=(x,z)=>z<-1690&&z>-2480&&x>800&&x<1184&&flatAt(x,z)>.9,CITY=['nina','west','leighton','stacy','lot'],H=[],seg=(P,x,z)=>{let m=1e9,q;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1))),X=a[0]+dx*t,Z=a[1]+dz*t,d=Math.hypot(X-x,Z-z);if(d<m){m=d;q=[X,Z]}}return[m,...q]};
@@ -158,6 +161,8 @@ export async function buildAround({K,std,mesh,M,R,rr,wood,lm,big,small,sg,txt,in
   const S=ROADS.filter(r=>!r.city&&!r.art).map(r=>[r.P,r.w,!r.town]);for(const n of['nina','west','leighton','stacy'])S.push([LINES[n][1],LINES[n][0]]);
   K.info.life=buildLife({block,std,small,homes:H,streets:S,road:(x,z)=>way(x,z)[0],free,height:(x,z)=>inM(x,z)?5.1:height(x,z)})}
  await pause(.5);if(!small){const pick=A=>A.TREES.filter(t=>!t[3]&&t[2]>4&&A.inside(t[0],t[1])).map(t=>[t[0],t[1]]),L=pick(EA);for(const{T3}of BY.values())for(const a of T3.flat())L.push([a[0],a[2]]);strewn(L,street,block);strewn(pick(NW),(x,z)=>x<1150?west(x,z):null,block);strewn(pick(SB),west,block)}
+  for(const g of GR.values())g.userData.cast=undefined;show(SEEN)});
+ let SEEN=null;
  const cast=(g,v)=>{if(g.userData.cast===v)return;g.userData.cast=v;g.traverse(o=>{if(o.isMesh){if(o.userData.c===undefined)o.userData.c=o.castShadow;o.castShadow=v&&o.userData.c}})};
  // p: where you are on foot, or null from the air
- const show=p=>{for(const g of GR.values()){const u=g.userData,d=p?Math.hypot(Math.max(0,Math.abs(u.x-p.x)-A/2),Math.max(0,Math.abs(u.z-p.z)-A/2)):0;g.visible=!p||d<(small?520:900);u.near.visible=p?d<(small?150:330):true;u.mid.visible=!p||d<300;cast(g,!!p&&d<130)}};show(null);return show}
+ const show=p=>{SEEN=p;for(const g of GR.values()){const u=g.userData,d=p?Math.hypot(Math.max(0,Math.abs(u.x-p.x)-A/2),Math.max(0,Math.abs(u.z-p.z)-A/2)):0;g.visible=!p||d<(small?520:900);u.near.visible=p?d<(small?150:330):true;u.mid.visible=!p||d<300;cast(g,!!p&&d<130)}};show(null);return show}
