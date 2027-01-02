@@ -73,7 +73,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-073](.tasks/T-073.md) | Sibley Bay: loading pictures in 4K | routine |  |
 
 ## Ready
 
@@ -84,7 +86,7 @@ None.
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
-| [T-073](.tasks/T-073.md) | Sibley Bay: loading pictures in 4K | routine |  |
+| [T-074](.tasks/T-074.md) | Sibley Bay: a corner home you can walk into | advanced |  |
 
 ## Blocked
 
