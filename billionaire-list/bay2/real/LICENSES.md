@@ -80,3 +80,6 @@ Court figures: Adrian Kennard's playing cards, CC0 1.0 public domain, taken from
 ### Heights (`tex/*_h.webp`, T-065)
 
 Worked out by `scripts/bay-materials/heights.py` from the slopes in the bump pictures already listed here (`brick_n`, `stone_n`, `siding_n`, `shingle_n`, `cedar_n`, `walk_n`, `conc_n`, `grass_n`, `road-stone`). No new source; the same terms as the picture each one comes from.
+
+## load/
+Five pictures taken in the game itself for the loading screen, with Google's scenery turned off. Ours.
