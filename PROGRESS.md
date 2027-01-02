@@ -68,7 +68,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-068](.tasks/T-068.md) | Sibley Bay: no stops while driving | intermediate | 1e932bb365b1 · 2027-01-02T00:28Z · file check passed (7 files), sibley bay build passed |
 
 ## Ready
 
@@ -79,7 +81,6 @@ None.
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
-| [T-068](.tasks/T-068.md) | Sibley Bay: no stops while driving | intermediate |  |
 
 ## Blocked
 
