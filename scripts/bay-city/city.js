@@ -29,9 +29,14 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   W.at = (x, z, y) => {
     const o = at0(x, z, y);
     if (o != null || !known(x, z)) return o;
-    const d = deck(x, z);
-    return d != null && !(y < d - 2) ? d : h(x, z);
+    const d = deck(x, z), e = h(x, z);
+    if (d != null && !(y < d - 2)) return d;
+    // jumping far across the map lands on the rough ground, and he's set right the moment the real square is in. Walking
+    // or driving, a square that isn't in yet stops you
+    const p = here(); return e == null && !(p && Math.hypot(p.x - x, p.z - z) < 300) ? rough(x, z) : e;
   };
+  const rough = (x, z) => { const i = Math.round((x - X.far[0]) / X.far[2]), j = Math.round((z - X.far[1]) / X.far[2]), y = coarse?.[j * X.far[3] + i]; return y == null || y === -32768 ? null : y / 100; };
+  let coarse = null, unsure = false;
   W.solid = (x, z, y) => { if (solid0(x, z, y)) return true; const q = sq(x, z); return !!q && inBox(q.boxes, x - q.i * SIZE, z - q.j * SIZE, y); };
   W.nocar = (x, z, y) => nocar0(x, z, y) || flood(x, z) && deck(x, z) == null;
   const here = () => window.WLK?.on ? (WLK.driving && WLK.ride === WLK.boat ? WLK.boat.p : WLK.pos) : null;
@@ -62,8 +67,8 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   });
 
   // ---- drawing it
-  // "slab" keeps the game from dressing it in a real surface, and from trying to stand him on it a second way
-  const gray = (o) => new T.MeshStandardMaterial({ name: "slab", roughness: 1, metalness: 0, envMapIntensity: 1, ...o }), land = gray({ vertexColors: true }), tar = gray({ color: "#46494d", polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }), wall = gray({ color: "#a9aaa6" });
+  // "jet" keeps the game from dressing it in a real surface, and from trying to stand him on it a second way
+  const gray = (o) => new T.MeshStandardMaterial({ name: "jet", roughness: 1, metalness: 0, envMapIntensity: 1, ...o }), land = gray({ vertexColors: true }), tar = gray({ color: "#46494d", polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide }), wall = gray({ color: "#a9aaa6" });
   const still = (o) => { o.matrixAutoUpdate = false; o.updateMatrix(); return o; };
   const box = new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
   const boxes = (L, m, cast) => {
@@ -93,7 +98,7 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   const clear = (k) => { const o = have.get(k)?.o; if (o) { g.remove(o); o.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); } };
 
   // the rest of the route, far off: one coarse piece, left out wherever a real square stands
-  const F = X.far, fh = new Int16Array(await read("far.bin")), fo = (() => {
+  const F = X.far, fh = coarse = new Int16Array(await read("far.bin")), fo = (() => {
     const q = new T.BufferGeometry(), P = new Float32Array(F[3] * F[4] * 3), C = new Uint8Array(P.length);
     for (let j = 0, k = 0; j < F[4]; j++) for (let i = 0; i < F[3]; i++, k++) { const y = fh[k] / 100, z = F[1] + j * F[2], d = y - lev(z); P.set([F[0] + i * F[2], y - 0.25, z], k * 3); C.set(d < 0 ? [26, 29, 27] : d < 0.55 ? [96, 90, 78] : [64, 67, 58], k * 3); }
     q.setAttribute("position", new T.BufferAttribute(P, 3)); q.setAttribute("color", new T.BufferAttribute(C, 3, true)); q.setIndex(new T.BufferAttribute(new Uint16Array(is.size * 384), 1)); q.computeVertexNormals();
@@ -109,7 +114,7 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
     fo.geometry.setDrawRange(0, n); I.needsUpdate = true;
   };
 
-  // the river: the bay's own water, laid just under it so the bay's is the one you see where both are
+  // the river is the same water the bay has, so where both are there is nothing to tell them apart
   let blue = null; root.traverse((o) => { if (o.isMesh && o.material.defines?.BAY) blue = o.material; });
   {
     const P = [], I = [], U = [], E = 32;
@@ -117,7 +122,7 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
       const x = i * SIZE + u * E, z = j * SIZE + v * E;
       if ([[0, 0], [E, 0], [0, E], [E, E]].every(([p, q]) => bay(x + p, z + q) != null && !(z > 90 && x > -420 && x < 0))) continue;
       const k = P.length / 3;
-      for (const [p, q] of [[0, 0], [E, 0], [0, E], [E, E]]) { P.push(x + p, lev(z + q) - 0.03, z + q); U.push((x + p) / 26, (z + q) / 26); }
+      for (const [p, q] of [[0, 0], [E, 0], [0, E], [E, E]]) { P.push(x + p, lev(z + q), z + q); U.push((x + p) / 26, (z + q) / 26); }
       I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
     }
     const q = new T.BufferGeometry(); q.setAttribute("position", new T.Float32BufferAttribute(P, 3)); q.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals();
@@ -203,10 +208,14 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
     const w = window.WLK, c = window.CAM; if (!w || !c) return;
     const on = w.on, p = on ? here() : c.position; stream(p, dt);
     if (on) {
+      if (!w.driving && known(p.x, p.z) && at0(p.x, p.z, p.y) == null) {
+        const e = h(p.x, p.z);
+        if (e == null) unsure = true; else if (unsure) { unsure = false; if (!flood(p.x, p.z)) p.y = p.gy = deck(p.x, p.z) ?? e; }
+      }
       if (w.boat && w.driving && w.ride === w.boat) w.boat.p.y = lev(p.z);
       // the piece of moving water around you rides at the river's height too
       sheet0 ??= root.children.find((o) => o.userData.water && o.userData.move) ?? null;
-      if (sheet0) { sheet0.userData.y0 ??= sheet0.position.y; const y = sheet0.userData.y0 + lev(p.z) - N0.y; if (Math.abs(y - sheet0.position.y) > 1e-4) { sheet0.position.y = y; sheet0.updateMatrix(); sheet0.updateMatrixWorld(true); } }
+if (sheet0) { const q = sheet0.userData; q.y0 ??= sheet0.position.y; const y = q.y0 + lev(p.z) - N0.y, r = -Math.atan((lev(p.z + 8) - lev(p.z - 8)) / 16); if (Math.abs(y - sheet0.position.y) > 1e-4 || Math.abs(r - sheet0.rotation.x) > 1e-7) { sheet0.position.y = y; sheet0.rotation.x = r; sheet0.updateMatrix(); sheet0.updateMatrixWorld(true); } }
     }
     wish = !on || p.z > (wish ? OUT : BACK);
     if (!job && wish !== (state === "here") && (wish || window.WARM && !window.LODS?.left)) job = (wish ? come() : leave()).catch((e) => console.log("city", e)).finally(() => { job = null; });
