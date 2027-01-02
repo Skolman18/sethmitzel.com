@@ -71,7 +71,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-071](.tasks/T-071.md) | Sibley Bay: loading screens from the game | intermediate | ffe16fd111a6 · 2027-01-02T01:18Z · file check passed (15 files), sibley bay build passed |
 
 ## Ready
 
@@ -82,7 +84,6 @@ None.
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
-| [T-071](.tasks/T-071.md) | Sibley Bay: loading screens from the game | intermediate |  |
 
 ## Blocked
 
