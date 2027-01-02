@@ -24,6 +24,15 @@ No log entry yet.
 
 No log entry yet.
 
+### T-070 Sibley Bay: team deathmatch with friends
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-070`
+- Files: `scripts/bay-match/**`, `scripts/billionaire-places/shoot.js`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/gun/fx.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
+- Checks: bd4a934cc63b · 2027-01-02T00:55Z · file check passed (22 files), sibley bay build passed
+- Review: none
+
+No log entry yet.
+
 ## Next actionable task
 
 **T-002 Decide what to do with the four open pull requests** (intermediate). Read `.tasks/T-002.md`, then `node scripts/agent/agent.mjs claim T-002 --as <you>`.
