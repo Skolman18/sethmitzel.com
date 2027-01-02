@@ -40,7 +40,7 @@ export function floor(x,z,y=Y0){const[u,v]=ft(x,z);if(!near(u,v))return;const h=
  if(indoors(u,v)&&(v>24.1||u>24.2))return at(F1);
  if(u>5&&u<8.4&&v>22.8&&v<=24.2)return at(.27);
  if(garage(u,v))return at(0);
- if(u>=24.2&&u<30.7&&v>-1.5&&v<=16.1&&u<27.6+(v+1.5))return at(.26);
+ if(u>=24.2&&u<30.7&&v>-8.5&&v<=16.1&&u<27.4+(v+8.4)*.94)return at(.14);
  if(u>0&&u<12&&v>=51&&v<63.1)return at(.12)}
 export const inside=(x,z)=>{const[u,v]=ft(x,z);return near(u,v)&&(indoors(u,v)||garage(u,v))};
 // may the camera be here. The grid comes with the house (space.py): every wall, ceiling and piece of furniture, with room for the lens round it

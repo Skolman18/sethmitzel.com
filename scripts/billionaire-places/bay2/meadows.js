@@ -91,7 +91,7 @@ export function buildMeadows({K,std,inst,mesh,M,R,rr,wood,lm,big,spruce,brush,sm
  // keep curbs, walks and driveways clear of the streets that cross them
  const across=(n,pad)=>{const O=Object.keys(LINES).filter(q=>q!==n);return p=>O.some(q=>near(LINES[q][1],p[0],p[1])[2]<LINES[q][0]+pad)};
  const conc=std2('#cbc7bb',{name:'walk'}),curb=std2('#bdb8ab',{name:'curb'}),drive=std2('#d3cfc4',{name:'drive'}),slab=std2('#cbc7bb',{name:'slab'}),asph=std2('#fff',{map:M.tan.map,name:'asph'}),yel=std2('#c9973a',{name:'paint'}),wht=std2('#e2dfd2',{name:'paint'});
- const lawn=std2('#fbf7e6',{map:M.green.map,name:'grass'});
+ const lawn=std2('#fbf7e6',{map:M.green.map,name:'grass'});lawn.userData.skin='yardgrass';
  // grass banks around the edges, so nothing hangs in the air
  {const bank=(P,y,drop)=>{const v=[],uv=[],ix=[],n=P.length,A=T.ShapeUtils.area(P.map(p=>new T.Vector2(...p)))>0?1:-1;P.forEach((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],q=(s,e)=>{const l=Math.hypot(e[0]-s[0],e[1]-s[1]);return[(e[1]-s[1])/l*A,-(e[0]-s[0])/l*A]},u=q(a,p),w=q(p,b),x=u[0]+w[0],z=u[1]+w[1],k=6/Math.max(.5,(x*x+z*z)/2);v.push(p[0],y,p[1],p[0]+x*k/1.4,y-drop,p[1]+z*k/1.4);uv.push(p[0]/5,p[1]/5,p[0]/5+1,p[1]/5+1);const j=(i+1)%n;ix.push(i*2,i*2+1,j*2,j*2,i*2+1,j*2+1)});mesh(up(v,uv,ix),M.green)};bank([...MEADOW.slice(2,6),[1100,-1745]],MY-.05,3.4);bank(rect(1135,1186,-1653.5,-1594.5),MY,2.4)}
  // open fields

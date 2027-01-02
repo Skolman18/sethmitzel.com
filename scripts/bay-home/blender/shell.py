@@ -177,9 +177,9 @@ def house():
     for a,y in((17.76,90),(22.54,-90)):door(18.1,a,2.37,F2,y)
     block(26.3,26.5,31,36.2,F1,C1);block(8.8,9.0,24.9,27.7,F1,6.5);block(12.1,12.3,17.5,23,F2,C2);block(18,18.2,17.6,22.7,F2,C2)
     # the ones that swing open by themselves when somebody comes near
-    for n,a in(('front',(FRONT[0]+.07,16.1+.3,2.96,F1,0,1,'door',6)),('side',(24.3-T/2,SIDE[0]+.06,2.88,.1,90,1,'door',6))):
+    for n,a in(('front',(FRONT[1]-.07,16.1+.3,2.96,F1,180,1,'door',6)),('side',(24.3-T/2,SIDE[0]+.06,2.88,.1,90,1,'door',6))):
         where.append('door-'+n);door(*a,metal='black' if n=='front' else 'nickel');moving[n]=[round(a[0]*F,4),round(a[1]*F,4)]
-        if n=='front':box('black',FRONT[1]-.42,FRONT[1]-.14,16.25,16.35,F1+3.55,F1+4.05,.01);box('slot',FRONT[1]-.38,FRONT[1]-.18,16.235,16.25,F1+3.68,F1+4.0,.003)
+        if n=='front':box('black',FRONT[0]+.14,FRONT[0]+.42,16.25,16.35,F1+3.55,F1+4.05,.01);box('slot',FRONT[0]+.18,FRONT[0]+.38,16.235,16.25,F1+3.68,F1+4.0,.003)
         where.pop()
     box('nickel',FRONT[0],FRONT[1],16.0,16.75,F1-.02,F1+.05,.004)
     # windows
@@ -243,9 +243,15 @@ def outside(mine=True):
     c0,ht=18.2,12.55
     for s in(-1,1):sheet([(c0,-2.3,ht),(c0,6.85,ht),(c0+s*5.9,-2.3,ht-2.95)],.4)
     shakes('u',-1.35,-1,9.7,12.1,[],lambda z:(c0-(ht-.45-z)*2,c0+(ht-.45-z)*2),11)
+    for s in(-1,1):
+        e0,e1=Vector((c0,-1.52,ht-.40)),Vector((c0+s*5.3,-1.52,ht-.40-2.65));bm=bmesh.new();vv=[bm.verts.new(Vector((p.x,y,p.z-d))*F) for y in(-1.52,-1.38) for p,d in((e0,0),(e1,0),(e1,.42),(e0,.42))]
+        for i in((0,1,2,3),(4,5,6,7),(0,1,5,4),(3,2,6,7),(1,2,6,5)):bm.faces.new([vv[j] for j in i])
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
+        if sum(q.normal.y for q in bm.faces if abs(q.normal.y)>.9 and q.calc_center_median().y<-1.5*F)>0:bmesh.ops.reverse_faces(bm,faces=bm.faces)
+        put(bm,'trimo')
     # gutters and downspouts
     def gut(run,at,a,b,hh,side):strip('gutter',run,at,at+side*.42,a,b,hh-.48,hh-.02,.02)
-    gut('u',15.9-e,16.3,W+e,main(15.9-e),-1);gut('u',D1+e,0,W+e,main(D1+e),1);gut('u',-1.3,0,11.3,g(0),-1);gut('u',-3.3,11.3,25.6,g(0),-1);gut('u',7.5,25.7,W+1.3,g(0),-1);gut('v',25.6,-3.3,7.4,g(0),1);gut('v',16.3,6.4,14.6,b(16.3),1)
+    gut('u',15.9-e,16.3,W+e,main(15.9-e),-1);gut('u',D1+e,0,W+e,main(D1+e),1);gut('u',-1.3,0,11.3,g(0),-1);gut('u',-3.3,11.3,25.6,g(0),-1);gut('u',7.5,25.7,W+1.3,g(0),-1);gut('v',25.6,-3.3,7.4,g(0),1);gut('v',16.3,6.4 if mine else 8.5,14.6,b(16.3),1)
     sp=lambda P:pipe('gutter',P,.13,8)
     sp([(25.7,-3.0,8.8),(25.2,-2.6,8.2),(24.55,-1.9,7.7),(24.55,-1.9,.3),(24.9,-2.3,.1)]);sp([(W+.9,14.5,17.7),(W+.25,15.7,16.9),(W+.25,16.0,12.2)]);sp([(W+.6,D1+1.5,17.7),(W+.2,D1+.25,16.9),(W+.2,D1+.25,.5),(W+.9,D1+1.1,.12)])
     if not mine:
@@ -256,8 +262,8 @@ def outside(mine=True):
                 for i in range(n+1):x=a+(b-a)*i/n;strip('vinyl',run,f-.06,f+.06,max(a,x-.11),min(b,x+.11),p,q)
                 strip('vinyl',run,f-.06,f+.06,a,b,p,p+.15);strip('vinyl',run,f-.06,f+.06,a,b,q-.15,q)
     # porch: post, slab, ceiling light, house light
-    box('trimo',W-1.1,W,8.2,9.3,.3,8.7,.01);box('trimo',W-1.2,W+.1,8.1,9.4,.3,1.3,.012);box('trimo',W-1.2,W+.1,8.1,9.4,8.3,8.75,.012);box('trimo',24.3,W,8.3,8.7,8.3,8.9);box('trimo',W-.5,W,8.3,16,8.3,8.9);block(W-1.1,W,8.2,9.3)
-    poly('walk',[(24.35,-1.5),(27.6,-1.5),(W+1.2,2.6),(W+1.2,5.4),(W+.3,7.6),(W+.3,16.1),(24.35,16.1)],-.2,.26,.01)
+    box('trimo',W-1.1,W,8.2,9.3,.14,8.7,.01);box('trimo',W-1.2,W+.1,8.1,9.4,.14,1.3,.012);box('trimo',W-1.2,W+.1,8.1,9.4,8.3,8.75,.012);box('trimo',24.3,W,8.3,8.7,8.3,8.9);box('trimo',W-.5,W,8.3,16,8.3,8.9);block(W-1.1,W,8.2,9.3)
+    poly('walk',[(24.35,-2.02),(W+.3,-2.02),(W+.3,16.1),(24.35,16.1)],-.45,.14,.01);poly('walk',[(24.35,-8.4),(27.4,-8.4),(W+.3,-5.0),(W+.3,-2.06),(24.35,-2.06)],-.45,.14,.01)
     box('soffit',24.35,W,7.7,16.05,8.78,8.86);[box('slot',a,a+.012,7.7,16.05,8.775,8.781) for a in (24.9,25.5,26.1,26.7,27.3,27.9,28.5,29.1,29.7)]
     quad('lap',(W-.2,8.4,8.85),(W-.2,16,8.85),(W-.2,16,g(8.5)-.45),(W-.2,8.4,g(.9)-.45))
     cyl('trimo',27.3,12.3,8.55,8.7,.33,.33,20);cyl('bulb',27.3,12.3,8.47,8.55,.27,.3,20)

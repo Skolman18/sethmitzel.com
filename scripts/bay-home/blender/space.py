@@ -19,7 +19,7 @@ def swing(p,a,at):
     c,s=math.cos(a),math.sin(a);u,v=p[...,0]-at[0],p[...,1]-at[1];return np.stack([at[0]-v*s+u*c,at[1]+v*c+u*s,p[...,2]],-1)
 def body():
     P=[Z['in_p']/F,Z['out_p']/F];mv=J['moving']
-    for d in('front','side'):P.append(swing(Z['door-%s_p'%d]/F,1.48,[q/F for q in mv[d]]))
+    for d in('front','side'):P.append(swing(Z['door-%s_p'%d]/F,-1.48 if d=='front' else 1.48,[q/F for q in mv[d]]))
     q=Z['door-patio_p']/F;q=q+np.array([mv['patio'][0]/F,0,0]);P.append(q);return np.concatenate(P)
 def near(T):
     lo,hi=T.min(1),T.max(1);return T[((hi>O-1)&(lo<O+N*Q+1)).all(1)]
@@ -31,7 +31,7 @@ def main():
     d=nd.distance_transform_edt(~V,sampling=Q);cam=d<=LENS+.02
     # --- standing: what is between shin and crown, measured from the floor there
     u=O[0]+(np.arange(N[0])+.5)*Q;v=O[1]+(np.arange(N[1])+.5)*Q;U,W=np.meshgrid(u,v,indexing='ij')
-    ground=np.where((U>.2)&(U<24.3)&(W<24.2),0.,np.where((U>=24.2)&(W<16.1),.26,np.where(W>51.8,.12,.5)));stair=np.where((U>4.5)&(U<17.8),np.minimum(10.6,.5+(17.5-U)*10.1/13),np.where(U<=4.5,10.6,.5))
+    ground=np.where((U>.2)&(U<24.3)&(W<24.2),0.,np.where((U>=24.2)&(W<16.1),.14,np.where(W>51.8,.12,.5)));stair=np.where((U>4.5)&(U<17.8),np.minimum(10.6,.5+(17.5-U)*10.1/13),np.where(U<=4.5,10.6,.5))
     on=(U>8.9)&(U<17.8)&(W>24.3)&(W<28.1);ground=np.where(on,stair,ground)
     H=X[:,2];iu,iv=I[:,0],I[:,1]
     def level(fl,lo,hi):

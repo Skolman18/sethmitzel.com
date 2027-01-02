@@ -76,6 +76,7 @@
 | [T-077](.tasks/T-077.md) | Sibley Bay: the corner home at a size that feels right, and no more seeing through walls | advanced | 8c2cb6c232c3 · 2027-01-02T09:59Z · file check passed (22 files), sibley bay build passed |
 | [T-078](.tasks/T-078.md) | Sibley Bay: garage doors that open, cars parked inside, and doors you open with a key | advanced | 3939246e3012 · 2027-01-02T10:14Z · file check passed (10 files), sibley bay build passed |
 | [T-079](.tasks/T-079.md) | Sibley Bay: living room laid out from a scan | advanced | f45adf9e2445 · 2027-01-02T11:02Z · file check passed (8 files), sibley bay build passed |
+| [T-080](.tasks/T-080.md) | Sibley Bay: front yard and porch from real scans | advanced | 63b231a26560 · 2027-01-02T18:51Z · file check passed (28 files), sibley bay build passed |
 
 ## In progress
 
