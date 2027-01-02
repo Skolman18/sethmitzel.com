@@ -1,5 +1,6 @@
 import {DAY,DU,aimSun,glows} from './daytime.js';
 import {wash} from '../../../bay-marine/wash.js';
+import {makeSunken} from '../../../bay-marine/sunken.js';
 import {roadSurface,roadNormal} from '../../../bay-roads/surface.js';
 import {finishSkin,pourVertex,pourJoints,terrainFinish,terrainNormal,leafTone} from '../../../bay-materials/surfaces.js';
 import * as T from 'three';
@@ -370,7 +371,7 @@ vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
      }
    };
  }
- let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
+ const under=makeSunken(r,sc,cam,world.root);let foot=null;L.foot=(p,fast)=>{foot=p;L.fast=fast};
 
  let nt=0,sl=0,js=0,last=0,ch=0,low=0,wait=5000;let bad=0;L.s=LITE.soft?.6:1;const refit=()=>{W=0;if(L.resize)L.resize()};L.fit=()=>r.setPixelRatio(Math.max(GFX.level==='low'?.5:.7,Math.min(devicePixelRatio||1,phone?1.6:2,Math.sqrt((phone?1.5e6:GFX.px)/(innerWidth*innerHeight)))*L.s));r.info.autoReset=false;
  // a new graphics setting: start from full sharpness and measure again
@@ -381,7 +382,7 @@ vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return 
   if(L.done&&(L.t0??=now)&&now-L.t0>4000&&dt<600&&document.visibilityState==='visible'){sl+=dt;js+=L.js||0;if(++nt>=60||sl>2500){const a=sl/nt,b=js/nt;nt=0;sl=0;js=0;if(!L.lock){if(a>17.9&&(LITE.on||b<a*.6)){if(a<24&&++bad<2);else if(L.s>(LITE.on?.6:.72)){bad=0;L.s*=a>30?.78:.9;ch=now;refit()}else if(++low>1)stepDown()}else if(bad=0,a<17.4&&L.s<1&&now-ch>wait){L.s=Math.min(1,L.s/.9);wait=Math.min(6e4,wait*1.6);ch=now;refit()}}}}
   clouds();BK.frame(cam.position,!!foot);WG.frame(foot,GFX.q,L.fast);late.value=DAY.at==='dusk'?1:DAY.at==='afternoon'?.45:0;
   if(blades){blades.visible=!!foot&&!L.fast&&foot.y>1.2&&L.q>.4&&L.done;if(blades.visible){if(!gp||gp.distanceTo(foot)>2.4||Math.abs(world.root.position.y-L.my)>.015||(L.mt=(L.mt||0)+1)%240===0)map(foot);L.gt.set(foot.x,foot.z);blades.at(foot.x,foot.y+world.root.position.y,foot.z)}else gp=null}
-  if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
+  if(world.walk?.water)under(foot&&window.WLK?.hero,world.walk.water.wet);if(!post){r.render(sc,cam);return}size();r.setRenderTarget(RT);r.render(sc,cam);U.dT.value=RT.depthTexture;U.cT.value=RT.texture;U.nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);U.pj.value.set(ty*cam.aspect,ty);U.px.value.set(1/(W>>1),1/(H>>1));
   if(L.q>0&&(foot||cam.position.y<350)){pass(mAO,A1);U.aT.value=A1.texture;U.dir.value.set(1/(W>>1),0);pass(mBL,A2);U.aT.value=A2.texture;U.dir.value.set(0,1/(H>>1));pass(mBL,A1);U.aT.value=A1.texture}else{r.setRenderTarget(A1);const c0=r.getClearColor(new T.Color());r.setClearColor(0,.8);r.clear();r.setClearColor(c0,1);U.aT.value=A1.texture}
   U.immersion.value=immersion();
   U.ht.value+=((foot&&L.q>0?1:0)-U.ht.value)*.05;U.gz.value=BK.w;U.ld.value=DAY.at==='midday'?0:DAY.at==='afternoon'?1:.45;U.sv.value.copy(sun).transformDirection(cam.matrixWorldInverse);{const q=U.sv.value,f=-q.z,on=foot&&L.q>.5&&!U.immersion.value&&!DAY.dark&&f>.12;U.sh.value=0;U.sT.value=null;if(on){U.su.value.set(q.x/f/U.pj.value.x*.5+.5,q.y/f/U.pj.value.y*.5+.5);const off=Math.max(Math.abs(U.su.value.x-.5),Math.abs(U.su.value.y-.5)),k=T.MathUtils.smoothstep(f,.12,.45)*(1-T.MathUtils.smoothstep(off,.9,1.9));if(k>.01){pass(mSH,G3);U.sh.value=k;U.sc0.value.copy(dl.color)}}
