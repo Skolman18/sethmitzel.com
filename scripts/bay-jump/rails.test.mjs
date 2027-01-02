@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {makeRails,ramp} from './rails.mjs';
+const deck=v=>5-4.4*v/15,R=makeRails([ramp(100,-50,[1,0],[0,1],0,.74,0,15,deck)]);
+const walk=(x,z,y,dx,dz,n=200)=>{for(let i=0;i<n;i++){const q=R(x,z,x+dx,z+dz,y(z))||[x+dx,z+dz];[x,z]=q}return[x,z]};
+const on=z=>deck(z+50);
+test('pushing sideways the whole way down never takes him over a rail',()=>{for(const s of[-1,1])for(const k of[.02,.05,.29]){let x=100,z=-49.5;while(z<-35.5){const q=R(x,z,x+s*k,z+.05,on(z))||[x+s*k,z+.05];[x,z]=q;assert.ok(Math.abs(x-100)<.74,x+' '+z)}assert.ok(z>=-35.5)}});
+test('a jump does not clear the rail',()=>{const[x]=walk(100,-43,z=>on(z)+1.09,.1,0);assert.ok(Math.abs(x-100)<.74)});
+test('both ends are open',()=>{assert.equal(R(100,-50.2,100,-49.9,5),null);assert.equal(R(100,-35.1,100.9,-35.1,.62),null)});
+test('from the rocks beside it he stays outside',()=>{const[x]=walk(103,-40,()=>1.2,-.1,0);assert.ok(x-100>.74+.2,x)});
+test('well below the ramp he walks under it',()=>assert.equal(R(101,-48,100.5,-48,2),null));
+test('somewhere else nothing happens',()=>assert.equal(R(0,0,1,1,5),null));

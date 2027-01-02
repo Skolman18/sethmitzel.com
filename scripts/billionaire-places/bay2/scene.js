@@ -12,6 +12,7 @@ import {pours} from '../../bay-roads/pours.js';
 import {makeKit,rnd,rr,reseed} from '../kit.js';
 import {record,buildStreets} from '../../bay-roads/street.js';
 import {inside} from '../../bay-start/near.mjs';
+import {makeRails,ramp} from '../../bay-jump/rails.mjs';
 import {mark,pause} from '../../bay-start/quick.js';
 import {TRAIL,buildTrail,onVerge,blocked,roadX} from './trail.js';
 import {DOOR as DEN_DOOR} from '../../bay-boathouse/layout.mjs';
@@ -467,6 +468,11 @@ export async function build(renderer){reseed(57);
  const indoors=(x,z)=>{for(const r of HIT.get(Math.floor(x/40)*4096+Math.floor(z/40))||[]){const X=x-r[0],Q=z-r[1],u=X*r[2]-Q*r[3],v=X*r[3]+Q*r[2];if(u>r[4]&&u<r[5]&&v>r[6]&&v<r[7])return true}for(const b of BIG)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;return false};
  const solid=(x,z)=>{if(Math.abs(x-1202.1)<.4&&SEAWALL.some(([a,b])=>z<a+.4&&z>b-.4)||Math.abs(z+318.4)<.4&&x>1120.2&&x<1202.5)return true;if(indoors(x,z)||IN.solid(x,z)||blocked(x,z)||southSolid(x,z)||outSolid(x,z))return true;for(const b of block2)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;const X=x-bhS[0],Zz=z-bhS[1],c=Math.cos(bhS[2]),s=Math.sin(bhS[2]);return Math.abs(X*c-Zz*s)<12.2&&Math.abs(X*s+Zz*c)<4.9};
  const PAT=[['grill',[-78,0,78]],['bar',[-134,-52,26,104]]];
+ // every ramp with its two rails, and the footbridge: what you lean on instead of stepping through (bay-jump/rails.mjs)
+ const RAILS=[];for(const d of DK){if(d[8]===d[9])continue;const a=[d[2],-d[3]],b=[d[3],d[2]],t=d[10]?1:0,f=(v,v0,v1)=>d[8]+(d[9]-d[8])*Math.max(0,Math.min(1,(v-v0)/(v1-v0)));
+  RAILS.push(t?ramp(d[0],d[1],b,a,(d[6]+d[7])/2,(d[7]-d[6])/2,d[4],d[5],v=>f(v,d[4],d[5])):ramp(d[0],d[1],a,b,(d[4]+d[5])/2,(d[5]-d[4])/2,d[6],d[7],v=>f(v,d[6],d[7])))}
+ for(const l of FL){const o=pos(l,0,-l[8]),c=Math.cos(l[2]),s=Math.sin(l[2]),sandy=SANDH.has(l);RAILS.push(ramp(o[0],o[1],[c,-s],[s,c],0,.68,-12.7,sandy?GZ:1,v=>gangY(v,sandy)??Y))}
+ RAILS.push(ramp(fA[0],fA[1],[-fu[1],fu[0]],fu,0,1.72,0,fl,t=>Y+.11+1.5*(1-(2*t/fl-1)**2)));const rail=makeRails(RAILS);K.info.rails=RAILS.length;
   // set when the last place looked at is a dock that floats, not a wall, a bank or a gangway
  // the bottom under the water at a spot, for wading and swimming. Sand and rock banks as they are drawn, then on down to mid-bay
  const DEEP=-4.6,under=(x,z)=>{const q=bed(x,z);if(q)return Math.max(DEEP,q[0]);const d=near(x,z)[0],u=d+INSET-24.2;return Math.max(DEEP,u<0?-1.4:-.75-.34*u)};
@@ -490,4 +496,4 @@ export async function build(renderer){reseed(57);
     const R=buildStreets({streets:town,ends:[...L.cul.map(c=>[c[0],c[1],14.35]),...dead],H,std,small,lines:DRAWN.lines,skip:(x,z)=>!here(x,z)||wet(x,z)||L.cross.some(c=>Math.hypot(c[0]-x,c[1]-z)<5.2)||(x>1090&&x<1207&&z>-785&&z<-725)||L.walk.some(P=>P.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.6))});DT.add(R.group);K.info.roads=R.counts;
     for(const i of[0,1,2,20,26,27])if(L.streets[i])ribbon(L.streets[i],.11,.053,R.yellow)}{const W=pours(H);L.walk.forEach(p=>W.strip(p,4.5,.026,'#ccc7bb',2));const wm=std('#ffffff',{vertexColors:true,roughness:.92,name:'pour'});DT.add(W.mesh(wm))}
    const wh=mk('#f1efe6');L.cross.forEach(([x,z,a])=>{for(let i=-3;i<=3;i++){const g=new T.PlaneGeometry(.6,3.6);g.rotateX(-Math.PI/2);g.rotateY(-a);const o=i*1.15,m=new T.Mesh(g,wh);wh.name='paint';m.position.set(x+Math.cos(a)*o,Y+.054,z+Math.sin(a)*o);DT.add(m)}});pack(DT);K.root.add(DT)}DT.visible=v};
- return{mats:K.mats,moving:K.moving,root:K.root,groups:K.groups,info:K.info,step:(t,d)=>{K.step(t,d);IN.tick(t,d)},real:realistic({K,L,Y,renderer,rec}),walk:{homes:FL.map(l=>[...pos(l,0,-l[8]),l[2],SANDH.has(l)?1:0]),at,under,solid:(x,z,h)=>solid(x,z)||!!rockSolid?.(x,z,h),detail,wet,dock,IN,TRAIL,show:trailNear.show,L,LINK,RAMPD,PARKED,seats:K.seats,tables:K.tables,canopy:(x,z)=>x>1143&&x<1177&&z>-758.5&&z<-741.5}}}
+ return{mats:K.mats,moving:K.moving,root:K.root,groups:K.groups,info:K.info,step:(t,d)=>{K.step(t,d);IN.tick(t,d)},real:realistic({K,L,Y,renderer,rec}),walk:{homes:FL.map(l=>[...pos(l,0,-l[8]),l[2],SANDH.has(l)?1:0]),at,under,rail,rails:RAILS,rock:(x,z,h)=>!!rockSolid?.(x,z,h),solid:(x,z,h)=>solid(x,z)||!!rockSolid?.(x,z,h),detail,wet,dock,IN,TRAIL,show:trailNear.show,L,LINK,RAMPD,PARKED,seats:K.seats,tables:K.tables,canopy:(x,z)=>x>1143&&x<1177&&z>-758.5&&z<-741.5}}}
