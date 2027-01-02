@@ -240,7 +240,7 @@ def plant(u,v,h,r,n,sd=0):
 def living():
     h=F1;s=W-T;cv=43.9
     # carpet set into the plank floor, its near edge cut on a slant
-    poly('carpet',[(13.6,D1-T),(13.6,40.3),(18.2,36.9),(26.3,36.9),(26.3,37.4),(s,37.4),(s,D1-T)],h-.02,h+.045,.004)
+    poly('carpet',[(13.6,D1-T),(13.6,42.3),(17.6,39.7),(s,39.7),(s,D1-T)],h-.02,h+.045,.004)
     # the white panel, the floating shelf in three parts, and the television
     box('trim',s-.12,s,cv-3.2,cv+3.1,h+1.75,h+6.3,.006);a,b=cv-3.75,cv+3.55
     box('trim',s-1.3,s,a,b,h+2.02,h+2.1,.004);box('trim',s-1.3,s,a,b,h+1.28,h+1.36,.004);box('trim',s-.1,s,a,b,h+1.28,h+2.1)
@@ -266,8 +266,8 @@ def living():
             for v in(42.25,44.75):cyl('black',u,v,h+.04,h+.3,.09,n=12)
         box('black',20.6,21.1,42.9,43.05,h+1.62,h+1.67,.01)
     # round side table on hairpin legs
-    with smaller(.84,16.6,40.2,h):
-        u,v=16.2,38.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
+    with smaller(.84,17.7,40.9,h):
+        u,v=17.7,40.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
         for a in range(4):
             c,q=math.cos(a*1.571+.4),math.sin(a*1.571+.4)
             for d in(-.22,.22):pipe('black',[(u+c*.55-q*d,v+q*.55+c*d,h+1.8),(u+c*.3,v+q*.3,h+.9),(u+c*.62+q*d,v+q*.62-c*d,h+.06)],.018,6)
