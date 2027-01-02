@@ -174,14 +174,16 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   const warm = async () => {
     const rt = new T.WebGLRenderTarget(4, 4), cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), L = [], tex = new Set(), seen = new Set();
     cam.layers.enableAll(); sc.matrixWorldAutoUpdate = false; sc.overrideMaterial = new T.MeshBasicMaterial();
-    all.traverse((o) => {
+    const each = []; all.traverse((o) => each.push(o)); await frame(); let t1 = performance.now();
+    for (const o of each) { if (performance.now() - t1 > 4) { await frame(); t1 = performance.now(); } consider(o); }
+    function consider(o) {
       if (!o.isMesh || !o.geometry?.attributes.position) return;
       for (const m of [].concat(o.material)) for (const k in m) if (m[k]?.isTexture && !m[k].isRenderTargetTexture && m[k].image && m[k].image.complete !== false) tex.add(m[k]);
       if (!o.visible || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender || seen.has(o.geometry) && !o.isInstancedMesh) return;
       let n = o.isInstancedMesh ? o.instanceMatrix.array.byteLength : 0;
       if (!seen.has(o.geometry)) { seen.add(o.geometry); for (const k in o.geometry.attributes) n += (o.geometry.attributes[k].data ?? o.geometry.attributes[k]).array.byteLength; n += o.geometry.index?.array.byteLength ?? 0; }
       L.push([o, n]);
-    });
+    }
     await frame();
     for (let i = 0; i < L.length;) {
       let n = 0; const t = performance.now(), B = [];
