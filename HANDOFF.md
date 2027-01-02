@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-073 Sibley Bay: loading pictures in 4K
-
-- Status: **active** · level: routine · owner: claude · branch: `task/T-073`
-- Files: `billionaire-list/bay2/real/load/**`, `billionaire-list/bay2/index.html`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`
-- Checks: not run on this work yet
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
