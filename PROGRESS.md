@@ -65,14 +65,12 @@
 | [T-065](.tasks/T-065.md) | Sibley Bay: real depth in the ground, roads and walls | advanced | 97e2bda61d96 · 2027-01-01T22:34Z · file check passed (28 files), sibley bay build passed |
 | [T-066](.tasks/T-066.md) | Sibley Bay: people wave, look around and shift their weight | intermediate | d5da9a7eeecc · 2027-01-01T22:50Z · file check passed (15 files), sibley bay build passed |
 | [T-067](.tasks/T-067.md) | Sibley Bay: start much faster, with no long freeze | advanced | 596709c6628d · 2027-01-01T23:48Z · file check passed (19 files), sibley bay build passed |
+| [T-068](.tasks/T-068.md) | Sibley Bay: no stops while driving | intermediate | 1e932bb365b1 · 2027-01-02T00:58Z · file check passed (7 files), sibley bay build passed |
+| [T-069](.tasks/T-069.md) | Sibley Bay: rails and docks that hold you | intermediate | e01c56c0b391 · 2027-01-02T00:59Z · file check passed (8 files), sibley bay build passed |
 
 ## In progress
 
-| Task | Title | Level | Checks |
-| --- | --- | --- | --- |
-| [T-068](.tasks/T-068.md) | Sibley Bay: no stops while driving | intermediate | 1e932bb365b1 · 2027-01-02T00:28Z · file check passed (7 files), sibley bay build passed |
-| [T-069](.tasks/T-069.md) | Sibley Bay: rails and docks that hold you | intermediate |  |
-| [T-070](.tasks/T-070.md) | Sibley Bay: team deathmatch with friends | advanced | bd4a934cc63b · 2027-01-02T00:55Z · file check passed (22 files), sibley bay build passed |
+None.
 
 ## Ready
 
