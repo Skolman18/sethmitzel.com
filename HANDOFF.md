@@ -6,14 +6,7 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-### T-071 Sibley Bay: loading screens from the game
-
-- Status: **active** · level: intermediate · owner: claude · branch: `task/T-071`
-- Files: `scripts/billionaire-places/viewer.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/real/load/**`, `billionaire-list/bay2/real/LICENSES.md`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
-- Checks: 2b82a6815bb3 · 2027-01-02T01:24Z · file check passed (15 files), sibley bay build passed
-- Review: none
-
-No log entry yet.
+Nothing is in progress on this branch.
 
 ## Next actionable task
 
