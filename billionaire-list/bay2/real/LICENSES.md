@@ -83,3 +83,6 @@ Worked out by `scripts/bay-materials/heights.py` from the slopes in the bump pic
 
 ## load/
 Five pictures taken in the game itself for the loading screen, with Google's scenery turned off. Ours.
+
+### Corner twin home (`home.bin`)
+Modelled for this map in Blender by `scripts/bay-home/blender/`, lit by `bake.c` there. No outside models or pictures. Ours.
