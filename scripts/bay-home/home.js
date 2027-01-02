@@ -1,8 +1,9 @@
 // The corner twin home in South Meadows that you can walk into, both floors and the garage. Built in Blender (blender/house.py), lit by
 // blender/bake.c, packed by blender/pack.py into real/home.bin. This file draws it; where.js says where you can stand.
 import * as T from 'three';
-import {F,SIZE,X0,Y0,Z0,CARS,yard,lens,OPEN} from './where.js';
-import {onModels,carM,under} from '../billionaire-places/bay2/look/models.js';
+import {F,SIZE,X0,Y0,Z0,CARS,yard,lens,OPEN,DOORS,inDoor,feet,at as spotAt} from './where.js';
+import {gates} from './gate.js';
+import {onModels,carM,under,LOT} from '../billionaire-places/bay2/look/models.js';
 export * from './where.js';
 // --- drawing
 const ID={wall:1,gwall:1,navy:1,sage:1,onyx:1,under:1,ceil:14,gceil:14,carpet:2,plank:3,marble:4,mosaic:5,tile:6,plaid:7,stripe:8,shingle:9,stones:10,conc:11,walk:11,found:11,gfloor:18,pebv:19,floral:20,sofa:12,fab2:12,taupe:12,cream:12,cream2:12,tan:12,navyc:12,white2:12,maroon:12,blue:12,towel:12,towel2:12,towel3:12,towel4:12,sheet:12,coat1:12,coat2:12,coat3:12,toolb:12,fur:21,coir:21,wick:15,ash:13,shelf:13,desk:13,frame:13,walnut:13,oakw:13,ebony:13,pine:13,boul:16,cob1:16,cob2:16,peb1:16,peb2:16,peb3:16,ston1:16,ston2:16,ston3:16,ston4:16,esp:13,mirror:17,leather:22};
@@ -68,7 +69,7 @@ function light(m,body=''){m.onBeforeCompile=s=>{s.uniforms.uSky=TUNE.sky;s.unifo
    #endif
    }`)};if(body&&!SMALL)m.defines={...m.defines,LAMPS:1};m.customProgramCacheKey=()=>'home2'+(body?1:0);return m}
 export function buildHome({root,base='real/'}){
- const G=new T.Group();G.name='home';G.userData.keep=1;G.position.set(X0,Y0,Z0);G.scale.setScalar(SIZE);root.add(G);const P={},doors=[];let ready=false;
+ const G=new T.Group();G.name='home';G.userData.keep=1;G.position.set(X0,Y0,Z0);G.scale.setScalar(SIZE);root.add(G);const P={},doors=[],gate=gates();let ready=false;
  const solidM=light(new T.MeshStandardMaterial({color:'#fff',side:T.DoubleSide,name:'home'}),'1'),glass=new T.MeshStandardMaterial({color:'#dfeaf0',roughness:.03,metalness:0,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide,name:'homeglass',envMapIntensity:1.3}),pane=new T.MeshStandardMaterial({color:'#2b343c',roughness:.05,metalness:.35,side:T.DoubleSide,name:'homepane'});
  // from far off the rooms are not drawn, so something dark stands behind the windows
  const far=new T.Group();for(const[a,b,c,d,e,f]of[[.9,29.4,24.8,50.2,.6,18],[.9,14.2,8.8,24.8,10.8,18],[15,29.4,16.8,24.8,10.8,18],[24.8,29.4,17,24.8,.6,9]]){const o=new T.Mesh(new T.BoxGeometry((d-c)*F,(f-e)*F,(b-a)*F),pane);o.position.set((c+d)/2*F,(e+f)/2*F,(a+b)/2*F);far.add(o)}G.add(far);
@@ -80,24 +81,35 @@ export function buildHome({root,base='real/'}){
    for(const[,name,nv,ni,pa,na,la,ia,big]of L){const sp=new Int16Array(B,D+pa,nv*4),sn=new Int8Array(B,D+na,nv*4);for(let i=0;i<nv*4;i+=4){const o=a*4+i;p[o]=sp[i+1];p[o+1]=sp[i+2];p[o+2]=sp[i];no[o]=sn[i+1];no[o+1]=sn[i+2];no[o+2]=sn[i]}if(name==='fencel'||name==='gline')for(let i=a*4;i<(a+nv)*4;i++)p[i]+=Math.round(no[i]/50);/* drawn lines stand 3 mm proud, or they flicker */l.set(new Uint8Array(B,D+la,nv*2),a*2);const s=big?new Uint32Array(B,D+ia,ni):new Uint16Array(B,D+ia,ni);for(let i=0;i<ni;i++)ix[b+i]=s[i]+a;
     const[h,ro,em=0,me=0]=H.mats[name],q=parseInt(h.slice(1),16),C=[q>>16,q>>8&255,q&255,255],M=[ro*255,me*255,Math.min(255,em*63),ID[name]||0];for(let i=a;i<a+nv;i++){c.set(C,i*4);m.set(M,i*4)}a+=nv;b+=ni}
    if(k.startsWith('out|'))for(let i=0;i<N*4;i+=4){const u=p[i+2]*ft,v=p[i]*ft;if(u>36||v>64){const q=yard(u,v);p[i+2]=Math.round(q[0]/ft);p[i]=Math.round(q[1]/ft)}}
+   if(k==='out|'||k==='in|')gate.take({k,L,p,no,l,c,m,ix,ft});
    const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,4));g.setAttribute('normal',new T.BufferAttribute(no,4,true));g.setIndex(new T.BufferAttribute(ix,1));const[part,kind]=k.split('|');
    if(!kind){g.setAttribute('aL',new T.BufferAttribute(l,2,true));g.setAttribute('aC',new T.BufferAttribute(c,4,true));g.setAttribute('aM',new T.BufferAttribute(m,4,true))}
    const o=new T.Mesh(g,kind==='glass'?glass:kind==='pane'?pane:solidM);o.scale.setScalar(H.step);o.userData.keep=1;o.castShadow=kind!=='glass';o.receiveShadow=!kind;if(kind==='glass')o.renderOrder=3;
    let at=P[part];if(!at){at=P[part]=new T.Group();at.userData.keep=1;if(part.startsWith('door-')){at.userData.move=1;const d=part.slice(5),mv=H.moving[d],hinge=new T.Group();hinge.userData.move=1;if(mv.length>1){hinge.position.set(mv[1],0,mv[0]);at.position.set(-mv[1],0,-mv[0])}hinge.add(at);made.push(hinge);doors.push({n:d,o:hinge,s:mv[0],k:0,at:{front:[27.2,16.3],side:[24.1,2.5],patio:[8.9,51],pantry:[15.1,36.3]}[d]})}else made.push(at)}at.add(o)}
-  for(const o of made)G.add(o);lamps=H.lamps.map(([u,v,h,w])=>({x:v,y:h,z:u,w:Math.abs(w)}));ready=true;G.updateMatrixWorld(true);window.SHADE&&SHADE()};
+  for(const o of made)G.add(o);gate.build(G,solidM,H.step);lamps=H.lamps.map(([u,v,h,w])=>({x:v,y:h,z:u,w:Math.abs(w)}));ready=true;G.updateMatrixWorld(true);window.SHADE&&SHADE()};
  // the two that live in the garage, nose to the house
  const garage=new T.Group();garage.userData.keep=1;garage.visible=false;G.add(garage);onModels(M=>{const m=carM.clone();m.onBeforeCompile=s=>{carM.onBeforeCompile(s);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\( directLight,/g,'directLight.color*=0.;RE_Direct( directLight,')).replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
   {/* indoors: a white ceiling with two bright bulbs above, a dark floor below */vec3 up=(viewMatrix*vec4(0.,1.,0.,0.)).xyz,lg=vec3(1.,.95,.88),r=reflect(-geometryViewDir,normal);float u=dot(r,up),b=smoothstep(.0,.35,u);irradiance=lg*(1.5+1.5*dot(normal,up));iblIrradiance=vec3(0.);radiance=lg*(mix(.10,.62,b)+1.6*smoothstep(.72,.8,u)*(1.-smoothstep(.86,.93,u)));
    #ifdef USE_CLEARCOAT
    clearcoatRadiance=radiance;
    #endif
-  }`)};m.customProgramCacheKey=()=>'homecar';for(const[kind,paint,u,v,l]of CARS){if(!M[kind])continue;const o=new T.InstancedMesh(M[kind],m,1),a=new T.Matrix4().makeRotationY(-Math.PI/2).scale(new T.Vector3().setScalar(1/SIZE)).setPosition(v*F,.01,u*F);o.setMatrixAt(0,a);o.setColorAt(0,new T.Color(paint));o.userData.keep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;const s=under(l);s.userData.keep=1;s.scale.multiplyScalar(1/SIZE);s.position.set(v*F,.02,u*F);s.rotation.y=Math.PI/2;garage.add(o,s)}garage.updateMatrixWorld(true)});
+  }`)};m.customProgramCacheKey=()=>'homecar';for(const[kind,paint,u,v,l]of CARS){if(!M[kind])continue;const o=new T.InstancedMesh(M[kind],m,1),a=new T.Matrix4().makeRotationY(-Math.PI/2).scale(new T.Vector3().setScalar(1/SIZE)).setPosition(v*F,.01,u*F);o.setMatrixAt(0,a);o.setColorAt(0,new T.Color(paint));o.userData.keep=1;o.frustumCulled=false;o.castShadow=o.receiveShadow=true;const s=under(l);s.userData.keep=1;s.scale.multiplyScalar(1/SIZE);s.position.set(v*F,.02,u*F);s.rotation.y=Math.PI/2;garage.add(o,s);/* a car like any other: it can be driven away */LOT.push({par:garage,a:[v*F,.01,u*F,-Math.PI/2],n:kind,col:paint,stow(){o.visible=s.visible=false;window.SHADE&&SHADE()}})}garage.updateMatrixWorld(true)});
  let asked=false,t0=0,lamps=[];
+ // what can be opened from where he stands: its name, the words, and the spot the words sit beside
+ const want={},SAY={front:'front door',side:'side door',patio:'patio door',pantry:'pantry',gate0:'garage door',gate1:'garage door'};
+ const reach=(p,far)=>{if(!ready||p.y>Y0+2.6*SIZE)return[];const[u,v]=feet(p.x,p.z),A=[];for(const n in DOORS){const[a,b,c,d]=DOORS[n],g=n[0]==='g',U=Math.max(a+(g?1:0),Math.min(b-(g?1:0),g?u:(a+b)/2)),V=(c+d)/2,r=Math.hypot(u-U,v-V)*F*SIZE;if(r<(far||(g?3.4:2.6))){const[x,z]=spotAt(U,V);A.push({id:'home-'+n,n,r,words:(want[n]?'Close the ':'Open the ')+SAY[n],at:[x,Y0+1.35,z],run(){want[n]=!want[n]}})}}return A.sort((a,b)=>a.r-b.r)};
+ // a thin white line round the one he is about to open
+ const LINE=new T.MeshBasicMaterial({color:'#fff',toneMapped:false,name:'homeline'}),edge={};let lit='';
+ const mark=id=>{id=ready&&id&&String(id).startsWith('home-')?String(id).slice(5):'';if(id===lit)return;if(edge[lit])edge[lit].visible=false;lit=id;if(!id)return;if(!edge[id]){const[a,b,c,d]=DOORS[id],g=id[0]==='g',h0=g?.05:id==='side'?.1:.5,h1=h0+(g?7.95:id==='patio'?6.75:6.72),w=.07,o=new T.Group();const bar=(u0,u1,v0,v1,y0,y1)=>{const q=new T.Mesh(new T.BoxGeometry((v1-v0)*F,(y1-y0)*F,(u1-u0)*F),LINE);q.position.set((v0+v1)/2*F,(y0+y1)/2*F,(u0+u1)/2*F);q.userData.keep=1;o.add(q)};
+   const t=g?.3:.36;if(a===b){for(const y of[h0,h1])bar(a-t,a+t,c-w,d+w,y,y+w);for(const v of[c,d])bar(a-t,a+t,v-w,v+w/2,h0,h1)}else{for(const y of[h0,h1])bar(a-w,b+w,c-t,c+t,y,y+w);for(const u of[a,b])bar(u-w,u+w/2,c-t,c+t,h0,h1)}o.userData.keep=1;G.add(o);o.updateMatrixWorld(true);edge[id]=o}edge[id].visible=true};
  // it is asked for at once if you start nearby, and a while after everything else if not
  // doors open for whoever comes near, and close again
  const step=(dt,cam,who)=>{const d=Math.hypot(cam.x-X0-7,cam.z-Z0-5);if(!asked&&(t0+=dt)>(d<900?1.5:25)){asked=true;load().catch(e=>{console.log('home',e);setTimeout(()=>{asked=false},8000)})}
   if(!ready)return;TUNE.eye.value.set((cam.x-X0)/SIZE,(cam.y-Y0)/SIZE,(cam.z-Z0)/SIZE);const show=d<130;if(P.in.visible!==show||far.visible===show){P.in.visible=garage.visible=show;far.visible=!show;window.SHADE&&SHADE()}if(d>60)return;
   {const e=TUNE.eye.value,d=q=>Math.hypot(q.x-e.x,(q.y-e.y-1)*2.2,q.z-e.z);lamps.sort((a,b)=>d(a)-d(b));const r=lamps[6]?d(lamps[6]):9;for(let i=0;i<6&&lamps[i];i++){const q=lamps[i],k=1-Math.min(1,d(q)/r)**4;TUNE.ls.value[i].set(q.x,q.y,q.z,q.w*k)}}
-  let mv=false;for(const q of doors){const w=who||cam,near=Math.hypot((w.z-Z0)/F/SIZE-q.at[0],(w.x-X0)/F/SIZE-q.at[1])<(q.n==='pantry'?3.1:6.2)&&w.y<Y0+2.6*SIZE,k=q.k+Math.sign((near?1:0)-q.k)*Math.min(Math.abs((near?1:0)-q.k),dt*1.5);if(k!==q.k){q.k=k;if(q.n in OPEN)OPEN[q.n]=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:1.48)}}
+  const w=who||cam,[wu,wv]=feet(w.x,w.z),low=w.y<Y0+2.6*SIZE;let mv=false;
+  for(const q of doors){const go=want[q.n]||q.k>0&&low&&inDoor(q.n,wu,wv,1)?1:0,k=q.k+Math.sign(go-q.k)*Math.min(Math.abs(go-q.k),dt*1.5);if(k!==q.k){q.k=k;if(q.n in OPEN)OPEN[q.n]=k;mv=true;const e=k*k*(3-2*k);if(q.n==='patio')q.o.position.z=q.s*e;else q.o.rotation.y=e*(q.n==='pantry'?-1.6:1.48);if(k===go)window.SHADE&&SHADE()}}
+  // a garage door stops for whoever, or whatever, is under it
+  for(const n of['gate0','gate1']){const car=window.WLK?.car?.list?.some(e=>{const[a,b]=feet(e.x,e.z);return e.k&&a>DOORS[n][0]&&a<DOORS[n][1]&&Math.abs(b-DOORS[n][2])<e.k.l/F/SIZE+.5}),go=want[n]||OPEN[n]>0&&(low&&inDoor(n,wu,wv,1)||car)?1:0,k=OPEN[n]+Math.sign(go-OPEN[n])*Math.min(Math.abs(go-OPEN[n]),dt*.4);if(k!==OPEN[n]){OPEN[n]=k;gate.pose(n,k);if(k===go)window.SHADE&&SHADE()}}
   if(mv)G.updateMatrixWorld(true)};
- return{tune:TUNE,step,group:G,get ready(){return ready}}}
+ return{tune:TUNE,step,reach,mark,group:G,get ready(){return ready}}}
