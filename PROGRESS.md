@@ -81,6 +81,7 @@
 | [T-004](.tasks/T-004.md) | Sibley Bay: outdoor light and shadow (step 12 of the remaster) | advanced |  |
 | [T-005](.tasks/T-005.md) | Sibley Bay: let people sit down | intermediate |  |
 | [T-006](.tasks/T-006.md) | Find out why the other map pages no longer match their source | intermediate |  |
+| [T-069](.tasks/T-069.md) | Sibley Bay: rails and docks that hold you | intermediate |  |
 
 ## Blocked
 
