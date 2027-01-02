@@ -11,6 +11,7 @@ import {makeFx} from './gun/fx.js';
 import {makeSound} from './gun/sound.js';
 import {cast,prepare,ready as boxed} from './gun/ray.js';
 import {makePanic} from './gun/panic.js';
+import {makeMatch} from '../bay-match/game.js';
 // The free roam shootout, the first of the mini games. Two made-up guns wait on a stand in the gas station. Arcade rules: people
 // drop with a little blood, never wounds, and are back a minute later, nobody small is ever a target, and ammo never runs out.
 
@@ -19,17 +20,18 @@ const $=i=>document.getElementById(i),R=Math.random,rr=(a,b)=>a+R()*(b-a),V=(x=0
 const GUNS=[null,{name:'Handgun',gap:.17,pow:1,kick:.021,far:260,at:-.55,y:1.02},{name:'Sniper rifle',gap:.95,pow:2.2,kick:.058,far:1500,at:.35,y:1.02},{name:'AAC Honey Badger',gap:.135,pow:1.2,kick:.014,far:420}],SCOPE=[5,10,20,40];
 export function makeShoot({W,root,cam,dom,p,CAR,HERO,FISH,sun,get,look}){
  const inWorld=(x,z)=>on&&!heist&&withinMap(W.bounds,x,z);
- let resume=0,heist=false,on=false,arm=0,cool=0,zoom=0,kick=0,lock=false,view0=null,drag=null,base=62,left=0;const own=[1,0,0,0],rc=new T.Raycaster(),room=(W.rooms||[]).find(r=>r.id==='gas');rc.layers.enableAll();
+ let mp=false,resume=0,heist=false,on=false,arm=0,cool=0,zoom=0,kick=0,lock=false,view0=null,drag=null,base=62,left=0;const own=[1,0,0,0],rc=new T.Raycaster(),room=(W.rooms||[]).find(r=>r.id==='gas');rc.layers.enableAll();
  const say=(t,s=4)=>{const b=$('gsay');b.textContent=t;b.hidden=!t;left=s};
  // --- guns: on the stand, in his hands, and in front of your own eyes
  const show=[null,new T.Group(),new T.Group(),new T.Group()],stand=new T.Group(),hold=makeHold({HERO,cam,root}),snd=makeSound(),fx=makeFx({root,W,cam,sound:snd}),run=makePanic({W,root,p,ok:inWorld,sound:snd});stand.userData.move=1;stand.visible=false;root.add(stand);let asked=0;
- let modelReady=false,fetching=false,picked=false;
+ let BADGER=null;const wantB=[];let modelReady=false,fetching=false,picked=false;
  const model=()=>{
   if(modelReady||fetching)return;
   fetching=true;
-  new GLTFLoader().load('real/badger.glb?v=1',({scene})=>{
+  new GLTFLoader().load('real/badger.glb?v=1',({scene})=>{BADGER=scene;for(const f of wantB.splice(0))f(scene);
    scene.traverse(o=>{o.userData.keep=1;o.frustumCulled=false});
-   show[3].add(scene.clone());hold.badger(scene);modelReady=true;
+   show[3].add(scene.clone());hold.badger(scene.clone());modelReady=true;
+   if(mp){own[3]=1;if(arm===3)hold.arm(3);hud()}
    if(on&&!heist&&picked&&hold.ok){own[3]=1;hud()}
   },undefined,e=>{fetching=false;console.warn('Badger',e)});
  };
@@ -91,7 +93,7 @@ void main(){vec4 g=texture2D(j,u);vec3 d=normalize(q-e);d.z=min(d.z,-.02);float 
   if(see){if(!big&&!mine){if(o.isInstancedMesh){o.setMatrixAt(id,Z0);o.instanceMatrix.needsUpdate=true}else{const all=piece(g,h.faceIndex,true);if(all.length<60){if(g.index){for(const t of all)for(let j=0;j<3;j++)g.index.setX(t*3+j,0);g.index.needsUpdate=true}else{for(const t of all)for(let j=0;j<3;j++)P.setXYZ(t*3+j,0,-99,0);P.needsUpdate=true}}}}open(at.clone().addScaledVector(n,.01),x,y,n,w,q)}else dark(at.clone().addScaledVector(n,.010+R()*.012),x,y,n,w,q);
   const X=CAR&&CAR.crash;if(X){const n0=Math.min(9,2+w*q*3|0);for(let i=0;i<n0;i++)X.spray(at.clone().addScaledVector(x,rr(-.45,.45)*w).addScaledVector(y,rr(-.45,.45)*q).addScaledVector(n,.08),n.clone().multiplyScalar(rr(.4,1.6)),13,['#d9ece8','#eef7f5','#b4cfcb'][i%3],i%3?.013:.024)}tinkle(h.distance);tell('w');return see};
  // --- people
- const actors=[],fallen=[],M4=new T.Matrix4(),small=a=>{const e=a.l.elements;return Math.hypot(e[4],e[5],e[6])<.9},person=(o,d,far)=>{let b=null,m=far;if(!on||heist)return null;
+ const actors=[],fallen=[],M4=new T.Matrix4(),small=a=>{const e=a.l.elements;return Math.hypot(e[4],e[5],e[6])<.9},person=(o,d,far)=>{let b=null,m=far;if(!on||heist)return null;if(mp)return MP.aim(o,d,far);
   const test=(x,y,z,k,moving,f)=>{
    const t=bodyEntry(o,d,m,x,y+root.position.y,z,k,moving);
    if(t!=null){m=t;b=f}
@@ -132,14 +134,14 @@ void main(){vec4 g=texture2D(j,u);vec3 d=normalize(q-e);d.z=min(d.z,-.02);float 
  const count={p:0,w:0,c:0,t:0,shots:0},tell=k=>{count[k]++},dir=V(),org=V();
  const mz=V(),pt=V(),vel=V(),was=V(),col=new T.Color(),low=v=>{const q=v.clone();q.y-=root.position.y;return q};let aim=false,wide=false,recY=0,recX=0,backY=0,backX=0,shell=0,wisp=0,mark=0;
  const hitMark=(()=>{const e=document.createElement('div');e.className='gw';e.setAttribute('aria-hidden','true');e.style.cssText='position:fixed;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;opacity:0;z-index:4';e.innerHTML='<svg viewBox="0 0 34 34" width="34" height="34" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l7 7M29 5l-7 7M5 29l7-7M29 29l-7-7"/></svg>';$('gx').after(e);return k=>{mark=.22;e.firstChild.setAttribute('stroke',k?'#ff4a36':'#fff');return e}})(),markE=hitMark(0);mark=0;
- const fire=()=>{const K=GUNS[arm];if(!on||!get.on()||!arm||cool>0||HERO.scene||get.busy())return;cool=K.gap;count.shots++;kick=1;const eye=!HERO.behind,hid=zoom>0;
+ const fire=()=>{const K=GUNS[arm];if(!on||!get.on()||!arm||cool>0||HERO.scene||get.busy()||mp&&!MP.can(arm))return;cool=K.gap;count.shots++;kick=1;const eye=!HERO.behind,hid=zoom>0;
   cam.updateMatrixWorld();org.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(dir);
   snd.shot(arm,!!HERO.room(p.x,p.z));if(arm===2)setTimeout(()=>on&&arm===2&&snd.bolt(),190);
   if(hold.ok&&!hid){hold.at(MUZZLE[arm],mz)}else mz.copy(low(org)).addScaledVector(dir,.8).add(V(0,-.12,0));if(!hid)fx.muzzle(mz,dir,arm,vel,eye);hold.fire(K.pow);shell=arm===2?.50:.02;wisp=arm===2?.75:.4;
   // the view climbs with the shot, then most of it comes back by itself
   {const m=zoom?.35:aim?.6:1;recY+=K.kick*m;recX+=rr(-.45,.45)*K.kick*m}
 
-  const skip=HERO.behind?org.distanceTo(V(p.x,p.y+1.5+root.position.y,p.z))+.2:0;org.addScaledVector(dir,skip);pt.copy(org).addScaledVector(dir,K.far);trace(org.clone(),K.far,K,0);if(!heist)run.scare(arm===2?60:44);if(!hid||arm===2)fx.tracer(mz,low(pt),arm);hud()},
+  const skip=HERO.behind?org.distanceTo(V(p.x,p.y+1.5+root.position.y,p.z))+.2:0;org.addScaledVector(dir,skip);pt.copy(org).addScaledVector(dir,K.far);trace(org.clone(),K.far,K,0);if(mp)MP.fired(arm,low(pt));if(!heist&&!mp)run.scare(arm===2?60:44);if(!hid||arm===2)fx.tracer(mz,low(pt),arm);hud()},
  what=(h,mt,n)=>{if(mt.metalness>.45||/metal|steel|chrome|alu|rail|pipe/i.test(mt.name||''))return'metal';if(n.y>.8){const y=W.at(h.point.x,h.point.z,low(h.point).y+.2);if(y!=null&&Math.abs(y-low(h.point).y)<.3)return'ground'}return/wood|dock|plank|trunk|bark|deck/i.test(mt.name||'')?'wood':'wall'},
  trace=(org,far,K,deep)=>{const range=far,h=world(org,dir,far);if(h)far=h.distance;const m=person(org,dir,far);if(m)far=m.d;
   if(CAR&&CAR.crash){const lo=org.clone();lo.y-=root.position.y;const e=CAR.pick(lo,dir,far+1.5);if(e&&inWorld(e.x,e.z)){const v=CAR.body(e);if(v&&!v.far!==undefined){v.g.updateMatrixWorld(true);rc.set(org,dir);rc.near=0;rc.far=far+1.2;const c=rc.intersectObject(v.g,true).find(q=>q.object.visible!==false||v.far);if(c&&(!m||c.distance<m.d)){const r=CAR.crash.shot(v,e,c,dir,K.pow);pt.copy(c.point);const n=c.face?c.face.normal.clone().transformDirection(c.object.matrixWorld):dir.clone().negate();if(n.dot(dir)>0)n.negate();if(r!=='glass')fx.impact(low(c.point),n,dir,r==='tire'?'wall':'metal',col.set(r==='tire'?'#222':'#888'),arm);snd.hit(r==='tire'?'tire':r==='glass'?'glass':'metal',c.distance);hitMark(0);tell(r==='tire'?'t':'c');return hud()}}}}
@@ -170,17 +172,21 @@ void main(){vec4 g=texture2D(j,u);vec3 d=normalize(q-e);d.z=min(d.z,-.02);float 
   if((rt-=dt)<0&&!moving()){rt=LITE.on?2.4:.7;org.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(dir);const h=world(org,dir,1500);const m=person(org,dir,h?h.distance:1500),d=m?m.d:h?h.distance:0;$('gdist').textContent=d?Math.round(d*1.0936)+' yd':'--- yd'}};let rt=0,turned=0;const moving=()=>performance.now()-turned<350;
  const sights=v=>{if(v&&!aim&&!wide)base=cam.fov;aim=v;hold.state.wantAds=v?1:0;hud()},scope=z=>{if(arm!==2)return sights(!!z);z=arm===2?Math.max(0,Math.min(SCOPE.length,z)):0;if(z&&!zoom){view0=HERO.behind;HERO.behind=false;base=cam.fov}if(!z&&zoom&&view0!=null){HERO.behind=view0;view0=null}zoom=z;ZOOM.k=z?SCOPE[z-1]:1;cam.fov=z?2*Math.atan(Math.tan(base*Math.PI/360)/SCOPE[z-1])*180/Math.PI:base;cam.updateProjectionMatrix();W.nearby&&W.nearby(p,0);hud()};
  let held=null;
- const take=i=>{held=null;if(i&&(!on||!own[i]||heist&&i!==1))return;if(zoom)scope(0);if(aim||wide){aim=wide=false;hold.state.wantAds=hold.state.ads=0;cam.fov=base;cam.updateProjectionMatrix()}if(i&&FISH&&FISH.pole)FISH.act('pole');if(i&&W.bag&&W.bag.holding)W.bag.stow();if(i&&i!==arm)snd.draw(i);arm=i;HERO.gun=i?pose:null;hold.arm(i);shell=wisp=0;if(i)nearT=0;if(!i&&document.pointerLockElement===dom)document.exitPointerLock();hud()};
+ const take=i=>{held=null;if(i&&(!on||!own[i]&&!mp||heist&&i!==1))return;if(mp)MP.take(i);if(zoom)scope(0);if(aim||wide){aim=wide=false;hold.state.wantAds=hold.state.ads=0;cam.fov=base;cam.updateProjectionMatrix()}if(i&&FISH&&FISH.pole)FISH.act('pole');if(i&&W.bag&&W.bag.holding)W.bag.stow();if(i&&i!==arm)snd.draw(i);arm=i;HERO.gun=i?pose:null;hold.arm(i);shell=wisp=0;if(i)nearT=0;if(!i&&document.pointerLockElement===dom)document.exitPointerLock();hud()};
  const pose=(A,pitch)=>hold.pose(A,pitch);
  const aimAt=dt=>{for(const i of[1,2,3])show[i].visible=!own[i];if(!arm)return;if(!HERO.behind&&!zoom)hold.eyes();else hold.feet();
   if(arm!==2&&(aim||wide)){wide=aim||hold.state.ads>0;cam.fov=base*(1-.30*hold.state.ads);cam.updateProjectionMatrix()}
   // a wall right in front: the gun comes up and back instead of going through it
-  {const y=get.yaw(),L=arm===2?1.05:.72,sx=-Math.sin(y),sz=-Math.cos(y),b=W.solid(p.x+sx*L,p.z+sz*L)&&!HERO.room(p.x,p.z);hold.state.wall+=((b?1:0)-hold.state.wall)*Math.min(1,dt*9)}
+  {const y=get.yaw(),L=arm===2?1.05:.72,sx=-Math.sin(y),sz=-Math.cos(y),b=W.solid(p.x+sx*L,p.z+sz*L)&&!HERO.room(p.x,p.z);hold.state.wall+=((b||mp&&MP.loading?1:0)-hold.state.wall)*Math.min(1,dt*9)}
   const g=hold.ok&&hold.gun;if(g){if(shell>0&&(shell-=dt)<=0){const m=g.matrixWorld;hold.at(PORT[arm],mz);const o=V(-1,0,0).transformDirection(m),u=V(0,1,0).transformDirection(m),f=V(0,0,1).transformDirection(m);if(!zoom)fx.shell(mz,o.multiplyScalar(rr(1.5,2.5)).addScaledVector(u,rr(1.2,2)).addScaledVector(f,rr(-.6,.1)).add(vel),arm)}
    if(wisp>0&&!zoom){wisp-=dt;if(R()<dt*(arm===2?17:11))fx.wisp(hold.at(MUZZLE[arm],mz),vel)}}};
  const start=()=>{if(on)end();on=true;picked=false;model();load();snd.wake();near=null;was.copy(p);own[1]=own[2]=own[3]=0;arm=0;count.shots=count.p=count.w=count.c=count.t=0;document.body.classList.add('shooting');stand.visible=true;const[x,z]=HERO.world(room,-.2,7.1),[a,b]=HERO.world(room,U,Q);get.start(x,z,a,b,5.2);HERO.behind=true;say('Three guns are on the blue stand. Walk up to it to pick them up.',9);hud()};
  const startHeist=(x,z)=>{if(on)end();load();on=heist=true;stand.visible=false;own[1]=1;own[2]=own[3]=0;document.body.classList.add('shooting','heist');get.start(x,z,x,z-17,5.15);HERO.behind=false;take(1);was.copy(p)};
- const end=()=>{if(!on)return;heist=false;resume=0;drag=null;picked=false;
+ // the team match: the same guns, on the barge (bay-match/)
+ let from=null;const MP=makeMatch({W,root,cam,p,HERO,badger:f=>BADGER?f(BADGER):wantB.push(f),G:{fx,snd,get arm(){return arm},get aim(){return aim||zoom>0},take,yaw:get.yaw,pitch:get.pitch,vel:()=>vel.length(),
+  open(){if(on)end();from=get.on()&&!get.busy()?[p.x,p.z,p.x-Math.sin(get.yaw()),p.z-Math.cos(get.yaw()),p.y]:null;on=mp=true;model();load();snd.wake();near=null;was.copy(p);own[1]=own[2]=1;own[3]=1;arm=0;stand.visible=false;document.body.classList.add('shooting')},begin(x,z,tx,tz,y){if(zoom)scope(0);get.start(x,z,tx,tz,y);was.copy(p)},close(){if(on)end();get.start(...(from||[905,-675,1010,-664,5.15]))},
+  drop(n,c,x,y,z,yaw,d){pw=1;drop(n,c,x,y,z,yaw,d,null,1)},still(){held=drag=null;get.still()},focus(){dom.focus?.({preventScroll:true})}}});
+ const end=()=>{if(!on)return;if(mp){mp=false;MP.leave()}heist=false;resume=0;drag=null;picked=false;
   for(const q of [...fallen,...back])if(q.a)gone(q.a,false);
   for(const f of actors){f.A.o.visible=false;f.busy=0;if(f.st)f.st.visible=false}
   fallen.length=back.length=0;run.reset();fx.reset();
@@ -200,9 +206,10 @@ void main(){vec4 g=texture2D(j,u);vec3 d=normalize(q-e);d.z=min(d.z,-.02);float 
  cap('pointercancel',release);cap('blur',()=>{held=drag=null});
  cap('pointerup',e=>{release(e);if(!drag)return;const q=drag;drag=null;e.stopImmediatePropagation();if(!q.fired&&q.m<9&&performance.now()-q.t<400&&!coarse)fire()});dom.addEventListener('contextmenu',e=>{if(on)e.preventDefault()});document.addEventListener('pointerlockchange',()=>{lock=document.pointerLockElement===dom;if(lock)drag=null;else held=null});
  cap('wheel',e=>{if(!ready()||arm!==2||!zoom)return;e.stopImmediatePropagation();scope(Math.max(1,zoom+(e.deltaY<0?1:-1)))});
- cap('keydown',e=>{if(!on||!get.on()||get.busy()||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;const q=e.key.length===1?e.key.toLowerCase():e.key;let u=1;if(heist&&/^[1234]$/.test(q))return;else if(/^[1234]$/.test(q))q==='3'?take(0):q==='4'?(own[3]?take(3):say(picked?'Loading Honey Badger…':'Pick it up at the gas station first.')):own[+q]?take(+q):say('Pick it up at the gas station first.');else if(arm&&(q===' '||q==='f')&&(q==='f'||e.target.tagName!=='BUTTON')){if(!e.repeat)fire()}else if(arm&&q==='z')arm!==2?sights(!aim):scope(zoom>=SCOPE.length?0:zoom+1);else if(zoom&&q==='Escape')scope(0);else if(zoom&&q==='v');else if(/^[pon ft]$/.test(q));else u=0;if(u){e.preventDefault();e.stopImmediatePropagation()}});
+ cap('keydown',e=>{if(!on||!get.on()||get.busy()||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return;const q=e.key.length===1?e.key.toLowerCase():e.key;let u=1;if(mp){if(q==='Tab'){MP.tab(1)}else if(q==='Escape'&&!zoom)MP.menu();else if(q==='r')MP.reload();else if(q===' '||/^(Arrow|Shift)/.test(q)||/^[wasdv]$/.test(q)&&!(q==='v'&&zoom))return;else if(/^[124]$/.test(q)){if(!MP.hold||MP.state.ph==='ready')take(q==='4'?3:+q)}else if(q==='f'){if(!e.repeat)fire()}else if(q==='z')arm!==2?sights(!aim):scope(zoom>=SCOPE.length?0:zoom+1);else if(zoom&&q==='Escape')scope(0);else if(q.length>1)return;e.preventDefault();e.stopImmediatePropagation();return}if(heist&&/^[1234]$/.test(q))return;else if(/^[1234]$/.test(q))q==='3'?take(0):q==='4'?(own[3]?take(3):say(picked?'Loading Honey Badger…':'Pick it up at the gas station first.')):own[+q]?take(+q):say('Pick it up at the gas station first.');else if(arm&&(q===' '||q==='f')&&(q==='f'||e.target.tagName!=='BUTTON')){if(!e.repeat)fire()}else if(arm&&q==='z')arm!==2?sights(!aim):scope(zoom>=SCOPE.length?0:zoom+1);else if(zoom&&q==='Escape')scope(0);else if(zoom&&q==='v');else if(/^[pon ft]$/.test(q));else u=0;if(u){e.preventDefault();e.stopImmediatePropagation()}});
+ cap('keyup',e=>{if(mp&&e.key==='Tab')MP.tab(0)});
  $('gfire').onpointerdown=e=>{e.preventDefault();if(arm===3)held=e.pointerId;fire()};$('gzoom').onclick=()=>arm!==2?sights(!aim):scope(zoom>=SCOPE.length?0:zoom+1);for(const i of[0,1,2,3])$('gb'+i).onclick=()=>{take(i);dom.focus&&dom.focus({preventScroll:true})};
- return{start,startHeist,end,fire,take,scope,count,look,get on(){return on},get arm(){return arm},set own(v){own[1]=own[2]=v},hold,fx,run,snd,load,get lying(){return fallen.length},broken,
+ return{match:MP,get mp(){return mp},start,startHeist,end,fire,take,scope,count,look,get on(){return on},get arm(){return arm},set own(v){own[1]=own[2]=v},hold,fx,run,snd,load,get lying(){return fallen.length},broken,
   step(dt){cool-=dt;
    if(held!=null){
     if(!ready()||arm!==3||document.hidden||document.querySelector('dialog[open]'))held=null;
@@ -213,7 +220,7 @@ void main(){vec4 g=texture2D(j,u);vec3 d=normalize(q-e);d.z=min(d.z,-.02);float 
    if(mark>0||markE.style.opacity>0){mark-=dt;markE.style.opacity=Math.max(0,Math.min(1,mark*9)).toFixed(2);markE.style.transform='scale('+(1+Math.max(0,mark)*1.6).toFixed(3)+')'}
    if(arm){const u=recY*Math.min(1,dt*34),v=recX*Math.min(1,dt*34);recY-=u;recX-=v;backY+=u*.72;backX+=v*.72;const c=Math.min(1,dt*5.5)*(recY<.002?1:.15),y=backY*c,x=backX*c;backY-=y;backX-=x;if(u||v||y||x)look(v-x,u-y);$('gx').style.transform='scale('+(1+kick*1.1+Math.min(.8,vel.length()*.13)-(aim?.35:0)).toFixed(3)+')';hold.state.run=vel.length();hold.tick(dt);
     if(warm.length&&cool<-.05){const t0=performance.now();while(warm.length&&performance.now()-t0<2)prepare(warm.pop())}}
-   if(fallen.length||back.length)people(dt);if(!on)return;if(left>0&&(left-=dt)<=0)$('gsay').hidden=true;if(!get.on())return;if(arm&&get.busy()){resume=arm;take(0)}else if(resume&&!get.busy()){take(resume);resume=0}
-   if(!heist&&!picked&&Math.hypot(p.x-stand.position.x,p.z-stand.position.z)<1.75&&Math.abs(p.y-stand.position.y)<1){picked=true;own[1]=own[2]=1;own[3]=+(modelReady&&hold.ok);take(own[3]?3:2);say(coarse?'Drag to aim. Hold Fire with the Badger.':'Hold to fire the Badger. Right-click to aim. 1 handgun, 2 rifle, 3 put away, 4 Honey Badger.',12)}
-   {const a=p.x-stand.position.x,b=p.z-stand.position.z,d=Math.hypot(a,b);if(d<1.12&&d>.01&&Math.abs(p.y-stand.position.y)<1){p.x+=a/d*(1.12-d);p.z+=b/d*(1.12-d)}}
-   if(zoom)through(dt);aimAt(dt)}}}
+   if(fallen.length||back.length)people(dt);if(!on)return;if(left>0&&(left-=dt)<=0)$('gsay').hidden=true;if(!get.on())return;if(!mp&&arm&&get.busy()){resume=arm;take(0)}else if(resume&&!get.busy()){take(resume);resume=0}
+   if(!heist&&!mp&&!picked&&Math.hypot(p.x-stand.position.x,p.z-stand.position.z)<1.75&&Math.abs(p.y-stand.position.y)<1){picked=true;own[1]=own[2]=1;own[3]=+(modelReady&&hold.ok);take(own[3]?3:2);say(coarse?'Drag to aim. Hold Fire with the Badger.':'Hold to fire the Badger. Right-click to aim. 1 handgun, 2 rifle, 3 put away, 4 Honey Badger.',12)}
+   if(!mp){const a=p.x-stand.position.x,b=p.z-stand.position.z,d=Math.hypot(a,b);if(d<1.12&&d>.01&&Math.abs(p.y-stand.position.y)<1){p.x+=a/d*(1.12-d);p.z+=b/d*(1.12-d)}}
+   if(zoom)through(dt);aimAt(dt);if(mp)MP.step(dt)}}}

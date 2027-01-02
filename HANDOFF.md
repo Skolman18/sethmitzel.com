@@ -15,6 +15,15 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 No log entry yet.
 
+### T-069 Sibley Bay: rails and docks that hold you
+
+- Status: **active** · level: intermediate · owner: claude · branch: `task/T-069`
+- Files: `scripts/bay-jump/**`, `scripts/billionaire-places/walk.js`, `scripts/billionaire-places/bay2/scene.js`, `scripts/billionaire-places/bay2/main.js`, `scripts/billionaire-places/bay2/index.html`, `billionaire-list/bay2/bay2.js`, `billionaire-list/bay2/work.js`, `billionaire-list/bay2/index.html`
+- Checks: not run on this work yet
+- Review: none
+
+No log entry yet.
+
 ## Next actionable task
 
 **T-002 Decide what to do with the four open pull requests** (intermediate). Read `.tasks/T-002.md`, then `node scripts/agent/agent.mjs claim T-002 --as <you>`.
