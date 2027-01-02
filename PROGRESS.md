@@ -73,7 +73,7 @@
 
 | Task | Title | Level | Checks |
 | --- | --- | --- | --- |
-| [T-071](.tasks/T-071.md) | Sibley Bay: loading screens from the game | intermediate | 7585aea84280 · 2027-01-02T01:22Z · file check passed (15 files), sibley bay build passed |
+| [T-071](.tasks/T-071.md) | Sibley Bay: loading screens from the game | intermediate | 2b82a6815bb3 · 2027-01-02T01:24Z · file check passed (15 files), sibley bay build passed |
 
 ## Ready
 
