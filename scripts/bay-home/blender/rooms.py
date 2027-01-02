@@ -240,14 +240,14 @@ def plant(u,v,h,r,n,sd=0):
 def living():
     h=F1;s=W-T;cv=43.9
     # carpet set into the plank floor, its near edge cut on a slant
-    poly('carpet',[(13.6,D1-T),(13.6,42.3),(17.6,39.7),(s,39.7),(s,D1-T)],h-.02,h+.045,.004)
+    poly('carpet',[(15.7,D1-T),(15.7,42.3),(19.2,39.7),(s,39.7),(s,D1-T)],h-.02,h+.045,.004)
     # the white panel, the floating shelf in three parts, and the television
     box('trim',s-.12,s,cv-3.2,cv+3.1,h+1.75,h+6.3,.006);a,b=cv-3.75,cv+3.55
     box('trim',s-1.3,s,a,b,h+2.02,h+2.1,.004);box('trim',s-1.3,s,a,b,h+1.28,h+1.36,.004);box('trim',s-.1,s,a,b,h+1.28,h+2.1)
     for y in(a,a+2.4,b-2.5,b-.08):box('trim',s-1.3,s,y,y+.08,h+1.28,h+2.1,.003)
     block(s-1.3,s,a,b);box('black',s-.34,s-.14,cv-3.1,cv+3.1,h+2.75,h+6.25,.012);box('screen',s-.36,s-.335,cv-3.07,cv+3.07,h+2.79,h+6.21);box('black',s-.9,s-.55,cv-1.6,cv+1.6,h+2.1,h+2.3,.02);box('black',s-1.05,s-.35,cv-.7,cv+.6,h+1.37,h+1.6,.01)
     # taupe sectional: the long side toward the kitchen, the open end under the window, an ottoman in front
-    with smaller(.84,23.1,50.3,h):
+    with smaller(.84,30.6,50.3,h):
         g='taupe'
         def seat(u0,u1,v0,v1,back,sd):
             a,b,c,d=u0+.02,u1-.02,v0+.02,v1-.02;soft(g,a,b,c,d,h+.3,h+1.05,.015,sd,None,5,.1)
@@ -261,13 +261,13 @@ def living():
         soft(g,14.0,17.2,40.0,40.92,h+.3,h+2.2,.05,30,None,6,.2)
         block(14.8,17.4,39.9,50.4);block(17.3,23.1,46.9,50.4)
         for i,(u,v,y,m) in enumerate(((15.65,41.6,70,'stripe'),(15.7,46.3,95,'stripe'),(18.6,48.9,10,'stripe'),(20.9,49.0,-8,'tan'))):M=turn(u,v,y);soft(m,u-.75,u+.75,v-.24,v+.24,h+1.66,h+2.9,.02,60+i,M,6,.3)
-        soft(g,19.2,22.4,42.0,45.0,h+.28,h+1.45,.05,40,None,8,.1);soft(g,19.17,22.43,41.97,45.03,h+1.28,h+1.62,.03,41,None,8,.14);block(19.2,22.4,42,45)
-        for u in(19.45,22.15):
-            for v in(42.25,44.75):cyl('black',u,v,h+.04,h+.3,.09,n=12)
-        box('black',20.6,21.1,42.9,43.05,h+1.62,h+1.67,.01)
+        soft(g,20.6,23.8,40.4,43.4,h+.28,h+1.45,.05,40,None,8,.1);soft(g,20.57,23.83,40.37,43.43,h+1.28,h+1.62,.03,41,None,8,.14);block(20.6,23.8,40.4,43.4)
+        for u in(20.85,23.55):
+            for v in(40.65,43.15):cyl('black',u,v,h+.04,h+.3,.09,n=12)
+        box('black',22.0,22.5,41.3,41.45,h+1.62,h+1.67,.01)
     # round side table on hairpin legs
-    with smaller(.84,17.7,40.9,h):
-        u,v=17.7,40.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
+    with smaller(.84,18.9,40.9,h):
+        u,v=18.9,40.9;cyl('walnut',u,v,h+1.8,h+1.94,.82,n=48,b=.006);block(u-.7,u+.7,v-.7,v+.7)
         for a in range(4):
             c,q=math.cos(a*1.571+.4),math.sin(a*1.571+.4)
             for d in(-.22,.22):pipe('black',[(u+c*.55-q*d,v+q*.55+c*d,h+1.8),(u+c*.3,v+q*.3,h+.9),(u+c*.62+q*d,v+q*.62-c*d,h+.06)],.018,6)
