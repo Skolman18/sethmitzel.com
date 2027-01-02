@@ -224,8 +224,8 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
       }
       if (w.boat && w.driving && w.ride === w.boat) w.boat.p.y = lev(p.z);
       // the piece of moving water around you rides at the river's height too
-      sheet0 ??= root.children.find((o) => o.userData.water && o.userData.move) ?? null;
-if (sheet0) { const q = sheet0.userData; q.y0 ??= sheet0.position.y; const y = q.y0 + lev(p.z) - N0.y, r = -Math.atan((lev(p.z + 8) - lev(p.z - 8)) / 16); if (Math.abs(y - sheet0.position.y) > 1e-4 || Math.abs(r - sheet0.rotation.x) > 1e-7) { sheet0.position.y = y; sheet0.rotation.x = r; sheet0.updateMatrix(); sheet0.updateMatrixWorld(true); } }
+      if (!sheet0) root.traverse((o) => { if (o.isMesh && o.material.defines?.SHEET) sheet0 = o; });
+      if (sheet0) { const y = lev(p.z), r = -Math.atan((lev(p.z + 8) - lev(p.z - 8)) / 16); if (Math.abs(y - sheet0.position.y) > 1e-4 || Math.abs(r - sheet0.rotation.x) > 1e-7) { sheet0.position.y = y; sheet0.rotation.x = r; sheet0.updateMatrix(); sheet0.updateMatrixWorld(true); } }
     }
     wish = !on || p.z > (wish ? OUT : BACK);
     if (!job && wish !== (state === "here") && (wish || window.WARM && !window.LODS?.left)) job = (wish ? come() : leave()).catch((e) => console.log("city", e)).finally(() => { job = null; });
