@@ -73,7 +73,7 @@ export function buildHome({root,base='real/'}){
  const solidM=light(new T.MeshStandardMaterial({color:'#fff',side:T.DoubleSide,name:'home'}),'1'),glass=new T.MeshStandardMaterial({color:'#dfeaf0',roughness:.03,metalness:0,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide,name:'homeglass',envMapIntensity:1.3}),pane=new T.MeshStandardMaterial({color:'#2b343c',roughness:.05,metalness:.35,side:T.DoubleSide,name:'homepane'});
  // from far off the rooms are not drawn, so something dark stands behind the windows
  const far=new T.Group();for(const[a,b,c,d,e,f]of[[.9,29.4,24.8,50.2,.6,18],[.9,14.2,8.8,24.8,10.8,18],[15,29.4,16.8,24.8,10.8,18],[24.8,29.4,17,24.8,.6,9]]){const o=new T.Mesh(new T.BoxGeometry((d-c)*F,(f-e)*F,(b-a)*F),pane);o.position.set((c+d)/2*F,(e+f)/2*F,(a+b)/2*F);far.add(o)}G.add(far);
- const load=async()=>{const B=await(await fetch(base+'home.bin?v=4')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
+ const load=async()=>{const B=await(await fetch(base+'home.bin?v=5')).arrayBuffer(),n=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,n))),D=n+4,by={};
   for(const g of H.g){const k=g[0]+'|'+(/^(glass|tube|glass2)$/.test(g[1])?'glass':g[1]==='pane'?'pane':'');(by[k]??=[]).push(g)}
   if(H.room)lens(new Uint8Array(B,D+H.room[0],Math.ceil(H.room[1]*H.room[2]*H.room[3]/8)),...H.room.slice(1));
   const made=[],ft=H.step/F;
