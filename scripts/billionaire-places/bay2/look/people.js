@@ -30,7 +30,7 @@ uniform vec4 solo;
 #endif
 #ifdef ACTOR
 // wetA: height of the water, how far up he is soaked, how soaked, how much his clothes float. wetV: which way the water pushes them
-uniform vec4 wetA;uniform vec3 wetV;varying float vWet;
+uniform vec4 wetA;uniform vec3 wetV;varying float vWet,vWy;
 #endif
 mat4 bone(float b,float r){int x=int(b+.5)*3,y=int(r+.5);vec4 a=texelFetch(bt,ivec2(x,y),0),c=texelFetch(bt,ivec2(x+1,y),0),d=texelFetch(bt,ivec2(x+2,y),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}
 mat4 pose(float r){return bone(bi.x,r)*bw.x+bone(bi.y,r)*bw.y+bone(bi.z,r)*bw.z+bone(bi.w,r)*bw.w;}
@@ -45,7 +45,7 @@ const TOP=`mat4 PM=modelMatrix;
 const FRAG=`#define CLEAN
 varying vec2 vP;varying float vIn;
 #ifdef ACTOR
-varying float vWet;
+varying float vWet,vWy;uniform float wetC;
 #endif
 float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+1.,vec2(127.1,311.7))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 // hk: how much of the strand treatment (none for the long blonde hair, whose picture is too soft for it), and the smoothing on strong graphics
@@ -64,7 +64,7 @@ export function material(w,o={}){
  const blinkSeed=o.blink?(++blinkIndex*.618033989)%1:0;
  const m=new T.MeshStandardMaterial({map:w.map,normalMap:o.still?null:w.nor,side:2,alphaTest:.42,envMapIntensity:1});m.name=o.still?'folk':'person';m.defines={...(o.still?{STILL:1}:{}),...(o.solo?{SOLO:1}:{}),...(o.actor?{ACTOR:1}:{}),...(o.shade?{SHADE:1}:{}),...(o.blink?{BLINK:1}:{})};
  const c=[...(w.n==='p1'?(o.role?DO[o.role]:SIP):DO[o.role||0])].map(n=>{const q=D.C[n]||D.C.idle2;return new T.Vector3(q[1],q[2],q[3])});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hk:{value:new T.Vector2(w.n==='p3'?0:1,phone()||LITE.on?0:1)},bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{},o.actor?{wetA:o.wet?.a||{value:new T.Vector4()},wetV:o.wet?.v||{value:new T.Vector3()}}:{});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{hk:{value:new T.Vector2(w.n==='p3'?0:1,phone()||LITE.on?0:1)},bt:{value:w.bones},blinkSeed:{value:blinkSeed},pt:U.t,pe:U.eye,pr:{value:o.still?near2:new T.Vector2(o.lo||0,o.hi||1e9)},clip:{value:c}},o.solo?{solo:o.solo}:{},o.shade?{flat3:o.shade}:{},o.actor?{wetA:o.wet?.a||{value:new T.Vector4()},wetV:o.wet?.v||{value:new T.Vector3()},wetC:o.wet?.c||{value:1e9}}:{});
   let v=s.vertexShader;
   v=(o.still?'uniform vec3 pe;uniform vec2 pr;varying vec2 vP;varying float vIn;\n':BONE)+v.replace('#include <beginnormal_vertex>',o.still?TOP+'\n#include <beginnormal_vertex>':TOP+`
  #ifdef ACTOR
@@ -92,6 +92,9 @@ export function material(w,o={}){
    transformed+=sunk*loose*(normalize(mat3(SK)*normal)*(.011+.0085*wave)-wetV*.02);
   }
  #endif
+ #ifdef ACTOR
+  vWy=(PM*vec4(transformed,1.)).y;
+ #endif
  #ifdef SHADE
   {float hy=max(0.,transformed.y);transformed.xz-=flat3.xz/max(.25,flat3.y)*hy;transformed.y=.045;}
  #endif
@@ -100,7 +103,15 @@ export function material(w,o={}){
   if(o.shade){// every triangle of the flat body gives the same depth at the same dot, so no dot is darkened twice and none is lost
    s.uniforms.rs=o.rs;s.vertexShader='flat varying vec4 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vPl=transpose(inverse(projectionMatrix*viewMatrix))*vec4(0.,1.,0.,-(modelMatrix*vec4(0.,.045,0.,1.)).y);');
    s.fragmentShader='flat varying vec4 vPl;uniform vec2 rs;\nvoid main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}';return}
-  s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',`vec4 PX=texture2D(map,vP);
+  s.fragmentShader=FRAG+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ #ifdef ACTOR
+  // under water there is water against the cloth, not air, and the shine is nearly gone
+  if(wetC<1e8){reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.10;}
+ #endif`).replace('#include <map_fragment>',`
+ #ifdef ACTOR
+  if(vWy>wetC)discard;
+ #endif
+ vec4 PX=texture2D(map,vP);
   bool Skin=vP.x<.5&&vP.y<.5,Suit=vP.x>=.5&&vP.y<.5,Hair=vP.x<.5&&vP.y>=.5,Eye=vP.x>=.75&&vP.y>=.5&&vP.y<.75,Shoe=vP.x>=.5&&vP.x<.75&&vP.y>=.5&&vP.y<.75;
   bool Shirt=Suit&&PX.a<.86;if(Suit||Skin||Shoe||Eye)PX.a=1.;diffuseColor*=PX;`)
   .replace('#include <color_fragment>',`

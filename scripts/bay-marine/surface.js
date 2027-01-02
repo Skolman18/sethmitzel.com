@@ -1,6 +1,7 @@
 import {wash} from './wash.js';
 import {DU} from '../billionaire-places/bay2/look/daytime.js';
 import {seaAt,seaUniforms,liftGLSL,wakeGLSL,river} from './sea.js';
+import {lookGLSL,drawGLSL} from './sunken.js';
 import * as T from 'three';
 
 // Soft bank-distance tint from the existing polygon, not a navigable depth chart.
@@ -80,7 +81,7 @@ export function surface(m,bank,of){
   {float low=(modelMatrix*vec4(position,1.)).y-.08,at=(modelMatrix*vec4(transformed,1.)).y;
    if(at<low&&cameraPosition.y>low+.05){float f=(cameraPosition.y-low)/(cameraPosition.y-at);gl_Position=projectionMatrix*vec4(mvPosition.xyz*f,1.);}}
  #endif`);
-   shader.fragmentShader=seaAt+wakeGLSL+liftGLSL+wash+'uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
+   shader.fragmentShader=seaAt+wakeGLSL+liftGLSL+wash+lookGLSL+'uniform float bodyLit;uniform vec4 swimAt;uniform samplerCube riverSky; uniform sampler2D bankMap,shoreC,shoreS,shoreZ; uniform float shoreOn,dimK; varying vec2 bayXZ;\n'+BOTTOM+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
      #if defined(SHEET)||defined(BAY)
       {float here=liftNear(bayXZ);if(here>0.)here*=liftFree(wakeAt(bayXZ).w).x;
@@ -210,7 +211,7 @@ export function surface(m,bank,of){
      diffuseColor.a=mix(diffuseColor.a,1.,foam*.78);
      roughnessFactor=clamp(roughnessFactor+.035*shelf+.38*foam,.14,.62);roughnessFactor=mix(roughnessFactor,.7,bare);normal=normalize(mix(normal,tbn*vec3(0.,0.,1.),bare));
     `)
-    .replace('#include <opaque_fragment>',`
+    .replace('#include <opaque_fragment>',drawGLSL+`
      vec3 viewRay=normalize(vViewPosition);
      float grazing=1.-clamp(dot(normal,viewRay),0.,1.);
      float distanceFade=smoothstep(25.,230.,length(vViewPosition));
@@ -225,5 +226,5 @@ export function surface(m,bank,of){
      }
      #include <opaque_fragment>`);
  };
- m.customProgramCacheKey=()=>'river-134';
+ m.customProgramCacheKey=()=>'river-161';
 }
