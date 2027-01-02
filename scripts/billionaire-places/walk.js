@@ -56,7 +56,7 @@ export function makeWalk({cam,ctl,world,dom,land,real,shade,flyUp,onChange,sun})
  const enter=e=>{seating?.stand();if(!on||!CAR||!e||act)return;const fast=still();if(driving){if(D===CAR){if(!fast){drive(false);if(act){act.next=e;return}}else{CAR.park();driving=false}}else{BOAT.park();driving=false}}if(!CAR.ok)return;if(fast){if(CAR.take(e))drive(true,CAR,1);else ui()}else hop(e)};
  // --- the water: wade in from the shore or step off a dock, stand while you can, swim when you cannot, and climb out on a dock or a bank
  const WET=SEA&&HERO&&W.water.bed?W.water:null,SW=makeSwim(),SPL=WET?makeSplash(world.root):null;let dip=false,held=0,climb=null,soak=0,soakTo=0,rise=0;if(HERO)HERO.A.swim=SW;
- const level=(x,z)=>WET.y+SEA.water(x,z),dry=()=>{dip=false;climb=null;edge=0;rise=0;Object.assign(SW,{vx:0,vz:0,vy:0,w:0,prone:0,deep:false,lid:null,hit:0});SW.pokes.length=SW.drops.length=0;SPL?.clear();if(HERO){HERO.A.grab('R',null);HERO.A.grab('L',null)}};
+ const level=(x,z)=>WET.y+SEA.water(x,z),dry=()=>{dip=false;climb=null;held=0;rise=0;Object.assign(SW,{vx:0,vz:0,vy:0,w:0,prone:0,deep:false,lid:null,hit:0});SW.pokes.length=SW.drops.length=0;SPL?.clear();if(HERO){HERO.A.grab('R',null);HERO.A.grab('L',null)}};
  const hullAt=(x,z)=>{const e=BOAT.near(x,z,1.2);if(!e)return false;const K=BOAT.size(e),c=Math.cos(e.yaw),s=Math.sin(e.yaw),X=x-e.x,Zz=z-e.z;return Math.abs(X*c-Zz*s)<K.w*.9+.2&&Math.abs(X*s+Zz*c)<K.l*.94+.15};
  const wade=(dt,f,s,sp)=>{const L=level(p.x,p.z),b=WET.bed(p.x,p.z),d=L-b;SW.lid=L;SW.step=0;
   if(climb){// both hands on the deck, then up and over
