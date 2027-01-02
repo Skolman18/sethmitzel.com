@@ -163,10 +163,10 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   farther();
 
   // ---- the bay's shapes, away and back
-  let state = "here", kids = null, folk = null;
+  let state = "here", kids = null, folk = null, told = false; // told: someone is waiting at a "Loading the bay" sign
   Object.defineProperty(a, "walk", { get() { folk ??= new Set(root.children.filter((c) => c !== g)); return W; } }); // everything here before the player is the bay
   const all = { traverse: (f) => { for (const k of kids) k.traverse(f); } };
-  const P = parker(all, { slice: 6e6, rest: frame, pictures: true, skip: () => {
+  const P = parker(all, { slice: 2e6, rest: () => told ? new Promise((f) => setTimeout(f, 0)) : frame(), pictures: true, skip: () => {
     const S = new Set(), add = (o) => { if (!o.geometry) return; const q = o.geometry; S.add(q); for (const k in q.attributes) S.add(q.attributes[k]); if (q.index) S.add(q.index); for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture) S.add(m[k]); };
     let s = root; while (s.parent) s = s.parent; s.traverse(add); return S;
   } });
@@ -203,13 +203,15 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
     log.trips.push({ left: Math.round(performance.now() - t), MB: Math.round(n / 1e6) });
   };
   const show = () => { root.children = [...kids.filter((k) => k.parent === root), ...root.children.filter((c) => !folk.has(c))]; kids = null; stand.visible = false; state = "here"; SP.touch?.(); window.SHADE?.(); };
+  // back into the picture a few at a time, far off, before they all count as there again
+  const ease = async () => { for (let i = 0; i < kids.length; i += 24) { root.children.push(...kids.slice(i, i + 24).filter((k) => k.parent === root && k.name !== "pool")); await frame(); } };
   const come = async () => {
-    const t = performance.now(); state = "coming"; await P.back(); await warm(); show(); const p = here(); if (p) near0(p, 9);
+    const t = performance.now(); state = "coming"; await P.back(); await warm(); await ease(); show(); const p = here(); if (p) near0(p, 9);
     log.trips.push({ back: Math.round(performance.now() - t), z: p && Math.round(p.z) });
   };
   const near0 = W.nearby; W.nearby = (p, v) => state === "here" ? near0(p, v) : window.LOOK?.foot(null);
   const step0 = a.step, pool = a.pool; a.pool = Object.create(pool, { frame: { value: (c, l) => { if (state === "here") pool.frame(c, l); } } });
-  const say = $("load"); let told = false, sheet0 = null, charted = false;
+  const say = $("load"); let sheet0 = null, charted = false;
   a.step = (t, dt) => {
     if (state === "here") step0(t, dt);
     const w = window.WLK, c = window.CAM; if (!w || !c) return;
