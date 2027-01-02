@@ -6,7 +6,16 @@ Work on other branches isn't shown here. `node scripts/agent/agent.mjs status` s
 
 ## In progress
 
-Nothing is in progress on this branch.
+### T-076 Open-world Bismarck: gray mile at Southport and the river, behind ?city=1
+
+- Status: **active** · level: advanced · owner: claude · branch: `task/T-076`
+- Files: `scripts/bay-city/**`
+- Checks: not run on this work yet
+- Review: none
+
+**Last entry: 2027-01-02T08:34Z · claude · active**
+
+Claimed.
 
 ## Next actionable task
 

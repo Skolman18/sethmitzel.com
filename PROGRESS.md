@@ -76,7 +76,9 @@
 
 ## In progress
 
-None.
+| Task | Title | Level | Checks |
+| --- | --- | --- | --- |
+| [T-076](.tasks/T-076.md) | Open-world Bismarck: gray mile at Southport and the river, behind ?city=1 | advanced |  |
 
 ## Ready
 
