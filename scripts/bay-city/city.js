@@ -118,7 +118,7 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   const clear = (k) => { const o = have.get(k)?.o; if (o) { g.remove(o); o.traverse((m) => { if (m.isInstancedMesh) m.dispose(); else if (m.geometry) m.geometry.dispose(); }); } };
 
   // the rest of the route, far off: one coarse piece, left out wherever a real square stands
-  const rest = () => new Promise((f) => requestAnimationFrame(() => setTimeout(f, 0))), F = X.far, drawFar = async () => {
+  const rest = () => new Promise((f) => { const t = setTimeout(f, 100); requestAnimationFrame(() => { clearTimeout(t); setTimeout(f, 0); }); }), F = X.far, drawFar = async () => {
     const fh = coarse = new Int16Array(await farFile);
     fo = (() => {
     const q = new T.BufferGeometry(), P = new Float32Array(F[3] * F[4] * 3), C = new Uint8Array(P.length);

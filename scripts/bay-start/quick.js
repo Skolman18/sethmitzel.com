@@ -32,5 +32,7 @@ export const mark=n=>{try{performance.mark('bay '+n)}catch{}};
 const CH=typeof MessageChannel==='function'?new MessageChannel():null,Qs=[];if(CH)CH.port1.onmessage=()=>Qs.shift()?.();
 const TURNS=typeof location!=='undefined'&&/[?&]debug/.test(location.search)?window.TURNS=[]:null;
 let turn=40;export const gentle=()=>{turn=8}; // once you can look around, each turn is short enough not to be seen
+// lets one picture go by. A page that is out of sight draws next to none, so it doesn't wait for one longer than a tenth of a second
+export const breathe=()=>new Promise(f=>{const t=setTimeout(f,100);requestAnimationFrame(()=>{clearTimeout(t);setTimeout(f,0)})});
 let since=typeof performance==='object'?performance.now():0,show=null,far=0;export const onProgress=f=>{show=f};
-export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(TURNS)TURNS.push([part,Math.round(now)]);if(!force&&now-since<turn)return;show?.(far);await new Promise(f=>{if(turn<40)return requestAnimationFrame(()=>setTimeout(f,0));if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
+export const pause=async(part,force)=>{if(part>far)far=part;const now=performance.now();if(TURNS)TURNS.push([part,Math.round(now)]);if(!force&&now-since<turn)return;show?.(far);await new Promise(f=>{if(turn<40)return breathe().then(f);if(CH){Qs.push(f);CH.port2.postMessage(0)}else setTimeout(f,0)});since=performance.now()};
