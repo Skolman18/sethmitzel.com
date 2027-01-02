@@ -29,10 +29,11 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
     }
     return null;
   };
+  const far = (x, z) => x < -1500 || z < -3490; // nothing of the old map is out here, so it isn't asked
   // the bay and the streets around it always win over this ground
   const flood = (x, z) => { const y = h(x, z); return y != null && y < lev(z) - 0.2; };
   W.at = (x, z, y) => {
-    const o = at0(x, z, y);
+    const o = far(x, z) ? undefined : at0(x, z, y);
     if (o != null || !known(x, z)) return o;
     const d = deck(x, z), e = h(x, z);
     if (d != null && !(y < d - 2)) return d;
@@ -42,11 +43,11 @@ export async function city({ T, a, SP, old, site, bay, renderer, GFX }) {
   };
   const rough = (x, z) => { const i = Math.round((x - X.far[0]) / X.far[2]), j = Math.round((z - X.far[1]) / X.far[2]), y = coarse?.[j * X.far[3] + i]; return y == null || y === -32768 ? null : y / 100; };
   let coarse = null, unsure = false;
-  W.solid = (x, z, y) => { if (solid0(x, z, y)) return true; const q = sq(x, z); return !!q && inBox(q.boxes, x - q.i * SIZE, z - q.j * SIZE, y); };
+  W.solid = (x, z, y) => { if (!far(x, z) && solid0(x, z, y)) return true; const q = sq(x, z); return !!q && inBox(q.boxes, x - q.i * SIZE, z - q.j * SIZE, y); };
   W.nocar = (x, z, y) => nocar0(x, z, y) || flood(x, z) && deck(x, z) == null;
   const here = () => window.WLK?.on ? (WLK.driving && WLK.ride === WLK.boat ? WLK.boat.p : WLK.pos) : null;
   W.water = {
-    dock: N0.dock, bounds: N0.bounds, wet: (x, z) => wet0(x, z) || flood(x, z), bed: (x, z) => !wet0(x, z) && h(x, z) != null ? h(x, z) : bed0(x, z),
+    dock: (x, z) => wet0(x, z) && N0.dock(x, z), bounds: N0.bounds, wet: (x, z) => wet0(x, z) || flood(x, z), bed: (x, z) => !wet0(x, z) && h(x, z) != null ? h(x, z) : bed0(x, z),
     // the river stands a little higher up at Southport. Everything that floats asks here, for wherever you are
     get y() { const p = here(); return p ? lev(p.z) : N0.y; },
     // open water outside the bay's own chart: nothing stands in it, so the ground alone decides
