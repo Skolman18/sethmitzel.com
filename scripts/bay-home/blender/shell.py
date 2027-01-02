@@ -111,7 +111,7 @@ def house():
     ew('u',0,0,12.15,-.1,9.4,-1,[(1.55,10.55,0,8)],'gwall');ew('u',-2,12.15,24.3,-.1,9.4,-1,[(13.7,22.7,0,8)],'gwall');wall('v',12.15,-2,0,-.1,9.4,.5,'wrap','gwall')
     ew('v',24.3,-2,16.1,-.1,9.4,1,[SIDE],'gwall');wall('v',24.3-T/2,16.1,D0,0,C1,T,'gwall','wall')
     GD=(5.4,8,F1,F1+6.6);wall('u',D0,.3,24.3,0,C1,t,'gwall','wall',[GD])
-    wall('v',12.1,16.1,D0,0,9.3,t,'gwall','gwall');UT=(14.6,20.2,0,6.75);wall('u',16.1,12.1,24.05,0,9.3,t,'gwall','gwall',[UT])
+    wall('v',12.1,16.1,D0,0,9.3,t,'gwall','gwall');UT=(14.6,20.2,0,6.75);wall('u',16.1,12.1,24.3,0,9.3,t,'gwall','gwall',[UT])
     # inside walls, first floor: half bath, the hall's kitchen side, closet by the living room, pantry
     HB=(28.7,31.3,F1,F1+6.75);wall('v',5.1,D0,31.9,F1,C1,t,'wall','wall',[HB])
     wall('u',32,.3,17.6,F1,C1,t,'wall','wall')
@@ -193,9 +193,9 @@ def house():
         quad('glass',(p+.24,f,c+.3),(q-.24,f,c+.3),(q-.24,f,d-.24),(p+.24,f,d-.24))
         if k:box('vinyl',p+.07,p+.15,f-.2,f-.07,c+2.6,c+3.6,.006);where.pop();moving['patio']=[round(-2.6*F,4)]
     box('nickel',a,b,at-.2,at+.2,c-.04,c+.03)
-    box('blind',a-.3,b+.3,D1-T-.34,D1-T-.02,d+.16,d+.5,.008)
+    box('blind',a-.3,b+1.9,D1-T-.34,D1-T-.02,d+.16,d+.5,.008)
     for i in range(14):
-        x=b+.15-i*.11;M=turn(x,D1-T-.17,72);box('blind',x-.14,x+.14,D1-T-.175,D1-T-.165,c+.05,d+.18,M=M)
+        x=b+1.72-i*.11;M=turn(x,D1-T-.17,72);box('blind',x-.14,x+.14,D1-T-.175,D1-T-.165,c+.05,d+.18,M=M)
     for z in(1.3,2.7,4.1,5.5,6.9):box('trim',13.35,17.2,32.2,33.55,F1+z,F1+z+.07,.003);box('trim',13.35,14.1,33.55,34.7,F1+z,F1+z+.07,.003)
     R=random.Random(21);J=('book1','book2','book3','bin2','yellow','china','box1','red','bin3','wick')
     for z in(1.37,2.77,4.17,5.57,6.97):
@@ -210,7 +210,7 @@ def outside(mine=True):
     where.append('out');lo=.25
     rows('v',W,1,16.1,D1,lo,18.7,[TRANS],lambda h:(16.1,D1) if h<10 else (15.9,D1))
     rows('v',W,1,15.9,D1,18.7,27.0,(),lambda h:(15.9+(h-18.5)*2,D1-(h-18.5)*2) if h>18.5 else (15.9,D1))
-    rows('u',D1,1,0,W,lo,18.7,[SLD,TRI,BK1,BK2,BK3]);rows('u',16.1,-1,24.3,W,lo,9.3,[FRONT]);rows('u',15.9,-1,15.1,W,9.3,18.7,[UP_S]);rows('v',15.1,1,7.9,15.9,11.5,18.7,m='lap')
+    rows('u',D1,1,0,W,lo,18.7,[SLD,TRI,BK1,BK2,BK3]);rows('u',16.1,-1,24.3,W,lo,9.3,[FRONT]);rows('u',15.9,-1,15.1,W,9.5,18.7,[UP_S]);rows('v',15.1,1,7.9,15.9,11.5,18.7,m='lap')
     rows('v',24.3,1,-2,16.1,.25,9.2,[SIDE]);rows('u',0,-1,0,12.15,.25,9.2,[(1.55,10.55,0,8)]);rows('u',-2,-1,12.15,24.3,.25,9.2,[(13.7,22.7,0,8)]);rows('v',12.15,-1,-2,0,.25,9.2)
     gr=lambda h:(0,15.1) if h<18.6 else ((h-18.6)*2,15.1-(h-18.6)*2)
     if mine:shakes('u',7.9,-1,11.2,22.5,[UP_N],gr)

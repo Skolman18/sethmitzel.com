@@ -31,6 +31,17 @@ def box(m,u0,u1,v0,v1,h0,h1,b=0,hit=False,M=None,seg=2):
     """feet. b: rounded edge in metres"""
     if hit:block(u0,u1,v0,v1,h0,h1)
     return put(cube(u0*F,u1*F,v0*F,v1*F,h0*F,h1*F),m,b,seg,M=M)
+class smaller:
+    """everything made inside is shrunk about a point on the floor (feet), so there is more room to walk round it"""
+    def __init__(s,k,u,v,h,lamps=None):s.k,s.c,s.l=k,(u,v,h),lamps
+    def __enter__(s):s.n={p:len(L) for p,L in parts.items()};s.s=len(solid);s.m=len(s.l or[])
+    def __exit__(s,*e):
+        k=s.k;t=Matrix.Translation(Vector(s.c)*F);M=t@Matrix.Scale(k,4)@t.inverted()
+        for p,L in parts.items():
+            for o in L[s.n.get(p,0):]:o.data.transform(M)
+        for q in solid[s.s:]:
+            for i in range(6):c=(s.c[i//2] if i<4 else s.c[2])*F;q[i]=round(c+(q[i]-c)*k,3)
+        for i in range(s.m,len(s.l or[])):q=s.l[i];s.l[i]=(*[c+(x-c)*k for x,c in zip(q,s.c)],*q[3:])
 level=[0]   # the floor that furniture stands on
 def block(u0,u1,v0,v1,h0=None,h1=None):
     if h0 is None:h0,h1=level[0]-.2,level[0]+(9 if not level[0] else 7)
@@ -140,7 +151,7 @@ def door(u,v,w,h0,yaw,flip=1,m='door',panels=5,knob=True,hh=6.67,metal='nickel')
     for z in(.7,3.4,6.1):box(metal,u-.02,u+.03,v-t/2-.02,v+t/2+.02,h0+z,h0+z+.3,0,M=M)
 def outlet(run,at,side,a,h=1.3,m='plate',sw=0):
     strip(m,run,at,at+side*.02,a-.115,a+.115,h-.19,h+.19,.004)
-    for q in((-.085,.085) if not sw else(0,)):strip('slot' if not sw else 'plate',run,at+side*.02,at+side*(.024 if not sw else .05),a-(.05 if not sw else .05),a+.05,h+q-(.05 if not sw else .1),h+q+(.05 if not sw else .1),0)
+    for q in((-.085,.085) if not sw else(0,)):strip('slot' if not sw else 'plate',run,at+side*.02,at+side*(.032 if not sw else .05),a-(.05 if not sw else .05),a+.05,h+q-(.05 if not sw else .1),h+q+(.05 if not sw else .1),0)
 def window(run,at,t,hole,out,n=1,blind=None,inside='trim',mull=True,tilt=24):
     """a white vinyl window in an open hole. out: which way is outdoors. blind: how far down, 0 to 1"""
     a,b,c,d=hole;jamb(run,at,t,hole,True);f=at+out*(t/2-.16)
@@ -160,11 +171,11 @@ def window(run,at,t,hole,out,n=1,blind=None,inside='trim',mull=True,tilt=24):
         strip('blind',run,y-.085,y+.085,a+.08,b-.08,z+.02,z+.1,.004)
         for x in(a+.45,b-.45):
             for q in(-.08,.08):pipe('blind',[P3(run,x,y+q,z),P3(run,x,y+q,d-.2)],.006,4)
-def can(u,v,h):cyl('trim',u,v,h-.03,h+.0,.27,.27,28);cyl('bulb',u,v,h-.034,h-.02,.2,.2,24);lamps.append((u,v,h-.06,-1.5))
+def can(u,v,h):cyl('trim',u,v,h-.03,h+.0,.27,.27,28);cyl('bulb',u,v,h-.046,h-.02,.2,.2,24);lamps.append((u,v,h-.06,-1.5))
 lamps=[]
 def vent(u0,u1,v0,v1,h,m='vent'):
     box(m,u0,u1,v0,v1,h,h+.02,.002)
     n=max(4,int(max(u1-u0,v1-v0)/.07))
     for i in range(n):
-        if u1-u0>v1-v0:x=u0+.06+(u1-u0-.12)*i/(n-1);box('slot',x-.012,x+.012,v0+.05,v1-.05,h+.02,h+.022)
-        else:y=v0+.06+(v1-v0-.12)*i/(n-1);box('slot',u0+.05,u1-.05,y-.012,y+.012,h+.02,h+.022)
+        if u1-u0>v1-v0:x=u0+.06+(u1-u0-.12)*i/(n-1);box('slot',x-.012,x+.012,v0+.05,v1-.05,h+.02,h+.032)
+        else:y=v0+.06+(v1-v0-.12)*i/(n-1);box('slot',u0+.05,u1-.05,y-.012,y+.012,h+.02,h+.032)

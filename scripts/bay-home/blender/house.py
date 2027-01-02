@@ -6,7 +6,7 @@ house();where[:]=['in'];kitchen();dining();living();entry();baths();upstairs();g
 n=len(parts['out']);keep=parts['out'];parts['out']=[];back=solid[:];outside(False);other=parts['out'];solid[:]=back;parts['out']=keep;parts['twin']=other
 BIG={'wall','ceil','carpet','plank','navy','tile','gwall','conc','gceil','under','walk','stones','surround','sage','onyx','gfloor','pebv'}
 def flat(o,mirror=False):
-    bm=bmesh.new();bm.from_mesh(o.data);names=[m.name for m in o.data.materials];big=any(x in BIG for x in names)
+    bm=bmesh.new();bm.from_mesh(o.data);names=[m.name for m in o.data.materials];big=any(x in BIG for x in names) or len(bm.faces)<=6 and names[0] in('cab','bsteel','trim','esp','black','shelf') and sum(max(v.co[i] for v in bm.verts)-min(v.co[i] for v in bm.verts)>.3 for i in range(3))>1
     bmesh.ops.triangulate(bm,faces=bm.faces[:])
     if big:
         L=.24
