@@ -1,7 +1,4 @@
 NFL: 0 coaches without a Wikipedia career to look up
-College: 5 coaches without a Wikipedia career to look up
-  Nevada Wolf Pack: 36 bio links, 0/1 careers found
-  TCU Horned Frogs: 24 bio links, 1/2 careers found
-  UMass Minutemen: 37 bio links, 1/1 careers found
-  UTEP Miners: 1 bio links, 0/1 careers found
-Merged 1586 careers from team bios / Grokipedia into coaching-history.json (3015 of 4980 coaches now have a career on file)
+College: 1 coaches without a Wikipedia career to look up
+  Montana State Bobcats: 9 bio links, 0/1 careers found
+Merged 1585 careers from team bios / Grokipedia into coaching-history.json (3013 of 4979 coaches now have a career on file)
