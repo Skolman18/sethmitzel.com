@@ -4243,7 +4243,11 @@ vec2 rise(sampler2D m,vec2 p,vec2 s,vec2 a,vec2 b){return vec2(dot(textureGrad(m
  if(PD<pr.x||PD>=pr.y)transformed=vec3(1e6);vP=uv;vIn=1.;`),r.vertexShader=s,A.shade){r.uniforms.rs=A.rs,r.vertexShader=`flat varying vec4 vPl;
 `+r.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
  vPl=transpose(inverse(projectionMatrix*viewMatrix))*vec4(0.,1.,0.,-(modelMatrix*vec4(0.,.045,0.,1.)).y);`),r.fragmentShader=`flat varying vec4 vPl;uniform vec2 rs;
-void main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}`;return}r.fragmentShader=iO+r.fragmentShader.replace("#include <map_fragment>",`
+void main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}`;return}r.fragmentShader=iO+r.fragmentShader.replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
+ #ifdef ACTOR
+  // under water there is water against the cloth, not air, and the shine is nearly gone
+  if(wetC<1e8){reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.10;}
+ #endif`).replace("#include <map_fragment>",`
  #ifdef ACTOR
   if(vWy>wetC)discard;
  #endif

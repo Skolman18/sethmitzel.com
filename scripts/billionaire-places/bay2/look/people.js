@@ -103,7 +103,11 @@ export function material(w,o={}){
   if(o.shade){// every triangle of the flat body gives the same depth at the same dot, so no dot is darkened twice and none is lost
    s.uniforms.rs=o.rs;s.vertexShader='flat varying vec4 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vPl=transpose(inverse(projectionMatrix*viewMatrix))*vec4(0.,1.,0.,-(modelMatrix*vec4(0.,.045,0.,1.)).y);');
    s.fragmentShader='flat varying vec4 vPl;uniform vec2 rs;\nvoid main(){vec2 n=gl_FragCoord.xy/rs*2.-1.;gl_FragDepth=-(vPl.x*n.x+vPl.y*n.y+vPl.w)/vPl.z*.5+.5-.000004;gl_FragColor=vec4(.015,.02,.035,.46);}';return}
-  s.fragmentShader=FRAG+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=FRAG+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ #ifdef ACTOR
+  // under water there is water against the cloth, not air, and the shine is nearly gone
+  if(wetC<1e8){reflectedLight.directSpecular*=.10;reflectedLight.indirectSpecular*=.10;}
+ #endif`).replace('#include <map_fragment>',`
  #ifdef ACTOR
   if(vWy>wetC)discard;
  #endif
